@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `415bb07599` · branch `main` · 2026-12-27 16:31 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `17efebc717` · branch `main` · 2026-12-27 17:50 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -320,7 +320,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 273 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 285 arquivo(s)
 
 - `e2e/auth-flows.spec.ts`
 - `e2e/helpers/auth-fixtures.ts`
@@ -350,14 +350,20 @@
 - `src/services/rbacService.ts`
 - `src/services/secretsRotationService.ts`
 - `src/services/securityService.ts`
+- `src/test/a2a-card-inquilino.test.ts`
 - `src/test/cobertura-embedding-sem-cron.test.ts`
 - `src/test/cofre-credencial-com-dono.test.ts`
 - `src/test/cron-executor-target-guard.test.ts`
 - `src/test/cron-rag-embed-backfill.test.ts`
+- `src/test/doc-parse-dono.test.ts`
+- `src/test/guardrails-motor-chamada-interna.test.ts`
+- `src/test/notification-sender-escopo.test.ts`
+- `src/test/queue-worker-alvo.test.ts`
 - `src/test/rag-embed-workspace-authz.test.ts`
 - `src/test/rate-limit-compartilhado.test.ts`
 - `src/test/rbac-permissoes-editaveis.test.ts`
 - `src/test/segredo-workspace-servidor.test.ts`
+- `src/test/slack-dlq-discard-permissao.test.ts`
 - `src/test/test-runner-dataset-e-persistencia.test.ts`
 - `src/test/upload-sem-upsert.test.ts`
 - `supabase/functions/_shared/auth.ts`
@@ -368,6 +374,7 @@
 - `supabase/functions/_shared/edgeTelemetry.ts`
 - `supabase/functions/_shared/otel.ts`
 - `supabase/functions/_shared/promo-tarefas/eventos.ts`
+- `supabase/functions/_shared/queueTargets.ts`
 - `supabase/functions/_shared/requireEnv.ts`
 - `supabase/functions/_shared/runtimeAlerts.ts`
 - `supabase/functions/_shared/scheduleTarget.ts`
@@ -383,6 +390,7 @@
 - `supabase/functions/crm-event-dispatch/index.ts`
 - `supabase/functions/cron-executor/index.ts`
 - `supabase/functions/datahub-mcp-server/index.ts`
+- `supabase/functions/datahub-query/index.ts`
 - `supabase/functions/doc-parse/index.ts`
 - `supabase/functions/doc-rechunk/index.ts`
 - `supabase/functions/dr-orchestrator/index.ts`
@@ -390,11 +398,14 @@
 - `supabase/functions/eventos-despachante/index.ts`
 - `supabase/functions/eventos-inbox/index.ts`
 - `supabase/functions/graph-execute/index.ts`
+- `supabase/functions/guardrails-engine/index.ts`
 - `supabase/functions/health-check/index.ts`
+- `supabase/functions/incident-orchestrator/actions.ts`
 - `supabase/functions/incident-orchestrator/index.ts`
 - `supabase/functions/kb-analyze-gaps/index.ts`
 - `supabase/functions/kb-translate-article/index.ts`
 - `supabase/functions/llm-gateway/index.ts`
+- `supabase/functions/notebook-podcast-generate/corpus.ts`
 - `supabase/functions/notebook-podcast-generate/index.ts`
 - `supabase/functions/notification-sender/index.ts`
 - `supabase/functions/openclaw-proxy/index.ts`
@@ -410,6 +421,7 @@
 - `supabase/functions/slack-agent-notify/index.ts`
 - `supabase/functions/slack-alert-dispatcher/index.ts`
 - `supabase/functions/slack-dlq-discard/index.ts`
+- `supabase/functions/slack-dlq-discard/permissao.ts`
 - `supabase/functions/slack-dlq-retry/index.ts`
 - `supabase/functions/slack-events-webhook/index.ts`
 - `supabase/functions/slack-rag-sync/index.ts`
@@ -460,19 +472,7 @@
 - `supabase/migrations/20260715170916_05e45a63-91e1-472b-b9b5-ccd2a54bc07d.sql`
 - `supabase/migrations/20260715191943_0597223c-3835-4889-962d-57b2000ba799.sql`
 - `supabase/migrations/20260715192007_6de65516-3323-41d0-a3cd-94b61eb410df.sql`
-- `supabase/migrations/20260721152709_0b330984-4df3-452b-adb7-4d4d0939c4f3.sql`
-- `supabase/migrations/20260721153331_c664fb87-ea39-4e7d-8418-c12f589310b1.sql`
-- `supabase/migrations/20260721155600_72a5ec4e-2f3f-4e6c-920c-6ca21ac9fa07.sql`
-- `supabase/migrations/20260721213027_70f2f2d9-a70d-4da3-afd3-98ec46e6ff42.sql`
-- `supabase/migrations/20260721213127_53766854-97f1-496a-942a-6b5bf7b24bb4.sql`
-- `supabase/migrations/20260721220135_0c6243be-09d6-47fd-be24-cba4593b01bb.sql`
-- `supabase/migrations/20260721222207_805461ec-21b9-4894-a6cc-5ece6840cc86.sql`
-- `supabase/migrations/20260721223723_5262716d-cec0-444c-ad4d-7d7145225dcf.sql`
-- `supabase/migrations/20260722103351_04ebb899-02c6-4d6a-a36b-7118cf4086b9.sql`
-- `supabase/migrations/20260722103425_58aa6fef-995e-462f-976c-f76cd87a66db.sql`
-- `supabase/migrations/20260722103557_a4f50e34-0a11-40f2-aa92-cebdda233755.sql`
-- `supabase/migrations/20260722104416_e449829d-bc41-4967-bb97-6fdf0dcecaea.sql`
-- … +123 (lista completa em `context.json`)
+- … +135 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
@@ -837,7 +837,7 @@ Middleware matcher (Next.js): nenhum
 | Tabela | Problema | Arquivos |
 |---|---|---|
 | `agent_daily_metrics` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/services/agentDailyMetricsService.ts` |
-| `agents` | acessada do front (29 arquivo(s)) sem RLS (não encontrado) | `src/components/agent-builder/HandoffPanel.tsx`<br>`src/components/agents/VersionDiffDialog.tsx`<br>`src/components/agents/wizard/QuickCreateWizard.tsx`<br>`src/components/billing/CostOptimizationPanel.tsx`<br>… +25 |
+| `agents` | acessada do front (30 arquivo(s)) sem RLS (não encontrado) | `src/components/agent-builder/HandoffPanel.tsx`<br>`src/components/agents/VersionDiffDialog.tsx`<br>`src/components/agents/wizard/QuickCreateWizard.tsx`<br>`src/components/billing/CostOptimizationPanel.tsx`<br>… +26 |
 | `audit_log_safe` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/services/auditLogService.ts` |
 | `compliance_controls` | front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários | `src/pages/ComplianceFrameworksPage.tsx` |
 | `compliance_controls` | front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `src/pages/ComplianceFrameworksPage.tsx` |

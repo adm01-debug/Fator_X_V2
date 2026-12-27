@@ -24,6 +24,7 @@
   "supabase/functions/_shared/auth.ts",
   "supabase/functions/_shared/breakerEvents.ts",
   "supabase/functions/_shared/callerIdentity.ts",
+  "supabase/functions/_shared/cambio.ts",
   "supabase/functions/_shared/chaos.ts",
   "supabase/functions/_shared/chunker.ts",
   "supabase/functions/_shared/circuitBreaker.ts",
@@ -44,6 +45,7 @@
   "supabase/functions/_shared/promo-tarefas/assinatura.ts",
   "supabase/functions/_shared/promo-tarefas/eventos.ts",
   "supabase/functions/_shared/promo-tarefas/http.ts",
+  "supabase/functions/_shared/queueTargets.ts",
   "supabase/functions/_shared/rate-limiter-db.ts",
   "supabase/functions/_shared/rate-limiter.ts",
   "supabase/functions/_shared/requireEnv.ts",
@@ -66,7 +68,7 @@
    "nome": "a2a-server",
    "entrada": "supabase/functions/a2a-server/index.ts",
    "arquivos": 1,
-   "linhas": 302,
+   "linhas": 329,
    "verify_jwt": true,
    "metodos": [
     "GET",
@@ -139,7 +141,7 @@
    "nome": "agent-eval-runner",
    "entrada": "supabase/functions/agent-eval-runner/index.ts",
    "arquivos": 1,
-   "linhas": 330,
+   "linhas": 337,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -175,7 +177,7 @@
    "nome": "agent-invoke",
    "entrada": "supabase/functions/agent-invoke/index.ts",
    "arquivos": 2,
-   "linhas": 448,
+   "linhas": 449,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -215,7 +217,7 @@
    "nome": "agent-workflow-runner",
    "entrada": "supabase/functions/agent-workflow-runner/index.ts",
    "arquivos": 1,
-   "linhas": 533,
+   "linhas": 549,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -240,6 +242,7 @@
     "auth.ts",
     "chaos.ts",
     "cors.ts",
+    "edgeTelemetry.ts",
     "mod.ts",
     "otel.ts",
     "retry.ts",
@@ -392,7 +395,7 @@
    "nome": "cerebro-brain",
    "entrada": "supabase/functions/cerebro-brain/index.ts",
    "arquivos": 1,
-   "linhas": 719,
+   "linhas": 921,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -557,7 +560,7 @@
    "nome": "cost-calculator",
    "entrada": "supabase/functions/cost-calculator/index.ts",
    "arquivos": 1,
-   "linhas": 118,
+   "linhas": 123,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -572,6 +575,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "ai-provider.ts",
+    "cambio.ts",
     "edgeTelemetry.ts",
     "mod.ts"
    ],
@@ -702,7 +706,7 @@
    "nome": "crm-event-dispatch",
    "entrada": "supabase/functions/crm-event-dispatch/index.ts",
    "arquivos": 1,
-   "linhas": 245,
+   "linhas": 256,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -725,6 +729,7 @@
    "usa_shared": [
     "contracts.ts",
     "cors.ts",
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [
@@ -742,7 +747,7 @@
    "nome": "cron-executor",
    "entrada": "supabase/functions/cron-executor/index.ts",
    "arquivos": 1,
-   "linhas": 335,
+   "linhas": 387,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -783,13 +788,15 @@
    "nome": "datahub-mcp-server",
    "entrada": "supabase/functions/datahub-mcp-server/index.ts",
    "arquivos": 1,
-   "linhas": 416,
+   "linhas": 547,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [],
-   "rpcs": [],
+   "rpcs": [
+    "is_platform_admin"
+   ],
    "env": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -800,6 +807,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "contracts.ts",
+    "edgeTelemetry.ts",
     "mod.ts",
     "validation.ts"
    ],
@@ -816,15 +824,18 @@
    "nome": "datahub-query",
    "entrada": "supabase/functions/datahub-query/index.ts",
    "arquivos": 2,
-   "linhas": 1579,
+   "linhas": 2084,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
-   "tabelas": [],
+   "tabelas": [
+    "datahub_sync_state"
+   ],
    "rpcs": [
     "exec_sql",
-    "fator_x_resumo_institucional"
+    "fator_x_resumo_institucional",
+    "is_platform_admin"
    ],
    "env": [
     "HF_API_TOKEN"
@@ -897,7 +908,7 @@
    "nome": "doc-parse",
    "entrada": "supabase/functions/doc-parse/index.ts",
    "arquivos": 1,
-   "linhas": 698,
+   "linhas": 755,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -975,7 +986,7 @@
    "nome": "dr-orchestrator",
    "entrada": "supabase/functions/dr-orchestrator/index.ts",
    "arquivos": 1,
-   "linhas": 205,
+   "linhas": 217,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1047,7 +1058,7 @@
    "nome": "eval-judge",
    "entrada": "supabase/functions/eval-judge/index.ts",
    "arquivos": 1,
-   "linhas": 295,
+   "linhas": 318,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1255,16 +1266,19 @@
    "nome": "guardrails-engine",
    "entrada": "supabase/functions/guardrails-engine/index.ts",
    "arquivos": 1,
-   "linhas": 332,
+   "linhas": 374,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
+    "agents",
     "guardrail_policies"
    ],
    "rpcs": [],
-   "env": [],
+   "env": [
+    "SUPABASE_SERVICE_ROLE_KEY"
+   ],
    "buckets": [],
    "chama_edges": [],
    "hosts_externos": [],
@@ -1340,7 +1354,7 @@
    "nome": "hf-autotrain",
    "entrada": "supabase/functions/hf-autotrain/index.ts",
    "arquivos": 1,
-   "linhas": 271,
+   "linhas": 428,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1358,6 +1372,7 @@
    ],
    "usa_shared": [
     "contracts.ts",
+    "edgeTelemetry.ts",
     "mod.ts",
     "retry.ts"
    ],
@@ -1406,8 +1421,8 @@
   {
    "nome": "incident-orchestrator",
    "entrada": "supabase/functions/incident-orchestrator/index.ts",
-   "arquivos": 1,
-   "linhas": 183,
+   "arquivos": 2,
+   "linhas": 254,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1420,6 +1435,7 @@
    "rpcs": [
     "create_incident_run",
     "get_current_oncall",
+    "is_workspace_admin",
     "update_incident_run"
    ],
    "env": [],
@@ -1522,7 +1538,7 @@
    "nome": "lgpd-manager",
    "entrada": "supabase/functions/lgpd-manager/index.ts",
    "arquivos": 1,
-   "linhas": 349,
+   "linhas": 406,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1535,7 +1551,8 @@
     "security_events",
     "sessions",
     "traces",
-    "workspace_members"
+    "workspace_members",
+    "workspaces"
    ],
    "rpcs": [],
    "env": [],
@@ -1558,7 +1575,7 @@
    "nome": "llm-gateway",
    "entrada": "supabase/functions/llm-gateway/index.ts",
    "arquivos": 10,
-   "linhas": 2321,
+   "linhas": 2521,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1578,6 +1595,8 @@
    ],
    "rpcs": [
     "check_budget",
+    "ia_credito_portao",
+    "ia_creditos_consumir",
     "workspace_secret_value"
    ],
    "env": [
@@ -1614,10 +1633,10 @@
     "chaos.ts",
     "circuitBreaker.ts",
     "contracts.ts",
+    "edgeTelemetry.ts",
     "hf-config.ts",
     "mod.ts",
     "otel.ts",
-    "requireEnv.ts",
     "retry.ts"
    ],
    "chamada_pelo_front": [
@@ -1652,7 +1671,7 @@
    "nome": "memory-manager",
    "entrada": "supabase/functions/memory-manager/index.ts",
    "arquivos": 1,
-   "linhas": 210,
+   "linhas": 244,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1741,8 +1760,8 @@
   {
    "nome": "notebook-podcast-generate",
    "entrada": "supabase/functions/notebook-podcast-generate/index.ts",
-   "arquivos": 1,
-   "linhas": 342,
+   "arquivos": 2,
+   "linhas": 399,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -1751,6 +1770,7 @@
    "tabelas": [
     "collections",
     "document_ingestions",
+    "documents",
     "notebook_notes",
     "notebook_podcasts",
     "workspace_members"
@@ -1778,23 +1798,24 @@
    "nome": "notification-sender",
    "entrada": "supabase/functions/notification-sender/index.ts",
    "arquivos": 1,
-   "linhas": 330,
+   "linhas": 394,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
+    "crm_contacts",
     "notification_templates",
-    "notifications"
+    "notifications",
+    "slack_agent_notifications",
+    "slack_channel_routes",
+    "workspace_members"
    ],
    "rpcs": [],
    "env": [
     "EMAIL_FROM",
     "RESEND_API_KEY",
     "SLACK_BOT_TOKEN",
-    "SUPABASE_ANON_KEY",
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL",
     "WHATSAPP_API_KEY",
     "WHATSAPP_API_URL",
     "WHATSAPP_INSTANCE"
@@ -1864,7 +1885,7 @@
    "nome": "openclaw-webhook",
    "entrada": "supabase/functions/openclaw-webhook/index.ts",
    "arquivos": 1,
-   "linhas": 234,
+   "linhas": 237,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -2012,7 +2033,7 @@
    "nome": "product-mockup",
    "entrada": "supabase/functions/product-mockup/index.ts",
    "arquivos": 1,
-   "linhas": 300,
+   "linhas": 302,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2053,7 +2074,7 @@
    "nome": "queue-worker",
    "entrada": "supabase/functions/queue-worker/index.ts",
    "arquivos": 1,
-   "linhas": 230,
+   "linhas": 248,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2075,6 +2096,7 @@
     "contracts.ts",
     "edgeTelemetry.ts",
     "mod.ts",
+    "queueTargets.ts",
     "retry.ts"
    ],
    "chamada_pelo_front": [
@@ -2115,6 +2137,7 @@
    ],
    "chamada_pelo_front": [
     "src/components/agent-builder/modules/PromptABTestDialog.tsx",
+    "src/components/agents/wizard/quickSteps/AgentLivePreviewCard.tsx",
     "src/components/agents/wizard/quickSteps/QuickAgentTestPanel.tsx",
     "src/components/agents/wizard/quickSteps/RealExamplePreview.tsx"
    ],
@@ -2127,7 +2150,7 @@
    "nome": "rag-embed-backfill",
    "entrada": "supabase/functions/rag-embed-backfill/index.ts",
    "arquivos": 1,
-   "linhas": 534,
+   "linhas": 539,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -2155,7 +2178,8 @@
     "mod.ts"
    ],
    "chamada_pelo_front": [
-    "src/components/metrics/EmbeddingCoverageCard.tsx"
+    "src/components/metrics/EmbeddingCoverageCard.tsx",
+    "src/components/super-cerebro/KnowledgeHealthTab.tsx"
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": true,
@@ -2392,7 +2416,7 @@
    "nome": "semantic-search",
    "entrada": "supabase/functions/semantic-search/index.ts",
    "arquivos": 1,
-   "linhas": 259,
+   "linhas": 268,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2497,7 +2521,7 @@
    "nome": "skill-harvester",
    "entrada": "supabase/functions/skill-harvester/index.ts",
    "arquivos": 4,
-   "linhas": 2020,
+   "linhas": 2030,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -2505,10 +2529,10 @@
    ],
    "tabelas": [
     "skill_harvest_candidates",
-    "skill_harvest_runs",
-    "user_roles"
+    "skill_harvest_runs"
    ],
    "rpcs": [
+    "is_platform_admin",
     "log_audit_entry"
    ],
    "env": [
@@ -2614,8 +2638,8 @@
   {
    "nome": "slack-dlq-discard",
    "entrada": "supabase/functions/slack-dlq-discard/index.ts",
-   "arquivos": 1,
-   "linhas": 83,
+   "arquivos": 2,
+   "linhas": 120,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -2818,7 +2842,7 @@
    "nome": "smolagent-runtime",
    "entrada": "supabase/functions/smolagent-runtime/index.ts",
    "arquivos": 1,
-   "linhas": 893,
+   "linhas": 965,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2845,6 +2869,7 @@
    ],
    "usa_shared": [
     "contracts.ts",
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [
@@ -2900,7 +2925,7 @@
    "nome": "test-runner",
    "entrada": "supabase/functions/test-runner/index.ts",
    "arquivos": 4,
-   "linhas": 1729,
+   "linhas": 1744,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2938,7 +2963,7 @@
    "nome": "text-to-speech",
    "entrada": "supabase/functions/text-to-speech/index.ts",
    "arquivos": 1,
-   "linhas": 91,
+   "linhas": 92,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -3140,7 +3165,7 @@
    "nome": "webhook-receiver",
    "entrada": "supabase/functions/webhook-receiver/index.ts",
    "arquivos": 1,
-   "linhas": 267,
+   "linhas": 273,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"

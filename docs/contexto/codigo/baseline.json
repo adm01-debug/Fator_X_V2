@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "415bb07599ab4859b253cf37e1ca3478da3bdf4c",
+  "commit": "17efebc71770a4c56f1a7499fe868ee39aec8574",
   "branch": "main",
-  "data_commit": "2026-12-27T13:16:35-03:00",
+  "data_commit": "2026-12-27T14:46:39-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "17efebc",
+    "data": "2026-12-27",
+    "assunto": "feat(garimpo): traz para a main o trabalho preso na #607, em 15 branches e na #676 (#673)"
+   },
    {
     "sha": "415bb07",
     "data": "2026-12-27",
@@ -126,30 +131,25 @@
     "sha": "92de958",
     "data": "2026-12-21",
     "assunto": "feat(ia): o chat das edges passa da OpenRouter para o DeepSeek Flash (#584)"
-   },
-   {
-    "sha": "8e24f84",
-    "data": "2026-12-21",
-    "assunto": "chore: versiona o grafo do Graphify no GitHub (padrão do ecossistema) (#590)"
    }
   ],
-  "arquivos_mudados_7d": 518,
+  "arquivos_mudados_7d": 603,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 63
+    "mudancas": 64
    },
    {
     "pasta": "src/components/agents",
-    "mudancas": 46
+    "mudancas": 48
    },
    {
     "pasta": "src/components/super-cerebro",
-    "mudancas": 45
+    "mudancas": 47
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 39
+    "mudancas": 46
    },
    {
     "pasta": "src/components/agent-builder",
@@ -157,11 +157,11 @@
    },
    {
     "pasta": "src/components/shared",
-    "mudancas": 29
+    "mudancas": 30
    },
    {
     "pasta": "src/components/security",
-    "mudancas": 24
+    "mudancas": 26
    },
    {
     "pasta": "src/components/workflows",
@@ -176,30 +176,30 @@
     "mudancas": 20
    },
    {
+    "pasta": "supabase/functions/llm-gateway",
+    "mudancas": 18
+   },
+   {
+    "pasta": "docs/migration/MATRIZ_EDGE_TABELA.md",
+    "mudancas": 17
+   },
+   {
     "pasta": "package-lock.json",
     "mudancas": 17
    },
    {
-    "pasta": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 16
-   },
-   {
-    "pasta": "src/components/skills",
-    "mudancas": 15
-   },
-   {
-    "pasta": "package.json",
-    "mudancas": 14
-   },
-   {
     "pasta": "src/components/crm",
-    "mudancas": 14
+    "mudancas": 17
+   },
+   {
+    "pasta": "src/integrations/supabase",
+    "mudancas": 16
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 65
+    "mudancas": 66
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -211,14 +211,14 @@
    },
    {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
+    "mudancas": 18
+   },
+   {
+    "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 17
    },
    {
     "arquivo": "package.json",
-    "mudancas": 16
-   },
-   {
-    "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 16
    },
    {
@@ -235,14 +235,22 @@
    },
    {
     "arquivo": "src/App.tsx",
-    "mudancas": 10
+    "mudancas": 11
    },
    {
     "arquivo": "supabase/functions/datahub-query/index.ts",
-    "mudancas": 10
+    "mudancas": 11
    },
    {
     "arquivo": "supabase/functions/llm-gateway/index.ts",
+    "mudancas": 11
+   },
+   {
+    "arquivo": "supabase/functions/agent-eval-runner/index.ts",
+    "mudancas": 10
+   },
+   {
+    "arquivo": "supabase/functions/agent-workflow-runner/index.ts",
     "mudancas": 10
    },
    {
@@ -250,11 +258,7 @@
     "mudancas": 9
    },
    {
-    "arquivo": "supabase/functions/agent-eval-runner/index.ts",
-    "mudancas": 9
-   },
-   {
-    "arquivo": "supabase/functions/agent-workflow-runner/index.ts",
+    "arquivo": "supabase/functions/rag-embed-backfill/index.ts",
     "mudancas": 9
    },
    {
@@ -266,7 +270,11 @@
     "mudancas": 8
    },
    {
-    "arquivo": "supabase/functions/rag-embed-backfill/index.ts",
+    "arquivo": "supabase/functions/incident-orchestrator/index.ts",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "supabase/functions/notebook-podcast-generate/index.ts",
     "mudancas": 8
    },
    {
@@ -288,20 +296,12 @@
    {
     "arquivo": "docs/agentes/deploy.md",
     "mudancas": 7
-   },
-   {
-    "arquivo": "scripts/components-orphans-baseline.json",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/contexts/AuthContext.tsx",
-    "mudancas": 7
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 266
+    "commits": 267
    },
    {
     "autor": "dependabot[bot]",
@@ -314,24 +314,24 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2546,
-  "arquivos_codigo": 1789,
-  "linhas_codigo": 385051,
+  "arquivos_total": 2587,
+  "arquivos_codigo": 1828,
+  "linhas_codigo": 392942,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 116,
-  "modulos": 81,
-  "componentes": 681,
+  "modulos": 82,
+  "componentes": 683,
   "hooks": 77,
   "edge_functions": 89,
   "tabelas": 307,
   "migrations": 449,
   "cron_jobs": 48,
-  "testes": 476,
+  "testes": 508,
   "workflows": 16,
   "scripts": 67,
-  "docs_md": 200
+  "docs_md": 201
  },
  "por_pasta": {
   "e2e/agent-builder.spec.ts": {
@@ -504,7 +504,7 @@
   },
   "scripts/shims": {
    "arquivos": 1,
-   "linhas": 324
+   "linhas": 325
   },
   "scripts/supabase_snapshot": {
    "arquivos": 2,
@@ -527,12 +527,12 @@
    "linhas": 1528
   },
   "src/components": {
-   "arquivos": 575,
-   "linhas": 111592
+   "arquivos": 577,
+   "linhas": 112589
   },
   "src/config": {
    "arquivos": 11,
-   "linhas": 1855
+   "linhas": 2070
   },
   "src/contexts": {
    "arquivos": 1,
@@ -540,23 +540,23 @@
   },
   "src/data": {
    "arquivos": 5,
-   "linhas": 2883
+   "linhas": 2939
   },
   "src/hooks": {
    "arquivos": 46,
-   "linhas": 4963
+   "linhas": 4990
   },
   "src/i18n": {
    "arquivos": 2,
-   "linhas": 891
+   "linhas": 895
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 18632
+   "linhas": 19137
   },
   "src/lib": {
    "arquivos": 116,
-   "linhas": 19525
+   "linhas": 19545
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -564,7 +564,7 @@
   },
   "src/pages": {
    "arquivos": 141,
-   "linhas": 58753
+   "linhas": 59474
   },
   "src/security.test.ts": {
    "arquivos": 1,
@@ -572,15 +572,15 @@
   },
   "src/services": {
    "arquivos": 187,
-   "linhas": 38103
+   "linhas": 38150
   },
   "src/stores": {
    "arquivos": 12,
-   "linhas": 1945
+   "linhas": 1948
   },
   "src/test": {
-   "arquivos": 401,
-   "linhas": 49605
+   "arquivos": 433,
+   "linhas": 52903
   },
   "src/tests": {
    "arquivos": 2,
@@ -591,8 +591,8 @@
    "linhas": 530
   },
   "supabase/functions": {
-   "arquivos": 155,
-   "linhas": 42090
+   "arquivos": 160,
+   "linhas": 44087
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -626,23 +626,27 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 18353
+   "linhas": 18850
   },
   {
    "arquivo": "src/pages/SLODashboard.tsx",
-   "linhas": 2769
+   "linhas": 2778
   },
   {
    "arquivo": "supabase/functions/_shared/contracts.ts",
-   "linhas": 2178
+   "linhas": 2221
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",
    "linhas": 2138
   },
   {
+   "arquivo": "supabase/functions/datahub-query/index.ts",
+   "linhas": 2024
+  },
+  {
    "arquivo": "supabase/functions/llm-gateway/index.ts",
-   "linhas": 1828
+   "linhas": 2011
   },
   {
    "arquivo": "scripts/supabase_snapshot/snapshot.py",
@@ -651,10 +655,6 @@
   {
    "arquivo": "src/components/agents/wizard/QuickCreateWizard.tsx",
    "linhas": 1548
-  },
-  {
-   "arquivo": "supabase/functions/datahub-query/index.ts",
-   "linhas": 1531
   },
   {
    "arquivo": "src/App.tsx",
@@ -689,6 +689,10 @@
    "linhas": 992
   },
   {
+   "arquivo": "supabase/functions/smolagent-runtime/index.ts",
+   "linhas": 965
+  },
+  {
    "arquivo": "src/data/agentTemplates.ts",
    "linhas": 950
   },
@@ -709,29 +713,25 @@
    "linhas": 924
   },
   {
+   "arquivo": "supabase/functions/cerebro-brain/index.ts",
+   "linhas": 921
+  },
+  {
    "arquivo": "src/components/agents/detail/RestoreHistorySection.tsx",
    "linhas": 896
   },
   {
    "arquivo": "src/components/agents/traces/ExecutionTimeline.tsx",
    "linhas": 893
-  },
-  {
-   "arquivo": "supabase/functions/smolagent-runtime/index.ts",
-   "linhas": 893
-  },
-  {
-   "arquivo": "src/pages/SkillHarvestPage.tsx",
-   "linhas": 889
   }
  ],
  "qualidade": {
-  "any": 86,
-  "console_log": 178,
+  "any": 74,
+  "console_log": 179,
   "ts_ignore": 0,
   "eslint_disable": 10,
   "todos": 21,
-  "arquivos_acima_500_linhas": 120
+  "arquivos_acima_500_linhas": 121
  },
  "todos": [
   {

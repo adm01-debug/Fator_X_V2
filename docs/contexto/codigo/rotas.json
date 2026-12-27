@@ -6,7 +6,7 @@
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 116,
-  "lazy": 173
+  "lazy": 175
  },
  "urls": [
   {
@@ -107,6 +107,7 @@
     "get_my_2fa_status",
     "is_mfa_valid_for_role",
     "is_user_locked_out",
+    "is_workspace_admin",
     "record_auth_attempt",
     "registrar_evento_seguranca",
     "reset_workspace_budget",
@@ -219,26 +220,62 @@
    "definida_em": "src/App.tsx",
    "redireciona": null,
    "hooks": [
+    "useAgent",
+    "useAgents",
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
+    "useInvalidate",
     "useIsMobile",
     "useLocation",
+    "useMemo",
     "useNavigate",
+    "useQuery",
+    "useQueryClient",
     "useState",
-    "useUnsavedChanges"
+    "useUnsavedChanges",
+    "useWorkspace",
+    "useWorkspaceId"
    ],
    "hooks_locais": [
+    "useAgent",
+    "useAgents",
+    "useAuth",
+    "useCurrentWorkspace",
+    "useInvalidate",
     "useIsMobile",
-    "useUnsavedChanges"
+    "useUnsavedChanges",
+    "useWorkspace",
+    "useWorkspaceId"
    ],
-   "tabelas": [],
-   "rpcs": [],
+   "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
+    "agents",
+    "alerts",
+    "prompt_experiment_runs",
+    "prompt_experiments",
+    "user_roles",
+    "workspace_members",
+    "workspaces"
+   ],
+   "rpcs": [
+    "check_auth_security",
+    "get_my_2fa_status",
+    "is_mfa_valid_for_role",
+    "is_user_locked_out",
+    "record_auth_attempt"
+   ],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [],
-   "arquivos_puxados": 16
+   "papeis": [
+    "admin"
+   ],
+   "arquivos_puxados": 31
   },
   {
    "protegida": true,
@@ -1312,7 +1349,9 @@
    "edges": [],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [],
+   "papeis": [
+    "alert"
+   ],
    "arquivos_puxados": 30
   },
   {
@@ -1591,6 +1630,7 @@
     "invite_workspace_member",
     "is_mfa_valid_for_role",
     "is_user_locked_out",
+    "is_workspace_admin",
     "learn_agent_skill",
     "record_agent_skill_outcome",
     "record_auth_attempt",
@@ -1639,12 +1679,13 @@
    "flags": [],
    "papeis": [
     "admin",
+    "alert",
     "assistant",
     "system",
     "user",
     "workspace_admin"
    ],
-   "arquivos_puxados": 133
+   "arquivos_puxados": 134
   },
   {
    "protegida": false,
@@ -1904,6 +1945,7 @@
     "memory-manager",
     "memory-tools",
     "notebook-podcast-generate",
+    "rag-embed-backfill",
     "rag-embed-v2",
     "rag-rerank"
    ],
@@ -1920,7 +1962,7 @@
     "option",
     "workspace_admin"
    ],
-   "arquivos_puxados": 156
+   "arquivos_puxados": 157
   },
   {
    "protegida": true,
@@ -2208,7 +2250,7 @@
     "tablist",
     "user"
    ],
-   "arquivos_puxados": 161
+   "arquivos_puxados": 162
   },
   {
    "protegida": true,
@@ -3039,6 +3081,7 @@
     "useEffect",
     "useIsMobile",
     "useLocation",
+    "useMemo",
     "useNavigate",
     "useState",
     "useUnsavedChanges"
@@ -3047,13 +3090,15 @@
     "useIsMobile",
     "useUnsavedChanges"
    ],
-   "tabelas": [],
+   "tabelas": [
+    "agent_traces"
+   ],
    "rpcs": [],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 13
+   "arquivos_puxados": 22
   },
   {
    "protegida": false,
@@ -3119,6 +3164,9 @@
     "audit_log_safe",
     "deploy_connections",
     "guardrail_policies",
+    "permissions",
+    "role_permissions",
+    "roles",
     "security_alerts",
     "security_events",
     "session_traces",
@@ -3137,8 +3185,10 @@
     "get_my_2fa_status",
     "is_mfa_valid_for_role",
     "is_user_locked_out",
+    "is_workspace_admin",
     "record_auth_attempt",
-    "registrar_evento_seguranca"
+    "registrar_evento_seguranca",
+    "set_role_permission"
    ],
    "edges": [
     "a2a-server",
@@ -3155,7 +3205,7 @@
     "radiogroup",
     "status"
    ],
-   "arquivos_puxados": 42
+   "arquivos_puxados": 43
   },
   {
    "protegida": false,
@@ -4229,7 +4279,7 @@
    "papeis": [
     "button"
    ],
-   "arquivos_puxados": 35
+   "arquivos_puxados": 36
   },
   {
    "protegida": false,
@@ -5390,6 +5440,7 @@
     "useIsMobile",
     "useLocation",
     "useMemo",
+    "useMutation",
     "useNavigate",
     "useQuery",
     "useQueryClient",
@@ -5415,6 +5466,8 @@
     "agent_versions",
     "agents",
     "alerts",
+    "game_days",
+    "incident_runs",
     "postmortem_action_items",
     "postmortems",
     "user_roles",
@@ -5423,8 +5476,11 @@
    ],
    "rpcs": [
     "check_auth_security",
+    "generate_postmortem_from_gameday",
+    "generate_postmortem_from_incident",
     "get_my_2fa_status",
     "is_mfa_valid_for_role",
+    "publish_postmortem",
     "record_auth_attempt"
    ],
    "edges": [],
@@ -5432,9 +5488,10 @@
    "flags": [],
    "papeis": [
     "admin",
+    "alert",
     "button"
    ],
-   "arquivos_puxados": 31
+   "arquivos_puxados": 35
   },
   {
    "protegida": false,
@@ -5523,7 +5580,7 @@
     "status",
     "switch"
    ],
-   "arquivos_puxados": 41
+   "arquivos_puxados": 43
   },
   {
    "protegida": false,
@@ -5913,7 +5970,10 @@
     "documents",
     "guardrail_policies",
     "knowledge_bases",
+    "permissions",
     "prompt_versions",
+    "role_permissions",
+    "roles",
     "security_alerts",
     "security_events",
     "trace_events",
@@ -5929,8 +5989,10 @@
     "get_my_2fa_status",
     "is_mfa_valid_for_role",
     "is_user_locked_out",
+    "is_workspace_admin",
     "record_auth_attempt",
-    "registrar_evento_seguranca"
+    "registrar_evento_seguranca",
+    "set_role_permission"
    ],
    "edges": [
     "cerebro-query",
@@ -5942,7 +6004,7 @@
     "button",
     "status"
    ],
-   "arquivos_puxados": 31
+   "arquivos_puxados": 33
   },
   {
    "protegida": false,
@@ -6610,6 +6672,7 @@
     "get_wal_generation_rate",
     "is_mfa_valid_for_role",
     "is_user_locked_out",
+    "is_workspace_admin",
     "record_auth_attempt",
     "registrar_evento_seguranca",
     "set_role_permission"
@@ -7752,6 +7815,7 @@
     "get_my_2fa_status",
     "is_mfa_valid_for_role",
     "is_user_locked_out",
+    "is_workspace_admin",
     "record_auth_attempt",
     "registrar_evento_seguranca",
     "rotate_workspace_secret",
@@ -8797,6 +8861,7 @@
     "increment_skill_installs",
     "is_mfa_valid_for_role",
     "is_user_locked_out",
+    "is_workspace_admin",
     "record_auth_attempt",
     "registrar_evento_seguranca",
     "set_role_permission"
@@ -9022,17 +9087,17 @@
    "arquivo": "src/pages/VoiceTelephonyPage.tsx",
    "definida_em": "src/App.tsx",
    "redireciona": null,
-   "hooks": [
-    "useState"
-   ],
+   "hooks": [],
    "hooks_locais": [],
    "tabelas": [],
    "rpcs": [],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [],
-   "arquivos_puxados": 8
+   "papeis": [
+    "status"
+   ],
+   "arquivos_puxados": 5
   },
   {
    "protegida": false,
@@ -10783,6 +10848,8 @@
   "SkillsMarketplacePage": "src/pages/SkillsMarketplacePage.tsx",
   "SkillsModule": "src/components/agent-builder/modules/SkillsModule.tsx",
   "SlackSettingsPage": "src/pages/SlackSettingsPage.tsx",
+  "SloEdgeFunctionsPanel": "src/components/slo/SloEdgeFunctionsPanel.tsx",
+  "SloToolFailuresPanel": "src/components/slo/SloToolFailuresPanel.tsx",
   "SmolagentPage": "src/pages/SmolagentPage.tsx",
   "SuperCerebroPage": "src/pages/SuperCerebroPage.tsx",
   "SwarmOrchestrationPage": "src/pages/SwarmOrchestrationPage.tsx",

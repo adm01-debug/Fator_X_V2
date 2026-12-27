@@ -346,7 +346,7 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 45,
+   "usado_por": 46,
    "usado_por_arquivos": [
     "src/components/agent-builder/modules/EvalsModule.tsx",
     "src/components/agent-builder/modules/OrchestratorModule.tsx",
@@ -588,7 +588,7 @@
    "hooks_exportados": [
     "useWorkflowPersistence"
    ],
-   "linhas": 263,
+   "linhas": 290,
    "dominio": "hooks",
    "tabelas": [
     "workflow_steps",
@@ -607,7 +607,7 @@
    "usado_por_arquivos": [
     "src/components/workflows/WorkflowCanvasTab.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useAgentDailyMetrics.ts",
@@ -975,13 +975,14 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 25,
+   "usado_por": 26,
    "usado_por_arquivos": [
     "src/components/slack/SlackAgentNotificationsPanel.tsx",
     "src/components/slack/SlackBotBindingPanel.tsx",
     "src/components/slack/SlackDlqPanel.tsx",
     "src/components/slack/SlackTestBroadcastButton.tsx",
     "src/components/super-cerebro/CitationDialog.tsx",
+    "src/components/super-cerebro/KnowledgeHealthTab.tsx",
     "src/components/super-cerebro/NotebookSelector.tsx",
     "src/components/super-cerebro/NotebooksTab.tsx",
     "src/components/super-cerebro/SearchTab.tsx",
@@ -1801,7 +1802,7 @@
    "hooks_exportados": [
     "useAgentBuilderStore"
    ],
-   "linhas": 690,
+   "linhas": 693,
    "dominio": "stores",
    "tabelas": [
     "agent_versions",
@@ -1844,7 +1845,7 @@
     "src/pages/AgentBuilder.tsx",
     "src/stores/index.ts"
    ],
-   "coberto_por_testes": 5
+   "coberto_por_testes": 6
   },
   {
    "arquivo": "src/stores/agentDrilldownStore.ts",

@@ -3,9 +3,9 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1691)",
+   "TypeScript (1730)",
    "SQL (454)",
-   "Markdown (200)",
+   "Markdown (201)",
    "JavaScript (94)",
    "JSON (35)",
    "YAML (22)",
@@ -1086,6 +1086,10 @@
   {
    "pasta": "docs/banco",
    "arquivos_md": 1
+  },
+  {
+   "pasta": "docs/garimpo",
+   "arquivos_md": 1
   }
  ],
  "changelog_topo": "[1.6.1] - 2026-09-05",
@@ -1292,6 +1296,10 @@
     "arquivos": 17
    },
    {
+    "host": "exemplo.com",
+    "arquivos": 8
+   },
+   {
     "host": "openrouter.ai",
     "arquivos": 8
    },
@@ -1300,7 +1308,7 @@
     "arquivos": 5
    },
    {
-    "host": "exemplo.com",
+    "host": "edge.local",
     "arquivos": 5
    },
    {
@@ -1337,6 +1345,10 @@
    },
    {
     "host": "slack.com",
+    "arquivos": 3
+   },
+   {
+    "host": "x.supabase.co",
     "arquivos": 3
    },
    {
@@ -1396,15 +1408,15 @@
     "arquivos": 2
    },
    {
+    "host": "ref.supabase.co",
+    "arquivos": 2
+   },
+   {
     "host": "supabase.com",
     "arquivos": 2
    },
    {
     "host": "superagent-lab.lovable.app",
-    "arquivos": 2
-   },
-   {
-    "host": "x.supabase.co",
     "arquivos": 2
    },
    {
@@ -1477,10 +1489,6 @@
    },
    {
     "host": "duckduckgo.com",
-    "arquivos": 1
-   },
-   {
-    "host": "edge.local",
     "arquivos": 1
    },
    {
@@ -1585,6 +1593,10 @@
    },
    {
     "host": "r.exemplo.com",
+    "arquivos": 1
+   },
+   {
+    "host": "ref.test",
     "arquivos": 1
    },
    {
@@ -1708,7 +1720,7 @@
    },
    {
     "papel": "alert",
-    "ocorrencias": 19
+    "ocorrencias": 23
    },
    {
     "papel": "assistant",
@@ -1719,16 +1731,16 @@
     "ocorrencias": 11
    },
    {
+    "papel": "admin",
+    "ocorrencias": 10
+   },
+   {
     "papel": "radio",
     "ocorrencias": 10
    },
    {
     "papel": "radiogroup",
     "ocorrencias": 10
-   },
-   {
-    "papel": "admin",
-    "ocorrencias": 9
    },
    {
     "papel": "tab",
@@ -1917,6 +1929,7 @@
    "admin_release_account_lockout",
    "check_auth_security",
    "is_mfa_valid_for_role",
+   "is_platform_admin",
    "is_user_locked_out",
    "is_workspace_admin",
    "record_auth_attempt",

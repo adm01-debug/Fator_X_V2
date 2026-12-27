@@ -712,7 +712,7 @@
   {
    "arquivo": "scripts/shims/lucide.ts",
    "descricao": "GERADO por scripts/gen-lucide-shim.mjs — NAO editar a mao. O barrel do lucide-react 1.x faz `import * as index from \"./icons/index.mjs\"`",
-   "linhas": 324,
+   "linhas": 325,
    "env": [],
    "npm_scripts": [],
    "workflows": [],

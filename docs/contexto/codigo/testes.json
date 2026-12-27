@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 476,
+ "total": 508,
  "por_tipo": {
   "contrato": 5,
   "e2e": 10,
   "pytest": 2,
-  "unit": 459
+  "unit": 491
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 412
+   "arquivos": 444
   },
   {
    "padrao": "outro",
@@ -587,6 +587,13 @@
    "casos": 1
   },
   {
+   "arquivo": "src/test/a2a-card-inquilino.test.ts",
+   "tipo": "unit",
+   "linhas": 108,
+   "testa": [],
+   "casos": 4
+  },
+  {
    "arquivo": "src/test/accessibility.test.tsx",
    "tipo": "unit",
    "linhas": 51,
@@ -615,6 +622,16 @@
     "src/stores/agentBuilderStore.ts"
    ],
    "casos": 3
+  },
+  {
+   "arquivo": "src/test/agent-builder-politica-ferramenta.test.ts",
+   "tipo": "unit",
+   "linhas": 118,
+   "testa": [
+    "src/data/agentBuilderData.ts",
+    "src/stores/agentBuilderStore.ts"
+   ],
+   "casos": 2
   },
   {
    "arquivo": "src/test/agent-builder-rotulos.test.ts",
@@ -655,11 +672,20 @@
   {
    "arquivo": "src/test/agent-card-service.test.ts",
    "tipo": "unit",
-   "linhas": 98,
+   "linhas": 111,
    "testa": [
     "src/services/agentCardService.ts"
    ],
-   "casos": 3
+   "casos": 4
+  },
+  {
+   "arquivo": "src/test/agent-debugger-session-filter.test.tsx",
+   "tipo": "unit",
+   "linhas": 54,
+   "testa": [
+    "src/pages/AgentDebuggerPage.tsx"
+   ],
+   "casos": 1
   },
   {
    "arquivo": "src/test/agent-evolucao-aprende.test.ts",
@@ -783,11 +809,20 @@
   {
    "arquivo": "src/test/ai-studio-contrato-edge.test.ts",
    "tipo": "unit",
-   "linhas": 80,
+   "linhas": 95,
    "testa": [
     "src/lib/aiStudio/contratoEdge.ts"
    ],
-   "casos": 7
+   "casos": 9
+  },
+  {
+   "arquivo": "src/test/ai-studio-tts-e-classificacao.test.tsx",
+   "tipo": "unit",
+   "linhas": 134,
+   "testa": [
+    "src/pages/AIStudioPage.tsx"
+   ],
+   "casos": 5
   },
   {
    "arquivo": "src/test/ajuda-forum-paginacao.test.ts",
@@ -977,6 +1012,15 @@
    "casos": 12
   },
   {
+   "arquivo": "src/test/avaliacao-gravacao-colunas.test.ts",
+   "tipo": "unit",
+   "linhas": 235,
+   "testa": [
+    "src/services/evaluationsService.ts"
+   ],
+   "casos": 6
+  },
+  {
    "arquivo": "src/test/avaliacao-prompt-paginacao.test.ts",
    "tipo": "unit",
    "linhas": 85,
@@ -1032,6 +1076,13 @@
     "src/components/agent-builder/modules/RAGModule.tsx"
    ],
    "casos": 5
+  },
+  {
+   "arquivo": "src/test/busca-score-link.test.ts",
+   "tipo": "unit",
+   "linhas": 117,
+   "testa": [],
+   "casos": 2
   },
   {
    "arquivo": "src/test/busca-vetorial-real.test.tsx",
@@ -1109,6 +1160,15 @@
     "src/data/agentTemplates.ts"
    ],
    "casos": 2
+  },
+  {
+   "arquivo": "src/test/cerebro-erros-colunas.test.ts",
+   "tipo": "unit",
+   "linhas": 107,
+   "testa": [
+    "src/services/cerebroService.ts"
+   ],
+   "casos": 4
   },
   {
    "arquivo": "src/test/cerebro-service.test.ts",
@@ -1247,6 +1307,16 @@
    "linhas": 52,
    "testa": [
     "src/lib/otel-genai.ts"
+   ],
+   "casos": 4
+  },
+  {
+   "arquivo": "src/test/cost-calculator-edge.test.ts",
+   "tipo": "unit",
+   "linhas": 128,
+   "testa": [
+    "src/lib/llmPricing.ts",
+    "src/services/costCalculatorService.ts"
    ],
    "casos": 4
   },
@@ -1429,11 +1499,11 @@
   {
    "arquivo": "src/test/datahub-create-record-cnpj.test.tsx",
    "tipo": "unit",
-   "linhas": 109,
+   "linhas": 97,
    "testa": [
     "src/components/datahub/CreateRecordDialog.tsx"
    ],
-   "casos": 3
+   "casos": 1
   },
   {
    "arquivo": "src/test/datahub-service.test.ts",
@@ -1445,13 +1515,20 @@
    "casos": 13
   },
   {
+   "arquivo": "src/test/datahub-sync-cerebro.test.ts",
+   "tipo": "unit",
+   "linhas": 92,
+   "testa": [],
+   "casos": 2
+  },
+  {
    "arquivo": "src/test/datahub-write-lock.test.ts",
    "tipo": "unit",
-   "linhas": 64,
+   "linhas": 78,
    "testa": [
     "src/config/datahub-write-lock.ts"
    ],
-   "casos": 7
+   "casos": 8
   },
   {
    "arquivo": "src/test/db-posture-panel.test.tsx",
@@ -1529,6 +1606,13 @@
    "casos": 19
   },
   {
+   "arquivo": "src/test/doc-parse-dono.test.ts",
+   "tipo": "unit",
+   "linhas": 223,
+   "testa": [],
+   "casos": 8
+  },
+  {
    "arquivo": "src/test/document-ingestion-service.test.ts",
    "tipo": "unit",
    "linhas": 142,
@@ -1545,6 +1629,13 @@
     "src/hooks/use-document-title.ts"
    ],
    "casos": 8
+  },
+  {
+   "arquivo": "src/test/dr-orchestrator-simulacao.test.ts",
+   "tipo": "unit",
+   "linhas": 90,
+   "testa": [],
+   "casos": 1
   },
   {
    "arquivo": "src/test/draft-store-skills.test.ts",
@@ -1564,6 +1655,13 @@
     "src/services/e2eeService.ts"
    ],
    "casos": 8
+  },
+  {
+   "arquivo": "src/test/edge-acoes-que-a-tela-chama.test.ts",
+   "tipo": "unit",
+   "linhas": 61,
+   "testa": [],
+   "casos": 5
   },
   {
    "arquivo": "src/test/edge-datahub-body-schema.test.ts",
@@ -1592,6 +1690,13 @@
    "linhas": 92,
    "testa": [],
    "casos": 5
+  },
+  {
+   "arquivo": "src/test/edge-grava-coluna-que-existe.test.ts",
+   "tipo": "unit",
+   "linhas": 107,
+   "testa": [],
+   "casos": 4
   },
   {
    "arquivo": "src/test/edge-rate-limit-guard.test.ts",
@@ -1869,6 +1974,13 @@
    "casos": 4
   },
   {
+   "arquivo": "src/test/guardrails-motor-chamada-interna.test.ts",
+   "tipo": "unit",
+   "linhas": 146,
+   "testa": [],
+   "casos": 5
+  },
+  {
    "arquivo": "src/test/guardrails-policy-contract.test.ts",
    "tipo": "contrato",
    "linhas": 203,
@@ -1994,6 +2106,15 @@
    "casos": 7
   },
   {
+   "arquivo": "src/test/incident-actions.test.ts",
+   "tipo": "unit",
+   "linhas": 105,
+   "testa": [
+    "supabase/functions/incident-orchestrator/actions.ts"
+   ],
+   "casos": 4
+  },
+  {
    "arquivo": "src/test/ingestao-usa-configuracao.test.ts",
    "tipo": "unit",
    "linhas": 49,
@@ -2059,6 +2180,15 @@
    "casos": 2
   },
   {
+   "arquivo": "src/test/knowledge-health-reprocessar.test.tsx",
+   "tipo": "unit",
+   "linhas": 83,
+   "testa": [
+    "src/components/super-cerebro/KnowledgeHealthTab.tsx"
+   ],
+   "casos": 3
+  },
+  {
    "arquivo": "src/test/knowledge-management-service.test.ts",
    "tipo": "unit",
    "linhas": 105,
@@ -2099,11 +2229,25 @@
    "casos": 7
   },
   {
+   "arquivo": "src/test/lgpd-titular-de-outro-workspace.test.ts",
+   "tipo": "unit",
+   "linhas": 185,
+   "testa": [],
+   "casos": 8
+  },
+  {
    "arquivo": "src/test/limite-corpo-em-bytes.test.ts",
    "tipo": "unit",
    "linhas": 79,
    "testa": [],
    "casos": 5
+  },
+  {
+   "arquivo": "src/test/llm-gateway-erro-provedor.test.ts",
+   "tipo": "unit",
+   "linhas": 68,
+   "testa": [],
+   "casos": 4
   },
   {
    "arquivo": "src/test/llm-gateway-providers.test.ts",
@@ -2239,6 +2383,15 @@
    "casos": 5
   },
   {
+   "arquivo": "src/test/mfa-codigos-de-recuperacao.test.tsx",
+   "tipo": "unit",
+   "linhas": 51,
+   "testa": [
+    "src/components/security/TwoFactorSetup.tsx"
+   ],
+   "casos": 2
+  },
+  {
    "arquivo": "src/test/middleware-pipeline-desligado.test.ts",
    "tipo": "unit",
    "linhas": 54,
@@ -2287,6 +2440,15 @@
     "src/types/agentTypes.ts"
    ],
    "casos": 4
+  },
+  {
+   "arquivo": "src/test/monitoring-custo-diario.test.ts",
+   "tipo": "unit",
+   "linhas": 58,
+   "testa": [
+    "src/services/monitoringService.ts"
+   ],
+   "casos": 3
   },
   {
    "arquivo": "src/test/monitoring-listagens-paginacao.test.ts",
@@ -2379,6 +2541,15 @@
    "casos": 5
   },
   {
+   "arquivo": "src/test/notebook-podcast-corpus.test.ts",
+   "tipo": "unit",
+   "linhas": 90,
+   "testa": [
+    "supabase/functions/notebook-podcast-generate/corpus.ts"
+   ],
+   "casos": 4
+  },
+  {
    "arquivo": "src/test/notebook-search-service.test.ts",
    "tipo": "unit",
    "linhas": 94,
@@ -2442,6 +2613,22 @@
     "src/services/notificationEngineService.ts"
    ],
    "casos": 16
+  },
+  {
+   "arquivo": "src/test/notification-sender-escopo.test.ts",
+   "tipo": "unit",
+   "linhas": 180,
+   "testa": [],
+   "casos": 6
+  },
+  {
+   "arquivo": "src/test/notifications-drawer-realtime.test.tsx",
+   "tipo": "unit",
+   "linhas": 56,
+   "testa": [
+    "src/components/shared/NotificationsDrawer.tsx"
+   ],
+   "casos": 1
   },
   {
    "arquivo": "src/test/notifications-drawer.test.tsx",
@@ -2617,6 +2804,15 @@
    "casos": 2
   },
   {
+   "arquivo": "src/test/postmortems-gerar-e-filtrar.test.tsx",
+   "tipo": "unit",
+   "linhas": 96,
+   "testa": [
+    "src/pages/PostmortemsPage.tsx"
+   ],
+   "casos": 3
+  },
+  {
    "arquivo": "src/test/pricing-tabela-unica.test.ts",
    "tipo": "unit",
    "linhas": 174,
@@ -2714,6 +2910,13 @@
    "casos": 15
   },
   {
+   "arquivo": "src/test/queue-worker-alvo.test.ts",
+   "tipo": "unit",
+   "linhas": 126,
+   "testa": [],
+   "casos": 3
+  },
+  {
    "arquivo": "src/test/quick-agent-test-modelos-paridade.test.ts",
    "tipo": "unit",
    "linhas": 39,
@@ -2740,6 +2943,13 @@
     "src/components/knowledge/RagDoisEstagiosPanel.tsx"
    ],
    "casos": 3
+  },
+  {
+   "arquivo": "src/test/rag-embed-backfill-cron.test.ts",
+   "tipo": "unit",
+   "linhas": 132,
+   "testa": [],
+   "casos": 2
   },
   {
    "arquivo": "src/test/rag-embed-inquilino-contrato.test.ts",
@@ -2994,7 +3204,7 @@
   {
    "arquivo": "src/test/schema-contract.test.ts",
    "tipo": "contrato",
-   "linhas": 151,
+   "linhas": 141,
    "testa": [],
    "casos": 5
   },
@@ -3028,11 +3238,11 @@
   {
    "arquivo": "src/test/security-service.test.ts",
    "tipo": "unit",
-   "linhas": 312,
+   "linhas": 340,
    "testa": [
     "src/services/securityService.ts"
    ],
-   "casos": 23
+   "casos": 25
   },
   {
    "arquivo": "src/test/segredo-workspace-servidor.test.ts",
@@ -3040,6 +3250,15 @@
    "linhas": 102,
    "testa": [],
    "casos": 10
+  },
+  {
+   "arquivo": "src/test/seguranca-erro-silencioso.test.tsx",
+   "tipo": "unit",
+   "linhas": 39,
+   "testa": [
+    "src/components/security/RateLimitingPanel.tsx"
+   ],
+   "casos": 2
   },
   {
    "arquivo": "src/test/sem-maquete-conhecimento.test.tsx",
@@ -3518,6 +3737,15 @@
    "casos": 5
   },
   {
+   "arquivo": "src/test/slack-dlq-discard-permissao.test.ts",
+   "tipo": "unit",
+   "linhas": 36,
+   "testa": [
+    "supabase/functions/slack-dlq-discard/permissao.ts"
+   ],
+   "casos": 3
+  },
+  {
    "arquivo": "src/test/slack-upsert-chave-natural.test.ts",
    "tipo": "unit",
    "linhas": 147,
@@ -3580,6 +3808,15 @@
     "src/hooks/useAgentSLOTargets.ts"
    ],
    "casos": 7
+  },
+  {
+   "arquivo": "src/test/slo-falhas-por-ferramenta.test.tsx",
+   "tipo": "unit",
+   "linhas": 43,
+   "testa": [
+    "src/components/slo/SloToolFailuresPanel.tsx"
+   ],
+   "casos": 2
   },
   {
    "arquivo": "src/test/slo-fonte-unica.test.ts",
@@ -3672,6 +3909,15 @@
     "src/services/teamsService.ts"
    ],
    "casos": 4
+  },
+  {
+   "arquivo": "src/test/telefonia-sem-dado-inventado.test.tsx",
+   "tipo": "unit",
+   "linhas": 28,
+   "testa": [
+    "src/pages/VoiceTelephonyPage.tsx"
+   ],
+   "casos": 2
   },
   {
    "arquivo": "src/test/template-canvas-preview.test.tsx",
@@ -4054,6 +4300,15 @@
    "casos": 8
   },
   {
+   "arquivo": "src/test/whatsapp-send-dialog-group.test.tsx",
+   "tipo": "unit",
+   "linhas": 37,
+   "testa": [
+    "src/components/deployments/WhatsAppSendDialog.tsx"
+   ],
+   "casos": 1
+  },
+  {
    "arquivo": "src/test/whatsapp-webhook.test.ts",
    "tipo": "unit",
    "linhas": 283,
@@ -4097,6 +4352,15 @@
    "linhas": 45,
    "testa": [],
    "casos": 3
+  },
+  {
+   "arquivo": "src/test/workflow-canvas-salvar-etapas.test.ts",
+   "tipo": "unit",
+   "linhas": 117,
+   "testa": [
+    "src/hooks/use-workflow-persistence.ts"
+   ],
+   "casos": 4
   },
   {
    "arquivo": "src/test/workflow-checkpoint.test.ts",
@@ -4276,11 +4540,11 @@
   {
    "arquivo": "supabase/functions/datahub-query/guardas.test.ts",
    "tipo": "unit",
-   "linhas": 73,
+   "linhas": 88,
    "testa": [
     "supabase/functions/datahub-query/guardas.ts"
    ],
-   "casos": 9
+   "casos": 11
   },
   {
    "arquivo": "supabase/functions/geo-code/geo.test.ts",
@@ -4386,6 +4650,7 @@
   "src/components/dashboard/CostAnomalyWidget.tsx": 1,
   "src/components/datahub/CreateRecordDialog.tsx": 1,
   "src/components/deployments/WhatsAppInboxPanel.tsx": 1,
+  "src/components/deployments/WhatsAppSendDialog.tsx": 1,
   "src/components/evaluations/MetricSamplesPanel.tsx": 1,
   "src/components/integrations/SlackDlqItemsPanel.tsx": 1,
   "src/components/integrations/WhatsAppLiveConsole.tsx": 1,
@@ -4405,8 +4670,10 @@
   "src/components/orchestration/GraphCanvas.tsx": 1,
   "src/components/rbac/AgentPermissionsPanel.tsx": 1,
   "src/components/security/DbPosturePanel.tsx": 1,
+  "src/components/security/RateLimitingPanel.tsx": 1,
   "src/components/security/SecurityEventsPanel.tsx": 1,
   "src/components/security/SecurityMonitoringPanel.tsx": 1,
+  "src/components/security/TwoFactorSetup.tsx": 1,
   "src/components/settings/HuggingFaceTab.tsx": 1,
   "src/components/shared/AnimatedCounter.tsx": 1,
   "src/components/shared/Breadcrumbs.tsx": 1,
@@ -4419,7 +4686,7 @@
   "src/components/shared/LoadingSpinner.tsx": 1,
   "src/components/shared/MetricCard.tsx": 2,
   "src/components/shared/NotificationBell.tsx": 1,
-  "src/components/shared/NotificationsDrawer.tsx": 1,
+  "src/components/shared/NotificationsDrawer.tsx": 2,
   "src/components/shared/OnboardingTour.tsx": 1,
   "src/components/shared/PageHeader.tsx": 1,
   "src/components/shared/PageLoading.tsx": 2,
@@ -4430,7 +4697,9 @@
   "src/components/shared/WorkspaceSwitcher.tsx": 1,
   "src/components/slack/SlackOnboardingWizard.tsx": 1,
   "src/components/slo/SloHourlySeriesPanel.tsx": 1,
+  "src/components/slo/SloToolFailuresPanel.tsx": 1,
   "src/components/super-cerebro/AutoFactsTab.tsx": 1,
+  "src/components/super-cerebro/KnowledgeHealthTab.tsx": 1,
   "src/components/super-cerebro/notebook/LocalGraphView.tsx": 1,
   "src/components/ui/alert.tsx": 1,
   "src/components/ui/badge.tsx": 1,
@@ -4451,7 +4720,7 @@
   "src/config/huggingface.ts": 2,
   "src/config/skill-departments.ts": 6,
   "src/contexts/AuthContext.tsx": 3,
-  "src/data/agentBuilderData.ts": 3,
+  "src/data/agentBuilderData.ts": 4,
   "src/data/agentTemplates.ts": 10,
   "src/data/curatedSkills.ts": 3,
   "src/data/quickAgentTemplates.ts": 3,
@@ -4461,6 +4730,7 @@
   "src/hooks/use-mobile.tsx": 1,
   "src/hooks/use-network-status.ts": 1,
   "src/hooks/use-unsaved-changes.tsx": 1,
+  "src/hooks/use-workflow-persistence.ts": 1,
   "src/hooks/use2FA.ts": 1,
   "src/hooks/useAgentSLOTargets.ts": 3,
   "src/hooks/useCostEstimate.ts": 1,
@@ -4488,7 +4758,7 @@
   "src/lib/invokeWithRetry.ts": 1,
   "src/lib/llm-price-table.generated.ts": 2,
   "src/lib/llmModel.ts": 1,
-  "src/lib/llmPricing.ts": 1,
+  "src/lib/llmPricing.ts": 2,
   "src/lib/logger.ts": 1,
   "src/lib/mcp/mcpClient.ts": 1,
   "src/lib/mcp/mcpRegistry.ts": 1,
@@ -4550,6 +4820,8 @@
   "src/lib/whatsappTarget.ts": 1,
   "src/lib/widget/escapeEmbed.ts": 1,
   "src/lib/wikilink.ts": 1,
+  "src/pages/AIStudioPage.tsx": 1,
+  "src/pages/AgentDebuggerPage.tsx": 1,
   "src/pages/AgentInstalledSkillsPage.tsx": 1,
   "src/pages/AgentSessionsPage.tsx": 1,
   "src/pages/AgentWorkflowsPage.tsx": 1,
@@ -4563,11 +4835,12 @@
   "src/pages/GraphExecutionsPage.tsx": 1,
   "src/pages/KnowledgeManagementPage.tsx": 1,
   "src/pages/OpenclawDeployPage.tsx": 1,
-  "src/pages/PostmortemsPage.tsx": 1,
+  "src/pages/PostmortemsPage.tsx": 2,
   "src/pages/PublicHelpCenterPage.tsx": 1,
   "src/pages/RiskRegisterPage.tsx": 1,
   "src/pages/SettingsPage.tsx": 1,
   "src/pages/TracesTimelinePage.tsx": 1,
+  "src/pages/VoiceTelephonyPage.tsx": 1,
   "src/pages/WebhookEventsPage.tsx": 1,
   "src/services/accountLockoutService.ts": 1,
   "src/services/agentCardService.ts": 2,
@@ -4584,13 +4857,13 @@
   "src/services/batchProcessorService.ts": 2,
   "src/services/billingService.ts": 4,
   "src/services/browserAgentService.ts": 1,
-  "src/services/cerebroService.ts": 2,
+  "src/services/cerebroService.ts": 3,
   "src/services/chatThreadService.ts": 1,
   "src/services/connectorRegistryService.ts": 3,
   "src/services/consentService.ts": 1,
   "src/services/contextTiersService.ts": 3,
   "src/services/costAnomalyService.ts": 1,
-  "src/services/costCalculatorService.ts": 2,
+  "src/services/costCalculatorService.ts": 3,
   "src/services/credentialVaultService.ts": 3,
   "src/services/crmScoringService.ts": 1,
   "src/services/crmService.ts": 1,
@@ -4602,7 +4875,7 @@
   "src/services/deploymentsService.ts": 2,
   "src/services/documentIngestionService.ts": 1,
   "src/services/e2eeService.ts": 1,
-  "src/services/evaluationsService.ts": 3,
+  "src/services/evaluationsService.ts": 4,
   "src/services/executionHistoryService.ts": 3,
   "src/services/fineTuningService.ts": 2,
   "src/services/freezeWindowService.ts": 2,
@@ -4622,7 +4895,7 @@
   "src/services/memoryService.ts": 2,
   "src/services/middlewarePipelineService.ts": 3,
   "src/services/modelRouterService.ts": 1,
-  "src/services/monitoringService.ts": 5,
+  "src/services/monitoringService.ts": 6,
   "src/services/nlpPipelineService.ts": 1,
   "src/services/noteVersionsService.ts": 1,
   "src/services/notebookSearchService.ts": 1,
@@ -4667,7 +4940,7 @@
   "src/services/workflowCheckpointService.ts": 1,
   "src/services/workflowsService.ts": 6,
   "src/services/workspaceContextService.ts": 1,
-  "src/stores/agentBuilderStore.ts": 5,
+  "src/stores/agentBuilderStore.ts": 6,
   "src/stores/oracleStore.ts": 2,
   "src/stores/uiStore.ts": 1,
   "src/stores/workflowStore.ts": 1,
@@ -4684,19 +4957,20 @@
   "supabase/functions/agent-invoke/contrato.ts": 1,
   "supabase/functions/datahub-query/guardas.ts": 1,
   "supabase/functions/geo-code/geo.ts": 1,
+  "supabase/functions/incident-orchestrator/actions.ts": 1,
+  "supabase/functions/notebook-podcast-generate/corpus.ts": 1,
   "supabase/functions/rag-embed-v2/embedder.ts": 1,
   "supabase/functions/skill-harvester/departments.ts": 1,
-  "supabase/functions/skill-harvester/lib.ts": 2
+  "supabase/functions/skill-harvester/lib.ts": 2,
+  "supabase/functions/slack-dlq-discard/permissao.ts": 1
  },
  "sem_teste": {
   "telas": [
    "src/pages/A2APanelPage.tsx",
-   "src/pages/AIStudioPage.tsx",
    "src/pages/AdminPage.tsx",
    "src/pages/AgentAlertsPage.tsx",
    "src/pages/AgentArenaPage.tsx",
    "src/pages/AgentBuilder.tsx",
-   "src/pages/AgentDebuggerPage.tsx",
    "src/pages/AgentDetailPage.tsx",
    "src/pages/AgentEvalsPage.tsx",
    "src/pages/AgentExperimentsPage.tsx",
@@ -4808,7 +5082,6 @@
    "src/pages/VisionAgentsPage.tsx",
    "src/pages/VoiceAgentStudioPage.tsx",
    "src/pages/VoiceAgentsPage.tsx",
-   "src/pages/VoiceTelephonyPage.tsx",
    "src/pages/VulnerabilitiesPage.tsx",
    "src/pages/WidgetBuilderPage.tsx",
    "src/pages/WorkflowsPage.tsx"
@@ -4827,7 +5100,6 @@
    "src/hooks/use-data.ts",
    "src/hooks/use-paginated-query.ts",
    "src/hooks/use-toast.ts",
-   "src/hooks/use-workflow-persistence.ts",
    "src/hooks/useAgentDailyMetrics.ts",
    "src/hooks/useAgentEvals.ts",
    "src/hooks/useAgentExperiments.ts",

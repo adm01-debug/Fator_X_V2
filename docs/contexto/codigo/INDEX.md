@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `415bb07599ab4859b253cf37e1ca3478da3bdf4c` (2026-12-27T13:16:35-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `17efebc71770a4c56f1a7499fe868ee39aec8574` (2026-12-27T14:46:39-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1691), SQL (454), Markdown (200), JavaScript (94), JSON (35), YAML (22), Shell (11), Python (5)
+- linguagens: TypeScript (1730), SQL (454), Markdown (201), JavaScript (94), JSON (35), YAML (22), Shell (11), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,31 +34,31 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2546 |
-| arquivos_codigo | 1789 |
-| linhas_codigo | 385051 |
+| arquivos_total | 2587 |
+| arquivos_codigo | 1828 |
+| linhas_codigo | 392942 |
 | rotas | 153 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
 | itens_menu | 116 |
-| modulos | 81 |
-| componentes | 681 |
+| modulos | 82 |
+| componentes | 683 |
 | hooks | 77 |
 | edge_functions | 89 |
 | tabelas | 307 |
 | migrations | 449 |
 | cron_jobs | 48 |
-| testes | 476 |
+| testes | 508 |
 | workflows | 16 |
 | scripts | 67 |
-| docs_md | 200 |
+| docs_md | 201 |
 
 ## Onde ficam as coisas
 - telas: src/pages (141)
-- componentes: src/components (536), src/pages (141), src/App.tsx (1)
+- componentes: src/components (538), src/pages (141), src/App.tsx (1)
 - hooks: src/hooks (45), src/components (9), src/services (9)
 - servicos_logica: src/services (186), src/lib (110), src/stores (12)
-- testes: co-localizado (*.test) (412), outro (43), e2e/ (9)
+- testes: co-localizado (*.test) (444), outro (43), e2e/ (9)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (25), scripts/inventario (4), scripts/maintenance (4)
@@ -76,20 +76,20 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/charts | 0 | 0 | 12 | 1 | 0 | 0 |
 | components/chat | 0 | 0 | 11 | 1 | 0 | 0 |
 | components/crm | 0 | 0 | 14 | 3 | 4 | 21 |
-| components/dashboard | 0 | 0 | 7 | 8 | 0 | 21 |
+| components/dashboard | 0 | 0 | 7 | 8 | 0 | 24 |
 | components/datahub | 0 | 0 | 20 | 1 | 2 | 0 |
 | components/deployments | 0 | 0 | 5 | 0 | 3 | 6 |
-| components/dialogs | 0 | 0 | 5 | 2 | 4 | 29 |
-| components/integrations | 0 | 0 | 6 | 7 | 5 | 28 |
+| components/dialogs | 0 | 0 | 5 | 2 | 4 | 32 |
+| components/integrations | 0 | 0 | 6 | 7 | 5 | 31 |
 | components/knowledge | 0 | 0 | 13 | 7 | 11 | 24 |
 | components/monitoring | 0 | 0 | 9 | 2 | 1 | 11 |
 | components/oracle | 0 | 0 | 13 | 2 | 1 | 5 |
 | components/rbac | 0 | 0 | 5 | 9 | 0 | 18 |
 | components/security | 0 | 0 | 23 | 8 | 1 | 27 |
-| components/shared | 0 | 0 | 44 | 15 | 6 | 15 |
+| components/shared | 0 | 0 | 44 | 15 | 6 | 16 |
 | components/skills | 0 | 0 | 27 | 7 | 3 | 18 |
 | components/slack | 0 | 0 | 7 | 7 | 5 | 10 |
-| components/super-cerebro | 0 | 0 | 57 | 35 | 11 | 28 |
+| components/super-cerebro | 0 | 0 | 57 | 35 | 12 | 28 |
 | components/tools | 0 | 0 | 8 | 0 | 2 | 0 |
 | components/ui | 0 | 0 | 48 | 4 | 0 | 0 |
 | components/workflows | 0 | 0 | 16 | 11 | 3 | 23 |
@@ -299,7 +299,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `crm-event-dispatch` — tabelas: agent_routing_config, crm_events, trace_events, workspace_members; chamada por 2 arquivo(s) do front
 - `cron-executor` (verify_jwt=false) — tabelas: cron_schedule_executions, cron_schedules; chamada por 1 arquivo(s) do front, por SQL/cron
 - `datahub-mcp-server` — tabelas: -; chamada por 2 arquivo(s) do front
-- `datahub-query` — tabelas: -; chamada por 11 arquivo(s) do front
+- `datahub-query` — tabelas: datahub_sync_state; chamada por 11 arquivo(s) do front
 - `doc-ocr` — tabelas: -; chamada por 0 arquivo(s) do front
 - `doc-parse` — tabelas: audit_events, chunks, collections, document_ingestions, documents; chamada por 1 arquivo(s) do front
 - `doc-rechunk` — tabelas: audit_events, chunks, documents, workspace_members; chamada por 1 arquivo(s) do front
@@ -311,7 +311,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `geo-code` — tabelas: -; chamada por 1 arquivo(s) do front
 - `global-search` — tabelas: agent_eval_datasets, agent_workflows, agents, automation_rules, documents, kb_articles, knowledge_bases; chamada por 1 arquivo(s) do front
 - `graph-execute` — tabelas: agent_graphs, agents, graph_executions, workspace_members; chamada por 1 arquivo(s) do front
-- `guardrails-engine` — tabelas: guardrail_policies; chamada por 0 arquivo(s) do front
+- `guardrails-engine` — tabelas: agents, guardrail_policies; chamada por 0 arquivo(s) do front
 - `guardrails-ml` — tabelas: -; chamada por 1 arquivo(s) do front
 - `health-check` — tabelas: workspaces; chamada por 1 arquivo(s) do front
 - `hf-autotrain` — tabelas: agent_traces, workspace_members; chamada por 1 arquivo(s) do front
@@ -319,13 +319,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `incident-orchestrator` — tabelas: agents, chaos_experiments, incident_playbooks; chamada por 1 arquivo(s) do front
 - `kb-analyze-gaps` — tabelas: kb_query_gaps, knowledge_bases, oracle_history, workspace_members; chamada por 1 arquivo(s) do front
 - `kb-translate-article` — tabelas: kb_articles, kb_translations; chamada por 1 arquivo(s) do front
-- `lgpd-manager` — tabelas: agent_eval_runs, agent_memories, consent_records, data_deletion_requests, security_events, sessions, traces, workspace_members; chamada por 1 arquivo(s) do front
+- `lgpd-manager` — tabelas: agent_eval_runs, agent_memories, consent_records, data_deletion_requests, security_events, sessions, traces, workspace_members, workspaces; chamada por 1 arquivo(s) do front
 - `llm-gateway` — tabelas: agent_traces, agent_usage, agents, audit_events, budgets, model_pricing, session_traces, sessions, trace_events, usage_records, workspace_members; chamada por 3 arquivo(s) do front
 - `memory-manager` — tabelas: agent_memories; chamada por 1 arquivo(s) do front
 - `memory-tools` — tabelas: agent_memories, workspace_members; chamada por 1 arquivo(s) do front
 - `nlp-pipeline` — tabelas: -; chamada por 1 arquivo(s) do front
-- `notebook-podcast-generate` — tabelas: collections, document_ingestions, notebook_notes, notebook_podcasts, workspace_members; chamada por 1 arquivo(s) do front
-- `notification-sender` — tabelas: notification_templates, notifications; chamada por 1 arquivo(s) do front
+- `notebook-podcast-generate` — tabelas: collections, document_ingestions, documents, notebook_notes, notebook_podcasts, workspace_members; chamada por 1 arquivo(s) do front
+- `notification-sender` — tabelas: crm_contacts, notification_templates, notifications, slack_agent_notifications, slack_channel_routes, workspace_members; chamada por 1 arquivo(s) do front
 - `openclaw-proxy` — tabelas: openclaw_events; chamada por 1 arquivo(s) do front
 - `openclaw-webhook` (verify_jwt=false) — tabelas: openclaw_events, openclaw_whatsapp_instances, openclaw_whatsapp_messages, webhook_events; chamada por 0 arquivo(s) do front
 - `oracle-council` — tabelas: -; chamada por 2 arquivo(s) do front
@@ -333,8 +333,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `pg-net-smoke-test` — tabelas: -; chamada por 1 arquivo(s) do front
 - `product-mockup` — tabelas: -; chamada por 1 arquivo(s) do front
 - `queue-worker` — tabelas: queue_items, task_queues; chamada por 1 arquivo(s) do front
-- `quick-agent-test` — tabelas: -; chamada por 3 arquivo(s) do front
-- `rag-embed-backfill` (verify_jwt=false) — tabelas: agent_memories_v2, chunks, documents; chamada por 1 arquivo(s) do front, por SQL/cron
+- `quick-agent-test` — tabelas: -; chamada por 4 arquivo(s) do front
+- `rag-embed-backfill` (verify_jwt=false) — tabelas: agent_memories_v2, chunks, documents; chamada por 2 arquivo(s) do front, por SQL/cron
 - `rag-embed-v2` — tabelas: workspace_members; chamada por 2 arquivo(s) do front
 - `rag-ingest` — tabelas: chunks, documents, workspace_members; chamada por 1 arquivo(s) do front
 - `rag-rerank` — tabelas: -; chamada por 2 arquivo(s) do front
@@ -344,7 +344,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `semantic-search` — tabelas: chunks, documents; chamada por 1 arquivo(s) do front
 - `skill-classify-llm` — tabelas: workspace_members; chamada por 2 arquivo(s) do front
 - `skill-describe-llm` — tabelas: -; chamada por 1 arquivo(s) do front
-- `skill-harvester` — tabelas: skill_harvest_candidates, skill_harvest_runs, user_roles; chamada por 1 arquivo(s) do front
+- `skill-harvester` — tabelas: skill_harvest_candidates, skill_harvest_runs; chamada por 1 arquivo(s) do front
 - `slack-agent-notify` (verify_jwt=false) — tabelas: audit_events, slack_agent_notifications; chamada por 0 arquivo(s) do front, por SQL/cron
 - `slack-alert-dispatcher` — tabelas: audit_events, slack_channel_routes, slack_dispatch_dlq, workspace_members; chamada por 2 arquivo(s) do front, por SQL/cron
 - `slack-dlq-discard` — tabelas: slack_dispatch_dlq; chamada por 1 arquivo(s) do front
@@ -421,12 +421,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 ## Integrações externas
 - SDKs: Sentry, Supabase, react-query, zod
-- hosts mais citados: router.huggingface.co, openrouter.ai, api.openai.com, exemplo.com, qdlnzopxrlsoljcrcmzv.supabase.co, api.anthropic.com, huggingface.co, nexus.promobrindes.com.br, api-inference.huggingface.co, api.supabase.com, app.promobrindes.com.br, generativelanguage.googleapis.com, slack.com, ai.gateway.lovable.dev, api.cohere.ai
+- hosts mais citados: router.huggingface.co, exemplo.com, openrouter.ai, api.openai.com, edge.local, qdlnzopxrlsoljcrcmzv.supabase.co, api.anthropic.com, huggingface.co, nexus.promobrindes.com.br, api-inference.huggingface.co, api.supabase.com, app.promobrindes.com.br, generativelanguage.googleapis.com, slack.com, x.supabase.co
 - webhooks recebidos: cron-executor, eventos-despachante, eventos-inbox, openclaw-webhook, rag-embed-backfill, slack-agent-notify, slack-dlq-retry, slack-events-webhook, webhook-receiver, whatsapp-router, whatsapp-webhook, widget-proxy
 - env de integração (só nomes): ANTHROPIC_API_KEY, COHERE_API_KEY, CRON_SECRET, DEEPSEEK_API_KEY, GITHUB_API_KEY, GITHUB_TOKEN, GOOGLE_MAPS_API_KEY, HERMES_API_KEY, HF_API_TOKEN, HUGGINGFACE_API_KEY, LOVABLE_API_KEY, MAPBOX_ACCESS_TOKEN, OPENAI_API_KEY, OPENCLAW_API_TOKEN, OPENCLAW_WEBHOOK_SECRET, OPENROUTER_API_KEY, PROMO_EVENTOS_WEBHOOK_SECRETS, RESEND_API_KEY, SLACK_ALERT_WEBHOOK_URL, SLACK_BOT_TOKEN, SLACK_DISPATCH_SECRET, SLACK_NOTIFY_SECRET, SLACK_SIGNING_SECRET, VITE_LANGFUSE_SECRET_KEY, VITE_SENTRY_DSN, WHATSAPP_API_KEY, WHATSAPP_API_URL, WHATSAPP_EVOLUTION_TOKEN, WHATSAPP_INSTANCE, WHATSAPP_META_APP_SECRET, WHATSAPP_TWILIO_AUTH_TOKEN, WHATSAPP_ZAPI_TOKEN
 
 ## Permissões / papéis
-- papéis no código: user (65), system (44), button (41), status (33), alert (19), assistant (15), group (11), radio (10), radiogroup (10), admin (9), tab (7), tablist (7), dialog (6), listbox (6), option (6), img (5), progressbar (5), region (4), agent (2), anon (2), combobox (2), editor (2), log (2), navigation (2), searchbox (2), service_role (2), textbox (2), agent_editor (1), agente (1), alertdialog (1), article (1), ausente (1), authenticated (1), banner (1), colaborador (1), finance (1), link (1), list (1), logistics (1), manager (1), menuitem (1), owner (1), presentation (1), purchasing (1), sales (1), separator (1), string (1), sup (1), superadmin (1), support (1), switch (1), tool (1), toolbar (1), viewer (1), workspace_admin (1)
+- papéis no código: user (65), system (44), button (41), status (33), alert (23), assistant (15), group (11), admin (10), radio (10), radiogroup (10), tab (7), tablist (7), dialog (6), listbox (6), option (6), img (5), progressbar (5), region (4), agent (2), anon (2), combobox (2), editor (2), log (2), navigation (2), searchbox (2), service_role (2), textbox (2), agent_editor (1), agente (1), alertdialog (1), article (1), ausente (1), authenticated (1), banner (1), colaborador (1), finance (1), link (1), list (1), logistics (1), manager (1), menuitem (1), owner (1), presentation (1), purchasing (1), sales (1), separator (1), string (1), sup (1), superadmin (1), support (1), switch (1), tool (1), toolbar (1), viewer (1), workspace_admin (1)
 - enums de papel: nenhum
 - guards: src/components/agent-builder/GuardrailsConfig.tsx, src/components/agent-builder/GuardrailsPolicyEditor.tsx, src/components/agent-builder/modules/GuardrailsModule.tsx, src/components/agents/versioning/GuardrailsDiffPanel.tsx, src/components/rbac/AccessControl.tsx, src/components/rbac/ProtectedRoute.tsx, src/components/security/GuardrailPolicies.tsx, src/components/security/GuardrailsLibrary.tsx, src/components/security/GuardrailsSimulator.tsx · rotas protegidas: 46 · públicas: /, /*, /a2a, /ab-test, /agent-evals, /agent-experiments, /agent-sessions, /agents, /agents/:id, /agents/:id/alerts, /agents/:id/traces, /agents/:id/versions, /agents/:id/versions/v/:versionId, /agents/installed-skills, /agents/new, /agents/swarm, /agents/templates, /agents/workflows, /ai-studio, /arena, /automation, /brain, /builder/:id, /chat, /chat/:agentId, /cost-optimizer, /cost-simulator, /creditos-ia, /crm, /data-storage, /datahub, /debugger, /docs/partitioning, /docs/typography, /email-triggers, /entity-resolution, /evaluations, /fine-tuning, /graph-executions, /help/:slug, /help/:slug/:articleSlug, /help/:slug/forum, /help/:slug/forum/:threadId, /knowledge, /knowledge-decay, /knowledge-graph, /knowledge-management, /knowledge-management/article/:id, /llm-cost-by-caller, /marketplace-pro, /mcp-servers, /memory, /mobile-sdk, /monitoring, /monitoring/metrics, /nlp, /observability, /observability/cost-anomalies, /observability/game-days, /observability/game-days/:id/live, /observability/oncall, /observability/playbooks, /observability/postmortems, /observability/postmortems/:id, /observability/slo, /observability/synthetic, /openclaw, /openclaw/templates, /oracle, /orchestration, /portal/agente, /prompts, /prompts/:id, /prompts/experiments, /replay, /reset-password, /routing, /schema-dictionary, /search, /security/chaos-experiments, /share/n, /simulation, /skills, /skills/audit, /skills/composer, /skills/library, /smolagent, /super-cerebro/e2ee-simulacao, /synthetic-data, /system-jobs, /tools, /traces, /vision, /voice, /voice-agents, /voice-telephony, /webhook-events, /widget-builder, /workflows
 - feature flags: ENABLE_AUTO_CLASSIFY, ENABLE_HF_RERANKER, ENABLE_LANGUAGE_DETECTION, ENABLE_ML_INJECTION_CHECK, ENABLE_TOXICITY_CHECK, ENABLE_AGENTIC_GUARDRAIL, ENABLE_EMOTION_DETECTION, ENABLE_HALLUCINATION_CHECK, ENABLE_HF_EMBEDDINGS, ENABLE_KEYPHRASE_EXTRACTION, ENABLE_OUTPUT_TOXICITY, ENABLE_PII_ML, FEATURE_X, nova-tela, novo-inbox
@@ -449,27 +449,27 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 20224 nós · 49933 arestas · 1621 comunidades · grafo do commit `415bb075`
-- comunidades maiores: App.tsx (300), lucide-react (296), input.tsx (279), react (246), vitest (210), mod.ts (206), button.tsx (158), externalClient.ts (145), 7. Achados por tela (143), ref_node_url (141), ref_path (136), authenticateRequest (134)
+- 20443 nós · 50462 arestas · 1620 comunidades · grafo do commit `17efebc7`
+- comunidades maiores: button.tsx (300), badge.tsx (299), mod.ts (256), App.tsx (218), ref_node_fs (196), authenticateRequest (177), react (177), lucide-react (167), externalClient.ts (162), fetchWithTimeout (156), cn (152), BCPPage.tsx (146)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), useWorkspaceId() (src/hooks/use-data.ts), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCerebroStore (src/stores/cerebroStore.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/deployment-manifest.json (65)
+- supabase/deployment-manifest.json (66)
 - docs/qa/05-PROGRESSO.md (21)
 - package-lock.json (19)
-- docs/migration/MATRIZ_EDGE_TABELA.md (17)
+- docs/migration/MATRIZ_EDGE_TABELA.md (18)
+- src/integrations/supabase/types.ts (17)
 - package.json (16)
-- src/integrations/supabase/types.ts (16)
 - .github/workflows/ci.yml (13)
 - .github/workflows/guards.yml (13)
 - scripts/automation.config.json (13)
-- src/App.tsx (10)
-- supabase/functions/datahub-query/index.ts (10)
-- supabase/functions/llm-gateway/index.ts (10)
+- src/App.tsx (11)
+- supabase/functions/datahub-query/index.ts (11)
+- supabase/functions/llm-gateway/index.ts (11)
+- supabase/functions/agent-eval-runner/index.ts (10)
+- supabase/functions/agent-workflow-runner/index.ts (10)
 - AGENTS.md (9)
-- supabase/functions/agent-eval-runner/index.ts (9)
-- supabase/functions/agent-workflow-runner/index.ts (9)
 
 ## Workflows
 - `anti-stale-dependabot.yml` — Anti-stale dependabot (schedule, workflow_dispatch; cron 42 6 * * 5)
@@ -602,10 +602,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/SUBSTITUICAO-BITRIX24.md` — Substituição do Bitrix24 — mapa exaustivo e estado medido (54 linhas)
 - `docs/TYPOGRAPHY-MIGRATION-REPORT.md` — Relatório da Migração de Tipografia — Fator X (79 linhas)
 - `docs/prod-readiness.md` (59 linhas)
-- subpastas de docs/: docs/auditoria-2026-12-14 (24), docs/qa (15), docs/pendencias (14), docs/auditoria-estado-2026-08 (11), docs/adr (10), docs/auditoria-front-2026-12 (10), docs/auditoria-funcionalidades-2026-11 (10), docs/agentes (7), docs/auditoria-design (4), docs/architecture (2), docs/contexto (2), docs/migration (2), docs/runbooks (2), docs/banco (1)
+- subpastas de docs/: docs/auditoria-2026-12-14 (24), docs/qa (15), docs/pendencias (14), docs/auditoria-estado-2026-08 (11), docs/adr (10), docs/auditoria-front-2026-12 (10), docs/auditoria-funcionalidades-2026-11 (10), docs/agentes (7), docs/auditoria-design (4), docs/architecture (2), docs/contexto (2), docs/migration (2), docs/runbooks (2), docs/banco (1), docs/garimpo (1)
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-27 `17efebc` feat(garimpo): traz para a main o trabalho preso na #607, em 15 branches e na #676 (#673)
 - 2026-12-27 `415bb07` feat(agentes): base de conhecimento e regras por agente, OpenClaw e estatística de teste A/B (#672)
 - 2026-12-27 `998a532` feat(edge): contrato 422 unico e versionado nas 89 edges, mais auditoria completa do repositorio (#658)
 - 2026-12-27 `373b32c` chore: atualiza o grafo do Graphify [auto] (#675)
@@ -620,7 +621,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-25 `614a340` chore(db): pausa rotinas de expurgo (#652)
 - 2026-12-25 `91637b1` chore: atualiza o grafo do Graphify [auto] (#651)
 - 2026-12-25 `5289250` chore(graphify): atualiza o grafo e destrava o Guards em PR de graphify-out (#647)
-- 2026-12-24 `ef008cf` fix(slo): não dispara "SLO violado" quando a RPC vem sem números (#645)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

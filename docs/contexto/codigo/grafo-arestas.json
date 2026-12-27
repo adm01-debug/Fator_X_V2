@@ -1131,10 +1131,13 @@
   "src/components/agents/wizard/quickSteps/AgentLivePreviewCard.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
+   "src/components/ui/input.tsx",
    "src/components/ui/tooltip.tsx",
    "src/data/quickAgentTemplates.ts",
    "src/hooks/use-debounce.ts",
    "src/hooks/useCostEstimate.ts",
+   "src/integrations/supabase/externalClient.ts",
+   "src/lib/agente/testeRapido.ts",
    "src/lib/validations/promptSanitizer.ts",
    "src/lib/validations/quickAgentSchema.ts"
   ],
@@ -1387,11 +1390,14 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
+   "src/components/ui/dialog.tsx",
    "src/components/ui/input.tsx",
    "src/components/ui/label.tsx",
+   "src/components/ui/select.tsx",
    "src/hooks/useRBAC.ts",
    "src/lib/vault/formularioCredencial.ts",
-   "src/services/credentialVaultService.ts"
+   "src/services/credentialVaultService.ts",
+   "src/services/types/credentialVaultTypes.ts"
   ],
   "src/components/automation/CronSchedulerPanel.tsx": [
    "src/components/automation/CronVisualEditor.tsx",
@@ -1770,6 +1776,7 @@
    "src/components/ui/input.tsx",
    "src/components/ui/select.tsx",
    "src/config/datahub-columns.ts",
+   "src/config/datahub-write-lock.ts",
    "src/integrations/supabase/externalClient.ts"
   ],
   "src/components/datahub/ConnectionCard.tsx": [
@@ -1783,6 +1790,7 @@
    "src/components/ui/input.tsx",
    "src/components/ui/label.tsx",
    "src/components/ui/select.tsx",
+   "src/config/datahub-write-lock.ts",
    "src/integrations/supabase/externalClient.ts",
    "src/lib/validations/brazilianDocuments.ts"
   ],
@@ -1879,6 +1887,7 @@
   "src/components/datahub/InlineEditCell.tsx": [
    "src/components/ui/input.tsx",
    "src/config/datahub-columns.ts",
+   "src/config/datahub-write-lock.ts",
    "src/integrations/supabase/externalClient.ts",
    "src/lib/a11y.ts"
   ],
@@ -1899,6 +1908,7 @@
    "src/components/ui/tabs.tsx",
    "src/config/datahub-columns.ts",
    "src/config/datahub-entities.ts",
+   "src/config/datahub-write-lock.ts",
    "src/integrations/supabase/externalClient.ts"
   ],
   "src/components/datahub/RecordSubComponents.tsx": [
@@ -2473,6 +2483,14 @@
    "src/components/ui/select.tsx",
    "src/services/agentGraphService.ts"
   ],
+  "src/components/postmortems/GerarPostmortemDialog.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/tabs.tsx",
+   "src/services/postmortemService.ts"
+  ],
   "src/components/prompts/CreateExperimentDialog.tsx": [
    "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/button.tsx",
@@ -2634,6 +2652,7 @@
    "src/services/rateLimitInsightsService.ts"
   ],
   "src/components/security/RateLimitingPanel.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/button.tsx",
    "src/services/securityService.ts"
   ],
@@ -2816,6 +2835,7 @@
    "src/components/ui/button.tsx",
    "src/components/ui/sheet.tsx",
    "src/integrations/supabase/externalClient.ts",
+   "src/lib/notifications/preferencias.ts",
    "src/stores/notificationStore.ts"
   ],
   "src/components/shared/OnboardingTour.tsx": [
@@ -3239,6 +3259,11 @@
    "src/components/ui/select.tsx",
    "src/services/sloHourlyService.ts"
   ],
+  "src/components/slo/SloToolFailuresPanel.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
+   "src/components/ui/badge.tsx",
+   "src/lib/slo/sloService.ts"
+  ],
   "src/components/super-cerebro/AutoExtractionTab.tsx": [
    "src/components/ui/button.tsx",
    "src/components/ui/select.tsx",
@@ -3387,6 +3412,8 @@
    "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
+   "src/hooks/useCurrentWorkspace.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/services/cerebroService.ts"
   ],
   "src/components/super-cerebro/MergeWizardDialog.tsx": [
@@ -4359,6 +4386,8 @@
    "src/pages/ComputerUsePage.tsx",
    "src/pages/CostAnomaliesPage.tsx",
    "src/pages/CreateAgentPage.tsx",
+   "src/pages/CreditosIAAdminPage.tsx",
+   "src/pages/CreditosIAMeusPage.tsx",
    "src/pages/DRDrillsPage.tsx",
    "src/pages/DashboardPage.tsx",
    "src/pages/DataHubPage.tsx",
@@ -4636,8 +4665,10 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
    "src/components/ui/scroll-area.tsx",
-   "src/components/ui/tabs.tsx"
+   "src/components/ui/tabs.tsx",
+   "src/services/agentTracesService.ts"
   ],
   "src/pages/AgentDetailPage.tsx": [
    "src/components/agents/AgentCardViewer.tsx",
@@ -5853,6 +5884,7 @@
    "src/services/postmortemService.ts"
   ],
   "src/pages/PostmortemsPage.tsx": [
+   "src/components/postmortems/GerarPostmortemDialog.tsx",
    "src/components/shared/PageHeader.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -5874,8 +5906,9 @@
    "src/components/ui/input.tsx",
    "src/components/ui/label.tsx",
    "src/components/ui/progress.tsx",
-   "src/components/ui/slider.tsx",
-   "src/components/ui/textarea.tsx"
+   "src/components/ui/select.tsx",
+   "src/hooks/use-data.ts",
+   "src/services/promptExperimentService.ts"
   ],
   "src/pages/PromptEditorPage.tsx": [
    "src/components/rbac/index.ts",
@@ -6039,6 +6072,7 @@
    "src/components/slo/DrilldownAuditPanel.tsx",
    "src/components/slo/SloEdgeFunctionsPanel.tsx",
    "src/components/slo/SloHourlySeriesPanel.tsx",
+   "src/components/slo/SloToolFailuresPanel.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -6459,12 +6493,8 @@
    "src/services/voiceAgentService.ts"
   ],
   "src/pages/VoiceTelephonyPage.tsx": [
-   "src/components/ui/badge.tsx",
-   "src/components/ui/button.tsx",
+   "src/components/shared/EmptyState.tsx",
    "src/components/ui/card.tsx",
-   "src/components/ui/input.tsx",
-   "src/components/ui/label.tsx",
-   "src/components/ui/select.tsx",
    "src/components/ui/tabs.tsx"
   ],
   "src/pages/VulnerabilitiesPage.tsx": [
@@ -6977,6 +7007,7 @@
    "src/hooks/useCurrentWorkspace.ts",
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts",
+   "src/lib/ingestionConfig.ts",
    "src/lib/logger.ts",
    "src/services/llmGatewayService.ts",
    "src/services/types/knowledgeTypes.ts",
@@ -7184,7 +7215,8 @@
    "src/integrations/supabase/types.ts",
    "src/lib/logger.ts",
    "src/lib/supabaseExtended.ts",
-   "src/services/llmGatewayService.ts"
+   "src/services/llmGatewayService.ts",
+   "src/services/rbacService.ts"
   ],
   "src/services/settingsService.ts": [
    "src/integrations/supabase/externalClient.ts",
@@ -7344,6 +7376,7 @@
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts",
    "src/integrations/supabase/types.ts",
+   "src/lib/agentService.ts",
    "src/lib/logger.ts",
    "src/lib/tracing.ts"
   ],
@@ -7492,6 +7525,7 @@
    "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/chaos.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/otel.ts",
    "supabase/functions/_shared/retry.ts",
@@ -7550,6 +7584,7 @@
   ],
   "supabase/functions/cost-calculator/index.ts": [
    "supabase/functions/_shared/ai-provider.ts",
+   "supabase/functions/_shared/cambio.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts"
   ],
@@ -7571,6 +7606,7 @@
   "supabase/functions/crm-event-dispatch/index.ts": [
    "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts"
   ],
   "supabase/functions/cron-executor/index.ts": [
@@ -7583,6 +7619,7 @@
   ],
   "supabase/functions/datahub-mcp-server/index.ts": [
    "supabase/functions/_shared/contracts.ts",
+   "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/validation.ts"
   ],
@@ -7590,7 +7627,8 @@
    "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts",
-   "supabase/functions/_shared/retry.ts"
+   "supabase/functions/_shared/retry.ts",
+   "supabase/functions/datahub-query/guardas.ts"
   ],
   "supabase/functions/doc-ocr/index.ts": [
    "supabase/functions/_shared/edgeTelemetry.ts",
@@ -7672,6 +7710,7 @@
   ],
   "supabase/functions/hf-autotrain/index.ts": [
    "supabase/functions/_shared/contracts.ts",
+   "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/retry.ts"
   ],
@@ -7684,7 +7723,8 @@
    "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
-   "supabase/functions/_shared/mod.ts"
+   "supabase/functions/_shared/mod.ts",
+   "supabase/functions/incident-orchestrator/actions.ts"
   ],
   "supabase/functions/kb-analyze-gaps/index.ts": [
    "supabase/functions/_shared/auth.ts",
@@ -7709,10 +7749,10 @@
    "supabase/functions/_shared/chaos.ts",
    "supabase/functions/_shared/circuitBreaker.ts",
    "supabase/functions/_shared/contracts.ts",
+   "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/hf-config.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/otel.ts",
-   "supabase/functions/_shared/requireEnv.ts",
    "supabase/functions/llm-gateway/providers.ts"
   ],
   "supabase/functions/llm-gateway/providers.ts": [
@@ -7726,7 +7766,8 @@
   ],
   "supabase/functions/llm-gateway/providers/anthropic.ts": [
    "supabase/functions/_shared/retry.ts",
-   "supabase/functions/llm-gateway/types.ts"
+   "supabase/functions/llm-gateway/types.ts",
+   "supabase/functions/llm-gateway/utils.ts"
   ],
   "supabase/functions/llm-gateway/providers/huggingface.ts": [
    "supabase/functions/llm-gateway/types.ts"
@@ -7768,7 +7809,8 @@
    "supabase/functions/_shared/ai-provider.ts",
    "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
-   "supabase/functions/_shared/mod.ts"
+   "supabase/functions/_shared/mod.ts",
+   "supabase/functions/notebook-podcast-generate/corpus.ts"
   ],
   "supabase/functions/notification-sender/index.ts": [
    "supabase/functions/_shared/contracts.ts",
@@ -7819,6 +7861,7 @@
    "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts",
+   "supabase/functions/_shared/queueTargets.ts",
    "supabase/functions/_shared/retry.ts"
   ],
   "supabase/functions/quick-agent-test/index.ts": [
@@ -7922,7 +7965,8 @@
    "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
-   "supabase/functions/_shared/mod.ts"
+   "supabase/functions/_shared/mod.ts",
+   "supabase/functions/slack-dlq-discard/permissao.ts"
   ],
   "supabase/functions/slack-dlq-retry/index.ts": [
    "supabase/functions/_shared/cors.ts",
@@ -7959,6 +8003,7 @@
   ],
   "supabase/functions/smolagent-runtime/index.ts": [
    "supabase/functions/_shared/contracts.ts",
+   "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts"
   ],
   "supabase/functions/synthetic-runner/index.ts": [

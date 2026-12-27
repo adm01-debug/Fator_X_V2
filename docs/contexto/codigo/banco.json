@@ -5646,7 +5646,7 @@
      "agent_id"
     ]
    },
-   "usada_no_front": 29,
+   "usada_no_front": 30,
    "usada_em_edges": [
     "a2a-server",
     "agent-eval-runner",
@@ -5657,6 +5657,7 @@
     "eval-judge",
     "global-search",
     "graph-execute",
+    "guardrails-engine",
     "incident-orchestrator",
     "llm-gateway",
     "test-runner",
@@ -14255,7 +14256,8 @@
    "usada_em_edges": [
     "agent-workflow-runner",
     "crm-cadence-runner",
-    "crm-enrich"
+    "crm-enrich",
+    "notification-sender"
    ],
    "triggers": [
     "update_crm_contacts_updated_at"
@@ -16588,13 +16590,33 @@
    ],
    "fks": [],
    "criada_em": "20261215220000_datahub_sync_state.sql",
+   "colunas_types": {
+    "created_at": "string",
+    "enabled": "boolean",
+    "error": "string | null",
+    "id": "string",
+    "last_sync_at": "string | null",
+    "next_sync_at": "string | null",
+    "records_synced": "number",
+    "records_total": "number",
+    "source_db": "string",
+    "source_table": "string",
+    "status": "string",
+    "updated_at": "string"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
    "usada_no_front": 0,
-   "usada_em_edges": [],
+   "usada_em_edges": [
+    "datahub-query"
+   ],
    "triggers": [
     "datahub_sync_state_touch"
    ],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "dead_letter_queue": {
    "colunas": {
@@ -17435,6 +17457,7 @@
     "doc-parse",
     "doc-rechunk",
     "global-search",
+    "notebook-podcast-generate",
     "rag-embed-backfill",
     "rag-ingest",
     "semantic-search"
@@ -18028,6 +18051,23 @@
    ],
    "fks": [],
    "criada_em": "20261213120000_telemetria_ferramentas_e_edges.sql",
+   "colunas_types": {
+    "agent_id": "string | null",
+    "created_at": "string",
+    "error_message": "string | null",
+    "function_name": "string",
+    "id": "number",
+    "latency_ms": "number | null",
+    "ok": "boolean",
+    "status_code": "number | null",
+    "trace_id": "string | null",
+    "user_id": "string | null",
+    "workspace_id": "string | null"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
    "usada_no_front": 0,
    "usada_em_edges": [
     "_shared"
@@ -18810,6 +18850,20 @@
    ],
    "fks": [],
    "criada_em": "20261215230000_promo_eventos_inbox.sql",
+   "colunas_types": {
+    "dados": "NonNullable<Json>",
+    "evento_id": "string",
+    "ids": "NonNullable<Json>",
+    "ocorrido_em": "string | null",
+    "origem": "string | null",
+    "processado_em": "string | null",
+    "recebido_em": "string",
+    "tipo": "string"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -21269,6 +21323,21 @@
     "user_id->auth"
    ],
    "criada_em": "20261215234500_ia_creditos_carteira.sql",
+   "colunas_types": {
+    "ativo": "boolean",
+    "atualizado_em": "string",
+    "cargo": "string | null",
+    "criado_em": "string",
+    "dp_colaborador_id": "string",
+    "email_corporativo": "string",
+    "identificado_por": "string",
+    "origem_evento_id": "string | null",
+    "user_id": "string | null"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -21318,6 +21387,16 @@
    "indices": [],
    "fks": [],
    "criada_em": "20261215234500_ia_creditos_carteira.sql",
+   "colunas_types": {
+    "efeito": "NonNullable<Json>",
+    "evento_id": "string",
+    "processado_em": "string",
+    "tipo": "string"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -21468,6 +21547,27 @@
     "dp_colaborador_id->ia_credito_colaborador"
    ],
    "criada_em": "20261215234500_ia_creditos_carteira.sql",
+   "colunas_types": {
+    "agente_id": "string | null",
+    "competencia": "string | null",
+    "criado_em": "string",
+    "custo_usd": "number | null",
+    "dp_colaborador_id": "string",
+    "funcao": "string | null",
+    "hash": "string | null",
+    "hash_anterior": "string | null",
+    "id": "string",
+    "modelo": "string | null",
+    "referencia": "string | null",
+    "seq": "number",
+    "sistema_origem": "string | null",
+    "tipo": "string",
+    "tokens": "number"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -21575,6 +21675,22 @@
     "lancamento_id->ia_credito_lancamento"
    ],
    "criada_em": "20261215234500_ia_creditos_carteira.sql",
+   "colunas_types": {
+    "criado_em": "string",
+    "decidido_em": "string | null",
+    "decidido_por": "string | null",
+    "decisao_motivo": "string | null",
+    "dp_colaborador_id": "string",
+    "id": "string",
+    "lancamento_id": "string | null",
+    "motivo": "string",
+    "situacao": "string",
+    "tokens_solicitados": "number"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -21702,6 +21818,26 @@
     "criado_por->auth"
    ],
    "criada_em": "20261215234500_ia_creditos_carteira.sql",
+   "colunas_types": {
+    "carteira_ativa": "boolean",
+    "cota_mensal_padrao_tokens": "number",
+    "cota_por_cargo": "NonNullable<Json>",
+    "criado_em": "string",
+    "criado_por": "string | null",
+    "excecoes": "NonNullable<Json>",
+    "id": "string",
+    "modelo": "string | null",
+    "motivo": "string",
+    "provedor": "string | null",
+    "teto_acumulo_tokens": "number | null",
+    "venda_closer_tokens": "number",
+    "venda_sdr_tokens": "number",
+    "venda_x_reais": "number"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -29713,6 +29849,15 @@
     "user_id->auth"
    ],
    "criada_em": "20261202200000_guard_plataforma_catalogo_global.sql",
+   "colunas_types": {
+    "created_at": "string",
+    "granted_by": "string | null",
+    "user_id": "string"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -31133,6 +31278,16 @@
    ],
    "fks": [],
    "criada_em": "20261204143000_rate_limit_compartilhado.sql",
+   "colunas_types": {
+    "bucket": "string",
+    "created_at": "string",
+    "id": "number",
+    "identifier": "string"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -35405,6 +35560,7 @@
    },
    "usada_no_front": 1,
    "usada_em_edges": [
+    "notification-sender",
     "slack-agent-notify"
    ],
    "triggers": [
@@ -35654,6 +35810,7 @@
    "usada_no_front": 1,
    "usada_em_edges": [
     "crm-cadence-runner",
+    "notification-sender",
     "slack-alert-dispatcher"
    ],
    "triggers": [
@@ -38983,9 +39140,7 @@
     ]
    },
    "usada_no_front": 3,
-   "usada_em_edges": [
-    "skill-harvester"
-   ],
+   "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
    "nao_usada": false
@@ -42571,6 +42726,7 @@
     "llm-gateway",
     "memory-tools",
     "notebook-podcast-generate",
+    "notification-sender",
     "rag-embed-v2",
     "rag-ingest",
     "skill-classify-llm",
@@ -42849,6 +43005,7 @@
    "usada_no_front": 5,
    "usada_em_edges": [
     "health-check",
+    "lgpd-manager",
     "voice-session"
    ],
    "triggers": [
@@ -43201,6 +43358,16 @@
    "usada_em": 1
   },
   {
+   "nome": "ia_credito_portao",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "ia_creditos_consumir",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "increment_skill_installs",
    "definida": true,
    "usada_em": 1
@@ -43221,6 +43388,11 @@
    "usada_em": 1
   },
   {
+   "nome": "is_platform_admin",
+   "definida": true,
+   "usada_em": 3
+  },
+  {
    "nome": "is_user_locked_out",
    "definida": true,
    "usada_em": 1
@@ -43228,7 +43400,7 @@
   {
    "nome": "is_workspace_admin",
    "definida": true,
-   "usada_em": 4
+   "usada_em": 6
   },
   {
    "nome": "learn_agent_skill",

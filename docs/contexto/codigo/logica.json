@@ -371,7 +371,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 1,
+   "usado_por": 5,
    "usado_por_modulos": [
     "components/datahub"
    ],
@@ -556,7 +556,7 @@
     "getTemplatesByCategory"
    ],
    "export_default": null,
-   "linhas": 183,
+   "linhas": 398,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -597,7 +597,7 @@
     "pages",
     "stores"
    ],
-   "coberto_por_testes": 3,
+   "coberto_por_testes": 4,
    "orfao": false
   },
   {
@@ -696,7 +696,7 @@
     "detectPromptVariant"
    ],
    "export_default": null,
-   "linhas": 711,
+   "linhas": 767,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -813,7 +813,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 225,
+   "usado_por": 227,
    "usado_por_modulos": [
     "components/agent-builder",
     "components/agents",
@@ -859,7 +859,7 @@
     "WorkflowStepRun"
    ],
    "export_default": null,
-   "linhas": 148,
+   "linhas": 156,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -887,7 +887,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 18353,
+   "linhas": 18850,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -1106,7 +1106,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_modulos": [
     "components/agents"
    ],
@@ -1254,7 +1254,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 47,
+   "usado_por": 48,
    "usado_por_modulos": [
     "components/agent-builder",
     "components/agents",
@@ -1287,13 +1287,14 @@
     "baixarComoBase64",
     "categorias",
     "pedidoAudio",
+    "pedidoClassificacao",
     "pedidoImagem",
     "pedidoMockup",
     "pedidoOcr",
     "pedidoTts"
    ],
    "export_default": null,
-   "linhas": 133,
+   "linhas": 145,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -1613,9 +1614,10 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_modulos": [
-    "components/knowledge"
+    "components/knowledge",
+    "services"
    ],
    "coberto_por_testes": 1,
    "orfao": false
@@ -1679,7 +1681,7 @@
     "LLM_PRICE_PER_1M"
    ],
    "export_default": null,
-   "linhas": 39,
+   "linhas": 43,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -1754,7 +1756,7 @@
     "hooks",
     "services"
    ],
-   "coberto_por_testes": 1,
+   "coberto_por_testes": 2,
    "orfao": false
   },
   {
@@ -2064,8 +2066,9 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_modulos": [
+    "components/shared",
     "hooks",
     "pages"
    ],
@@ -2396,7 +2399,7 @@
     "prefetchRoute"
    ],
    "export_default": null,
-   "linhas": 123,
+   "linhas": 127,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -3488,7 +3491,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 4,
+   "usado_por": 5,
    "usado_por_modulos": [
     "components/slo",
     "hooks",
@@ -4873,7 +4876,7 @@
     "toggleRoute"
    ],
    "export_default": null,
-   "linhas": 168,
+   "linhas": 167,
    "tabelas": [
     "agent_routing_config"
    ],
@@ -4899,9 +4902,10 @@
     "normalizarConfigSandbox"
    ],
    "export_default": null,
-   "linhas": 92,
+   "linhas": 112,
    "tabelas": [
-    "agent_sandbox_configs"
+    "agent_sandbox_configs",
+    "agents"
    ],
    "rpcs": [],
    "edges": [],
@@ -5079,7 +5083,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 13,
+   "usado_por": 14,
    "usado_por_modulos": [
     "components/agents",
     "lib",
@@ -5220,7 +5224,7 @@
     "transcribeAudio"
    ],
    "export_default": null,
-   "linhas": 141,
+   "linhas": 142,
    "tabelas": [],
    "rpcs": [],
    "edges": [
@@ -5750,7 +5754,7 @@
     "queryTiered"
    ],
    "export_default": null,
-   "linhas": 206,
+   "linhas": 203,
    "tabelas": [
     "agent_memories",
     "chunks",
@@ -5777,7 +5781,7 @@
     "pages",
     "services"
    ],
-   "coberto_por_testes": 2,
+   "coberto_por_testes": 3,
    "orfao": false
   },
   {
@@ -6179,7 +6183,7 @@
     "pages",
     "services"
    ],
-   "coberto_por_testes": 2,
+   "coberto_por_testes": 3,
    "orfao": false
   },
   {
@@ -6733,7 +6737,7 @@
     "toggleDeployment"
    ],
    "export_default": null,
-   "linhas": 136,
+   "linhas": 135,
    "tabelas": [
     "agents",
     "deploy_connections"
@@ -7032,7 +7036,7 @@
     "updateEvaluationRun"
    ],
    "export_default": null,
-   "linhas": 469,
+   "linhas": 475,
    "tabelas": [
     "agents",
     "evaluation_datasets",
@@ -7061,7 +7065,7 @@
     "pages",
     "services"
    ],
-   "coberto_por_testes": 3,
+   "coberto_por_testes": 4,
    "orfao": false
   },
   {
@@ -7755,7 +7759,7 @@
     "updateKnowledgeBase"
    ],
    "export_default": null,
-   "linhas": 555,
+   "linhas": 562,
    "tabelas": [
     "chunks",
     "collections",
@@ -8106,7 +8110,7 @@
     "toggleAlertRule"
    ],
    "export_default": null,
-   "linhas": 241,
+   "linhas": 254,
    "tabelas": [
     "agent_traces",
     "agents",
@@ -8130,7 +8134,7 @@
     "pages",
     "services"
    ],
-   "coberto_por_testes": 5,
+   "coberto_por_testes": 6,
    "orfao": false
   },
   {
@@ -8640,8 +8644,9 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_modulos": [
+    "components/postmortems",
     "pages"
    ],
    "coberto_por_testes": 0,
@@ -8896,7 +8901,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_modulos": [
     "components/prompts",
     "pages"
@@ -9115,7 +9120,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 9,
+   "usado_por": 10,
    "usado_por_modulos": [
     "components/rbac",
     "hooks",
@@ -9528,7 +9533,7 @@
     "toggleGuardrailPolicy"
    ],
    "export_default": null,
-   "linhas": 566,
+   "linhas": 551,
    "tabelas": [
     "api_keys",
     "audit_log",
@@ -9538,6 +9543,7 @@
     "security_events"
    ],
    "rpcs": [
+    "is_workspace_admin",
     "registrar_evento_seguranca"
    ],
    "edges": [],
@@ -10569,8 +10575,9 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 3,
+   "usado_por": 4,
    "usado_por_modulos": [
+    "components/automation",
     "lib/vault",
     "services",
     "services/presets"
@@ -11289,7 +11296,7 @@
     "toggleWorkflowStatus"
    ],
    "export_default": null,
-   "linhas": 517,
+   "linhas": 537,
    "tabelas": [
     "workflow_runs",
     "workflow_steps",
@@ -11385,7 +11392,7 @@
     "useAgentBuilderStore"
    ],
    "export_default": null,
-   "linhas": 690,
+   "linhas": 693,
    "tabelas": [
     "agent_versions",
     "agents",
@@ -11409,7 +11416,7 @@
     "pages",
     "stores"
    ],
-   "coberto_por_testes": 5,
+   "coberto_por_testes": 6,
    "orfao": false
   },
   {

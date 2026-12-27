@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `415bb07599` · branch `main` · 2026-12-27 16:31 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `17efebc717` · branch `main` · 2026-12-27 17:50 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -307,7 +307,7 @@
 | `voice_sessions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
 | `vulnerability_findings` | _(sem COMMENT ON TABLE — significado não documentado)_ | 27 colunas | migration |
 | `webhook_delivery_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
-| … +314 linhas — lista completa em `context.json` | | | |
+| … +315 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -340,8 +340,6 @@ _nenhum item encontrado_
 | status | valor `string` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/skills/observability.ts` |
 | status | valor `erro` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/skills/observability.ts` |
 | status | valor `vazio` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/lib/skills/promptEvidenceLedger.ts` |
-| status | valor `breakpoint` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/AgentDebuggerPage.tsx`<br>`escreve:src/pages/AgentDebuggerPage.tsx` |
-| status | valor `current` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/pages/AgentDebuggerPage.tsx` |
 | status | valor `stable` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/CanaryDeploymentsPage.tsx`<br>`escreve:src/pages/CanaryDeploymentsPage.tsx` |
 | status | valor `Nominal` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/SettingsPage.tsx`<br>`escreve:src/pages/DashboardPage.tsx`<br>`escreve:src/pages/SettingsPage.tsx` |
 | status | valor `Online` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/pages/DashboardPage.tsx` |
@@ -354,12 +352,12 @@ _nenhum item encontrado_
 | status | valor `Active` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/ObservabilityOTelPage.tsx`<br>`escreve:src/pages/ObservabilityOTelPage.tsx` |
 | status | valor `Paused` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/pages/ObservabilityOTelPage.tsx` |
 | status | valor `Inactive` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/pages/ObservabilityOTelPage.tsx` |
+| status | valor `todos` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/PostmortemsPage.tsx`<br>`compara:src/services/skillReclassificationReviewService.ts`<br>`escreve:src/pages/PostmortemsPage.tsx` |
 | status | valor `Aviso` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/pages/SettingsPage.tsx` |
 | status | valor `awaiting_approval` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/workflow-engine-v2/index.ts`<br>`filtra:src/services/approvalService.ts` |
 | status | valor `no_budget` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/services/billingService.ts` |
 | status | valor `misconfigured` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/services/openclawDeployService.ts` |
 | status | valor `number` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/services/skillEnrichmentService.ts`<br>`compara:src/services/skillReclassificationService.ts` |
-| status | valor `todos` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/services/skillReclassificationReviewService.ts` |
 | status | valor `submitted` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/a2a-server/index.ts` |
 | status | valor `sql_generated` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/datahub-query/index.ts` |
 | status | valor `OK` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/geo-code/geo.ts` |
@@ -390,13 +388,6 @@ _nenhum item encontrado_
 | status | valor `browser` para `stage` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/computer-use-execute/index.ts` |
 | status | valor `db_insert` para `stage` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/rag-ingest/index.ts` |
 | status | valor `complete` para `stage` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/rag-ingest/index.ts` |
-| coluna | coluna `event_type` usada no código não existe no schema de `agent_traces` |  |
-| coluna | coluna `knowledge_base_id` usada no código não existe no schema de `documents` |  |
-| coluna | coluna `summary` usada no código não existe no schema de `document_ingestions` |  |
-| coluna | coluna `title` usada no código não existe no schema de `document_ingestions` |  |
-| coluna | coluna `avg_latency_ms` usada no código não existe no schema de `model_pricing` |  |
-| coluna | coluna `context_window` usada no código não existe no schema de `model_pricing` |  |
-| coluna | coluna `label` usada no código não existe no schema de `model_pricing` |  |
 | tabela | tabela `a` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs` |
 | tabela | tabela `contacts` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs`<br>`scripts/ci/gerar-matriz-edge-tabela.unit.mjs` |
 | tabela | tabela `contatos` usada no código não existe nas migrations/types do repo | `scripts/ci/inventario-banco.unit.mjs` |
@@ -421,7 +412,7 @@ _nenhum item encontrado_
 | tabela | tabela `x` usada no código não existe nas migrations/types do repo | `scripts/ci/unbounded-select-ratchet.mjs`<br>`scripts/ci/unbounded-select-ratchet.unit.mjs` |
 | tabela | tabela `y` usada no código não existe nas migrations/types do repo | `scripts/ci/unbounded-select-ratchet.unit.mjs` |
 | rls | `agent_daily_metrics`: acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/services/agentDailyMetricsService.ts` |
-| rls | `agents`: acessada do front (29 arquivo(s)) sem RLS (não encontrado) | `src/components/agent-builder/HandoffPanel.tsx`<br>`src/components/agents/VersionDiffDialog.tsx`<br>`src/components/agents/wizard/QuickCreateWizard.tsx`<br>`src/components/billing/CostOptimizationPanel.tsx` |
+| rls | `agents`: acessada do front (30 arquivo(s)) sem RLS (não encontrado) | `src/components/agent-builder/HandoffPanel.tsx`<br>`src/components/agents/VersionDiffDialog.tsx`<br>`src/components/agents/wizard/QuickCreateWizard.tsx`<br>`src/components/billing/CostOptimizationPanel.tsx` |
 | rls | `audit_log_safe`: acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/services/auditLogService.ts` |
 | rls | `compliance_controls`: front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários | `src/pages/ComplianceFrameworksPage.tsx` |
 | rls | `compliance_controls`: front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `src/pages/ComplianceFrameworksPage.tsx` |
@@ -526,8 +517,8 @@ _nenhum item encontrado_
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/test/hf-config.test.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/test/lgpd-governance.test.ts` |
 | dinâmico | 4 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/_shared/crmNormalize.ts` |
-| dinâmico | 4 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/datahub-mcp-server/index.ts` |
-| dinâmico | 18 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/datahub-query/index.ts` |
+| dinâmico | 5 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/datahub-mcp-server/index.ts` |
+| dinâmico | 19 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/datahub-query/index.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/dr-orchestrator/index.ts` |
 | segurança | função `is_user_locked_out` é SECURITY DEFINER sem `set search_path` (risco de escalação) | `supabase/migrations/20260513175210_4dba7ebe-924a-4906-af1c-31e94145799f.sql` |
 | segurança | função `update_budget_on_usage` é SECURITY DEFINER sem `set search_path` (risco de escalação) | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
