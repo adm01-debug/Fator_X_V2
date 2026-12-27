@@ -49,7 +49,20 @@ export interface EloDeProvedor {
   priority: number;
 }
 
-/** Antes da chamada. Erro na conferência bloqueia: não se gasta o que não se conseguiu conferir. */
+/** Conferência que não respondeu: a IA segue, e o ocorrido fica no log com nome fixo para o alerta achar. */
+function semResposta(quem: QuemPediu, detalhe: unknown): Conferencia {
+  console.error(
+    JSON.stringify({
+      event: 'carteira_ia_sem_resposta',
+      funcao: quem.funcao,
+      com_pessoa: Boolean(quem.userId),
+      detail: detalhe instanceof Error ? detalhe.message : detalhe,
+    }),
+  );
+  return { allowed: true };
+}
+
+/** Antes da chamada. Só barra com a chave de barrar ligada (`aplicavel`) e uma resposta válida que negue. */
 export async function conferirCarteira(
   banco: BancoDaCarteira,
   quem: QuemPediu,
@@ -61,23 +74,16 @@ export async function conferirCarteira(
       p_user_id: quem.userId ?? null,
       p_rotina: !quem.userId,
     });
-    if (error) {
-      // Migration ainda não aplicada: não há carteira, e isso não pode cortar a IA de todo mundo.
-      if (error.code === 'PGRST202') return { allowed: true };
-      console.error('Carteira de IA indisponível:', error.message);
-      return { allowed: false, reason: 'carteira_indisponivel' };
-    }
+    if (error) return semResposta(quem, error.message ?? error.code);
     const carteira = data as RespostaDaCarteira | null;
-    if (typeof carteira?.autorizado !== 'boolean') {
-      console.error('Carteira de IA respondeu fora do formato');
-      return { allowed: false, reason: 'carteira_indisponivel' };
+    if (typeof carteira?.autorizado !== 'boolean' || typeof carteira.aplicavel !== 'boolean') {
+      return semResposta(quem, 'resposta fora do formato');
     }
-    return carteira.autorizado
-      ? { allowed: true, carteira }
-      : { allowed: false, reason: carteira.motivo ?? 'sem_credito', carteira };
+    return carteira.aplicavel && !carteira.autorizado
+      ? { allowed: false, reason: carteira.motivo ?? 'sem_credito', carteira }
+      : { allowed: true, carteira };
   } catch (e) {
-    console.error('Carteira de IA falhou:', e instanceof Error ? e.message : e);
-    return { allowed: false, reason: 'carteira_indisponivel' };
+    return semResposta(quem, e);
   }
 }
 
@@ -102,7 +108,7 @@ export async function registrarNaCarteira(
       p_agente_id: uso.agentId ?? null,
       p_custo_usd: uso.custoUsd ?? null,
     });
-    if (error && error.code !== 'PGRST202') {
+    if (error) {
       console.error('Carteira de IA: consumo não registrado:', error.message);
     }
   } catch (e) {

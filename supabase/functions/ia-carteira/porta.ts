@@ -22,7 +22,7 @@ interface Banco {
   ) => PromiseLike<{ data: unknown; error: { message?: string } | null }>;
 }
 
-/** Por quanto tempo o sistema pode reaproveitar a resposta se o Fator X sair do ar. */
+/** Por quanto tempo a última resposta continua valendo se o Fator X não responder. */
 export const VALIDADE_SEGUNDOS = 900;
 
 /**
@@ -70,7 +70,7 @@ export async function atender(
         });
   const r = data as Record<string, unknown> | null;
   const formato = p.acao === 'autorizar' ? r?.autorizado : r?.registrado;
-  if (error || typeof formato !== 'boolean') {
+  if (error || typeof formato !== 'boolean' || typeof r?.aplicavel !== 'boolean') {
     console.error('ia-carteira:', p.acao, error?.message ?? 'resposta fora do formato');
     return { status: 503, corpo: { error: 'carteira_indisponivel' } };
   }
@@ -90,6 +90,7 @@ export async function atender(
     status: 200,
     corpo: {
       autorizado: r!.autorizado,
+      aplicavel: r!.aplicavel,
       motivo: r!.motivo ?? null,
       saldo_tokens: r!.saldo_tokens ?? null,
       renovacao_em: r!.renovacao_em ?? null,
