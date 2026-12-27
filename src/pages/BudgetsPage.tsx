@@ -30,6 +30,7 @@ import { toast } from 'sonner';
 import { AlertTriangle, DollarSign, Plus, Trash2, TrendingUp } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 interface Budget {
   id: string;
@@ -352,15 +353,22 @@ export default function BudgetsPage() {
                         checked={b.is_active}
                         onCheckedChange={(v) => toggleMut.mutate({ id: b.id, is_active: v })}
                       />
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => {
-                          if (confirm(`Remover orçamento "${b.name}"?`)) deleteMut.mutate(b.id);
-                        }}
-                      >
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
+                      <ConfirmDialog
+                        trigger={
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={`Remover o orçamento ${b.name}`}
+                          >
+                            <Trash2 className="h-4 w-4 text-destructive" />
+                          </Button>
+                        }
+                        title={`Remover o orçamento “${b.name}”?`}
+                        description="O limite de gasto e os avisos automáticos ligados a ele param de valer imediatamente."
+                        confirmLabel="Remover"
+                        variant="destructive"
+                        onConfirm={() => deleteMut.mutate(b.id)}
+                      />
                     </div>
                   </div>
                   <Progress className="mt-3" value={Math.min(100, pct)} />

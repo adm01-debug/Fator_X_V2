@@ -27,6 +27,7 @@ import { listAgentSummaries } from '@/services/agentsService';
 import { getWorkspaceId } from '@/lib/agentService';
 import { handleKeyboardClick } from '@/lib/a11y';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 interface AgentLite {
   id: string;
@@ -152,7 +153,6 @@ export default function AgentOrchestrationPage() {
   }
 
   async function handleDeleteGraph(id: string) {
-    if (!confirm('Excluir este grafo?')) return;
     await agentGraphService.deleteGraph(id);
     setGraphs(graphs.filter((g) => g.id !== id));
     if (activeGraph?.id === id) setActiveGraph(null);
@@ -215,12 +215,21 @@ export default function AgentOrchestrationPage() {
                     {g.nodes.length} nós · {g.edges.length} edges
                   </p>
                 </div>
-                <Trash2
-                  className="h-3 w-3 opacity-0 group-hover:opacity-100 text-destructive"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleDeleteGraph(g.id);
-                  }}
+                <ConfirmDialog
+                  trigger={
+                    <button
+                      type="button"
+                      className="shrink-0 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+                      aria-label={`Excluir o grafo ${g.name}`}
+                    >
+                      <Trash2 className="h-3 w-3 text-destructive" />
+                    </button>
+                  }
+                  title={`Excluir o grafo “${g.name}”?`}
+                  description="O desenho dos nós, as conexões e as execuções registradas deste grafo saem do painel. Não dá para desfazer."
+                  confirmLabel="Excluir"
+                  variant="destructive"
+                  onConfirm={() => void handleDeleteGraph(g.id)}
                 />
               </div>
             ))}

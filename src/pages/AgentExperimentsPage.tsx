@@ -35,6 +35,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 import { useAgents } from '@/hooks/use-data';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import {
   useExperiments,
   useExperimentRuns,
@@ -377,22 +378,29 @@ export default function AgentExperimentsPage() {
                         </Button>
                       </>
                     )}
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="text-destructive hover:text-destructive"
-                      onClick={() => {
-                        if (window.confirm(`Excluir "${selected.name}"?`)) {
-                          deleteExp.mutate({
-                            id: selected.id,
-                            agent_id: selected.agent_id,
-                          });
-                          setSelected(null);
-                        }
+                    <ConfirmDialog
+                      trigger={
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="text-destructive hover:text-destructive"
+                          aria-label={`Excluir o experimento ${selected.name}`}
+                        >
+                          <Trash2 className="size-4 mr-2" /> Excluir
+                        </Button>
+                      }
+                      title={`Excluir o experimento “${selected.name}”?`}
+                      description="O teste A/B e o histórico de execuções das variantes saem do painel. Não dá para desfazer."
+                      confirmLabel="Excluir"
+                      variant="destructive"
+                      onConfirm={() => {
+                        deleteExp.mutate({
+                          id: selected.id,
+                          agent_id: selected.agent_id,
+                        });
+                        setSelected(null);
                       }}
-                    >
-                      <Trash2 className="size-4 mr-2" /> Excluir
-                    </Button>
+                    />
                   </CardContent>
                 </Card>
 

@@ -49,6 +49,7 @@ import {
 } from '@/hooks/useAgentExperiments';
 import { toast } from 'sonner';
 import { MetricCard } from '@/components/shared/MetricCard';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 const STATUS_STYLES: Record<string, { label: string; className: string }> = {
   draft: { label: 'Rascunho', className: 'bg-muted text-muted-foreground' },
@@ -254,17 +255,23 @@ function ExperimentDetail({
               <CheckCircle className="h-3.5 w-3.5" /> Concluir
             </Button>
           )}
-          <Button
-            size="sm"
-            variant="ghost"
-            className="text-destructive hover:text-destructive"
-            onClick={() => {
-              if (confirm('Remover este experimento?'))
-                del.mutate({ id: experiment.id, agent_id: experiment.agent_id });
-            }}
-          >
-            <Trash2 className="h-3.5 w-3.5" />
-          </Button>
+          <ConfirmDialog
+            trigger={
+              <Button
+                size="sm"
+                variant="ghost"
+                className="text-destructive hover:text-destructive"
+                aria-label={`Remover o experimento ${experiment.name ?? experiment.id}`}
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </Button>
+            }
+            title={`Remover o experimento “${experiment.name ?? experiment.id}”?`}
+            description="O teste A/B para de dividir o tráfego e o histórico de execuções das duas variantes some do painel."
+            confirmLabel="Remover"
+            variant="destructive"
+            onConfirm={() => del.mutate({ id: experiment.id, agent_id: experiment.agent_id })}
+          />
         </div>
       </div>
 

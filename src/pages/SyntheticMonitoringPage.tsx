@@ -42,6 +42,7 @@ import {
   type SyntheticSummary,
 } from '@/services/syntheticService';
 import { getWorkspaceId } from '@/lib/agentService';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 function Sparkline({ data }: { data: SyntheticSummary['recent'] }) {
   if (!data.length) return <div className="text-meta text-muted-foreground">Sem dados</div>;
@@ -90,7 +91,6 @@ function CheckCard({ check, onChanged }: { check: SyntheticCheck; onChanged: () 
   };
 
   const handleDelete = async () => {
-    if (!confirm(`Remover check "${check.name}"?`)) return;
     try {
       await deleteSyntheticCheck(check.id);
       toast.success('Check removido');
@@ -153,9 +153,23 @@ function CheckCard({ check, onChanged }: { check: SyntheticCheck; onChanged: () 
           <Button variant="outline" size="sm" onClick={handleRun}>
             <Play className="w-3.5 h-3.5 mr-1.5" /> Executar agora
           </Button>
-          <Button variant="ghost" size="sm" onClick={handleDelete} className="text-destructive">
-            <Trash2 className="w-3.5 h-3.5" />
-          </Button>
+          <ConfirmDialog
+            trigger={
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-destructive"
+                aria-label={`Remover o check ${check.name}`}
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </Button>
+            }
+            title={`Remover o check “${check.name}”?`}
+            description="O monitoramento 24/7 deste endereço para e o histórico de disponibilidade dele sai do painel."
+            confirmLabel="Remover"
+            variant="destructive"
+            onConfirm={() => void handleDelete()}
+          />
         </div>
       </CardContent>
     </Card>

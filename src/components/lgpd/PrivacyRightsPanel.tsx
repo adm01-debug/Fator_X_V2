@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import {
   anonymizeMyData,
   deleteMyData,
@@ -195,29 +196,29 @@ export function PrivacyRightsPanel() {
             Anonimizar
           </Button>
 
-          <Button
-            size="sm"
+          <ConfirmDialog
+            trigger={
+              <Button
+                size="sm"
+                variant="destructive"
+                className="gap-1"
+                disabled={busy}
+                aria-label={`Excluir ${SCOPE_LABELS[scope]} agora`}
+              >
+                {deleteNow.isPending ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Trash2 className="h-3.5 w-3.5" />
+                )}
+                Excluir agora
+              </Button>
+            }
+            title={`Excluir ${SCOPE_LABELS[scope]} agora?`}
+            description="Isto apaga os registros de verdade, sem volta. A exclusão passa a constar na sua solicitação LGPD."
+            confirmLabel="Excluir agora"
             variant="destructive"
-            className="gap-1"
-            disabled={busy}
-            onClick={() => {
-              const alvo = SCOPE_LABELS[scope];
-              if (
-                window.confirm(
-                  `Excluir ${alvo} agora apaga os registros de verdade, sem volta. Confirma?`,
-                )
-              ) {
-                deleteNow.mutate();
-              }
-            }}
-          >
-            {deleteNow.isPending ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <Trash2 className="h-3.5 w-3.5" />
-            )}
-            Excluir agora
-          </Button>
+            onConfirm={() => deleteNow.mutate()}
+          />
         </div>
       </div>
 

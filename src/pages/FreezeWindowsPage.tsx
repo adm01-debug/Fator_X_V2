@@ -36,6 +36,7 @@ import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import {
   Dialog,
   DialogContent,
@@ -370,17 +371,18 @@ export default function FreezeWindowsPage() {
                       onCheckedChange={(v) => toggleEmergency.mutate({ id: w.id, allow: v })}
                     />
                   </div>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => {
-                      if (window.confirm(`Remover janela "${w.name}"?`)) {
-                        remove.mutate(w.id);
-                      }
-                    }}
-                  >
-                    <Trash2 className="size-4 text-destructive" />
-                  </Button>
+                  <ConfirmDialog
+                    trigger={
+                      <Button variant="ghost" size="icon" aria-label={`Remover a janela ${w.name}`}>
+                        <Trash2 className="size-4 text-destructive" />
+                      </Button>
+                    }
+                    title={`Remover a janela “${w.name}”?`}
+                    description="As mudanças deixam de ser seguras dentro desse horário e a exceção de emergência se perde."
+                    confirmLabel="Remover"
+                    variant="destructive"
+                    onConfirm={() => remove.mutate(w.id)}
+                  />
                 </div>
               </div>
             );

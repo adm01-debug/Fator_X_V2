@@ -1891,7 +1891,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE '(^|[^a-zA-Z.])(window\.)?(confirm|prompt)\(' src --include=*.tsx --include=*.ts` não mostra chamada da caixa nativa.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** E053
-- **Status:** [ ]
+- **Nota:** 36 `confirm()` trocados pelo `ConfirmDialog` em 34 arquivos (super-cérebro, LGPD, agent-builder, agentes, e 21 páginas). O `ConfirmDialog` ganhou modo controlado (`open`/`onOpenChange`) e `trigger`/`description` opcionais para o caso do store. O `window.confirm` de conflito de versão em `agentBuilderStore.ts` subiu para `AgentBuilderLayout` via `versionConflict`, e `saveAgent` passou a aceitar `{ overwrite, isDraft }`; os 2 testes que espionavam `window.confirm` foram ajustados. `VendorsPage` (reativar) e `PromptModule` (rollback) usam `variant="default"` por não serem destrutivos. Os 9 `window.prompt()` seguem para a etapa E124+ (caixas de entrada). `grep confirm(` em `src` só casa o comentário do próprio componente.
+- **Status:** [x]
 
 ### E124 — Escrever o que fazer nas mensagens de erro
 

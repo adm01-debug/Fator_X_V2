@@ -31,6 +31,7 @@ import { toast } from 'sonner';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 type ChaosExp = {
   id: string;
@@ -141,7 +142,6 @@ export default function ChaosExperimentsPage() {
   };
 
   const remove = async (id: string) => {
-    if (!confirm('Excluir experimento?')) return;
     const { error } = await import('@/integrations/supabase/client').then((m) =>
       m.supabase.from('chaos_experiments').delete().eq('id', id),
     );
@@ -264,9 +264,22 @@ export default function ChaosExperimentsPage() {
                       {!expired && (
                         <Switch checked={exp.enabled} onCheckedChange={() => toggle(exp)} />
                       )}
-                      <Button size="sm" variant="ghost" onClick={() => remove(exp.id)}>
-                        <Trash2 className="h-3 w-3" />
-                      </Button>
+                      <ConfirmDialog
+                        trigger={
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            aria-label={`Excluir o experimento ${exp.name}`}
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </Button>
+                        }
+                        title={`Excluir o experimento “${exp.name}”?`}
+                        description="O experimento de caos e o histórico de efeitos dele saem da lista. Não dá para desfazer."
+                        confirmLabel="Excluir"
+                        variant="destructive"
+                        onConfirm={() => void remove(exp.id)}
+                      />
                     </div>
                   </div>
                 );

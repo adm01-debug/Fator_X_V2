@@ -25,6 +25,7 @@ import {
 import { toast } from 'sonner';
 import type { DbRow } from '@/types/dbRow';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 interface Props {
   current: { copyPrompt: boolean; copyTools: boolean; copyModel: boolean };
@@ -285,18 +286,24 @@ export function RestorePresetMenu({ current, onApply, onPresetsLoaded, disabled 
                 >
                   <Star className={`h-3 w-3 ${p.is_default ? 'fill-current' : ''}`} aria-hidden />
                 </button>
-                <button
-                  type="button"
-                  className="p-1 rounded hover:bg-destructive/10 text-muted-foreground/40 hover:text-destructive opacity-0 group-hover:opacity-100"
-                  onClick={() => {
-                    if (confirm(`Apagar o preset "${p.name}"?`)) deleteMut.mutate(p.id);
-                  }}
-                  disabled={deleteMut.isPending}
-                  title="Apagar preset"
-                  aria-label={`Apagar preset ${p.name}`}
-                >
-                  <Trash2 className="h-3 w-3" aria-hidden />
-                </button>
+                <ConfirmDialog
+                  trigger={
+                    <button
+                      type="button"
+                      className="p-1 rounded hover:bg-destructive/10 text-muted-foreground/40 hover:text-destructive opacity-0 group-hover:opacity-100"
+                      disabled={deleteMut.isPending}
+                      title="Apagar preset"
+                      aria-label={`Apagar preset ${p.name}`}
+                    >
+                      <Trash2 className="h-3 w-3" aria-hidden />
+                    </button>
+                  }
+                  title={`Apagar o preset “${p.name}”?`}
+                  description="O conjunto de ajustes salvos sai do menu de presets. As configurações já aplicadas ao agente ficam como estão."
+                  confirmLabel="Apagar"
+                  variant="destructive"
+                  onConfirm={() => deleteMut.mutate(p.id)}
+                />
               </div>
             );
           })}
