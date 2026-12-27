@@ -60,6 +60,7 @@ export default function ReplayForkPage() {
     { id: string; agent_id: string; count: number; start: string }[]
   >([]);
   const [snapshots, setSnapshots] = useState<Snapshot[]>([]);
+  const [agentNames, setAgentNames] = useState<Record<string, string>>({});
   const [selectedExec, setSelectedExec] = useState<string | null>(null);
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -101,6 +102,7 @@ export default function ReplayForkPage() {
         byExec.get(key)!.count++;
       }
       setExecutions(Array.from(byExec.values()));
+      setAgentNames(await replayForkService.agentNames());
     } catch (e) {
       logger.error('Failed to load snapshots', e);
     } finally {
@@ -119,6 +121,11 @@ export default function ReplayForkPage() {
     loadSnapshots();
     loadForks();
   }, [loadSnapshots, loadForks]);
+
+  // A execução mais recente já vem aberta: a tela nunca começa vazia.
+  useEffect(() => {
+    if (selectedExec === null && executions.length > 0) setSelectedExec(executions[0].id);
+  }, [executions, selectedExec]);
 
   const execSnapshots = useMemo(
     () =>
@@ -239,7 +246,7 @@ export default function ReplayForkPage() {
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1600px] mx-auto animate-page-enter">
       <PageHeader
         title="Replay & Fork"
-        description="Time-travel debugging visual — replay determinístico de execuções com fork a partir de qualquer step (estilo LangGraph Studio)."
+        description="Repita uma execução passo a passo e crie uma variação a partir de qualquer etapa, para comparar resultados."
         actions={
           <div className="flex gap-2">
             <Button
@@ -259,7 +266,7 @@ export default function ReplayForkPage() {
         }
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr_320px] gap-4">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[240px_minmax(0,1fr)]">
         {/* LEFT: executions list */}
         <Card>
           <CardHeader className="pb-3">
@@ -304,9 +311,9 @@ export default function ReplayForkPage() {
                       }}
                       className={`w-full text-left p-3 hover:bg-muted/40 transition-colors ${selectedExec === e.id ? 'bg-primary/8' : ''}`}
                     >
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="text-meta font-mono text-muted-foreground truncate">
-                          {e.id.slice(0, 14)}...
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <span className="text-body-sm font-medium text-foreground truncate">
+                          {agentNames[e.agent_id] ?? 'Agente sem nome'}
                         </span>
                         {forkCount > 0 && (
                           <Badge variant="outline" className="text-[9px] h-4 px-1 gap-1">
@@ -318,8 +325,18 @@ export default function ReplayForkPage() {
                       <div className="text-meta text-muted-foreground mt-1 flex items-center gap-2 flex-wrap">
                         <span>{e.count} steps</span>
                         <span>·</span>
-                        <span>{new Date(e.start).toLocaleString('pt-BR')}</span>
+                        <span>
+                          {new Date(e.start).toLocaleString('pt-BR', {
+                            day: '2-digit',
+                            month: '2-digit',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </span>
                       </div>
+                      <span className="mt-1 block font-mono text-caption text-muted-foreground/60">
+                        {e.id.slice(0, 14)}…
+                      </span>
                     </button>
                   );
                 })}

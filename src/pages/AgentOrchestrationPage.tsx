@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 import {
   Dialog,
   DialogContent,
@@ -188,9 +189,9 @@ export default function AgentOrchestrationPage() {
         }
       />
 
-      <div className="grid grid-cols-12 gap-4">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Sidebar grafos */}
-        <Card className="col-span-3">
+        <Card className="lg:col-span-3">
           <CardHeader>
             <CardTitle className="text-body-sm">Grafos ({graphs.length})</CardTitle>
           </CardHeader>
@@ -227,7 +228,7 @@ export default function AgentOrchestrationPage() {
         </Card>
 
         {/* Canvas + execution */}
-        <div className="col-span-6 space-y-4">
+        <div className={cn('space-y-4 lg:col-span-6', !activeGraph && 'lg:col-span-9')}>
           {activeGraph ? (
             <>
               <Card>
@@ -296,7 +297,7 @@ export default function AgentOrchestrationPage() {
         </div>
 
         {/* Painel direito */}
-        <div className="col-span-3 space-y-4">
+        <div className="space-y-4 lg:col-span-3">
           {activeGraph && (
             <NodeConfigPanel
               node={selectedNode}
