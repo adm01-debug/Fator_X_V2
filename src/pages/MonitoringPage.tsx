@@ -60,6 +60,7 @@ import { MiddlewarePipelinePanel } from '@/components/monitoring/MiddlewarePipel
 import { RetryEnginePanel } from '@/components/monitoring/RetryEnginePanel';
 import { GenAIProtocolPanel } from '@/components/monitoring/GenAIProtocolPanel';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 const PIE_COLORS = [
   'hsl(var(--primary))',
@@ -93,7 +94,13 @@ export default function MonitoringPage() {
     queryFn: () => getAgentsForFilter(),
   });
   const agentsList = agentsResult.data;
-  const { data: traces = [], isLoading } = useQuery({
+  const {
+    data: traces = [],
+    isLoading,
+    isError: tracesError,
+    error: tracesErrorObj,
+    refetch: refetchTraces,
+  } = useQuery({
     queryKey: ['agent_traces', agentFilter],
     queryFn: () => getAgentTraces({ agentId: agentFilter !== 'all' ? agentFilter : undefined }),
   });
@@ -191,39 +198,39 @@ export default function MonitoringPage() {
         title="Monitoramento"
         description="Central de telemetria em tempo real. Monitore saúde, latência e custos de toda a"
         actions={
-            <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <Select value={agentFilter} onValueChange={setAgentFilter}>
-            <SelectTrigger className="h-9 w-[200px] rounded-lg border-border/50 bg-background/50 text-body-sm font-medium transition-all hover:border-primary/30">
-            <Filter className="h-4 w-4 mr-2 text-muted-foreground" />
-            <SelectValue placeholder="Filtrar Agente" />
-            </SelectTrigger>
-            <SelectContent className="rounded-xl border-border/40">
-            <SelectItem value="all">Todos os Agentes</SelectItem>
-            {agentsList.map((a) => (
-            <SelectItem key={a.id} value={String(a.id)}>
-            {String(a.name)}
-            </SelectItem>
-            ))}
-            {agentsResult.total > agentsList.length && (
-            <p className="px-2 py-1.5 text-meta text-muted-foreground">
-            Mostrando {agentsList.length} de {agentsResult.total} agentes
-            </p>
-            )}
-            </SelectContent>
+              <SelectTrigger className="h-9 w-[200px] rounded-lg border-border/50 bg-background/50 text-body-sm font-medium transition-all hover:border-primary/30">
+                <Filter className="h-4 w-4 mr-2 text-muted-foreground" />
+                <SelectValue placeholder="Filtrar Agente" />
+              </SelectTrigger>
+              <SelectContent className="rounded-xl border-border/40">
+                <SelectItem value="all">Todos os Agentes</SelectItem>
+                {agentsList.map((a) => (
+                  <SelectItem key={a.id} value={String(a.id)}>
+                    {String(a.name)}
+                  </SelectItem>
+                ))}
+                {agentsResult.total > agentsList.length && (
+                  <p className="px-2 py-1.5 text-meta text-muted-foreground">
+                    Mostrando {agentsList.length} de {agentsResult.total} agentes
+                  </p>
+                )}
+              </SelectContent>
             </Select>
             <Button
-            variant="outline"
-            size="lg"
-            disabled={filteredTraces.length === 0}
-            onClick={() => {
-            exportTracesCsv(filteredTraces as unknown as Record<string, unknown>[]);
-            toast.success(`${filteredTraces.length} traces exportados`);
-            }}
-            className="h-9 gap-2 rounded-lg border-border/40"
+              variant="outline"
+              size="lg"
+              disabled={filteredTraces.length === 0}
+              onClick={() => {
+                exportTracesCsv(filteredTraces as unknown as Record<string, unknown>[]);
+                toast.success(`${filteredTraces.length} traces exportados`);
+              }}
+              className="h-9 gap-2 rounded-lg border-border/40"
             >
-            <BarChart3 className="h-5 w-5" /> Exportar Dados
+              <BarChart3 className="h-5 w-5" /> Exportar Dados
             </Button>
-            </div>
+          </div>
         }
       />
 
@@ -232,64 +239,64 @@ export default function MonitoringPage() {
       <Tabs defaultValue="traces" className="space-y-6">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <TabsList className="h-auto w-full flex-wrap justify-start gap-1 rounded-xl border border-border/40 bg-muted/50 p-1 lg:w-auto">
-          <TabsTrigger
-            value="traces"
-            className="rounded-lg px-3 py-2 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
-          >
-            Traces
-          </TabsTrigger>
-          <TabsTrigger
-            value="sessions"
-            className="rounded-lg px-3 py-2 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
-          >
-            <Layers className="h-4 w-4" /> Sessões{' '}
-            {sessions.length > 0 && (
-              <Badge className="bg-primary/10 text-primary border-none font-bold text-meta ml-1">
-                {sessions.length}
-              </Badge>
-            )}
-          </TabsTrigger>
-          <TabsTrigger
-            value="alerts"
-            className="rounded-lg px-3 py-2 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
-          >
-            Alertas{' '}
-            {unresolvedCount > 0 && (
-              <Badge variant="destructive" className="font-bold text-meta ml-1">
-                {unresolvedCount}
-              </Badge>
-            )}
-          </TabsTrigger>
-          <TabsTrigger
-            value="tracing"
-            className="rounded-lg px-3 py-2 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
-          >
-            <Zap className="h-4 w-4" /> Tracing
-          </TabsTrigger>
-          <TabsTrigger
-            value="vitals"
-            className="rounded-lg px-3 py-2 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
-          >
-            ⚡ Vitals
-          </TabsTrigger>
-          <TabsTrigger
-            value="middleware"
-            className="rounded-lg px-3 py-2 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
-          >
-            <Layers className="h-4 w-4" /> Middleware
-          </TabsTrigger>
-          <TabsTrigger
-            value="resilience"
-            className="rounded-lg px-3 py-2 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
-          >
-            <Shield className="h-4 w-4" /> Resiliência
-          </TabsTrigger>
-          <TabsTrigger
-            value="protocolo"
-            className="rounded-lg px-3 py-2 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
-          >
-            <Radio className="h-4 w-4" /> Protocolo GenAI
-          </TabsTrigger>
+            <TabsTrigger
+              value="traces"
+              className="rounded-lg px-3 py-2 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
+            >
+              Traces
+            </TabsTrigger>
+            <TabsTrigger
+              value="sessions"
+              className="rounded-lg px-3 py-2 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
+            >
+              <Layers className="h-4 w-4" /> Sessões{' '}
+              {sessions.length > 0 && (
+                <Badge className="bg-primary/10 text-primary border-none font-bold text-meta ml-1">
+                  {sessions.length}
+                </Badge>
+              )}
+            </TabsTrigger>
+            <TabsTrigger
+              value="alerts"
+              className="rounded-lg px-3 py-2 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
+            >
+              Alertas{' '}
+              {unresolvedCount > 0 && (
+                <Badge variant="destructive" className="font-bold text-meta ml-1">
+                  {unresolvedCount}
+                </Badge>
+              )}
+            </TabsTrigger>
+            <TabsTrigger
+              value="tracing"
+              className="rounded-lg px-3 py-2 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
+            >
+              <Zap className="h-4 w-4" /> Tracing
+            </TabsTrigger>
+            <TabsTrigger
+              value="vitals"
+              className="rounded-lg px-3 py-2 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
+            >
+              ⚡ Vitals
+            </TabsTrigger>
+            <TabsTrigger
+              value="middleware"
+              className="rounded-lg px-3 py-2 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
+            >
+              <Layers className="h-4 w-4" /> Middleware
+            </TabsTrigger>
+            <TabsTrigger
+              value="resilience"
+              className="rounded-lg px-3 py-2 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
+            >
+              <Shield className="h-4 w-4" /> Resiliência
+            </TabsTrigger>
+            <TabsTrigger
+              value="protocolo"
+              className="rounded-lg px-3 py-2 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
+            >
+              <Radio className="h-4 w-4" /> Protocolo GenAI
+            </TabsTrigger>
           </TabsList>
           <AdvancedTraceFilters filters={traceFilters} onChange={setTraceFilters} />
         </div>
@@ -299,6 +306,12 @@ export default function MonitoringPage() {
             <div className="flex items-center justify-center py-20">
               <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
             </div>
+          ) : tracesError ? (
+            <QueryErrorState
+              error={tracesErrorObj}
+              onRetry={() => refetchTraces()}
+              title="Não foi possível carregar os traces"
+            />
           ) : filteredTraces.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center">
               <Activity className="h-12 w-12 text-muted-foreground mb-4" />

@@ -1787,7 +1787,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Com a resposta do banco forçada a 500, cada uma das telas mostra "Tentar de novo" e não a frase de vazio.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Reaproveitado o `QueryErrorState` que já existia (etapa 223 do `docs/qa/04-PLANO.md`) em vez de criar outro componente. `isError` agora vem antes do vazio nas 14 páginas: agentes, aprovações, painel, equipe, prompts, conhecimento, faturamento, monitoramento, fluxos (aviso de que os modelos de exemplo estão sendo exibidos), orçamentos, CRM, configurações, editor de prompt e detalhe do agente. `tsc` e `eslint` limpos; suíte `src/test` com 7334/7341 — as 7 falhas são timeouts de carga que passam isolados (70/70).
 
 ### E117 — Mostrar o erro nas demais telas de consulta
 
