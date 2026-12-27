@@ -4,13 +4,13 @@
   "legacy_unmanaged_functions": [],
   "config": {
     "path": "supabase/config.toml",
-    "sha256": "85c9204163583102a11526a8a5443b9fb480bfeeb1c5f0de1047dda4c560d40c"
+    "sha256": "93b6562229bcea777186c81f85008a239f25348307a9db134ab7d5445aa79b6c"
   },
   "summary": {
     "function_count": 89,
     "source_file_count": 140,
-    "verify_jwt_true": 77,
-    "verify_jwt_false": 12
+    "verify_jwt_true": 76,
+    "verify_jwt_false": 13
   },
   "source_files": [
     {
@@ -1110,8 +1110,8 @@
     {
       "name": "crm-cadence-runner",
       "entrypoint": "supabase/functions/crm-cadence-runner/index.ts",
-      "verify_jwt": true,
-      "source_sha256": "a7ddd6f3f1b2cb533d124481bc1dc3d64ddb6c0ca742f5a4d5b36ebd232c162f",
+      "verify_jwt": false,
+      "source_sha256": "5720a6093f89e3c47409334a753a0daf7c46bf63deca4d0ed0c745ed716f1e54",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -3066,5 +3066,5 @@
       ]
     }
   ],
-  "manifest_sha256": "6fe40e7db0fe362d60e058a84c8dd8b22f8dbd4163aa87d35779343811d05124"
+  "manifest_sha256": "df43c844176ee6c17752acdb7e581882a8be2c45102244f5287dec68ba58688d"
 }
