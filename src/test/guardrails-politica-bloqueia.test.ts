@@ -32,9 +32,9 @@ describe('177 — política de guardrail bloqueia a chamada', () => {
   });
 
   it('engine fora do ar não inventa bloqueio', () => {
-    expect(gateway).toMatch(
-      /catch \(err\) \{[\s\S]{0,200}return \{ blocked: false, triggered: \[\] \}/,
-    );
+    // O comportamento é provado em `lote2-e4-gateway.test.ts`.
+    expect(gateway).toMatch(/const semPolitica = \{ blocked: false, triggered: \[\]/);
+    expect(gateway).toMatch(/catch \(err\) \{[\s\S]{0,200}return semPolitica;/);
   });
 
   it('o engine lê a política do workspace e mantém o padrão do rail ausente', () => {

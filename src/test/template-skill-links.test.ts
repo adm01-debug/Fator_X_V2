@@ -67,16 +67,41 @@ describe('template ↔ skill links', () => {
     }
   });
 
+  /**
+   * Para cada template, a melhor skill do catálogo contra a mesma skill vestida de coletânea.
+   * Só as duas no registry: com o catálogo inteiro a coletânea nunca entrava no top 6, e as
+   * asserções sobre ela não rodavam para nenhum dos templates.
+   */
+  const pares = AGENT_TEMPLATES.map((template) => {
+    const original = linkSkillsToTemplate(template, registry, 1)[0].skill;
+    const coletanea = {
+      ...original,
+      id: genericSkill.id,
+      name: `awesome ${original.name}`,
+      slug: `awesome-${original.slug}`,
+    };
+    return {
+      id: template.id,
+      original,
+      links: linkSkillsToTemplate(template, [coletanea, original], 2),
+    };
+  });
+
   it('nunca marca coletâneas como vínculo forte', () => {
-    const comGenerica = [...registry, genericSkill];
-    for (const template of AGENT_TEMPLATES) {
-      const links = linkSkillsToTemplate(template, comGenerica, 6);
+    for (const { id, original, links } of pares) {
+      const forte = links.find((l) => l.skill.id === original.id);
       const generica = links.find((l) => l.skill.id === genericSkill.id);
-      if (generica) expect(generica.isStrongMatch).toBe(false);
+      expect(forte?.isStrongMatch, id).toBe(true);
+      expect(generica, `${id}: a coletânea sumiu e nada seria afirmado`).toBeDefined();
+      expect(generica?.isStrongMatch, id).toBe(false);
+      expect(generica?.score, `${id}: sem penalidade`).toBeLessThan(forte!.score / 2);
     }
   });
 
   it('mantém a coletânea fora do topo do ranking', () => {
+    for (const { id, original, links } of pares) {
+      expect(links.map((l) => l.skill.id), id).toEqual([original.id, genericSkill.id]);
+    }
     const comGenerica = [...registry, genericSkill];
     for (const template of AGENT_TEMPLATES) {
       const links = linkSkillsToTemplate(template, comGenerica, 6);

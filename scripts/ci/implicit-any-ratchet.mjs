@@ -108,6 +108,11 @@ export function runTsc(root) {
 export function runRatchet({ root = DEFAULT_ROOT, baselinePath = DEFAULT_BASELINE } = {}) {
   try {
     const { baseline } = JSON.parse(readFileSync(baselinePath, "utf8"));
+    // Chave ausente ou renomeada vira undefined, e as duas comparacoes abaixo com undefined sao
+    // falsas: o ratchet saia 0 com qualquer numero de erros.
+    if (!Number.isInteger(baseline) || baseline < 0) {
+      throw new Error(`baseline invalido em ${baselinePath}: esperado { "baseline": <inteiro >= 0> }.`);
+    }
     const output = runTsc(root);
     const count = (output.match(COUNT_PATTERN) ?? []).length;
     console.log(`implicit-any errors: ${count} (baseline: ${baseline})`);

@@ -86,7 +86,10 @@ function preparar({ arquivos, baseline }) {
     "utf8",
   );
   for (const [nome, fonte] of Object.entries(arquivos)) {
-    writeFileSync(path.join(root, "src", "services", nome), fonte, "utf8");
+    // Nome com pasta vai para `src/<pasta>`; sem pasta, para `src/services`.
+    const destino = nome.includes("/") ? path.join(root, "src", nome) : path.join(root, "src", "services", nome);
+    mkdirSync(path.dirname(destino), { recursive: true });
+    writeFileSync(destino, fonte, "utf8");
   }
   return root;
 }
@@ -141,6 +144,52 @@ test("exit 2 (falha operacional) quando o compilador nao esta instalado", () => 
     const r = rodar(root);
     assert.equal(r.status, 2, r.stderr);
     assert.match(r.stderr, /TypeScript local nao encontrado/u);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("exit 1 quando a consulta nova nasce em pagina, componente, store ou contexto", () => {
+  for (const arquivo of ["pages/Nova.tsx", "components/x/Painel.tsx", "stores/s.ts", "contexts/C.tsx"]) {
+    const root = preparar({ arquivos: { [arquivo]: SEM_TETO }, baseline: {} });
+    try {
+      const r = rodar(root);
+      assert.equal(r.status, 1, `${arquivo}: ${r.stdout}`);
+      assert.ok(r.stderr.includes(`src/${arquivo}: 1 (baseline 0)`), r.stderr);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  }
+});
+
+test("arquivo de teste nao entra na conta", () => {
+  const root = preparar({ arquivos: { "test/algo.ts": SEM_TETO, "pages/a.test.tsx": SEM_TETO }, baseline: {} });
+  try {
+    assert.equal(rodar(root).status, 0);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("mover o arquivo do baseline reprova, em vez de comemorar consulta corrigida", () => {
+  const root = preparar({ arquivos: { "features/x.ts": "export const a = 1;\n" }, baseline: { "src/services/x.ts": 3 } });
+  try {
+    const r = rodar(root);
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stderr, /nao existem mais/u);
+    assert.match(r.stderr, /src\/services\/x\.ts/u);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("exit 2 quando a pasta varrida nao existe", () => {
+  const root = preparar({ arquivos: {}, baseline: {} });
+  rmSync(path.join(root, "src"), { recursive: true, force: true });
+  try {
+    const r = rodar(root);
+    assert.equal(r.status, 2, r.stdout);
+    assert.match(r.stderr, /Nada foi medido/u);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

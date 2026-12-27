@@ -3,8 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { CommandPalette } from '@/components/shared/CommandPalette';
 import SettingsPage from '@/pages/SettingsPage';
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
@@ -21,6 +20,21 @@ vi.mock('@/components/integrations/MigracaoCrmLegado', () => ({
 vi.mock('@/components/integrations/MCPServerManager', () => ({
   MCPServerManager: () => <div>mcp</div>,
 }));
+
+vi.mock('@/hooks/useGlobalSearch', () => ({
+  useGlobalSearch: () => ({ data: [], isFetching: false, mode: 'text' }),
+}));
+vi.mock('@/integrations/supabase/externalClient', async () => {
+  const m = await import('./utils/supabaseMock');
+  return { supabaseExternal: m.getSharedSupabaseMock('portas').client };
+});
+// cmdk usa os dois; o jsdom não tem nenhum.
+Element.prototype.scrollIntoView = vi.fn();
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
 
 function Sonda() {
   const { pathname } = useLocation();
@@ -54,14 +68,22 @@ describe('Portas de entrada de /settings/slack e /search (etapa 285)', () => {
     await waitFor(() => expect(screen.getByTestId('rota')).toHaveTextContent('/settings/slack'));
   });
 
-  it('o CommandPalette tem a Busca avançada apontando para /search', () => {
-    const fonte = readFileSync(
-      resolve(process.cwd(), 'src/components/shared/CommandPalette.tsx'),
-      'utf-8',
+  it('o CommandPalette tem a Busca avançada apontando para /search', async () => {
+    const user = userEvent.setup();
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={qc}>
+        <MemoryRouter initialEntries={['/agents']}>
+          <CommandPalette />
+          <Sonda />
+        </MemoryRouter>
+      </QueryClientProvider>,
     );
-    const destino = fonte.match(/name: 'Busca avançada'[^}]*href: '\/search'/);
-    expect(destino).not.toBeNull();
+    await user.keyboard('{Control>}k{/Control}');
+    const item = await screen.findByRole('option', { name: /busca avançada/i });
     // o ícone precisa vir do lucide, senão `Search` resolve para o global do DOM
-    expect(fonte).toMatch(/ServerCog,\s*Search,/);
+    expect(item.querySelector('svg.lucide-search')).not.toBeNull();
+    await user.click(item);
+    await waitFor(() => expect(screen.getByTestId('rota')).toHaveTextContent('/search'));
   });
 });

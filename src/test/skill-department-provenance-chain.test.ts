@@ -8,13 +8,39 @@
  * nesse estado. O banco ganhou uma trigger de normalização; estes testes
  * travam a mesma semântica no cliente para que a UI e o banco nunca discordem.
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import {
   DEPARTMENT_SOURCES,
   normalizeDepartmentSource,
   buildSkillDemandRows,
   type DemandSkillInput,
 } from '@/lib/skills/skillDemand';
+import { promoteCandidate, type HarvestCandidate } from '@/services/skillHarvestService';
+
+/** O que o serviço gravou, por tabela. */
+const gravado = vi.hoisted(() => ({
+  inserts: [] as { tabela: string; linha: Record<string, unknown> }[],
+  updates: [] as { tabela: string; linha: Record<string, unknown>; id: unknown }[],
+}));
+vi.mock('@/integrations/supabase/externalClient', () => ({
+  supabaseExternal: {
+    from: (tabela: string) => ({
+      insert: (linha: Record<string, unknown>) => {
+        gravado.inserts.push({ tabela, linha });
+        return { select: () => ({ single: async () => ({ data: { id: 'skill-1' }, error: null }) }) };
+      },
+      update: (linha: Record<string, unknown>) => ({
+        eq: async (_coluna: string, id: unknown) => {
+          gravado.updates.push({ tabela, linha, id });
+          return { error: null };
+        },
+      }),
+    }),
+  },
+}));
+vi.mock('@/lib/inquilino', () => ({
+  carimboDoInquilino: async () => ({ workspace_id: 'ws-1', user_id: 'u-1' }),
+}));
 
 /**
  * Réplica em TS da trigger `normalize_skill_department_provenance`.
@@ -176,36 +202,70 @@ describe('efeito na fila de revisão', () => {
 });
 
 describe('promoção candidato → registro', () => {
-  /** Espelha o payload de `promoteCandidate` após a correção. */
-  function promote(c: {
-    department: string | null;
-    department_source: string;
-    department_confidence: number;
-  }) {
+  const CANDIDATO: HarvestCandidate = {
+    id: 'cand-1',
+    run_id: null,
+    name: 'Skill',
+    slug: 'skill',
+    description: 'Descrição',
+    version: '1.0.0',
+    author: 'autor',
+    category: 'tools',
+    department: 'ti',
+    department_confidence: 0.5,
+    department_source: 'heuristic',
+    tags: [],
+    source_repo: 'autor/skill',
+    source_url: 'https://github.com/autor/skill',
+    source_path: null,
+    source_license: 'MIT',
+    stars: 0,
+    last_commit_at: null,
+    quality_score: 80,
+    raw_content: null,
+    skill_config: {},
+    mcp_server_url: null,
+    status: 'approved' as HarvestCandidate['status'],
+    rejection_reasons: [],
+    promoted_skill_id: null,
+    created_at: '2026-01-01T00:00:00Z',
+  };
+
+  /** Promove de verdade e passa pela trigger só o que o serviço MANDOU gravar. */
+  async function promote(
+    c: Pick<HarvestCandidate, 'department' | 'department_source' | 'department_confidence'>,
+  ) {
+    gravado.inserts.length = 0;
+    gravado.updates.length = 0;
+    await promoteCandidate({ ...CANDIDATO, ...c });
+    expect(gravado.inserts.map((i) => i.tabela)).toEqual(['skill_registry']);
+    const { linha } = gravado.inserts[0];
+    // Os três campos têm de sair do serviço iguais ao staging: era aqui que sumiam.
+    expect(linha).toMatchObject(c);
     return normalizeProvenance({
-      department: c.department,
-      department_source: c.department_source,
-      department_confidence: c.department_confidence,
+      department: linha.department as string | null,
+      department_source: linha.department_source as string,
+      department_confidence: linha.department_confidence as number,
     });
   }
 
-  it('preserva o veredito do léxico calculado na coleta', () => {
+  it('preserva o veredito do léxico calculado na coleta', async () => {
     expect(
-      promote({ department: 'ti', department_source: 'heuristic', department_confidence: 0.63 }),
+      await promote({ department: 'ti', department_source: 'heuristic', department_confidence: 0.63 }),
     ).toEqual({ department: 'ti', department_source: 'heuristic', department_confidence: 0.63 });
   });
 
-  it('correção do curador chega ao registro como humana e confiável', () => {
+  it('correção do curador chega ao registro como humana e confiável', async () => {
     // `updateCandidate` carimba human/1 no staging; a trigger reafirma.
     expect(
-      promote({ department: 'vendas', department_source: 'human', department_confidence: 0.15 }),
+      await promote({ department: 'vendas', department_source: 'human', department_confidence: 0.15 }),
     ).toEqual({ department: 'vendas', department_source: 'human', department_confidence: 1 });
   });
 
-  it('o modo de falha original é impossível: promoção nunca gera unknown com rótulo', () => {
+  it('o modo de falha original é impossível: promoção nunca gera unknown com rótulo', async () => {
     for (const source of DEPARTMENT_SOURCES) {
       for (const conf of CONFIANCAS) {
-        const out = promote({
+        const out = await promote({
           department: 'ti',
           department_source: source,
           department_confidence: conf,

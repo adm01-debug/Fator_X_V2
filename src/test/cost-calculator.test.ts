@@ -19,8 +19,9 @@ import {
   compareCosts,
 } from '@/services/costCalculatorService';
 
-// Etapa 125 + ADR-006: model_pricing passou a ser lida pelo client externo; o client de
-// auth ficou apenas com functions.invoke.
+// Etapa 125 + ADR-006: o servico usa SO o client externo — `model_pricing` e a edge
+// `cost-calculator` saem dele. O mock precisa das duas portas: com `functions` ausente o
+// `invoke` lancava TypeError e todo caso passava pelo calculo local de reserva.
 const pricingRows = [
   {
     model_pattern: 'anthropic/claude-sonnet',
@@ -29,6 +30,8 @@ const pricingRows = [
   },
   { model_pattern: 'openai/gpt-4o', input_cost_per_1k: 0.0025, output_cost_per_1k: 0.01 },
 ];
+
+const { invoke } = vi.hoisted(() => ({ invoke: vi.fn() }));
 
 vi.mock('@/integrations/supabase/externalClient', () => ({
   supabaseExternal: {
@@ -42,58 +45,34 @@ vi.mock('@/integrations/supabase/externalClient', () => ({
         single: vi.fn(() => ({ data: pricingRows[0], error: null })),
       })),
     })),
+    functions: { invoke },
   },
 }));
 
-// Mock supabase functions invoke
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
-    from: vi.fn(() => ({
-      select: vi.fn(() => ({
-        // getModelPricing agora filtra por faixa de vigencia (effective_to null).
-        is: vi.fn().mockReturnThis(),
-        order: vi.fn(() => ({
-          data: [
-            {
-              model_pattern: 'anthropic/claude-sonnet',
-              input_cost_per_1k: 0.003,
-              output_cost_per_1k: 0.015,
-            },
-            { model_pattern: 'openai/gpt-4o', input_cost_per_1k: 0.0025, output_cost_per_1k: 0.01 },
-          ],
-          error: null,
-        })),
-        single: vi.fn(() => ({
-          data: {
-            model_pattern: 'anthropic/claude-sonnet',
-            input_cost_per_1k: 0.003,
-            output_cost_per_1k: 0.015,
-          },
-          error: null,
-        })),
-        eq: vi.fn().mockReturnThis(),
-      })),
-    })),
-    functions: {
-      invoke: vi.fn(async (_fn, { body }) => {
-        const inputRate = body.model.includes('sonnet') ? 0.003 : 0.0025;
-        const outputRate = body.model.includes('sonnet') ? 0.015 : 0.01;
-        const inputCost = (body.inputTokens / 1000) * inputRate;
-        const outputCost = (body.outputTokens / 1000) * outputRate;
-        return {
-          data: {
-            costUsd: inputCost + outputCost,
-            costBrl: (inputCost + outputCost) * 5.75,
-            model: body.model,
-            provider: body.model.split('/')[0],
-            breakdown: { inputCost, outputCost },
-          },
-          error: null,
-        };
-      }),
+// Precos da edge DIFERENTES dos de `pricingRows` (10x), para o numero dizer por qual
+// caminho o custo passou: 0.18 = edge, 0.018 = reserva local.
+async function respostaDaEdge(
+  _fn: string,
+  { body }: { body: { model: string; inputTokens: number; outputTokens: number } },
+) {
+  const inputCost = (body.inputTokens / 1000) * 0.03;
+  const outputCost = (body.outputTokens / 1000) * 0.15;
+  return {
+    data: {
+      costUsd: inputCost + outputCost,
+      costBrl: (inputCost + outputCost) * 6,
+      model: body.model,
+      provider: body.model.split('/')[0],
+      breakdown: { inputCost, outputCost },
     },
-  },
-}));
+    error: null,
+  };
+}
+
+beforeEach(() => {
+  invoke.mockReset();
+  invoke.mockImplementation(respostaDaEdge);
+});
 
 describe('costCalculatorService — pricing lookup', () => {
   it('getAllPricing returns a promise that resolves to an array', async () => {
@@ -147,8 +126,30 @@ describe('costCalculatorService — calculateCost', () => {
 
   it('returns cost calling edge function', async () => {
     const c = await calculateCost('anthropic', 'claude-sonnet', 1000, 1000);
-    // 1000 input = 0.003, 1000 output = 0.015. Total = 0.018
-    expect(c.totalCostUsd).toBe(0.018);
+    expect(invoke).toHaveBeenCalledWith('cost-calculator', {
+      body: { model: 'anthropic/claude-sonnet', inputTokens: 1000, outputTokens: 1000 },
+    });
+    expect(c.inputCostUsd).toBeCloseTo(0.03, 10);
+    expect(c.outputCostUsd).toBeCloseTo(0.15, 10);
+    expect(c.totalCostUsd).toBeCloseTo(0.18, 10);
+    // O BRL vem da edge (cambio 6 no mock), nao do cambio local (5.0 no beforeEach).
+    expect(c.totalCostBrl).toBeCloseTo(1.08, 10);
+    expect(c.provider).toBe('anthropic');
+    expect(c.model).toBe('anthropic/claude-sonnet');
+  });
+
+  it('edge fora do ar: cai no calculo local com o preco de model_pricing', async () => {
+    for (const falha of [
+      () => Promise.reject(new Error('rede')),
+      () => Promise.resolve({ data: null, error: new Error('edge 500') }),
+    ]) {
+      invoke.mockImplementationOnce(falha);
+      const c = await calculateCost('anthropic', 'claude-sonnet', 1000, 1000);
+      // 1000 input = 0.003, 1000 output = 0.015. Total = 0.018
+      expect(c.totalCostUsd).toBeCloseTo(0.018, 10);
+      expect(c.totalCostBrl).toBeCloseTo(0.09, 10);
+    }
+    expect(invoke).toHaveBeenCalledTimes(2);
   });
 
   it('returns ActualCost shape with all required fields', async () => {

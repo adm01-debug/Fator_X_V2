@@ -1,4 +1,5 @@
 import { test, expect } from '../playwright-fixture';
+import { coletarViolacoesDeCsp } from './helpers/csp';
 
 /**
  * Etapa 048 do docs/qa/04-PLANO.md.
@@ -73,15 +74,24 @@ test.describe('Cabeçalhos de segurança (em vigor, não declarados)', () => {
   });
 
   test('nenhuma violação de CSP no carregamento inicial', async ({ page }) => {
-    const violations: string[] = [];
-    page.on('console', (msg) => {
-      if (msg.type() === 'error' && msg.text().includes('Content-Security-Policy')) {
-        violations.push(msg.text());
-      }
-    });
-
+    const violations = await coletarViolacoesDeCsp(page);
     await page.goto('/');
-    await page.waitForTimeout(1500);
-    expect(violations).toHaveLength(0);
+    await expect(page.getByLabel('E-mail')).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    expect(violations).toEqual([]);
+  });
+
+  test('o coletor enxerga uma violação de verdade (senão o caso acima não prova nada)', async ({
+    page,
+  }) => {
+    const violations = await coletarViolacoesDeCsp(page);
+    await page.goto('/');
+    // frame-src não libera example.com: o navegador bloqueia antes de sair para a rede.
+    await page.evaluate(() => {
+      const quadro = document.createElement('iframe');
+      quadro.src = 'https://example.com/';
+      document.body.append(quadro);
+    });
+    await expect.poll(() => violations.join('\n')).toMatch(/frame-src/);
   });
 });

@@ -84,6 +84,17 @@ describe('SecurityEventsPanel', () => {
     expect(await screen.findByText(/Nenhum evento de segurança registrado/i)).toBeInTheDocument();
   });
 
+  it('consulta que falha mostra o erro, e não "nenhum evento"', async () => {
+    mockGetSecurityEvents.mockRejectedValue(new Error('permission denied'));
+    renderPanel();
+    expect(await screen.findByRole('button', { name: /tentar de novo/i })).toBeInTheDocument();
+    expect(screen.queryByText(/Nenhum evento de segurança registrado/i)).not.toBeInTheDocument();
+
+    mockGetSecurityEvents.mockResolvedValue([EVENT]);
+    await userEvent.click(screen.getByRole('button', { name: /tentar de novo/i }));
+    expect(await screen.findByText('lgpd_delete_data')).toBeInTheDocument();
+  });
+
   it('não confunde RLS com ausência de eventos para quem não é admin', async () => {
     mockIsAdmin = false;
     mockGetSecurityEvents.mockResolvedValue([]);

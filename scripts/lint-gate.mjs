@@ -68,6 +68,20 @@ function plano(map) {
 const atual = plano(contagem);
 
 if (flags.includes('--gravar')) {
+  // A catraca so desce: gravar sem comparar fazia a supressao nova virar o novo piso.
+  const anterior = existsSync(BASELINE) ? (JSON.parse(readFileSync(BASELINE, 'utf8')).regras ?? {}) : null;
+  const subiu = Object.entries(atual).flatMap(([regra, porArquivo]) =>
+    Object.entries(porArquivo)
+      .filter(([arquivo, n]) => anterior && n > (anterior[regra]?.[arquivo] ?? 0))
+      .map(([arquivo, n]) => `  ${arquivo}  ${regra}  ${anterior[regra]?.[arquivo] ?? 0} -> ${n}`),
+  );
+  if (subiu.length > 0) {
+    console.error(
+      `--gravar recusado: ${subiu.length} par(es) (regra, arquivo) subiriam.\n${subiu.join('\n')}\n\n` +
+        'Corrija o codigo. Se a supressao for deliberada, edite o JSON a mao e justifique na PR.',
+    );
+    process.exit(1);
+  }
   writeFileSync(
     BASELINE,
     `${JSON.stringify({ eslint: '9.32.0', comando: 'npx eslint src supabase/functions scripts e2e tests --ext .ts,.tsx -f json', total, regras: atual }, null, 2)}\n`,
@@ -105,7 +119,7 @@ if (piora.length > 0) {
   }
   console.error(
     `\n${piora.length} par(es) (regra, arquivo) acima do baseline. Corrija o codigo ou,\n` +
-      'se a supressao for legitima, justifique na PR e suba o baseline com --gravar.',
+      'se a supressao for legitima, justifique na PR e edite o baseline a mao (--gravar so baixa).',
   );
   process.exit(1);
 }

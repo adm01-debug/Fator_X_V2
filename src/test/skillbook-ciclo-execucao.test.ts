@@ -93,7 +93,13 @@ describe('187 — skillbook no prompt', () => {
       },
     };
     await expect(loadAgentSkillbook(supa, 'ag-1')).resolves.toHaveLength(1);
-    expect(calls[0].fn).toBe('read_skillbook');
+    // Outro agente ou piso de confiança zero trariam o aprendizado errado para o prompt.
+    expect(calls).toEqual([
+      {
+        fn: 'read_skillbook',
+        args: { p_agent_id: 'ag-1', p_min_confidence: 0.5, p_limit: MAX_SKILLBOOK_LINES },
+      },
+    ]);
 
     const broken = { rpc: () => Promise.reject(new Error('down')) };
     await expect(loadAgentSkillbook(broken, 'ag-1')).resolves.toEqual([]);

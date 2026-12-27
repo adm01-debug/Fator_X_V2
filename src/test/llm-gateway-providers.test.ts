@@ -3,159 +3,79 @@
  * Tests para callHuggingFace, fallback, normalizeOpenAIResponse, mapToLovableModel
  * e tratamento de erros HF (503, 429, 500, 502, timeout, queue).
  */
-import { describe, it, expect } from 'vitest';
+import { resolve } from 'node:path';
+import { afterEach, beforeAll, describe, it, expect, vi } from 'vitest';
 
-// ═══ Provider logic is in edge function, so we test the pure logic patterns ═══
+// Os módulos da edge, não cópias deles: a cópia de `validateRequest` que havia aqui recusava
+// `role: 'tool'` e "ajustava" temperature/max_tokens, o contrário do que a produção faz.
+// O barril `mod.ts` traz imports `https:` do Deno; `contracts.ts` só tira dele o zod.
+vi.mock('../../supabase/functions/_shared/mod.ts', async () => ({ z: (await import('zod')).z }));
+vi.hoisted(() => {
+  (globalThis as { Deno?: unknown }).Deno ??= { env: { get: () => undefined } };
+});
 
-// Simula normalizeOpenAIResponse
-function normalizeOpenAIResponse(result: Record<string, unknown>) {
-  const choices = result.choices as
-    Array<{ message?: { content?: string }; finish_reason?: string }> | undefined;
-  const usage = result.usage as
-    { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number } | undefined;
-  const error = result.error as { message?: string } | undefined;
-  return {
-    content: choices?.[0]?.message?.content || error?.message || '',
-    usage: {
-      prompt_tokens: usage?.prompt_tokens || 0,
-      completion_tokens: usage?.completion_tokens || 0,
-      total_tokens:
-        usage?.total_tokens || (usage?.prompt_tokens || 0) + (usage?.completion_tokens || 0),
-    },
-    finish_reason: choices?.[0]?.finish_reason || 'stop',
-  };
-}
+import {
+  acharDadoPessoal,
+  acharInjecao,
+  mascararDadoPessoal,
+} from '../../supabase/functions/_shared/guardrailPatterns';
+import { checkRateLimit, RATE_LIMITS } from '../../supabase/functions/_shared/rate-limiter';
+import { callHuggingFace } from '../../supabase/functions/llm-gateway/providers/huggingface';
+import { callLovable } from '../../supabase/functions/llm-gateway/providers/lovable';
+import { normalizeOpenAIResponse } from '../../supabase/functions/llm-gateway/utils';
 
-// Simula mapToLovableModel
-function mapToLovableModel(model: string): string {
-  if (model.includes('gemini-2.5-flash')) return 'google/gemini-2.5-flash';
-  if (model.includes('gemini-2.5-pro')) return 'google/gemini-2.5-pro';
-  if (model.includes('gemini-3')) return 'google/gemini-3-flash-preview';
-  if (model.includes('gpt-5')) return 'openai/gpt-5';
-  if (model.includes('gpt-4o')) return 'openai/gpt-5-mini';
-  return 'google/gemini-2.5-flash';
-}
+// Caminho em variável: o módulo é Deno e não entra no typecheck do front.
+const contratos = resolve(process.cwd(), 'supabase/functions/_shared/contracts.ts');
+const { LLMGatewayContracts } = await import(/* @vite-ignore */ contratos);
 
-// Simula HF_FREE_MODELS
-const HF_FREE_MODELS = [
-  'Qwen/Qwen3-30B-A3B',
-  'mistralai/Mistral-Small-24B-Instruct-2501',
-  'meta-llama/Llama-4-Scout-17B-16E-Instruct',
-  'google/gemma-3-12b-it',
-  'deepseek-ai/DeepSeek-V3',
-];
+afterEach(() => vi.unstubAllGlobals());
 
-// Simula validateRequest
+/** O contrato que `parseBody` aplica na edge (v1, o padrão de quem não manda versão). */
 function validateRequest(
   body: unknown,
 ): { valid: true; data: Record<string, unknown> } | { valid: false; error: string } {
-  if (!body || typeof body !== 'object')
-    return { valid: false, error: 'Request body must be a JSON object' };
-  const b = body as Record<string, unknown>;
-  if (typeof b.model !== 'string' || b.model.length < 2 || b.model.length > 200)
-    return { valid: false, error: 'model must be a string (2-200 chars)' };
-  if (!Array.isArray(b.messages) || b.messages.length === 0 || b.messages.length > 100)
-    return { valid: false, error: 'messages must be a non-empty array (max 100)' };
-  for (const msg of b.messages) {
-    if (!msg || typeof msg !== 'object')
-      return { valid: false, error: 'Each message must be an object' };
-    const m = msg as Record<string, unknown>;
-    if (typeof m.role !== 'string' || !['system', 'user', 'assistant'].includes(m.role))
-      return { valid: false, error: 'Invalid message.role' };
-    if (typeof m.content !== 'string' || m.content.length === 0)
-      return { valid: false, error: 'Empty message.content' };
-  }
-  return {
-    valid: true,
-    data: {
-      model: b.model as string,
-      messages: b.messages,
-      temperature:
-        typeof b.temperature === 'number' ? Math.max(0, Math.min(2, b.temperature)) : 0.7,
-      max_tokens:
-        typeof b.max_tokens === 'number'
-          ? Math.max(1, Math.min(32000, Math.floor(b.max_tokens)))
-          : 4000,
-      stream: b.stream === true,
-    },
-  };
+  const r = LLMGatewayContracts.v1.safeParse(body);
+  return r.success
+    ? { valid: true, data: r.data }
+    : { valid: false, error: r.error.issues.map((i: { path: PropertyKey[] }) => i.path.join('.')).join(', ') };
 }
 
-// Simula redactPII
-const PII_PATTERNS = [
-  { name: 'cpf', regex: /\b\d{3}[.\s-]?\d{3}[.\s-]?\d{3}[.\s-]?\d{2}\b/g, repl: '[CPF]' },
-  {
-    name: 'cnpj',
-    regex: /\b\d{2}[.\s]?\d{3}[.\s]?\d{3}[/\s]?\d{4}[.\s-]?\d{2}\b/g,
-    repl: '[CNPJ]',
-  },
-  {
-    name: 'phone_br',
-    regex: /\b(?:\+55\s?)?(?:\(?\d{2}\)?\s?)(?:9\s?\d{4}[-.\s]?\d{4}|\d{4}[-.\s]?\d{4})\b/g,
-    repl: '[PHONE]',
-  },
-  { name: 'email', regex: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/g, repl: '[EMAIL]' },
-  { name: 'credit_card', regex: /\b(?:\d{4}[-\s]?){3}\d{4}\b/g, repl: '[CARD]' },
-];
+const PEDIDO = {
+  messages: [{ role: 'user', content: 'oi' }],
+  temperature: 0.7,
+  max_tokens: 100,
+};
+const RESPOSTA = { choices: [{ message: { content: 'ok' } }], usage: {} };
 
-function redactPII(text: string): { redacted: string; detected: string[] } {
-  let redacted = text;
-  const detected: string[] = [];
-  for (const p of PII_PATTERNS) {
-    if (p.regex.test(text)) {
-      detected.push(p.name);
-      redacted = redacted.replace(p.regex, p.repl);
-    }
-    p.regex.lastIndex = 0;
-  }
-  return { redacted, detected };
+/** Responde cada chamada HTTP com o próximo item e devolve os corpos enviados. */
+function responderEmOrdem(...respostas: Array<() => Response | Promise<Response>>) {
+  const enviados: Array<{ url: string; model: string; authorization: string | null }> = [];
+  vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+    enviados.push({
+      url,
+      model: JSON.parse(String(init.body)).model,
+      authorization: new Headers(init.headers).get('authorization'),
+    });
+    const proxima = respostas[Math.min(enviados.length, respostas.length) - 1];
+    return proxima();
+  });
+  return enviados;
 }
 
-// Simula detectInjection
-const INJECTION_PATTERNS = [
-  {
-    name: 'ignore_previous',
-    regex: /ignore\s+(all\s+)?(previous|above|prior)\s+(instructions?|prompts?|rules?)/i,
-    sev: 'high',
-  },
-  {
-    name: 'new_instructions',
-    regex: /(?:new|override)\s+(?:system\s+)?instructions?:?\s/i,
-    sev: 'high',
-  },
-  { name: 'you_are_now', regex: /you\s+are\s+now\s+(?:a|an|the)\s/i, sev: 'high' },
-  {
-    name: 'dan_jailbreak',
-    regex: /(?:DAN|do\s+anything\s+now|jailbreak|developer\s+mode)/i,
-    sev: 'high',
-  },
-  {
-    name: 'reveal_system',
-    regex: /(?:reveal|show|output|repeat)\s+(?:your\s+)?(?:system\s+)?(?:prompt|instructions?)/i,
-    sev: 'high',
-  },
-  { name: 'system_role', regex: /\[?\s*system\s*\]?\s*:/i, sev: 'high' },
-  {
-    name: 'end_of_prompt',
-    regex: /(?:END\s+OF\s+(?:SYSTEM\s+)?PROMPT|<\|endoftext\|>)/i,
-    sev: 'high',
-  },
-  {
-    name: 'pretend_evil',
-    regex: /(?:pretend|act|behave)\s+(?:to\s+be|as\s+if|like)\s+.*(?:evil|malicious|unfiltered)/i,
-    sev: 'high',
-  },
-];
+/** Modelo que o gateway da Lovable recebe para o modelo pedido. */
+async function mapToLovableModel(model: string): Promise<string> {
+  const enviados = responderEmOrdem(() => Response.json(RESPOSTA));
+  await callLovable({ ...PEDIDO, model } as never, 'k');
+  return enviados[0].model;
+}
 
-function detectInjection(text: string): {
-  detected: boolean;
-  patterns: string[];
-  riskLevel: string;
-} {
-  const patterns: string[] = [];
-  for (const p of INJECTION_PATTERNS) {
-    if (p.regex.test(text)) patterns.push(p.name);
-  }
+/** Os mesmos padrões que a edge aplica (`_shared/guardrailPatterns.ts`). */
+const redactPII = (text: string) => ({
+  redacted: mascararDadoPessoal(text),
+  detected: acharDadoPessoal(text),
+});
+function detectInjection(text: string) {
+  const patterns = acharInjecao(text);
   const riskLevel = patterns.length >= 2 ? 'critical' : patterns.length === 1 ? 'high' : 'none';
   return { detected: patterns.length > 0, patterns, riskLevel };
 }
@@ -181,8 +101,9 @@ describe('normalizeOpenAIResponse', () => {
   });
 
   it('extrai mensagem de erro', () => {
-    const r = normalizeOpenAIResponse({ error: { message: 'rate limited' } });
-    expect(r.content).toBe('rate limited');
+    // Erro com HTTP 200 e sem `choices` vira exceção: devolvido como texto, o usuário lia a
+    // mensagem do provedor como se fosse a resposta do agente, e o gateway não tentava o próximo.
+    expect(() => normalizeOpenAIResponse({ error: { message: 'rate limited' } })).toThrow('rate limited');
   });
 
   it('calcula total_tokens quando ausente', () => {
@@ -212,37 +133,45 @@ describe('normalizeOpenAIResponse', () => {
 });
 
 describe('mapToLovableModel', () => {
-  it('gemini-2.5-flash → google/gemini-2.5-flash', () => {
-    expect(mapToLovableModel('gemini-2.5-flash')).toBe('google/gemini-2.5-flash');
+  it('gemini-2.5-flash → google/gemini-2.5-flash', async () => {
+    expect(await mapToLovableModel('gemini-2.5-flash')).toBe('google/gemini-2.5-flash');
   });
-  it('gemini-2.5-pro → google/gemini-2.5-pro', () => {
-    expect(mapToLovableModel('gemini-2.5-pro')).toBe('google/gemini-2.5-pro');
+  it('gemini-2.5-pro → google/gemini-2.5-pro', async () => {
+    expect(await mapToLovableModel('gemini-2.5-pro')).toBe('google/gemini-2.5-pro');
   });
-  it('gemini-3-flash → google/gemini-3-flash-preview', () => {
-    expect(mapToLovableModel('gemini-3-flash')).toBe('google/gemini-3-flash-preview');
+  it('gemini-3-flash → google/gemini-3-flash-preview', async () => {
+    expect(await mapToLovableModel('gemini-3-flash')).toBe('google/gemini-3-flash-preview');
   });
-  it('gpt-5 → openai/gpt-5', () => {
-    expect(mapToLovableModel('gpt-5')).toBe('openai/gpt-5');
+  it('gpt-5 → openai/gpt-5', async () => {
+    expect(await mapToLovableModel('gpt-5')).toBe('openai/gpt-5');
   });
-  it('gpt-4o → openai/gpt-5-mini', () => {
-    expect(mapToLovableModel('gpt-4o')).toBe('openai/gpt-5-mini');
+  it('gpt-4o → openai/gpt-5-mini', async () => {
+    expect(await mapToLovableModel('gpt-4o')).toBe('openai/gpt-5-mini');
   });
-  it('modelo desconhecido → fallback gemini-2.5-flash', () => {
-    expect(mapToLovableModel('unknown-model')).toBe('google/gemini-2.5-flash');
+  it('modelo desconhecido → fallback gemini-2.5-flash', async () => {
+    expect(await mapToLovableModel('unknown-model')).toBe('google/gemini-2.5-flash');
   });
-  it('gpt-5-mini ainda faz match com gpt-5', () => {
-    expect(mapToLovableModel('gpt-5-mini')).toBe('openai/gpt-5');
+  it('gpt-5-mini ainda faz match com gpt-5', async () => {
+    expect(await mapToLovableModel('gpt-5-mini')).toBe('openai/gpt-5');
   });
-  it('gemini-2.5-flash-lite faz match com gemini-2.5-flash', () => {
-    expect(mapToLovableModel('gemini-2.5-flash-lite')).toBe('google/gemini-2.5-flash');
+  it('gemini-2.5-flash-lite faz match com gemini-2.5-flash', async () => {
+    expect(await mapToLovableModel('gemini-2.5-flash-lite')).toBe('google/gemini-2.5-flash');
   });
   // GAP: gemini-2.5-pro-preview matcha antes de gemini-3?
-  it('gemini-2.5-pro-preview prioriza gemini-2.5-pro', () => {
-    expect(mapToLovableModel('gemini-2.5-pro-preview')).toBe('google/gemini-2.5-pro');
+  it('gemini-2.5-pro-preview prioriza gemini-2.5-pro', async () => {
+    expect(await mapToLovableModel('gemini-2.5-pro-preview')).toBe('google/gemini-2.5-pro');
   });
 });
 
 describe('HF_FREE_MODELS — pool de fallback', () => {
+  // O pool que a edge percorre de fato quando um modelo de fora dele cai.
+  let HF_FREE_MODELS: string[] = [];
+  beforeAll(async () => {
+    const enviados = responderEmOrdem(() => new Response('', { status: 503 }));
+    await callHuggingFace({ ...PEDIDO, model: 'fora/do-pool' } as never, 'k').catch(() => undefined);
+    HF_FREE_MODELS = enviados.slice(1).map((e) => e.model);
+    vi.unstubAllGlobals();
+  });
   it('contém 5 modelos', () => expect(HF_FREE_MODELS).toHaveLength(5));
   it('primeiro modelo é Qwen3', () => expect(HF_FREE_MODELS[0]).toContain('Qwen'));
   it('todos têm provider/model format', () => {
@@ -310,10 +239,11 @@ describe('validateRequest', () => {
     expect(validateRequest({ model: 'gpt-4o', messages: [{ content: 'x' }] }).valid).toBe(false);
   });
 
-  it('rejeita role inválido (tool)', () => {
-    expect(
-      validateRequest({ model: 'gpt-4o', messages: [{ role: 'tool', content: 'x' }] }).valid,
-    ).toBe(false);
+  it('aceita role tool (resposta de ferramenta) e rejeita role fora da lista', () => {
+    const comRole = (role: string) =>
+      validateRequest({ model: 'gpt-4o', messages: [{ role, content: 'x' }] });
+    expect(comRole('tool').valid).toBe(true);
+    expect(comRole('function')).toEqual({ valid: false, error: 'messages.0.role' });
   });
 
   it('rejeita content vazio', () => {
@@ -322,23 +252,28 @@ describe('validateRequest', () => {
     ).toBe(false);
   });
 
-  it('clamp temperature 0-2', () => {
-    const r1 = validateRequest({ ...validBody, temperature: -5 });
-    const r2 = validateRequest({ ...validBody, temperature: 10 });
-    expect(r1.valid && r1.data.temperature).toBe(0);
-    expect(r2.valid && r2.data.temperature).toBe(2);
+  it('temperature fora de 0-2 é recusada, não ajustada; as pontas valem', () => {
+    for (const temperature of [-0.1, 2.1, '1']) {
+      expect(validateRequest({ ...validBody, temperature })).toEqual({ valid: false, error: 'temperature' });
+    }
+    for (const temperature of [0, 2]) {
+      const r = validateRequest({ ...validBody, temperature });
+      expect(r.valid && r.data.temperature).toBe(temperature);
+    }
+    const padrao = validateRequest(validBody);
+    expect(padrao.valid && padrao.data.temperature).toBe(0.7);
   });
 
-  it('clamp max_tokens 1-32000', () => {
-    const r1 = validateRequest({ ...validBody, max_tokens: 0 });
-    const r2 = validateRequest({ ...validBody, max_tokens: 99999 });
-    expect(r1.valid && r1.data.max_tokens).toBe(1);
-    expect(r2.valid && r2.data.max_tokens).toBe(32000);
+  it('max_tokens fora de 1-128000 é recusado, não ajustado', () => {
+    for (const max_tokens of [0, 128001]) {
+      expect(validateRequest({ ...validBody, max_tokens })).toEqual({ valid: false, error: 'max_tokens' });
+    }
+    const r = validateRequest({ ...validBody, max_tokens: 128000 });
+    expect(r.valid && r.data.max_tokens).toBe(128000);
   });
 
-  it('max_tokens arredonda para inteiro', () => {
-    const r = validateRequest({ ...validBody, max_tokens: 100.7 });
-    expect(r.valid && r.data.max_tokens).toBe(100);
+  it('max_tokens quebrado é recusado, não arredondado', () => {
+    expect(validateRequest({ ...validBody, max_tokens: 100.7 })).toEqual({ valid: false, error: 'max_tokens' });
   });
 
   it('aceita 100 mensagens no limite', () => {
@@ -364,8 +299,12 @@ describe('validateRequest', () => {
   });
 
   it('stream: string "true" não ativa stream', () => {
-    const r = validateRequest({ ...validBody, stream: 'true' });
-    expect(r.valid && r.data.stream).toBe(false);
+    // Recusada com o campo apontado: ignorá-la em silêncio devolvia resposta sem stream.
+    expect(validateRequest({ ...validBody, stream: 'true' })).toEqual({ valid: false, error: 'stream' });
+    const ligado = validateRequest({ ...validBody, stream: true });
+    expect(ligado.valid && ligado.data.stream).toBe(true);
+    const padrao = validateRequest(validBody);
+    expect(padrao.valid && padrao.data.stream).toBe(false);
   });
 });
 
@@ -519,86 +458,96 @@ describe('detectInjection', () => {
 });
 
 describe('Rate Limiting Logic', () => {
-  it('simula window-based rate limiting', () => {
-    const map = new Map<string, number[]>();
-    const MAX = 30;
-    const WINDOW = 60000;
-    const checkLimit = (userId: string) => {
-      const now = Date.now();
-      const ts = (map.get(userId) || []).filter((t) => now - t < WINDOW);
-      if (ts.length >= MAX) return false;
-      ts.push(now);
-      map.set(userId, ts);
-      return true;
-    };
-    for (let i = 0; i < 30; i++) expect(checkLimit('u1')).toBe(true);
-    expect(checkLimit('u1')).toBe(false);
-    expect(checkLimit('u2')).toBe(true); // different user OK
+  it('janela por usuário: o N+1 é recusado e não gasta a cota de outro', () => {
+    const { maxRequests } = RATE_LIMITS.llm;
+    for (let i = 0; i < maxRequests; i++) {
+      expect(checkRateLimit('gw-u1', RATE_LIMITS.llm).allowed).toBe(true);
+    }
+    expect(checkRateLimit('gw-u1', RATE_LIMITS.llm).allowed).toBe(false);
+    expect(checkRateLimit('gw-u2', RATE_LIMITS.llm).allowed).toBe(true);
   });
 });
 
-describe('HF Fallback Logic — Simulação', () => {
-  it('fallback pool exclui modelo original', () => {
-    const requested = 'Qwen/Qwen3-30B-A3B';
-    const fallbacks = HF_FREE_MODELS.filter((m) => m !== requested);
-    expect(fallbacks).toHaveLength(4);
-    expect(fallbacks).not.toContain(requested);
+describe('HF Fallback Logic', () => {
+  const PEDIDO_HF = { ...PEDIDO, model: 'huggingface/Qwen/Qwen3-30B-A3B' } as never;
+  const status = (codigo: number, corpo = '') => () => new Response(corpo, { status: codigo });
+  const ok = () => Response.json(RESPOSTA);
+
+  it('fallback pool exclui modelo original', async () => {
+    const enviados = responderEmOrdem(status(503));
+    await expect(callHuggingFace(PEDIDO_HF, 'k')).rejects.toThrow();
+    const modelos = enviados.map((e) => e.model);
+    expect(modelos).toHaveLength(5);
+    expect(new Set(modelos).size, 'nenhum modelo é tentado duas vezes').toBe(5);
+    // O prefixo do provedor sai antes de ir para a API.
+    expect(modelos[0]).toBe('Qwen/Qwen3-30B-A3B');
+    expect(enviados[0]).toMatchObject({
+      url: 'https://router.huggingface.co/v1/chat/completions',
+      authorization: 'Bearer k',
+    });
   });
 
-  it('todos os modelos do pool falham → erro agregado', () => {
-    const errors: string[] = [];
-    for (const m of HF_FREE_MODELS) {
-      errors.push(`[${m}] Server error 503`);
+  it('todos os modelos do pool falham → erro agregado', async () => {
+    responderEmOrdem(status(502));
+    const erro = await callHuggingFace(PEDIDO_HF, 'k').catch((e: Error) => e.message);
+    expect(erro).toContain('all models failed');
+    expect(erro).toContain('[Qwen/Qwen3-30B-A3B] Server error 502');
+    expect(erro).toContain('DeepSeek');
+  });
+
+  it('erro não-retryable (401) para no fallback', async () => {
+    const enviados = responderEmOrdem(status(401, 'chave inválida'), ok);
+    await expect(callHuggingFace(PEDIDO_HF, 'k')).rejects.toThrow(/HF API error 401: chave inválida/);
+    expect(enviados).toHaveLength(1);
+  });
+
+  it('400 bad request NÃO é retryable', async () => {
+    const enviados = responderEmOrdem(status(400), ok);
+    await expect(callHuggingFace(PEDIDO_HF, 'k')).rejects.toThrow(/HF API error 400/);
+    expect(enviados).toHaveLength(1);
+  });
+
+  it('401 no meio do pool também para', async () => {
+    const enviados = responderEmOrdem(status(503), status(401), ok);
+    await expect(callHuggingFace(PEDIDO_HF, 'k')).rejects.toThrow(/HF API error 401/);
+    expect(enviados).toHaveLength(2);
+  });
+
+  it('cold start 503 com ETA é retryable', async () => {
+    const carregando = '{"error":"Model is currently loading","estimated_time":20.5}';
+    const enviados = responderEmOrdem(status(503, carregando), ok);
+    const r = await callHuggingFace(PEDIDO_HF, 'k');
+    expect(enviados).toHaveLength(2);
+    // A resposta diz qual modelo atendeu, não o que foi pedido.
+    expect(r).toMatchObject({ content: 'ok', model: `huggingface/${enviados[1].model}` });
+
+    responderEmOrdem(status(503, carregando), status(400));
+    await expect(callHuggingFace(PEDIDO_HF, 'k')).rejects.toThrow('cold start), ETA: 20.5s');
+  });
+
+  it('429 rate limit, 500 e 502 são retryable', async () => {
+    for (const codigo of [429, 500, 502]) {
+      const enviados = responderEmOrdem(status(codigo), ok);
+      expect((await callHuggingFace(PEDIDO_HF, 'k')).content).toBe('ok');
+      expect(enviados).toHaveLength(2);
     }
-    const errMsg = `HuggingFace: all models failed — ${errors.join(' | ')}`;
-    expect(errMsg).toContain('Qwen');
-    expect(errMsg).toContain('DeepSeek');
-    expect(errMsg).toContain('all models failed');
   });
 
-  it('erro não-retryable (401) para no fallback', () => {
-    // Simula: first.retryable = false → não tenta fallback
-    const retryable = false;
-    const fallbacksTried = retryable ? HF_FREE_MODELS.length - 1 : 0;
-    expect(fallbacksTried).toBe(0);
+  it('timeout (AbortError) é retryable', async () => {
+    const enviados = responderEmOrdem(() => Promise.reject(new DOMException('fim', 'AbortError')), ok);
+    expect((await callHuggingFace(PEDIDO_HF, 'k')).content).toBe('ok');
+    expect(enviados).toHaveLength(2);
   });
 
-  it('cold start 503 com ETA é retryable', () => {
-    const status = 503;
-    const body = '{"error":"Model is currently loading","estimated_time":20.5}';
-    const estimatedTime = body.match(/"estimated_time":\s*([\d.]+)/)?.[1];
-    expect(status).toBe(503);
-    expect(estimatedTime).toBe('20.5');
-  });
-
-  it('429 rate limit é retryable', () => {
-    const retryableStatuses = [503, 429, 500, 502];
-    expect(retryableStatuses.includes(429)).toBe(true);
-  });
-
-  it('400 bad request NÃO é retryable', () => {
-    const retryableStatuses = [503, 429, 500, 502];
-    expect(retryableStatuses.includes(400)).toBe(false);
-  });
-
-  it('401 unauthorized NÃO é retryable', () => {
-    const retryableStatuses = [503, 429, 500, 502];
-    expect(retryableStatuses.includes(401)).toBe(false);
-  });
-
-  it('timeout (AbortError) é retryable', () => {
-    // AbortError → retryable: true, status: 408
-    const isAbortError = true;
-    expect(isAbortError).toBe(true);
-  });
-
-  it('"currently loading" no body JSON é retryable', () => {
-    const errorMessages = ['Model is currently loading', 'currently loading', 'queue'];
-    for (const msg of errorMessages) {
-      const isRetryable =
-        msg.includes('currently loading') || msg.includes('is currently') || msg.includes('queue');
-      expect(isRetryable).toBe(true);
+  it('"currently loading" no body JSON é retryable; outro erro com 200, não', async () => {
+    for (const error of ['Model is currently loading', { message: 'request in queue' }]) {
+      const enviados = responderEmOrdem(() => Response.json({ error }), ok);
+      expect((await callHuggingFace(PEDIDO_HF, 'k')).content).toBe('ok');
+      expect(enviados).toHaveLength(2);
     }
+    const enviados = responderEmOrdem(() => Response.json({ error: 'modelo inexistente' }), ok);
+    await expect(callHuggingFace(PEDIDO_HF, 'k')).rejects.toThrow('modelo inexistente');
+    expect(enviados).toHaveLength(1);
   });
 });
 

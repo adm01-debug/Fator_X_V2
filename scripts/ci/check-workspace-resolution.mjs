@@ -27,7 +27,9 @@ import { fileURLToPath } from 'node:url';
 const RAIZ = dirname(fileURLToPath(import.meta.url));
 const SRC = join(RAIZ, '..', '..', 'src');
 
-const ALVO = "from('workspace_members')";
+// Qualquer aspa, espaco e quebra de linha: a chamada quebrada pelo Prettier, ou com aspas
+// duplas, era invisivel para o `includes` de "from('workspace_members')".
+const ALVO = /\bfrom\s*\(\s*(['"`])workspace_members\1\s*,?\s*\)/gu;
 
 export const PERMITIDOS = new Set([
   'src/hooks/useCurrentWorkspace.ts',
@@ -55,11 +57,11 @@ export const MARCADOR = 'workspace-members: uso legitimo';
 export function linhasProibidas(conteudo) {
   const achados = [];
   const linhas = conteudo.split(/\r?\n/u);
-  linhas.forEach((linha, i) => {
-    if (!linha.includes(ALVO)) return;
+  for (const m of conteudo.matchAll(ALVO)) {
+    const i = conteudo.slice(0, m.index).split('\n').length - 1;
     const contexto = linhas.slice(Math.max(0, i - 3), i).join('\n');
     if (!contexto.includes(MARCADOR)) achados.push(i + 1);
-  });
+  }
   return achados;
 }
 

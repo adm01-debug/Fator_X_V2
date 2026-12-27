@@ -8,7 +8,7 @@
  * como está e a UI diz que a cobrança é simulada.
  */
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const pagina = () =>
@@ -33,11 +33,20 @@ describe('marketplace diz que a cobrança é simulada (etapa 182)', () => {
   });
 
   it('a RPC continua gravando o split no servidor (preço não vem do cliente)', () => {
-    const sql = readFileSync(
-      resolve(process.cwd(), 'supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql'),
-      'utf8',
-    );
-    const inicio = sql.indexOf('CREATE OR REPLACE FUNCTION public.purchase_skill');
+    // Vale a ÚLTIMA definição: com o arquivo fixo, uma migration nova podia reescrever a RPC
+    // aceitando o preço do cliente e este caso seguiria verde lendo a antiga.
+    const pasta = resolve(process.cwd(), 'supabase/migrations');
+    const DEFINICAO = /CREATE OR REPLACE FUNCTION public\.purchase_skill\(([^)]*)\)/gi;
+    const sql = readdirSync(pasta)
+      .filter((f) => f.endsWith('.sql'))
+      .sort()
+      .map((f) => readFileSync(resolve(pasta, f), 'utf8'))
+      .filter((s) => s.search(DEFINICAO) > -1)
+      .at(-1)!;
+    const ultima = [...sql.matchAll(DEFINICAO)].at(-1)!;
+    const inicio = ultima.index;
+    // Nenhum parâmetro de preço: o cliente só diz qual skill quer.
+    expect(ultima[1].trim().toLowerCase()).toBe('p_skill_id uuid');
     const corpo = sql.slice(
       inicio,
       sql.indexOf('$function$;', sql.indexOf('AS $function$', inicio)),

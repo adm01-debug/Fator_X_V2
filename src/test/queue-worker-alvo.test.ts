@@ -37,6 +37,9 @@ vi.mock('https://esm.sh/@supabase/supabase-js@2.49.4', () => ({
           return builder;
         },
         eq: () => builder,
+        is: () => builder,
+        lte: () => builder,
+        maybeSingle: async () => ({ data: rows()[0] ?? null, error: null }),
         order: () => builder,
         limit: () => builder,
         then: (ok: (v: unknown) => unknown) => ok({ data: rows(), error: null }),

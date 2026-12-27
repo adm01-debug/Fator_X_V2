@@ -164,7 +164,10 @@ export function objetosCitados(textos, objetos) {
   for (const { tipo, nome } of objetos) {
     const comAspas =
       blob.includes(`'${nome}'`) || blob.includes(`"${nome}"`) || blob.includes(`\`${nome}\``);
-    const comCaminho = tipo === 'edge' && blob.includes(`/${nome}`);
+    // `/nome`, do `fetch` para `/functions/v1/<nome>`, ou `nome?path=…`, do invoke com query.
+    const comCaminho =
+      tipo === 'edge' &&
+      (blob.includes(`/${nome}`) || ["'", '"', '`'].some((aspa) => blob.includes(`${aspa}${nome}?`)));
     if (comAspas || comCaminho) citados.add(`${tipo}:${nome}`);
   }
   return citados;

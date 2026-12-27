@@ -28,8 +28,8 @@ vi.mock('@/integrations/supabase/externalClient', () => {
       state.filters.push(`${table}.${col}`);
       return b;
     };
-    b.order = (col: string) => {
-      state.queries.push(`${table}.order:${col}`);
+    b.order = (col: string, opts?: { ascending?: boolean }) => {
+      state.queries.push(`${table}.order:${col}:${opts?.ascending === false ? 'desc' : 'asc'}`);
       return b;
     };
     b.limit = (n: number) => {
@@ -84,7 +84,7 @@ describe('etapa 260 — ajuda e fórum', () => {
   it('listPosts mantém a ordem cronológica da conversa', async () => {
     state.rows = [{ id: 'p1' }];
     await listPosts('t1');
-    expect(state.queries[0]).toBe('forum_posts_safe.order:created_at');
+    expect(state.queries[0]).toBe('forum_posts_safe.order:created_at:asc');
   });
 
   it('listTranslations pagina com o tamanho padrão da etapa', async () => {

@@ -7,6 +7,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 interface UpdateCall {
+  tabela: string;
+  /** Filtros na ordem em que o serviço os pediu, com a coluna. */
+  filtros: unknown[][];
   payload: Record<string, unknown>;
   templateId?: string;
   skillIds?: string[];
@@ -17,27 +20,35 @@ let failNext = false;
 
 vi.mock('@/integrations/supabase/externalClient', () => ({
   supabaseExternal: {
-    from: () => ({
+    from: (tabela: string) => ({
       update: (payload: Record<string, unknown>) => {
-        const call: UpdateCall = { payload };
+        const call: UpdateCall = { tabela, filtros: [], payload };
         calls.push(call);
         const chain = {
-          eq: (_col: string, val: string) => {
-            call.templateId = val;
+          eq: (col: string, val: string) => {
+            call.filtros.push(['eq', col, val]);
+            if (col === 'template_id') call.templateId = val;
             return chain;
           },
-          in: (_col: string, vals: string[]) => {
-            call.skillIds = vals;
+          in: (col: string, vals: string[]) => {
+            call.filtros.push(['in', col, vals]);
+            if (col === 'skill_id') call.skillIds = vals;
             return chain;
           },
           // O serviço conta as linhas devolvidas pelo `.select()`, não as pedidas.
-          is: () => ({ select: async () => ({ data: [{ skill_id: 's1' }], error: null }) }),
-          not: () => ({
-            select: async () =>
-              failNext
-                ? { data: null, error: { message: 'permission denied' } }
-                : { data: (call.skillIds ?? []).map((skill_id) => ({ skill_id })), error: null },
-          }),
+          is: (col: string, val: unknown) => {
+            call.filtros.push(['is', col, val]);
+            return { select: async () => ({ data: [{ skill_id: 's1' }], error: null }) };
+          },
+          not: (col: string, op: string, val: unknown) => {
+            call.filtros.push(['not', col, op, val]);
+            return {
+              select: async () =>
+                failNext
+                  ? { data: null, error: { message: 'permission denied' } }
+                  : { data: (call.skillIds ?? []).map((skill_id) => ({ skill_id })), error: null },
+            };
+          },
         };
         return chain;
       },
@@ -79,6 +90,12 @@ describe('bulkRestoreTemplateSkillLinks', () => {
     expect(calls).toHaveLength(1);
     expect(calls[0].skillIds).toEqual(['s1', 's2', 's3']);
     expect(calls[0].payload).toEqual({ deleted_at: null, deleted_by: null });
+    expect(calls[0].tabela).toBe('template_skill_links');
+    expect(calls[0].filtros).toEqual([
+      ['eq', 'template_id', 'tpl'],
+      ['in', 'skill_id', ['s1', 's2', 's3']],
+      ['not', 'deleted_at', 'is', null],
+    ]);
   });
 
   it('é no-op sem I/O quando não há ids válidos', async () => {
@@ -126,6 +143,13 @@ describe('removeTemplateSkillLink — guardas', () => {
   it('marca deleted_at com timestamp ISO quando os ids são válidos', async () => {
     await removeTemplateSkillLink('tpl', 's1');
     expect(calls).toHaveLength(1);
+    expect(calls[0].tabela).toBe('template_skill_links');
+    // Sem o filtro de `skill_id`, remover uma skill removeria todas as do template.
+    expect(calls[0].filtros).toEqual([
+      ['eq', 'template_id', 'tpl'],
+      ['eq', 'skill_id', 's1'],
+      ['is', 'deleted_at', null],
+    ]);
     expect(typeof calls[0].payload.deleted_at).toBe('string');
     expect(Number.isNaN(Date.parse(String(calls[0].payload.deleted_at)))).toBe(false);
   });

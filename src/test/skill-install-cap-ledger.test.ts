@@ -10,6 +10,8 @@ import { MAX_PROMPT_SKILLS } from '@/lib/skills/promptSimulation';
 function row(
   over: Partial<RawInstallCapRow> & { metadata?: Record<string, unknown> } = {},
 ): RawInstallCapRow {
+  // `metadata` sai do espalhamento final: antes ele apagava todos os padrões abaixo.
+  const { metadata, ...rest } = over;
   return {
     id: 'e1',
     created_at: '2026-07-01T10:00:00.000Z',
@@ -28,9 +30,9 @@ function row(
       acknowledged: false,
       dropped_names: ['Skill A', 'Skill B'],
       dropped_names_truncated: 0,
-      ...(over.metadata ?? {}),
+      ...(metadata ?? {}),
     },
-    ...over,
+    ...rest,
   };
 }
 
@@ -194,6 +196,27 @@ describe('summarizeInstallCapLedger — agregação', () => {
     for (let i = 1; i < top.length; i += 1) {
       expect(top[i - 1].count).toBeGreaterThanOrEqual(top[i].count);
     }
+  });
+
+  it('conta quem estourou o teto, quem piorou o descarte e a data do último registro', () => {
+    const r = summarizeInstallCapLedger(
+      parseInstallCapRows([
+        row({ id: 'a', created_at: '2026-07-01T10:00:00.000Z' }),
+        row({
+          id: 'b',
+          created_at: '2026-07-03T10:00:00.000Z',
+          metadata: { crosses_cap: false, additional_dropped: 0 },
+        }),
+        row({
+          id: 'c',
+          created_at: '2026-07-02T10:00:00.000Z',
+          metadata: { crosses_cap: false, additional_dropped: 4 },
+        }),
+      ]),
+    );
+    expect(r.crossings).toBe(1);
+    expect(r.degrading).toBe(2);
+    expect(r.lastAt).toBe('2026-07-03T10:00:00.000Z');
   });
 
   it('agrupa por nome quando o agent id está ausente', () => {

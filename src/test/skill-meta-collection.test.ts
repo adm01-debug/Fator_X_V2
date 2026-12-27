@@ -19,6 +19,8 @@ import {
   filterByNeedsReview,
   type DemandSkillInput,
 } from '@/lib/skills/skillDemand';
+// `lib.ts` é módulo puro: a regra testada é a que o harvester roda, não uma cópia.
+import { isMetaRepository } from '../../supabase/functions/skill-harvester/lib';
 
 function skill(over: Partial<DemandSkillInput> & { id: string }): DemandSkillInput {
   return {
@@ -105,48 +107,10 @@ describe('coletâneas fora da fila de revisão', () => {
   });
 });
 
-/**
- * Réplica da regra corrigida em `skill-harvester/lib.ts::isMetaRepository`.
- * O harvester roda em Deno e não é importável daqui; duplicar a regra faz o
- * teste quebrar se as duas pontas divergirem — o mesmo contrato usado para a
- * trigger de procedência.
- */
-const PADROES = [
-  /\bawesome\b/,
-  /\bawesome[-_]/,
-  /\bcurated\b/,
-  /\bcollection\b/,
-  /\blist of\b/,
-  /\broadmap\b/,
-  /\bcourse\b/,
-  /\bfor[-_ ]beginners\b/,
-];
-const FORTES = new Set(['awesome-list', 'awesome-lists', 'curated-list', 'roadmap', 'cheatsheet']);
-const FRACAS = new Set([
-  'awesome',
-  'list',
-  'collection',
-  'resources',
-  'tutorial',
-  'tutorials',
-  'course',
-  'learning',
-  'education',
-  'books',
-]);
-
-function isMeta(input: { name?: string; description?: string; tags?: string[] }): boolean {
-  const texto = `${input.name ?? ''} ${input.description ?? ''}`.toLowerCase();
-  if (PADROES.some((re) => re.test(texto))) return true;
-  const tags = (input.tags ?? []).map((t) => t.toLowerCase().trim()).filter(Boolean);
-  if (tags.some((t) => FORTES.has(t))) return true;
-  return new Set(tags.filter((t) => FRACAS.has(t))).size >= 2;
-}
-
 describe('detecção de coletânea na coleta', () => {
   it('regressão RuView: um único tópico "awesome" não condena uma skill real', () => {
     expect(
-      isMeta({
+      isMetaRepository({
         name: 'RuView',
         description:
           'Turns commodity WiFi signals into real-time spatial intelligence and presence detection.',
@@ -156,13 +120,13 @@ describe('detecção de coletânea na coleta', () => {
   });
 
   it('tópico forte sozinho basta — ninguém marca "awesome-list" por acidente', () => {
-    expect(isMeta({ name: 'foo', tags: ['awesome-list'] })).toBe(true);
-    expect(isMeta({ name: 'foo', tags: ['curated-list'] })).toBe(true);
+    expect(isMetaRepository({ name: 'foo', tags: ['awesome-list'] })).toBe(true);
+    expect(isMetaRepository({ name: 'foo', tags: ['curated-list'] })).toBe(true);
   });
 
   it('dois tópicos fracos se corroboram', () => {
-    expect(isMeta({ name: 'foo', tags: ['awesome', 'resources'] })).toBe(true);
-    expect(isMeta({ name: 'foo', tags: ['tutorial', 'learning'] })).toBe(true);
+    expect(isMetaRepository({ name: 'foo', tags: ['awesome', 'resources'] })).toBe(true);
+    expect(isMetaRepository({ name: 'foo', tags: ['tutorial', 'learning'] })).toBe(true);
   });
 
   it('o texto continua sendo evidência suficiente', () => {
@@ -173,7 +137,7 @@ describe('detecção de coletânea na coleta', () => {
       'python for beginners',
       'developer roadmap',
     ]) {
-      expect(isMeta({ name: nome })).toBe(true);
+      expect(isMetaRepository({ name: nome })).toBe(true);
     }
   });
 
@@ -184,13 +148,13 @@ describe('detecção de coletânea na coleta', () => {
       { name: 'firecrawl mcp server', description: 'Adds powerful web scraping and search' },
       { name: 'portkey ai gateway', description: 'A blazing fast AI Gateway with guardrails' },
     ];
-    for (const s of legitimas) expect(isMeta(s)).toBe(false);
+    for (const s of legitimas) expect(isMetaRepository(s)).toBe(false);
   });
 
   it('tópicos vazios ou com espaços não corroboram nada', () => {
-    expect(isMeta({ name: 'foo', tags: ['', '   ', 'AWESOME'] })).toBe(false);
+    expect(isMetaRepository({ name: 'foo', tags: ['', '   ', 'AWESOME'] })).toBe(false);
     // Case-insensitive de verdade: dois fracos em maiúsculas ainda corroboram.
-    expect(isMeta({ name: 'foo', tags: ['AWESOME', ' Resources '] })).toBe(true);
+    expect(isMetaRepository({ name: 'foo', tags: ['AWESOME', ' Resources '] })).toBe(true);
   });
 });
 

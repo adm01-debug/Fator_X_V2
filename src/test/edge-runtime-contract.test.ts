@@ -54,6 +54,29 @@ function stripCommentsAndStrings(src: string): string {
 
 const files = collectFunctionEntrypoints(FUNCTIONS_DIR);
 
+/**
+ * `.success` lido do resultado de qualquer `checkRateLimit*`, seja qual for o nome da
+ * variável: a lista fixa (`rate`, `rateCheck`…) deixava passar `rateResult`, `sharedCheck`,
+ * `rl` e `result`, que são nomes em uso hoje.
+ */
+function leSuccessDoRateLimit(src: string): boolean {
+  const code = stripCommentsAndStrings(src);
+  if (/\{[^}]*\bsuccess\b[^}]*\}\s*=\s*(await\s+)?checkRateLimit/.test(code)) return true;
+  if (/\(\s*await\s+checkRateLimit\w*\([^)]*\)\s*\)\s*\.\s*success\b/.test(code)) return true;
+  const nomes = Array.from(
+    code.matchAll(/\b(\w+)\s*(?::[^=;\n]+)?=\s*(?:await\s+)?checkRateLimit\w*\s*\(/g),
+    (m) => m[1],
+  );
+  return nomes.some((nome) => new RegExp(`\\b${nome}\\s*\\??\\.\\s*success\\b`).test(code));
+}
+
+/** Presets declarados no literal `RATE_LIMITS` — só ele, sem o que vem depois no arquivo. */
+function presetsDeRateLimit(src: string): Set<string> {
+  const inicio = src.indexOf('export const RATE_LIMITS');
+  const literal = src.slice(inicio, src.indexOf('\n}', inicio));
+  return new Set(Array.from(literal.matchAll(/^\s{2}(\w+)\s*:/gm), (m) => m[1]));
+}
+
 describe('Edge Functions — contrato de runtime', () => {
   it('encontra os entrypoints das Edge Functions', () => {
     expect(files.length).toBeGreaterThan(10);
@@ -62,18 +85,21 @@ describe('Edge Functions — contrato de runtime', () => {
   it('nunca lê `.success` do resultado de checkRateLimit (o contrato é `.allowed`)', () => {
     const offenders: string[] = [];
     for (const file of files) {
-      const code = stripCommentsAndStrings(readFileSync(file, 'utf8'));
-      if (!code.includes('checkRateLimit')) continue;
-      // Captura tanto `rate.success` / `rateCheck.success` quanto o
-      // destructuring `const { success } = await checkRateLimit(...)`.
-      const dotted = /\b(rate|rateCheck|rateLimit|limitCheck)\s*\.\s*success\b/.test(code);
-      const destructured = /\{[^}]*\bsuccess\b[^}]*\}\s*=\s*(await\s+)?checkRateLimit/.test(code);
-      if (dotted || destructured) offenders.push(relative(process.cwd(), file));
+      if (leSuccessDoRateLimit(readFileSync(file, 'utf8'))) offenders.push(relative(process.cwd(), file));
     }
     expect(
       offenders,
       `Use \`.allowed\` — \`.success\` é sempre undefined e bloqueia 100% das requisições:\n${offenders.join('\n')}`,
     ).toEqual([]);
+  });
+
+  it('reconhece `.success` com qualquer nome de variável, e não acusa outro `.success`', () => {
+    for (const nome of ['rate', 'rateResult', 'sharedCheck', 'rl', 'result']) {
+      expect(leSuccessDoRateLimit(`const ${nome} = await checkRateLimit(id);\nif (!${nome}.success) return;`)).toBe(true);
+      expect(leSuccessDoRateLimit(`const ${nome} = await checkRateLimit(id);\nif (!${nome}.allowed) return;`)).toBe(false);
+    }
+    expect(leSuccessDoRateLimit('const { success } = await checkRateLimitShared(a, b);')).toBe(true);
+    expect(leSuccessDoRateLimit('const rl = checkRateLimit(a); const p = schema.safeParse(b); if (!p.success) x();')).toBe(false);
   });
 
   it('nunca passa o Request cru como headers de CORS para createRateLimitResponse', () => {
@@ -99,13 +125,12 @@ describe('Edge Functions — contrato de runtime', () => {
 
   it('só usa presets de rate limit que existem em RATE_LIMITS', () => {
     const limiterSrc = readFileSync(join(FUNCTIONS_DIR, '_shared', 'rate-limiter.ts'), 'utf8');
-    const block = limiterSrc.slice(limiterSrc.indexOf('export const RATE_LIMITS'));
-    const known = new Set(
-      Array.from(block.slice(0, block.indexOf('};')).matchAll(/^\s{2}(\w+)\s*:/gm)).map(
-        (m) => m[1],
-      ),
-    );
-    expect(known.size).toBeGreaterThan(0);
+    const known = presetsDeRateLimit(limiterSrc);
+    // Parâmetro de função (`config`, `identifier`) entrava na lista quando o recorte passava
+    // do fim do literal: aí `RATE_LIMITS.config` seria aceito e valeria undefined.
+    expect(known).toContain('standard');
+    expect(known).not.toContain('config');
+    expect(known).not.toContain('identifier');
 
     const offenders: string[] = [];
     for (const file of files) {

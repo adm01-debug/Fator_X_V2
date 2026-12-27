@@ -28,13 +28,22 @@ describe('AI Studio — pedido da tela no contrato da edge', () => {
     expect(ACAO_OCR.describe).toBe('describe');
   });
 
-  it('análise de imagem aceita as 4 opções da tela', () => {
-    for (const acao of ['classify', 'detect_objects', 'nsfw_check', 'remove_bg']) {
+  it('análise de imagem leva cada opção da tela para quem sabe fazer', () => {
+    for (const acao of ['classify', 'nsfw_check']) {
       const p = pedidoImagem(acao, 'QUJD');
       expect(p.fn).toBe('image-analysis');
-      expect(p.body.image_base64).toBe('QUJD');
-      expect(['analyze', 'classify', 'nsfw_check']).toContain(p.body.action);
+      expect(p.body).toMatchObject({ image_base64: 'QUJD', action: acao });
     }
+    // Objetos e recorte saíam como "analyze": a tela recebia uma descrição em texto.
+    const mockup = (acao: string) => pedidoImagem(acao, 'QUJD');
+    expect(mockup('detect_objects')).toEqual({
+      fn: 'product-mockup',
+      body: { action: 'segment', image_base64: 'QUJD' },
+    });
+    expect(mockup('remove_bg')).toEqual({
+      fn: 'product-mockup',
+      body: { action: 'remove_background', image_base64: 'QUJD' },
+    });
   });
 
   it('mockup manda product_image_base64, não image_url', () => {

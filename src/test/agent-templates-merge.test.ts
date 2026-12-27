@@ -1,124 +1,180 @@
-import { describe, it, expect } from "vitest";
-import type { DbRow } from '@/types/dbRow';
-
 /**
- * Testes unitários para a lógica de merge/dedupe/parsing do CreateAgentWizard.
- * Replicam exatamente as funções inline do componente (linhas 65-85, 35-41).
+ * Lista de blueprints do CreateAgentWizard: o que vem do banco, o que sobra do estático, a
+ * contagem por categoria e o que chega ao wizard rápido ao aplicar um blueprint.
+ *
+ * Este arquivo testava réplicas (`norm`, `parseTools`, `mergeTemplates`) de funções que o
+ * componente não tem mais: passava com qualquer mudança nele. Agora renderiza o componente.
  */
+import { createElement } from 'react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
-// ── Replicas das funções puras do CreateAgentWizard ──
-const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
+const h = vi.hoisted(() => ({
+  linhas: [] as Record<string, unknown>[],
+  filtros: [] as unknown[][],
+  wizard: [] as Record<string, unknown>[],
+  rascunhos: [] as { agent: Record<string, unknown> }[],
+}));
 
-function parseTools(rawTools: DbRow): string[] {
-  return Array.isArray(rawTools)
-    ? rawTools
-        .map((tool) =>
-          typeof tool === "string" ? tool : (tool as { name?: string })?.name ?? ""
-        )
-        .filter(Boolean)
-    : [];
+vi.mock('@/integrations/supabase/externalClient', () => ({
+  supabaseExternal: {
+    from: (tabela: string) => ({
+      select: () => ({
+        eq: (...args: unknown[]) => {
+          h.filtros.push([tabela, ...args]);
+          return Promise.resolve({ data: h.linhas, error: null });
+        },
+      }),
+    }),
+  },
+}));
+vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
+vi.mock('@/services/agentDraftVersionsService', () => ({
+  saveDraftVersion: (d: { agent: Record<string, unknown> }) => h.rascunhos.push(d),
+}));
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/components/agents/wizard/QuickCreateWizard', () => ({
+  QuickCreateWizard: ({ initialData }: { initialData: Record<string, unknown> }) => {
+    h.wizard.push(initialData);
+    return null;
+  },
+}));
+
+import { CreateAgentWizard } from '@/components/agents/CreateAgentWizard';
+import { AGENT_TEMPLATES, enrichTemplate, type AgentTemplateRaw } from '@/data/agentTemplates';
+
+/** Linha como `agent_templates` devolve: prompt, modelo e ferramentas dentro de `config`. */
+function linha(id: string, extra: Partial<AgentTemplateRaw> = {}): AgentTemplateRaw {
+  return {
+    id,
+    name: `Blueprint ${id}`,
+    description: `Descrição ${id}`,
+    icon: '🧪',
+    category: 'Gravação',
+    tags: ['laser'],
+    config: {
+      persona: 'analyst',
+      model: 'claude-sonnet-4-6',
+      temperature: 0.2,
+      system_prompt: `Prompt ${id}`,
+      tools: ['web_search', 'calculator'],
+      guardrails: [],
+      memory_types: ['semantic'],
+    },
+    ...extra,
+  };
 }
 
-interface T { id: string; name: string; category?: string }
-function mergeTemplates(dbTemplates: T[], staticTemplates: T[]): T[] {
-  const dbNames = new Set(dbTemplates.map((t) => norm(t.name)));
-  return [...dbTemplates, ...staticTemplates.filter((t) => !dbNames.has(norm(t.name)))];
+async function abrirBlueprints(linhas: AgentTemplateRaw[]) {
+  h.linhas = linhas as unknown as Record<string, unknown>[];
+  render(createElement(CreateAgentWizard));
+  await userEvent.click(screen.getByRole('button', { name: /Blueprints/ }));
+  if (linhas.length > 0) await screen.findByText(linhas[0].name);
 }
 
-function categoryCount(list: T[]): Record<string, number> {
-  const counts: Record<string, number> = { all: list.length };
-  list.forEach((t) => {
-    if (t.category) counts[t.category] = (counts[t.category] || 0) + 1;
+beforeEach(() => {
+  h.linhas = [];
+  h.filtros = [];
+  h.wizard = [];
+  h.rascunhos = [];
+});
+
+describe('enrichTemplate: a linha do banco vira o formato que a tela usa', () => {
+  it('tira modelo, prompt, persona, ferramentas e memória de dentro de config', () => {
+    expect(enrichTemplate(linha('a'))).toMatchObject({
+      emoji: '🧪',
+      type: 'analyst',
+      model: 'claude-sonnet-4-6',
+      prompt: 'Prompt a',
+      tools: ['web_search', 'calculator'],
+      memory: ['semantic'],
+    });
   });
-  return counts;
-}
 
-// ── Tests ──
-describe("agent templates: norm()", () => {
-  it("normaliza case e espaços múltiplos", () => {
-    expect(norm("  Especialista  -  Vendas  ")).toBe("especialista - vendas");
-    expect(norm("ESPECIALISTA - VENDAS")).toBe("especialista - vendas");
-  });
-  it("trata strings já normalizadas", () => {
-    expect(norm("foo bar")).toBe("foo bar");
+  it('todo blueprint estático já vem enriquecido', () => {
+    expect(AGENT_TEMPLATES.length).toBeGreaterThan(0);
+    for (const t of AGENT_TEMPLATES) {
+      expect(t.prompt, t.id).toBe(t.config.system_prompt);
+      expect(Array.isArray(t.tools), t.id).toBe(true);
+    }
   });
 });
 
-describe("agent templates: parseTools()", () => {
-  it("aceita array de strings", () => {
-    expect(parseTools(["web_search", "calculator"])).toEqual(["web_search", "calculator"]);
+describe('lista de blueprints: banco x estático', () => {
+  it('com linhas no banco, a lista é só a do banco (o estático não se mistura)', async () => {
+    await abrirBlueprints([linha('a'), linha('b')]);
+    expect(h.filtros).toEqual([['agent_templates', 'is_public', true]]);
+    expect(screen.getByText('Blueprint a')).toBeInTheDocument();
+    expect(screen.getByText('Blueprint b')).toBeInTheDocument();
+    expect(screen.queryByText(AGENT_TEMPLATES[0].name)).not.toBeInTheDocument();
+    expect(screen.getByText('all (2)')).toBeInTheDocument();
   });
-  it("aceita array de objetos { name }", () => {
-    expect(parseTools([{ name: "web_search" }, { name: "calc" }])).toEqual(["web_search", "calc"]);
+
+  it('preserva todos os estáticos quando o banco está vazio', async () => {
+    await abrirBlueprints([]);
+    expect(await screen.findByText(`all (${AGENT_TEMPLATES.length})`)).toBeInTheDocument();
+    expect(screen.getByText(AGENT_TEMPLATES[0].name)).toBeInTheDocument();
   });
-  it("aceita array misto", () => {
-    expect(parseTools(["web_search", { name: "calc" }, { name: "" }, ""])).toEqual([
-      "web_search",
-      "calc",
+});
+
+describe('contagem por categoria e busca', () => {
+  const linhas = [
+    linha('1', { category: 'Gravação' }),
+    linha('2', { category: 'Gravação' }),
+    linha('3', { category: 'Operações', tags: ['Estoque'] }),
+    linha('4', { category: undefined as unknown as string }), // sem categoria
+  ];
+
+  it("conta 'all' e cada categoria distinta, sem inventar 'undefined'", async () => {
+    await abrirBlueprints(linhas);
+    expect(screen.getByText('all (4)')).toBeInTheDocument();
+    expect(screen.getByText('Gravação (2)')).toBeInTheDocument();
+    expect(screen.getByText('Operações (1)')).toBeInTheDocument();
+    expect(screen.queryByText(/undefined/)).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByText('Operações (1)'));
+    expect(screen.getByText('Blueprint 3')).toBeInTheDocument();
+    expect(screen.queryByText('Blueprint 1')).not.toBeInTheDocument();
+  });
+
+  it('a busca ignora caixa e espaço nas pontas, e olha as tags', async () => {
+    await abrirBlueprints(linhas);
+    await userEvent.type(screen.getByPlaceholderText('Buscar blueprints...'), '  ESTOQUE ');
+    expect(screen.getByText('Blueprint 3')).toBeInTheDocument();
+    expect(screen.queryByText('Blueprint 1')).not.toBeInTheDocument();
+  });
+});
+
+describe('aplicar um blueprint do banco', () => {
+  async function aplicar(t: AgentTemplateRaw) {
+    await abrirBlueprints([t]);
+    await userEvent.click(screen.getByText(t.name));
+    const dialogo = await screen.findByRole('dialog');
+    expect(within(dialogo).getAllByText('claude-sonnet-4-6').length).toBeGreaterThan(0);
+    await userEvent.click(within(dialogo).getByRole('button', { name: /Ativar este Blueprint/ }));
+    await waitFor(() => expect(h.wizard.length).toBeGreaterThan(0));
+  }
+
+  it('leva nome, modelo permitido e prompt ao wizard, e as ferramentas ao rascunho', async () => {
+    await aplicar(linha('a'));
+    expect(h.wizard.at(-1)).toMatchObject({
+      name: 'Blueprint a',
+      emoji: '🧪',
+      type: 'analyst',
+      model: 'claude-3.5-sonnet',
+    });
+    expect(h.wizard.at(-1)?.prompt).toContain('## Persona\nPrompt a');
+    expect(h.rascunhos[0].agent.tools).toEqual([
+      { name: 'web_search', enabled: true },
+      { name: 'calculator', enabled: true },
     ]);
   });
-  it("retorna [] para null/undefined/string/object", () => {
-    expect(parseTools(null)).toEqual([]);
-    expect(parseTools(undefined)).toEqual([]);
-    expect(parseTools("web_search")).toEqual([]);
-    expect(parseTools({ tools: [] })).toEqual([]);
-  });
-});
 
-describe("agent templates: mergeTemplates()", () => {
-  it("dedupe: DB ganha sobre estático com mesmo nome (case-insensitive)", () => {
-    const db = [{ id: "uuid-1", name: "Especialista - Vendas - SDR" }];
-    const stat = [
-      { id: "static-1", name: "ESPECIALISTA - VENDAS - SDR" },
-      { id: "static-2", name: "Outro Template" },
-    ];
-    const merged = mergeTemplates(db, stat);
-    expect(merged).toHaveLength(2);
-    expect(merged[0].id).toBe("uuid-1");
-    expect(merged[1].id).toBe("static-2");
-  });
-  it("preserva todos os estáticos quando DB está vazio", () => {
-    const stat = [{ id: "s1", name: "A" }, { id: "s2", name: "B" }];
-    expect(mergeTemplates([], stat)).toEqual(stat);
-  });
-  it("DB-only quando estáticos colidem todos", () => {
-    const db = [{ id: "d1", name: "A" }];
-    const stat = [{ id: "s1", name: " a " }];
-    const merged = mergeTemplates(db, stat);
-    expect(merged).toHaveLength(1);
-    expect(merged[0].id).toBe("d1");
-  });
-});
-
-describe("agent templates: categoryCount()", () => {
-  it("conta 'all' e cada categoria distinta", () => {
-    const list: T[] = [
-      { id: "1", name: "x", category: "Gravação" },
-      { id: "2", name: "y", category: "Gravação" },
-      { id: "3", name: "z", category: "Operações" },
-      { id: "4", name: "w" }, // sem categoria
-    ];
-    const c = categoryCount(list);
-    expect(c.all).toBe(4);
-    expect(c["Gravação"]).toBe(2);
-    expect(c["Operações"]).toBe(1);
-    expect(c["undefined"]).toBeUndefined();
-  });
-  it("retorna { all: 0 } para lista vazia", () => {
-    expect(categoryCount([])).toEqual({ all: 0 });
-  });
-});
-
-describe("agent templates: dbTemplateIds (verified badge)", () => {
-  it("apenas IDs do DB marcados como verificados", () => {
-    const db = [{ id: "uuid-1", name: "A" }, { id: "uuid-2", name: "B" }];
-    const stat = [{ id: "static-1", name: "C" }];
-    const merged = mergeTemplates(db, stat);
-    const verified = new Set(db.map((t) => t.id));
-    expect(merged.filter((t) => verified.has(t.id)).map((t) => t.id)).toEqual([
-      "uuid-1",
-      "uuid-2",
-    ]);
-    expect(verified.has("static-1")).toBe(false);
+  it('config sem lista de ferramentas não quebra a tela', async () => {
+    const semTools = linha('b');
+    semTools.config = { ...semTools.config, tools: null as unknown as string[] };
+    await aplicar(semTools);
+    expect(h.rascunhos[0].agent.tools).toEqual([]);
   });
 });

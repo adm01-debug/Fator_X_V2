@@ -1,7 +1,7 @@
 // Testes do gate de dependências (etapa 056). Roda com: node --test scripts/ci
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { avaliar, achatar, indexarBaseline, hoje } from './audit-gate.mjs';
+import { avaliar, achatar, indexarBaseline, hoje, lerMedicao } from './audit-gate.mjs';
 
 const baseline = {
   schemaVersion: 1,
@@ -60,4 +60,24 @@ test('achatar lê via aninhada e ignora encadeamento por nome', () => {
   assert.equal(achatado[0].advisory, 'GHSA-3g3m-2fjr-6pw4');
   assert.equal(indexarBaseline(baseline).size, 1);
   assert.match(hoje(new Date('2026-12-03T10:00:00Z')), /^2026-12-03$/);
+});
+
+test('registro fora do ar: o JSON de erro do npm não conta como medição', () => {
+  const semRegistro = JSON.stringify({
+    message: 'request to http://127.0.0.1:9/-/npm/v1/security/audits/quick failed, reason: connect ECONNREFUSED',
+    error: { summary: '', detail: '' },
+  });
+  assert.equal(lerMedicao({ status: 1, stdout: semRegistro }), null);
+  // Sem `metadata.vulnerabilities` também não há prova de medição, mesmo sem `error`.
+  assert.equal(lerMedicao({ status: 0, stdout: '{}' }), null);
+  assert.equal(lerMedicao({ status: 0, stdout: '{"vulnerabilities":{}}' }), null);
+  assert.equal(lerMedicao({ status: 0, stdout: '' }), null);
+  assert.equal(lerMedicao({ status: null, stdout: undefined }), null);
+});
+
+test('relatório real é aceito com saída 0 (limpo) e 1 (achou), e só com elas', () => {
+  const stdout = JSON.stringify({ vulnerabilities: {}, metadata: { vulnerabilities: { total: 0 } } });
+  assert.deepEqual(lerMedicao({ status: 0, stdout })?.vulnerabilities, {});
+  assert.deepEqual(lerMedicao({ status: 1, stdout })?.vulnerabilities, {});
+  assert.equal(lerMedicao({ status: 254, stdout }), null);
 });

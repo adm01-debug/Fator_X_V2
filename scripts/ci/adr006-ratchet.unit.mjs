@@ -269,3 +269,40 @@ test("functions.invoke pelo client de auth conta na contagem de invoke", async (
   ].join("\n");
   assert.deepEqual(countByKind(src, "src/services/x.ts"), { data: 1, invoke: 2, total: 3 });
 });
+
+test("invoke CORRETO pelo supabaseExternal nao entra na conta nem deixa o data negativo", async () => {
+  const { countByKind } = await import("./adr006-ratchet.mjs");
+  const src = [
+    "import { supabase } from '@/integrations/supabase/client';",
+    "import { supabaseExternal } from '@/integrations/supabase/externalClient';",
+    "const { data } = await supabase.from('agents').select('*');",
+    "await supabaseExternal.functions.invoke('edge-a', { body: {} });",
+    "await supabaseExternal.functions.invoke('edge-b', { body: {} });",
+  ].join("\n");
+  assert.deepEqual(countByKind(src, "src/pages/Mista.tsx"), { data: 1, invoke: 0, total: 1 });
+});
+
+test("arquivo com invokes corretos nao abate a violacao de outro arquivo", () => {
+  // baselineInvoke 2: era o cenario em que o ratchet passava verde com duas violacoes.
+  const { root } = preparar({
+    baselineInvoke: 2,
+    files: {
+      "pages/Masker.tsx": [
+        "import { supabase } from '@/integrations/supabase/client';",
+        "import { supabaseExternal } from '@/integrations/supabase/externalClient';",
+        "supabase.from('a');",
+        "supabaseExternal.functions.invoke('x');",
+        "supabaseExternal.functions.invoke('y');",
+      ].join("\n"),
+      "pages/Nova.tsx": "import { supabase } from '@/integrations/supabase/client';\nsupabase.from('b');\n",
+    },
+  });
+  try {
+    const r = rodar(root);
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(r.stderr, /src\/pages\/Masker\.tsx: 1/u);
+    assert.match(r.stderr, /src\/pages\/Nova\.tsx: 1/u);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

@@ -48,8 +48,10 @@ test.describe('Navigation & Routing', () => {
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
     await page.goto('/auth');
-    await page.waitForTimeout(2000);
-    expect(errors).toHaveLength(0);
+    // Condição observável, não relógio: a tela montou e as requisições dela terminaram.
+    await expect(page.getByRole('button', { name: /entrar/i })).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    expect(errors).toEqual([]);
   });
 });
 

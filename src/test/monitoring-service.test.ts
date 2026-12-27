@@ -1,31 +1,28 @@
 /**
  * monitoringService tests
  */
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { getSharedSupabaseMock } from './utils/supabaseMock';
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
-    from: vi.fn(),
-    auth: { getUser: vi.fn().mockResolvedValue({ data: { user: { id: 'u1' } } }) },
-  },
-}));
-vi.mock('@/lib/supabaseExtended', () => ({
-  asJson: (v: unknown) => v,
-  fromTable: vi.fn(() => ({
-    select: vi.fn().mockReturnThis(),
-    eq: vi.fn().mockReturnThis(),
-    delete: vi.fn().mockReturnThis(),
-    insert: vi.fn().mockReturnThis(),
-    update: vi.fn().mockReturnThis(),
-    order: vi.fn().mockReturnThis(),
-    gte: vi.fn().mockReturnThis(),
-    limit: vi.fn().mockReturnThis(),
-    maybeSingle: vi.fn().mockResolvedValue({ data: null }),
-  })),
-}));
+vi.mock('@/integrations/supabase/externalClient', async () => {
+  const m = await import('./utils/supabaseMock');
+  return { supabaseExternal: m.getSharedSupabaseMock('monitoring').client };
+});
+vi.mock('@/integrations/supabase/client', async () => {
+  const m = await import('./utils/supabaseMock');
+  return { supabase: m.getSharedSupabaseMock('monitoring').client };
+});
 vi.mock('@/lib/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
+
+const db = getSharedSupabaseMock('monitoring');
+const negado = { message: 'negado pela RLS' };
+
+beforeEach(() => {
+  db.reset();
+  db.setResult({ data: [], error: null });
+});
 
 describe('monitoringService exports', () => {
   it('module exports the documented public surface', async () => {
@@ -42,23 +39,61 @@ describe('monitoringService exports', () => {
   });
 });
 
-describe('monitoringService types', () => {
-  it('exports at least 9 functions', async () => {
-    const mod = await import('@/services/monitoringService');
-    const fns = Object.values(mod).filter((v) => typeof v === 'function');
-    expect(fns.length).toBeGreaterThanOrEqual(9);
+describe('monitoringService — acesso a dados', () => {
+  it('getAlerts filtra por gravidade e situação, com teto', async () => {
+    db.setTableResult('alerts', { data: [{ id: 'al1' }], error: null });
+    const { getAlerts } = await import('@/services/monitoringService');
+    expect(await getAlerts({ severity: 'critical', acknowledged: false, limit: 5 })).toEqual([
+      { id: 'al1' },
+    ]);
+    expect(db.calls.from).toHaveBeenCalledWith('alerts');
+    expect(db.calls.eq.mock.calls).toEqual([
+      ['severity', 'critical'],
+      ['is_resolved', false],
+    ]);
+    expect(db.calls.order).toHaveBeenCalledWith('created_at', { ascending: false });
+    expect(db.calls.limit).toHaveBeenCalledWith(5);
   });
 
-  it('all exported functions are named', async () => {
+  it('resolveAlert fecha só o alerta pedido, com a hora', async () => {
+    const { resolveAlert } = await import('@/services/monitoringService');
+    await resolveAlert('al1');
+    expect(db.calls.update).toHaveBeenCalledWith({
+      is_resolved: true,
+      resolved_at: expect.stringMatching(/^\d{4}-\d\d-\d\dT/),
+    });
+    expect(db.calls.eq).toHaveBeenCalledWith('id', 'al1');
+  });
+
+  it.each([
+    ['getSessionTraces', 'session_traces', 'session_id'],
+    ['getTraceEvents', 'trace_events', 'session_trace_id'],
+  ] as const)('%s lê só a sessão pedida, na ordem em que aconteceu, com o total', async (fn, tabela, coluna) => {
+    db.setTableResult(tabela, { data: [{ id: 'x' }], error: null, count: 700 });
     const mod = await import('@/services/monitoringService');
-    const fns = Object.entries(mod).filter(([, v]) => typeof v === 'function');
-    for (const [name] of fns) {
-      expect(name.length).toBeGreaterThan(0);
-    }
+    expect(await mod[fn]('s1', 500, 500)).toEqual({ data: [{ id: 'x' }], total: 700 });
+    expect(db.calls.eq).toHaveBeenCalledWith(coluna, 's1');
+    expect(db.calls.order).toHaveBeenCalledWith('created_at', { ascending: true });
+    expect(db.calls.range).toHaveBeenCalledWith(500, 999);
+  });
+
+  it('getAgentsForFilter busca por parte do nome no banco', async () => {
+    const { getAgentsForFilter } = await import('@/services/monitoringService');
+    await getAgentsForFilter('venda');
+    expect(db.calls.ilike).toHaveBeenCalledWith('name', '%venda%');
+    expect(db.calls.select).toHaveBeenCalledWith('id, name', { count: 'exact' });
   });
 
   it('TraceEvent type is exported', async () => {
+    db.setResult({ data: null, error: negado });
     const mod = await import('@/services/monitoringService');
-    expect(typeof mod.getRecentTraceEvents).toBe('function');
+    // Falha de leitura nunca vira "nenhum alerta" nem "nenhum evento".
+    await expect(mod.getRecentTraceEvents()).rejects.toMatchObject(negado);
+    await expect(mod.getAlerts({})).rejects.toMatchObject(negado);
+    await expect(mod.resolveAlert('al1')).rejects.toMatchObject(negado);
+    await expect(mod.getSessionTraces('s1')).rejects.toMatchObject(negado);
+    await expect(mod.getTraceEvents('t1')).rejects.toMatchObject(negado);
+    await expect(mod.getAgentsForFilter()).rejects.toMatchObject(negado);
+    await expect(mod.getDashboardMetrics()).rejects.toMatchObject(negado);
   });
 });

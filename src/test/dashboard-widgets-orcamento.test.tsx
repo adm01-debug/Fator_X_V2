@@ -2,7 +2,7 @@
  * Os widgets de orçamento e de anomalia de custo existiam completos em
  * `src/components/dashboard/`, com serviço real e destino já roteado, mas nunca
  * foram montados em lugar nenhum — ficavam invisíveis para o usuário.
- * Estes três testes prendem a montagem e o conteúdo que o negócio espera ver.
+ * O primeiro caso prende a montagem no dashboard; os outros, o conteúdo que o negócio espera ver.
  */
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
@@ -25,6 +25,24 @@ vi.mock('@/services/costAnomalyService', () => ({
   countActiveAlerts: async () => 3,
 }));
 
+vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: { email: 'a@b.test' } }) }));
+vi.mock('@/components/rbac', () => ({ AccessControl: () => null }));
+vi.mock('@/services/dashboardService', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/services/dashboardService')>()),
+  listAgentsForDashboard: async () => [{ id: 'a1', name: 'Agente', status: 'production' }],
+  getUsageInRange: async () => [],
+  getRecentDashboardTraces: async () => [],
+}));
+// Vizinhos do dashboard que leem o banco e não interessam aqui.
+vi.mock('@/components/dashboard/UsageCharts', () => ({ UsageCharts: () => null }));
+vi.mock('@/components/dashboard/ActivityFeed', () => ({ ActivityFeed: () => null }));
+vi.mock('@/components/dashboard/DashboardAlerts', () => ({ DashboardAlerts: () => null }));
+vi.mock('@/components/dashboard/DashboardInsight', () => ({ DashboardInsight: () => null }));
+vi.mock('@/components/automation/AutomationOverviewWidget', () => ({
+  AutomationOverviewWidget: () => null,
+}));
+
+import DashboardPage from '@/pages/DashboardPage';
 import { BudgetWidget } from '@/components/dashboard/BudgetWidget';
 import { CostAnomalyWidget } from '@/components/dashboard/CostAnomalyWidget';
 
@@ -36,6 +54,13 @@ const renderizar = (ui: React.ReactElement) =>
   );
 
 describe('widgets do dashboard que estavam sem montagem', () => {
+  it('o dashboard monta os dois widgets', async () => {
+    budget.current = { configured: false };
+    renderizar(<DashboardPage />);
+    expect(await screen.findByText('Não configurado')).toBeInTheDocument();
+    expect(await screen.findByText('3 alerta(s) ativo(s)')).toBeInTheDocument();
+  });
+
   it('orçamento não configurado mostra o estado vazio em vez de zero dólar', async () => {
     budget.current = { configured: false };
     renderizar(<BudgetWidget />);

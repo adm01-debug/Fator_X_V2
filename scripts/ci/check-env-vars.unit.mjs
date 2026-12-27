@@ -6,7 +6,12 @@
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { readVarDeclaradas, usoVarEnv, encontrarNaoDeclaradas } from './check-env-vars.mjs';
+import {
+  readVarDeclaradas,
+  usoVarEnv,
+  encontrarNaoDeclaradas,
+  encontrarNaoVerificadas,
+} from './check-env-vars.mjs';
 
 let falhas = 0;
 function ok(nome, cond) {
@@ -51,6 +56,27 @@ try {
   ok('ignora DEV/MODE do Vite', !nao.some((n) => n.nome === 'DEV' || n.nome === 'MODE'));
   ok('ignora arquivo de teste', !nao.some((n) => n.nome === 'VITE_TAMBEM_INEXISTENTE'));
   ok('nome nao engole o resto da linha', nao.every((n) => !n.nome.includes('/')));
+
+  // Formas que o acesso por ponto nao cobria: colchete, `?.`, destructuring e chave dinamica.
+  const outras = join(raiz, 'outras');
+  mkdirSync(outras, { recursive: true });
+  const formas = {
+    'colchete.ts': ["import.meta.env['VITE_COLCHETE']", 'VITE_COLCHETE'],
+    'aspas.ts': ['import.meta.env["VITE_ASPAS"]', 'VITE_ASPAS'],
+    'opcional.ts': ['import.meta.env?.VITE_OPCIONAL', 'VITE_OPCIONAL'],
+    'quebrada.ts': ['import.meta.env\n  .VITE_QUEBRADA', 'VITE_QUEBRADA'],
+    'destructuring.ts': ['const {\n  VITE_DESESTRUTURADA: x,\n} = import.meta.env;', 'VITE_DESESTRUTURADA'],
+    'lista.ts': ["const NOMES = ['VITE_DA_LISTA'];\nNOMES.map((k) => import.meta.env[k]);", 'VITE_DA_LISTA'],
+  };
+  for (const [arquivo, [fonte]] of Object.entries(formas)) writeFileSync(join(outras, arquivo), fonte);
+  writeFileSync(join(outras, 'dinamica.ts'), 'export const ler = (chave) => import.meta.env[chave];');
+  const usos = usoVarEnv(outras);
+  const ausentes = encontrarNaoDeclaradas(usos, declaradas).map((n) => n.nome);
+  for (const [arquivo, [, nome]] of Object.entries(formas)) ok(`acusa ${arquivo}`, ausentes.includes(nome));
+  ok('nada alem das formas acima e acusado', ausentes.length === Object.keys(formas).length);
+  const naoVerificadas = encontrarNaoVerificadas(usos);
+  ok('chave dinamica sem nome no arquivo sai como nao verificada', naoVerificadas.length === 1);
+  ok('e aponta o arquivo', naoVerificadas[0]?.includes('dinamica.ts:1 (chave: chave)') === true);
 } finally {
   rmSync(raiz, { recursive: true, force: true });
 }

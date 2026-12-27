@@ -46,7 +46,7 @@ vi.mock('@/lib/logger', () => ({
 }));
 
 import { listAllPromptVersions } from '@/services/promptVersionService';
-import { TRACES_WINDOW_CAP } from '@/services/agentEvolutionService';
+import { reflectAndEvolve, TRACES_WINDOW_CAP } from '@/services/agentEvolutionService';
 
 describe('etapa 258 — prompt e evolução', () => {
   beforeEach(() => {
@@ -80,5 +80,19 @@ describe('etapa 258 — prompt e evolução', () => {
   it('o teto de traces da evolução é o mesmo da janela de agregação', () => {
     // 5000 é o valor registrado no plano; mudar isso muda a base do relatório.
     expect(TRACES_WINDOW_CAP).toBe(5000);
+  });
+
+  it.each([
+    ['cabe na janela', 2, false],
+    ['passa do teto', TRACES_WINDOW_CAP + 1, true],
+  ])('a evolução pede até o teto e avisa quando o período %s', async (_caso, total, parcial) => {
+    state.rows = [
+      { level: 'info', event: 'ok' },
+      { level: 'info', event: 'ok' },
+    ];
+    state.count = total;
+    const relatorio = await reflectAndEvolve('ag-1', 24);
+    expect(state.ranges[0]).toEqual([0, TRACES_WINDOW_CAP - 1]);
+    expect(relatorio.parcial).toBe(parcial);
   });
 });

@@ -47,6 +47,38 @@ test('PROVA NEGATIVA: policy de SELECT para todos com auth.uid() IS NOT NULL rep
   assert.equal(r.classes.violacao.length, 1);
 });
 
+test('PROVA NEGATIVA: "estou logado" junto de outro predicado continua sem separar inquilino', () => {
+  // pg_get_expr devolve tudo numa linha: o `=` do outro predicado aprovava estas formas.
+  const semDono = [
+    '((is_published = true) AND (auth.uid() IS NOT NULL))',
+    "((status = 'ativo'::text) AND (auth.uid() IS NOT NULL))",
+    '(public_domain AND (auth.uid() IS NOT NULL))',
+    '(created_by IS NOT NULL)',
+    '((workspace_id IS NOT NULL) AND (is_published = true))',
+    'is_workspace_admin(auth.uid())',
+    'is_workspace_admin(( SELECT auth.uid() AS uid))',
+  ];
+  const r = avaliar(semDono.map((expr, i) => policy('t', `p${i}`, 'r', expr)), VAZIO);
+  assert.deepEqual(r.classes.separada, []);
+  assert.equal(r.classes.violacao.length, semDono.length);
+});
+
+test('formas reais do pg_get_expr que separam inquilino continuam separadas', () => {
+  const comDono = [
+    'is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)',
+    'is_workspace_admin(auth.uid(), workspace_id)',
+    '((workspace_id IS NOT NULL) AND is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id))',
+    '(( SELECT auth.uid() AS uid) = user_id)',
+    '(id = auth.uid())',
+    '((user_id)::text = (auth.uid())::text)',
+    '(workspace_id IN ( SELECT get_user_workspace_ids(( SELECT auth.uid() AS uid)) AS get_user_workspace_ids))',
+    '(EXISTS ( SELECT 1 FROM agents a WHERE ((a.id = t.agent_id) AND (a.user_id = auth.uid()))))',
+  ];
+  const r = avaliar(comDono.map((expr, i) => policy('t', `p${i}`, 'r', expr)), VAZIO);
+  assert.deepEqual(r.classes.violacao, []);
+  assert.equal(r.classes.separada.length, comDono.length);
+});
+
 test('WITH CHECK (true) de INSERT nao reprova: a leitura e contida pelo SELECT', () => {
   const r = avaliar([policy('kb_articles', 'kb_articles_member_insert', 'a', '(true)')], VAZIO);
   assert.deepEqual(r.classes.violacao, []);

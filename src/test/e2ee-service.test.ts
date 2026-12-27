@@ -48,7 +48,13 @@ describe("e2eeService — encrypt/decrypt round-trip", () => {
     expect(bundle.cipher.algo).toBe("AES-GCM");
     expect(bundle.kdf.algo).toBe("PBKDF2-SHA256");
     // O ciphertext não pode conter texto pleno
-    expect(bundle.cipher.data_b64).not.toContain("Olá");
+    // (compara bytes decodificados: em base64 o texto nunca apareceria, cifrado ou não).
+    const bytes = Uint8Array.from(atob(bundle.cipher.data_b64), (c) => c.charCodeAt(0));
+    const texto = new TextDecoder().decode(bytes);
+    expect(JSON.stringify(payload)).toContain("Olá");
+    for (const trecho of ["Ol", "Segunda", "updated_at", NB_ID]) {
+      expect(texto).not.toContain(trecho);
+    }
 
     const back = await decryptBundle(bundle, "senha-super-segura");
     expect(back).toEqual(payload);

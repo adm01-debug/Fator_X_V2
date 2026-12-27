@@ -20,12 +20,30 @@ const inicio = texto.indexOf('const PRICES_PER_1M');
 if (inicio < 0) throw new Error('PRICES_PER_1M nao encontrado em ai-provider.ts');
 const bloco = texto.slice(inicio, texto.indexOf('\n};', inicio));
 
+const NUMERO = String.raw`(\d[\d_]*(?:\.\d+)?(?:e[+-]?\d+)?|\.\d+)`;
+const ENTRADA = new RegExp(
+  String.raw`(["'\x60])([^"'\x60]+)\1\s*:\s*\[\s*${NUMERO}\s*,\s*${NUMERO}\s*,?\s*\]`,
+  'gi',
+);
+const semComentario = bloco.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 const tabela = {};
-for (const linha of bloco.split('\n')) {
-  const m = /^\s*'([^']+)':\s*\[\s*([\d.]+)\s*,\s*([\d.]+)\s*\]/.exec(linha);
-  if (m) tabela[m[1]] = [Number(m[2]), Number(m[3])];
+for (const m of semComentario.matchAll(ENTRADA)) {
+  tabela[m[2]] = [Number(m[3].replaceAll('_', '')), Number(m[4].replaceAll('_', ''))];
 }
 if (!Object.keys(tabela).length) throw new Error('nenhum preco extraido de PRICES_PER_1M');
+// O --check compara o arquivo gerado com esta mesma extracao: entrada que ela nao entende sumia dos
+// dois lados e saia "em dia". Toda entrada do bloco (cada `chave: [`) tem de ter sido lida.
+const declaradas = [...semComentario.matchAll(/(?:["'`][^"'`\n]+["'`]|\b[A-Za-z_$][\w$]*)\s*:\s*\[(?!\s*number)/g)];
+if (declaradas.length !== Object.keys(tabela).length) {
+  const lidas = new Set(Object.keys(tabela));
+  const perdidas = declaradas
+    .map((m) => m[0].replace(/\s*:\s*\[$/, '').replace(/^["'`]|["'`]$/g, ''))
+    .filter((chave) => !lidas.has(chave));
+  throw new Error(
+    `PRICES_PER_1M tem ${declaradas.length} entradas e so ${lidas.size} foram lidas` +
+      (perdidas.length ? ` (nao lidas: ${perdidas.join(', ')})` : ' (chave repetida?)'),
+  );
+}
 
 const linhas = Object.entries(tabela)
   .map(([id, [pu, pc]]) => `  ${JSON.stringify(id)}: [${pu}, ${pc}],`)

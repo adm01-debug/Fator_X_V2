@@ -29,7 +29,8 @@ export function limparEstado(): void {
   estado.tabelas = {};
   estado.erros = {};
   estado.gravacoes = [];
-  estado.rpc = {};
+  // A cota global responde sempre no banco real; sem resposta a edge recusa, como deve.
+  estado.rpc = { check_rate_limit_shared: () => ({ data: { allowed: true }, error: null }) };
 }
 
 export const gravado = (tabela: string, op: Op = 'insert') =>
@@ -38,6 +39,7 @@ export const gravado = (tabela: string, op: Op = 'insert') =>
 function consulta(tabela: string, chave: string) {
   const filtros: Array<(l: Linha) => boolean> = [];
   let limite = Infinity;
+  let inicio = 0;
   let op: 'select' | 'delete' | Op = 'select';
   let valores: Linha = {};
   let inseridas: Linha[] = [];
@@ -63,8 +65,11 @@ function consulta(tabela: string, chave: string) {
     if (op === 'insert' || op === 'upsert') return { data: inseridas, error: null };
     const achadas = (estado.tabelas[tabela] ?? [])
       .filter((l) => filtros.every((f) => f(l)))
-      .slice(0, limite);
+      .slice(inicio, inicio + limite);
     if (op === 'update') achadas.forEach((l) => Object.assign(l, valores));
+    if (op === 'delete') {
+      estado.tabelas[tabela] = (estado.tabelas[tabela] ?? []).filter((l) => !achadas.includes(l));
+    }
     return { data: achadas.map((l) => ({ ...l })), error: null, count: achadas.length };
   };
   const primeira = (): Resposta => {
@@ -74,7 +79,17 @@ function consulta(tabela: string, chave: string) {
   const q = {
     select: () => q,
     insert: (v: Linha | Linha[]) => entrar('insert', v),
-    upsert: (v: Linha | Linha[]) => entrar('upsert', v),
+    upsert(v: Linha | Linha[], opcoes: { onConflict?: string; ignoreDuplicates?: boolean } = {}) {
+      const coluna = opcoes.onConflict;
+      const repetida =
+        opcoes.ignoreDuplicates &&
+        !!coluna &&
+        !Array.isArray(v) &&
+        (estado.tabelas[tabela] ?? []).some((l) => l[coluna] === v[coluna]);
+      if (!repetida) return entrar('upsert', v);
+      op = 'upsert';
+      return q;
+    },
     update(v: Linha) {
       op = 'update';
       valores = v;
@@ -90,6 +105,8 @@ function consulta(tabela: string, chave: string) {
     is: (c: string, v: unknown) => filtrar((l) => (l[c] ?? null) === v),
     in: (c: string, v: unknown[]) => filtrar((l) => v.includes(l[c])),
     lte: (c: string, v: string) => filtrar((l) => String(l[c]) <= v),
+    gte: (c: string, v: string) => filtrar((l) => String(l[c]) >= v),
+    gt: (c: string, v: string) => filtrar((l) => String(l[c]) > v),
     lt: (c: string, v: number) => filtrar((l) => Number(l[c]) < v),
     match: (m: Linha) => filtrar((l) => Object.entries(m).every(([c, v]) => l[c] === v)),
     not: (c: string, _op: string, v: unknown) => filtrar((l) => (l[c] ?? null) !== v),
@@ -100,6 +117,11 @@ function consulta(tabela: string, chave: string) {
     order: () => q,
     limit(n: number) {
       limite = n;
+      return q;
+    },
+    range(de: number, ate: number) {
+      inicio = de;
+      limite = ate - de + 1;
       return q;
     },
     single: async () => primeira(),
@@ -130,6 +152,7 @@ function createClient(
       },
     },
     from: (tabela: string) => consulta(tabela, credencial),
+    storage: { from: () => ({ upload: async () => ({ data: {}, error: null }) }) },
     rpc: async (fn: string, args: Linha = {}) =>
       estado.rpc[fn]?.(args, credencial) ?? { data: null, error: null },
   };

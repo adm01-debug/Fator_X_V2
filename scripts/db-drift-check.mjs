@@ -24,7 +24,7 @@
  *   0  mediu e está tudo certo
  *   1  invariante de drift violada (problema real do banco)
  *   2  secret DB_MCP_URL ausente ou vazio (problema de configuração)
- *   3  não foi possível falar com o MCP (problema de conectividade)
+ *   3  não foi possível medir: banco/MCP inacessível, resposta ilegível ou erro do próprio script
  * O uso local sem secret é o que o AGENTS.md lista como comando normal; no CI a
  * ausência do secret reprova, e pular exige escrever `--allow-skip` no job.
  * (Medido com MCP falso local: sem secret no CI → 2; MCP fora do ar → 3; banco
@@ -56,15 +56,27 @@ if (!DB_URL && !MCP_URL) {
   process.exit(0);
 }
 
-// Um erro ao falar com o MCP nunca pode sair como 1 (invariante violada): o
-// veredito é "não consegui medir", não "o banco está errado".
+// Um erro ao falar com o banco (psql ou MCP) nunca pode sair como 1 (invariante violada):
+// o veredito é "não consegui medir", não "o banco está errado".
 class McpIndisponivel extends Error {}
 
+/** Tira a senha do texto, crua ou percent-encoded: o log da CI deste repositório é público. */
+function semSenha(texto) {
+  let limpo = String(texto).replace(/(postgres(?:ql)?:\/\/[^:@\s/]+):[^@\s]*@/g, '$1:***@');
+  for (const senha of [DB_URL?.trim(), CONEXAO?.senha, CONEXAO && encodeURIComponent(CONEXAO.senha)]) {
+    if (senha && senha.length > 3) limpo = limpo.split(senha).join('***');
+  }
+  return limpo;
+}
+
 function sairSemMedir(erro) {
-  console.error(`::error::db-drift-check NÃO verificou o banco: ${erro.message}`);
-  console.error('Isto é falha de conectividade/configuração do MCP, não drift de banco.');
+  console.error(`::error::db-drift-check NÃO verificou o banco: ${semSenha(erro.message)}`);
+  console.error('Isto é falha de conectividade/configuração, não drift de banco.');
   process.exit(3);
 }
+
+// Preenchida abaixo; declarada aqui porque `semSenha` a lê também quando a montagem falha.
+let CONEXAO = null;
 
 // ── Cliente MCP mínimo (Streamable HTTP: initialize → initialized → call) ──
 let sessionId = null;
@@ -115,7 +127,28 @@ function urlDeConexao() {
   const senha = encodeURIComponent(DB_URL.trim());
   return `postgresql://postgres.${ref}:${senha}@aws-1-${REGIAO}.pooler.supabase.com:5432/postgres`;
 }
-const DB_CONN = VIA_PSQL ? urlDeConexao() : null;
+// A senha sai da URL e vai por PGPASSWORD: no argv ela aparecia em `ps` e o Node a repete
+// inteira na mensagem do execFileSync, que ia para o log público da CI. O mascaramento do
+// GitHub não a cobria: o valor na URL é o percent-encoded, não o do secret.
+function separarSenha(conexao) {
+  // Regex e não `new URL`: senha com caractere não escapado ainda conecta pelo psql.
+  const m = /^(postgres(?:ql)?:\/\/[^:/@]+)(?::(.*))?@([^@]+)$/s.exec(conexao.trim());
+  if (!m) throw new McpIndisponivel('SUPABASE_DB_URL não é uma URL de conexão válida');
+  let senha = m[2] ?? '';
+  try {
+    senha = decodeURIComponent(senha);
+  } catch {
+    // `%` solto: a senha já está crua.
+  }
+  return { alvo: `${m[1]}@${m[3]}`, host: m[3].replace(/\?.*$/, ''), senha };
+}
+if (VIA_PSQL) {
+  try {
+    CONEXAO = separarSenha(urlDeConexao());
+  } catch (e) {
+    sairSemMedir(e);
+  }
+}
 
 // psql direto: e o caminho primario. O MCP de banco desta stack foi removido do
 // workers.dev (HTTP 404 em qualquer host candidato), entao depender dele deixava
@@ -135,13 +168,35 @@ if (VIA_PSQL && !psqlAtivo()) {
 function sqlViaPsql(query) {
   // -tA: sem cabecalho/rodape e com UMA linha so, senao o JSON quebra em varias
   // linhas e o JSON.parse estoura com "Unexpected non-whitespace character".
-  const out = execFileSync(
-    'psql',
-    [DB_CONN, '-tA', '-q', '-v', 'ON_ERROR_STOP=1', '-c',
-      `BEGIN READ ONLY; SET LOCAL statement_timeout='120s'; ${query}; COMMIT;`],
-    { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
-  );
-  return JSON.parse(out.trim());
+  let out;
+  try {
+    out = execFileSync(
+      'psql',
+      [CONEXAO.alvo, '-tA', '-q', '-v', 'ON_ERROR_STOP=1', '-c',
+        `BEGIN READ ONLY; SET LOCAL statement_timeout='120s'; ${query}; COMMIT;`],
+      {
+        encoding: 'utf8',
+        maxBuffer: 64 * 1024 * 1024,
+        stdio: ['ignore', 'pipe', 'pipe'],
+        env: { ...process.env, PGPASSWORD: CONEXAO.senha },
+      },
+    );
+  } catch (e) {
+    // Mensagem própria, só com o que o psql disse: a do Node traz a linha de comando.
+    throw new McpIndisponivel(`psql falhou (saída ${e.status ?? e.code}): ${String(e.stderr ?? '').trim() || 'sem mensagem'}`);
+  }
+  try {
+    return JSON.parse(out.trim());
+  } catch {
+    throw new McpIndisponivel(`psql devolveu resposta que não é JSON: ${out.trim().slice(0, 200) || '(vazia)'}`);
+  }
+}
+
+/** Consulta de contagem: uma linha é a resposta mínima; sem ela, nada foi medido. */
+async function umaLinha(query) {
+  const [linha] = await sql(query);
+  if (!linha) throw new McpIndisponivel('consulta de contagem voltou sem linha nenhuma');
+  return linha;
 }
 
 async function sql(query) {
@@ -162,8 +217,13 @@ async function sql(query) {
     arguments: { query, read_only: true },
   });
   const text = result?.content?.[0]?.text;
-  if (text === undefined) throw new Error(`Resposta MCP inesperada: ${JSON.stringify(result).slice(0, 400)}`);
-  const parsed = JSON.parse(text);
+  if (text === undefined) throw new McpIndisponivel(`Resposta MCP inesperada: ${JSON.stringify(result).slice(0, 400)}`);
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new McpIndisponivel(`MCP devolveu resposta que não é JSON: ${String(text).slice(0, 200)}`);
+  }
   return parsed.results?.[0]?.rows ?? parsed.rows ?? [];
 }
 
@@ -179,7 +239,7 @@ try {
     await rpc('notifications/initialized', {}, true);
   } else {
     // Nao imprimir a URL: ela carrega a senha. So o host, para diagnostico.
-    console.log(`Banco acessado por psql direto (${DB_CONN.replace(/^.*@/, '').replace(/\?.*$/, '')}).`);
+    console.log(`Banco acessado por psql direto (${CONEXAO.host}).`);
   }
 
   // ── Invariantes ─────────────────────────────────────────────────────
@@ -229,20 +289,19 @@ try {
   }
 
   // 2. RLS 100% em public
-  const rlsRows = await sql(
+  const { total, com_rls } = await umaLinha(
     `SELECT count(*) AS total, count(*) FILTER (WHERE c.relrowsecurity) AS com_rls FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind='r'`,
   );
-  const { total, com_rls } = rlsRows[0];
   report.push(`RLS: ${com_rls}/${total} tabelas com RLS`);
   if (Number(com_rls) !== Number(total)) {
     failures.push(`RLS incompleto: ${total - com_rls} tabela(s) sem RLS (esperado 100% — ver migration 20260905120000)`);
   }
 
   // 3. Zero grants de escrita para anon
-  const anonRows = await sql(
+  const anon = await umaLinha(
     `SELECT count(*) AS n FROM information_schema.role_table_grants WHERE grantee='anon' AND table_schema='public' AND privilege_type IN ('INSERT','UPDATE','DELETE','TRUNCATE')`,
   );
-  const anonWrites = Number(anonRows[0].n);
+  const anonWrites = Number(anon.n);
   report.push(`Grants de escrita para anon: ${anonWrites}`);
   if (anonWrites > 0) {
     failures.push(`${anonWrites} grant(s) de escrita para anon detectado(s) — escalação de privilégio (ver Onda 1 da auditoria)`);
@@ -276,6 +335,6 @@ try {
     '\n✅ Banco sincronizado com o repositório (migrations, RLS 100%, zero escrita anon, toda policy de leitura separa inquilino).',
   );
 } catch (e) {
-  if (e instanceof McpIndisponivel) sairSemMedir(e);
-  throw e;
+  // Qualquer erro que chegue aqui interrompeu a medição: 1 é reservado para invariante violada.
+  sairSemMedir(e);
 }

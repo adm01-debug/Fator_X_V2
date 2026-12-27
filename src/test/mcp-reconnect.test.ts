@@ -43,7 +43,7 @@ describe('reconnectMCPServer', () => {
     await reconnectMCPServer('srv-1');
 
     expect(update).toHaveBeenCalledWith(
-      expect.objectContaining({ status: 'connected', error: null }),
+      expect.objectContaining({ status: 'connected', error: null, tools_discovered: tools }),
     );
     expect(updateEq).toHaveBeenCalledWith('id', 'srv-1');
   });

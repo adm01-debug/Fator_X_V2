@@ -91,5 +91,12 @@ describe('AppSidebar', () => {
     // plan badge and an agent-usage progress bar.
     expect(screen.getByText('Vazão do Workspace')).toBeInTheDocument();
     expect(screen.getByRole('progressbar')).toBeInTheDocument();
+    // O que vem de `getWorkspaceInfo`: plano, 2 de 5 agentes (40%) e o limite.
+    expect(await screen.findByText('Free')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar', { name: 'Uso de agentes' })).toHaveAttribute(
+      'aria-valuenow',
+      '40',
+    );
+    expect(screen.getByText('Limit 5')).toBeInTheDocument();
   });
 });

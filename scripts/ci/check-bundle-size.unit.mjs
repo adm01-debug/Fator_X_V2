@@ -156,3 +156,17 @@ test("script REAL: o bundle real do repo nao tem chunk acima do piso sem orcamen
   assert.doesNotMatch(r.stderr, /no budget/, r.stderr);
   assert.equal(r.status, 0, r.stderr);
 });
+
+test("script REAL: exit 1 quando total_gzip_kb some, muda de nome ou nao e numero", () => {
+  for (const orcamento of [{ chunks: {} }, { total_gzip: 100, chunks: {} }, { total_gzip_kb: "2700", chunks: {} }]) {
+    const raiz = raizSintetica({ chunks: { toast: 1 } });
+    try {
+      writeFileSync(path.join(raiz, "bundle-budget.json"), JSON.stringify(orcamento));
+      const r = rodar(raiz);
+      assert.equal(r.status, 1, r.stdout);
+      assert.match(r.stderr, /total_gzip_kb/);
+    } finally {
+      rmSync(raiz, { recursive: true, force: true });
+    }
+  }
+});

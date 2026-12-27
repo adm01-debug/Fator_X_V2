@@ -464,6 +464,22 @@
       "reason": "Executado pelo job 'VerificaÃ§Ã£o unitÃ¡ria dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
+      "id": "legacy-db-drift-check-unit",
+      "kind": "legacy",
+      "files": ["scripts/ci/db-drift-check.unit.mjs"],
+      "manual": ["node", "--test", "scripts/ci/db-drift-check.unit.mjs"],
+      "triggers": ["manual"],
+      "reason": "Teste do scripts/db-drift-check.mjs com psql de mentira: codigos de saida e senha fora do argv e do log. Roda na CI pelo glob scripts/ci/*.unit.mjs."
+    },
+    {
+      "id": "legacy-scripts-fora-do-glob-unit",
+      "kind": "legacy",
+      "files": ["scripts/ci/scripts-fora-do-glob.unit.mjs"],
+      "manual": ["node", "--test", "scripts/ci/scripts-fora-do-glob.unit.mjs"],
+      "triggers": ["manual"],
+      "reason": "Leva para a CI os testes de scripts que ficam fora do glob do guards.yml (lint-gate, services-dead-exports) e testa components-orphans e llm-price-table. Roda pelo glob scripts/ci/*.unit.mjs."
+    },
+    {
       "id": "legacy-lint-gate-catraca",
       "kind": "legacy",
       "files": ["scripts/lint-gate.mjs"],
@@ -477,7 +493,7 @@
       "files": ["scripts/lint-gate.unit.mjs"],
       "manual": ["node", "--test", "scripts/lint-gate.unit.mjs"],
       "triggers": ["manual"],
-      "reason": "Teste unitario do scripts/lint-gate.mjs: baseline fecha, supressao nova em arquivo conhecido reprova, supressao nova em arquivo sem baseline reprova, remocao passa."
+      "reason": "Teste unitario do scripts/lint-gate.mjs: baseline fecha, supressao nova em arquivo conhecido reprova, supressao nova em arquivo sem baseline reprova, remocao passa, --gravar nao sobe. Roda na CI importado por scripts/ci/scripts-fora-do-glob.unit.mjs."
     },
     {
       "id": "legacy-b870486fd78304fd",
@@ -784,7 +800,7 @@
       "files": ["scripts/services-dead-exports.unit.mjs"],
       "manual": ["node", "scripts/services-dead-exports.unit.mjs"],
       "triggers": ["manual"],
-      "reason": "Testes unitarios do medidor de exports mortos. Roda no CI pelo glob scripts/*.unit.mjs."
+      "reason": "Testes unitarios do medidor de exports mortos. Roda na CI importado por scripts/ci/scripts-fora-do-glob.unit.mjs (glob scripts/ci/*.unit.mjs do guards.yml)."
     },
     {
       "id": "legacy-5b94ccaed17ee6d4",
@@ -800,7 +816,7 @@
       "files": ["scripts/ci/check-ui-coverage.mjs"],
       "manual": ["node", "scripts/ci/check-ui-coverage.mjs"],
       "triggers": ["manual"],
-      "reason": "Guard de cobertura de UI. Legado mantido no fluxo existente; referencia literal: scripts/ci/check-ui-coverage.unit.mjs (importado pelo harness de testes). Executado no job de guards do ci.yml. O dispatcher nao executa esta operacao."
+      "reason": "Guard de cobertura de UI. Legado mantido no fluxo existente; referencia literal: scripts/ci/check-ui-coverage.unit.mjs (importado pelo harness de testes). Roda na CI pelo check-ui-coverage.unit.mjs (caso \"repo real\"), no job de testes dos guards do guards.yml (node --test scripts/ci/*.unit.mjs). O dispatcher nao executa esta operacao."
     },
     {
       "id": "legacy-8f4b2e61c0d95a72",

@@ -8,6 +8,8 @@
  *  4. Um evento manual identificável sempre dispara em pelo menos um filtro;
  *  5. Payload vazio (sem new e sem old) é inerte — nunca derruba o painel.
  */
+import { readFileSync, readdirSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { shouldRefreshCurationFeed, type CurationRealtimeEvent } from '@/hooks/useCurationRealtime';
 import type { CurationFeedFilter } from '@/services/templateSkillLinkService';
@@ -83,6 +85,38 @@ describe('shouldRefreshCurationFeed — casos determinísticos', () => {
     };
     expect(shouldRefreshCurationFeed(e, 'linked')).toBe(true);
     expect(shouldRefreshCurationFeed(e, 'unlinked')).toBe(true);
+  });
+});
+
+/**
+ * O `old` completo dos casos acima só existe com REPLICA IDENTITY FULL. Sem ela o Realtime manda
+ * em `old` apenas a chave primária, e a tabela fora da publicação não manda evento nenhum.
+ */
+describe('identidade de réplica de template_skill_links', () => {
+  const pasta = resolve(process.cwd(), 'supabase/migrations');
+  const sql = readdirSync(pasta)
+    .filter((f) => f.endsWith('.sql'))
+    .sort()
+    .map((f) => readFileSync(resolve(pasta, f), 'utf-8').replace(/--[^\n]*/g, ''))
+    .join('\n');
+
+  it('as migrations declaram FULL e põem a tabela na publicação', () => {
+    const identidades = [
+      ...sql.matchAll(/ALTER TABLE\s+(?:public\.)?template_skill_links\s+REPLICA IDENTITY\s+(\w+)/gi),
+    ];
+    expect(identidades.at(-1)?.[1].toUpperCase()).toBe('FULL');
+    expect(sql).toMatch(
+      /ALTER PUBLICATION supabase_realtime ADD TABLE (?:public\.)?template_skill_links/i,
+    );
+  });
+
+  it('só com a chave primária, a remoção se perde: é por isso que FULL é obrigatória', () => {
+    const chave = { id: 'l1' } as CurationRealtimeEvent['old'];
+    const apagou: CurationRealtimeEvent = { eventType: 'DELETE', old: chave };
+    const restaurou: CurationRealtimeEvent = { eventType: 'UPDATE', new: linha(), old: chave };
+    for (const f of FILTROS) expect(shouldRefreshCurationFeed(apagou, f)).toBe(false);
+    expect(shouldRefreshCurationFeed(restaurou, 'linked')).toBe(true);
+    expect(shouldRefreshCurationFeed(restaurou, 'unlinked')).toBe(false);
   });
 });
 

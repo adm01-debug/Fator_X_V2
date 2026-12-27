@@ -28,8 +28,8 @@ vi.mock('@/services/postmortemService', () => ({
   generateFromIncident: svc.gerar,
   generateFromGameday: vi.fn(),
 }));
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
+vi.mock('@/integrations/supabase/externalClient', () => ({
+  supabaseExternal: {
     from: (tabela: string) => {
       const c: Record<string, unknown> = {};
       for (const m of ['select', 'eq', 'in', 'order']) c[m] = () => c;

@@ -53,11 +53,23 @@ describe('etapas 178-181 — avaliação com dataset executa e é persistida', (
   });
 
   it('181: o CHECK do status existe e cobre os quatro valores do front', () => {
-    const sql = migration('20261204131000');
-    const valores = [...sql.matchAll(/'([a-z]+)'/g)].map((m) => m[1]);
-    for (const v of ['queued', 'running', 'completed', 'failed']) {
-      expect(valores).toContain(v);
-    }
+    const sql = migration('20261204131000').replace(/--[^\n]*/g, '');
+    // Só o que está dentro do CHECK: os comentários da migration também citam 'queued' e 'running'.
+    const check = sql.match(
+      /ADD CONSTRAINT chk_evaluation_runs_status\s+CHECK \(status IS NULL OR status IN \(([^)]*)\)\)/,
+    )?.[1];
+    expect(check, 'CHECK do status não encontrado').toBeDefined();
+    const valores = [...check!.matchAll(/'([a-z]+)'/g)].map((m) => m[1]);
+    expect(valores.sort()).toEqual(['completed', 'failed', 'queued', 'running']);
+    // Nenhuma migration posterior pode trocar o vocabulário sem passar por aqui.
+    const definem = readdirSync(MIGRATIONS).filter(
+      (f) =>
+        f.endsWith('.sql') &&
+        /ADD CONSTRAINT chk_evaluation_runs_status/.test(
+          readFileSync(join(MIGRATIONS, f), 'utf8').replace(/--[^\n]*/g, ''),
+        ),
+    );
+    expect(definem).toHaveLength(1);
     expect(sql).toContain('chk_evaluation_runs_status');
     expect(sql).toContain('NOT VALID');
   });

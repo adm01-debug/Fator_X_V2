@@ -22,19 +22,53 @@ describe('gate de prontidao para publicacao', () => {
     expect(PRODUCTION_READY_THRESHOLD).toBe(80);
   });
 
+  /** Agente que satura identidade, cérebro, memória, prompt, guardrails, testes e observabilidade. */
+  const completo = {
+    ...baseAgent,
+    name: 'Agente',
+    mission: 'missao',
+    persona: 'persona',
+    scope: 'x'.repeat(60),
+    model: 'm',
+    model_fallback: 'm2',
+    reasoning: 'cot',
+    memory_short_term: true,
+    memory_episodic: true,
+    memory_episodic_config: { audit_trail: true },
+    memory_semantic: true,
+    memory_semantic_config: { audit_trail: true },
+    memory_consolidation: true,
+    system_prompt: 'y'.repeat(201),
+    prompt_techniques: [{ enabled: true }, { enabled: true }],
+    few_shot_examples: [{}, {}],
+    output_format: 'json',
+    guardrails: ['Prompt Injection Detection', 'PII Redaction', 'c', 'd', 'e'].map((name) => ({
+      name,
+      enabled: true,
+    })),
+    test_cases: [{}, {}, {}],
+    last_test_results: { accuracy: 95 },
+    logging_enabled: true,
+    alerting_enabled: true,
+  } as unknown as AgentConfig;
+
   it('score completo classifica como production_ready', () => {
+    const readiness = computeReadiness(completo);
+    expect(readiness.total).toBeGreaterThanOrEqual(PRODUCTION_READY_THRESHOLD);
+    expect(readiness.maturity_level).toBe('production_ready');
+    expect(readiness.blockers).toEqual([]);
+  });
+
+  it('sem testes nem detecção de injeção, cai para staging e diz o que bloqueia', () => {
     const readiness = computeReadiness({
-      ...baseAgent,
-      name: 'Agente',
-      mission: 'missao',
-      persona: 'persona',
-      scope: 'x'.repeat(60),
-      prompt_system: 'y'.repeat(200),
-      logging_enabled: true,
+      ...completo,
+      guardrails: [],
+      test_cases: [],
+      last_test_results: undefined,
     } as unknown as AgentConfig);
-    expect(readiness.total).toBeGreaterThan(0);
-    expect(['prototype', 'tested', 'staging', 'production_ready']).toContain(
-      readiness.maturity_level,
-    );
+    expect(readiness.total).toBeLessThan(PRODUCTION_READY_THRESHOLD);
+    expect(readiness.maturity_level).not.toBe('production_ready');
+    expect(readiness.blockers).toHaveLength(2);
+    expect(readiness.blockers.join()).toMatch(/Prompt Injection[\s\S]*cenário de teste/);
   });
 });

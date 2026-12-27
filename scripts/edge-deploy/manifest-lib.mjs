@@ -93,7 +93,12 @@ function parseConfig(configSource) {
     const line = rawLine.replace(/#.*$/, '').trim();
     if (!line) continue;
 
-    const section = line.match(/^\[functions\.([a-z0-9-]+)]$/);
+    const section = line.match(/^\[functions\.([A-Za-z0-9_-]+)]$/);
+    // Secao de funcao que nao da para ler nao pode ser ignorada: o verify_jwt=false dela sumiria
+    // e a edge subiria exigindo JWT, sem aviso.
+    if (!section && /^\[\s*functions\s*\./.test(line)) {
+      throw new Error(`Unrecognized function section in supabase/config.toml: ${line}`);
+    }
     if (section) {
       currentFunction = section[1];
       if (settings.has(currentFunction)) throw new Error(`Duplicate function config: ${currentFunction}`);

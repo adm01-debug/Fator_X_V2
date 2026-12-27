@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { WorkspaceSwitcher } from '@/components/shared/WorkspaceSwitcher';
+import { listUserWorkspaces } from '@/lib/agentService';
 
 let workspaces: Array<{ id: string; name: string }> = [];
 
@@ -15,13 +16,15 @@ vi.mock('@/hooks/use-toast', () => ({
   useToast: () => ({ toast: vi.fn() }),
 }));
 
-function renderSwitcher() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
+function renderSwitcher(
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+) {
+  const tela = render(
     <QueryClientProvider client={client}>
       <WorkspaceSwitcher />
     </QueryClientProvider>,
   );
+  return { ...tela, client };
 }
 
 describe('WorkspaceSwitcher', () => {
@@ -48,8 +51,23 @@ describe('WorkspaceSwitcher', () => {
   });
 
   it('nao renderiza nada sem workspace', async () => {
-    const { container } = renderSwitcher();
-    await Promise.resolve();
+    const { container, client } = renderSwitcher();
+    // Vazio porque a resposta chegou vazia, não porque ainda está carregando.
+    await waitFor(() => expect(client.getQueryState(['user-workspaces'])?.status).toBe('success'));
+    await waitFor(() => expect(client.isFetching()).toBe(0));
     expect(container).toBeEmptyDOMElement();
+  });
+
+  it('falha ao recarregar avisa em vez de mostrar o workspace antigo, e tenta de novo', async () => {
+    workspaces = [{ id: 'w1', name: 'Aurora' }];
+    const { client } = renderSwitcher();
+    await screen.findByLabelText('Workspace ativo: Aurora');
+
+    vi.mocked(listUserWorkspaces).mockRejectedValueOnce(new Error('rede caiu'));
+    void client.invalidateQueries({ queryKey: ['user-workspaces'] });
+    const aviso = await screen.findByRole('button', { name: /Falha ao carregar workspaces/ });
+
+    fireEvent.click(aviso);
+    expect(await screen.findByLabelText('Workspace ativo: Aurora')).toBeInTheDocument();
   });
 });

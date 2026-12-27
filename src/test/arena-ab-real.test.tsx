@@ -72,6 +72,20 @@ describe('PromptABTestDialog chama o modelo', () => {
     await waitFor(() => expect(screen.getAllByText('modelo indisponível').length).toBe(10));
   });
 
+  it('edge fora do 2xx: o client entrega data nula e o erro, e nada vira resposta', async () => {
+    // É o envelope real do functions-js para status de erro; o de cima só existe com 200.
+    invoke.mockResolvedValue({
+      data: null,
+      error: new Error('Edge Function returned a non-2xx status code'),
+    });
+
+    render(dialog());
+    await userEvent.click(screen.getByRole('button', { name: /Executar comparação/i }));
+
+    await waitFor(() => expect(screen.getAllByText(/non-2xx status code/).length).toBe(10));
+    expect(screen.queryByText(/Resposta inválida do gateway/)).toBeNull();
+  });
+
   it('não tem Math.random nem setTimeout no código-fonte', () => {
     const src = readFileSync(
       resolve(__dirname, '../components/agent-builder/modules/PromptABTestDialog.tsx'),

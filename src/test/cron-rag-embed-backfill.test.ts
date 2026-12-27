@@ -57,6 +57,12 @@ describe('rag-embed-backfill — agendamento declarado em migration', () => {
   });
 
   it('o comentario do periodo diz o que a migration agenda', () => {
+    // O período sai do cron agendado; o comentário tem de dizer o mesmo número.
+    const { sql } = migrationsComAgendamento()[0];
+    const cron = sql.match(/cron\.schedule\(\s*'rag-embed-backfill',\s*'([^']+)'/)?.[1];
+    const minutos = cron?.match(/^\*\/(\d+) \* \* \* \*$/)?.[1];
+    expect(minutos, `cron fora do formato "a cada N min": ${cron}`).toBeDefined();
+    expect(EDGE).toContain(`cron a cada ${minutos} min`);
     expect(EDGE).toMatch(/cron a cada 15 min/);
     expect(EDGE).not.toMatch(/cron a cada 5 min/);
   });

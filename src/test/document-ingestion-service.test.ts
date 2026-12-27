@@ -121,6 +121,48 @@ describe('retryIngestion', () => {
   });
 });
 
+describe('retryIngestion — a escrita do estado', () => {
+  const LINHA = {
+    id: 'i1',
+    collection_id: 'c1',
+    filename: 'arquivo.pdf',
+    mime: 'application/pdf',
+    storage_path: 'ws1/arquivo.pdf',
+    document_id: null,
+  };
+
+  it('leitura boa e escrita recusada: lança, e não manda processar', async () => {
+    db.setTableResult('document_ingestions', { data: LINHA, error: null });
+    // Só depois da leitura a tabela passa a recusar: é a escrita que falha.
+    (db.calls.update ??= vi.fn()).mockImplementationOnce(() => {
+      db.setTableResult('document_ingestions', { data: null, error: RLS });
+    });
+    await expect(retryIngestion('i1')).rejects.toMatchObject({ code: '42501' });
+    expect(db.calls.update).toHaveBeenCalledTimes(1);
+    expect(db.calls.invoke?.mock.calls ?? []).toEqual([]);
+  });
+
+  it('com tudo certo, volta a ingestão pedida para "parsing" e aciona o doc-parse', async () => {
+    db.setTableResult('document_ingestions', { data: LINHA, error: null });
+    await retryIngestion('i1');
+    expect(db.calls.update).toHaveBeenCalledWith({
+      status: 'parsing',
+      progress_pct: 10,
+      error_message: null,
+    });
+    expect(db.calls.eq).toHaveBeenCalledWith('id', 'i1');
+    expect(db.calls.invoke).toHaveBeenCalledWith('doc-parse', {
+      body: {
+        ingestion_id: 'i1',
+        collection_id: 'c1',
+        filename: 'arquivo.pdf',
+        mime: 'application/pdf',
+        storage_path: 'ws1/arquivo.pdf',
+      },
+    });
+  });
+});
+
 describe('transições de estado da ingestão não são silenciosas', () => {
   it('as duas gravações de status lançam o erro do banco', () => {
     const src = readFileSync(

@@ -6,11 +6,16 @@
 // arquivos pinavam `esm.sh/zod@3.23.8`, dentro da faixa vulnerável do
 // GHSA-mrhx-c7xc-m3w5 (`< 4.6.6`), sem versão corrigida na linha 3.x.
 //
+// As outras formas de trazer o zod no Deno contam igual (`npm:zod@`, `deno.land/x/zod@`,
+// `jsr:@zod/zod@`, `esm.sh/v135/zod@`): procurar so `esm.sh/zod@` deixava todas passarem com
+// "OK: zod pinado uma vez". Import sem versao tambem e achado: nao esta pinado em nada.
+//
 // Este guard falha se:
 //   1. uma edge importar o zod por URL direta em vez de `{ z } from '../_shared/mod.ts'`
 //      (é o ponto único do pin — sem isso, o próximo bump volta a ser 47 edições);
 //   2. houver mais de uma versão de zod pinada em `supabase/functions/`;
-//   3. alguma versão pinada for menor que a mínima corrigida.
+//   3. alguma versão pinada for menor que a mínima corrigida;
+//   4. `_shared/validation.ts` deixar de pinar o zod (sem pin, nada foi verificado).
 //
 // Uso: node scripts/ci/check-edge-zod-pin.mjs
 
@@ -22,7 +27,14 @@ const RAIZ = dirname(fileURLToPath(import.meta.url));
 export const FUNCTIONS_DIR = join(RAIZ, '..', '..', 'supabase', 'functions');
 export const MIN_VERSION = [4, 6, 6];
 
-/** Toda ocorrência de `esm.sh/zod@<versão>` nos arquivos .ts sob dir. */
+/**
+ * Especificador do zod entre aspas, em qualquer registro que o Deno aceita. Grupo 1 = versão
+ * (vazia quando não há pin). Subcaminho (`zod@4.6.6/v4`) também casa; `zod-to-json-schema` não.
+ */
+const ESPECIFICADOR_ZOD =
+  /["'`](?:https?:\/\/(?:esm\.sh|cdn\.skypack\.dev|cdn\.jsdelivr\.net\/npm|unpkg\.com|deno\.land\/x)\/(?:v\d+\/|stable\/)?|npm:|jsr:@?(?:zod\/)?)zod(?:@[v^~]?([0-9][0-9.]*)?[^"'`/]*)?(?:\/[^"'`]*)?["'`]/g;
+
+/** Toda importação do zod nos arquivos .ts sob dir. */
 export function scan(dir = FUNCTIONS_DIR) {
   const achados = [];
   const visitar = (atual) => {
@@ -35,15 +47,9 @@ export function scan(dir = FUNCTIONS_DIR) {
       }
       if (!nome.endsWith('.ts')) continue;
       const texto = readFileSync(caminho, 'utf8');
-      const relativo = caminho.slice(FUNCTIONS_DIR.length + 1).replace(/\\/g, '/');
-      let pos = 0;
-      while (true) {
-        const i = texto.indexOf('esm.sh/zod@', pos);
-        if (i === -1) break;
-        const depois = texto.slice(i + 'esm.sh/zod@'.length);
-        const versao = (depois.match(/^[0-9][0-9.]*/) ?? [''])[0];
-        achados.push({ arquivo: relativo, versao });
-        pos = i + 1;
+      const relativo = caminho.slice(dir.length + 1).replace(/\\/g, '/');
+      for (const m of texto.matchAll(ESPECIFICADOR_ZOD)) {
+        achados.push({ arquivo: relativo, versao: (m[1] ?? '').replace(/\.$/, '') });
       }
     }
   };
@@ -67,6 +73,10 @@ export function check(achados = scan()) {
   const violacoes = [];
   const versoes = [...new Set(achados.map((a) => a.versao))].sort();
 
+  if (!achados.some((a) => a.arquivo === '_shared/validation.ts')) {
+    violacoes.push('_shared/validation.ts não pina o zod: o ponto único do pin sumiu ou mudou de forma');
+  }
+
   for (const { arquivo, versao } of achados) {
     // `_shared/validation.ts` é o ponto único do pin; as edges importam do barril.
     if (arquivo !== '_shared/validation.ts') {
@@ -74,7 +84,9 @@ export function check(achados = scan()) {
         `${arquivo}: importa o zod por URL direta (zod@${versao}); importe { z } de '../_shared/mod.ts'`,
       );
     }
-    if (compareVersions(versao, MIN_VERSION.join('.')) < 0) {
+    if (!versao) {
+      violacoes.push(`${arquivo}: importa o zod sem versão pinada`);
+    } else if (compareVersions(versao, MIN_VERSION.join('.')) < 0) {
       violacoes.push(
         `${arquivo}: zod@${versao} está abaixo de ${MIN_VERSION.join('.')} (GHSA-mrhx-c7xc-m3w5)`,
       );

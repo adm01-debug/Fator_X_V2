@@ -20,14 +20,14 @@ beforeEach(() => ext.reset());
 
 describe('RateLimitingPanel', () => {
   it('mostra erro quando a consulta falha, sem contadores zerados', async () => {
-    ext.setTableResult('audit_log', { data: null, error: { message: 'permission denied' } });
+    ext.setTableResult('audit_log_v2', { data: null, error: { message: 'permission denied' } });
     render(<RateLimitingPanel />);
     expect(await screen.findByRole('alert')).toBeInTheDocument();
     expect(screen.queryByText('/min', { exact: false })).not.toBeInTheDocument();
   });
 
   it('mostra só o que a trilha mede, sem limite nem contador inventado', async () => {
-    ext.setTableResult('audit_log', { data: null, count: 4, error: null });
+    ext.setTableResult('audit_log_v2', { data: null, count: 4, error: null });
     render(<RateLimitingPanel />);
     expect(await screen.findByText('Ações registradas')).toBeInTheDocument();
     expect(screen.getByText('4')).toBeInTheDocument();

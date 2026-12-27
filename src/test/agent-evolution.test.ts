@@ -30,7 +30,23 @@ describe('Agent Self-Evolution', () => {
     ];
     
     const result = await reflectOnTraces('agent1', traces);
-    expect(result.lessons_learned.length).toBeGreaterThan(0);
-    expect(result.failure_patterns.length).toBeGreaterThan(0);
+    // Só a ferramenta usada 2+ vezes vira lição (summarize e extract aparecem uma vez cada) e
+    // só a que falhou 2+ vezes vira padrão de falha.
+    expect(result.lessons_learned).toHaveLength(2);
+    expect(result.lessons_learned[0]).toMatch(/"web_search" used 2 times/);
+    expect(result.lessons_learned[1]).toMatch(/"calculator" used 2 times/);
+    expect(result.failure_patterns).toHaveLength(1);
+    expect(result.failure_patterns[0]).toMatch(/"calculator" failed 2 times/);
+  });
+
+  it('uso ou falha isolada não vira lição nem padrão', async () => {
+    const { reflectOnTraces } = await import('@/services/agentEvolutionService');
+    const result = await reflectOnTraces('agent1', [
+      { input: 'a', output: 'erro', success: false, tools_used: ['calculator', 'web_search'] },
+      { input: 'b', output: 'ok', success: true, tools_used: ['calculator'] },
+    ]);
+    expect(result.lessons_learned).toHaveLength(1);
+    expect(result.lessons_learned[0]).toContain('"calculator" used 2 times');
+    expect(result.failure_patterns).toEqual([]);
   });
 });
