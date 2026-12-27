@@ -207,7 +207,7 @@ export default function VoiceAgentStudioPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
-        title="Estúdio de voz"
+        title="Estúdio de Voz"
         description="Pipeline industrial WebRTC ↔ Real-time LLM ↔ Low-latency TTS com suporte a Barge-in e VAD avançado."
       />
 

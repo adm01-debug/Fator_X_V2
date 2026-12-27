@@ -1983,7 +1983,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Teste de unidade: rótulo do menu igual ao título da tela nas catorze rotas; nenhum rótulo do menu se repete.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E128
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** `AppSidebar` renomeado em doze itens para casar com o `<PageHeader title>` da tela: Memória→Motor de Memória, Ferramentas→Ferramentas, Prompts→Engine de Prompts, Marketplace Pro→Marketplace Monetizado, Synthetic Data→Dados Sintéticos, Compliance Reports→Relatórios de Conformidade, Frameworks Compliance→Frameworks de Compliance, Observability→OpenTelemetry, Synthetic Monitoring→Monitoramento Sintético, Playbooks→Playbooks de Incidente, Voice Agent→Estúdio de Voz, Voice Realtime→Interface de Voz, Papéis (`/rbac/roles`)→Funções (Roles), Playbooks (IR)→Playbooks de IR, Playbook Particionamento→Playbook de Particionamento, Orçamentos→Orçamentos e Custos, Orçamento (`/settings/budget`)→Budget & Limits. Títulos ajustados em `ToolsPage`, `SyntheticDataPage`, `SyntheticMonitoringPage`, `VoiceAgentStudioPage`, `BillingPage`, `ComplianceReportsPage`, `CrmPage`. Duplicata real eliminada: "Ferramentas Internas" (`/tools`, ícone `Wrench`) apontava para a mesma `ToolsPage` de "Mesh de Ferramentas" — virou um item só, e o import órfão de `Wrench` saiu. `app-sidebar.test.tsx` atualizado ("Papéis" → "Funções (Roles)"). Criado `src/test/menu-nome-da-tela.test.ts` (17 testes): nenhum rótulo do menu se repete e, em catorze rotas, o rótulo do menu é idêntico ao título lido do componente da rota; mais asserções nos três pares confundíveis. `tsc` limpo, `eslint --quiet` limpo.
 
 ### E130 — Dar nome aos botões que só têm ícone
 

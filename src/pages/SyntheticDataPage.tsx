@@ -139,7 +139,7 @@ export default function SyntheticDataPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
-        title="Monitoramento Sintético"
+        title="Dados Sintéticos"
         description="Checks automatizados que batem nos endpoints do workspace e registram latência e uptime. Rode sob demanda ou pelo agendador."
       />
 
