@@ -11,19 +11,11 @@ import {
   getRateLimitIdentifier,
   RATE_LIMITS,
   requireEnv,
+  parseBody,
 } from '../_shared/mod.ts';
-import { z } from '../_shared/mod.ts';
+import { RagIngestContracts } from '../_shared/contracts.ts';
 import { CANONICAL_DIM } from '../rag-embed-v2/embedder.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
-
-const IngestBodySchema = z.object({
-  document_id: z.string().uuid(),
-  content: z.string().min(1).max(2_000_000),
-  chunk_size: z.number().int().min(100).max(8000).optional(),
-  chunk_overlap: z.number().int().min(0).max(2000).optional(),
-  contextual_chunking: z.boolean().optional(),
-});
-type IngestRequest = z.infer<typeof IngestBodySchema>;
 
 function chunkText(text: string, chunkSize = 1000, overlap = 200): string[] {
   if (overlap >= chunkSize) overlap = Math.floor(chunkSize * 0.2);
@@ -58,17 +50,13 @@ serve(handlerComTelemetria('rag-ingest', async (req) => {
     const rateCheck = checkRateLimit(getRateLimitIdentifier(req, user.id), RATE_LIMITS.heavy);
     if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
 
-    const rawBody = await req.json().catch(() => null);
-    const parsedBody = IngestBodySchema.safeParse(rawBody);
-    if (!parsedBody.success) {
-      return jsonResponse(
-        req,
-        { error: 'Payload inválido', details: parsedBody.error.flatten().fieldErrors },
-        400,
-      );
-    }
-    const body: IngestRequest = parsedBody.data;
-    const { document_id, content, chunk_size = 1000, chunk_overlap = 200 } = body;
+    // Antes: 400 com { error: 'Payload inválido', details: fieldErrors }. Agora é o
+    // 422 canônico { error, code, message, fields[] } do helper compartilhado.
+    const { data: parsed, error: validationError } = await parseBody(req, RagIngestContracts, {
+      defaultVersion: 'v1',
+    });
+    if (validationError) return validationError;
+    const { document_id, content, chunk_size = 1000, chunk_overlap = 200 } = parsed!;
 
     if (isStream) {
       const { readable, writable } = new TransformStream();

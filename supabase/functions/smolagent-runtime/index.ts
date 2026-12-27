@@ -7,23 +7,9 @@ import {
   handleCorsPreflight,
   requireEnv,
   RATE_LIMITS,
+  parseBody,
 } from '../_shared/mod.ts';
-import { z } from '../_shared/mod.ts';
-
-const SmolagentBodySchema = z
-  .object({
-    action: z.string().min(1).max(120),
-    stream: z.boolean().optional(),
-    // Declarados aqui para o handler nao receber `unknown` do `.passthrough()`.
-    // `max_steps` usa coerce para seguir aceitando "5" como antes; `tool_names`
-    // fica `unknown` porque o codigo ja valida no uso.
-    task: z.string().optional(),
-    model: z.string().optional(),
-    max_steps: z.coerce.number().optional(),
-    agent_id: z.string().optional(),
-    tool_names: z.unknown().optional(),
-  })
-  .passthrough();
+import { SmolagentRuntimeContracts } from '../_shared/contracts.ts';
 
 // jsonHeaders is set per-request inside the handler (dynamic CORS)
 let jsonHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
@@ -791,15 +777,15 @@ serveComTelemetria('smolagent-runtime', async (req) => {
 
     const hfToken = requireEnv('HF_API_TOKEN');
 
-    const rawBody = await req.json().catch(() => null);
-    const parsedBody = SmolagentBodySchema.safeParse(rawBody);
-    if (!parsedBody.success) {
-      return jsonResponse(
-        { error: 'Payload inválido', details: parsedBody.error.flatten().fieldErrors },
-        400,
-      );
-    }
-    const body = parsedBody.data;
+    // Antes: 400 `{ error: 'Payload inválido', details: <fieldErrors do zod> }`, e o
+    // mesmo 400 quando o corpo nem era JSON. Agora e o 422 canonico com `fields[]`.
+    const { data: parsedBody, error: validationError } = await parseBody(
+      req,
+      SmolagentRuntimeContracts,
+      { defaultVersion: 'v1' },
+    );
+    if (validationError) return validationError;
+    const body = parsedBody!;
     const { action, stream } = body;
 
     const ctx: AgentContext = { supabaseUrl, supabaseKey, authHeader, hfToken };

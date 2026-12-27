@@ -18,7 +18,6 @@
  */
 
 import { createClient } from 'npm:@supabase/supabase-js@2.50.0';
-import { z } from 'npm:zod@3.23.8';
 import {
   getCorsHeaders,
   handleCorsPreflight,
@@ -31,19 +30,12 @@ import {
   getRateLimitIdentifier,
   RATE_LIMITS,
   requireEnv,
+  parseBody,
 } from '../_shared/mod.ts';
+import { SlackRagSyncContracts } from '../_shared/contracts.ts';
 import { identifyCaller } from '../_shared/callerIdentity.ts';
 import { slackApiCall } from '../_shared/slack.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
-
-const BodySchema = z
-  .object({
-    workspace_id: z.string().uuid().optional(),
-    source_id: z.string().uuid().optional(),
-  })
-  .refine((v) => v.workspace_id || v.source_id, {
-    message: 'workspace_id ou source_id é obrigatório',
-  });
 
 const MAX_MESSAGES_PER_RUN = 500;
 const PAGE_SIZE = 200;
@@ -63,29 +55,13 @@ Deno.serve(handlerComTelemetria('slack-rag-sync', async (req) => {
   if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
   if (req.method !== 'POST') return errorResponse(req, 'Method not allowed', 405);
 
-  let rawBody: unknown;
-  try {
-    rawBody = await req.json();
-  } catch {
-    return errorResponse(req, 'Invalid JSON', 400);
-  }
-  const parsed = BodySchema.safeParse(rawBody);
-  if (!parsed.success) {
-    return new Response(
-      JSON.stringify({
-        error: 'Validation failed',
-        code: 'VALIDATION_ERROR',
-        message: 'The request payload is invalid.',
-        fields: parsed.error.issues.map((i) => ({
-          field: i.path.join('.') || '(root)',
-          message: i.message,
-          code: i.code,
-        })),
-      }),
-      { status: 422, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
-    );
-  }
-  const body = parsed.data;
+  // Antes: 400 `Invalid JSON` para corpo nao-JSON e um 422 com o mesmo envelope
+  // (`error`/`code`/`message`/`fields[]`) montado a mao aqui dentro. Agora vem do
+  // helper compartilhado, sem o 400 opaco.
+  const { data: body, error: validationError } = await parseBody(req, SlackRagSyncContracts, {
+    defaultVersion: 'v1',
+  });
+  if (validationError) return validationError;
 
   if (!requireEnv('SLACK_BOT_TOKEN')) {
     return errorResponse(req, 'SLACK_BOT_TOKEN não configurado', 503);
@@ -115,8 +91,8 @@ Deno.serve(handlerComTelemetria('slack-rag-sync', async (req) => {
     .select('id, workspace_id, channel_id, channel_name, oldest_ts, message_count')
     .eq('enabled', true);
 
-  if (body.source_id) query.eq('id', body.source_id);
-  else if (body.workspace_id) query.eq('workspace_id', body.workspace_id);
+  if (body!.source_id) query.eq('id', body!.source_id);
+  else if (body!.workspace_id) query.eq('workspace_id', body!.workspace_id);
 
   // Com `source_id` nao da para validar pertencimento antes de ler a linha: o
   // workspace so aparece aqui. Entao o escopo do usuario e aplicado na propria

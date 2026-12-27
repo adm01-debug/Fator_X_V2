@@ -21,7 +21,6 @@
  */
 
 import { createClient } from 'npm:@supabase/supabase-js@2.50.0';
-import { z } from 'npm:zod@3.23.8';
 import {
   getCorsHeaders,
   handleCorsPreflight,
@@ -35,7 +34,9 @@ import {
   getRateLimitIdentifier,
   RATE_LIMITS,
   requireEnv,
+  parseBody,
 } from '../_shared/mod.ts';
+import { SlackAlertDispatcherContracts } from '../_shared/contracts.ts';
 import { slackApiCall, buildAlertPayload } from '../_shared/slack.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
@@ -43,29 +44,6 @@ import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 // high, critical). O enum antigo tinha `error`, valor que a tabela recusa.
 const SEVERITY_RANK = { info: 0, low: 1, warning: 2, medium: 3, high: 4, critical: 5 } as const;
 type Severity = keyof typeof SEVERITY_RANK;
-
-const AlertSchema = z.object({
-  id: z.string().uuid().optional(),
-  // Nulo = alerta de infraestrutura, emitido por job do banco (5.574 dos 5.574
-  // alertas de producao tem workspace_id NULL).
-  workspace_id: z.string().uuid().nullable().optional(),
-  category: z.string().min(1).max(128),
-  // `error` segue aceito para nao quebrar chamador antigo, mas nao existe no
-  // CHECK de security_alerts — os valores reais sao os seis abaixo.
-  severity: z.enum(['info', 'low', 'warning', 'medium', 'high', 'critical', 'error']),
-  title: z.string().min(1).max(300),
-  description: z.string().max(3000).optional(),
-  action_url: z.string().url().optional(),
-  metadata: z.record(z.unknown()).optional(),
-});
-
-const BodySchema = z
-  .object({
-    record: AlertSchema.optional(),
-    alert: AlertSchema.optional(),
-    test: z.boolean().optional(),
-  })
-  .refine((v) => v.record || v.alert, { message: 'record or alert is required' });
 
 Deno.serve(
   handlerComTelemetria('slack-alert-dispatcher', async (req) => {
@@ -75,16 +53,16 @@ Deno.serve(
     if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
     if (req.method !== 'POST') return errorResponse(req, 'Method not allowed', 405);
 
-    let parsed;
-    try {
-      parsed = BodySchema.parse(await req.json());
-    } catch (err) {
-      return errorResponse(req, 'Invalid payload', 400, {
-        details: err instanceof z.ZodError ? err.flatten() : String(err),
-      });
-    }
+    // Antes: 400 `Invalid payload` com `details` do `flatten()` do zod (ou a string
+    // do erro quando o corpo nem era JSON). Agora e o 422 canonico com `fields[]`.
+    const { data: parsed, error: validationError } = await parseBody(
+      req,
+      SlackAlertDispatcherContracts,
+      { defaultVersion: 'v1' },
+    );
+    if (validationError) return validationError;
 
-    const alert = (parsed.record ?? parsed.alert)!;
+    const alert = (parsed!.record ?? parsed!.alert)!;
 
     // Porta A -- chamada de maquina (gatilho do banco via pg_net), com segredo compartilhado.
     // Sem o segredo configurado a porta fica fechada: ausencia de env nao vira passe livre.

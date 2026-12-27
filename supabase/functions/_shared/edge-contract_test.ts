@@ -17,6 +17,13 @@
 
 import { assert } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 
+// Testes de contrato OFFLINE (sem rede): registram-se pelo import. O job
+// "Edge Function Contract Tests" do ci.yml roda APENAS o caminho deste arquivo,
+// então é o import que os coloca no CI. Eles são o que de fato prova o 422 —
+// os casos [422 shape] daqui dependem do deploy e, medido em 25/12/2026, nenhum
+// chega a exercitar validação (401/404/405 vêm antes do Zod).
+import './contract-schemas_test.ts';
+
 // Use || (not ??) so empty-string secrets from CI fall through to the fallback.
 const SUPABASE_URL =
   Deno.env.get('VITE_SUPABASE_URL') ||

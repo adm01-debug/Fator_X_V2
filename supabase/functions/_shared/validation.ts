@@ -1,5 +1,12 @@
 import { z, type ZodSchema, type ZodError } from 'https://esm.sh/zod@4.6.6';
-import { errorResponse } from './cors.ts';
+import {
+  errorResponse,
+  validationErrorResponse,
+  UNSUPPORTED_VERSION_CODE,
+  INVALID_BODY_CODE,
+  BODY_TOO_LARGE_CODE,
+  type ValidationFieldIssue,
+} from './cors.ts';
 
 // Max request body size (10MB)
 const MAX_BODY_SIZE = 10 * 1024 * 1024;
@@ -74,6 +81,15 @@ export async function parseBody<T>(
   options: {
     returnRawBody?: boolean;
     defaultVersion?: string;
+    /** Cabeçalhos das respostas de erro, para quem não usa o CORS padrão. */
+    errorHeaders?: Record<string, string>;
+    /**
+     * Corpo vazio vira `{}` em vez de 400 `Invalid request body`. Só para
+     * endpoint cujo corpo é opcional por desenho (ex.: `rag-embed-backfill`
+     * invocado por cron sem corpo). Com isso o payload incompleto cai no 422 do
+     * schema, com os campos faltantes listados, em vez de um 400 opaco.
+     */
+    allowEmptyBody?: boolean;
   } = {},
 ): Promise<ParseResult<T>> {
   const version = req.headers.get('x-api-version') || options.defaultVersion || 'v1';
@@ -84,12 +100,33 @@ export async function parseBody<T>(
   if ('safeParse' in (schema as any)) {
     activeSchema = schema as ZodSchema<T>;
   } else {
-    activeSchema = (schema as Record<string, ZodSchema<T>>)[version];
-    if (!activeSchema) {
+    const registry = schema as Record<string, ZodSchema<T>>;
+    // `registry[version]` sozinho cai no protótipo: `x-api-version: constructor`
+    // (ou toString/valueOf/hasOwnProperty) devolve uma função, que é truthy, e o
+    // `safeParse` adiante estoura TypeError fora do try — a edge respondia 500 a
+    // um header que qualquer um envia. Exige chave própria E que ela seja schema.
+    const propria =
+      Object.prototype.hasOwnProperty.call(registry, version) &&
+      typeof (registry[version] as { safeParse?: unknown } | undefined)?.safeParse === 'function';
+    activeSchema = propria ? registry[version] : (undefined as unknown as ZodSchema<T>);
+    if (!propria) {
+      // Mesmo envelope do 422, com código próprio: o chamador precisa distinguir
+      // "versão que não existe" de "payload inválido", e antes recebia um corpo
+      // apagado em produção (`errorResponse` zera 4xx lá).
       return {
         data: null,
         version,
-        error: errorResponse(req, `Unsupported API version: ${version}`, 400),
+        error: validationErrorResponse(
+          req,
+          [
+            {
+              field: 'x-api-version',
+              message: 'Unsupported contract version',
+              code: 'invalid_value',
+            },
+          ],
+          { status: 400, code: UNSUPPORTED_VERSION_CODE, headers: options.errorHeaders },
+        ),
       };
     }
   }
@@ -110,10 +147,16 @@ export async function parseBody<T>(
       return {
         data: null,
         version,
-        error: errorResponse(
+        error: validationErrorResponse(
           req,
-          `Request body too large (max ${MAX_BODY_SIZE / 1024 / 1024}MB)`,
-          413,
+          [
+            {
+              field: '(body)',
+              message: `Request body too large (max ${MAX_BODY_SIZE / 1024 / 1024}MB)`,
+              code: 'too_big',
+            },
+          ],
+          { status: 413, code: BODY_TOO_LARGE_CODE, headers: options.errorHeaders },
         ),
       };
     }
@@ -123,6 +166,8 @@ export async function parseBody<T>(
       const obj: Record<string, string> = {};
       for (const [k, v] of params.entries()) obj[k] = v;
       raw = obj;
+    } else if (options.allowEmptyBody && rawBody.trim() === '') {
+      raw = {};
     } else {
       raw = JSON.parse(rawBody);
     }
@@ -130,7 +175,11 @@ export async function parseBody<T>(
     return {
       data: null,
       version,
-      error: errorResponse(req, 'Invalid request body', 400),
+      error: validationErrorResponse(
+        req,
+        [{ field: '(body)', message: 'Invalid request body', code: 'invalid_format' }],
+        { status: 400, code: INVALID_BODY_CODE, headers: options.errorHeaders },
+      ),
     };
   }
 
@@ -142,11 +191,7 @@ export async function parseBody<T>(
       data: null,
       version,
       rawBody: options.returnRawBody ? rawBody : undefined,
-      error: errorResponse(req, 'Validation failed', 422, {
-        code: 'VALIDATION_ERROR',
-        message: 'The request payload is invalid.',
-        fields: issues,
-      }),
+      error: validationErrorResponse(req, issues, { headers: options.errorHeaders }),
     };
   }
 
@@ -176,14 +221,45 @@ export async function getRawBody(req: Request): Promise<{ body: string; error: R
   }
 }
 
-function formatZodErrors(
-  error: ZodError,
-): Array<{ field: string; message: string; code?: string }> {
-  return error.issues.map((issue) => ({
-    field: issue.path.join('.') || '(root)',
-    message: issue.message,
-    code: issue.code,
-  }));
+export function formatZodErrors(error: ZodError): ValidationFieldIssue[] {
+  return achatarIssues(error.issues as ReadonlyArray<IssueComUniao>, []);
+}
+
+/**
+ * Issue do Zod, com o campo que só o `invalid_union` traz.
+ *
+ * Num `z.union([...])` o Zod devolve UMA issue de caminho vazio ('Invalid input') e
+ * esconde o motivo real em `errors`: um array de issues por opção da união, cada uma
+ * com o caminho relativo à união. Sem abrir isso, `fields[]` sai com `(root)` e o
+ * cliente não descobre qual campo falhou — que é justamente o que o envelope 422
+ * existe para dizer. Medido com zod 4.6.6: `{ code: 'invalid_union', path: [],
+ * errors: [[{ path: ['skill_id'], ... }], [{ path: ['name'], ... }]] }`.
+ */
+interface IssueComUniao {
+  readonly code: string;
+  readonly path: ReadonlyArray<string | number | symbol>;
+  readonly message: string;
+  readonly errors?: ReadonlyArray<ReadonlyArray<IssueComUniao>>;
+}
+
+function achatarIssues(
+  issues: ReadonlyArray<IssueComUniao>,
+  prefixo: ReadonlyArray<string | number | symbol>,
+): ValidationFieldIssue[] {
+  const saida: ValidationFieldIssue[] = [];
+  for (const issue of issues) {
+    const caminho = [...prefixo, ...issue.path];
+    if (issue.errors && issue.errors.length > 0) {
+      for (const ramo of issue.errors) saida.push(...achatarIssues(ramo, caminho));
+      continue;
+    }
+    saida.push({
+      field: caminho.map(String).join('.') || '(root)',
+      message: issue.message,
+      code: issue.code,
+    });
+  }
+  return saida;
 }
 
 // P2-03: String length limits
@@ -260,4 +336,7 @@ export const CommonSchemas = {
 } as const;
 
 export { z };
+// Reexportado para quem precisa tipar um registry de contratos sem importar o
+// zod por URL — `scripts/ci/check-edge-zod-pin.mjs` exige o pin único do barril.
+export type { ZodSchema };
 export { MAX_BODY_SIZE, MAX_SHORT_STRING, MAX_MEDIUM_STRING, MAX_LONG_STRING };
