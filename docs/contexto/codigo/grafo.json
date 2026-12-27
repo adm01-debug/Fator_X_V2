@@ -1,28 +1,28 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1311,
- "arestas": 5883,
+ "nos": 1313,
+ "arestas": 5894,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 443
+   "importado_por": 444
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 375
+   "importado_por": 376
   },
   {
    "arquivo": "src/integrations/supabase/externalClient.ts",
-   "importado_por": 229
+   "importado_por": 230
   },
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 214
+   "importado_por": 215
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 198
+   "importado_por": 199
   },
   {
    "arquivo": "src/lib/logger.ts",
@@ -42,7 +42,7 @@
   },
   {
    "arquivo": "src/components/ui/textarea.tsx",
-   "importado_por": 111
+   "importado_por": 112
   },
   {
    "arquivo": "src/components/ui/dialog.tsx",
@@ -82,11 +82,11 @@
   },
   {
    "arquivo": "src/components/ui/scroll-area.tsx",
-   "importado_por": 58
+   "importado_por": 59
   },
   {
    "arquivo": "src/components/shared/QueryErrorState.tsx",
-   "importado_por": 54
+   "importado_por": 55
   },
   {
    "arquivo": "src/components/ui/switch.tsx",

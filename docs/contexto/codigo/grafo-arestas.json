@@ -240,6 +240,17 @@
    "src/services/agentDraftVersionsService.ts",
    "src/stores/agentBuilderStore.ts"
   ],
+  "src/components/agent-builder/AgentKnowledgePanel.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/checkbox.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/scroll-area.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/services/agentKnowledgeService.ts"
+  ],
   "src/components/agent-builder/AgentPlayground.tsx": [
    "src/components/agent-builder/CostEstimateCard.tsx",
    "src/components/ui/badge.tsx",
@@ -5821,6 +5832,7 @@
    "src/services/rbacService.ts"
   ],
   "src/pages/PortalAgentePage.tsx": [
+   "src/components/agent-builder/AgentKnowledgePanel.tsx",
    "src/components/assistant/AssistenteAgent.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -6560,6 +6572,9 @@
    "src/lib/supabaseExtended.ts",
    "src/services/types/agentHandoffTypes.ts",
    "src/types/dbRow.ts"
+  ],
+  "src/services/agentKnowledgeService.ts": [
+   "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/agentPromptSimulationService.ts": [
    "src/integrations/supabase/externalClient.ts",

@@ -5833,7 +5833,9 @@
     "useCurrentWorkspace",
     "useEffect",
     "useMemo",
+    "useMutation",
     "useQuery",
+    "useQueryClient",
     "useState"
    ],
    "hooks_locais": [
@@ -5846,11 +5848,13 @@
     "agent_versions",
     "agents",
     "alerts",
+    "knowledge_bases",
     "user_roles",
     "workspace_members",
     "workspaces"
    ],
    "rpcs": [
+    "agent_knowledge_context",
     "check_auth_security",
     "get_my_2fa_status",
     "is_mfa_valid_for_role",
@@ -5864,9 +5868,10 @@
    "papeis": [
     "admin",
     "agente",
+    "alert",
     "colaborador"
    ],
-   "arquivos_puxados": 22
+   "arquivos_puxados": 28
   },
   {
    "protegida": false,

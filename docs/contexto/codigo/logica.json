@@ -1,14 +1,14 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 331,
+ "total": 332,
  "por_camada": {
   "config": 11,
   "data": 5,
   "integrations": 5,
   "lib": 110,
   "python": 3,
-  "services": 185,
+  "services": 186,
   "stores": 12
  },
  "arquivos": [
@@ -813,7 +813,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 224,
+   "usado_por": 225,
    "usado_por_modulos": [
     "components/agent-builder",
     "components/agents",
@@ -887,7 +887,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 18338,
+   "linhas": 18353,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -4790,6 +4790,39 @@
     "services"
    ],
    "coberto_por_testes": 2,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/services/agentKnowledgeService.ts",
+   "camada": "services",
+   "exports": [
+    "BaseDoAgente",
+    "ConhecimentoDoAgente",
+    "lerConhecimentoDoAgente",
+    "listarBasesDoWorkspace",
+    "salvarConhecimentoDoAgente",
+    "simularContexto"
+   ],
+   "export_default": null,
+   "linhas": 92,
+   "tabelas": [
+    "agents",
+    "knowledge_bases"
+   ],
+   "rpcs": [
+    "agent_knowledge_context"
+   ],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "components/agent-builder"
+   ],
+   "coberto_por_testes": 0,
    "orfao": false
   },
   {

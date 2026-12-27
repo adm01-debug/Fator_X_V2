@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 475,
+ "total": 476,
  "por_tipo": {
   "contrato": 5,
   "e2e": 10,
   "pytest": 2,
-  "unit": 458
+  "unit": 459
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 411
+   "arquivos": 412
   },
   {
    "padrao": "outro",
@@ -740,6 +740,15 @@
    "linhas": 112,
    "testa": [
     "src/stores/agentBuilderStore.ts"
+   ],
+   "casos": 3
+  },
+  {
+   "arquivo": "src/test/agente-conhecimento.test.tsx",
+   "tipo": "unit",
+   "linhas": 83,
+   "testa": [
+    "src/components/agent-builder/AgentKnowledgePanel.tsx"
    ],
    "casos": 3
   },
@@ -4258,11 +4267,11 @@
   {
    "arquivo": "supabase/functions/agent-invoke/contrato.test.ts",
    "tipo": "unit",
-   "linhas": 82,
+   "linhas": 116,
    "testa": [
     "supabase/functions/agent-invoke/contrato.ts"
    ],
-   "casos": 9
+   "casos": 11
   },
   {
    "arquivo": "supabase/functions/datahub-query/guardas.test.ts",
@@ -4355,6 +4364,7 @@
   "scripts/services-dead-exports.mjs": 2,
   "scripts/sync-dependabot-findings.mjs": 1,
   "src/components/admin/MaintenanceRoutinesPanel.tsx": 1,
+  "src/components/agent-builder/AgentKnowledgePanel.tsx": 1,
   "src/components/agent-builder/modules/MemoryModule.tsx": 1,
   "src/components/agent-builder/modules/PromptABTestDialog.tsx": 1,
   "src/components/agent-builder/modules/RAGModule.tsx": 1,
@@ -4946,6 +4956,7 @@
    "src/services/agentDayDetailsService.ts",
    "src/services/agentDraftVersionsService.ts",
    "src/services/agentGraphService.ts",
+   "src/services/agentKnowledgeService.ts",
    "src/services/agentPromptSimulationService.ts",
    "src/services/agentSimulationRunService.ts",
    "src/services/agentSkillLoadService.ts",

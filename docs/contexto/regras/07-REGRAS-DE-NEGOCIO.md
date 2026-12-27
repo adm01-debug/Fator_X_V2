@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `998a5325a1` · branch `main` · 2026-12-27 14:43 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `415bb07599` · branch `main` · 2026-12-27 16:31 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -322,6 +322,8 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `agents` | `created_at` | default NOW() |
 | `agents` | `updated_at` | default NOW() |
 | `agents` | `name` | default 'Novo |
+| `agents` | `knowledge_base_ids` | default '{}'::uuid[] |
+| `agents` | `regras_fixas` | obrigatório |
 | `agents` | `(tabela)` | constraint chk_agents_status CHECK (status IN ('draft','testing','production','archived','deprecated')) NOT VALID |
 | `agent_usage` | `id` | PK; default gen_random_uuid() |
 | `agent_usage` | `requests` | default 0 |
@@ -615,9 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `deploy_connections` | `workspace_id` | FK → workspaces.id ON DELETE CASCADE |
 | `deploy_connections` | `channel` | obrigatório |
 | `deploy_connections` | `status` | default 'inactive' |
-| `deploy_connections` | `config` | default '{}' |
-| `deploy_connections` | `message_count` | default 0 |
-| … +2195 linhas — lista completa em `context.json` | | |
+| … +2198 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -947,6 +947,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin_audit_security_definer` | Acesso negado: requer administrador do workspace | `supabase/migrations/20261224090300_recupera_rpcs_diagnostico.sql` |
 | `get_edge_slo_summary` | authentication required | `supabase/migrations/20261224090300_recupera_rpcs_diagnostico.sql` |
 | `get_tool_failure_summary` | authentication required | `supabase/migrations/20261224090300_recupera_rpcs_diagnostico.sql` |
+| `agent_knowledge_context` | agente fora do alcance do usuario | `supabase/migrations/20261226160500_base_de_conhecimento_do_agente.sql` |
+| `compute_experiment_stats` | experimento fora do alcance do usuario | `supabase/migrations/20261226160700_estatistica_de_experimento_para_membro.sql` |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -3623,6 +3625,7 @@ _nenhum item encontrado_
 | 500 | `src/services/agentDayDetailsService.ts` |
 | 0 | `src/services/agentEvolutionService.ts` |
 | 50 | `src/services/agentGraphService.ts` |
+| 200 | `src/services/agentKnowledgeService.ts` |
 | 200 | `src/services/agentPromptSimulationService.ts` |
 | 10000 | `src/services/agentSkillLoadService.ts` |
 | 500 | `src/services/agentSkillLoadService.ts` |
@@ -3808,6 +3811,8 @@ _nenhum item encontrado_
 | Operação falhou | `src/App.tsx` |
 | Nada para exportar | `src/components/admin/AuditTrailPanel.tsx` |
 | ${rotina.rpc} falhou: ${mensagemErro(err)} | `src/components/admin/MaintenanceRoutinesPanel.tsx` |
+| Falha ao testar: ${erro.message} | `src/components/agent-builder/AgentKnowledgePanel.tsx` |
+| Não foi possível salvar: ${erro.message} | `src/components/agent-builder/AgentKnowledgePanel.tsx` |
 | ${draft.label} — ${validation.errors.length} validação(ões) ignorada(s). | `src/components/agent-builder/DraftVersionsDialog.tsx` |
 | Configuração inválida:  | `src/components/agent-builder/GuardrailsPolicyEditor.tsx` |
 | Falha ao carregar policy de guardrails | `src/components/agent-builder/GuardrailsPolicyEditor.tsx` |
@@ -4013,9 +4018,7 @@ _nenhum item encontrado_
 | Erro ao remover server | `src/components/settings/MCPServersPanel.tsx` |
 | Erro: ${e instanceof Error ? e.message :  | `src/components/settings/MCPServersPanel.tsx` |
 |  aria-live= | `src/components/shared/ErrorBoundary.tsx` |
-| :             return <AlertWidget key={i} widget={w} />;           case  | `src/components/shared/GenerativeUI.tsx` |
-| ⚠️ Falha no agente: ${row.event} | `src/components/shared/NotificationsDrawer.tsx` |
-| … +656 linhas — lista completa em `context.json` | |
+| … +659 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4055,7 +4058,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4447 testes em 428 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4453 testes em 429 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4187,6 +4190,7 @@ _nenhum item encontrado_
 | `src/test/forum-safe-views.test.ts` | 11 | knowledgeManagementService — fórum público pelas views seguras · listThreads lê a view mascarada e filtra pelo help center · listPosts lê a view mascarada de posts · getThread lê a view e incrementa view_count na tabela base … |
 | `src/test/skill-demand-needs-review-filter.test.ts` | 11 | filterByNeedsReview · desligado devolve o conjunto intacto (e uma cópia, não a referência) · ligado mantém só os rótulos automáticos de baixa confiança · compõe por interseção com o filtro de departamento … |
 | `src/test/skill-license-filter.test.ts` | 11 | isLicenseFilter · aceita apenas os modos declarados · cada modo tem rótulo e dica em PT-BR · matchesLicenseFilter — partição do catálogo … |
+| `supabase/functions/agent-invoke/contrato.test.ts` | 11 | schema aceita o contrato publicado · schema rejeita prompt vindo do chamador · schema rejeita sistema_origem fora do slug · schema rejeita contexto aninhado … |
 | `src/lib/validations/__tests__/contradictionAutoFix.test.ts` | 10 | contradiction detector + auto-fix integration · detects a polarity contradiction in the sample prompt · builds an auto-fix whose fixedPrompt removes the contradiction · preserves unrelated lines when splicing the unified rule … |
 | `src/test/batch-processor.test.ts` | 10 | batchProcessorService — processBatch · processes a small array with default settings · processor receives the correct index for each item · captures errors in result.error without stopping (continue_all) … |
 | `src/test/connector-registry.test.ts` | 10 | connectorRegistryService — BUILTIN_CONNECTORS · has at least 5 built-in connectors · all connectors have required fields · connectors have unique slugs … |
@@ -4221,7 +4225,6 @@ _nenhum item encontrado_
 | `src/test/supabase-mock-simulation.test.ts` | 9 | createSupabaseMock — simulação combinatória · resolve todas as ${VERBS.length * FILTERS.length * MODIFIERS.length * TERMINATORS.length} combinações de cadeia sem TypeError · propaga erro em todas as combinações verbo × terminador · isola resultados por tabela, com fallback para o padrão … |
 | `src/test/template-canvas-preview.test.tsx` | 9 | TemplateCanvasPreview · renders an SVG with the right viewBox dimensions · renders one rect per node · renders one path per valid edge … |
 | `src/test/template-skill-registry.test.ts` | 9 | templateSkillRegistry · converte todos os templates para o formato do registry · resolve o id original do template a partir do id virtual · mapeia cada template para um departamento conhecido … |
-| `supabase/functions/agent-invoke/contrato.test.ts` | 9 | schema aceita o contrato publicado · schema rejeita prompt vindo do chamador · schema rejeita sistema_origem fora do slug · schema rejeita contexto aninhado … |
 | `supabase/functions/datahub-query/guardas.test.ts` | 9 | execute_sql aceita SELECT simples · execute_sql aceita WITH (CTE) · execute_sql aceita ponto e vírgula final solto · execute_sql recusa DML e DDL … |
 | `e2e/navigation.spec.ts` | 8 | Navigation & Routing · auth page renders login form · protected routes redirect unauthenticated users · 404 page renders for unknown routes … |
 | `src/test/ai-studio-contrato-edge.test.ts` | 8 | AI Studio — pedido da tela no contrato da edge · transcrição manda o áudio em base64 e a ação que a edge aceita · OCR traduz os nomes da tela (vdu, table_extract) para os da edge · análise de imagem aceita as 4 opções da tela … |
@@ -4359,7 +4362,7 @@ _nenhum item encontrado_
 | `src/test/edge-rate-limit-guard.test.ts` | 5 | etapa 203 — nenhuma edge fica sem limite de taxa · toda edge, exceto os jobs de cron declarados, chama um limitador · a exceção de cron é só a declarada, e ela realmente não tem freio por IP · ${fn} usa o preset ${preset} … |
 | `src/test/entity-resolution-logs-paginacao.test.tsx` | 5 | resolução de entidades — paginação real · a primeira carga pede 20 registros e exibe o total do banco · avançar de página pede o intervalo seguinte ao banco · não perde o nome da entidade principal que vem do join … |
 | `src/test/eval-engine-gravacao-contrato.test.ts` | 5 | eval-engine-v2 — gravação não pode falhar em silêncio · o erro do insert é lido, não descartado · a resposta diz se gravou · a autorização usa a MESMA definição da RLS, e vem antes de gravar … |
-| … +128 linhas — lista completa em `context.json` | | |
+| … +129 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

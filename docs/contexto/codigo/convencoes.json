@@ -6,7 +6,7 @@
    "src/pages (141)"
   ],
   "componentes": [
-   "src/components (535)",
+   "src/components (536)",
    "src/pages (141)",
    "src/App.tsx (1)"
   ],
@@ -16,12 +16,12 @@
    "src/services (9)"
   ],
   "servicos_logica": [
-   "src/services (185)",
+   "src/services (186)",
    "src/lib (110)",
    "src/stores (12)"
   ],
   "testes": [
-   "co-localizado (*.test) (411)",
+   "co-localizado (*.test) (412)",
    "outro (43)",
    "e2e/ (9)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 9,
  "extensao_componentes": [
-  ".tsx (680)"
+  ".tsx (681)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "feat(agentes): base de conhecimento e regras por agente, OpenClaw e estatística de teste A/B (#672)",
    "feat(edge): contrato 422 unico e versionado nas 89 edges, mais auditoria completa do repositorio (#658)",
    "chore: atualiza o grafo do Graphify [auto] (#675)",
    "ci: automação local e revisão de dependências só quando a mudança as alcança (#671)",
-   "fix(edge): executor de workflows restrito ao workspace do chamador (#669)",
-   "chore: atualiza o grafo do Graphify [auto] (#668)"
+   "fix(edge): executor de workflows restrito ao workspace do chamador (#669)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

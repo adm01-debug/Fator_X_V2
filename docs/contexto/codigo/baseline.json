@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "998a5325a1eed1c0f347d855a692791109a92f67",
+  "commit": "415bb07599ab4859b253cf37e1ca3478da3bdf4c",
   "branch": "main",
-  "data_commit": "2026-12-27T11:38:24-03:00",
+  "data_commit": "2026-12-27T13:16:35-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "415bb07",
+    "data": "2026-12-27",
+    "assunto": "feat(agentes): base de conhecimento e regras por agente, OpenClaw e estatística de teste A/B (#672)"
+   },
    {
     "sha": "998a532",
     "data": "2026-12-27",
@@ -126,18 +131,13 @@
     "sha": "8e24f84",
     "data": "2026-12-21",
     "assunto": "chore: versiona o grafo do Graphify no GitHub (padrão do ecossistema) (#590)"
-   },
-   {
-    "sha": "dd0d49e",
-    "data": "2026-12-21",
-    "assunto": "infra(ci): conserta o job Lighthouse (script shell invalido) e o gatilho do release-drafter (#583)"
    }
   ],
-  "arquivos_mudados_7d": 512,
+  "arquivos_mudados_7d": 518,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 62
+    "mudancas": 63
    },
    {
     "pasta": "src/components/agents",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "src/components/agent-builder",
-    "mudancas": 35
+    "mudancas": 36
    },
    {
     "pasta": "src/components/shared",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 64
+    "mudancas": 65
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 265
+    "commits": 266
    },
    {
     "autor": "dependabot[bot]",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2540,
-  "arquivos_codigo": 1786,
-  "linhas_codigo": 384496,
+  "arquivos_total": 2546,
+  "arquivos_codigo": 1789,
+  "linhas_codigo": 385051,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 116,
   "modulos": 81,
-  "componentes": 680,
+  "componentes": 681,
   "hooks": 77,
   "edge_functions": 89,
   "tabelas": 307,
-  "migrations": 446,
+  "migrations": 449,
   "cron_jobs": 48,
-  "testes": 475,
+  "testes": 476,
   "workflows": 16,
   "scripts": 67,
   "docs_md": 200
@@ -527,8 +527,8 @@
    "linhas": 1528
   },
   "src/components": {
-   "arquivos": 574,
-   "linhas": 111310
+   "arquivos": 575,
+   "linhas": 111592
   },
   "src/config": {
    "arquivos": 11,
@@ -552,7 +552,7 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 18617
+   "linhas": 18632
   },
   "src/lib": {
    "arquivos": 116,
@@ -564,23 +564,23 @@
   },
   "src/pages": {
    "arquivos": 141,
-   "linhas": 58750
+   "linhas": 58753
   },
   "src/security.test.ts": {
    "arquivos": 1,
    "linhas": 43
   },
   "src/services": {
-   "arquivos": 186,
-   "linhas": 38011
+   "arquivos": 187,
+   "linhas": 38103
   },
   "src/stores": {
    "arquivos": 12,
    "linhas": 1945
   },
   "src/test": {
-   "arquivos": 400,
-   "linhas": 49522
+   "arquivos": 401,
+   "linhas": 49605
   },
   "src/tests": {
    "arquivos": 2,
@@ -592,7 +592,7 @@
   },
   "supabase/functions": {
    "arquivos": 155,
-   "linhas": 42010
+   "linhas": 42090
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -626,7 +626,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 18338
+   "linhas": 18353
   },
   {
    "arquivo": "src/pages/SLODashboard.tsx",

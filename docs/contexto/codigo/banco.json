@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 446,
+ "migrations": 449,
  "seeds": [],
  "avisos": [
   "467 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -189,6 +189,7 @@
   "admin_audit_security_definer",
   "admin_list_account_lockouts",
   "admin_release_account_lockout",
+  "agent_knowledge_context",
   "apply_skill_description",
   "apply_workspace_rls",
   "assess_vendor",
@@ -5449,6 +5450,13 @@
      "default": "false",
      "ref": null
     },
+    "knowledge_base_ids": {
+     "tipo": "uuid[]",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'::uuid[]",
+     "ref": null
+    },
     "mission": {
      "tipo": "text",
      "nn": false,
@@ -5482,6 +5490,13 @@
      "nn": false,
      "pk": false,
      "default": null,
+     "ref": null
+    },
+    "regras_fixas": {
+     "tipo": "text[]",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'::text[]",
      "ref": null
     },
     "status": {
@@ -5610,11 +5625,13 @@
     "created_at": "string | null",
     "id": "string",
     "is_template": "boolean | null",
+    "knowledge_base_ids": "string[]",
     "mission": "string | null",
     "model": "string | null",
     "name": "string",
     "persona": "string | null",
     "reasoning": "string | null",
+    "regras_fixas": "string[]",
     "status": "string | null",
     "tags": "string[] | null",
     "template_category": "string | null",
@@ -5629,7 +5646,7 @@
      "agent_id"
     ]
    },
-   "usada_no_front": 28,
+   "usada_no_front": 29,
    "usada_em_edges": [
     "a2a-server",
     "agent-eval-runner",
@@ -24662,7 +24679,7 @@
      "user_id"
     ]
    },
-   "usada_no_front": 5,
+   "usada_no_front": 6,
    "usada_em_edges": [
     "cerebro-brain",
     "cerebro-query",
@@ -40664,7 +40681,7 @@
     },
     "webhook_id": {
      "tipo": "uuid",
-     "nn": true,
+     "nn": false,
      "pk": false,
      "default": null,
      "ref": "webhook_endpoints"
@@ -40724,6 +40741,11 @@
      "nome": "idx_webhook_events_workspace",
      "colunas": "workspace_id",
      "unico": false
+    },
+    {
+     "nome": "uq_webhook_events_origem_externa",
+     "colunas": "workspace_id, source, external_event_id",
+     "unico": true
     }
    ],
    "fks": [
@@ -40745,7 +40767,7 @@
     "source": "string | null",
     "source_ip": "string | null",
     "status": "string | null",
-    "webhook_id": "string",
+    "webhook_id": "string | null",
     "workspace_id": "string"
    },
    "drift": {
@@ -42867,6 +42889,11 @@
    "nome": "admin_release_account_lockout",
    "definida": true,
    "usada_em": 1
+  },
+  {
+   "nome": "agent_knowledge_context",
+   "definida": true,
+   "usada_em": 2
   },
   {
    "nome": "apply_skill_description",

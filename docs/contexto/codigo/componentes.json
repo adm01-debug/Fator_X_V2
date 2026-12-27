@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 680,
+ "total": 681,
  "orfaos": 13,
  "nomes_duplicados": {
   "CommandPalette": [
@@ -124,6 +124,20 @@
     "useAgentBuilderStore",
     "useAgentVersions"
    ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/agent-builder/AgentKnowledgePanel.tsx",
+   "exports": [
+    "AgentKnowledgePanel"
+   ],
+   "export_default": null,
+   "linhas": 282,
+   "dominio": "components/agent-builder",
+   "hooks_locais": [],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -5465,7 +5479,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 53,
+   "usado_por": 54,
    "orfao": false
   },
   {
@@ -7314,7 +7328,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 374,
+   "usado_por": 375,
    "orfao": false
   },
   {
@@ -7349,7 +7363,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 441,
+   "usado_por": 442,
    "orfao": false
   },
   {
@@ -7383,7 +7397,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 213,
+   "usado_por": 214,
    "orfao": false
   },
   {
@@ -7415,7 +7429,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 19,
+   "usado_por": 20,
    "orfao": false
   },
   {
@@ -7608,7 +7622,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 198,
+   "usado_por": 199,
    "orfao": false
   },
   {
@@ -7768,7 +7782,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 58,
+   "usado_por": 59,
    "orfao": false
   },
   {
@@ -7976,7 +7990,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 111,
+   "usado_por": 112,
    "orfao": false
   },
   {
@@ -9818,7 +9832,7 @@
     "PortalAgentePage"
    ],
    "export_default": "PortalAgentePage",
-   "linhas": 178,
+   "linhas": 181,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [],

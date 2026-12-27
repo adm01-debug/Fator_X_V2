@@ -175,7 +175,7 @@
    "nome": "agent-invoke",
    "entrada": "supabase/functions/agent-invoke/index.ts",
    "arquivos": 2,
-   "linhas": 402,
+   "linhas": 448,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -185,7 +185,9 @@
     "agent_traces",
     "agents"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "agent_knowledge_context"
+   ],
    "env": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_URL"

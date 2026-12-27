@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `998a5325a1` · branch `main` · 2026-12-27 14:43 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `415bb07599` · branch `main` · 2026-12-27 16:31 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -35,7 +35,7 @@
 | `agent_versions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
 | `agent_workflow_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
 | `agent_workflows` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
-| `agents` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | migration |
+| `agents` | _(sem COMMENT ON TABLE — significado não documentado)_ | 20 colunas | migration |
 | `alert_rules` | _(sem COMMENT ON TABLE — significado não documentado)_ | 19 colunas | migration |
 | `alerts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
 | `api_keys` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
@@ -421,7 +421,7 @@ _nenhum item encontrado_
 | tabela | tabela `x` usada no código não existe nas migrations/types do repo | `scripts/ci/unbounded-select-ratchet.mjs`<br>`scripts/ci/unbounded-select-ratchet.unit.mjs` |
 | tabela | tabela `y` usada no código não existe nas migrations/types do repo | `scripts/ci/unbounded-select-ratchet.unit.mjs` |
 | rls | `agent_daily_metrics`: acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/services/agentDailyMetricsService.ts` |
-| rls | `agents`: acessada do front (28 arquivo(s)) sem RLS (não encontrado) | `src/components/agent-builder/HandoffPanel.tsx`<br>`src/components/agents/VersionDiffDialog.tsx`<br>`src/components/agents/wizard/QuickCreateWizard.tsx`<br>`src/components/billing/CostOptimizationPanel.tsx` |
+| rls | `agents`: acessada do front (29 arquivo(s)) sem RLS (não encontrado) | `src/components/agent-builder/HandoffPanel.tsx`<br>`src/components/agents/VersionDiffDialog.tsx`<br>`src/components/agents/wizard/QuickCreateWizard.tsx`<br>`src/components/billing/CostOptimizationPanel.tsx` |
 | rls | `audit_log_safe`: acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/services/auditLogService.ts` |
 | rls | `compliance_controls`: front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários | `src/pages/ComplianceFrameworksPage.tsx` |
 | rls | `compliance_controls`: front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `src/pages/ComplianceFrameworksPage.tsx` |

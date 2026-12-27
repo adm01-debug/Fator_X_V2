@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "998a5325a1eed1c0f347d855a692791109a92f67",
+  "sha": "415bb07599ab4859b253cf37e1ca3478da3bdf4c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-27 14:43 UTC",
-  "files_total": 2548,
-  "code_files": 2236,
-  "code_lines": 437146
+  "generated_at": "2026-12-27 16:31 UTC",
+  "files_total": 2554,
+  "code_files": 2242,
+  "code_lines": 437913
  },
  "version": "1.3.2",
- "facts_hash": "0efe4865367b28da",
+ "facts_hash": "6a0dde0e14cc0ac6",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -286,9 +286,9 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 900,
-   ".tsx": 786,
-   ".sql": 451,
+   ".ts": 901,
+   ".tsx": 788,
+   ".sql": 454,
    ".mjs": 87,
    ".js": 5,
    ".py": 5,
@@ -369,6 +369,13 @@
       "src": "supabase/migrations/20260401000003_fix_stub_schemas.sql"
      },
      {
+      "name": "knowledge_base_ids",
+      "type": "uuid[] NOT NULL DEFAULT '{}'::uuid[]",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261226160500_base_de_conhecimento_do_agente.sql"
+     },
+     {
       "name": "agent_id",
       "type": "string | null",
       "fk": "",
@@ -413,6 +420,13 @@
      {
       "name": "reasoning",
       "type": "string | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "regras_fixas",
+      "type": "string[] not null",
       "fk": "",
       "generated": "",
       "src": "src/integrations/supabase/types.ts"
@@ -7616,7 +7630,9 @@
       "src": "supabase/migrations/20261126234500_objetos_raiz_tipos_e_colunas.sql"
      }
     ],
-    "constraints": [],
+    "constraints": [
+     "constraint webhook_events_origem_check CHECK (webhook_id IS NOT NULL OR source IS NOT NULL)"
+    ],
     "src": "supabase/migrations/20260521103753_556d7413-1276-4089-9e14-0a2f061c5db4.sql",
     "comment": "",
     "origin": "migration"
@@ -43106,18 +43122,21 @@
     "args": "p_experiment_id uuid",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261204141000_compute_experiment_stats_so_measured.sql",
+    "src": "supabase/migrations/20261226160700_estatistica_de_experimento_para_membro.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_metric TEXT; v_a_n INTEGER; v_b_n INTEGER; v_a_success INTEGER; v_b_success INTEGER; v_a_lat NUMERIC; v_b_lat NUMERIC; v_a_cost NUMERIC; v_b_cost NUMERIC; v_a_qual NUMERIC; v_b_qual NUMERIC; v_p1 NUMERIC; v_p2 NUMERIC; v_p_pool NUMERIC; v_se NUMERIC; v_z NUMERIC; v_p_value NUMERIC; v_winner TEXT; v_significant BOOLEAN; v_excluded INTEGER; BEGIN SELECT success_metric INTO v_metric FROM public.prompt_experiments WHERE id = p_experiment_id; SELECT COUNT(*) INTO v_excluded FROM public.prompt_experiment_runs WHERE experiment_id = p_experiment_id AND origin <> 'measured'; SELECT COUNT(*), COUNT(*) FILTER (WHERE success), COALESCE(AVG(latency_ms),0), COALESCE(AVG(cost_cents),0), COALESCE( …",
-    "raises": [],
+    "body": "DECLARE v_metric TEXT; v_a_n INTEGER; v_b_n INTEGER; v_a_success INTEGER; v_b_success INTEGER; v_a_lat NUMERIC; v_b_lat NUMERIC; v_a_cost NUMERIC; v_b_cost NUMERIC; v_a_qual NUMERIC; v_b_qual NUMERIC; v_p1 NUMERIC; v_p2 NUMERIC; v_p_pool NUMERIC; v_se NUMERIC; v_z NUMERIC; v_p_value NUMERIC; v_winner TEXT; v_significant BOOLEAN; v_excluded INTEGER; BEGIN SELECT e.success_metric INTO v_metric FROM public.prompt_experiments AS e WHERE e.id = p_experiment_id AND ( coalesce(auth.role(), '') = 'service_role' OR e.created_by = auth.uid() OR EXISTS ( SELECT 1 FROM public.workspace_members AS wm WHERE wm.workspace_id = e.workspace_id AND wm.user_id = auth.uid() ) ); IF NOT FOUND THEN RAISE EXCEPTION …",
+    "raises": [
+     "experimento fora do alcance do usuario"
+    ],
     "tables": [
      "prompt_experiment_runs",
      "prompt_experiments",
      "v_a_n",
      "v_b_n",
      "v_excluded",
-     "v_metric"
+     "v_metric",
+     "workspace_members"
     ]
    },
    "promote_experiment_winner": {
@@ -46916,6 +46935,29 @@
     "body": "DECLARE v_base text := NULLIF(current_setting('app.settings.supabase_url', true), ''); v_secret text := NULLIF(current_setting('app.settings.eventos_cron_secret', true), ''); BEGIN IF v_base IS NULL OR v_secret IS NULL THEN RETURN; END IF; PERFORM net.http_post( url := rtrim(v_base, '/') || '/functions/v1/eventos-despachante', headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret', v_secret), body := '{}'::jsonb, timeout_milliseconds := 20000 ); EXCEPTION WHEN OTHERS THEN RAISE WARNING 'eventos_despachar_cron falhou (best-effort): %', SQLERRM; END;",
     "raises": [],
     "tables": []
+   },
+   "agent_knowledge_context": {
+    "args": "p_agente uuid, p_consulta text, p_limite integer DEFAULT 6",
+    "returns": "TABLE (\n  bases_usadas integer,\n  trechos      integer,\n  contexto     text,\n  regras_fixas text[]\n)",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261226160500_base_de_conhecimento_do_agente.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_workspace uuid; v_bases uuid[]; v_regras text[]; v_consulta text := btrim(coalesce(p_consulta, '')); v_limite integer := greatest(1, least(coalesce(p_limite, 6), 30)); BEGIN SELECT a.workspace_id, a.knowledge_base_ids, a.regras_fixas INTO v_workspace, v_bases, v_regras FROM public.agents AS a WHERE a.id = p_agente; IF v_workspace IS NULL OR NOT ( coalesce(auth.role(), '') = 'service_role' OR EXISTS ( SELECT 1 FROM public.workspace_members AS wm WHERE wm.workspace_id = v_workspace AND wm.user_id = auth.uid() ) ) THEN RAISE EXCEPTION 'agente fora do alcance do usuario' USING ERRCODE = '42501'; END IF; RETURN QUERY WITH bases AS ( SELECT kb.id FROM public.knowledge_bases AS kb WHERE k …",
+    "raises": [
+     "agente fora do alcance do usuario"
+    ],
+    "tables": [
+     "agents",
+     "bases",
+     "chunks",
+     "collections",
+     "documents",
+     "escolhidos",
+     "knowledge_bases",
+     "v_workspace",
+     "workspace_members"
+    ]
    },
    "Args": {
     "args": "",
@@ -52743,6 +52785,14 @@
     "unique": false,
     "where": "WHERE status IN ('pendente', 'falha')",
     "src": "supabase/migrations/20261224120000_promo_eventos_outbox.sql"
+   },
+   {
+    "name": "uq_webhook_events_origem_externa",
+    "table": "webhook_events",
+    "columns": "workspace_id, source, external_event_id",
+    "unique": true,
+    "where": "WHERE webhook_id IS NULL AND external_event_id IS NOT NULL",
+    "src": "supabase/migrations/20261226160600_webhook_events_sem_endpoint.sql"
    }
   ],
   "cron_jobs": [
@@ -53568,6 +53618,9 @@
    "supabase/migrations/20261224200000_corrige_insert_em_security_alerts.sql",
    "supabase/migrations/20261224201000_ia_creditos_processar_inbox_colunas_reais.sql",
    "supabase/migrations/20261225120000_pausa_rotinas_de_expurgo.sql",
+   "supabase/migrations/20261226160500_base_de_conhecimento_do_agente.sql",
+   "supabase/migrations/20261226160600_webhook_events_sem_endpoint.sql",
+   "supabase/migrations/20261226160700_estatistica_de_experimento_para_membro.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -60050,6 +60103,38 @@
     "objkind": "function",
     "roles": "PUBLIC, anon, authenticated",
     "src": "supabase/migrations/20261224120000_promo_eventos_outbox.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "agent_knowledge_context",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261226160500_base_de_conhecimento_do_agente.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "agent_knowledge_context",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261226160500_base_de_conhecimento_do_agente.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "compute_experiment_stats",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261226160700_estatistica_de_experimento_para_membro.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "compute_experiment_stats",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261226160700_estatistica_de_experimento_para_membro.sql"
    }
   ],
   "raises": [
@@ -61032,6 +61117,16 @@
     "function": "get_tool_failure_summary",
     "msg": "authentication required",
     "src": "supabase/migrations/20261224090300_recupera_rpcs_diagnostico.sql"
+   },
+   {
+    "function": "agent_knowledge_context",
+    "msg": "agente fora do alcance do usuario",
+    "src": "supabase/migrations/20261226160500_base_de_conhecimento_do_agente.sql"
+   },
+   {
+    "function": "compute_experiment_stats",
+    "msg": "experimento fora do alcance do usuario",
+    "src": "supabase/migrations/20261226160700_estatistica_de_experimento_para_membro.sql"
    }
   ],
   "seed": [],
@@ -61109,7 +61204,9 @@
    "table:agent_templates": "Catalogo de 32 arquetipos (docs/AGENTES-A-IMPLEMENTAR.md). system_prompt operacional desde 20261224000000: papel, sequencia de trabalho e limites por arquetipo. Sem dependencia de Bitrix24: a tool de CRM e crm_action.",
    "table:evento_destino": "Quem recebe evento do Fator X: nome -> URL https e nome da env do segredo HMAC. Vazia ate o dono cadastrar.",
    "table:evento_outbox": "Envelope publicado pelo Fator X (append-only). Uma linha por fato; as entregas ficam em evento_entrega.",
-   "table:evento_entrega": "Uma linha por (evento, destino). `em_voo_ate` e o travao do despachante: venceu, volta para a fila."
+   "table:evento_entrega": "Uma linha por (evento, destino). `em_voo_ate` e o travao do despachante: venceu, volta para a fila.",
+   "column:agents.knowledge_base_ids": "Bases (knowledge_bases.id) que entram no contexto do agente. Vazio = sem base.",
+   "column:agents.regras_fixas": "Regras que valem acima do material recuperado. Entram no system prompt."
   },
   "types_file": "src/integrations/supabase/types.ts"
  },
@@ -63154,18 +63251,20 @@
      "agent_versions",
      "agents",
      "alerts",
+     "knowledge_bases",
      "user_roles",
      "workspace_members",
      "workspaces"
     ],
     "invokes_transitive": [],
     "rpc_transitive": [
+     "agent_knowledge_context",
      "check_auth_security",
      "get_my_2fa_status",
      "is_mfa_valid_for_role",
      "record_auth_attempt"
     ],
-    "deps_count": 20
+    "deps_count": 26
    },
    {
     "path": "",
@@ -68558,7 +68657,7 @@
     "file": ".github/workflows/sync-vulnerabilities.yml"
    }
   ],
-  "components_count": 574,
+  "components_count": 575,
   "hooks": [
    {
     "name": "useContacts",
@@ -69567,8 +69666,8 @@
   },
   {
    "module": "src/components",
-   "files": 574,
-   "lines": 111310,
+   "files": 575,
+   "lines": 111592,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -69599,6 +69698,7 @@
     "DetectorSloCard.tsx: DetectorSloCard",
     "MaintenanceRoutinesPanel.tsx: MaintenanceRoutinesPanel",
     "AgentBuilderLayout.tsx: AgentBuilderLayout",
+    "AgentKnowledgePanel.tsx: AgentKnowledgePanel",
     "AgentPlayground.tsx: AgentPlayground",
     "ConversationalBuilder.tsx: ConversationalBuilder",
     "CostEstimateCard.tsx: CostEstimateCard",
@@ -69631,16 +69731,15 @@
     "TestingModule.tsx: TestingModule",
     "ToolSuggestions.tsx: ToolSuggestions",
     "ToolsModule.tsx: ToolsModule",
-    "CustomNodes.tsx: TriggerNode, AgentNode, ToolNode, ConditionNode, TransformNode, OutputNode",
-    "CodeBlock.tsx: CodeBlock"
+    "CustomNodes.tsx: TriggerNode, AgentNode, ToolNode, ConditionNode, TransformNode, OutputNode"
    ],
    "docs": [
     "DbHealthCard.tsx: DbHealthCard — Fase 7 Snapshot de saúde do banco (WAL, conexões, long queries, bloat). Admin-only: RPC get_db_health_snapshot valida via workspace_members.",
     "DbHealthTimeseriesCard.tsx: DbHealthTimeseriesCard — Fase 11 Série temporal (últimas 24h por padrão) de WAL, % de conexões e mean_ms da consulta mais lenta. Admin-only via RPC.",
     "DetectorSloCard.tsx: DetectorSloCard — Fase 14 Painel SLO dos jobs de detecção: detector de tendência + 3 smoke tests. Admin-only via RPC public.get_detector_slo_status().",
     "MaintenanceRoutinesPanel.tsx: MaintenanceRoutinesPanel — primeira entrada de UI para as rotinas de manutenção que o schema declara e que nenhuma tela chamava (medido em 17/12/2026). A auditoria mediu 0 jobs agendados ativos com 11 declarados em migrations (`ESTADO-ATUAL.md` §2.2): sem esta tela, rodar retenção, limpeza ou refres …",
-    "ConversationalBuilder.tsx: Conversational Builder — chat-to-agent wizard via Lovable AI. Faz perguntas e auto-preenche o agente em tempo real.",
-    "GuardrailsConfig.tsx: Guardrails Config — Conecta a tab Guardrails do Agent Builder ao guardrails-engine Edge Function."
+    "AgentKnowledgePanel.tsx: O que o agente sabe e o que ele nunca faz. O teste usa a mesma função que a edge (`agent_knowledge_context`): o que aparece aqui é o que o modelo recebe.",
+    "ConversationalBuilder.tsx: Conversational Builder — chat-to-agent wizard via Lovable AI. Faz perguntas e auto-preenche o agente em tempo real."
    ],
    "deps": [
     "@radix-ui/react-accordion",
@@ -69689,6 +69788,7 @@
     "src/components/admin/DetectorSloCard.tsx",
     "src/components/admin/MaintenanceRoutinesPanel.tsx",
     "src/components/agent-builder/AgentBuilderLayout.tsx",
+    "src/components/agent-builder/AgentKnowledgePanel.tsx",
     "src/components/agent-builder/AgentPlayground.tsx",
     "src/components/agent-builder/ConversationalBuilder.tsx",
     "src/components/agent-builder/CostEstimateCard.tsx",
@@ -69760,8 +69860,7 @@
     "src/components/agents/detail/InteractiveSLOPanel.tsx",
     "src/components/agents/detail/KPIDeepInsightsPanel.tsx",
     "src/components/agents/detail/RestoreChangelogEditor.tsx",
-    "src/components/agents/detail/RestoreDiffPreview.tsx",
-    "src/components/agents/detail/RestoreHistorySection.tsx"
+    "src/components/agents/detail/RestoreDiffPreview.tsx"
    ]
   },
   {
@@ -70032,7 +70131,7 @@
   {
    "module": "src/integrations",
    "files": 5,
-   "lines": 18617,
+   "lines": 18632,
    "tables": [],
    "exports": [
     "index.ts: lovable",
@@ -70237,7 +70336,7 @@
   {
    "module": "src/pages",
    "files": 141,
-   "lines": 58750,
+   "lines": 58753,
    "tables": [
     "agent_installed_skills",
     "agent_workflow_runs",
@@ -70426,8 +70525,8 @@
   },
   {
    "module": "src/services",
-   "files": 186,
-   "lines": 38011,
+   "files": 187,
+   "lines": 38103,
    "tables": [
     "access_blocked_log",
     "agent_daily_metrics",
@@ -70629,6 +70728,7 @@
     "agentEvolutionService.ts: AgentSkill, EvolutionReport, TRACES_WINDOW_CAP, getSkillbook, learnSkill, updateSkillOutcome",
     "agentGraphService.ts: GraphNode, GraphEdge, AgentGraph, GraphExecution, agentGraphService",
     "agentHandoffService.ts: toRecord, toRecords, initiateHandoff, acceptHandoff, completeHandoff, rejectHandoff",
+    "agentKnowledgeService.ts: BaseDoAgente, ConhecimentoDoAgente, listarBasesDoWorkspace, lerConhecimentoDoAgente, salvarConhecimentoDoAgente, simularContexto",
     "agentPromptSimulationService.ts: AgentPromptContext, AgentOption, fetchAgentOptions, fetchAgentPromptContext",
     "agentRoutingService.ts: RoutingSource, AgentRoutingRow, RoutingSummary, listAllRoutes, listRoutesBySource, summarizeRoutes",
     "agentSandboxConfigService.ts: normalizarConfigSandbox, agentSandboxConfigService",
@@ -70656,8 +70756,7 @@
     "canvasesService.ts: CanvasNodeData, CanvasEdgeData, CanvasViewport, NotebookCanvas, CANVASES_PAGE_DEFAULT, listCanvases",
     "cerebroService.ts: queryTiered, getHealthScore, queryBrain, getMemories, invokeCerebroBrain, invokeCerebroQuery",
     "changeManagementService.ts: ChangeType, ChangeRiskLevel, ChangeStatus, ChangeDecision, ChangeRequest, ChangeApproval",
-    "chaosService.ts: ChaosTarget, ChaosFaultType, ChaosExperiment, CreateChaosInput, listChaosExperiments, listActiveChaosExperiments",
-    "chatThreadService.ts: MESSAGE_PAGE_SIZE, ChatThread, getOrCreateThread, fetchMessages, AppendMessageInput, appendMessage"
+    "chaosService.ts: ChaosTarget, ChaosFaultType, ChaosExperiment, CreateChaosInput, listChaosExperiments, listActiveChaosExperiments"
    ],
    "docs": [
     "accessControlService.ts: Nexus — IP Restriction + Geo-Blocking Service Manages allowed IPs/CIDRs and country whitelists per workspace, plus reads the access_blocked_log audit trail.",
@@ -70695,6 +70794,7 @@
     "src/services/agentEvolutionService.ts",
     "src/services/agentGraphService.ts",
     "src/services/agentHandoffService.ts",
+    "src/services/agentKnowledgeService.ts",
     "src/services/agentPromptSimulationService.ts",
     "src/services/agentRoutingService.ts",
     "src/services/agentSandboxConfigService.ts",
@@ -70762,8 +70862,7 @@
     "src/services/guardrailsMLService.ts",
     "src/services/healthAlertsService.ts",
     "src/services/healthService.ts",
-    "src/services/hfConfigService.ts",
-    "src/services/incidentService.ts"
+    "src/services/hfConfigService.ts"
    ]
   },
   {
@@ -70825,8 +70924,8 @@
   },
   {
    "module": "src/test",
-   "files": 400,
-   "lines": 49522,
+   "files": 401,
+   "lines": 49605,
    "tables": [
     "chunks",
     "documents",
@@ -70909,6 +71008,7 @@
     "src/test/agent-save-workspace.test.ts",
     "src/test/agent-templates-merge.test.ts",
     "src/test/agente-builder-nao-move-workspace.test.ts",
+    "src/test/agente-conhecimento.test.tsx",
     "src/test/agente-exige-workspace.test.ts",
     "src/test/agente-teste-rapido.test.ts",
     "src/test/agents-service.test.ts",
@@ -70970,8 +71070,7 @@
     "src/test/cost-estimate-debounce.test.ts",
     "src/test/creator-payouts-pagina.test.tsx",
     "src/test/credential-vault-formulario.test.ts",
-    "src/test/credential-vault.test.ts",
-    "src/test/crm-scoring-service.test.ts"
+    "src/test/credential-vault.test.ts"
    ]
   },
   {
@@ -71023,7 +71122,7 @@
   {
    "module": "supabase/functions",
    "files": 155,
-   "lines": 42010,
+   "lines": 42090,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -71269,8 +71368,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 446,
-   "lines": 52065,
+   "files": 449,
+   "lines": 52277,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -71727,6 +71826,7 @@
      "src/pages/AgentWorkflowsPage.tsx",
      "src/services/agentCardService.ts",
      "src/services/agentDailyMetricsService.ts",
+     "src/services/agentKnowledgeService.ts",
      "src/services/agentPromptSimulationService.ts",
      "src/services/agentSkillLoadService.ts",
      "src/services/agentsService.ts",
@@ -71761,6 +71861,7 @@
      "src/components/memory/RandomRecallToggleCard.tsx",
      "src/lib/agentBulkActions.ts",
      "src/lib/agentService.ts",
+     "src/services/agentKnowledgeService.ts",
      "src/services/agentsService.ts",
      "src/services/canaryService.ts",
      "src/stores/agentBuilderStore.ts",
@@ -72966,6 +73067,7 @@
    "knowledge_bases": {
     "select": [
      "src/components/shared/CommandPalette.tsx",
+     "src/services/agentKnowledgeService.ts",
      "src/services/cerebroService.ts",
      "src/services/knowledgeManagementService.ts",
      "src/services/knowledgeService.ts",
@@ -74348,11 +74450,13 @@
     "created_at",
     "id",
     "is_template",
+    "knowledge_base_ids",
     "mission",
     "model",
     "name",
     "persona",
     "reasoning",
+    "regras_fixas",
     "status",
     "tags",
     "updated_at",
@@ -76137,6 +76241,10 @@
    ],
    "admin_release_account_lockout": [
     "src/services/accountLockoutService.ts"
+   ],
+   "agent_knowledge_context": [
+    "src/services/agentKnowledgeService.ts",
+    "supabase/functions/agent-invoke/index.ts"
    ],
    "apply_skill_description": [
     "src/services/skillEnrichmentService.ts"
@@ -80615,6 +80723,14 @@
     "msg": "${rotina.rpc} falhou: ${mensagemErro(err)}"
    },
    {
+    "file": "src/components/agent-builder/AgentKnowledgePanel.tsx",
+    "msg": "Falha ao testar: ${erro.message}"
+   },
+   {
+    "file": "src/components/agent-builder/AgentKnowledgePanel.tsx",
+    "msg": "Não foi possível salvar: ${erro.message}"
+   },
+   {
     "file": "src/components/agent-builder/DraftVersionsDialog.tsx",
     "msg": "${draft.label} — ${validation.errors.length} validação(ões) ignorada(s)."
    },
@@ -83105,6 +83221,10 @@
    {
     "file": "src/services/agentHandoffService.ts",
     "msg": "Failed to reject handoff: ${error.message}"
+   },
+   {
+    "file": "src/services/agentKnowledgeService.ts",
+    "msg": "Só o dono do agente pode mudar o que ele sabe."
    },
    {
     "file": "src/services/agentSimulationRunService.ts",
@@ -87055,6 +87175,16 @@
    },
    {
     "table": "agents",
+    "column": "knowledge_base_ids",
+    "rule": "default '{}'::uuid[]"
+   },
+   {
+    "table": "agents",
+    "column": "regras_fixas",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "agents",
     "column": "(tabela)",
     "rule": "constraint chk_agents_status CHECK (status IN ('draft','testing','production','archived','deprecated')) NOT VALID"
    },
@@ -89847,6 +89977,11 @@
     "table": "webhook_events",
     "column": "workspace_id",
     "rule": "obrigatório"
+   },
+   {
+    "table": "webhook_events",
+    "column": "(tabela)",
+    "rule": "constraint webhook_events_origem_check CHECK (webhook_id IS NOT NULL OR source IS NOT NULL)"
    },
    {
     "table": "dead_letter_queue",
@@ -118294,6 +118429,22 @@
     "name": "sem workspace resolvível, não grava nada"
    },
    {
+    "file": "src/test/agente-conhecimento.test.tsx",
+    "name": "conhecimento do agente"
+   },
+   {
+    "file": "src/test/agente-conhecimento.test.tsx",
+    "name": "salva as bases e as regras escolhidas"
+   },
+   {
+    "file": "src/test/agente-conhecimento.test.tsx",
+    "name": "não anuncia sucesso quando o banco não atualizou nenhuma linha"
+   },
+   {
+    "file": "src/test/agente-conhecimento.test.tsx",
+    "name": "com a leitura falhando, não deixa salvar por cima"
+   },
+   {
     "file": "src/test/agente-exige-workspace.test.ts",
     "name": "saveAgent — workspace obrigatório"
    },
@@ -134506,6 +134657,14 @@
     "name": "somente agentes publicados atendem fora do estudio"
    },
    {
+    "file": "supabase/functions/agent-invoke/contrato.test.ts",
+    "name": "regras do agente vêm antes do material, e as invariantes fecham o system"
+   },
+   {
+    "file": "supabase/functions/agent-invoke/contrato.test.ts",
+    "name": "sem regra nem material, o system fica como antes"
+   },
+   {
     "file": "supabase/functions/datahub-query/guardas.test.ts",
     "name": "execute_sql aceita SELECT simples"
    },
@@ -143774,18 +143933,21 @@
     "args": "p_experiment_id uuid",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261204141000_compute_experiment_stats_so_measured.sql",
+    "src": "supabase/migrations/20261226160700_estatistica_de_experimento_para_membro.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_metric TEXT; v_a_n INTEGER; v_b_n INTEGER; v_a_success INTEGER; v_b_success INTEGER; v_a_lat NUMERIC; v_b_lat NUMERIC; v_a_cost NUMERIC; v_b_cost NUMERIC; v_a_qual NUMERIC; v_b_qual NUMERIC; v_p1 NUMERIC; v_p2 NUMERIC; v_p_pool NUMERIC; v_se NUMERIC; v_z NUMERIC; v_p_value NUMERIC; v_winner TEXT; v_significant BOOLEAN; v_excluded INTEGER; BEGIN SELECT success_metric INTO v_metric FROM public.prompt_experiments WHERE id = p_experiment_id; SELECT COUNT(*) INTO v_excluded FROM public.prompt_experiment_runs WHERE experiment_id = p_experiment_id AND origin <> 'measured'; SELECT COUNT(*), COUNT(*) FILTER (WHERE success), COALESCE(AVG(latency_ms),0), COALESCE(AVG(cost_cents),0), COALESCE( …",
-    "raises": [],
+    "body": "DECLARE v_metric TEXT; v_a_n INTEGER; v_b_n INTEGER; v_a_success INTEGER; v_b_success INTEGER; v_a_lat NUMERIC; v_b_lat NUMERIC; v_a_cost NUMERIC; v_b_cost NUMERIC; v_a_qual NUMERIC; v_b_qual NUMERIC; v_p1 NUMERIC; v_p2 NUMERIC; v_p_pool NUMERIC; v_se NUMERIC; v_z NUMERIC; v_p_value NUMERIC; v_winner TEXT; v_significant BOOLEAN; v_excluded INTEGER; BEGIN SELECT e.success_metric INTO v_metric FROM public.prompt_experiments AS e WHERE e.id = p_experiment_id AND ( coalesce(auth.role(), '') = 'service_role' OR e.created_by = auth.uid() OR EXISTS ( SELECT 1 FROM public.workspace_members AS wm WHERE wm.workspace_id = e.workspace_id AND wm.user_id = auth.uid() ) ); IF NOT FOUND THEN RAISE EXCEPTION …",
+    "raises": [
+     "experimento fora do alcance do usuario"
+    ],
     "tables": [
      "prompt_experiment_runs",
      "prompt_experiments",
      "v_a_n",
      "v_b_n",
      "v_excluded",
-     "v_metric"
+     "v_metric",
+     "workspace_members"
     ]
    },
    "promote_experiment_winner": {
@@ -147585,6 +147747,29 @@
     "raises": [],
     "tables": []
    },
+   "agent_knowledge_context": {
+    "args": "p_agente uuid, p_consulta text, p_limite integer DEFAULT 6",
+    "returns": "TABLE (\n  bases_usadas integer,\n  trechos      integer,\n  contexto     text,\n  regras_fixas text[]\n)",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261226160500_base_de_conhecimento_do_agente.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_workspace uuid; v_bases uuid[]; v_regras text[]; v_consulta text := btrim(coalesce(p_consulta, '')); v_limite integer := greatest(1, least(coalesce(p_limite, 6), 30)); BEGIN SELECT a.workspace_id, a.knowledge_base_ids, a.regras_fixas INTO v_workspace, v_bases, v_regras FROM public.agents AS a WHERE a.id = p_agente; IF v_workspace IS NULL OR NOT ( coalesce(auth.role(), '') = 'service_role' OR EXISTS ( SELECT 1 FROM public.workspace_members AS wm WHERE wm.workspace_id = v_workspace AND wm.user_id = auth.uid() ) ) THEN RAISE EXCEPTION 'agente fora do alcance do usuario' USING ERRCODE = '42501'; END IF; RETURN QUERY WITH bases AS ( SELECT kb.id FROM public.knowledge_bases AS kb WHERE k …",
+    "raises": [
+     "agente fora do alcance do usuario"
+    ],
+    "tables": [
+     "agents",
+     "bases",
+     "chunks",
+     "collections",
+     "documents",
+     "escolhidos",
+     "knowledge_bases",
+     "v_workspace",
+     "workspace_members"
+    ]
+   },
    "Args": {
     "args": "",
     "returns": "?",
@@ -148743,6 +148928,16 @@
     "function": "get_tool_failure_summary",
     "msg": "authentication required",
     "src": "supabase/migrations/20261224090300_recupera_rpcs_diagnostico.sql"
+   },
+   {
+    "function": "agent_knowledge_context",
+    "msg": "agente fora do alcance do usuario",
+    "src": "supabase/migrations/20261226160500_base_de_conhecimento_do_agente.sql"
+   },
+   {
+    "function": "compute_experiment_stats",
+    "msg": "experimento fora do alcance do usuario",
+    "src": "supabase/migrations/20261226160700_estatistica_de_experimento_para_membro.sql"
    }
   ],
   "db_generated": [
@@ -148963,6 +149158,10 @@
    {
     "file": "src/services/agentGraphService.ts",
     "limit": "50"
+   },
+   {
+    "file": "src/services/agentKnowledgeService.ts",
+    "limit": "200"
    },
    {
     "file": "src/services/agentPromptSimulationService.ts",
@@ -157387,7 +157586,7 @@
    },
    {
     "table": "agents",
-    "issue": "acessada do front (28 arquivo(s)) sem RLS (não encontrado)",
+    "issue": "acessada do front (29 arquivo(s)) sem RLS (não encontrado)",
     "files": [
      "src/components/agent-builder/HandoffPanel.tsx",
      "src/components/agents/VersionDiffDialog.tsx",
@@ -157407,6 +157606,7 @@
      "src/pages/AgentWorkflowsPage.tsx",
      "src/services/agentCardService.ts",
      "src/services/agentDailyMetricsService.ts",
+     "src/services/agentKnowledgeService.ts",
      "src/services/agentPromptSimulationService.ts",
      "src/services/agentSkillLoadService.ts",
      "src/services/agentsService.ts",
@@ -157772,6 +157972,8 @@
    "supabase/migrations/20261223181000_catalogo_de_papeis_legivel.sql",
    "supabase/migrations/20261224090200_recupera_tabelas_sem_migration.sql",
    "supabase/migrations/20261224120000_promo_eventos_outbox.sql",
+   "supabase/migrations/20261226160500_base_de_conhecimento_do_agente.sql",
+   "supabase/migrations/20261226160700_estatistica_de_experimento_para_membro.sql",
    "tests/load/llm-gateway.k6.js",
    "tests/rls/personas.test.ts",
    "tests/rls/setup.ts",
@@ -157787,6 +157989,7 @@
    "admin_audit_security_definer",
    "admin_list_account_lockouts",
    "admin_release_account_lockout",
+   "agent_knowledge_context",
    "apply_skill_description",
    "assess_vendor",
    "assign_variant",
@@ -164261,6 +164464,38 @@
     "objkind": "function",
     "roles": "PUBLIC, anon, authenticated",
     "src": "supabase/migrations/20261224120000_promo_eventos_outbox.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "agent_knowledge_context",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261226160500_base_de_conhecimento_do_agente.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "agent_knowledge_context",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261226160500_base_de_conhecimento_do_agente.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "compute_experiment_stats",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261226160700_estatistica_de_experimento_para_membro.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "compute_experiment_stats",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261226160700_estatistica_de_experimento_para_membro.sql"
    }
   ],
   "guards": [
@@ -167566,7 +167801,7 @@
    },
    {
     "kind": "rls",
-    "msg": "`agents`: acessada do front (28 arquivo(s)) sem RLS (não encontrado)",
+    "msg": "`agents`: acessada do front (29 arquivo(s)) sem RLS (não encontrado)",
     "where": [
      "src/components/agent-builder/HandoffPanel.tsx",
      "src/components/agents/VersionDiffDialog.tsx",
@@ -172400,6 +172635,18 @@
    "rule_comments": [
     "porque o store nao pode depender da instancia global (quebra o isolamento"
    ]
+  },
+  "src/components/agent-builder/AgentKnowledgePanel.tsx": {
+   "path": "src/components/agent-builder/AgentKnowledgePanel.tsx",
+   "lines": 282,
+   "exports": [
+    "function AgentKnowledgePanel"
+   ],
+   "errors": [
+    "Falha ao testar: ${erro.message}",
+    "Não foi possível salvar: ${erro.message}"
+   ],
+   "doc": "O que o agente sabe e o que ele nunca faz. O teste usa a mesma função que a edge (`agent_knowledge_context`): o que aparece aqui é o que o modelo recebe."
   },
   "src/components/agent-builder/AgentPlayground.tsx": {
    "path": "src/components/agent-builder/AgentPlayground.tsx",
@@ -185086,7 +185333,7 @@
   },
   "src/integrations/supabase/types.ts": {
    "path": "src/integrations/supabase/types.ts",
-   "lines": 18338,
+   "lines": 18353,
    "exports": [
     "type Json",
     "type Database",
@@ -192017,7 +192264,7 @@
   },
   "src/pages/PortalAgentePage.tsx": {
    "path": "src/pages/PortalAgentePage.tsx",
-   "lines": 178,
+   "lines": 181,
    "exports": [
     "function PortalAgentePage"
    ],
@@ -194026,6 +194273,57 @@
    ],
    "role_checks": [
     "system"
+   ]
+  },
+  "src/services/agentKnowledgeService.ts": {
+   "path": "src/services/agentKnowledgeService.ts",
+   "lines": 92,
+   "exports": [
+    "interface BaseDoAgente",
+    "interface ConhecimentoDoAgente",
+    "function listarBasesDoWorkspace",
+    "function lerConhecimentoDoAgente",
+    "function salvarConhecimentoDoAgente",
+    "function simularContexto"
+   ],
+   "tables": [
+    {
+     "table": "knowledge_bases",
+     "op": "select"
+    },
+    {
+     "table": "agents",
+     "op": "select"
+    },
+    {
+     "table": "agents",
+     "op": "select,update"
+    }
+   ],
+   "table_cols": {
+    "knowledge_bases": [
+     "chunk_count",
+     "description",
+     "document_count",
+     "id",
+     "name",
+     "status"
+    ],
+    "agents": [
+     "id",
+     "knowledge_base_ids",
+     "regras_fixas"
+    ]
+   },
+   "rpc": [
+    "agent_knowledge_context"
+   ],
+   "errors": [
+    "Só o dono do agente pode mudar o que ele sabe."
+   ],
+   "doc": "Liga um agente às bases de conhecimento e às regras fixas dele (`agents.knowledge_base_ids` e `agents.regras_fixas`). A edge `agent-invoke` lê as duas a cada atendimento.",
+   "pagination": [
+    "200"
    ]
   },
   "src/services/agentPromptSimulationService.ts": {
@@ -206862,6 +207160,17 @@
     "sem workspace resolvível, não grava nada"
    ]
   },
+  "src/test/agente-conhecimento.test.tsx": {
+   "path": "src/test/agente-conhecimento.test.tsx",
+   "lines": 83,
+   "is_test": true,
+   "tests": [
+    "conhecimento do agente",
+    "salva as bases e as regras escolhidas",
+    "não anuncia sucesso quando o banco não atualizou nenhuma linha",
+    "com a leitura falhando, não deixa salvar por cima"
+   ]
+  },
   "src/test/agente-exige-workspace.test.ts": {
    "path": "src/test/agente-exige-workspace.test.ts",
    "lines": 100,
@@ -216917,7 +217226,7 @@
   },
   "supabase/functions/agent-invoke/contrato.test.ts": {
    "path": "supabase/functions/agent-invoke/contrato.test.ts",
-   "lines": 82,
+   "lines": 116,
    "is_test": true,
    "tests": [
     "schema aceita o contrato publicado",
@@ -216928,12 +217237,14 @@
     "colaborador nao confere quando o token e de outra pessoa ou nao existe",
     "montarMensagens poe as regras invariantes no system e rotula o contexto",
     "montarMensagens sem contexto nao inventa bloco de dados",
-    "somente agentes publicados atendem fora do estudio"
+    "somente agentes publicados atendem fora do estudio",
+    "regras do agente vêm antes do material, e as invariantes fecham o system",
+    "sem regra nem material, o system fica como antes"
    ]
   },
   "supabase/functions/agent-invoke/contrato.ts": {
    "path": "supabase/functions/agent-invoke/contrato.ts",
-   "lines": 75,
+   "lines": 93,
    "exports": [
     "const PUBLIC_STATUSES",
     "const MAX_CONTEXT_CHARS",
@@ -216984,7 +217295,7 @@
   },
   "supabase/functions/agent-invoke/index.ts": {
    "path": "supabase/functions/agent-invoke/index.ts",
-   "lines": 327,
+   "lines": 355,
    "tables": [
     {
      "table": "agents",
@@ -217005,6 +217316,9 @@
      "workspace_id"
     ]
    },
+   "rpc": [
+    "agent_knowledge_context"
+   ],
    "env": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_URL"
@@ -227132,6 +227446,20 @@
    "path": "supabase/migrations/20261225120000_pausa_rotinas_de_expurgo.sql",
    "lines": 72
   },
+  "supabase/migrations/20261226160500_base_de_conhecimento_do_agente.sql": {
+   "path": "supabase/migrations/20261226160500_base_de_conhecimento_do_agente.sql",
+   "lines": 97,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261226160600_webhook_events_sem_endpoint.sql": {
+   "path": "supabase/migrations/20261226160600_webhook_events_sem_endpoint.sql",
+   "lines": 16
+  },
+  "supabase/migrations/20261226160700_estatistica_de_experimento_para_membro.sql": {
+   "path": "supabase/migrations/20261226160700_estatistica_de_experimento_para_membro.sql",
+   "lines": 99,
+   "uses_service_role": true
+  },
   "tests/e2e/security-audits.spec.ts": {
    "path": "tests/e2e/security-audits.spec.ts",
    "lines": 34,
@@ -227316,10 +227644,30 @@
   }
  },
  "git": {
-  "sha": "998a5325a1eed1c0f347d855a692791109a92f67",
+  "sha": "415bb07599ab4859b253cf37e1ca3478da3bdf4c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "415bb07",
+    "date": "2026-12-27",
+    "author": "adm01-debug",
+    "subject": "feat(agentes): base de conhecimento e regras por agente, OpenClaw e estatística de teste A/B (#672)",
+    "files": [
+     "src/components/agent-builder/AgentKnowledgePanel.tsx",
+     "src/integrations/supabase/types.ts",
+     "src/pages/PortalAgentePage.tsx",
+     "src/services/agentKnowledgeService.ts",
+     "src/test/agente-conhecimento.test.tsx",
+     "supabase/deployment-manifest.json",
+     "supabase/functions/agent-invoke/contrato.test.ts",
+     "supabase/functions/agent-invoke/contrato.ts",
+     "supabase/functions/agent-invoke/index.ts",
+     "supabase/migrations/20261226160500_base_de_conhecimento_do_agente.sql",
+     "supabase/migrations/20261226160600_webhook_events_sem_endpoint.sql",
+     "supabase/migrations/20261226160700_estatistica_de_experimento_para_membro.sql"
+    ]
+   },
    {
     "sha": "998a532",
     "date": "2026-12-27",
@@ -228221,20 +228569,6 @@
     "files": [
      "docs/qa/10-ORFAOS-EXPORTS.md"
     ]
-   },
-   {
-    "sha": "2a4cb3e",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "feat(super-cerebro): fatos institucionais passam a ler o valor real de config_regras_negocio (#540)",
-    "files": [
-     "src/components/super-cerebro/AutoFactsTab.tsx",
-     "src/services/autoFactsService.ts",
-     "src/services/datahubService.ts",
-     "src/test/fatos-institucionais.test.ts",
-     "supabase/deployment-manifest.json",
-     "supabase/functions/datahub-query/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -228252,7 +228586,19 @@
    ],
    [
     "supabase/functions/datahub-query/index.ts",
-    5
+    4
+   ],
+   [
+    "src/integrations/supabase/types.ts",
+    3
+   ],
+   [
+    "src/pages/PortalAgentePage.tsx",
+    3
+   ],
+   [
+    "supabase/functions/agent-invoke/index.ts",
+    3
    ],
    [
     ".github/workflows/ci.yml",
@@ -228304,18 +228650,6 @@
    ],
    [
     "supabase/functions/slack-alert-dispatcher/index.ts",
-    3
-   ],
-   [
-    "supabase/functions/visual-search/index.ts",
-    3
-   ],
-   [
-    "supabase/functions/voice-synthesize/index.ts",
-    3
-   ],
-   [
-    "supabase/functions/voice-transcribe/index.ts",
     3
    ]
   ]
