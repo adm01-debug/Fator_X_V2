@@ -190,6 +190,9 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
 
     const row = agentToDbRow({ ...agent, workspace_id: workspaceId }, user.id);
     let autoSummary = '';
+    // Dono das linhas filhas: o workspace do AGENTE, que no update pode nao ser
+    // o do chamador.
+    let workspaceDoAgente = workspaceId;
 
     let error;
     if (agent.id) {
@@ -208,6 +211,7 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
       }
 
       if (current) {
+        workspaceDoAgente = (current.workspace_id as string | null) ?? workspaceId;
         if (current.version !== agent.version) {
           set({ isSaving: false });
           const overwrite = window.confirm(
@@ -310,10 +314,10 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
       // ux_tool_policies_agent_nome (etapa 142). tool_integrations está vazia em
       // produção, então o id da integração não pode ser resolvido pelo nome; a
       // normalização para (agent_id, tool_integration_id) fica registrada como
-      // pendente no progresso. A declaração de onConflict exige que o PostgREST
-      // infira o índice parcial — não verificado —, por isso a gravação procura a
-      // linha e decide entre update e insert, e o upsert fica como caminho que
-      // fecha a corrida entre dois clientes salvando o mesmo agente.
+      // pendente no progresso. O índice é parcial e por expressão, fora do
+      // alcance do `onConflict` do PostgREST: a gravação procura a linha e decide
+      // entre update e insert; na corrida entre dois clientes, o índice recusa o
+      // segundo insert e o erro entra em `falhas`.
       if (agentId && savedAgent.tools?.length > 0) {
         const falhas: string[] = [];
         for (const tool of savedAgent.tools) {
@@ -340,14 +344,13 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
             continue;
           }
           const existenteId = existentes?.[0]?.id as string | undefined;
-          // Com a linha encontrada, update direto: é o caminho que já funciona sem
-          // depender da inferência de índice do PostgREST. Sem ela, upsert com a
-          // chave declarada — insert quando não existe, update quando existe.
+          // `workspace_id` e `user_id` so no insert: a RLS de insert exige os dois
+          // (nao ha default no banco) e o update nao deve trocar o dono da linha.
           const { error: erroGrava } = existenteId
             ? await supabaseExternal.from('tool_policies').update(payload).eq('id', existenteId)
             : await supabaseExternal
                 .from('tool_policies')
-                .upsert(payload as never, { onConflict: "agent_id,(config->>'name')" });
+                .insert({ ...payload, workspace_id: workspaceDoAgente, user_id: user.id });
           if (erroGrava) falhas.push(`${tool.name}: ${erroGrava.message}`);
         }
         if (falhas.length > 0) {

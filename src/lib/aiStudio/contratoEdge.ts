@@ -77,6 +77,14 @@ export function pedidoAudio(acao: string, audioBase64: string, format = 'text'):
   return { fn: 'audio-transcribe', body: { action: acaoEdge, audio_base64: audioBase64, format } };
 }
 
+/**
+ * Classificação (sentimento/urgência) do texto transcrito: a edge de áudio só
+ * transcreve. A `nlp-pipeline` aceita no máximo 5000 caracteres.
+ */
+export function pedidoClassificacao(texto: string): PedidoEdge {
+  return { fn: 'nlp-pipeline', body: { text: texto.slice(0, 5000), pipeline: ['sentiment'] } };
+}
+
 /** Ação de TTS: a edge devolve o áudio binário, não JSON com `audio_base64`. */
 export function pedidoTts(texto: string, language: string): PedidoEdge {
   return { fn: 'text-to-speech', body: { text: texto, language } };
@@ -101,14 +109,18 @@ export function pedidoImagem(acao: string, imageBase64: string, prompt?: string)
   };
 }
 
-/** Ação de mockup de produto. A edge exige `product_image_base64`. */
+/**
+ * Ação de mockup de produto. Só `generate_mockup` lê `product_image_base64`;
+ * upscale, inpaint e segment exigem `image_base64`.
+ */
 export function pedidoMockup(
   acao: string,
   imageBase64: string,
   opcoes: { prompt?: string; nome?: string } = {},
 ): PedidoEdge {
   const acaoEdge = (ACAO_MOCKUP as readonly string[]).includes(acao) ? acao : 'generate_mockup';
-  const body: Record<string, unknown> = { action: acaoEdge, product_image_base64: imageBase64 };
+  const campo = acaoEdge === 'generate_mockup' ? 'product_image_base64' : 'image_base64';
+  const body: Record<string, unknown> = { action: acaoEdge, [campo]: imageBase64 };
   if (opcoes.prompt) body.background_prompt = opcoes.prompt;
   if (opcoes.nome) body.product_name = opcoes.nome;
   return { fn: 'product-mockup', body };

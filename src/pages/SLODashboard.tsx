@@ -4,10 +4,9 @@
  * Real-time view of Service Level Objectives.
  * Sprint 27 — Continuous Hardening.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { SloHourlySeriesPanel } from '@/components/slo/SloHourlySeriesPanel';
-import { SloEdgeFunctionsPanel } from '@/components/slo/SloEdgeFunctionsPanel';
 import {
   Activity,
   AlertTriangle,
@@ -51,6 +50,13 @@ import { exportDrilldownPdf, type DrilldownSection } from '@/lib/slo/exportDrill
 import { useDrilldownAuditLog } from '@/lib/slo/useDrilldownAuditLog';
 import { DrilldownAuditPanel } from '@/components/slo/DrilldownAuditPanel';
 import { toast } from 'sonner';
+
+const SloEdgeFunctionsPanel = lazy(() =>
+  import('@/components/slo/SloEdgeFunctionsPanel').then((m) => ({
+    default: m.SloEdgeFunctionsPanel,
+  })),
+);
+const SloToolFailuresPanel = lazy(() => import('@/components/slo/SloToolFailuresPanel'));
 
 /** Auto-refresh interval options (ms). 0 = disabled. */
 const AUTO_REFRESH_OPTIONS: Array<{ value: number; label: string }> = [
@@ -782,7 +788,10 @@ export default function SLODashboard() {
             Service Level Objectives — saúde do sistema em tempo real
           </p>
           <SloHourlySeriesPanel />
-          <SloEdgeFunctionsPanel />
+          <Suspense fallback={null}>
+            <SloEdgeFunctionsPanel />
+            <SloToolFailuresPanel windowHours={windowHours} />
+          </Suspense>
           {/* Scope chip — surfaces the active drill-down so a shared link's
               recipient instantly sees the view is filtered to one agent. */}
           {selectedAgentId &&

@@ -943,6 +943,14 @@ export const DatahubQueryContracts = {
       connection_id: z.string().optional(),
       max_rows: z.coerce.number().int().positive().optional(),
       chaves: z.array(z.string().min(1).max(120)).max(60).optional(),
+      // Aba Query (execute_sql), aba Identity e aba Sync: campos que o front já envia.
+      sql: z.string().min(1).max(20000).optional(),
+      project_ref: z.string().min(1).max(64).optional(),
+      query: z.string().min(1).max(200).optional(),
+      query_type: z.enum(['auto', 'cnpj', 'cpf', 'email', 'phone', 'name']).optional(),
+      source_db: z.string().min(1).max(80).optional(),
+      source_table: z.string().min(1).max(80).optional(),
+      enabled: z.boolean().optional(),
     })
     .passthrough(),
   v2: z
@@ -954,7 +962,10 @@ export const DatahubQueryContracts = {
       page: z.coerce.number().int().nonnegative().max(100_000).optional(),
       page_size: z.coerce.number().int().positive().max(1000).optional(),
       record_id: z.union([z.string().min(1).max(200), z.number()]).optional(),
-      record_ids: z.array(z.union([z.string().min(1).max(200), z.number()])).max(500).optional(),
+      record_ids: z
+        .array(z.union([z.string().min(1).max(200), z.number()]))
+        .max(500)
+        .optional(),
       sort_column: z.string().min(1).max(120).optional(),
       sort_direction: z.enum(['asc', 'desc']).optional(),
       filters: z.array(z.record(z.string(), z.unknown())).max(50).optional(),
@@ -968,6 +979,12 @@ export const DatahubQueryContracts = {
       project_ref: z.string().min(1).max(120).optional(),
       max_rows: z.coerce.number().int().positive().max(10_000).optional(),
       chaves: z.array(z.string().min(1).max(120)).max(60).optional(),
+      sql: z.string().min(1).max(20000).optional(),
+      query: z.string().min(1).max(200).optional(),
+      query_type: z.enum(['auto', 'cnpj', 'cpf', 'email', 'phone', 'name']).optional(),
+      source_db: z.string().min(1).max(80).optional(),
+      source_table: z.string().min(1).max(80).optional(),
+      enabled: z.boolean().optional(),
     })
     .strict(),
 };
@@ -1072,11 +1089,10 @@ export const GeoCodeContracts = {
       workspace_id: z.string().uuid().optional(),
     })
     .strict()
-    .refine(
-      (dados) =>
-        dados.action !== 'geocode' ? true : typeof dados.address === 'string',
-      { message: 'address é obrigatório para action=geocode', path: ['address'] },
-    )
+    .refine((dados) => (dados.action !== 'geocode' ? true : typeof dados.address === 'string'), {
+      message: 'address é obrigatório para action=geocode',
+      path: ['address'],
+    })
     .refine(
       (dados) =>
         dados.action !== 'reverse'
@@ -1370,7 +1386,11 @@ export const NotificationSenderContracts = {
       // onde corrigir. Um `.refine` no objeto sai com caminho vazio e o envelope 422
       // entrega `(root)`, que não diz nada a quem chamou.
       for (const campo of ['message', 'template_id'] as const) {
-        ctx.addIssue({ code: 'custom', path: [campo], message: 'message ou template_id é obrigatório' });
+        ctx.addIssue({
+          code: 'custom',
+          path: [campo],
+          message: 'message ou template_id é obrigatório',
+        });
       }
     }),
   v2: z
@@ -1393,7 +1413,11 @@ export const NotificationSenderContracts = {
       // onde corrigir. Um `.refine` no objeto sai com caminho vazio e o envelope 422
       // entrega `(root)`, que não diz nada a quem chamou.
       for (const campo of ['message', 'template_id'] as const) {
-        ctx.addIssue({ code: 'custom', path: [campo], message: 'message ou template_id é obrigatório' });
+        ctx.addIssue({
+          code: 'custom',
+          path: [campo],
+          message: 'message ou template_id é obrigatório',
+        });
       }
     }),
 };
@@ -1866,7 +1890,11 @@ export const SlackRagSyncContracts = {
       // onde corrigir. Um `.refine` no objeto sai com caminho vazio e o envelope 422
       // entrega `(root)`, que não diz nada a quem chamou.
       for (const campo of ['workspace_id', 'source_id'] as const) {
-        ctx.addIssue({ code: 'custom', path: [campo], message: 'workspace_id ou source_id é obrigatório' });
+        ctx.addIssue({
+          code: 'custom',
+          path: [campo],
+          message: 'workspace_id ou source_id é obrigatório',
+        });
       }
     }),
   v2: z
@@ -1881,7 +1909,11 @@ export const SlackRagSyncContracts = {
       // onde corrigir. Um `.refine` no objeto sai com caminho vazio e o envelope 422
       // entrega `(root)`, que não diz nada a quem chamou.
       for (const campo of ['workspace_id', 'source_id'] as const) {
-        ctx.addIssue({ code: 'custom', path: [campo], message: 'workspace_id ou source_id é obrigatório' });
+        ctx.addIssue({
+          code: 'custom',
+          path: [campo],
+          message: 'workspace_id ou source_id é obrigatório',
+        });
       }
     }),
 };
@@ -1913,6 +1945,13 @@ export const SmolagentRuntimeContracts = {
     .object({
       action: z.string().min(1).max(120),
       stream: z.boolean().optional(),
+      // Declarados para o handler não receber `unknown` do `.passthrough()`. `max_steps`
+      // usa coerce para seguir aceitando "5"; `tool_names` a edge já valida no uso.
+      task: z.string().optional(),
+      model: z.string().optional(),
+      max_steps: z.coerce.number().optional(),
+      agent_id: z.string().optional(),
+      tool_names: z.unknown().optional(),
     })
     .passthrough(),
   v2: z
@@ -2147,7 +2186,11 @@ export const WhatsAppOutboundContracts = {
       // onde corrigir. Um `.refine` no objeto sai com caminho vazio e o envelope 422
       // entrega `(root)`, que não diz nada a quem chamou.
       for (const campo of ['text', 'imageUrl', 'documentUrl', 'templateName'] as const) {
-        ctx.addIssue({ code: 'custom', path: [campo], message: 'Informe text, imageUrl, documentUrl ou templateName' });
+        ctx.addIssue({
+          code: 'custom',
+          path: [campo],
+          message: 'Informe text, imageUrl, documentUrl ou templateName',
+        });
       }
     }),
 };

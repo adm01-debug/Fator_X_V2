@@ -99,6 +99,12 @@ const PRICES_PER_1M: Record<string, [number, number]> = {
   'gpt-4o': [5.0, 15.0],
   'gpt-4o-mini': [0.15, 0.6],
   'llama-4': [0.2, 0.8],
+  // Oferecidos no assistente de criação ou chamados pelas edges de NLP/RAG sem linha aqui: o
+  // custo saía indefinido e a carteira não debitava. `gemini-3.1-pro-preview` usa o da família.
+  'anthropic/claude-3.7-sonnet': [3.0, 15.0],
+  'Qwen/Qwen3-30B-A3B': [0.03, 0.12],
+  'openai/gpt-5.2': [1.75, 14.0],
+  'google/gemini-3.1-pro-preview': [1.25, 5.0],
 };
 
 /**
