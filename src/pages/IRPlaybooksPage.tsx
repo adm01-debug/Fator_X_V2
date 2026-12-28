@@ -361,8 +361,9 @@ export default function IRPlaybooksPage() {
                 </DialogHeader>
                 <div className="space-y-4">
                   <div>
-                    <Label>Nome</Label>
+                    <Label htmlFor="irplaybookspage-nome">Nome</Label>
                     <Input
+                      id="irplaybookspage-nome"
                       value={form.name}
                       onChange={(e) => setForm({ ...form, name: e.target.value })}
                       placeholder="Ex: Data Breach LGPD"
@@ -409,8 +410,9 @@ export default function IRPlaybooksPage() {
                     </div>
                   </div>
                   <div>
-                    <Label>Descrição</Label>
+                    <Label htmlFor="irplaybookspage-descricao">Descrição</Label>
                     <Textarea
+                      id="irplaybookspage-descricao"
                       rows={3}
                       value={form.description}
                       onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -697,15 +699,17 @@ export default function IRPlaybooksPage() {
                             </Select>
                           </div>
                           <div>
-                            <Label>Título</Label>
+                            <Label htmlFor="irplaybookspage-titulo">Título</Label>
                             <Input
+                              id="irplaybookspage-titulo"
                               value={stepForm.title}
                               onChange={(e) => setStepForm({ ...stepForm, title: e.target.value })}
                             />
                           </div>
                           <div>
-                            <Label>Instruções</Label>
+                            <Label htmlFor="irplaybookspage-instrucoes">Instruções</Label>
                             <Textarea
+                              id="irplaybookspage-instrucoes"
                               rows={3}
                               value={stepForm.instructions}
                               onChange={(e) =>
@@ -715,8 +719,9 @@ export default function IRPlaybooksPage() {
                           </div>
                           <div className="grid grid-cols-2 gap-3">
                             <div>
-                              <Label>Duração (min)</Label>
+                              <Label htmlFor="irplaybookspage-duracao-min">Duração (min)</Label>
                               <Input
+                                id="irplaybookspage-duracao-min"
                                 type="number"
                                 min={0}
                                 value={stepForm.expected_duration_minutes}
@@ -729,8 +734,11 @@ export default function IRPlaybooksPage() {
                               />
                             </div>
                             <div>
-                              <Label>Papel responsável</Label>
+                              <Label htmlFor="irplaybookspage-papel-responsavel">
+                                Papel responsável
+                              </Label>
                               <Input
+                                id="irplaybookspage-papel-responsavel"
                                 value={stepForm.responsible_role}
                                 onChange={(e) =>
                                   setStepForm({ ...stepForm, responsible_role: e.target.value })
@@ -740,8 +748,11 @@ export default function IRPlaybooksPage() {
                             </div>
                           </div>
                           <div>
-                            <Label>Hint de automação (opcional)</Label>
+                            <Label htmlFor="irplaybookspage-hint-de-automacao-opcional">
+                              Hint de automação (opcional)
+                            </Label>
                             <Input
+                              id="irplaybookspage-hint-de-automacao-opcional"
                               value={stepForm.automation_hint}
                               onChange={(e) =>
                                 setStepForm({ ...stepForm, automation_hint: e.target.value })
@@ -916,8 +927,9 @@ export default function IRPlaybooksPage() {
               </p>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <Label>Agendado para</Label>
+                  <Label htmlFor="irplaybookspage-agendado-para">Agendado para</Label>
                   <Input
+                    id="irplaybookspage-agendado-para"
                     type="datetime-local"
                     value={tabletopForm.scheduled_for}
                     onChange={(e) =>
@@ -926,8 +938,9 @@ export default function IRPlaybooksPage() {
                   />
                 </div>
                 <div>
-                  <Label>Executado em</Label>
+                  <Label htmlFor="irplaybookspage-executado-em">Executado em</Label>
                   <Input
+                    id="irplaybookspage-executado-em"
                     type="datetime-local"
                     value={tabletopForm.executed_at}
                     onChange={(e) =>
@@ -937,16 +950,20 @@ export default function IRPlaybooksPage() {
                 </div>
               </div>
               <div>
-                <Label>Cenário</Label>
+                <Label htmlFor="irplaybookspage-cenario">Cenário</Label>
                 <Input
+                  id="irplaybookspage-cenario"
                   value={tabletopForm.scenario}
                   onChange={(e) => setTabletopForm({ ...tabletopForm, scenario: e.target.value })}
                   placeholder="Ex: Vazamento de 10k registros via API pública"
                 />
               </div>
               <div>
-                <Label>Participantes (separados por vírgula)</Label>
+                <Label htmlFor="irplaybookspage-participantes-separados-por-virg">
+                  Participantes (separados por vírgula)
+                </Label>
                 <Input
+                  id="irplaybookspage-participantes-separados-por-virg"
                   value={tabletopForm.participants}
                   onChange={(e) =>
                     setTabletopForm({ ...tabletopForm, participants: e.target.value })
@@ -976,8 +993,9 @@ export default function IRPlaybooksPage() {
                   </Select>
                 </div>
                 <div>
-                  <Label>MTTR real (min)</Label>
+                  <Label htmlFor="irplaybookspage-mttr-real-min">MTTR real (min)</Label>
                   <Input
+                    id="irplaybookspage-mttr-real-min"
                     type="number"
                     min={0}
                     value={tabletopForm.mttr_actual_minutes}
@@ -991,8 +1009,9 @@ export default function IRPlaybooksPage() {
                 </div>
               </div>
               <div>
-                <Label>Gaps (1 por linha)</Label>
+                <Label htmlFor="irplaybookspage-gaps-1-por-linha">Gaps (1 por linha)</Label>
                 <Textarea
+                  id="irplaybookspage-gaps-1-por-linha"
                   rows={3}
                   value={tabletopForm.gaps}
                   onChange={(e) => setTabletopForm({ ...tabletopForm, gaps: e.target.value })}
@@ -1000,8 +1019,9 @@ export default function IRPlaybooksPage() {
                 />
               </div>
               <div>
-                <Label>Ações</Label>
+                <Label htmlFor="irplaybookspage-acoes">Ações</Label>
                 <Textarea
+                  id="irplaybookspage-acoes"
                   rows={2}
                   value={tabletopForm.action_items}
                   onChange={(e) =>
@@ -1010,8 +1030,9 @@ export default function IRPlaybooksPage() {
                 />
               </div>
               <div>
-                <Label>Notas</Label>
+                <Label htmlFor="irplaybookspage-notas">Notas</Label>
                 <Textarea
+                  id="irplaybookspage-notas"
                   rows={2}
                   value={tabletopForm.notes}
                   onChange={(e) => setTabletopForm({ ...tabletopForm, notes: e.target.value })}

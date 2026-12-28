@@ -141,14 +141,14 @@ export function BulkEditDialog({
             {field && (
               <div className="space-y-2">
                 <label
-                  htmlFor="bulk-edit-value"
+                  htmlFor="bulk-edit-value-novo-valor"
                   className="text-body-sm font-medium text-foreground"
                 >
                   Novo valor
                 </label>
                 {selectedCol?.format === 'boolean' ? (
                   <Select value={value} onValueChange={setValue}>
-                    <SelectTrigger id="bulk-edit-value" aria-label="Novo valor">
+                    <SelectTrigger id="bulk-edit-value-booleano" aria-label="Novo valor">
                       <SelectValue placeholder="Selecione..." />
                     </SelectTrigger>
                     <SelectContent>
@@ -158,7 +158,7 @@ export function BulkEditDialog({
                   </Select>
                 ) : (
                   <Input
-                    id="bulk-edit-value"
+                    id="bulk-edit-value-novo-valor"
                     placeholder="Novo valor..."
                     value={value}
                     onChange={(e) => setValue(e.target.value)}

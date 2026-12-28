@@ -269,8 +269,9 @@ export default function VulnerabilitiesPage() {
             <p className="text-meta text-muted-foreground">
               <code>{actionTarget?.finding.cve_id}</code>
             </p>
-            <Label>Notas</Label>
+            <Label htmlFor="vulnerabilitiespage-notas">Notas</Label>
             <Textarea
+              id="vulnerabilitiespage-notas"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={4}

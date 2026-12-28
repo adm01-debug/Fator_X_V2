@@ -309,16 +309,18 @@ export default function ChangeManagementPage() {
                   </DialogHeader>
                   <div className="space-y-3">
                     <div>
-                      <Label>Nome</Label>
+                      <Label htmlFor="changemanagementpage-nome">Nome</Label>
                       <Input
+                        id="changemanagementpage-nome"
                         value={freezeForm.name}
                         onChange={(e) => setFreezeForm({ ...freezeForm, name: e.target.value })}
                         placeholder="Ex: Black Friday"
                       />
                     </div>
                     <div>
-                      <Label>Motivo</Label>
+                      <Label htmlFor="changemanagementpage-motivo">Motivo</Label>
                       <Textarea
+                        id="changemanagementpage-motivo"
                         value={freezeForm.reason}
                         onChange={(e) => setFreezeForm({ ...freezeForm, reason: e.target.value })}
                         rows={2}
@@ -326,8 +328,9 @@ export default function ChangeManagementPage() {
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <Label>Início</Label>
+                        <Label htmlFor="changemanagementpage-inicio">Início</Label>
                         <Input
+                          id="changemanagementpage-inicio"
                           type="datetime-local"
                           value={freezeForm.starts_at}
                           onChange={(e) =>
@@ -336,8 +339,9 @@ export default function ChangeManagementPage() {
                         />
                       </div>
                       <div>
-                        <Label>Fim</Label>
+                        <Label htmlFor="changemanagementpage-fim">Fim</Label>
                         <Input
+                          id="changemanagementpage-fim"
                           type="datetime-local"
                           value={freezeForm.ends_at}
                           onChange={(e) =>
@@ -377,16 +381,18 @@ export default function ChangeManagementPage() {
                   </DialogHeader>
                   <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-2">
                     <div>
-                      <Label>Título *</Label>
+                      <Label htmlFor="changemanagementpage-titulo">Título *</Label>
                       <Input
+                        id="changemanagementpage-titulo"
                         value={form.title}
                         onChange={(e) => setForm({ ...form, title: e.target.value })}
                         placeholder="Ex: Migrar DB para PG16"
                       />
                     </div>
                     <div>
-                      <Label>Descrição</Label>
+                      <Label htmlFor="changemanagementpage-descricao">Descrição</Label>
                       <Textarea
+                        id="changemanagementpage-descricao"
                         value={form.description}
                         onChange={(e) => setForm({ ...form, description: e.target.value })}
                         rows={2}
@@ -433,24 +439,31 @@ export default function ChangeManagementPage() {
                       </div>
                     </div>
                     <div>
-                      <Label>Sistemas afetados (separados por vírgula)</Label>
+                      <Label htmlFor="changemanagementpage-sistemas-afetados-separados-por-">
+                        Sistemas afetados (separados por vírgula)
+                      </Label>
                       <Input
+                        id="changemanagementpage-sistemas-afetados-separados-por-"
                         value={form.affected_systems}
                         onChange={(e) => setForm({ ...form, affected_systems: e.target.value })}
                         placeholder="auth-service, billing-api"
                       />
                     </div>
                     <div>
-                      <Label>Agendado para</Label>
+                      <Label htmlFor="changemanagementpage-agendado-para">Agendado para</Label>
                       <Input
+                        id="changemanagementpage-agendado-para"
                         type="datetime-local"
                         value={form.scheduled_for}
                         onChange={(e) => setForm({ ...form, scheduled_for: e.target.value })}
                       />
                     </div>
                     <div>
-                      <Label>Plano de rollback</Label>
+                      <Label htmlFor="changemanagementpage-plano-de-rollback">
+                        Plano de rollback
+                      </Label>
                       <Textarea
+                        id="changemanagementpage-plano-de-rollback"
                         value={form.rollback_plan}
                         onChange={(e) => setForm({ ...form, rollback_plan: e.target.value })}
                         rows={3}
@@ -458,8 +471,11 @@ export default function ChangeManagementPage() {
                       />
                     </div>
                     <div>
-                      <Label>Validação pós-deploy</Label>
+                      <Label htmlFor="changemanagementpage-validacao-pos-deploy">
+                        Validação pós-deploy
+                      </Label>
                       <Textarea
+                        id="changemanagementpage-validacao-pos-deploy"
                         value={form.validation_steps}
                         onChange={(e) => setForm({ ...form, validation_steps: e.target.value })}
                         rows={3}
@@ -785,8 +801,9 @@ export default function ChangeManagementPage() {
                   {selected.status === 'pending_approval' && (
                     <Card>
                       <CardContent className="p-4 space-y-3">
-                        <Label>Decidir</Label>
+                        <Label htmlFor="changemanagementpage-decidir">Decidir</Label>
                         <Textarea
+                          id="changemanagementpage-decidir"
                           value={approveComment}
                           onChange={(e) => setApproveComment(e.target.value)}
                           rows={2}

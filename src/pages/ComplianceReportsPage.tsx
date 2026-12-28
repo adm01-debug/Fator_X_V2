@@ -223,8 +223,9 @@ export default function ComplianceReportsPage() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Nome do relatório</Label>
+                  <Label htmlFor="compliancereportspage-nome-do-relatorio">Nome do relatório</Label>
                   <Input
+                    id="compliancereportspage-nome-do-relatorio"
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                     placeholder="Ex: SOC 2 Q2 2026"
@@ -232,16 +233,18 @@ export default function ComplianceReportsPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-2">
-                    <Label>Início</Label>
+                    <Label htmlFor="compliancereportspage-inicio">Início</Label>
                     <Input
+                      id="compliancereportspage-inicio"
                       type="date"
                       value={form.periodStart}
                       onChange={(e) => setForm({ ...form, periodStart: e.target.value })}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Fim</Label>
+                    <Label htmlFor="compliancereportspage-fim">Fim</Label>
                     <Input
+                      id="compliancereportspage-fim"
                       type="date"
                       value={form.periodEnd}
                       onChange={(e) => setForm({ ...form, periodEnd: e.target.value })}

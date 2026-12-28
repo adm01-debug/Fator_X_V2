@@ -170,8 +170,9 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
                 <div className="border-t border-border p-4 space-y-4 bg-secondary/20">
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div className="space-y-1.5">
-                      <Label>Nome do parâmetro</Label>
+                      <Label htmlFor="inputsbuilder-nome-do-parametro">Nome do parâmetro</Label>
                       <Input
+                        id="inputsbuilder-nome-do-parametro"
                         value={input.name}
                         onChange={(e) => updateInput(input.id, { name: e.target.value })}
                         maxLength={40}
@@ -200,8 +201,9 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label>Descrição</Label>
+                    <Label htmlFor="inputsbuilder-descricao">Descrição</Label>
                     <Textarea
+                      id="inputsbuilder-descricao"
                       value={input.description}
                       onChange={(e) => updateInput(input.id, { description: e.target.value })}
                       rows={2}
@@ -212,8 +214,9 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
 
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div className="space-y-1.5">
-                      <Label>Valor padrão</Label>
+                      <Label htmlFor="inputsbuilder-valor-padrao">Valor padrão</Label>
                       <Input
+                        id="inputsbuilder-valor-padrao"
                         value={input.defaultValue ?? ''}
                         onChange={(e) => updateInput(input.id, { defaultValue: e.target.value })}
                         maxLength={200}
@@ -232,7 +235,7 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
 
                   {/* Validações */}
                   <div className="rounded-md border border-border p-3 space-y-3 bg-background">
-                    <Label className="text-body-sm font-semibold">Validações</Label>
+                    <Label htmlFor="inputsbuilder-validacoes">Validações</Label>
 
                     {(input.type === 'string' || input.type === 'number') && (
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -241,6 +244,7 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
                             {input.type === 'number' ? 'Mínimo' : 'Tamanho mín.'}
                           </Label>
                           <Input
+                            id="inputsbuilder-validacoes"
                             type="number"
                             value={input.validation.min ?? ''}
                             onChange={(e) =>
@@ -269,8 +273,9 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
 
                     {input.type === 'string' && (
                       <div className="space-y-1.5">
-                        <Label className="text-meta">Regex (opcional)</Label>
+                        <Label htmlFor="inputsbuilder-regex-opcional">Regex (opcional)</Label>
                         <Input
+                          id="inputsbuilder-regex-opcional"
                           value={input.validation.pattern ?? ''}
                           onChange={(e) => updateValidation(input.id, { pattern: e.target.value })}
                           spellCheck={false}
@@ -307,9 +312,10 @@ function EnumEditor({ values, onChange }: { values: string[]; onChange: (v: stri
   };
   return (
     <div className="space-y-2">
-      <Label className="text-meta">Valores possíveis</Label>
+      <Label htmlFor="inputsbuilder-valores-possiveis">Valores possíveis</Label>
       <div className="flex gap-2">
         <Input
+          id="inputsbuilder-valores-possiveis"
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {

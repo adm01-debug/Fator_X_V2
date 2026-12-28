@@ -196,9 +196,10 @@ export function DocOcrDialog() {
 
           {action === 'extract_fields' && (
             <div className="space-y-2">
-              <Label>Campos a extrair</Label>
+              <Label htmlFor="dococrdialog-campos-a-extrair">Campos a extrair</Label>
               <div className="flex items-center gap-2">
                 <Input
+                  id="dococrdialog-campos-a-extrair"
                   value={fieldDraft}
                   onChange={(e) => setFieldDraft(e.target.value)}
                   onKeyDown={(e) => {
@@ -250,8 +251,9 @@ export function DocOcrDialog() {
 
           {result && (
             <div className="space-y-2">
-              <Label>Resultado</Label>
+              <Label htmlFor="dococrdialog-resultado">Resultado</Label>
               <Textarea
+                id="dococrdialog-resultado"
                 value={result}
                 readOnly
                 rows={10}

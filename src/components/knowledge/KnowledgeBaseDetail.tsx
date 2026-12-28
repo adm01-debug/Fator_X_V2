@@ -239,8 +239,9 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
                 </DialogHeader>
                 <div className="space-y-3 mt-2">
                   <div className="space-y-1">
-                    <Label className="text-meta">Nome *</Label>
+                    <Label htmlFor="knowledgebasedetail-nome">Nome *</Label>
                     <Input
+                      id="knowledgebasedetail-nome"
                       value={collName}
                       onChange={(e) => setCollName(e.target.value)}
                       className="bg-secondary/50"
@@ -248,8 +249,9 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-meta">Descrição</Label>
+                    <Label htmlFor="knowledgebasedetail-descricao">Descrição</Label>
                     <Input
+                      id="knowledgebasedetail-descricao"
                       value={collDesc}
                       onChange={(e) => setCollDesc(e.target.value)}
                       className="bg-secondary/50"
@@ -358,8 +360,9 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
                   </DialogHeader>
                   <div className="space-y-3 mt-2">
                     <div className="space-y-1">
-                      <Label className="text-meta">Título *</Label>
+                      <Label htmlFor="knowledgebasedetail-titulo">Título *</Label>
                       <Input
+                        id="knowledgebasedetail-titulo"
                         value={docTitle}
                         onChange={(e) => setDocTitle(e.target.value)}
                         className="bg-secondary/50"
@@ -367,8 +370,11 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
                       />
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-meta">URL da fonte (opcional)</Label>
+                      <Label htmlFor="knowledgebasedetail-url-da-fonte-opcional">
+                        URL da fonte (opcional)
+                      </Label>
                       <Input
+                        id="knowledgebasedetail-url-da-fonte-opcional"
                         value={docSourceUrl}
                         onChange={(e) => setDocSourceUrl(e.target.value)}
                         className="bg-secondary/50"

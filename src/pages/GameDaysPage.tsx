@@ -300,16 +300,18 @@ export default function GameDaysPage() {
           </DialogHeader>
           <div className="space-y-4">
             <div>
-              <Label>Título</Label>
+              <Label htmlFor="gamedayspage-titulo">Título</Label>
               <Input
+                id="gamedayspage-titulo"
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
                 placeholder="Ex: Simulação Black Friday - Falha OpenAI"
               />
             </div>
             <div>
-              <Label>Descrição</Label>
+              <Label htmlFor="gamedayspage-descricao">Descrição</Label>
               <Textarea
+                id="gamedayspage-descricao"
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
                 rows={3}
@@ -334,16 +336,20 @@ export default function GameDaysPage() {
               </Select>
             </div>
             <div>
-              <Label>Agendado para</Label>
+              <Label htmlFor="gamedayspage-agendado-para">Agendado para</Label>
               <Input
+                id="gamedayspage-agendado-para"
                 type="datetime-local"
                 value={form.scheduled_at}
                 onChange={(e) => setForm({ ...form, scheduled_at: e.target.value })}
               />
             </div>
             <div>
-              <Label>Seção do Runbook (opcional)</Label>
+              <Label htmlFor="gamedayspage-secao-do-runbook-opcional">
+                Seção do Runbook (opcional)
+              </Label>
               <Input
+                id="gamedayspage-secao-do-runbook-opcional"
                 value={form.runbook_section}
                 onChange={(e) => setForm({ ...form, runbook_section: e.target.value })}
                 placeholder="Ex: DR-001 Fallback de Provedor"

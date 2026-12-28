@@ -216,16 +216,18 @@ export default function IncidentPlaybooksPage() {
                 </DialogHeader>
                 <div className="space-y-4">
                   <div>
-                    <Label>Nome</Label>
+                    <Label htmlFor="incidentplaybookspage-nome">Nome</Label>
                     <Input
+                      id="incidentplaybookspage-nome"
                       value={form.name}
                       onChange={(e) => setForm({ ...form, name: e.target.value })}
                       placeholder="Ex: Provider down → switch"
                     />
                   </div>
                   <div>
-                    <Label>Descrição</Label>
+                    <Label htmlFor="incidentplaybookspage-descricao">Descrição</Label>
                     <Textarea
+                      id="incidentplaybookspage-descricao"
                       value={form.description}
                       onChange={(e) => setForm({ ...form, description: e.target.value })}
                       rows={2}
@@ -251,8 +253,11 @@ export default function IncidentPlaybooksPage() {
                       </Select>
                     </div>
                     <div>
-                      <Label>Cooldown (minutos)</Label>
+                      <Label htmlFor="incidentplaybookspage-cooldown-minutos">
+                        Cooldown (minutos)
+                      </Label>
                       <Input
+                        id="incidentplaybookspage-cooldown-minutos"
                         type="number"
                         min={1}
                         value={form.cooldown_minutes}

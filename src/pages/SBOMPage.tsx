@@ -255,16 +255,18 @@ export default function SBOMPage() {
           </DialogHeader>
           <div className="space-y-3">
             <div>
-              <Label>Nome</Label>
+              <Label htmlFor="sbompage-nome">Nome</Label>
               <Input
+                id="sbompage-nome"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="ex: Production v1.2.3"
               />
             </div>
             <div>
-              <Label>Conteúdo do package.json</Label>
+              <Label htmlFor="sbompage-conteudo-do-package-json">Conteúdo do package.json</Label>
               <Textarea
+                id="sbompage-conteudo-do-package-json"
                 value={pkgJson}
                 onChange={(e) => setPkgJson(e.target.value)}
                 rows={12}
