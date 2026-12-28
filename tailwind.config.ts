@@ -161,6 +161,7 @@ export default {
       },
     },
   },
-  // eslint-disable-next-line @typescript-eslint/no-require-imports -- Tailwind config em CJS runtime aceita apenas require().
+  /* eslint-disable @typescript-eslint/no-require-imports -- config CJS do Tailwind aceita apenas require() */
   plugins: [require('tailwindcss-animate'), require('@tailwindcss/typography')],
 } satisfies Config;
+  /* eslint-enable @typescript-eslint/no-require-imports */
