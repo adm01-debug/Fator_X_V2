@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 // useNavigate removed as it was unused
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -29,10 +29,10 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { useModelosDeAgente } from '@/hooks/useModelosDeAgente';
 import { useAuth } from '@/contexts/AuthContext';
 import { saveDraftVersion } from '@/services/agentDraftVersionsService';
-import { AGENT_TEMPLATES as STATIC_TEMPLATES, enrichTemplate, type AgentTemplate, type AgentTemplateRaw } from '@/data/agentTemplates';
+import type { AgentTemplate } from '@/data/agentTemplates';
 import type { AgentConfig } from '@/types/agentTypes';
 
 interface MagicPreview {
@@ -63,7 +63,7 @@ const TYPE_LABEL: Record<string, string> = {
 export function CreateAgentWizard() {
   const { user } = useAuth();
   const [mode, setMode] = useState<WizardMode>('choose');
-  const [AGENT_TEMPLATES_LIST, setAgentTemplates] = useState<AgentTemplate[]>(STATIC_TEMPLATES);
+  const { modelos: AGENT_TEMPLATES_LIST } = useModelosDeAgente();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [magicIdea, setMagicIdea] = useState('');
@@ -96,21 +96,6 @@ export function CreateAgentWizard() {
     AGENT_TEMPLATES_LIST.forEach((t) => t.category && s.add(t.category));
     return ['all', ...Array.from(s).sort()];
   }, [AGENT_TEMPLATES_LIST]);
-
-  useEffect(() => {
-    supabaseExternal
-      .from('agent_templates')
-      .select('*')
-      .eq('is_public', true)
-      .then(({ data }) => {
-        if (data && data.length > 0) {
-          // A linha do banco tem o shape de AgentTemplateRaw (config aninhado),
-          // nao o de AgentTemplate. Sem o enrich, emoji/model/prompt/tools
-          // chegam undefined e o applyTemplate quebra em t.tools.map.
-          setAgentTemplates(data.map((row) => enrichTemplate(row as unknown as AgentTemplateRaw)));
-        }
-      });
-  }, []);
 
   const handleTemplateClick = (t: AgentTemplate) => {
     setViewingTemplate(t);
