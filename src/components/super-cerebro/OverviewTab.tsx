@@ -169,7 +169,7 @@ export function OverviewTab() {
                 </div>
                 <div>
                   <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
-                    <Activity className="h-4 w-4 text-primary" /> Health Score
+                    <Activity className="h-4 w-4 text-primary" /> Saúde do sistema
                   </h3>
                   <p className={`text-meta font-medium mt-0.5 ${healthColor}`}>{healthLabel}</p>
                   <p className="text-meta text-muted-foreground mt-0.5">

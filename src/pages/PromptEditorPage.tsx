@@ -338,7 +338,7 @@ export default function PromptEditorPage() {
             <div className="space-y-6">
               <Card className="p-6 bg-card/30 border-border/40">
                 <h3 className="text-meta font-bold uppercase tracking-widest text-muted-foreground mb-4">
-                  Quality Guardrails
+                  Regras de qualidade
                 </h3>
                 <div className="space-y-4">
                   {[
@@ -626,7 +626,7 @@ export default function PromptEditorPage() {
               <div>
                 <h3 className="text-2xl font-bold text-foreground">{scorePercent}%</h3>
                 <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest">
-                  Quality Score
+                  Nota de qualidade
                 </p>
               </div>
             </Card>

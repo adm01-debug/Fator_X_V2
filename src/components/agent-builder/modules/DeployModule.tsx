@@ -280,12 +280,12 @@ export function DeployModule() {
             </p>
             <div className="space-y-4">
               <div className="flex items-center justify-between text-meta">
-                <span className="text-muted-foreground">API Latency</span>
+                <span className="text-muted-foreground">Latência da API</span>
                 <span className="font-bold text-nexus-emerald">124ms (Healthy)</span>
               </div>
               <div className="flex items-center justify-between text-meta">
-                <span className="text-muted-foreground">Auto-scaling Group</span>
-                <span className="font-bold text-nexus-blue">2 nodes active</span>
+                <span className="text-muted-foreground">Grupo de escala automática</span>
+                <span className="font-bold text-nexus-blue">2 nós ativos</span>
               </div>
               <div className="flex items-center justify-between text-meta">
                 <span className="text-muted-foreground">Database Pool</span>

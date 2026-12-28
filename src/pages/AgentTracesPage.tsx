@@ -74,7 +74,7 @@ export default function AgentTracesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const drilldown = useAgentDrilldownStore();
 
-  // Drill-down deep-link: SLO Dashboard (and other pages) link here with
+  // Drill-down deep-link: a pagina de SLO (e outras) linka aqui com
   // `?agent_id=<uuid>` to pre-select the agent. We only honour valid UUIDs
   // so a tampered URL can't pollute persisted filters.
   const urlAgentId = (() => {

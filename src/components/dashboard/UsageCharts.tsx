@@ -190,7 +190,7 @@ export function UsageCharts({ data }: UsageChartsProps) {
               Requests &amp; Erros
             </h3>
             <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest">
-              Neural Load Tracking
+              Carga de processamento
             </p>
           </div>
           <ComparisonToggle
@@ -307,7 +307,7 @@ export function UsageCharts({ data }: UsageChartsProps) {
             Latência Média
           </h3>
           <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest">
-            Cognitive Delay ms
+            Atraso de resposta (ms)
           </p>
         </div>
         <LightAreaChart
@@ -338,7 +338,7 @@ export function UsageCharts({ data }: UsageChartsProps) {
             Vazão de Tokens
           </h3>
           <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest">
-            Neural Processing Units
+            Unidades de processamento
           </p>
         </div>
         <LightBarChart

@@ -363,7 +363,7 @@ export function AppSidebar() {
                 Fator<span className="text-primary">X</span>
               </span>
               <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-[0.2em] mt-1">
-                Industrial Intelligence
+                Inteligência Industrial
               </span>
             </div>
           )}

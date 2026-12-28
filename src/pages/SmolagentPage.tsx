@@ -320,7 +320,7 @@ export default function SmolagentPage() {
                 <Cpu className="w-4 h-4 text-primary" />
               </div>
               <div>
-                <h3 className="text-body-sm font-bold">Autonomous Chat</h3>
+                <h3 className="text-body-sm font-bold">Conversa autônoma</h3>
                 <p className="text-meta text-muted-foreground uppercase tracking-wider">
                   ReAct Loop Playground
                 </p>
@@ -330,7 +330,7 @@ export default function SmolagentPage() {
               variant="outline"
               className="text-meta bg-nexus-green/10 text-nexus-green border-nexus-green/20"
             >
-              Streaming Active
+              Transmissão ativa
             </Badge>
           </div>
 
@@ -349,7 +349,7 @@ export default function SmolagentPage() {
               <Wrench className="w-4 h-4 text-accent" />
             </div>
             <div>
-              <h3 className="text-body-sm font-bold">Tool Inventory</h3>
+              <h3 className="text-body-sm font-bold">Ferramentas disponíveis</h3>
               <p className="text-meta text-muted-foreground uppercase tracking-wider">
                 Capabilities Registry
               </p>

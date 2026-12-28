@@ -220,7 +220,7 @@ export default function AgentDetailPage() {
 
         <div className="flex items-center gap-6 border-l border-border/50 pl-6 hidden md:flex">
           <div className="text-center">
-            <p className="text-meta text-muted-foreground mb-1">Health Score</p>
+            <p className="text-meta text-muted-foreground mb-1">Saúde</p>
             <p className="text-xl font-bold text-nexus-emerald">98%</p>
           </div>
           <div className="text-center">
@@ -228,7 +228,7 @@ export default function AgentDetailPage() {
             <p className="text-xl font-bold text-nexus-blue">99.9%</p>
           </div>
           <div className="text-center">
-            <p className="text-meta text-muted-foreground mb-1">Avg Latency</p>
+            <p className="text-meta text-muted-foreground mb-1">Latência média</p>
             <p className="text-xl font-bold text-foreground">145ms</p>
           </div>
         </div>
