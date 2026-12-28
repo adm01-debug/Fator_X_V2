@@ -38,7 +38,7 @@ function statusVariant(s: IngestionStatus): 'default' | 'secondary' | 'destructi
   return 'secondary';
 }
 
-function formatTime(iso: string): string {
+export function Time(iso: string): string {
   return new Date(iso).toLocaleTimeString('pt-BR', {
     hour: '2-digit', minute: '2-digit', second: '2-digit',
   });

@@ -288,7 +288,7 @@ export function OverviewTab() {
                           {m.memory_type}
                         </Badge>
                         <span className="text-[9px] text-muted-foreground">
-                          {new Date(m.created_at) formatTime(}
+                          {formatTime(new Date(m.created_at))}
                         </span>
                       </div>
                       <p className="text-meta text-foreground line-clamp-2 leading-relaxed">

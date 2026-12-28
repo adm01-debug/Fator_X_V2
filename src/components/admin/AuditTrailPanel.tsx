@@ -250,7 +250,7 @@ export function AuditTrailPanel() {
                       </span>
                     </div>
                     <span className="text-meta text-muted-foreground shrink-0">
-                      {e.created_at ? new Date(e.created_at).toLocaleString('pt-BR') : '—'}
+                      {e.created_at ? formatDateTimeCompact(new Date(e.created_at)) : '—'}
                     </span>
                   </div>
                   {e.reason && (

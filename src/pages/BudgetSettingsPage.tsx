@@ -294,7 +294,7 @@ export default function BudgetSettingsPage() {
                       </span>
                     </div>
                     <span className="text-meta text-muted-foreground">
-                      {new Date(e.triggered_at).toLocaleString('pt-BR')}
+                      {formatDateTimeCompact(new Date(e.triggered_at))}
                     </span>
                   </div>
                 );

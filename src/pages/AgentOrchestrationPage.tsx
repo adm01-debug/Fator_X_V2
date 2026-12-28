@@ -352,7 +352,7 @@ export default function AgentOrchestrationPage() {
         <Card>
           <CardHeader>
             <CardTitle className="text-body-sm">
-              Trace · {new Date(activeExec.started_at) formatNumber(}
+              Trace · {formatNumber(new Date(activeExec.started_at))}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">

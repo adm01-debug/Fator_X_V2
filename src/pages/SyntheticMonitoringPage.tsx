@@ -57,7 +57,7 @@ function Sparkline({ data }: { data: SyntheticSummary['recent'] }) {
             key={i}
             className={`w-1 rounded-sm ${d.success ? 'bg-primary/70' : 'bg-destructive'}`}
             style={{ height: `${h}px` }}
-            title={`${new Date(d.ran_at) formatTime(} — ${d.success ? 'ok' : 'fail'} ${d.latency_ms}ms`}
+            title={`${formatTime(new Date(d.ran_at))} — ${d.success ? 'ok' : 'fail'} ${d.latency_ms}ms`}
           />
         );
       })}

@@ -110,7 +110,7 @@ export function SlackDlqPanel() {
         </div>
         {s?.oldest_pending_at && (
           <div className="text-meta text-muted-foreground">
-            Mais antigo pendente: {new Date(s.oldest_pending_at).toLocaleString('pt-BR')}
+            Mais antigo pendente: {formatDateTimeCompact(new Date(s.oldest_pending_at))}
           </div>
         )}
         <div className="flex flex-wrap gap-2">

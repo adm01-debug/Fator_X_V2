@@ -25,7 +25,7 @@ export function exportToMarkdown(
   chairmanModel: string,
 ): string {
   const lines: string[] = [];
-  const date = new Date().toLocaleString('pt-BR');
+  const date = formatDateTimeCompact(new Date());
 
   lines.push(`# 🔮 Resultado do Oráculo`);
   lines.push(`> ${date}\n`);
@@ -55,7 +55,7 @@ export function exportToMarkdown(
       }
       lines.push(`${r.content}\n`);
       lines.push(
-        `- Tokens: ${r.tokens.total formatNumber(} | Custo: $${r.cost_usd.toFixed(4)} | Latência: ${(r.latency_ms / 1000).toFixed(1)}s\n`,
+        `- Tokens: ${formatNumber(r.tokens.total)} | Custo: $${r.cost_usd.toFixed(4)} | Latência: ${(r.latency_ms / 1000).toFixed(1)}s\n`,
       );
     });
   }
@@ -103,7 +103,7 @@ export function exportToMarkdown(
   lines.push(`## Métricas`);
   lines.push(`| Métrica | Valor |`);
   lines.push(`|---|---|`);
-  lines.push(`| Tokens totais | ${results.metrics.total_tokens formatNumber(} |`);
+  lines.push(`| Tokens totais | ${formatNumber(results.metrics.total_tokens)} |`);
   lines.push(`| Custo total | $${results.metrics.total_cost_usd.toFixed(4)} |`);
   lines.push(`| Tempo total | ${(results.metrics.total_latency_ms / 1000).toFixed(1)}s |`);
 
@@ -145,7 +145,7 @@ export async function exportToPdf(
   chairmanModel: string,
 ) {
   const doc = await novoDoc();
-  const date = new Date().toLocaleString('pt-BR');
+  const date = formatDateTimeCompact(new Date());
 
   // Header
   doc.setFontSize(22);
@@ -167,7 +167,7 @@ export async function exportToPdf(
       ['Chairman', chairmanModel],
       ['Custo Total', `$${results.metrics.total_cost_usd.toFixed(4)}`],
       ['Tempo Total', `${(results.metrics.total_latency_ms / 1000).toFixed(1)}s`],
-      ['Tokens', results.metrics.total_tokens formatNumber(],
+      ['Tokens', formatNumber(results.metrics.total_tokens)],
     ],
     theme: 'striped',
     headStyles: { fillColor: [79, 70, 229] },
@@ -212,7 +212,7 @@ export async function exportToPdf(
         startY: 35,
         head: [['Atributo', 'Valor']],
         body: [
-          ['Tokens', r.tokens.total formatNumber(],
+          ['Tokens', formatNumber(r.tokens.total)],
           ['Custo', `$${r.cost_usd.toFixed(4)}`],
           ['Latência', `${(r.latency_ms / 1000).toFixed(1)}s`],
         ],

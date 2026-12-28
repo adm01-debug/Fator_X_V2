@@ -395,7 +395,7 @@ export default function VoiceAgentsPage() {
                       </span>
                     </div>
                     <p className="text-meta text-muted-foreground mt-0.5">
-                      {new Date(h.started_at).toLocaleString('pt-BR')} · $
+                      {formatDateTimeCompact(new Date(h.started_at))} · $
                       {(h.cost_cents / 100).toFixed(4)}
                     </p>
                   </div>
@@ -405,7 +405,7 @@ export default function VoiceAgentsPage() {
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     }
-                    title={`Excluir a sessão de ${new Date(h.started_at).toLocaleString('pt-BR')}?`}
+                    title={`Excluir a sessão de ${formatDateTimeCompact(new Date(h.started_at))}?`}
                     description={`A transcrição com ${h.transcript.length} turnos e o custo registrado saem do histórico. Não dá para desfazer.`}
                     confirmLabel="Excluir"
                     variant="destructive"

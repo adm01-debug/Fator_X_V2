@@ -271,7 +271,7 @@ export function CadencesPanel() {
                           </div>
                           <p className="truncate text-caption text-muted-foreground">
                             Próximo envio:{' '}
-                            {new Date(enrollment.next_run_at).toLocaleString('pt-BR')}
+                            {formatDateTimeCompact(new Date(enrollment.next_run_at))}
                           </p>
                           {enrollment.last_error && (
                             <p className="truncate text-caption text-destructive">

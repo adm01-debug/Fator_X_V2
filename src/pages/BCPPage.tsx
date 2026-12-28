@@ -844,7 +844,7 @@ export default function BCPPage() {
                                   </Badge>
                                 </div>
                                 <span className="text-meta text-muted-foreground">
-                                  {new Date(t.executed_at).toLocaleString('pt-BR')}
+                                  {formatDateTimeCompact(new Date(t.executed_at))}
                                 </span>
                               </div>
                               <p className="text-body-sm">{t.scenario}</p>

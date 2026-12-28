@@ -220,7 +220,7 @@ export default function DataHubPage() {
           },
           {
             label: 'Registros Totais',
-            value: totalRecords formatNumber(,
+            value: formatNumber(totalRecords),
             icon: Activity,
             color: 'text-nexus-emerald',
             bg: 'bg-nexus-emerald/10',
@@ -332,7 +332,7 @@ export default function DataHubPage() {
                   <p className="text-meta font-semibold text-foreground">{entity.name}</p>
                   {count !== undefined && count >= 0 && (
                     <p className="text-meta text-muted-foreground font-mono mt-0.5">
-                      {count formatNumber(}
+                      {formatNumber(count)}
                     </p>
                   )}
                   {count === -1 && <p className="text-meta text-destructive mt-0.5">erro</p>}
@@ -372,7 +372,7 @@ export default function DataHubPage() {
                       <div className="flex items-center gap-2">
                         {count !== undefined && count >= 0 && (
                           <Badge variant="secondary" className="text-meta font-mono">
-                            {count formatNumber(}
+                            {formatNumber(count)}
                           </Badge>
                         )}
                         {(entity.secondary?.length ?? 0) > 0 && (

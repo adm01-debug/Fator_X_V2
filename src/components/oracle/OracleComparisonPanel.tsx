@@ -21,7 +21,6 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from 'sonner';
 import { invokeTracedFunction } from '@/services/llmGatewayService';
 import {
-import { formatNumber } from '@/lib/format';
   ORACLE_MODES,
   ORACLE_PRESETS,
   type OracleMode,
@@ -312,7 +311,7 @@ export function OracleComparisonPanel() {
               {
                 icon: <Hash className="h-4 w-4" />,
                 label: 'Volume Tokens',
-                value: aggregate.tokens formatNumber(,
+                value: formatNumber(aggregate.tokens),
                 cls: 'text-foreground',
               },
               {

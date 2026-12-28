@@ -325,7 +325,7 @@ export default function CostOptimizerPage() {
                           {fmtUsd(a.baseline_cost_usd)} · z-score {a.z_score.toFixed(2)}
                         </p>
                         <p className="text-meta text-muted-foreground">
-                          Disparado em {new Date(a.triggered_at).toLocaleString('pt-BR')}
+                          Disparado em {formatDateTimeCompact(new Date(a.triggered_at))}
                         </p>
                       </div>
                       <Button

@@ -338,7 +338,7 @@ export default function LGPDCompliancePage() {
                       <div>
                         <span className="text-foreground font-medium">{item.label}</span>
                         <p className="text-meta text-muted-foreground">
-                          {new Date(item._date).toLocaleString('pt-BR')}
+                          {formatDateTimeCompact(new Date(item._date))}
                         </p>
                       </div>
                     </div>

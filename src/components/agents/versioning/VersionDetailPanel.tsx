@@ -54,7 +54,7 @@ export function VersionDetailPanel({
               {version.change_summary || 'Sem resumo de mudanças'}
             </p>
             <p className="text-meta text-muted-foreground mt-1">
-              Criado em {new Date(version.created_at).toLocaleString('pt-BR')}
+              Criado em {formatDateTimeCompact(new Date(version.created_at))}
             </p>
           </div>
           <div className="flex gap-1.5">

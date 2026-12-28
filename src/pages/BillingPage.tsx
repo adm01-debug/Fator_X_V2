@@ -422,7 +422,7 @@ export default function BillingPage() {
                         {r.cost_usd == null ? '—' : `$${Number(r.cost_usd).toFixed(4)}`}
                       </TableCell>
                       <TableCell className="px-4 py-2 text-meta text-muted-foreground">
-                        {r.created_at ? new Date(r.created_at).toLocaleString('pt-BR') : '—'}
+                        {r.created_at ? formatDateTimeCompact(new Date(r.created_at)) : '—'}
                       </TableCell>
                     </TableRow>
                   ))}

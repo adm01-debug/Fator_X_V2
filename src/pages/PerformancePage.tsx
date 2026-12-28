@@ -153,7 +153,7 @@ export default function PerformancePage() {
                     {a.resolved_at && <Badge variant="secondary">resolvido</Badge>}
                   </div>
                   <span className="text-muted-foreground">
-                    {new Date(a.created_at).toLocaleString('pt-BR')}
+                    {formatDateTimeCompact(new Date(a.created_at))}
                   </span>
                 </div>
                 <code className="block text-meta text-muted-foreground line-clamp-3">

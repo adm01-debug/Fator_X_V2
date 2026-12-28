@@ -71,7 +71,7 @@ export function ConnectionCard({ conn }: { conn: ConnectionDef }) {
         {conn.status === 'connected' && conn.count !== undefined && (
           <div className="flex justify-between text-meta">
             <span className="text-muted-foreground">Registros (tabela principal)</span>
-            <span className="text-foreground font-mono">{conn.count formatNumber(}</span>
+            <span className="text-foreground font-mono">{formatNumber(conn.count)}</span>
           </div>
         )}
         {!isHibernated && (

@@ -143,7 +143,7 @@ export function DrilldownAuditPanel({ entries, onClear }: DrilldownAuditPanelPro
                       <time
                         className="text-meta font-medium text-muted-foreground tabular-nums"
                         dateTime={entry.ts}
-                        title={new Date(entry.ts).toLocaleString('pt-BR')}
+                        title={formatDateTimeCompact(new Date(entry.ts))}
                       >
                         {formatRelative(entry.ts)}
                       </time>

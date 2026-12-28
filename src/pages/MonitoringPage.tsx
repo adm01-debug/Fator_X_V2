@@ -461,7 +461,7 @@ export default function MonitoringPage() {
                         </h3>
                         <p className="text-meta text-muted-foreground mt-0.5">
                           {selected.session_id} •{' '}
-                          {new Date(selected.created_at ?? Date.now()).toLocaleString('pt-BR')}
+                          {formatDateTimeCompact(new Date(selected.created_at ?? Date.now()))}
                         </p>
                       </div>
                       <StatusBadge status={selected.level || 'info'} />
@@ -503,7 +503,7 @@ export default function MonitoringPage() {
                       </div>
                       <div>
                         <p className="text-title-sm font-heading font-bold text-foreground">
-                          {selected.tokens_used? formatNumber( || '—'}
+                          {formatNumber(selected.tokens_used) || '—'}
                         </p>
                         <p className="text-meta text-muted-foreground">Tokens</p>
                       </div>
@@ -565,7 +565,7 @@ export default function MonitoringPage() {
                       <p className="text-meta text-muted-foreground mt-0.5">
                         Agente: {agentName(session.agent_id)} • Início:{' '}
                         {session.started_at
-                          ? new Date(session.started_at).toLocaleString('pt-BR')
+                          ? formatDateTimeCompact(new Date(session.started_at))
                           : '—'}
                       </p>
                     </div>

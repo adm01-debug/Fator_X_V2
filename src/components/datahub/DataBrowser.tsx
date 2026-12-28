@@ -292,7 +292,7 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
             {mapping?.name ?? entityId}
           </h3>
           <Badge variant="secondary" className="text-meta">
-            {total formatNumber(} registros
+            {formatNumber(total)} registros
           </Badge>
         </div>
         <div className="flex items-center gap-2">

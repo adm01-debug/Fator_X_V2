@@ -127,7 +127,7 @@ export function RoutingEventsMonitor() {
                           </span>
                         </div>
                         <p className="text-meta text-muted-foreground">
-                          {new Date(e.received_at).toLocaleString('pt-BR')}
+                          {formatDateTimeCompact(new Date(e.received_at))}
                         </p>
                       </div>
                       <div className="flex items-center gap-4">
@@ -190,7 +190,7 @@ export function RoutingEventsMonitor() {
                         <div className="flex items-center gap-2 text-meta text-muted-foreground">
                           <span>{e.from_phone}</span>
                           <span className="opacity-40">•</span>
-                          <span>{new Date(e.received_at).toLocaleString('pt-BR')}</span>
+                          <span>{formatDateTimeCompact(new Date(e.received_at))}</span>
                         </div>
                       </div>
                       <div className="flex items-center gap-4">

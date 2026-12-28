@@ -244,7 +244,7 @@ export function CostCalculatorPanel() {
           </div>
           <div className="rounded-lg border border-border bg-muted/20 p-3 text-center">
             <p className="text-title-sm font-bold text-foreground">
-              {result.totalTokens formatNumber(}
+              {formatNumber(result.totalTokens)}
             </p>
             <p className="text-meta text-muted-foreground">Total Tokens</p>
           </div>

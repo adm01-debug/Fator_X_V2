@@ -246,7 +246,7 @@ function VersionsTab({
           <SelectContent>
             {versions.map((v: DbRow) => (
               <SelectItem key={v.id} value={v.id}>
-                v{v.version} — {new Date(v.created_at).toLocaleString('pt-BR')}
+                v{v.version} — {formatDateTimeCompact(new Date(v.created_at))}
               </SelectItem>
             ))}
           </SelectContent>
@@ -335,7 +335,7 @@ function TranslationsTab({
                 <p className="font-medium">{t.translated_title}</p>
                 <p className="text-meta text-muted-foreground">
                   {t.target_language} • {t.translation_method} •{' '}
-                  {new Date(t.updated_at).toLocaleString('pt-BR')}
+                  {formatDateTimeCompact(new Date(t.updated_at))}
                 </p>
               </div>
               <Badge variant={t.reviewed ? 'default' : 'secondary'}>

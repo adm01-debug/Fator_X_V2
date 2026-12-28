@@ -258,7 +258,7 @@ export default function PostmortemEditorPage() {
               </Badge>
               {pm.published_at && (
                 <span className="text-meta text-muted-foreground">
-                  Publicado em {new Date(pm.published_at).toLocaleString('pt-BR')}
+                  Publicado em {formatDateTimeCompact(new Date(pm.published_at))}
                 </span>
               )}
             </div>

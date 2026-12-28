@@ -113,7 +113,7 @@ function SecurityEventRowItem({ event }: { event: SecurityEventRow }) {
     <details className="group rounded hover:bg-secondary/30">
       <summary className="flex items-center gap-3 py-2 px-2 text-meta cursor-pointer list-none">
         <span className="text-muted-foreground w-[130px] shrink-0 font-mono">
-          {new Date(event.created_at).toLocaleString('pt-BR')}
+          {formatDateTimeCompact(new Date(event.created_at))}
         </span>
         <Badge variant="outline" className="text-meta shrink-0">
           {event.event_type}

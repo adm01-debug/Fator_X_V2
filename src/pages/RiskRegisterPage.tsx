@@ -658,7 +658,7 @@ function ReviewRiskDialog({ risk, onSubmit, isPending }: ReviewRiskDialogProps) 
               {reviews.map((rev) => (
                 <li key={rev.id} className="rounded-md border p-2 text-body-sm">
                   <span className="text-meta text-muted-foreground">
-                    {new Date(rev.reviewed_at).toLocaleString('pt-BR')}
+                    {formatDateTimeCompact(new Date(rev.reviewed_at))}
                   </span>
                   <span className="ml-2 font-medium">
                     {rev.previous_residual_score ?? '—'} → {rev.new_residual_score ?? '—'}

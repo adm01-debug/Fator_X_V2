@@ -308,5 +308,5 @@ function countResolutions(m: Map<string, ResolvedConflict>) {
 
 function formatTs(ts: string): string {
   const d = new Date(ts);
-  return Number.isFinite(d.getTime()) ? d formatNumber( : ts;
+  return Number.isFinite(d.getTime()) ? d : ts;
 }

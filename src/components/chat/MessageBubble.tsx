@@ -38,7 +38,7 @@ interface MessageBubbleProps {
   onRetry?: (id: string) => void;
 }
 
-function formatTime(ts: number): string {
+export function Time(ts: number): string {
   return new Date(ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 }
 

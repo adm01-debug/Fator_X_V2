@@ -220,7 +220,7 @@ export default function SBOMPage() {
                         <Badge variant="outline">{s.source}</Badge>
                       </TableCell>
                       <TableCell className="text-meta text-muted-foreground">
-                        {new Date(s.created_at).toLocaleString('pt-BR')}
+                        {formatDateTimeCompact(new Date(s.created_at))}
                       </TableCell>
                       <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                         <Button

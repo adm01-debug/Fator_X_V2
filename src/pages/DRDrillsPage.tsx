@@ -434,7 +434,7 @@ export default function DRDrillsPage() {
                       <div className="flex items-center gap-4 text-meta text-muted-foreground">
                         <span className="flex items-center gap-1">
                           <Clock className="h-3 w-3" />
-                          Agendado {new Date(d.scheduled_at).toLocaleString('pt-BR')}
+                          Agendado {formatDateTimeCompact(new Date(d.scheduled_at))}
                         </span>
                         <span>{d.target_tables.length} tabela(s)</span>
                       </div>

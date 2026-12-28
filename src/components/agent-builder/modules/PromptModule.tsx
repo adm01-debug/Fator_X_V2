@@ -302,7 +302,7 @@ export function PromptModule() {
                     </div>
                     <p className="text-meta text-muted-foreground truncate">{pv.change_summary}</p>
                     <p className="text-meta text-muted-foreground">
-                      {new Date(pv.created_at).toLocaleString('pt-BR')}
+                      {formatDateTimeCompact(new Date(pv.created_at))}
                     </p>
                   </div>
                   <div className="flex items-center gap-1">

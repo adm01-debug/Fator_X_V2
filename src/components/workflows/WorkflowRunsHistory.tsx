@@ -54,7 +54,7 @@ export function WorkflowRunsHistory() {
                 <p className="text-meta text-muted-foreground">
                   {String(run.total_steps)} etapas • {String(run.current_step || 0)} tokens
                   {run.started_at &&
-                    ` • ${new Date(String(run.started_at)).toLocaleString('pt-BR')}`}
+                    ` • ${formatDateTimeCompact(new Date(String(run.started_at)))}`}
                 </p>
               </div>
               <Badge

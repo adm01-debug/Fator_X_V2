@@ -479,7 +479,7 @@ export default function AgentExperimentsPage() {
                           </div>
                           <div className="flex justify-between">
                             <span className="text-muted-foreground">Tokens totais</span>
-                            <span className="font-mono">{stats.totalTokens formatNumber(}</span>
+                            <span className="font-mono">{formatNumber(stats.totalTokens)}</span>
                           </div>
                         </CardContent>
                       </Card>

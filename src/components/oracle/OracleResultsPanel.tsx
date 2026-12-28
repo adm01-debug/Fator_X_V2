@@ -278,7 +278,7 @@ export function OracleResultsPanel() {
                 ['Preset de Conselho', currentPreset?.name || store.selectedPreset],
                 ['Presidente da Sessão', store.chairmanModel.split('/').pop()],
                 ['Quorum Utilizado', `${results.metrics.models_used} especialistas`],
-                ['Volume de Dados', `${results.metrics.total_tokens formatNumber(} tokens`],
+                ['Volume de Dados', `${formatNumber(results.metrics.total_tokens)} tokens`],
                 ['Custo Operacional', `$${results.metrics.total_cost_usd.toFixed(4)}`],
                 ...ORACLE_MODES[store.mode].stages.map((s, i) => {
                   const latencies = [

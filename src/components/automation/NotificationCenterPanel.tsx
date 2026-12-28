@@ -324,7 +324,7 @@ export function NotificationCenterPanel() {
                       {n.status}
                     </span>
                     <p className="text-meta text-muted-foreground">
-                      {n.sent_at ? new Date(n.sent_at).toLocaleString('pt-BR') : '—'}
+                      {n.sent_at ? formatDateTimeCompact(new Date(n.sent_at)) : '—'}
                     </p>
                   </div>
                 </CardContent>

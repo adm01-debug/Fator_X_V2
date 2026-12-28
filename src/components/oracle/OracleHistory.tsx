@@ -206,7 +206,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
                         </Badge>
                       )}
                       <span className="text-meta text-muted-foreground">
-                        {new Date(entry.created_at).toLocaleString('pt-BR')}
+                        {formatDateTimeCompact(new Date(entry.created_at))}
                       </span>
                     </div>
                   </div>
@@ -287,7 +287,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
                     <div className="flex gap-2 mt-2 text-meta text-muted-foreground">
                       <span>💰 ${Number(entry.total_cost_usd || 0).toFixed(4)}</span>
                       <span>⏱️ {((entry.total_latency_ms || 0) / 1000).toFixed(1)}s</span>
-                      <span>📊 {entry.total_tokens? formatNumber(} tokens</span>
+                      <span>📊 {formatNumber(entry.total_tokens)} tokens</span>
                     </div>
                   </div>
                 )}

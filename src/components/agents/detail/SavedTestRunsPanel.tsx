@@ -261,7 +261,7 @@ export function SavedTestRunsPanel({ agentId, agentName }: Props) {
           running={false}
           onRun={() => toast.info('Use “Simular run” no header para nova execução.')}
           agentName={agentName}
-          readOnlyTitle={`${viewing.name} · salvo em ${new Date(viewing.savedAt).toLocaleString('pt-BR')}`}
+          readOnlyTitle={`${viewing.name} · salvo em ${formatDateTimeCompact(new Date(viewing.savedAt))}`}
           hideRunControls
         />
       )}
@@ -458,7 +458,7 @@ function RunMiniCard({ run, label }: { run: SavedTestRun; label: string }) {
         {run.name}
       </p>
       <p className="text-meta text-muted-foreground tabular-nums mt-0.5">
-        {new Date(run.savedAt).toLocaleString('pt-BR')} · {run.summary.total} runs
+        {formatDateTimeCompact(new Date(run.savedAt))} · {run.summary.total} runs
       </p>
       {run.prompt && (
         <p

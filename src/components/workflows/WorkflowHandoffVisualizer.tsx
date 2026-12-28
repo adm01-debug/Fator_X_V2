@@ -102,7 +102,7 @@ export function WorkflowHandoffVisualizer() {
                     <div className="flex flex-col items-center gap-1 z-10">
                       <p className="text-meta font-bold text-foreground">{h.reason}</p>
                       <p className="text-[9px] text-muted-foreground">
-                        {new Date(h.created_at) formatTime(}
+                        {formatTime(new Date(h.created_at))}
                       </p>
                     </div>
                   </div>

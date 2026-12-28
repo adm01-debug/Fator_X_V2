@@ -26,7 +26,7 @@ const ROTULO: Record<SituacaoExclusao, string> = {
 
 function quando(iso: string | null): string {
   if (!iso) return '—';
-  return new Date(iso).toLocaleString('pt-BR');
+  return formatDateTimeCompact(new Date(iso));
 }
 
 export function DataDeletionRequestsPanel() {

@@ -60,7 +60,7 @@ export function saveDraftVersion(params: {
     id: crypto.randomUUID(),
     agentId,
     agentName: agent.name || 'Sem nome',
-    label: (label || '').trim() || `Rascunho ${new Date().toLocaleString('pt-BR')}`,
+    label: (label || '').trim() || `Rascunho ${formatDateTimeCompact(new Date())}`,
     note: (note || '').trim() || undefined,
     snapshot: JSON.parse(json) as AgentConfig,
     createdAt: new Date().toISOString(),

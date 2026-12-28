@@ -387,7 +387,7 @@ function BlockedLogPanel({ workspaceId }: { workspaceId: string }) {
               )}
             </div>
             <p className="mt-1 text-meta text-muted-foreground">
-              {new Date(e.created_at).toLocaleString('pt-BR')}
+              {formatDateTimeCompact(new Date(e.created_at))}
               {e.user_agent && <span className="ml-2 truncate">· {e.user_agent.slice(0, 60)}</span>}
             </p>
           </div>

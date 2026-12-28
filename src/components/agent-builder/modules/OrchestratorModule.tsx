@@ -379,7 +379,7 @@ export function OrchestratorModule() {
                           {r.status}
                         </Badge>
                         <span className="text-muted-foreground">
-                          {new Date(r.started_at).toLocaleString('pt-BR')}
+                          {formatDateTimeCompact(new Date(r.started_at))}
                         </span>
                       </div>
                       <span className="text-muted-foreground">{r.trace?.length || 0} nós</span>

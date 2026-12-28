@@ -186,7 +186,7 @@ export function TraceCompareDialog({
               #{indexA + 1} · {traceA.event}
             </p>
             <p className="text-meta text-muted-foreground font-mono truncate">
-              {new Date(traceA.created_at).toLocaleString('pt-BR')}
+              {formatDateTimeCompact(new Date(traceA.created_at))}
             </p>
           </div>
           <div className="rounded-md border border-nexus-emerald/30 bg-nexus-emerald/5 px-3 py-1.5">
@@ -197,7 +197,7 @@ export function TraceCompareDialog({
               #{indexB + 1} · {traceB.event}
             </p>
             <p className="text-meta text-muted-foreground font-mono truncate">
-              {new Date(traceB.created_at).toLocaleString('pt-BR')}
+              {formatDateTimeCompact(new Date(traceB.created_at))}
             </p>
           </div>
         </div>

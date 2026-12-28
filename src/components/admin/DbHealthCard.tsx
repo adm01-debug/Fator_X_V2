@@ -203,7 +203,7 @@ export function DbHealthCard() {
             </section>
 
             <p className="text-meta text-muted-foreground">
-              Capturado em {new Date(data.captured_at).toLocaleString('pt-BR')}
+              Capturado em {formatDateTimeCompact(new Date(data.captured_at))}
             </p>
           </>
         )}

@@ -296,7 +296,7 @@ export function CronSchedulerPanel() {
                           ? describeCronExpression(s.cron_expression)
                           : s.frequency}
                         {s.next_run_at &&
-                          ` • Próx: ${new Date(s.next_run_at).toLocaleString('pt-BR')}`}
+                          ` • Próx: ${formatDateTimeCompact(new Date(s.next_run_at))}`}
                       </p>
                     </div>
                   </div>

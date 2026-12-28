@@ -43,7 +43,7 @@ const KIND_LABEL: Record<PromptLockEventKind, string> = {
   'unlocked-checklist': 'Destravado — edição via checklist (regra automática)',
 };
 
-function formatTime(ts: number): string {
+export function Time(ts: number): string {
   try {
     return new Date(ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   } catch {

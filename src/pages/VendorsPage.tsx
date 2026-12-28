@@ -896,7 +896,7 @@ function AssessmentsTab({ vendor, onChanged }: { vendor: Vendor; onChanged: () =
                 <CardContent className="pt-4 text-body-sm space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-meta text-muted-foreground">
-                      {new Date(a.assessed_at).toLocaleString('pt-BR')}
+                      {formatDateTimeCompact(new Date(a.assessed_at))}
                     </span>
                     <Badge
                       variant="outline"

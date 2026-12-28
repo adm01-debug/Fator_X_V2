@@ -718,7 +718,7 @@ export default function AssetInventoryPage() {
                       label="Última auditoria"
                       value={
                         drillAsset.last_seen_at
-                          ? new Date(drillAsset.last_seen_at).toLocaleString('pt-BR')
+                          ? formatDateTimeCompact(new Date(drillAsset.last_seen_at))
                           : 'Nunca'
                       }
                     />
@@ -778,7 +778,7 @@ export default function AssetInventoryPage() {
                           <div className="flex items-center justify-between mb-1">
                             <Badge variant={STATUS_VARIANT[a.status_after]}>{a.status_after}</Badge>
                             <span className="text-meta text-muted-foreground">
-                              {new Date(a.audited_at).toLocaleString('pt-BR')}
+                              {formatDateTimeCompact(new Date(a.audited_at))}
                             </span>
                           </div>
                           <p className="text-body-sm">{a.findings}</p>

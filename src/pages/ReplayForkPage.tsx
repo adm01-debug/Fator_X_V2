@@ -424,7 +424,7 @@ export default function ReplayForkPage() {
                       </Badge>
                     </div>
                     <span className="text-meta text-muted-foreground">
-                      {new Date(current.created_at).toLocaleString('pt-BR')}
+                      {formatDateTimeCompact(new Date(current.created_at))}
                     </span>
                   </div>
                   <Slider

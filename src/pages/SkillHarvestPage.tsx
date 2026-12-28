@@ -747,7 +747,7 @@ export default function SkillHarvestPage() {
                             {r.status}
                           </Badge>
                           <span className="text-muted-foreground">
-                            {new Date(r.created_at).toLocaleString('pt-BR')}
+                            {formatDateTimeCompact(new Date(r.created_at))}
                           </span>
                           <span className="ml-auto text-meta text-muted-foreground">
                             {r.duration_ms ? `${(r.duration_ms / 1000).toFixed(1)}s` : '—'}

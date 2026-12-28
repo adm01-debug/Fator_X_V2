@@ -51,7 +51,7 @@ function TraceCard({
             </code>
           </div>
           <span className="text-meta text-muted-foreground shrink-0 ml-2">
-            {new Date(trace.created_at).toLocaleString('pt-BR')}
+            {formatDateTimeCompact(new Date(trace.created_at))}
           </span>
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 text-center">
@@ -63,7 +63,7 @@ function TraceCard({
           </div>
           <div className="p-2 rounded bg-secondary/30">
             <p className="text-body-sm font-bold text-foreground">
-              {typeof d.token_count === 'number' ? (d.token_count as number) formatNumber( : '-'}
+              {typeof d.token_count === 'number' ? formatNumber(d.token_count) : '-'}
             </p>
             <p className="text-meta text-muted-foreground">Tokens</p>
           </div>

@@ -277,7 +277,7 @@ export function EvalsModule() {
                               {run.status}
                             </Badge>
                             <span className="text-meta text-muted-foreground">
-                              {new Date(run.created_at).toLocaleString('pt-BR')}
+                              {formatDateTimeCompact(new Date(run.created_at))}
                             </span>
                           </div>
                           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-3 text-meta">

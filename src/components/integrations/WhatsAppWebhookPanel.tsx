@@ -383,7 +383,7 @@ export function WhatsAppWebhookPanel() {
                       className="border-b border-border/20 hover:bg-secondary/20"
                     >
                       <TableCell className="px-3 py-2 text-meta text-muted-foreground whitespace-nowrap">
-                        {new Date(e.received_at).toLocaleString('pt-BR')}
+                        {formatDateTimeCompact(new Date(e.received_at))}
                       </TableCell>
                       <TableCell className="px-3 py-2 text-meta font-mono text-foreground whitespace-nowrap">
                         {e.from_phone ?? '—'}

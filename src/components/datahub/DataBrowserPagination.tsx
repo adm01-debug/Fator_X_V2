@@ -35,7 +35,7 @@ export function DataBrowserPagination({
       <div className="flex items-center gap-3">
         <p className="text-meta text-muted-foreground">
           Mostrando {dataLength > 0 ? page * pageSize + 1 : 0}–
-          {Math.min((page + 1) * pageSize, total)} de {total formatNumber(}
+          {Math.min((page + 1) * pageSize, total)} de {formatNumber(total)}
         </p>
         <div className="flex items-center gap-1.5">
           <span className="text-meta text-muted-foreground">Por página:</span>

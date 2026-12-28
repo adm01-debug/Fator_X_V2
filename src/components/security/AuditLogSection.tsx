@@ -128,7 +128,7 @@ export function AuditLogSection() {
                 className="flex items-center gap-3 py-2 px-2 rounded hover:bg-secondary/30 text-meta"
               >
                 <span className="text-muted-foreground w-[130px] shrink-0 font-mono text-meta">
-                  {new Date(log.created_at as string).toLocaleString('pt-BR')}
+                  {formatDateTimeCompact(new Date(log.created_at as string))}
                 </span>
                 <Badge variant="outline" className="text-meta shrink-0">
                   {(log.action as string) || 'action'}

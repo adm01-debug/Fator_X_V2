@@ -373,7 +373,7 @@ export function DealDialog({
                       </Badge>
                       <span className="text-foreground">{activity.body ?? '—'}</span>
                       <span className="ml-auto tabular-nums">
-                        {new Date(activity.occurred_at).toLocaleString('pt-BR')}
+                        {formatDateTimeCompact(new Date(activity.occurred_at))}
                       </span>
                     </li>
                   ))}

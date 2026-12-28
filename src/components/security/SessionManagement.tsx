@@ -78,7 +78,7 @@ export function SessionManagement() {
                   <p className="text-meta text-muted-foreground flex items-center gap-2">
                     <Globe className="h-3 w-3 inline" /> Sessão ativa •{' '}
                     <Clock className="h-3 w-3 inline" />{' '}
-                    {new Date(s.lastActive).toLocaleString('pt-BR')}
+                    {formatDateTimeCompact(new Date(s.lastActive))}
                   </p>
                 </div>
               </div>

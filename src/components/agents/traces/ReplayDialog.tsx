@@ -826,7 +826,7 @@ export function ReplayDialog({
                     {current.event}
                   </p>
                   <p className="text-meta font-mono text-muted-foreground">
-                    {new Date(current.created_at).toLocaleString('pt-BR')}
+                    {formatDateTimeCompact(new Date(current.created_at))}
                   </p>
                   {currentBookmark?.note && (
                     <p className="text-meta italic text-nexus-amber/90 mt-1 line-clamp-2">

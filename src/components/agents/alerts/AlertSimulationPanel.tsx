@@ -195,7 +195,7 @@ function SimulationBody({
                 className="flex items-center justify-between text-meta py-1.5 px-2 rounded bg-destructive/5 border border-destructive/20"
               >
                 <span className="font-mono text-foreground">
-                  {new Date(b.ts).toLocaleString('pt-BR')}
+                  {formatDateTimeCompact(new Date(b.ts))}
                 </span>
                 <span className="font-mono tabular-nums text-destructive">
                   {formatMetricValue(rule.metric, b.value)}

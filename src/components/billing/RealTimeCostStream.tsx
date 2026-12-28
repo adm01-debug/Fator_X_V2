@@ -192,7 +192,7 @@ export function RealTimeCostStream() {
             <span className="text-meta uppercase tracking-wider text-muted-foreground">Tokens</span>
           </div>
           <p className="text-xl font-heading font-bold text-foreground tabular-nums">
-            {totals.tokens formatNumber(}
+            {formatNumber(totals.tokens)}
           </p>
         </div>
         <div className="p-5">
@@ -272,7 +272,7 @@ export function RealTimeCostStream() {
                       {e.model ?? '—'}
                     </TableCell>
                     <TableCell className="px-4 py-2 text-right text-meta text-foreground tabular-nums">
-                      {e.tokens formatNumber(}
+                      {formatNumber(e.tokens)}
                     </TableCell>
                     <TableCell className="px-4 py-2 text-right text-meta text-foreground tabular-nums">
                       ${e.cost_usd.toFixed(6)}

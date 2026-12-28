@@ -46,7 +46,7 @@ export function saveRun(input: {
   const run: SavedTestRun = {
     id: `run_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
     agentId: input.agentId,
-    name: input.name.trim() || `Run ${new Date().toLocaleString('pt-BR')}`,
+    name: input.name.trim() || `Run ${formatDateTimeCompact(new Date())}`,
     savedAt: new Date().toISOString(),
     prompt: input.prompt,
     summary: input.summary,

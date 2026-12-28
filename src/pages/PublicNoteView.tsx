@@ -71,7 +71,7 @@ export default function PublicNoteView() {
             <span className="mx-1">·</span>
             <Clock className="h-3.5 w-3.5" />
             <time dateTime={snap.publishedAt}>
-              {new Date(snap.publishedAt).toLocaleString('pt-BR')}
+              {formatDateTimeCompact(new Date(snap.publishedAt))}
             </time>
           </div>
           <h1 className="text-2xl font-semibold tracking-tight">{snap.title || '(sem título)'}</h1>

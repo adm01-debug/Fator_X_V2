@@ -207,7 +207,7 @@ export function DeepResearchPanel({
               { label: 'Fontes Web', value: result.sources.length, cls: 'text-nexus-cyan' },
               {
                 label: 'Quorum Tokens',
-                value: result.total_tokens formatNumber(,
+                value: formatNumber(result.total_tokens),
                 cls: 'text-nexus-emerald',
               },
               {

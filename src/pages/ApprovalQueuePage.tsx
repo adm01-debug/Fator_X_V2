@@ -151,7 +151,7 @@ export default function ApprovalQueuePage() {
                     ) : null}
                   </div>
                   <span className="shrink-0 whitespace-nowrap text-meta text-muted-foreground">
-                    {run.started_at ? new Date(run.started_at).toLocaleString('pt-BR') : ''}
+                    {run.started_at ? formatDateTimeCompact(new Date(run.started_at)) : ''}
                   </span>
                 </div>
                 {/* E085: decidir sem precisar abrir o cartão; o detalhe só acrescenta o feedback. */}

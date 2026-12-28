@@ -257,7 +257,7 @@ export default function DeploymentsPage() {
                 {
                   label: 'Consultas 24h',
                   status: 'Throughput',
-                  val: metrics?.executions24h? formatNumber( || '0',
+                  val: formatNumber(metrics?.executions24h) || '0',
                   color: 'text-primary',
                 },
                 {

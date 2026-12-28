@@ -160,7 +160,7 @@ function AlertCard({ alert, onAck }: { alert: CostAlert; onAck: (id: string) => 
                 {alert.scope_label ?? `${alert.scope}`}
               </p>
               <p className="text-meta text-muted-foreground">
-                Disparado {new Date(alert.triggered_at).toLocaleString('pt-BR')} · z-score{' '}
+                Disparado {formatDateTimeCompact(new Date(alert.triggered_at))} · z-score{' '}
                 <span className="tabular-nums">{alert.z_score.toFixed(1)}σ</span>
               </p>
             </div>
@@ -209,7 +209,7 @@ function AlertCard({ alert, onAck }: { alert: CostAlert; onAck: (id: string) => 
           )}
           {alert.acknowledged_at && (
             <span className="text-meta text-muted-foreground">
-              ✓ Tratado em {new Date(alert.acknowledged_at).toLocaleString('pt-BR')}
+              ✓ Tratado em {formatDateTimeCompact(new Date(alert.acknowledged_at))}
             </span>
           )}
         </div>

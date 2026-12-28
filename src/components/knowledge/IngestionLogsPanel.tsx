@@ -175,7 +175,7 @@ export function IngestionLogsPanel({ ingestionId = null, className }: Props) {
                         {evento.status} · {evento.progress_pct}%
                       </p>
                       <p className="text-meta text-muted-foreground font-mono">
-                        {new Date(evento.created_at).toLocaleString('pt-BR')}
+                        {formatDateTimeCompact(new Date(evento.created_at))}
                       </p>
                     </div>
                   </div>

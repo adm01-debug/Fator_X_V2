@@ -58,7 +58,7 @@ function formatCell(v: unknown): string {
   if (v == null) return '—';
   if (Array.isArray(v)) return v.join(', ');
   if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(v)) {
-    return new Date(v).toLocaleString('pt-BR');
+    return formatDateTimeCompact(new Date(v));
   }
   return String(v);
 }

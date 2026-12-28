@@ -215,7 +215,7 @@ export default function SmolagentPage() {
                   <p className="text-meta text-muted-foreground">Passos</p>
                 </div>
                 <div className="rounded-lg border border-border p-3 text-center">
-                  <p className="text-title-sm font-bold">{result.total_tokens? formatNumber(}</p>
+                  <p className="text-title-sm font-bold">{formatNumber(result.total_tokens)}</p>
                   <p className="text-meta text-muted-foreground">Tokens</p>
                 </div>
                 <div className="rounded-lg border border-border p-3 text-center">

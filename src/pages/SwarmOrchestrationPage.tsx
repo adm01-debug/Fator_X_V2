@@ -39,7 +39,7 @@ export default function SwarmOrchestrationPage() {
     // Initial system log
     const initialLog: A2ALog = {
       id: Math.random().toString(36).substr(2, 9),
-      timestamp: new Date() formatTime(,
+      timestamp: formatTime(new Date()),
       direction: 'inbound',
       type: 'handshake',
       agent: 'A2A-Hub',
@@ -52,7 +52,7 @@ export default function SwarmOrchestrationPage() {
     const newLog: A2ALog = {
       ...log,
       id: Math.random().toString(36).substr(2, 9),
-      timestamp: new Date() formatTime(,
+      timestamp: formatTime(new Date()),
     };
     setLogs((prev) => [...prev, newLog]);
   };

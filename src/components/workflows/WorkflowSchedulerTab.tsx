@@ -185,7 +185,7 @@ export function WorkflowSchedulerTab({ workflows }: WorkflowSchedulerTabProps) {
             const isActive = s.status === 'active';
             const wf = workflows.find((w) => w.id === String(s.target_id));
             const nextRun = s.next_run_at
-              ? new Date(String(s.next_run_at)).toLocaleString('pt-BR')
+              ? formatDateTimeCompact(new Date(String(s.next_run_at)))
               : '—';
             return (
               <div key={String(s.id)} className="flex items-center gap-3 p-5">
