@@ -39,7 +39,6 @@ const STATUS_VARIANT: Record<CrmDeal['status'], 'default' | 'secondary' | 'destr
   lost: 'destructive',
 };
 
-
 export function DealsTable({
   deals,
   stages,

@@ -33,7 +33,6 @@ const SCOPE_LABELS: Record<Scope, string> = {
   evaluations: 'Avaliacoes',
 };
 
-
 function downloadJson(payload: unknown, filename: string) {
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);

@@ -147,7 +147,6 @@ function formatDuration(ms: number): string {
   return `${(ms / 3_600_000).toFixed(1)}h`;
 }
 
-
 /** Sessão cujo intervalo absoluto bate com o range atual (se houver). */
 function findActiveRun(runs: RunSummary[], range: TimelineRange): RunSummary | null {
   if (range.mode !== 'time' || !range.fromIso || !range.toIso) return null;
@@ -428,7 +427,8 @@ export function RunFilter({ agentId, currentRange, activeRunId, onApply }: Props
         {activeRun && (
           <div className="flex items-center justify-between p-2 border-t border-border/50">
             <span className="text-meta text-muted-foreground truncate">
-              Janela: {formatDateTimeShort(activeRun.start_at)} → {formatDateTimeShort(activeRun.end_at)}
+              Janela: {formatDateTimeShort(activeRun.start_at)} →{' '}
+              {formatDateTimeShort(activeRun.end_at)}
             </span>
             <Button
               type="button"

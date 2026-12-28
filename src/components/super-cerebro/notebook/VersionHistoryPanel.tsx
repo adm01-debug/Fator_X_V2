@@ -22,7 +22,6 @@ interface Props {
   noteId: string;
 }
 
-
 export function VersionHistoryPanel({ noteId }: Props) {
   const { data: versions = [], isLoading } = useVersions(noteId);
   const restore = useRestoreVersion();
@@ -111,7 +110,9 @@ export function VersionHistoryPanel({ noteId }: Props) {
               </Badge>
               <span className="font-medium truncate">{v.title}</span>
             </div>
-            <p className="text-meta text-muted-foreground mt-0.5">{formatDateTimeLong(v.created_at)}</p>
+            <p className="text-meta text-muted-foreground mt-0.5">
+              {formatDateTimeLong(v.created_at)}
+            </p>
           </div>
           <div className="flex items-center gap-1 shrink-0">
             <Button

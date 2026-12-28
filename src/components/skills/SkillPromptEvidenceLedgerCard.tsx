@@ -38,7 +38,6 @@ const STATUS_TONE: Record<VerificationStatus, string> = {
   desconhecido: 'text-destructive',
 };
 
-
 const MAX_LISTED = 8;
 
 export function SkillPromptEvidenceLedgerCard() {

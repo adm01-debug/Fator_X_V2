@@ -62,7 +62,6 @@ const STATUS_BADGE: Record<ReviewStatus, { label: string; className: string }> =
   rejeitado: { label: 'Rejeitada', className: 'border-destructive/40 text-destructive' },
 };
 
-
 function pct(valor: number): string {
   return `${Math.round(valor * 100)}%`;
 }

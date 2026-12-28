@@ -12,7 +12,6 @@ import {
   type ConsentType,
 } from '@/services/consentService';
 
-
 interface ConsentPanelProps {
   workspaceId: string | null;
 }

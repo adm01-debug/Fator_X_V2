@@ -72,7 +72,6 @@ const STATUS_META: Record<
   },
 };
 
-
 function maskPhone(p: string | null) {
   if (!p) return '—';
   const digits = p.replace(/\D/g, '');

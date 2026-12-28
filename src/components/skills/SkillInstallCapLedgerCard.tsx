@@ -17,7 +17,6 @@ import { fetchInstallCapLedger } from '@/services/installCapLedgerService';
 import { summarizeInstallCapLedger } from '@/lib/skills/installCapLedger';
 import { formatDateTimeShort } from '@/lib/format';
 
-
 const MAX_LISTED = 6;
 
 export function SkillInstallCapLedgerCard() {

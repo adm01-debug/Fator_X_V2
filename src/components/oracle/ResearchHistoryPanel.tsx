@@ -150,7 +150,6 @@ function formatDuration(ms: number | null | undefined): string {
   return `${m}m ${rem}s`;
 }
 
-
 const STRATEGY_LABEL: Record<string, string> = {
   broad: 'Ampla',
   balanced: 'Equilibrada',
@@ -444,7 +443,9 @@ export function ResearchHistoryPanel() {
                           {run.entry.query}
                         </p>
                         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-meta text-muted-foreground">
-                          <span className="font-mono">{formatDateTimeShort(run.entry.created_at)}</span>
+                          <span className="font-mono">
+                            {formatDateTimeShort(run.entry.created_at)}
+                          </span>
                           <span className="flex items-center gap-1">
                             <Clock className="h-3 w-3" />{' '}
                             {formatDuration(run.entry.total_latency_ms)}

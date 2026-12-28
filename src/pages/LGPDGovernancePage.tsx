@@ -72,7 +72,6 @@ const RISK_TONE: Record<string, string> = {
   critical: 'bg-nexus-red/15 text-nexus-red border-nexus-red/30',
 };
 
-
 function isOverdue(deadline: string, status: SubjectRequestStatus): boolean {
   return (
     (status === 'received' || status === 'processing') && new Date(deadline).getTime() < Date.now()
@@ -703,6 +702,7 @@ export default function LGPDGovernancePage() {
               <label className="flex items-center gap-2 text-meta text-muted-foreground h-9">
                 <Input
                   type="checkbox"
+                  aria-label="Anonimizar"
                   checked={policy.autoAnonymize}
                   onChange={(e) => setPolicy({ ...policy, autoAnonymize: e.target.checked })}
                   className="h-4 w-4 rounded border-input"

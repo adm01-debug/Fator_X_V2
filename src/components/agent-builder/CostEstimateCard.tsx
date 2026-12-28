@@ -14,7 +14,11 @@ interface CostEstimateCardProps {
 export function CostEstimateCard({ estimate, compact = false, className }: CostEstimateCardProps) {
   // `null` = modelo sem preço em `model_pricing`: mostra "sem preço", não "$0".
   const formatUsd = (v: number | null) =>
-    v === null || !Number.isFinite(v) ? 'sem preço' : v < 0.0001 ? '<$0.0001' : formatMoney(v, 'USD', 4);
+    v === null || !Number.isFinite(v)
+      ? 'sem preço'
+      : v < 0.0001
+        ? '<$0.0001'
+        : formatMoney(v, 'USD', 4);
   const formatBrl = (v: number | null) =>
     v === null || !Number.isFinite(v) ? 'sem preço' : formatMoney(v, 'BRL', 4);
 

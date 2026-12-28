@@ -17,7 +17,6 @@ import { cn } from '@/lib/utils';
 import { toastError } from '@/lib/feedback';
 import { formatDateTimeShort } from '@/lib/format';
 
-
 export function AccountLockoutsPanel({ workspaceId }: { workspaceId: string | null }) {
   const queryClient = useQueryClient();
   const [releasing, setReleasing] = useState<string | null>(null);
@@ -94,8 +93,11 @@ export function AccountLockoutsPanel({ workspaceId }: { workspaceId: string | nu
                 </p>
                 <p className="text-meta text-muted-foreground">
                   {l.lockout_type === 'permanent' ? 'Permanente' : 'Temporário'} · {l.failure_count}{' '}
-                  falha{l.failure_count === 1 ? '' : 's'} · bloqueado em {formatDateTimeShort(l.locked_at)}
-                  {l.expires_at && !l.unlocked_at ? ` · expira em ${formatDateTimeShort(l.expires_at)}` : ''}
+                  falha{l.failure_count === 1 ? '' : 's'} · bloqueado em{' '}
+                  {formatDateTimeShort(l.locked_at)}
+                  {l.expires_at && !l.unlocked_at
+                    ? ` · expira em ${formatDateTimeShort(l.expires_at)}`
+                    : ''}
                   {l.unlocked_at ? ` · liberado em ${formatDateTimeShort(l.unlocked_at)}` : ''}
                 </p>
               </div>
