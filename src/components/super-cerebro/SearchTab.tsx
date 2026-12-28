@@ -463,7 +463,7 @@ export function SearchTab() {
 
       <div className="opacity-60 hover:opacity-100 transition-opacity p-5">
         <h3 className="text-meta font-bold uppercase tracking-widest text-muted-foreground mb-3 flex items-center gap-2">
-          <History className="h-3.5 w-3.5" /> Histórico Sináptico
+          <History className="h-3.5 w-3.5" /> Histórico de buscas
         </h3>
         {history.length > 0 ? (
           <div className="flex flex-wrap gap-2">

@@ -295,7 +295,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                     <DropdownMenuLabel className="font-normal px-4 py-3">
                       <div className="flex flex-col space-y-1">
                         <p className="text-body-sm font-bold text-foreground uppercase tracking-tight">
-                          Comando Central
+                          Minha conta
                         </p>
                         <p className="text-meta font-medium text-muted-foreground truncate">
                           {user?.email}

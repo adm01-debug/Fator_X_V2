@@ -363,7 +363,7 @@ export default function PromptEditorPage() {
 
               <Card className="p-6 bg-card/30 border-border/40">
                 <h3 className="text-meta font-bold uppercase tracking-widest text-muted-foreground mb-4">
-                  Neural Tokens (Estimated)
+                  Tokens (estimativa)
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="p-3 rounded-xl bg-secondary/20 border border-border/10">
@@ -502,7 +502,7 @@ export default function PromptEditorPage() {
                                 <Trash2 className="h-4 w-4" />
                               </Button>
                             }
-                            title="Deletar Versão Neural"
+                            title="Excluir versão"
                             description="Esta ação é irreversível e removerá o histórico permanente desta inteligência."
                             action="delete"
                             resourceType="prompt_version"

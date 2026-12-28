@@ -32,9 +32,7 @@ export function IngestionConfigPanel() {
           </div>
           <div>
             <h3 className="text-title-sm font-bold text-foreground">Pipeline Tuning</h3>
-            <p className="text-meta text-muted-foreground">
-              Configure os parâmetros de ingestão neural
-            </p>
+            <p className="text-meta text-muted-foreground">Configure os parâmetros de ingestão</p>
           </div>
         </div>
         <Badge variant="outline" className="text-meta border-primary/20 text-primary">
@@ -140,7 +138,7 @@ export function IngestionConfigPanel() {
           <div className="flex items-center gap-2">
             <Cpu className="h-4 w-4 text-nexus-amber" />
             <h4 className="text-meta font-bold uppercase tracking-widest text-foreground">
-              Neural Encoding
+              Codificação do conteúdo
             </h4>
           </div>
 

@@ -66,7 +66,7 @@ export function GuardrailsSimulator() {
             <div>
               <CardTitle className="text-title-sm font-bold">Simulador de Guardrails</CardTitle>
               <CardDescription className="text-meta uppercase tracking-widest font-bold opacity-50">
-                Teste de Stress Neural
+                Testar regras
               </CardDescription>
             </div>
           </div>

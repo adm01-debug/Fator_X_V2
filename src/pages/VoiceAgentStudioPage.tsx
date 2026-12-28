@@ -317,7 +317,7 @@ export default function VoiceAgentStudioPage() {
           <Card className="border-border/40 bg-card/30">
             <CardHeader className="pb-3 flex-row items-center justify-between">
               <CardTitle className="text-body-sm font-bold flex items-center gap-2">
-                <Activity className="h-4 w-4 text-primary" /> Transcrição Neural (Live)
+                <Activity className="h-4 w-4 text-primary" /> Transcrição (ao vivo)
               </CardTitle>
               <Badge variant="outline" className="text-meta font-mono">
                 Real-time STT
@@ -395,7 +395,7 @@ export default function VoiceAgentStudioPage() {
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <Label className="text-meta font-bold uppercase tracking-wider opacity-60">
-                    Voz Neural (TTS)
+                    Voz sintetizada (TTS)
                   </Label>
                   <Badge variant="secondary" className="text-meta">
                     OpenAI/Eleven
