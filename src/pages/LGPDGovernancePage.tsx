@@ -12,6 +12,7 @@ import { useRBAC } from '@/hooks/useRBAC';
 import { getWorkspaceId } from '@/lib/agentService';
 import { ConsentPanel } from '@/components/lgpd/ConsentPanel';
 import { PrivacyRightsPanel } from '@/components/lgpd/PrivacyRightsPanel';
+import { formatDate } from '@/lib/format';
 import {
   DSAR_DEADLINE_DAYS,
   createProcessingOperation,
@@ -70,11 +71,6 @@ const RISK_TONE: Record<string, string> = {
   high: 'bg-nexus-orange/15 text-nexus-orange border-nexus-orange/30',
   critical: 'bg-nexus-red/15 text-nexus-red border-nexus-red/30',
 };
-
-function formatDate(value: string | null | undefined): string {
-  if (!value) return '—';
-  return new Date(value).toLocaleDateString('pt-BR');
-}
 
 function isOverdue(deadline: string, status: SubjectRequestStatus): boolean {
   return (
@@ -703,9 +699,13 @@ export default function LGPDGovernancePage() {
                   className="bg-secondary/50 text-meta"
                 />
               </div>
-              <label className="flex items-center gap-2 text-meta text-muted-foreground h-9">
+              <label
+                htmlFor="lgpdgovernancepage-anonimizar"
+                className="flex items-center gap-2 text-meta text-muted-foreground h-9"
+              >
                 <Input
                   type="checkbox"
+                  id="lgpdgovernancepage-anonimizar"
                   checked={policy.autoAnonymize}
                   onChange={(e) => setPolicy({ ...policy, autoAnonymize: e.target.checked })}
                   className="h-4 w-4 rounded border-input"

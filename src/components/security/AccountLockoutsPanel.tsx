@@ -15,11 +15,7 @@ import { Button } from '@/components/ui/button';
 import { listAccountLockouts, releaseAccountLockout } from '@/services/accountLockoutService';
 import { cn } from '@/lib/utils';
 import { toastError } from '@/lib/feedback';
-
-function formatWhen(iso: string | null): string {
-  if (!iso) return '?';
-  return new Date(iso).toLocaleString('pt-BR');
-}
+import { formatDateTimeShort } from '@/lib/format';
 
 export function AccountLockoutsPanel({ workspaceId }: { workspaceId: string | null }) {
   const queryClient = useQueryClient();
@@ -97,9 +93,12 @@ export function AccountLockoutsPanel({ workspaceId }: { workspaceId: string | nu
                 </p>
                 <p className="text-meta text-muted-foreground">
                   {l.lockout_type === 'permanent' ? 'Permanente' : 'Temporário'} · {l.failure_count}{' '}
-                  falha{l.failure_count === 1 ? '' : 's'} · bloqueado em {formatWhen(l.locked_at)}
-                  {l.expires_at && !l.unlocked_at ? ` · expira em ${formatWhen(l.expires_at)}` : ''}
-                  {l.unlocked_at ? ` · liberado em ${formatWhen(l.unlocked_at)}` : ''}
+                  falha{l.failure_count === 1 ? '' : 's'} · bloqueado em{' '}
+                  {formatDateTimeShort(l.locked_at)}
+                  {l.expires_at && !l.unlocked_at
+                    ? ` · expira em ${formatDateTimeShort(l.expires_at)}`
+                    : ''}
+                  {l.unlocked_at ? ` · liberado em ${formatDateTimeShort(l.unlocked_at)}` : ''}
                 </p>
               </div>
               {!l.unlocked_at && (

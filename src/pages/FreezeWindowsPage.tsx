@@ -98,8 +98,7 @@ export default function FreezeWindowsPage() {
     queryFn: async () => listFreezeWindows(workspaceId!),
   });
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- dependências intencionalmente estáveis / efeito de montagem
-  const now = new Date();
+  const now = useMemo(() => new Date(), []);
 
   const stats = useMemo(() => {
     const list = windows ?? [];

@@ -27,6 +27,7 @@ import { quickPromptSchema, type QuickAgentForm } from '@/lib/validations/quickA
 import { QUICK_AGENT_MOCK_INPUTS, type QuickAgentType } from '@/data/quickAgentTemplates';
 import { cn } from '@/lib/utils';
 import { lerErroTeste, montarPedidoTeste } from '@/lib/agente/testeRapido';
+import { formatMoney } from '@/lib/format';
 
 interface Props {
   form: QuickAgentForm;
@@ -52,7 +53,7 @@ const MAX_TOKENS = 800;
 function formatBrl(brl: number | null): string {
   if (brl === null || !Number.isFinite(brl)) return 'sem preço';
   if (brl < 0.01) return 'R$ <0,01';
-  return `R$ ${brl.toFixed(brl < 1 ? 4 : 2).replace('.', ',')}`;
+  return formatMoney(brl, 'BRL', brl < 1 ? 4 : 2);
 }
 function formatLatency(ms: number): string {
   if (ms < 1000) return `${ms}ms`;

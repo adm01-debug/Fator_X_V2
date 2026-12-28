@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import type { CostEstimateResult } from '@/hooks/useCostEstimate';
 import { cn } from '@/lib/utils';
 import { MetricCard } from '@/components/shared/MetricCard';
+import { formatMoney } from '@/lib/format';
 
 interface CostEstimateCardProps {
   estimate: CostEstimateResult;
@@ -13,9 +14,13 @@ interface CostEstimateCardProps {
 export function CostEstimateCard({ estimate, compact = false, className }: CostEstimateCardProps) {
   // `null` = modelo sem preço em `model_pricing`: mostra "sem preço", não "$0".
   const formatUsd = (v: number | null) =>
-    v === null || !Number.isFinite(v) ? 'sem preço' : v < 0.0001 ? '<$0.0001' : `$${v.toFixed(4)}`;
+    v === null || !Number.isFinite(v)
+      ? 'sem preço'
+      : v < 0.0001
+        ? '<$0.0001'
+        : formatMoney(v, 'USD', 4);
   const formatBrl = (v: number | null) =>
-    v === null || !Number.isFinite(v) ? 'sem preço' : `R$ ${v.toFixed(4).replace('.', ',')}`;
+    v === null || !Number.isFinite(v) ? 'sem preço' : formatMoney(v, 'BRL', 4);
 
   if (compact) {
     return (

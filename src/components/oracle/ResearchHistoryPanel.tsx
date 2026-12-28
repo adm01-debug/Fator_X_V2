@@ -36,6 +36,7 @@ import {
 import { toast } from 'sonner';
 import type { DbRow } from '@/types/dbRow';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { formatDateTimeShort } from '@/lib/format';
 
 type Status = 'success' | 'partial' | 'error';
 
@@ -147,11 +148,6 @@ function formatDuration(ms: number | null | undefined): string {
   const m = Math.floor(s / 60);
   const rem = Math.round(s % 60);
   return `${m}m ${rem}s`;
-}
-
-function formatDate(iso: string): string {
-  const d = new Date(iso);
-  return d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 }
 
 const STRATEGY_LABEL: Record<string, string> = {
@@ -447,7 +443,9 @@ export function ResearchHistoryPanel() {
                           {run.entry.query}
                         </p>
                         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-meta text-muted-foreground">
-                          <span className="font-mono">{formatDate(run.entry.created_at)}</span>
+                          <span className="font-mono">
+                            {formatDateTimeShort(run.entry.created_at)}
+                          </span>
                           <span className="flex items-center gap-1">
                             <Clock className="h-3 w-3" />{' '}
                             {formatDuration(run.entry.total_latency_ms)}
