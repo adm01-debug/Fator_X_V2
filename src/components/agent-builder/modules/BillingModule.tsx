@@ -472,8 +472,8 @@ export function BillingModule() {
                     </Badge>
                   </div>
                   <p className="text-body-sm text-muted-foreground">
-                    Baseado no volume de {formatNumber(dailyInteractions)} requisições diárias,
-                    este modelo economizaria aprox.
+                    Baseado no volume de {formatNumber(dailyInteractions)} requisições diárias, este
+                    modelo economizaria aprox.
                     <span className="font-bold text-foreground">
                       {' '}
                       ${(trafficProjection[0].cost * 1.5 - trafficProjection[0].cost).toFixed(0)}

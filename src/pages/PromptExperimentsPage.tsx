@@ -352,8 +352,9 @@ function ExperimentDetail({ experimentId }: { experimentId: string }) {
                     {stats.significant ? '✓ significativo' : '— ainda não'}
                   </div>
                   <div className="text-meta text-muted-foreground">
-                    n={stats.variant_a.runs + stats.variant_b.runs} · z={formatNumber(stats.z_score, 2)} ·
-                    winner candidato: {stats.winner_candidate.toUpperCase()}
+                    n={stats.variant_a.runs + stats.variant_b.runs} · z=
+                    {formatNumber(stats.z_score, 2)} · winner candidato:{' '}
+                    {stats.winner_candidate.toUpperCase()}
                     {stats.excluded_runs > 0 && (
                       <>
                         {' · '}

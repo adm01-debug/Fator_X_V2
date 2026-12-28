@@ -241,7 +241,9 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
               series={[{ dataKey: 'cost', name: 'Custo', color: 'hsl(var(--nexus-amber))' }]}
               height={200}
               tooltipFormatter={(v) => formatCost(v)}
-              yFormatter={(v) => (v < 1 ? `$${formatNumberCompleto(v, 2)}` : `$${formatNumberCompleto(v, 0)}`)}
+              yFormatter={(v) =>
+                v < 1 ? `$${formatNumberCompleto(v, 2)}` : `$${formatNumberCompleto(v, 0)}`
+              }
               onBarClick={(d) => setSelectedDay(d as unknown as DailyPoint)}
             />
           ) : (

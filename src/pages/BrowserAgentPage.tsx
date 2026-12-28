@@ -356,7 +356,9 @@ export default function BrowserAgentPage() {
                     <TableCell className="text-right">
                       {s.steps_count}/{s.max_steps}
                     </TableCell>
-                    <TableCell className="text-right">${formatNumber(s.cost_cents / 100, 2)}</TableCell>
+                    <TableCell className="text-right">
+                      ${formatNumber(s.cost_cents / 100, 2)}
+                    </TableCell>
                     <TableCell className="text-right space-x-2">
                       <Button size="sm" variant="ghost" onClick={() => setReplaySession(s)}>
                         Replay

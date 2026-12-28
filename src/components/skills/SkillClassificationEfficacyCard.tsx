@@ -561,8 +561,8 @@ export function SkillClassificationEfficacyCard({
                   {instabilidade.reason === 'volume'
                     ? `${instabilidade.eventsInWindow} calibrações em ${INSTABILITY_WINDOW_DAYS} dias`
                     : `${instabilidade.reversals} inversões de sentido em ${INSTABILITY_WINDOW_DAYS} dias`}
-                  {' — '}amplitude de {formatNumber(instabilidade.spread, 2)}. Sinal de amostra pequena ou
-                  léxico instável: acumule mais decisões antes de recalibrar.
+                  {' — '}amplitude de {formatNumber(instabilidade.spread, 2)}. Sinal de amostra
+                  pequena ou léxico instável: acumule mais decisões antes de recalibrar.
                 </span>
               </div>
             )}

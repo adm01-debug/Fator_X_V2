@@ -63,7 +63,7 @@ function TraceCard({
           </div>
           <div className="p-2 rounded bg-secondary/30">
             <p className="text-body-sm font-bold text-foreground">
-              {typeof d.token_count === 'number' ? formatNumber((d.token_count as number)) : '-'}
+              {typeof d.token_count === 'number' ? formatNumber(d.token_count as number) : '-'}
             </p>
             <p className="text-meta text-muted-foreground">Tokens</p>
           </div>

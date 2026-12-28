@@ -368,7 +368,9 @@ export default function BillingPage() {
                       {overThreshold && (
                         <div className="flex items-center gap-1 mt-2 text-nexus-amber">
                           <AlertTriangle className="h-3 w-3" />
-                          <span className="text-meta">Alerta: {formatPercent(pct, 0)}% do limite</span>
+                          <span className="text-meta">
+                            Alerta: {formatPercent(pct, 0)}% do limite
+                          </span>
                         </div>
                       )}
                     </div>
@@ -416,7 +418,7 @@ export default function BillingPage() {
                         </Badge>
                       </TableCell>
                       <TableCell className="px-4 py-2 text-meta text-foreground">
-                        {formatNumber((r.tokens ?? 0))}
+                        {formatNumber(r.tokens ?? 0)}
                       </TableCell>
                       <TableCell className="px-4 py-2 text-meta text-foreground">
                         {r.cost_usd == null ? '—' : `$${Number(r.cost_usd).toFixed(4)}`}

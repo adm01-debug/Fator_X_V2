@@ -153,7 +153,8 @@ export default function GraphExecutionsPage() {
                         {durationOf(r)}
                       </span>
                       <span className="flex items-center gap-1">
-                        <DollarSign className="h-3 w-3" />${formatNumber(r.total_cost_cents / 100, 4)}
+                        <DollarSign className="h-3 w-3" />$
+                        {formatNumber(r.total_cost_cents / 100, 4)}
                       </span>
                       <span>
                         {formatDistanceToNow(new Date(r.started_at), {

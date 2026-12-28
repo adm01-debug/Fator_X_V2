@@ -435,7 +435,8 @@ export default function MonitoringPage() {
                       <div className="flex items-center gap-3 mt-2 text-meta text-muted-foreground">
                         {trace.latency_ms && (
                           <span className="flex items-center gap-1">
-                            <Clock className="h-3 w-3" /> {formatNumber(trace.latency_ms / 1000, 1)}s
+                            <Clock className="h-3 w-3" /> {formatNumber(trace.latency_ms / 1000, 1)}
+                            s
                           </span>
                         )}
                         {trace.cost_usd != null && (

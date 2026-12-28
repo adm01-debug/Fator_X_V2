@@ -30,7 +30,7 @@ import {
 import { useWorkspaceId } from '@/hooks/use-data';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
-import { formatPercent } from '@/lib/format';
+import { formatNumber, formatPercent } from '@/lib/format';
 
 export function EvalsModule() {
   const { id: agentId } = useParams();

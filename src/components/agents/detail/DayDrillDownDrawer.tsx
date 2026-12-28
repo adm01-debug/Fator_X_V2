@@ -23,7 +23,6 @@ import {
 import { getAgentDayDetails } from '@/services/agentDayDetailsService';
 import { formatCost, formatNumber } from './agentMetricsHelpers';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
-import { formatNumber } from '@/lib/format';
 
 interface DaySummary {
   date: string;

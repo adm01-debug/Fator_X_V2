@@ -285,12 +285,7 @@ export default function TracesTimelinePage() {
           value={`$${formatNumber(totals.cost, 4)}`}
           icon={DollarSign}
         />
-        <MetricCard
-          compact
-          title="Tokens"
-          value={formatNumber(totals.tokens)}
-          icon={TrendingUp}
-        />
+        <MetricCard compact title="Tokens" value={formatNumber(totals.tokens)} icon={TrendingUp} />
         <MetricCard
           compact
           title="Latência p95"
@@ -574,7 +569,10 @@ export default function TracesTimelinePage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-meta">
                     <DetailMetric label="Duration" value={`${selected.duration_ms}ms`} />
                     <DetailMetric label="Spans" value={selected.span_count.toString()} />
-                    <DetailMetric label="Total cost" value={`$${formatNumber(selected.cost_usd, 6)}`} />
+                    <DetailMetric
+                      label="Total cost"
+                      value={`$${formatNumber(selected.cost_usd, 6)}`}
+                    />
                     <DetailMetric label="Tokens" value={formatNumber(selected.tokens)} />
                     <DetailMetric label="Status" value={selected.status} />
                     <DetailMetric

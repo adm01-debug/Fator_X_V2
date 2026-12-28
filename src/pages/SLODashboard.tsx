@@ -2103,7 +2103,9 @@ export default function SLODashboard() {
                               </TableCell>
                               <TableCell numeric className="text-muted-foreground">
                                 {formatNumber(prev)}
-                                <span className="ml-1 text-meta">({formatPercent(prevPct, 1)}%)</span>
+                                <span className="ml-1 text-meta">
+                                  ({formatPercent(prevPct, 1)}%)
+                                </span>
                               </TableCell>
                               <TableCell
                                 className={`text-right tabular-nums font-mono font-semibold ${d.className}`}
@@ -2188,7 +2190,8 @@ export default function SLODashboard() {
                 {
                   label: 'Taxa de erro (level=error)',
                   value: `${formatPercent(errorRate, 2)}%`,
-                  prevValue: cmpErrorRate !== undefined ? `${formatPercent(cmpErrorRate, 2)}%` : undefined,
+                  prevValue:
+                    cmpErrorRate !== undefined ? `${formatPercent(cmpErrorRate, 2)}%` : undefined,
                   prevLabel: cmp ? `vs ${windowLabel(compareHours)}` : undefined,
                   trend: trend(errorRate, cmpErrorRate, true),
                   hint: `${summary.error_count} de ${formatNumber(summary.total_traces)} traces. Granularidade por nível (warn/critical/tool) requer extensão do RPC.`,
@@ -2205,7 +2208,8 @@ export default function SLODashboard() {
                 {
                   label: 'Tokens médios por requisição',
                   value: formatNumber(tokensPerReq, 0),
-                  prevValue: cmpTokensPerReq !== undefined ? formatNumber(cmpTokensPerReq, 0) : undefined,
+                  prevValue:
+                    cmpTokensPerReq !== undefined ? formatNumber(cmpTokensPerReq, 0) : undefined,
                   prevLabel: cmp ? `vs ${windowLabel(compareHours)}` : undefined,
                   trend: trend(tokensPerReq, cmpTokensPerReq, true),
                   hint: `Total ${formatNumber(summary.total_tokens)} tokens ÷ ${formatNumber(summary.total_traces)} traces.`,

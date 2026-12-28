@@ -209,7 +209,9 @@ export function AgentLivePreviewCard({ form }: Props) {
               <span className="font-mono text-muted-foreground">sem preço cadastrado</span>
             ) : (
               <>
-                <span className="font-mono text-foreground/80">US$ {formatNumber(dailyUsd, 2)}</span>
+                <span className="font-mono text-foreground/80">
+                  US$ {formatNumber(dailyUsd, 2)}
+                </span>
                 {' · '}
                 <span className="font-mono text-foreground/80">
                   R$ {dailyBrl.toFixed(2).replace('.', ',')}/dia

@@ -213,7 +213,9 @@ export default function PromptABTestPage() {
                 </div>
                 <div className="p-2.5 bg-muted/30 rounded">
                   <div className="text-muted-foreground">Custo médio</div>
-                  <div className="text-title-sm font-bold mt-0.5">${formatNumber(v.avgCost, 4)}</div>
+                  <div className="text-title-sm font-bold mt-0.5">
+                    ${formatNumber(v.avgCost, 4)}
+                  </div>
                 </div>
                 <div className="p-2.5 bg-muted/30 rounded">
                   <div className="text-muted-foreground">Conversão</div>

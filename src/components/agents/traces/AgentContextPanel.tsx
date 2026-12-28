@@ -223,7 +223,9 @@ export function AgentContextPanel({ agentId, executions, loading }: Props) {
           </div>
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-2">
             <div>
-              <p className="text-body-sm font-mono tabular-nums">${formatNumber(observed.cost, 4)}</p>
+              <p className="text-body-sm font-mono tabular-nums">
+                ${formatNumber(observed.cost, 4)}
+              </p>
               <p className="text-meta text-muted-foreground">Custo total</p>
             </div>
             <div>

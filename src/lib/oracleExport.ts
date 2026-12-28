@@ -1,6 +1,6 @@
 import type { OracleResult } from '@/stores/oracleStore';
 import type { jsPDF as JsPDFType } from 'jspdf';
-import { formatNumber } from '@/lib/format';
+import { formatMoney, formatNumber } from '@/lib/format';
 
 export { downloadText } from './downloadText';
 
@@ -55,7 +55,7 @@ export function exportToMarkdown(
       }
       lines.push(`${r.content}\n`);
       lines.push(
-        `- Tokens: ${formatNumber(r.tokens.total)} | Custo: $${r.cost_usd.toFixed(4)} | Latência: ${(r.latency_ms / 1000).toFixed(1)}s\n`,
+        `- Tokens: ${formatNumber(r.tokens.total)} | Custo: ${formatMoney(r.cost_usd, 'USD', 4)} | Latência: ${(r.latency_ms / 1000).toFixed(1)}s\n`,
       );
     });
   }
@@ -104,7 +104,7 @@ export function exportToMarkdown(
   lines.push(`| Métrica | Valor |`);
   lines.push(`|---|---|`);
   lines.push(`| Tokens totais | ${formatNumber(results.metrics.total_tokens)} |`);
-  lines.push(`| Custo total | $${results.metrics.total_cost_usd.toFixed(4)} |`);
+  lines.push(`| Custo total | ${formatMoney(results.metrics.total_cost_usd, 'USD', 4)} |`);
   lines.push(`| Tempo total | ${(results.metrics.total_latency_ms / 1000).toFixed(1)}s |`);
 
   return lines.join('\n');
@@ -165,7 +165,7 @@ export async function exportToPdf(
       ['Confianca', `${results.confidence_score}%`],
       ['Consenso', `${results.consensus_degree}%`],
       ['Chairman', chairmanModel],
-      ['Custo Total', `$${results.metrics.total_cost_usd.toFixed(4)}`],
+      ['Custo Total', `${formatMoney(results.metrics.total_cost_usd, 'USD', 4)}`],
       ['Tempo Total', `${(results.metrics.total_latency_ms / 1000).toFixed(1)}s`],
       ['Tokens', formatNumber(results.metrics.total_tokens)],
     ],
@@ -213,7 +213,7 @@ export async function exportToPdf(
         head: [['Atributo', 'Valor']],
         body: [
           ['Tokens', formatNumber(r.tokens.total)],
-          ['Custo', `$${r.cost_usd.toFixed(4)}`],
+          ['Custo', `${formatMoney(r.cost_usd, 'USD', 4)}`],
           ['Latência', `${(r.latency_ms / 1000).toFixed(1)}s`],
         ],
         theme: 'grid',
