@@ -1355,15 +1355,16 @@ serveComTelemetria('llm-gateway', async (req) => {
         headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
       });
 
+    const textoEnviado = safeMessages
+      .map((m) => (typeof m.content === 'string' ? m.content : ''))
+      .join(' ');
+
     // ═══ STREAMING SSE BRANCH ═══
     if (stream) {
       const startTime = Date.now();
       const encoder = new TextEncoder();
       let leitorSaiu = false;
       let pararProvedor = () => {};
-      const textoEnviado = safeMessages
-        .map((m) => (typeof m.content === 'string' ? m.content : ''))
-        .join(' ');
       const readable = new ReadableStream({
         // Quem lê saiu: para de gerar. O que já foi gerado é registrado no `catch` abaixo.
         cancel() {
@@ -1679,6 +1680,20 @@ serveComTelemetria('llm-gateway', async (req) => {
     const latencyMs = Date.now() - startTime;
     const llmMs = latencyMs; // LLM call time
     const totalMs = Date.now() - t0; // end-to-end
+    // Provedor que não informa os tokens: estima, como na resposta em partes. O total dele vale quando passa da soma.
+    const informado = result.usage;
+    const uso = tokensDaResposta(
+      { entrada: informado.prompt_tokens, saida: informado.completion_tokens },
+      { entrada: textoEnviado, saida: result.content },
+    );
+    result.usage = {
+      prompt_tokens: uso.entrada,
+      completion_tokens: uso.saida,
+      total_tokens:
+        informado.total_tokens > informado.prompt_tokens + informado.completion_tokens
+          ? informado.total_tokens
+          : uso.entrada + uso.saida,
+    };
     const costUsd = await calculateCost(
       supabase,
       usedModel,
