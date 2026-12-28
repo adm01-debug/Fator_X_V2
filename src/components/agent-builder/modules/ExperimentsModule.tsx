@@ -505,8 +505,9 @@ function CreateExperimentDialog({
 
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <Label className="text-meta">Nome</Label>
+            <Label htmlFor="experimentsmodule-nome">Nome</Label>
             <Input
+              id="experimentsmodule-nome"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Ex: Modelo flash vs pro"
@@ -515,8 +516,9 @@ function CreateExperimentDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-meta">Descrição (opcional)</Label>
+            <Label htmlFor="experimentsmodule-descricao-opcional">Descrição (opcional)</Label>
             <Textarea
+              id="experimentsmodule-descricao-opcional"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Hipótese a ser testada..."
@@ -543,9 +545,10 @@ function CreateExperimentDialog({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label className="text-meta text-primary">Variante A (controle)</Label>
+              <Label htmlFor="experimentsmodule-variante-a-controle">Variante A (controle)</Label>
               {variantField === 'system_prompt' ? (
                 <Textarea
+                  id="experimentsmodule-variante-a-controle"
                   value={valueA}
                   onChange={(e) => setValueA(e.target.value)}
                   placeholder={String(currentConfig[variantField] ?? '(atual)')}
@@ -561,9 +564,10 @@ function CreateExperimentDialog({
               )}
             </div>
             <div className="space-y-1.5">
-              <Label className="text-meta text-nexus-orange">Variante B (teste)</Label>
+              <Label htmlFor="experimentsmodule-variante-b-teste">Variante B (teste)</Label>
               {variantField === 'system_prompt' ? (
                 <Textarea
+                  id="experimentsmodule-variante-b-teste"
                   value={valueB}
                   onChange={(e) => setValueB(e.target.value)}
                   placeholder="Novo valor..."
@@ -588,6 +592,7 @@ function CreateExperimentDialog({
               </span>
             </div>
             <Slider
+              aria-label="Split de tráfego"
               value={[split]}
               onValueChange={(v) => setSplit(v[0])}
               min={10}

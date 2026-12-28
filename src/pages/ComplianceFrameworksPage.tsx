@@ -364,28 +364,40 @@ function FrameworkDialog({
       </DialogHeader>
       <div className="space-y-3">
         <div>
-          <Label>Código *</Label>
+          <Label htmlFor="complianceframeworkspage-codigo-2">Código *</Label>
           <Input
+            id="complianceframeworkspage-codigo-2"
             value={code}
             onChange={(e) => setCode(e.target.value)}
             placeholder="SOC2, ISO27001, LGPD"
           />
         </div>
         <div>
-          <Label>Nome *</Label>
+          <Label htmlFor="complianceframeworkspage-nome">Nome *</Label>
           <Input
+            id="complianceframeworkspage-nome"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="SOC 2 Type II"
           />
         </div>
         <div>
-          <Label>Versão</Label>
-          <Input value={version} onChange={(e) => setVersion(e.target.value)} placeholder="2017" />
+          <Label htmlFor="complianceframeworkspage-versao">Versão</Label>
+          <Input
+            id="complianceframeworkspage-versao"
+            value={version}
+            onChange={(e) => setVersion(e.target.value)}
+            placeholder="2017"
+          />
         </div>
         <div>
-          <Label>Descrição</Label>
-          <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} />
+          <Label htmlFor="complianceframeworkspage-descricao-2">Descrição</Label>
+          <Textarea
+            id="complianceframeworkspage-descricao-2"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            rows={3}
+          />
         </div>
       </div>
       <DialogFooter>
@@ -433,8 +445,13 @@ function ControlDialog({
       <div className="space-y-3">
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <Label>Código *</Label>
-            <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder="CC6.1" />
+            <Label htmlFor="complianceframeworkspage-codigo">Código *</Label>
+            <Input
+              id="complianceframeworkspage-codigo"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              placeholder="CC6.1"
+            />
           </div>
           <div>
             <Label>Tipo de Evidência</Label>
@@ -453,16 +470,18 @@ function ControlDialog({
           </div>
         </div>
         <div>
-          <Label>Título *</Label>
+          <Label htmlFor="complianceframeworkspage-titulo">Título *</Label>
           <Input
+            id="complianceframeworkspage-titulo"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Controle de acesso lógico"
           />
         </div>
         <div>
-          <Label>Categoria</Label>
+          <Label htmlFor="complianceframeworkspage-categoria">Categoria</Label>
           <Input
+            id="complianceframeworkspage-categoria"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             placeholder="Acesso, Criptografia, Backup…"
@@ -475,8 +494,13 @@ function ControlDialog({
           </datalist>
         </div>
         <div>
-          <Label>Descrição</Label>
-          <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} />
+          <Label htmlFor="complianceframeworkspage-descricao">Descrição</Label>
+          <Textarea
+            id="complianceframeworkspage-descricao"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            rows={3}
+          />
         </div>
       </div>
       <DialogFooter>

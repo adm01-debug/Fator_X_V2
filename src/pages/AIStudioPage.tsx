@@ -147,8 +147,9 @@ function AudioTranscribeTab() {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label>URL do Áudio</Label>
+            <Label htmlFor="aistudiopage-url-do-audio">URL do Áudio</Label>
             <Input
+              id="aistudiopage-url-do-audio"
               placeholder="https://example.com/audio.mp3"
               value={audioUrl}
               onChange={(e) => setAudioUrl(e.target.value)}
@@ -275,8 +276,9 @@ function TextToSpeechTab() {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label>Texto</Label>
+            <Label htmlFor="aistudiopage-texto">Texto</Label>
             <Textarea
+              id="aistudiopage-texto"
               placeholder="Digite o texto..."
               value={text}
               onChange={(e) => setText(e.target.value)}
@@ -359,8 +361,9 @@ function DocOCRTab() {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label>URL da Imagem/Documento</Label>
+            <Label htmlFor="aistudiopage-url-da-imagem-documento">URL da Imagem/Documento</Label>
             <Input
+              id="aistudiopage-url-da-imagem-documento"
               placeholder="https://example.com/doc.png"
               value={imageUrl}
               onChange={(e) => setImageUrl(e.target.value)}
@@ -442,8 +445,9 @@ function ImageAnalysisTab() {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label>URL da Imagem</Label>
+            <Label htmlFor="aistudiopage-url-da-imagem-2">URL da Imagem</Label>
             <Input
+              id="aistudiopage-url-da-imagem-2"
               placeholder="https://example.com/image.jpg"
               value={imageUrl}
               onChange={(e) => setImageUrl(e.target.value)}
@@ -598,8 +602,9 @@ function ProductMockupTab() {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label>URL da Imagem</Label>
+            <Label htmlFor="aistudiopage-url-da-imagem">URL da Imagem</Label>
             <Input
+              id="aistudiopage-url-da-imagem"
               placeholder="https://example.com/product.jpg"
               value={imageUrl}
               onChange={(e) => setImageUrl(e.target.value)}
@@ -631,8 +636,9 @@ function ProductMockupTab() {
           )}
           {(action === 'generate_mockup' || action === 'inpaint') && (
             <div className="space-y-2">
-              <Label>Prompt</Label>
+              <Label htmlFor="aistudiopage-prompt">Prompt</Label>
               <Textarea
+                id="aistudiopage-prompt"
                 placeholder="Descrição do cenário..."
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}

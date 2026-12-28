@@ -186,6 +186,7 @@ export function DocumentChunkingDialog({ open, onOpenChange, documentId, documen
                 <span className="text-meta font-mono">{size} chars</span>
               </div>
               <Slider
+                aria-label="Tamanho do bloco"
                 value={[size]}
                 min={200}
                 max={4000}
@@ -207,6 +208,7 @@ export function DocumentChunkingDialog({ open, onOpenChange, documentId, documen
                 </span>
               </div>
               <Slider
+                aria-label="Overlap"
                 value={[overlapClamped]}
                 min={0}
                 max={overlapMax}

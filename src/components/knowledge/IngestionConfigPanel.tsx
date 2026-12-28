@@ -166,10 +166,8 @@ export function IngestionConfigPanel() {
 
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <Label className="text-meta font-bold uppercase tracking-tight">
-                  L2 Normalization
-                </Label>
-                <Switch defaultChecked />
+                <Label htmlFor="ingestionconfigpanel-l2-normalization">L2 Normalization</Label>
+                <Switch id="ingestionconfigpanel-l2-normalization" defaultChecked />
               </div>
               <p className="text-meta text-muted-foreground">
                 Normaliza vetores para busca por similaridade de cosseno.
@@ -178,10 +176,8 @@ export function IngestionConfigPanel() {
 
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <Label className="text-meta font-bold uppercase tracking-tight">
-                  Rerank Filter
-                </Label>
-                <Switch defaultChecked />
+                <Label htmlFor="ingestionconfigpanel-rerank-filter">Rerank Filter</Label>
+                <Switch id="ingestionconfigpanel-rerank-filter" defaultChecked />
               </div>
               <p className="text-meta text-muted-foreground">
                 Adiciona camada secundária de precisão após a recuperação vetorial.

@@ -212,10 +212,9 @@ export default function ChaosLabPage() {
             <CardContent className="p-8 space-y-6">
               <div className="grid md:grid-cols-2 gap-6">
                 <div className="space-y-2">
-                  <Label className="text-meta font-bold uppercase tracking-wider opacity-60">
-                    Nome do Experimento
-                  </Label>
+                  <Label htmlFor="chaoslabpage-nome-do-experimento">Nome do Experimento</Label>
                   <Input
+                    id="chaoslabpage-nome-do-experimento"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="ex: baseline-stress-test"
@@ -275,6 +274,7 @@ export default function ChaosLabPage() {
                     </span>
                   </div>
                   <Slider
+                    aria-label="Probabilidade"
                     value={probability}
                     onValueChange={setProbability}
                     min={1}
@@ -308,6 +308,7 @@ export default function ChaosLabPage() {
                   </span>
                 </div>
                 <Slider
+                  aria-label="Duração"
                   value={[durationMin]}
                   onValueChange={(v) => setDurationMin(v[0])}
                   min={1}

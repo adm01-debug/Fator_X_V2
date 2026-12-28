@@ -120,6 +120,7 @@ export default function AgentSimulationPage() {
           <div>
             <Label>Cenários: {scenarios}</Label>
             <Slider
+              aria-label="Agente alvo"
               value={[scenarios]}
               onValueChange={(v) => setScenarios(v[0])}
               min={5}
@@ -129,8 +130,9 @@ export default function AgentSimulationPage() {
             />
           </div>
           <div>
-            <Label>Objetivo</Label>
+            <Label htmlFor="agentsimulationpage-objetivo">Objetivo</Label>
             <Textarea
+              id="agentsimulationpage-objetivo"
               value={objective}
               onChange={(e) => setObjective(e.target.value)}
               rows={2}

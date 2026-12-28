@@ -316,7 +316,7 @@ export default function PostmortemEditorPage() {
         </Card>
         <Card>
           <CardContent className="p-3">
-            <Label className="text-meta">Origem</Label>
+            <Label htmlFor="postmortemeditorpage-origem">Origem</Label>
             <p className="text-body-sm font-medium mt-1.5 capitalize">
               {pm.incident_source.replace('_', ' ')}
             </p>
@@ -330,6 +330,7 @@ export default function PostmortemEditorPage() {
         </CardHeader>
         <CardContent>
           <Textarea
+            id="postmortemeditorpage-origem"
             value={summary}
             onChange={(e) => setSummary(e.target.value)}
             placeholder="O que aconteceu, impacto, duração — em 2-4 frases."
@@ -469,24 +470,31 @@ export default function PostmortemEditorPage() {
         <CardContent className="space-y-3">
           <div className="grid grid-cols-1 gap-2 md:grid-cols-12 md:items-end">
             <div className="md:col-span-5">
-              <Label className="text-meta">Descrição</Label>
+              <Label htmlFor="postmortemeditorpage-descricao">Descrição</Label>
               <Input
+                id="postmortemeditorpage-descricao"
                 value={newActDesc}
                 onChange={(e) => setNewActDesc(e.target.value)}
                 placeholder="Ação a tomar"
               />
             </div>
             <div className="md:col-span-3">
-              <Label className="text-meta">Responsável</Label>
+              <Label htmlFor="postmortemeditorpage-responsavel">Responsável</Label>
               <Input
+                id="postmortemeditorpage-responsavel"
                 value={newActOwner}
                 onChange={(e) => setNewActOwner(e.target.value)}
                 placeholder="Nome"
               />
             </div>
             <div className="md:col-span-2">
-              <Label className="text-meta">Prazo</Label>
-              <Input type="date" value={newActDue} onChange={(e) => setNewActDue(e.target.value)} />
+              <Label htmlFor="postmortemeditorpage-prazo">Prazo</Label>
+              <Input
+                id="postmortemeditorpage-prazo"
+                type="date"
+                value={newActDue}
+                onChange={(e) => setNewActDue(e.target.value)}
+              />
             </div>
             <div className="md:col-span-1">
               <Label className="text-meta">Prio</Label>

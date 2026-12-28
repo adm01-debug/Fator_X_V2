@@ -119,13 +119,19 @@ export default function WidgetBuilderPage() {
               </div>
 
               <div className="space-y-2">
-                <Label>Título</Label>
-                <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={40} />
+                <Label htmlFor="widgetbuilderpage-titulo">Título</Label>
+                <Input
+                  id="widgetbuilderpage-titulo"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  maxLength={40}
+                />
               </div>
 
               <div className="space-y-2">
-                <Label>Subtítulo</Label>
+                <Label htmlFor="widgetbuilderpage-subtitulo">Subtítulo</Label>
                 <Input
+                  id="widgetbuilderpage-subtitulo"
                   value={subtitle}
                   onChange={(e) => setSubtitle(e.target.value)}
                   maxLength={80}
@@ -133,8 +139,11 @@ export default function WidgetBuilderPage() {
               </div>
 
               <div className="space-y-2">
-                <Label>Mensagem de boas-vindas</Label>
+                <Label htmlFor="widgetbuilderpage-mensagem-de-boas-vindas">
+                  Mensagem de boas-vindas
+                </Label>
                 <Textarea
+                  id="widgetbuilderpage-mensagem-de-boas-vindas"
                   value={greeting}
                   onChange={(e) => setGreeting(e.target.value)}
                   rows={3}
@@ -159,8 +168,9 @@ export default function WidgetBuilderPage() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Emoji do botão</Label>
+                  <Label htmlFor="widgetbuilderpage-emoji-do-botao">Emoji do botão</Label>
                   <Input
+                    id="widgetbuilderpage-emoji-do-botao"
                     value={buttonEmoji}
                     onChange={(e) => setButtonEmoji(e.target.value.slice(0, 2))}
                     className="text-center text-xl"
@@ -192,9 +202,10 @@ export default function WidgetBuilderPage() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-2">
-                  <Label>Cor inicial</Label>
+                  <Label htmlFor="widgetbuilderpage-cor-inicial">Cor inicial</Label>
                   <div className="flex gap-2">
                     <Input
+                      id="widgetbuilderpage-cor-inicial"
                       type="color"
                       value={fromColor}
                       onChange={(e) => setFromColor(e.target.value)}
@@ -208,9 +219,10 @@ export default function WidgetBuilderPage() {
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label>Cor final</Label>
+                  <Label htmlFor="widgetbuilderpage-cor-final">Cor final</Label>
                   <div className="flex gap-2">
                     <Input
+                      id="widgetbuilderpage-cor-final"
                       type="color"
                       value={toColor}
                       onChange={(e) => setToColor(e.target.value)}

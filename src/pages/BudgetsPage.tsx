@@ -390,8 +390,9 @@ export default function BudgetsPage() {
             </div>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <div>
-                <Label>Limite mensal (USD)</Label>
+                <Label htmlFor="budgetspage-limite-mensal-usd">Limite mensal (USD)</Label>
                 <Input
+                  id="budgetspage-limite-mensal-usd"
                   type="number"
                   min={0}
                   defaultValue={ws?.monthly_limit_usd ?? 0}
@@ -399,8 +400,9 @@ export default function BudgetsPage() {
                 />
               </div>
               <div>
-                <Label>Limite diário (USD)</Label>
+                <Label htmlFor="budgetspage-limite-diario-usd">Limite diário (USD)</Label>
                 <Input
+                  id="budgetspage-limite-diario-usd"
                   type="number"
                   min={0}
                   defaultValue={ws?.daily_limit_usd ?? 0}
@@ -408,8 +410,9 @@ export default function BudgetsPage() {
                 />
               </div>
               <div>
-                <Label>Limite de alerta (%)</Label>
+                <Label htmlFor="budgetspage-limite-de-alerta">Limite de alerta (%)</Label>
                 <Input
+                  id="budgetspage-limite-de-alerta"
                   type="number"
                   min={1}
                   max={100}

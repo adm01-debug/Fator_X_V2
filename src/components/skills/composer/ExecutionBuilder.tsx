@@ -120,8 +120,9 @@ function HttpEditor({ value, onChange }: { value: HttpExec; onChange: (v: HttpEx
           </Select>
         </div>
         <div className="space-y-1.5">
-          <Label>URL</Label>
+          <Label htmlFor="executionbuilder-url">URL</Label>
           <Input
+            id="executionbuilder-url"
             value={value.url}
             onChange={(e) => onChange({ ...value, url: e.target.value })}
             placeholder="https://api.example.com/v1/contacts/{{contato_id}}"
@@ -134,7 +135,7 @@ function HttpEditor({ value, onChange }: { value: HttpExec; onChange: (v: HttpEx
 
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label>Headers</Label>
+          <Label htmlFor="executionbuilder-headers">Headers</Label>
           <Button size="sm" variant="outline" onClick={addHeader} className="gap-1.5">
             <Plus className="h-3.5 w-3.5" /> Header
           </Button>
@@ -146,6 +147,7 @@ function HttpEditor({ value, onChange }: { value: HttpExec; onChange: (v: HttpEx
             {value.headers.map((h, i) => (
               <li key={i} className="grid grid-cols-[1fr_1fr_auto] gap-2">
                 <Input
+                  id="executionbuilder-headers"
                   value={h.key}
                   onChange={(e) => updHeader(i, { key: e.target.value })}
                   placeholder="Authorization"
@@ -175,8 +177,9 @@ function HttpEditor({ value, onChange }: { value: HttpExec; onChange: (v: HttpEx
       </div>
 
       <div className="space-y-1.5">
-        <Label>Body (JSON template)</Label>
+        <Label htmlFor="executionbuilder-body-json-template">Body (JSON template)</Label>
         <Textarea
+          id="executionbuilder-body-json-template"
           value={value.bodyTemplate}
           onChange={(e) => onChange({ ...value, bodyTemplate: e.target.value })}
           rows={5}
@@ -215,8 +218,9 @@ function LlmEditor({ value, onChange }: { value: LlmExec; onChange: (v: LlmExec)
           </Select>
         </div>
         <div className="space-y-1.5">
-          <Label>Modelo</Label>
+          <Label htmlFor="executionbuilder-modelo">Modelo</Label>
           <Input
+            id="executionbuilder-modelo"
             value={value.model}
             onChange={(e) => onChange({ ...value, model: e.target.value })}
             className="font-mono"
@@ -235,6 +239,7 @@ function LlmEditor({ value, onChange }: { value: LlmExec; onChange: (v: LlmExec)
             </Badge>
           </div>
           <Slider
+            aria-label="Temperatura"
             min={0}
             max={2}
             step={0.05}
@@ -244,8 +249,9 @@ function LlmEditor({ value, onChange }: { value: LlmExec; onChange: (v: LlmExec)
           <p className="text-meta text-muted-foreground">0 = determinístico · 2 = criativo</p>
         </div>
         <div className="space-y-1.5">
-          <Label>Máximo de tokens</Label>
+          <Label htmlFor="executionbuilder-maximo-de-tokens">Máximo de tokens</Label>
           <Input
+            id="executionbuilder-maximo-de-tokens"
             type="number"
             min={1}
             max={32000}
@@ -298,7 +304,7 @@ function WorkflowEditor({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <Label>Passos do workflow</Label>
+        <Label htmlFor="executionbuilder-passos-do-workflow">Passos do workflow</Label>
         <Button size="sm" variant="outline" onClick={add} className="gap-1.5">
           <Plus className="h-3.5 w-3.5" /> Passo
         </Button>
@@ -315,6 +321,7 @@ function WorkflowEditor({
                   #{idx + 1}
                 </Badge>
                 <Input
+                  id="executionbuilder-passos-do-workflow"
                   value={s.name}
                   onChange={(e) => upd(s.id, { name: e.target.value })}
                   placeholder="nome_do_passo"
@@ -391,8 +398,11 @@ function RagEditor({ value, onChange }: { value: RagExec; onChange: (v: RagExec)
   return (
     <div className="space-y-4">
       <div className="space-y-1.5">
-        <Label>Base de conhecimento (collection)</Label>
+        <Label htmlFor="executionbuilder-base-de-conhecimento-collection">
+          Base de conhecimento (collection)
+        </Label>
         <Input
+          id="executionbuilder-base-de-conhecimento-collection"
           value={value.collection}
           onChange={(e) => onChange({ ...value, collection: e.target.value })}
           placeholder="produtos-catalogo"
@@ -401,8 +411,9 @@ function RagEditor({ value, onChange }: { value: RagExec; onChange: (v: RagExec)
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label>Top K (nº de resultados)</Label>
+          <Label htmlFor="executionbuilder-top-k-no-de-resultados">Top K (nº de resultados)</Label>
           <Input
+            id="executionbuilder-top-k-no-de-resultados"
             type="number"
             min={1}
             max={50}
@@ -418,6 +429,7 @@ function RagEditor({ value, onChange }: { value: RagExec; onChange: (v: RagExec)
             </Badge>
           </div>
           <Slider
+            aria-label="Score mínimo"
             min={0}
             max={1}
             step={0.05}
@@ -443,8 +455,9 @@ function IntegrationEditor({
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
       <div className="space-y-1.5">
-        <Label>Provider</Label>
+        <Label htmlFor="executionbuilder-provider">Provider</Label>
         <Input
+          id="executionbuilder-provider"
           value={value.provider}
           onChange={(e) => onChange({ ...value, provider: e.target.value })}
           placeholder="slack | hubspot | salesforce..."
@@ -452,8 +465,9 @@ function IntegrationEditor({
         />
       </div>
       <div className="space-y-1.5">
-        <Label>Evento</Label>
+        <Label htmlFor="executionbuilder-evento">Evento</Label>
         <Input
+          id="executionbuilder-evento"
           value={value.event}
           onChange={(e) => onChange({ ...value, event: e.target.value })}
           placeholder="message | contact.created..."

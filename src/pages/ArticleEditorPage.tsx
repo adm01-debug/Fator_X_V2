@@ -139,16 +139,18 @@ export default function ArticleEditorPage() {
 
         <TabsContent value="editor" className="space-y-4 mt-6">
           <div>
-            <Label>Título</Label>
+            <Label htmlFor="articleeditorpage-titulo">Título</Label>
             <Input
+              id="articleeditorpage-titulo"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               className="text-2xl font-heading font-bold border-0 px-0 focus-visible:ring-0"
             />
           </div>
           <div>
-            <Label>Resumo</Label>
+            <Label htmlFor="articleeditorpage-resumo">Resumo</Label>
             <Input
+              id="articleeditorpage-resumo"
               value={excerpt}
               onChange={(e) => setExcerpt(e.target.value)}
               placeholder="Resumo curto do artigo (aparece em listagens)"

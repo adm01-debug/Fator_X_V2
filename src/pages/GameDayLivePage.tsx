@@ -382,14 +382,19 @@ export default function GameDayLivePage() {
           </DialogHeader>
           <div className="space-y-4">
             <div className="flex items-center justify-between rounded-lg border p-3">
-              <Label className="font-semibold">Runbook foi seguido?</Label>
-              <Switch checked={runbookFollowed} onCheckedChange={setRunbookFollowed} />
+              <Label htmlFor="gamedaylivepage-runbook-foi-seguido">Runbook foi seguido?</Label>
+              <Switch
+                id="gamedaylivepage-runbook-foi-seguido"
+                checked={runbookFollowed}
+                onCheckedChange={setRunbookFollowed}
+              />
             </div>
             <div>
               <Label>
                 Score (1-10): <strong>{score[0]}</strong>
               </Label>
               <Slider
+                aria-label="Runbook foi seguido?"
                 value={score}
                 onValueChange={setScore}
                 min={1}
@@ -399,8 +404,11 @@ export default function GameDayLivePage() {
               />
             </div>
             <div>
-              <Label>Gaps identificados (um por linha)</Label>
+              <Label htmlFor="gamedaylivepage-gaps-identificados-um-por-linha">
+                Gaps identificados (um por linha)
+              </Label>
               <Textarea
+                id="gamedaylivepage-gaps-identificados-um-por-linha"
                 value={gapsFound}
                 onChange={(e) => setGapsFound(e.target.value)}
                 rows={3}
@@ -408,8 +416,9 @@ export default function GameDayLivePage() {
               />
             </div>
             <div>
-              <Label>Retrospectiva</Label>
+              <Label htmlFor="gamedaylivepage-retrospectiva">Retrospectiva</Label>
               <Textarea
+                id="gamedaylivepage-retrospectiva"
                 value={retrospective}
                 onChange={(e) => setRetrospective(e.target.value)}
                 rows={4}
