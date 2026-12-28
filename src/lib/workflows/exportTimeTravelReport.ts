@@ -10,7 +10,7 @@
  * yields a clean, theme-neutral document and works offline.
  */
 
-import type { WorkflowCheckpoint } from '@/services/workflowCheckpointService';
+import type { WorkflowCheckpoint } from "@/services/workflowCheckpointService";
 import type { DbRow } from '@/types/dbRow';
 
 export type TimelineEntry = WorkflowCheckpoint & {
@@ -32,7 +32,7 @@ export interface ExportInput {
 // ──────── Formatting helpers (kept local to avoid coupling) ────────
 
 function fmtDuration(ms: number): string {
-  if (!ms) return '0ms';
+  if (!ms) return "0ms";
   if (ms < 1000) return `${ms}ms`;
   if (ms < 60000) return `${(ms / 1000).toFixed(1)}s`;
   return `${Math.floor(ms / 60000)}m ${Math.round((ms % 60000) / 1000)}s`;
@@ -47,17 +47,11 @@ function fmtTokens(n: number): string {
 }
 /** Celula de tabela markdown: pipe, barra invertida e quebra de linha quebrariam as colunas. */
 function mdCell(value: string): string {
-  return (
-    String(value)
-      .replace(/\\/g, '\\\\')
-      .replace(/\|/g, '\\|')
-      .replace(/[\r\n]+/g, ' ')
-      .trim() || '—'
-  );
+  return String(value).replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/[\r\n]+/g, ' ').trim() || '—';
 }
 
 function safeJson(value: DbRow): string {
-  if (value === null || value === undefined) return '—';
+  if (value === null || value === undefined) return "—";
   try {
     return JSON.stringify(value, null, 2);
   } catch {
@@ -69,108 +63,108 @@ function safeJson(value: DbRow): string {
 
 export function buildMarkdownReport(input: ExportInput): string {
   const { executionId, timeline, activeCheckpoint, activeState, totals } = input;
-  const generatedAt = new Date().toLocaleString('pt-BR');
+  const generatedAt = new Date().toLocaleString("pt-BR");
 
   const lines: string[] = [];
   lines.push(`# Relatório de Execução — Time-Travel`);
-  lines.push('');
+  lines.push("");
   lines.push(`- **Execução:** \`${executionId}\``);
   lines.push(`- **Gerado em:** ${generatedAt}`);
   lines.push(`- **Checkpoints:** ${timeline.length}`);
   lines.push(`- **Custo total:** ${fmtCost(totals.cost_usd)}`);
   lines.push(`- **Tokens totais:** ${fmtTokens(totals.tokens)}`);
   lines.push(`- **Duração total:** ${fmtDuration(totals.duration_ms)}`);
-  lines.push('');
+  lines.push("");
   lines.push(`## Timeline`);
-  lines.push('');
+  lines.push("");
   lines.push(`| # | Node | Tipo | Status | Custo | Tokens | Duração | Erro |`);
   lines.push(`|---|------|------|--------|-------|--------|---------|------|`);
   for (const e of timeline) {
-    const isActive = activeCheckpoint?.id === e.id ? ' ⭐' : '';
+    const isActive = activeCheckpoint?.id === e.id ? " ⭐" : "";
     lines.push(
       `| ${e.step_index}${isActive} | \`${mdCell(e.node_id)}\` | ${mdCell(e.node_type)} | ${mdCell(e.status)} | ${fmtCost(
         e.cost_usd,
       )} | ${fmtTokens(e.tokens_used)} | ${fmtDuration(e.duration_ms)} | ${
-        e.error ? mdCell(e.error) : '—'
+        e.error ? mdCell(e.error) : "—"
       } |`,
     );
   }
-  lines.push('');
+  lines.push("");
 
   if (activeCheckpoint) {
     lines.push(`## Step ativo — #${activeCheckpoint.step_index} (${activeCheckpoint.node_type})`);
-    lines.push('');
+    lines.push("");
     lines.push(`- **Node ID:** \`${activeCheckpoint.node_id}\``);
     lines.push(`- **Status:** ${activeCheckpoint.status}`);
     lines.push(`- **Custo:** ${fmtCost(activeCheckpoint.cost_usd)}`);
     lines.push(`- **Tokens:** ${fmtTokens(activeCheckpoint.tokens_used)}`);
     lines.push(`- **Duração:** ${fmtDuration(activeCheckpoint.duration_ms)}`);
-    lines.push(`- **Criado em:** ${new Date(activeCheckpoint.created_at).toLocaleString('pt-BR')}`);
+    lines.push(`- **Criado em:** ${new Date(activeCheckpoint.created_at).toLocaleString("pt-BR")}`);
     if (activeCheckpoint.error) {
       lines.push(`- **Erro:** ${activeCheckpoint.error}`);
     }
-    lines.push('');
+    lines.push("");
     lines.push(`### Input`);
-    lines.push('```json');
+    lines.push("```json");
     lines.push(safeJson(activeCheckpoint.node_input));
-    lines.push('```');
-    lines.push('');
+    lines.push("```");
+    lines.push("");
     lines.push(`### Output`);
-    lines.push('```json');
+    lines.push("```json");
     lines.push(safeJson(activeCheckpoint.node_output));
-    lines.push('```');
-    lines.push('');
+    lines.push("```");
+    lines.push("");
     if (activeState) {
       lines.push(`### Estado completo`);
-      lines.push('```json');
+      lines.push("```json");
       lines.push(safeJson(activeState));
-      lines.push('```');
-      lines.push('');
+      lines.push("```");
+      lines.push("");
     }
   }
 
-  return lines.join('\n');
+  return lines.join("\n");
 }
 
 // ──────── HTML (print-to-PDF) ────────
 
 function escapeHtml(s: string): string {
   return s
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
 }
 
 export function buildHtmlReport(input: ExportInput): string {
   const { executionId, timeline, activeCheckpoint, activeState, totals } = input;
-  const generatedAt = new Date().toLocaleString('pt-BR');
+  const generatedAt = new Date().toLocaleString("pt-BR");
 
   const rows = timeline
     .map((e) => {
       const isActive = activeCheckpoint?.id === e.id;
       const statusColor =
-        e.status === 'completed'
-          ? '#10b981'
-          : e.status === 'failed'
-            ? '#ef4444'
-            : e.status === 'running'
-              ? '#3b82f6'
-              : '#94a3b8';
+        e.status === "completed"
+          ? "#10b981"
+          : e.status === "failed"
+          ? "#ef4444"
+          : e.status === "running"
+          ? "#3b82f6"
+          : "#94a3b8";
       return `
-        <tr class="${isActive ? 'active' : ''}">
-          <td class="num">#${e.step_index}${isActive ? ' ⭐' : ''}</td>
+        <tr class="${isActive ? "active" : ""}">
+          <td class="num">#${e.step_index}${isActive ? " ⭐" : ""}</td>
           <td><code>${escapeHtml(e.node_id)}</code></td>
           <td>${escapeHtml(e.node_type)}</td>
           <td><span class="status" style="color:${statusColor};border-color:${statusColor}">${escapeHtml(e.status)}</span></td>
           <td class="num">${fmtCost(e.cost_usd)}</td>
           <td class="num">${fmtTokens(e.tokens_used)}</td>
           <td class="num">${fmtDuration(e.duration_ms)}</td>
-          <td class="err">${e.error ? escapeHtml(e.error) : '—'}</td>
+          <td class="err">${e.error ? escapeHtml(e.error) : "—"}</td>
         </tr>`;
     })
-    .join('');
+    .join("");
 
   const activeBlock = activeCheckpoint
     ? `
@@ -182,8 +176,8 @@ export function buildHtmlReport(input: ExportInput): string {
           <dt>Custo</dt><dd>${fmtCost(activeCheckpoint.cost_usd)}</dd>
           <dt>Tokens</dt><dd>${fmtTokens(activeCheckpoint.tokens_used)}</dd>
           <dt>Duração</dt><dd>${fmtDuration(activeCheckpoint.duration_ms)}</dd>
-          <dt>Criado em</dt><dd>${new Date(activeCheckpoint.created_at).toLocaleString('pt-BR')}</dd>
-          ${activeCheckpoint.error ? `<dt>Erro</dt><dd class="err">${escapeHtml(activeCheckpoint.error)}</dd>` : ''}
+          <dt>Criado em</dt><dd>${new Date(activeCheckpoint.created_at).toLocaleString("pt-BR")}</dd>
+          ${activeCheckpoint.error ? `<dt>Erro</dt><dd class="err">${escapeHtml(activeCheckpoint.error)}</dd>` : ""}
         </dl>
         <h3>Input</h3>
         <pre><code>${escapeHtml(safeJson(activeCheckpoint.node_input))}</code></pre>
@@ -192,10 +186,10 @@ export function buildHtmlReport(input: ExportInput): string {
         ${
           activeState
             ? `<h3>Estado completo</h3><pre><code>${escapeHtml(safeJson(activeState))}</code></pre>`
-            : ''
+            : ""
         }
       </section>`
-    : '';
+    : "";
 
   return `<!doctype html>
 <html lang="pt-BR">
@@ -273,16 +267,16 @@ export function buildHtmlReport(input: ExportInput): string {
 
 export function downloadMarkdown(input: ExportInput) {
   const md = buildMarkdownReport(input);
-  const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+  const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
   triggerDownload(blob, `execucao_${input.executionId.slice(0, 8)}_${Date.now()}.md`);
 }
 
 export function openPrintablePdf(input: ExportInput) {
   const html = buildHtmlReport(input);
-  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   // Open in a new tab; the embedded script triggers print() automatically.
-  const win = window.open(url, '_blank', 'noopener,noreferrer');
+  const win = window.open(url, "_blank", "noopener,noreferrer");
   if (!win) {
     // Pop-up blocked → fall back to direct download of the HTML so the user can open manually.
     triggerDownload(blob, `execucao_${input.executionId.slice(0, 8)}_${Date.now()}.html`);
@@ -293,7 +287,7 @@ export function openPrintablePdf(input: ExportInput) {
 
 function triggerDownload(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
+  const a = document.createElement("a");
   a.href = url;
   a.download = filename;
   document.body.appendChild(a);

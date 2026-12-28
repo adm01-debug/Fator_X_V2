@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { formatDateTimeShort } from '@/lib/format';
 import {
   anonymizeMyData,
   deleteMyData,
@@ -20,7 +21,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { formatDateTimeShort } from '@/lib/format';
 
 const SCOPES = ['all', 'memories', 'sessions', 'traces', 'evaluations'] as const;
 type Scope = (typeof SCOPES)[number];

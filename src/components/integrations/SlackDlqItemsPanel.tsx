@@ -27,11 +27,10 @@ import { mensagemErro } from '@/lib/postgrestAvailability';
 import { EstadoObjetoBanco } from '@/components/shared/EstadoObjetoBanco';
 import { listarDlqSlack, resolverItemDlq } from '@/services/deliveryFailuresService';
 import { cn } from '@/lib/utils';
-import { formatDateTimeCompact } from '@/lib/format';
 
 function quando(iso: string | null): string {
   if (!iso) return '—';
-  return formatDateTimeCompact(new Date(iso));
+  return new Date(iso).toLocaleString('pt-BR');
 }
 
 export function SlackDlqItemsPanel() {

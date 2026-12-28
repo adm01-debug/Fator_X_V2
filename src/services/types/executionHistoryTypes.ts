@@ -3,8 +3,7 @@
  */
 
 export type ExecutionType = 'workflow' | 'agent' | 'automation' | 'webhook' | 'schedule' | 'manual';
-export type ExecutionStatus =
-  'running' | 'success' | 'failed' | 'cancelled' | 'timeout' | 'waiting';
+export type ExecutionStatus = 'running' | 'success' | 'failed' | 'cancelled' | 'timeout' | 'waiting';
 
 export interface ExecutionRecord {
   id: string;

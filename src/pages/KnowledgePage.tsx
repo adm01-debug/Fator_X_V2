@@ -332,7 +332,7 @@ export default function KnowledgePage() {
                           </div>
                           <div className="border-l border-border/20 pl-4">
                             <p className="text-body-sm font-bold text-foreground">
-                              {formatNumber(kb.chunk_count)}
+                              {formatNumber((kb.chunk_count ?? 0))}
                             </p>
                             <p className="text-meta text-muted-foreground uppercase tracking-tighter">
                               Segmentos
@@ -429,7 +429,10 @@ export default function KnowledgePage() {
                           </TableCell>
                           <TableCell className="px-6 py-4 text-meta">
                             <span className="font-bold">{kb.document_count ?? 0}</span> docs •{' '}
-                            <span className="font-bold">{formatNumber(kb.chunk_count)}</span> chunks
+                            <span className="font-bold">
+                              {formatNumber((kb.chunk_count ?? 0))}
+                            </span>{' '}
+                            chunks
                           </TableCell>
                           <TableCell className="px-6 py-4">
                             <StatusBadge status={kb.status || 'active'} />

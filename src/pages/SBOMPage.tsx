@@ -40,7 +40,6 @@ import {
   type SBOMComponent,
   type VulnerabilityFinding,
 } from '@/services/sbomService';
-import { formatDateTimeCompact } from '@/lib/format';
 
 const sevColor = (s: string) =>
   s === 'critical'
@@ -221,7 +220,7 @@ export default function SBOMPage() {
                         <Badge variant="outline">{s.source}</Badge>
                       </TableCell>
                       <TableCell className="text-meta text-muted-foreground">
-                        {formatDateTimeCompact(new Date(s.created_at))}
+                        {new Date(s.created_at).toLocaleString('pt-BR')}
                       </TableCell>
                       <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                         <Button

@@ -11,7 +11,6 @@ import { Card } from '@/components/ui/card';
 import { FileText, Clock, ShieldAlert } from 'lucide-react';
 import { decodeSnapshot, type NoteSnapshot } from '@/services/shareService';
 import { renderWikilinksToMarkdown } from '@/lib/wikilink';
-import { formatDateTimeCompact } from '@/lib/format';
 
 export default function PublicNoteView() {
   const [snap, setSnap] = useState<NoteSnapshot | null>(null);
@@ -72,7 +71,7 @@ export default function PublicNoteView() {
             <span className="mx-1">·</span>
             <Clock className="h-3.5 w-3.5" />
             <time dateTime={snap.publishedAt}>
-              {formatDateTimeCompact(new Date(snap.publishedAt))}
+              {new Date(snap.publishedAt).toLocaleString('pt-BR')}
             </time>
           </div>
           <h1 className="text-2xl font-semibold tracking-tight">{snap.title || '(sem título)'}</h1>

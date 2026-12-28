@@ -29,7 +29,7 @@ import {
 } from '@/services/costAnomalyService';
 import { fetchAgentDailyMetrics } from '@/services/agentDailyMetricsService';
 import { PageHeader } from '@/components/shared/PageHeader';
-import { formatDateTimeCompact, formatMoney } from '@/lib/format';
+import { formatMoney } from '@/lib/format';
 
 const fmtUsd = (v: number) => formatMoney(v, 'USD');
 
@@ -325,7 +325,7 @@ export default function CostOptimizerPage() {
                           {fmtUsd(a.baseline_cost_usd)} · z-score {a.z_score.toFixed(2)}
                         </p>
                         <p className="text-meta text-muted-foreground">
-                          Disparado em {formatDateTimeCompact(new Date(a.triggered_at))}
+                          Disparado em {new Date(a.triggered_at).toLocaleString('pt-BR')}
                         </p>
                       </div>
                       <Button

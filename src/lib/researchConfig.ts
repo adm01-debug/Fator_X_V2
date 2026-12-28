@@ -12,7 +12,10 @@ import type { DbRow } from '@/types/dbRow';
 export type ResearchDepth = 'quick' | 'standard' | 'deep';
 export type SearchStrategy = 'broad' | 'balanced' | 'focused';
 export type SynthesisModel =
-  'claude-sonnet-4-6' | 'claude-opus-4-8' | 'gpt-5-large' | 'gemini-2-5-pro';
+  | 'claude-sonnet-4-6'
+  | 'claude-opus-4-8'
+  | 'gpt-5-large'
+  | 'gemini-2-5-pro';
 export type Language = 'pt' | 'en' | 'es';
 
 export interface ResearchConfig {
@@ -66,9 +69,8 @@ function mergeWithDefaults(raw: DbRow): ResearchConfig {
   for (const { campo, min, max } of LIMITS) {
     const v = merged[campo];
     if (typeof v !== 'number' || !Number.isFinite(v)) {
-      (merged as unknown as Record<string, unknown>)[campo] = (
-        DEFAULT_RESEARCH_CONFIG as unknown as Record<string, unknown>
-      )[campo];
+      (merged as unknown as Record<string, unknown>)[campo] =
+        (DEFAULT_RESEARCH_CONFIG as unknown as Record<string, unknown>)[campo];
     } else if (v < min || v > max) {
       (merged as unknown as Record<string, unknown>)[campo] = Math.min(Math.max(v, min), max);
     }

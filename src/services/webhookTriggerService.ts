@@ -334,8 +334,7 @@ export const WEBHOOK_TEMPLATES: Record<
 > = {
   crm_event: {
     name: 'CRM nativo — Evento',
-    description:
-      'Recebe eventos do CRM nativo (negócio criado/atualizado/mudou de estágio, contato e empresa)',
+    description: 'Recebe eventos do CRM nativo (negócio criado/atualizado/mudou de estágio, contato e empresa)',
     methods: ['POST'],
     auth_type: 'hmac_sha256',
     transform_script:

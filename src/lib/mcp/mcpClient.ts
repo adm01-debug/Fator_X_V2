@@ -73,8 +73,7 @@ export class NexusMCPClient {
       },
     });
 
-    this.sessionId =
-      (initResponse as Record<string, Record<string, string>>)?._meta?.sessionId || null;
+    this.sessionId = (initResponse as Record<string, Record<string, string>>)?._meta?.sessionId || null;
 
     // Send initialized notification
     await this.sendNotification('notifications/initialized', {});
@@ -83,8 +82,7 @@ export class NexusMCPClient {
     try {
       const toolsResponse = await this.sendRequest('tools/list', {});
       this.tools = (toolsResponse.tools || []) as MCPTool[];
-    } catch (err) {
-      logger.error('Operation failed:', err);
+    } catch (err) { logger.error("Operation failed:", err);
       this.tools = [];
     }
 
@@ -92,8 +90,7 @@ export class NexusMCPClient {
     try {
       const resourcesResponse = await this.sendRequest('resources/list', {});
       this.resources = (resourcesResponse.resources || []) as MCPResource[];
-    } catch (err) {
-      logger.error('Operation failed:', err);
+    } catch (err) { logger.error("Operation failed:", err);
       this.resources = [];
     }
 
@@ -136,10 +133,7 @@ export class NexusMCPClient {
 
   // ═══ Internal ═══
 
-  private async sendRequest(
-    method: string,
-    params: Record<string, unknown>,
-  ): Promise<Record<string, unknown>> {
+  private async sendRequest(method: string, params: Record<string, unknown>): Promise<Record<string, unknown>> {
     const body = {
       jsonrpc: '2.0',
       id: crypto.randomUUID(),
@@ -149,7 +143,7 @@ export class NexusMCPClient {
 
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
-      Accept: 'application/json',
+      'Accept': 'application/json',
     };
 
     if (this.sessionId) {

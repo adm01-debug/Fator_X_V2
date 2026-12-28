@@ -40,13 +40,7 @@ describe('WorkflowRunsHistory — timeline de execução', () => {
 
   it('mostra o botão de timeline em cada execução', async () => {
     listWorkflowRuns.mockResolvedValue([
-      {
-        id: 'exec-1',
-        total_steps: 3,
-        current_step: 2,
-        status: 'completed',
-        workflows: { name: 'Fluxo A' },
-      },
+      { id: 'exec-1', total_steps: 3, current_step: 2, status: 'completed', workflows: { name: 'Fluxo A' } },
     ]);
     renderizar();
     expect(await screen.findByRole('button', { name: /ver timeline/i })).toBeInTheDocument();
@@ -54,13 +48,7 @@ describe('WorkflowRunsHistory — timeline de execução', () => {
 
   it('abre o painel de time-travel com o id da execução clicada', async () => {
     listWorkflowRuns.mockResolvedValue([
-      {
-        id: 'exec-1',
-        total_steps: 3,
-        current_step: 2,
-        status: 'completed',
-        workflows: { name: 'Fluxo A' },
-      },
+      { id: 'exec-1', total_steps: 3, current_step: 2, status: 'completed', workflows: { name: 'Fluxo A' } },
     ]);
     getExecutionTimeline.mockResolvedValue([]);
     renderizar();
@@ -71,13 +59,7 @@ describe('WorkflowRunsHistory — timeline de execução', () => {
 
   it('fecha o painel ao clicar de novo', async () => {
     listWorkflowRuns.mockResolvedValue([
-      {
-        id: 'exec-1',
-        total_steps: 3,
-        current_step: 2,
-        status: 'completed',
-        workflows: { name: 'Fluxo A' },
-      },
+      { id: 'exec-1', total_steps: 3, current_step: 2, status: 'completed', workflows: { name: 'Fluxo A' } },
     ]);
     getExecutionTimeline.mockResolvedValue([]);
     renderizar();
@@ -85,9 +67,6 @@ describe('WorkflowRunsHistory — timeline de execução', () => {
     await userEvent.click(botao);
     await screen.findByRole('button', { name: /fechar timeline/i });
     await userEvent.click(screen.getByRole('button', { name: /fechar timeline/i }));
-    expect(screen.getByRole('button', { name: /ver timeline/i })).toHaveAttribute(
-      'aria-expanded',
-      'false',
-    );
+    expect(screen.getByRole('button', { name: /ver timeline/i })).toHaveAttribute('aria-expanded', 'false');
   });
 });

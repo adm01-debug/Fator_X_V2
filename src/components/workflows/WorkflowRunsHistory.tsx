@@ -6,7 +6,6 @@ import { Loader2, History } from 'lucide-react';
 import { listWorkflowRuns } from '@/services/workflowsService';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { WorkflowTimeTravelPanel } from './WorkflowTimeTravelPanel';
-import { formatDateTimeCompact } from '@/lib/format';
 
 export function WorkflowRunsHistory() {
   const [executionAberta, setExecutionAberta] = useState<string | null>(null);
@@ -55,7 +54,7 @@ export function WorkflowRunsHistory() {
                 <p className="text-meta text-muted-foreground">
                   {String(run.total_steps)} etapas • {String(run.current_step || 0)} tokens
                   {run.started_at &&
-                    ` • ${formatDateTimeCompact(new Date(String(run.started_at)))}`}
+                    ` • ${new Date(String(run.started_at)).toLocaleString('pt-BR')}`}
                 </p>
               </div>
               <Badge

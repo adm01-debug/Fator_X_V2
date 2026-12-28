@@ -30,8 +30,6 @@ describe('faixa unica de disponibilidade', () => {
   });
 
   it('99% de disponibilidade e saudavel, nao critico', () => {
-    expect(sloHealth({ label: 'Disponibilidade', value: 99, target: 99, unit: '%' })).toBe(
-      'healthy',
-    );
+    expect(sloHealth({ label: 'Disponibilidade', value: 99, target: 99, unit: '%' })).toBe('healthy');
   });
 });

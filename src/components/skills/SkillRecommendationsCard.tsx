@@ -115,7 +115,10 @@ export function SkillRecommendationsCard({
                                       {Math.round(r.breakdown.keyword * 100)}%
                                     </span>
                                   </div>
-                                  <Progress value={r.breakdown.keyword * 100} className="h-1" />
+                                  <Progress
+                                    value={r.breakdown.keyword * 100}
+                                    className="h-1"
+                                  />
                                   <div className="flex justify-between gap-2 pt-1">
                                     <span className="text-meta text-muted-foreground">
                                       Categoria (40%)
@@ -124,7 +127,10 @@ export function SkillRecommendationsCard({
                                       {Math.round(r.breakdown.category * 100)}%
                                     </span>
                                   </div>
-                                  <Progress value={r.breakdown.category * 100} className="h-1" />
+                                  <Progress
+                                    value={r.breakdown.category * 100}
+                                    className="h-1"
+                                  />
                                 </div>
                               </TooltipContent>
                             </Tooltip>
@@ -168,11 +174,7 @@ export function SkillRecommendationsCard({
                               ) : (
                                 <Plus className="h-3 w-3" />
                               )}
-                              {isInstalled
-                                ? 'Instalada'
-                                : isInstalling
-                                  ? 'Instalando...'
-                                  : installLabel}
+                              {isInstalled ? 'Instalada' : isInstalling ? 'Instalando...' : installLabel}
                             </Button>
                           )}
                         </div>

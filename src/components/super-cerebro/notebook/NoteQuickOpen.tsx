@@ -6,7 +6,7 @@
  *  - Busca insensível a acentos (NFD strip) via `foldForSearch`.
  *  - FAB flutuante em mobile para abrir o mesmo modal (⌘K é indisponível em touch).
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 import {
   CommandDialog,
   CommandEmpty,
@@ -14,12 +14,12 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from '@/components/ui/command';
-import { useCerebroStore } from '@/stores/cerebroStore';
-import { useNotes } from '@/services/notesService';
-import { FileText, Search } from 'lucide-react';
-import { foldForSearch } from '@/lib/normalize';
-import { Button } from '@/components/ui/button';
+} from "@/components/ui/command";
+import { useCerebroStore } from "@/stores/cerebroStore";
+import { useNotes } from "@/services/notesService";
+import { FileText, Search } from "lucide-react";
+import { foldForSearch } from "@/lib/normalize";
+import { Button } from "@/components/ui/button";
 
 export function NoteQuickOpen() {
   const [open, setOpen] = useState(false);
@@ -29,13 +29,13 @@ export function NoteQuickOpen() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setOpen((v) => !v);
       }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   return (

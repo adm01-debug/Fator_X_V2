@@ -5,7 +5,7 @@ import { Loader2, Zap, ChevronDown, ChevronRight } from 'lucide-react';
 import { SpanTreeView, type SpanLike } from '@/components/monitoring/SpanTreeView';
 import { LangfuseExporterDialog } from '@/components/monitoring/LangfuseExporterDialog';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
-import { formatDateTimeCompact, formatNumber } from '@/lib/format';
+import { formatNumber } from '@/lib/format';
 
 function TraceCard({
   trace,
@@ -51,7 +51,7 @@ function TraceCard({
             </code>
           </div>
           <span className="text-meta text-muted-foreground shrink-0 ml-2">
-            {formatDateTimeCompact(new Date(trace.created_at))}
+            {new Date(trace.created_at).toLocaleString('pt-BR')}
           </span>
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 text-center">
@@ -63,7 +63,7 @@ function TraceCard({
           </div>
           <div className="p-2 rounded bg-secondary/30">
             <p className="text-body-sm font-bold text-foreground">
-              {typeof d.token_count === 'number' ? formatNumber(d.token_count) : '-'}
+              {typeof d.token_count === 'number' ? formatNumber((d.token_count as number)) : '-'}
             </p>
             <p className="text-meta text-muted-foreground">Tokens</p>
           </div>

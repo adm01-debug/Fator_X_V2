@@ -51,7 +51,7 @@ export interface MiddlewareContext {
 
 export type MiddlewareFn = (
   ctx: MiddlewareContext,
-  next: () => Promise<MiddlewareContext>,
+  next: () => Promise<MiddlewareContext>
 ) => Promise<MiddlewareContext>;
 
 export interface MiddlewareConfig {

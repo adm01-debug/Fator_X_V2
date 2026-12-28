@@ -110,9 +110,7 @@ describe('AgentSandboxTab — config por agente', () => {
     getMock.mockRejectedValue(new Error('permission denied'));
 
     render(<AgentSandboxTab agentId="ag-3" agentName="Agente Três" />);
-    expect(
-      await screen.findByText(/Não foi possível ler a configuração salva/),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/Não foi possível ler a configuração salva/)).toBeInTheDocument();
     expect(screen.getByText(/permission denied/)).toBeInTheDocument();
     expect(screen.getByTestId('painel')).toBeInTheDocument();
   });
@@ -136,11 +134,7 @@ describe('AgentSandboxTab — config por agente', () => {
 
     await waitFor(() => expect(saveMock).toHaveBeenCalledTimes(1));
     expect(saveMock.mock.calls[0][0]).toBe('ag-4');
-    expect(saveMock.mock.calls[0][1]).toMatchObject({
-      runtime: 'wasm',
-      cpuLimit: 2,
-      timeoutSeconds: 60,
-    });
+    expect(saveMock.mock.calls[0][1]).toMatchObject({ runtime: 'wasm', cpuLimit: 2, timeoutSeconds: 60 });
     expect(await screen.findByText('Configuração salva')).toBeInTheDocument();
   });
 

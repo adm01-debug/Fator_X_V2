@@ -2,55 +2,9 @@
 // URL de viewer já posicionada na página / no texto correto quando possível.
 
 const STOPWORDS = new Set([
-  'a',
-  'o',
-  'os',
-  'as',
-  'um',
-  'uma',
-  'de',
-  'do',
-  'da',
-  'dos',
-  'das',
-  'e',
-  'ou',
-  'que',
-  'em',
-  'no',
-  'na',
-  'nos',
-  'nas',
-  'para',
-  'por',
-  'com',
-  'sem',
-  'ao',
-  'à',
-  'às',
-  'se',
-  'sua',
-  'seu',
-  'suas',
-  'seus',
-  'como',
-  'the',
-  'a',
-  'an',
-  'and',
-  'or',
-  'of',
-  'to',
-  'in',
-  'on',
-  'for',
-  'with',
-  'is',
-  'are',
-  'be',
-  'by',
-  'at',
-  'as',
+  'a','o','os','as','um','uma','de','do','da','dos','das','e','ou','que','em','no','na',
+  'nos','nas','para','por','com','sem','ao','à','às','se','sua','seu','suas','seus','como',
+  'the','a','an','and','or','of','to','in','on','for','with','is','are','be','by','at','as',
 ]);
 
 /**
@@ -60,20 +14,14 @@ const STOPWORDS = new Set([
 export function extractKeyPhrase(snippet: string | null | undefined, maxWords = 8): string {
   if (!snippet) return '';
   // Remove aspas e ruído comum, pega a sentença mais densa.
-  const clean = snippet
-    .replace(/["'`“”‘’]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
+  const clean = snippet.replace(/["'`“”‘’]/g, '').replace(/\s+/g, ' ').trim();
   if (!clean) return '';
   const sentences = clean.split(/(?<=[.!?])\s+/).filter(Boolean);
   const target = sentences.sort((a, b) => b.length - a.length)[0] ?? clean;
   const words = target.split(/\s+/);
   // Preserva ordem, mas descarta stopwords iniciais para começar em algo forte.
   let start = 0;
-  while (
-    start < words.length &&
-    STOPWORDS.has(words[start].toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''))
-  ) {
+  while (start < words.length && STOPWORDS.has(words[start].toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''))) {
     start += 1;
   }
   const picked = words.slice(start, start + maxWords).join(' ');
@@ -85,10 +33,7 @@ export function extractKeyPhrase(snippet: string | null | undefined, maxWords = 
  * suportado, um Text Fragment (`#:~:text=`) para destacar o trecho automaticamente.
  * Retorna a URL original se nenhum reforço for aplicável.
  */
-export function buildDeepLink(
-  baseUrl: string,
-  opts: { page?: number | null; phrase?: string | null },
-): string {
+export function buildDeepLink(baseUrl: string, opts: { page?: number | null; phrase?: string | null }): string {
   if (!baseUrl) return baseUrl;
   try {
     const url = new URL(baseUrl);
@@ -113,10 +58,7 @@ export function buildDeepLink(
  * Divide o snippet em segmentos para renderização com <mark> destacando a frase-chave.
  * Case-insensitive, primeira ocorrência apenas.
  */
-export function splitForHighlight(
-  snippet: string,
-  phrase: string,
-): Array<{ text: string; hit: boolean }> {
+export function splitForHighlight(snippet: string, phrase: string): Array<{ text: string; hit: boolean }> {
   if (!snippet || !phrase) return [{ text: snippet ?? '', hit: false }];
   const idx = snippet.toLowerCase().indexOf(phrase.toLowerCase());
   if (idx < 0) return [{ text: snippet, hit: false }];

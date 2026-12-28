@@ -462,14 +462,7 @@ describe('rescoreDeal — recálculo de um único negócio', () => {
     score_reason: { tier: 'cold' },
   };
 
-  const setupOne = (
-    overrides: {
-      deal?: unknown[];
-      companies?: unknown[];
-      contacts?: unknown[];
-      activities?: unknown[];
-    } & Record<string, unknown[]> = {},
-  ) => {
+  const setupOne = (overrides: { deal?: unknown[]; companies?: unknown[]; contacts?: unknown[]; activities?: unknown[] } & Record<string, unknown[]> = {}) => {
     db.setTableResult('crm_deals', {
       data: overrides.deal === undefined ? dealRow : overrides.deal,
       error: null,

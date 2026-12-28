@@ -62,7 +62,7 @@ import { GenAIProtocolPanel } from '@/components/monitoring/GenAIProtocolPanel';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { toastError } from '@/lib/feedback';
-import { formatDateTimeCompact, formatNumber } from '@/lib/format';
+import { formatNumber } from '@/lib/format';
 
 const PIE_COLORS = [
   'hsl(var(--primary))',
@@ -461,7 +461,7 @@ export default function MonitoringPage() {
                         </h3>
                         <p className="text-meta text-muted-foreground mt-0.5">
                           {selected.session_id} •{' '}
-                          {formatDateTimeCompact(new Date(selected.created_at ?? Date.now()))}
+                          {new Date(selected.created_at ?? Date.now()).toLocaleString('pt-BR')}
                         </p>
                       </div>
                       <StatusBadge status={selected.level || 'info'} />
@@ -565,7 +565,7 @@ export default function MonitoringPage() {
                       <p className="text-meta text-muted-foreground mt-0.5">
                         Agente: {agentName(session.agent_id)} • Início:{' '}
                         {session.started_at
-                          ? formatDateTimeCompact(new Date(session.started_at))
+                          ? new Date(session.started_at).toLocaleString('pt-BR')
                           : '—'}
                       </p>
                     </div>

@@ -28,7 +28,7 @@ import { getWorkspaceId } from '@/lib/agentService';
 import { handleKeyboardClick } from '@/lib/a11y';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
-import { formatDateTimeCompact } from '@/lib/format';
+import { formatDateShort } from '@/lib/format';
 
 interface AgentLite {
   id: string;
@@ -352,7 +352,7 @@ export default function AgentOrchestrationPage() {
         <Card>
           <CardHeader>
             <CardTitle className="text-body-sm">
-              Trace · {formatDateTimeCompact(activeExec.started_at)}
+              Trace · {formatDateShort(activeExec.started_at)}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">

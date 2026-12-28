@@ -34,10 +34,7 @@ describe('voiceAgentService - edges reais do estudo de voz', () => {
 
   it('transcreve o audio na edge voice-transcribe', async () => {
     invoke.mockResolvedValue({ data: { text: 'ola', duration_seconds: 1.2 }, error: null });
-    const blob = {
-      type: 'audio/webm',
-      arrayBuffer: async () => new ArrayBuffer(0),
-    } as unknown as Blob;
+    const blob = { type: 'audio/webm', arrayBuffer: async () => new ArrayBuffer(0) } as unknown as Blob;
     const r = await transcribeAudio(blob, 'sess-1');
     expect(r.text).toBe('ola');
     expect(invoke).toHaveBeenCalledWith('voice-transcribe', {

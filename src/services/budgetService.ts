@@ -1,5 +1,5 @@
-import { supabase } from '@/integrations/supabase/client';
-import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { supabase } from "@/integrations/supabase/client";
+import { supabaseExternal } from "@/integrations/supabase/externalClient";
 
 export interface WorkspaceBudget {
   id: string;
@@ -17,8 +17,8 @@ export interface WorkspaceBudget {
 export interface BudgetEvent {
   id: string;
   workspace_id: string;
-  event_type: 'soft_warning' | 'hard_block' | 'agent_paused' | 'reset';
-  period: 'daily' | 'monthly';
+  event_type: "soft_warning" | "hard_block" | "agent_paused" | "reset";
+  period: "daily" | "monthly";
   period_spend_usd: number;
   period_limit_usd: number;
   pct_used: number;
@@ -44,9 +44,9 @@ export interface BudgetStatus {
 export const budgetService = {
   async getBudget(workspaceId: string): Promise<WorkspaceBudget | null> {
     const { data, error } = await supabaseExternal
-      .from('workspace_budgets')
-      .select('*')
-      .eq('workspace_id', workspaceId)
+      .from("workspace_budgets")
+      .select("*")
+      .eq("workspace_id", workspaceId)
       .maybeSingle();
     if (error) throw error;
     return data as WorkspaceBudget | null;
@@ -54,25 +54,25 @@ export const budgetService = {
 
   async upsertBudget(
     workspaceId: string,
-    payload: Partial<Omit<WorkspaceBudget, 'id' | 'workspace_id' | 'created_at' | 'updated_at'>>,
+    payload: Partial<Omit<WorkspaceBudget, "id" | "workspace_id" | "created_at" | "updated_at">>
   ): Promise<WorkspaceBudget> {
     const { data: userData } = await supabase.auth.getUser();
     const userId = userData.user?.id;
-    if (!userId) throw new Error('Não autenticado');
+    if (!userId) throw new Error("Não autenticado");
 
     const existing = await this.getBudget(workspaceId);
     if (existing) {
       const { data, error } = await supabaseExternal
-        .from('workspace_budgets')
+        .from("workspace_budgets")
         .update(payload)
-        .eq('workspace_id', workspaceId)
+        .eq("workspace_id", workspaceId)
         .select()
         .single();
       if (error) throw error;
       return data as WorkspaceBudget;
     }
     const { data, error } = await supabaseExternal
-      .from('workspace_budgets')
+      .from("workspace_budgets")
       .insert({ workspace_id: workspaceId, created_by: userId, ...payload })
       .select()
       .single();
@@ -81,18 +81,13 @@ export const budgetService = {
   },
 
   async checkBudget(workspaceId: string): Promise<BudgetStatus> {
-    const { data, error } = await supabaseExternal.rpc('check_budget', {
-      p_workspace_id: workspaceId,
-    });
+    const { data, error } = await supabaseExternal.rpc("check_budget", { p_workspace_id: workspaceId });
     if (error) throw error;
     return data as unknown as BudgetStatus;
   },
 
-  async getCurrentSpend(
-    workspaceId: string,
-    period: 'daily' | 'monthly' = 'monthly',
-  ): Promise<number> {
-    const { data, error } = await supabaseExternal.rpc('get_current_spend', {
+  async getCurrentSpend(workspaceId: string, period: "daily" | "monthly" = "monthly"): Promise<number> {
+    const { data, error } = await supabaseExternal.rpc("get_current_spend", {
       p_workspace_id: workspaceId,
       p_period: period,
     });
@@ -102,24 +97,22 @@ export const budgetService = {
 
   async listEvents(workspaceId: string, limit = 50): Promise<BudgetEvent[]> {
     const { data, error } = await supabaseExternal
-      .from('budget_events')
-      .select('*')
-      .eq('workspace_id', workspaceId)
-      .order('triggered_at', { ascending: false })
+      .from("budget_events")
+      .select("*")
+      .eq("workspace_id", workspaceId)
+      .order("triggered_at", { ascending: false })
       .limit(limit);
     if (error) throw error;
     return (data ?? []) as BudgetEvent[];
   },
 
   async resetBudget(workspaceId: string): Promise<void> {
-    const { error } = await supabaseExternal.rpc('reset_workspace_budget', {
-      p_workspace_id: workspaceId,
-    });
+    const { error } = await supabaseExternal.rpc("reset_workspace_budget", { p_workspace_id: workspaceId });
     if (error) throw error;
   },
 
   async enforceBudget(): Promise<{ blocked: number; warned: number; agents_paused: number }> {
-    const { data, error } = await supabaseExternal.rpc('enforce_budget');
+    const { data, error } = await supabaseExternal.rpc("enforce_budget");
     if (error) throw error;
     return data as unknown as { blocked: number; warned: number; agents_paused: number };
   },

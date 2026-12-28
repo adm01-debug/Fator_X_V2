@@ -42,7 +42,10 @@ export interface EvolutionReport {
 export const TRACES_WINDOW_CAP = 5000;
 
 // Get agent's learned skills (Skillbook)
-export async function getSkillbook(agentId: string, limit = 500): Promise<AgentSkill[]> {
+export async function getSkillbook(
+  agentId: string,
+  limit = 500,
+): Promise<AgentSkill[]> {
   const { data, error } = await supabaseExternal
     .from('agent_skills')
     .select('*')
@@ -113,11 +116,7 @@ export async function reflectAndEvolve(
 
   // A análise só olha `level` e `event`: `select('*')` baixava o prompt e a
   // resposta inteiros de cada trace (as colunas de maior payload) para nada.
-  const {
-    data: traces,
-    error: erroTraces,
-    count: totalTraces,
-  } = await supabaseExternal
+  const { data: traces, error: erroTraces, count: totalTraces } = await supabaseExternal
     .from('agent_traces')
     .select('id, level, event, created_at', { count: 'exact' })
     .eq('agent_id', agentId)

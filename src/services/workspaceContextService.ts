@@ -68,10 +68,7 @@ export async function isWorkspaceOwner(workspaceId: string, userId: string): Pro
 /** Resolve full workspace summary (id + name) for the current authenticated user. */
 export async function getCurrentUserWorkspace(): Promise<{ id: string; name: string } | null> {
   try {
-    const {
-      data: { user },
-      error: userErr,
-    } = await supabase.auth.getUser();
+    const { data: { user }, error: userErr } = await supabase.auth.getUser();
     if (userErr) throw userErr;
     if (!user) return null;
     const { data, error } = await supabaseExternal

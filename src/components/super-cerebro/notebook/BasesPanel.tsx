@@ -40,7 +40,6 @@ import {
 } from '@/components/ui/table';
 import { Plus, Trash2, Save, Table as TableIcon, Filter, ArrowUpDown } from 'lucide-react';
 import { toast } from 'sonner';
-import { formatDateTimeCompact } from '@/lib/format';
 
 const OPERATORS: { value: Operator; label: string; needsValue: boolean }[] = [
   { value: 'eq', label: 'igual a', needsValue: true },
@@ -59,7 +58,7 @@ function formatCell(v: unknown): string {
   if (v == null) return '—';
   if (Array.isArray(v)) return v.join(', ');
   if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(v)) {
-    return formatDateTimeCompact(new Date(v));
+    return new Date(v).toLocaleString('pt-BR');
   }
   return String(v);
 }

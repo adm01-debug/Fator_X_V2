@@ -79,8 +79,7 @@ export async function listChangeRequests(workspaceId: string): Promise<ChangeReq
     .from('change_requests')
     .select('*')
     .eq('workspace_id', workspaceId)
-    .order('created_at', { ascending: false })
-    .limit(GRC_PAGE_SIZE);
+    .order('created_at', { ascending: false }).limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data ?? []) as ChangeRequest[];
 }
@@ -90,8 +89,7 @@ export async function listFreezeWindows(workspaceId: string): Promise<FreezeWind
     .from('freeze_windows')
     .select('*')
     .eq('workspace_id', workspaceId)
-    .order('starts_at', { ascending: true })
-    .limit(GRC_PAGE_SIZE);
+    .order('starts_at', { ascending: true }).limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data ?? []) as FreezeWindow[];
 }
@@ -101,8 +99,7 @@ export async function listApprovals(changeId: string): Promise<ChangeApproval[]>
     .from('change_approvals')
     .select('*')
     .eq('change_id', changeId)
-    .order('decided_at', { ascending: false })
-    .limit(GRC_PAGE_SIZE);
+    .order('decided_at', { ascending: false }).limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data ?? []) as ChangeApproval[];
 }

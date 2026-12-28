@@ -12,10 +12,7 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
 const fonte = () =>
-  readFileSync(
-    resolve(process.cwd(), 'src/components/monitoring/MiddlewarePipelinePanel.tsx'),
-    'utf8',
-  );
+  readFileSync(resolve(process.cwd(), 'src/components/monitoring/MiddlewarePipelinePanel.tsx'), 'utf8');
 
 describe('MiddlewarePipelinePanel (etapa 188)', () => {
   it('todo id ligado no estado inicial existe no catalogo', () => {

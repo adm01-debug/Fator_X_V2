@@ -17,7 +17,6 @@ import {
   situacaoExclusao,
   type SituacaoExclusao,
 } from '@/services/dataDeletionRequestsService';
-import { formatDateTimeCompact } from '@/lib/format';
 
 const ROTULO: Record<SituacaoExclusao, string> = {
   concluida: 'concluída',
@@ -27,7 +26,7 @@ const ROTULO: Record<SituacaoExclusao, string> = {
 
 function quando(iso: string | null): string {
   if (!iso) return '—';
-  return formatDateTimeCompact(new Date(iso));
+  return new Date(iso).toLocaleString('pt-BR');
 }
 
 export function DataDeletionRequestsPanel() {

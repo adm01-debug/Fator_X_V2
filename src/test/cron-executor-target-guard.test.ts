@@ -53,9 +53,7 @@ describe('webhook — URL publica em https, sem credencial', () => {
 
   it('recusa o proprio host do Supabase e URL com credencial', () => {
     expect(webhookTargetError(`${SUPABASE}/functions/v1/x`, SUPABASE)).not.toBeNull();
-    expect(
-      webhookTargetError('https://user:senha@hooks.cliente.com/cron', SUPABASE),
-    ).not.toBeNull();
+    expect(webhookTargetError('https://user:senha@hooks.cliente.com/cron', SUPABASE)).not.toBeNull();
     expect(webhookTargetError('nao-e-url', SUPABASE)).not.toBeNull();
   });
 
@@ -68,10 +66,7 @@ describe('webhook — URL publica em https, sem credencial', () => {
 
 describe('cron-executor usa o guard nos dois ramos', () => {
   it('valida o nome antes de montar a URL da function', () => {
-    const src = readFileSync(
-      resolve(process.cwd(), 'supabase/functions/cron-executor/index.ts'),
-      'utf8',
-    );
+    const src = readFileSync(resolve(process.cwd(), 'supabase/functions/cron-executor/index.ts'), 'utf8');
     const ramo = src.slice(src.indexOf("case 'edge_function'"), src.indexOf("case 'webhook'"));
     expect(ramo).toMatch(/isKnownEdgeFunction\(schedule\.target_id, knownFunctions\)/);
     expect(ramo.indexOf('isKnownEdgeFunction')).toBeLessThan(ramo.indexOf('fetchWithTimeout'));
@@ -79,10 +74,7 @@ describe('cron-executor usa o guard nos dois ramos', () => {
   });
 
   it('valida a URL antes de disparar o webhook', () => {
-    const src = readFileSync(
-      resolve(process.cwd(), 'supabase/functions/cron-executor/index.ts'),
-      'utf8',
-    );
+    const src = readFileSync(resolve(process.cwd(), 'supabase/functions/cron-executor/index.ts'), 'utf8');
     const ramo = src.slice(src.indexOf("case 'webhook'"), src.indexOf("case 'workflow'"));
     expect(ramo).toMatch(/webhookTargetError\(schedule\.target_id, supabaseUrl\)/);
     expect(ramo.indexOf('webhookTargetError')).toBeLessThan(ramo.indexOf('fetchWithTimeout'));

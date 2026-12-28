@@ -22,7 +22,6 @@ import {
   validateAccess,
 } from '@/services/accessControlService';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
-import { formatDateTimeCompact } from '@/lib/format';
 
 const COMMON_COUNTRIES: Array<{ code: string; name: string }> = [
   { code: 'BR', name: 'Brasil' },
@@ -388,7 +387,7 @@ function BlockedLogPanel({ workspaceId }: { workspaceId: string }) {
               )}
             </div>
             <p className="mt-1 text-meta text-muted-foreground">
-              {formatDateTimeCompact(new Date(e.created_at))}
+              {new Date(e.created_at).toLocaleString('pt-BR')}
               {e.user_agent && <span className="ml-2 truncate">· {e.user_agent.slice(0, 60)}</span>}
             </p>
           </div>

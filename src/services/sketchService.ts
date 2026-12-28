@@ -2,10 +2,7 @@
  * sketchService — persistência local de sketches (Excalidraw-lite) por nota.
  * Uma sketch é um array de strokes; cada stroke = pontos + cor + espessura.
  */
-export interface SketchPoint {
-  x: number;
-  y: number;
-}
+export interface SketchPoint { x: number; y: number }
 export interface SketchStroke {
   color: string;
   width: number;
@@ -17,8 +14,8 @@ export interface SketchData {
   updatedAt: string;
 }
 
-const KEY_PREFIX = 'sc.sketch.';
-export const SKETCH_EVENT = 'cerebro:sketch-changed';
+const KEY_PREFIX = "sc.sketch.";
+export const SKETCH_EVENT = "cerebro:sketch-changed";
 
 function keyOf(noteId: string) {
   return `${KEY_PREFIX}${noteId}`;

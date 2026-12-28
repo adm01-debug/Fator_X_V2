@@ -3,7 +3,6 @@
  * Sem rede. Inclui subscribe simples para refletir mudanças na UI.
  */
 import type { SimulationSummary } from './agentTestSimulationService';
-import { formatDateTimeCompact } from '@/lib/format';
 
 export interface SavedTestRun {
   id: string;
@@ -47,7 +46,7 @@ export function saveRun(input: {
   const run: SavedTestRun = {
     id: `run_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
     agentId: input.agentId,
-    name: input.name.trim() || `Run ${formatDateTimeCompact(new Date())}`,
+    name: input.name.trim() || `Run ${new Date().toLocaleString('pt-BR')}`,
     savedAt: new Date().toISOString(),
     prompt: input.prompt,
     summary: input.summary,

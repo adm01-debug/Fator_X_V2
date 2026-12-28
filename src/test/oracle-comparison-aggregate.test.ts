@@ -31,7 +31,7 @@ function pickWinner(runs: MockRun[]): MockRun['mode'] | null {
   const successful = runs.filter((r) => r.status === 'success' && r.result);
   if (successful.length === 0) return null;
   return successful.reduce((best, r) =>
-    (r.result!.confidence_score ?? 0) > (best.result!.confidence_score ?? 0) ? r : best,
+    (r.result!.confidence_score ?? 0) > (best.result!.confidence_score ?? 0) ? r : best
   ).mode;
 }
 
@@ -43,7 +43,7 @@ function aggregate(runs: MockRun[]) {
       tokens: acc.tokens + (r.result?.metrics?.total_tokens ?? 0),
       avgLatency: acc.avgLatency + r.duration_ms,
     }),
-    { cost: 0, tokens: 0, avgLatency: 0 },
+    { cost: 0, tokens: 0, avgLatency: 0 }
   );
   if (successful.length > 0) sum.avgLatency = sum.avgLatency / successful.length;
   return sum;
@@ -54,7 +54,7 @@ const successfulRun = (
   conf: number,
   cost: number,
   tokens: number,
-  duration: number,
+  duration: number
 ): MockRun => ({
   mode,
   status: 'success',
@@ -143,7 +143,9 @@ describe('Oracle Comparison — aggregate', () => {
 describe('Oracle Comparison — export shape', () => {
   it('export payload has expected fields', () => {
     const query = 'test question';
-    const runs: MockRun[] = [successfulRun('council', 0.8, 0.01, 100, 1000)];
+    const runs: MockRun[] = [
+      successfulRun('council', 0.8, 0.01, 100, 1000),
+    ];
     const payload = {
       query,
       timestamp: new Date().toISOString(),

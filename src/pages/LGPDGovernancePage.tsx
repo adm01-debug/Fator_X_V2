@@ -12,6 +12,7 @@ import { useRBAC } from '@/hooks/useRBAC';
 import { getWorkspaceId } from '@/lib/agentService';
 import { ConsentPanel } from '@/components/lgpd/ConsentPanel';
 import { PrivacyRightsPanel } from '@/components/lgpd/PrivacyRightsPanel';
+import { formatDate } from '@/lib/format';
 import {
   DSAR_DEADLINE_DAYS,
   createProcessingOperation,
@@ -36,7 +37,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { formatDate } from '@/lib/format';
 
 const REQUEST_LABELS: Record<SubjectRequestType, string> = {
   access: 'Acesso aos dados (Art. 18 I)',

@@ -38,15 +38,9 @@ export function ResearchProgress({ depth, maxIterations, startedAt }: ResearchPr
   const iterMs = ITER_MS[depth];
   const currentIter = Math.min(maxIterations, Math.floor(elapsed / iterMs) + 1);
   const iterElapsed = elapsed % iterMs;
-  const stageIdx = Math.min(
-    STAGE_LABELS.length - 1,
-    Math.floor((iterElapsed / iterMs) * STAGE_LABELS.length),
-  );
+  const stageIdx = Math.min(STAGE_LABELS.length - 1, Math.floor((iterElapsed / iterMs) * STAGE_LABELS.length));
   const iterProgress = Math.min(100, (iterElapsed / iterMs) * 100);
-  const totalProgress = Math.min(
-    95,
-    ((currentIter - 1) / maxIterations) * 100 + iterProgress / maxIterations,
-  );
+  const totalProgress = Math.min(95, ((currentIter - 1) / maxIterations) * 100 + iterProgress / maxIterations);
 
   const StageIcon = STAGE_LABELS[stageIdx].icon;
 
@@ -109,8 +103,7 @@ export function ResearchProgress({ depth, maxIterations, startedAt }: ResearchPr
         <div className="flex items-center gap-2 text-meta text-muted-foreground">
           <FileText className="h-3.5 w-3.5" />
           <span>
-            Estágio {stageIdx + 1}/{STAGE_LABELS.length} desta iteração · Síntese final ao concluir
-            todos os ciclos.
+            Estágio {stageIdx + 1}/{STAGE_LABELS.length} desta iteração · Síntese final ao concluir todos os ciclos.
           </span>
         </div>
       </div>

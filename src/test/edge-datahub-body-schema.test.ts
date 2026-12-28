@@ -14,7 +14,7 @@ describe('datahub-query: schema do body', () => {
   const fonte = readFileSync(join(EDGES, 'datahub-query/index.ts'), 'utf8');
 
   it('recusa update_field sem field', () => {
-    expect(fonte).toContain('Missing required: field');
+    expect(fonte).toContain("Missing required: field");
   });
 
   it('declara no schema os campos lidos pelo handler', () => {
@@ -23,7 +23,9 @@ describe('datahub-query: schema do body', () => {
       fonte.indexOf('.passthrough()'),
     );
     for (const campo of ['entity', 'field', 'value', 'record_id', 'page', 'search']) {
-      expect(schema, `schema do body sem "${campo}"`).toMatch(new RegExp(`\\b${campo}:`));
+      expect(schema, `schema do body sem "${campo}"`).toMatch(
+        new RegExp(`\\b${campo}:`),
+      );
     }
   });
 

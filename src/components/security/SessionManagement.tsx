@@ -4,7 +4,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { getActiveSessions, signOutOtherSessions, getAuthUser } from '@/services/securityService';
-import { formatDateTimeCompact } from '@/lib/format';
 
 function parseDevice(ua: string) {
   if (ua.includes('iPhone') || ua.includes('Android'))
@@ -79,7 +78,7 @@ export function SessionManagement() {
                   <p className="text-meta text-muted-foreground flex items-center gap-2">
                     <Globe className="h-3 w-3 inline" /> Sessão ativa •{' '}
                     <Clock className="h-3 w-3 inline" />{' '}
-                    {formatDateTimeCompact(new Date(s.lastActive))}
+                    {new Date(s.lastActive).toLocaleString('pt-BR')}
                   </p>
                 </div>
               </div>

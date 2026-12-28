@@ -44,7 +44,7 @@ function formatRelative(ts: number): string {
   return `${Math.floor(diff / 3_600_000)}h atrás`;
 }
 
-function RealTimeCostStream() {
+export function RealTimeCostStream() {
   const [events, setEvents] = useState<StreamEvent[]>([]);
   const [paused, setPaused] = useState(false);
   const [connected, setConnected] = useState(false);

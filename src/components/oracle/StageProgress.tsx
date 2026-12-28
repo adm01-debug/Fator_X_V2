@@ -19,16 +19,12 @@ export function StageProgress({ mode, currentStage }: StageProgressProps) {
             {!store.error ? (
               <>
                 <Loader2 className="h-4 w-4 text-primary animate-spin" />
-                <span className="text-body-sm font-bold text-foreground">
-                  {stageLabel || 'Processando...'}
-                </span>
+                <span className="text-body-sm font-bold text-foreground">{stageLabel || 'Processando...'}</span>
               </>
             ) : (
               <>
                 <AlertTriangle className="h-4 w-4 text-destructive" />
-                <span className="text-body-sm font-bold text-destructive">
-                  Falha crítica no estágio
-                </span>
+                <span className="text-body-sm font-bold text-destructive">Falha crítica no estágio</span>
               </>
             )}
           </div>
@@ -41,7 +37,7 @@ export function StageProgress({ mode, currentStage }: StageProgressProps) {
           {stages.map((stage, i) => {
             const isCompleted = currentStage > i + 1;
             const isCurrent = currentStage === i + 1;
-
+            
             return (
               <div key={stage} className="flex items-center gap-2 flex-1">
                 <div
@@ -55,11 +51,11 @@ export function StageProgress({ mode, currentStage }: StageProgressProps) {
                 >
                   {isCompleted ? <CheckCircle2 className="h-5 w-5" /> : i + 1}
                 </div>
-
+                
                 {i < stages.length - 1 && (
                   <div className="flex-1 px-1">
                     <div className="relative h-1 w-full bg-secondary/50 rounded-full overflow-hidden">
-                      <div
+                      <div 
                         className={`absolute inset-y-0 left-0 bg-primary transition-all duration-200 ${isCompleted ? 'w-full' : isCurrent ? 'w-1/2 animate-pulse' : 'w-0'}`}
                       />
                     </div>

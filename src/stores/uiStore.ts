@@ -37,6 +37,6 @@ export const useUIStore = create<UIState>()(
       toggleCommandPalette: () => set((s) => ({ commandPaletteOpen: !s.commandPaletteOpen })),
       setOnboardingComplete: (done) => set({ onboardingComplete: done }),
     }),
-    { name: 'nexus-ui-preferences' },
-  ),
+    { name: 'nexus-ui-preferences' }
+  )
 );

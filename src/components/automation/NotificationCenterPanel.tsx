@@ -32,7 +32,6 @@ import {
 } from '@/services/notificationEngineService';
 import { toast } from 'sonner';
 import { MultiChannelComposer } from './MultiChannelComposer';
-import { formatDateTimeCompact } from '@/lib/format';
 
 const CHANNEL_ICONS: Record<string, typeof Bell> = {
   email: Mail,
@@ -325,7 +324,7 @@ export function NotificationCenterPanel() {
                       {n.status}
                     </span>
                     <p className="text-meta text-muted-foreground">
-                      {n.sent_at ? formatDateTimeCompact(new Date(n.sent_at)) : '—'}
+                      {n.sent_at ? new Date(n.sent_at).toLocaleString('pt-BR') : '—'}
                     </p>
                   </div>
                 </CardContent>

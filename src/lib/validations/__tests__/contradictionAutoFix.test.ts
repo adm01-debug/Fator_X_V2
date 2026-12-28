@@ -10,7 +10,10 @@
  * tokens (stopwords like "responda" / "portugues" are filtered).
  */
 import { describe, it, expect } from 'vitest';
-import { detectPromptContradictions, countContradictions } from '../promptContradictions';
+import {
+  detectPromptContradictions,
+  countContradictions,
+} from '../promptContradictions';
 import {
   buildContradictionAutoFixes,
   applyAllContradictionFixes,

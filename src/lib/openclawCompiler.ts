@@ -23,15 +23,13 @@ export interface OpenclawManifest {
 }
 
 function slug(s: string): string {
-  return (
-    (s ?? '')
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/(^-|-$)/g, '')
-      .slice(0, 60) || 'agent'
-  );
+  return (s ?? '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '')
+    .slice(0, 60) || 'agent';
 }
 
 function toneLine(a: AgentConfig): string {
@@ -95,8 +93,12 @@ function buildAgentsMd(a: AgentConfig): string {
     `- Input máx: ${a.input_max_length} chars`,
     `- Output máx: ${a.output_max_length} chars`,
     `- Budget de tokens por sessão: ${a.token_budget_per_session}`,
-    a.allowed_domains?.length ? `- Domínios permitidos: ${a.allowed_domains.join(', ')}` : '',
-    a.blocked_topics?.length ? `- Tópicos bloqueados: ${a.blocked_topics.join(', ')}` : '',
+    a.allowed_domains?.length
+      ? `- Domínios permitidos: ${a.allowed_domains.join(', ')}`
+      : '',
+    a.blocked_topics?.length
+      ? `- Tópicos bloqueados: ${a.blocked_topics.join(', ')}`
+      : '',
   ]
     .filter(Boolean)
     .join('\n');

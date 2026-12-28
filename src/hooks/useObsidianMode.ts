@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from "react";
 
-const STORAGE_KEY = 'nexus.obsidianMode';
+const STORAGE_KEY = "nexus.obsidianMode";
 
 function readInitial(): boolean {
-  if (typeof window === 'undefined') return false;
+  if (typeof window === "undefined") return false;
   try {
-    return window.localStorage.getItem(STORAGE_KEY) === 'on';
+    return window.localStorage.getItem(STORAGE_KEY) === "on";
   } catch {
     return false;
   }
@@ -21,7 +21,7 @@ export function useObsidianMode() {
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_KEY, enabled ? 'on' : 'off');
+      window.localStorage.setItem(STORAGE_KEY, enabled ? "on" : "off");
     } catch {
       /* storage indisponível — silencioso */
     }

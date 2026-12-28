@@ -85,8 +85,7 @@ export async function listVendors(workspaceId: string): Promise<Vendor[]> {
     .select('*')
     .eq('workspace_id', workspaceId)
     .order('criticality', { ascending: true })
-    .order('name', { ascending: true })
-    .limit(GRC_PAGE_SIZE);
+    .order('name', { ascending: true }).limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data || []) as Vendor[];
 }
@@ -106,8 +105,7 @@ export async function listAssessments(vendorId: string): Promise<VendorAssessmen
     .from('vendor_assessments')
     .select('*')
     .eq('vendor_id', vendorId)
-    .order('assessed_at', { ascending: false })
-    .limit(GRC_PAGE_SIZE);
+    .order('assessed_at', { ascending: false }).limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data || []) as VendorAssessment[];
 }
@@ -117,8 +115,7 @@ export async function listDocuments(vendorId: string): Promise<VendorDocument[]>
     .from('vendor_documents')
     .select('*')
     .eq('vendor_id', vendorId)
-    .order('uploaded_at', { ascending: false })
-    .limit(GRC_PAGE_SIZE);
+    .order('uploaded_at', { ascending: false }).limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data || []) as VendorDocument[];
 }

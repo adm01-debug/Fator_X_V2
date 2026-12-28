@@ -135,7 +135,9 @@ export async function listWorkflowSummaries(
         status: (r.status as string | null) ?? null,
         created_at: (r.created_at as string | null) ?? null,
         step_count: agregado?.[0]?.count ?? 0,
-        ...(incluirConfig ? { config: (r.config as WorkflowSummary['config']) ?? null } : {}),
+        ...(incluirConfig
+          ? { config: (r.config as WorkflowSummary["config"]) ?? null }
+          : {}),
       };
     }),
     total: count ?? (data ?? []).length,

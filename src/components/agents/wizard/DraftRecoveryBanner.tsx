@@ -29,7 +29,7 @@ function discardCopy(name: string) {
   };
 }
 
-interface DraftSummary {
+export interface DraftSummary {
   name: string;
   hasIdentity: boolean;
   hasType: boolean;
@@ -37,7 +37,7 @@ interface DraftSummary {
   hasPrompt: boolean;
 }
 
-interface DraftBannerEntry {
+export interface DraftBannerEntry {
   id: string;
   savedAt: string;
   summary: DraftSummary;
@@ -46,7 +46,7 @@ interface DraftBannerEntry {
   restoreBlockedReason?: string;
 }
 
-type RestoreMode = 'full' | 'partial';
+export type RestoreMode = 'full' | 'partial';
 
 interface DraftRecoveryBannerProps {
   drafts: DraftBannerEntry[];
@@ -516,7 +516,7 @@ function CompletionMeter({
   );
 }
 
-function DraftRecoveryBanner({
+export function DraftRecoveryBanner({
   drafts,
   onRestore,
   onDiscardOne,

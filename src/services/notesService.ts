@@ -262,9 +262,13 @@ async function fetchTitles(
   const titles = new Map<string, string>();
   for (let i = 0; i < unique.length; i += ID_BATCH) {
     const batch = unique.slice(i, i + ID_BATCH);
-    const { data, error } = await supabaseExternal.from(table).select('id,title').in('id', batch);
+    const { data, error } = await supabaseExternal
+      .from(table)
+      .select('id,title')
+      .in('id', batch);
     if (error) throw error;
-    for (const r of (data ?? []) as Array<{ id: string; title: string }>) titles.set(r.id, r.title);
+    for (const r of (data ?? []) as Array<{ id: string; title: string }>)
+      titles.set(r.id, r.title);
   }
   return titles;
 }

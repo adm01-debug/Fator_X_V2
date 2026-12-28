@@ -81,21 +81,16 @@ export function ManualCopyDialog({
         <DialogHeader>
           <DialogTitle>Copiar manualmente</DialogTitle>
           <DialogDescription>
-            {reason ?? 'Não foi possível acessar a área de transferência automaticamente.'}{' '}
-            Selecione o texto abaixo e use{' '}
-            <kbd className="px-1.5 py-0.5 rounded border bg-muted text-meta font-mono">Ctrl</kbd> +{' '}
-            <kbd className="px-1.5 py-0.5 rounded border bg-muted text-meta font-mono">C</kbd> (ou{' '}
-            <kbd className="px-1.5 py-0.5 rounded border bg-muted text-meta font-mono">⌘</kbd> +{' '}
-            <kbd className="px-1.5 py-0.5 rounded border bg-muted text-meta font-mono">C</kbd>) para
-            copiar.
+            {reason ?? 'Não foi possível acessar a área de transferência automaticamente.'}
+            {' '}Selecione o texto abaixo e use <kbd className="px-1.5 py-0.5 rounded border bg-muted text-meta font-mono">Ctrl</kbd>
+            {' '}+ <kbd className="px-1.5 py-0.5 rounded border bg-muted text-meta font-mono">C</kbd>
+            {' '}(ou <kbd className="px-1.5 py-0.5 rounded border bg-muted text-meta font-mono">⌘</kbd>
+            {' '}+ <kbd className="px-1.5 py-0.5 rounded border bg-muted text-meta font-mono">C</kbd>) para copiar.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-2">
-          <label
-            className="text-meta font-medium text-muted-foreground"
-            htmlFor="manual-copy-textarea"
-          >
+          <label className="text-meta font-medium text-muted-foreground" htmlFor="manual-copy-textarea">
             {label}
           </label>
           <textarea

@@ -34,17 +34,9 @@ describe('i18n translations', () => {
 
   it('covers all major namespaces', () => {
     const required = [
-      'nav.dashboard',
-      'action.save',
-      'common.loading',
-      'error.generic',
-      'agents.title',
-      'workflows.title',
-      'oracle.title',
-      'billing.title',
-      'datahub.title',
-      'monitoring.title',
-      'settings.title',
+      'nav.dashboard', 'action.save', 'common.loading', 'error.generic',
+      'agents.title', 'workflows.title', 'oracle.title', 'billing.title',
+      'datahub.title', 'monitoring.title', 'settings.title',
     ];
     for (const locale of SUPPORTED_LOCALES) {
       for (const key of required) {

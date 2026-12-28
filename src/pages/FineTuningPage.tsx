@@ -47,7 +47,6 @@ import {
 } from '@/services/fineTuningService';
 import { logger } from '@/lib/logger';
 import { toastError } from '@/lib/feedback';
-import { formatDateTimeCompact } from '@/lib/format';
 
 const BASE_MODELS: Record<string, string> = {
   llama: 'meta-llama/Llama-3.1-8B-Instruct',
@@ -643,7 +642,7 @@ export default function FineTuningPage() {
                 </div>
                 <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-meta text-muted-foreground font-mono">
                   <span>{r.base_model.split('/').pop()}</span>
-                  <span>{formatDateTimeCompact(new Date(r.created_at))}</span>
+                  <span>{new Date(r.created_at).toLocaleString('pt-BR')}</span>
                   {r.result_model_id && <span>{r.result_model_id}</span>}
                 </div>
                 {r.error && <div className="text-meta text-destructive">{r.error}</div>}

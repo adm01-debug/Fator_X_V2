@@ -16,7 +16,6 @@ import {
   Zap,
   type LucideIcon,
 } from 'lucide-react';
-import { formatDateTimeCompact } from '@/lib/format';
 
 export function RoutingEventsMonitor() {
   const {
@@ -128,7 +127,7 @@ export function RoutingEventsMonitor() {
                           </span>
                         </div>
                         <p className="text-meta text-muted-foreground">
-                          {formatDateTimeCompact(new Date(e.received_at))}
+                          {new Date(e.received_at).toLocaleString('pt-BR')}
                         </p>
                       </div>
                       <div className="flex items-center gap-4">
@@ -191,7 +190,7 @@ export function RoutingEventsMonitor() {
                         <div className="flex items-center gap-2 text-meta text-muted-foreground">
                           <span>{e.from_phone}</span>
                           <span className="opacity-40">•</span>
-                          <span>{formatDateTimeCompact(new Date(e.received_at))}</span>
+                          <span>{new Date(e.received_at).toLocaleString('pt-BR')}</span>
                         </div>
                       </div>
                       <div className="flex items-center gap-4">

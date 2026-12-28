@@ -3,7 +3,10 @@
  * Cobre ranges, coerção, mensagens PT-BR e agregação de erros por campo.
  */
 import { describe, it, expect } from 'vitest';
-import { researchConfigSchema, validateResearchConfig } from '@/lib/validations/researchConfig';
+import {
+  researchConfigSchema,
+  validateResearchConfig,
+} from '@/lib/validations/researchConfig';
 
 const validDraft = {
   defaultDepth: 'standard' as const,

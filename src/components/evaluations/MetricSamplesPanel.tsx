@@ -14,11 +14,10 @@ import { Button } from '@/components/ui/button';
 import { EstadoObjetoBanco } from '@/components/shared/EstadoObjetoBanco';
 import { useWorkspaceId } from '@/hooks/use-data';
 import { listarAmostrasDeMetrica, mediaDosScores } from '@/services/backendGapsService';
-import { formatDateTimeCompact } from '@/lib/format';
 
 function quando(iso: string | null): string {
   if (!iso) return '—';
-  return formatDateTimeCompact(new Date(iso));
+  return new Date(iso).toLocaleString('pt-BR');
 }
 
 export function MetricSamplesPanel() {

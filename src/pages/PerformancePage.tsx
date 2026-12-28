@@ -19,7 +19,6 @@ import { DbHealthCard } from '@/components/admin/DbHealthCard';
 import { DbHealthTimeseriesCard } from '@/components/admin/DbHealthTimeseriesCard';
 import { DetectorSloCard } from '@/components/admin/DetectorSloCard';
 import { toast } from 'sonner';
-import { formatDateTimeCompact } from '@/lib/format';
 
 interface SlowAlert {
   id: string;
@@ -154,7 +153,7 @@ export default function PerformancePage() {
                     {a.resolved_at && <Badge variant="secondary">resolvido</Badge>}
                   </div>
                   <span className="text-muted-foreground">
-                    {formatDateTimeCompact(new Date(a.created_at))}
+                    {new Date(a.created_at).toLocaleString('pt-BR')}
                   </span>
                 </div>
                 <code className="block text-meta text-muted-foreground line-clamp-3">

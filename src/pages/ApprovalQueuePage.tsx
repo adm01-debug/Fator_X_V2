@@ -15,7 +15,6 @@ import {
 import { toast } from 'sonner';
 import { handleKeyboardClick } from '@/lib/a11y';
 import { toastError } from '@/lib/feedback';
-import { formatDateTimeCompact } from '@/lib/format';
 
 function espera(inicio?: string | null): string {
   if (!inicio) return 'Aguardando aprovação';
@@ -152,7 +151,7 @@ export default function ApprovalQueuePage() {
                     ) : null}
                   </div>
                   <span className="shrink-0 whitespace-nowrap text-meta text-muted-foreground">
-                    {run.started_at ? formatDateTimeCompact(new Date(run.started_at)) : ''}
+                    {run.started_at ? new Date(run.started_at).toLocaleString('pt-BR') : ''}
                   </span>
                 </div>
                 {/* E085: decidir sem precisar abrir o cartão; o detalhe só acrescenta o feedback. */}

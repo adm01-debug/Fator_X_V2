@@ -32,7 +32,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { formatDateTimeCompact } from '@/lib/format';
 
 const STATUS_LABEL: Record<string, string> = {
   active: 'Ativo',
@@ -297,7 +296,7 @@ export function CronSchedulerPanel() {
                           ? describeCronExpression(s.cron_expression)
                           : s.frequency}
                         {s.next_run_at &&
-                          ` • Próx: ${formatDateTimeCompact(new Date(s.next_run_at))}`}
+                          ` • Próx: ${new Date(s.next_run_at).toLocaleString('pt-BR')}`}
                       </p>
                     </div>
                   </div>

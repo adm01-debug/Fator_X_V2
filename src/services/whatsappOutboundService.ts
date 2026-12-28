@@ -17,7 +17,7 @@
  */
 import { logger } from '@/lib/logger';
 import { withTrace } from '@/lib/tracing';
-import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';;
 import { classifyWhatsAppTarget } from '@/lib/whatsappTarget';
 
 export type WhatsAppProvider = 'twilio' | 'meta' | 'zapi' | 'evolution';

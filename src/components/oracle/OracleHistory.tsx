@@ -25,7 +25,7 @@ import {
 } from '@/stores/oracleStore';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
-import { formatDateTimeCompact, formatNumber } from '@/lib/format';
+import { formatNumber } from '@/lib/format';
 
 interface OracleHistoryProps {
   onClose?: () => void;
@@ -206,7 +206,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
                         </Badge>
                       )}
                       <span className="text-meta text-muted-foreground">
-                        {formatDateTimeCompact(new Date(entry.created_at))}
+                        {new Date(entry.created_at).toLocaleString('pt-BR')}
                       </span>
                     </div>
                   </div>

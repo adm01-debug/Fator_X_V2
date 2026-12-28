@@ -28,7 +28,6 @@ import { useAuth } from '@/contexts/AuthContext';
 import type { DbRow } from '@/types/dbRow';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { toastError } from '@/lib/feedback';
-import { formatDateTimeCompact } from '@/lib/format';
 
 export default function PublicForumPage() {
   const { slug, threadId } = useParams<{ slug: string; threadId?: string }>();
@@ -294,7 +293,7 @@ function ThreadView({
           {thread.title}
         </h2>
         <div className="text-meta text-muted-foreground mb-4">
-          por {thread.author_name} • {formatDateTimeCompact(new Date(thread.created_at))}
+          por {thread.author_name} • {new Date(thread.created_at).toLocaleString('pt-BR')}
         </div>
         <div className="text-foreground whitespace-pre-wrap">{thread.body}</div>
       </div>
@@ -312,7 +311,7 @@ function ThreadView({
             </Badge>
           )}
           <div className="text-meta text-muted-foreground mb-2">
-            {p.author_name} • {formatDateTimeCompact(new Date(p.created_at))}
+            {p.author_name} • {new Date(p.created_at).toLocaleString('pt-BR')}
           </div>
           <div className="text-foreground whitespace-pre-wrap">{p.body}</div>
           {user?.id === thread.author_id && !p.is_answer && !thread.is_resolved && (

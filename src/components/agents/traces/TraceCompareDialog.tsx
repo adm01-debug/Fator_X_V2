@@ -19,7 +19,6 @@ import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import type { AgentTraceRow, TraceLevel } from '@/services/agentTracesService';
 import type { DbRow } from '@/types/dbRow';
-import { formatDateTimeCompact } from '@/lib/format';
 
 interface Props {
   open: boolean;
@@ -187,7 +186,7 @@ export function TraceCompareDialog({
               #{indexA + 1} · {traceA.event}
             </p>
             <p className="text-meta text-muted-foreground font-mono truncate">
-              {formatDateTimeCompact(new Date(traceA.created_at))}
+              {new Date(traceA.created_at).toLocaleString('pt-BR')}
             </p>
           </div>
           <div className="rounded-md border border-nexus-emerald/30 bg-nexus-emerald/5 px-3 py-1.5">
@@ -198,7 +197,7 @@ export function TraceCompareDialog({
               #{indexB + 1} · {traceB.event}
             </p>
             <p className="text-meta text-muted-foreground font-mono truncate">
-              {formatDateTimeCompact(new Date(traceB.created_at))}
+              {new Date(traceB.created_at).toLocaleString('pt-BR')}
             </p>
           </div>
         </div>

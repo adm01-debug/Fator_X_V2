@@ -1,6 +1,6 @@
 import type { OracleResult } from '@/stores/oracleStore';
 import type { jsPDF as JsPDFType } from 'jspdf';
-import { formatDateTimeCompact, formatNumber } from '@/lib/format';
+import { formatNumber } from '@/lib/format';
 
 export { downloadText } from './downloadText';
 
@@ -25,7 +25,7 @@ export function exportToMarkdown(
   chairmanModel: string,
 ): string {
   const lines: string[] = [];
-  const date = formatDateTimeCompact(new Date());
+  const date = new Date().toLocaleString('pt-BR');
 
   lines.push(`# 🔮 Resultado do Oráculo`);
   lines.push(`> ${date}\n`);
@@ -145,7 +145,7 @@ export async function exportToPdf(
   chairmanModel: string,
 ) {
   const doc = await novoDoc();
-  const date = formatDateTimeCompact(new Date());
+  const date = new Date().toLocaleString('pt-BR');
 
   // Header
   doc.setFontSize(22);

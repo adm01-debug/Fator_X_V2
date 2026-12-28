@@ -30,33 +30,11 @@ export interface SimulationPersonaResult {
 }
 
 export const SIMULATION_PERSONAS: SimulationPersona[] = [
-  {
-    id: 'cold',
-    label: 'Cliente Frio (Cetico)',
-    profile:
-      'Chegou sem intencao de compra, desconfia de tudo, faz perguntas duras sobre preco e diferenca.',
-  },
-  {
-    id: 'warm',
-    label: 'Cliente Quente (Decidido)',
-    profile:
-      'Ja comparou concorrentes, quer fechar rapido e so precisa de confirmacao de detalhes.',
-  },
-  {
-    id: 'angry',
-    label: 'Reclamante (Bravo)',
-    profile: 'Teve problema com pedido anterior, reclama da demora e quer compensacao.',
-  },
-  {
-    id: 'curious',
-    label: 'Curioso (Pesquisando)',
-    profile: 'Coleta informacao sem pressa, compara opcoes e nao tem prazo para decidir.',
-  },
-  {
-    id: 'b2b',
-    label: 'Empresa B2B',
-    profile: 'Precisa de volume, condicoes fiscais, contrato e prazo de implantacao.',
-  },
+  { id: 'cold', label: 'Cliente Frio (Cetico)', profile: 'Chegou sem intencao de compra, desconfia de tudo, faz perguntas duras sobre preco e diferenca.' },
+  { id: 'warm', label: 'Cliente Quente (Decidido)', profile: 'Ja comparou concorrentes, quer fechar rapido e so precisa de confirmacao de detalhes.' },
+  { id: 'angry', label: 'Reclamante (Bravo)', profile: 'Teve problema com pedido anterior, reclama da demora e quer compensacao.' },
+  { id: 'curious', label: 'Curioso (Pesquisando)', profile: 'Coleta informacao sem pressa, compara opcoes e nao tem prazo para decidir.' },
+  { id: 'b2b', label: 'Empresa B2B', profile: 'Precisa de volume, condicoes fiscais, contrato e prazo de implantacao.' },
 ];
 
 function clampScore(value: unknown): number {
@@ -129,8 +107,8 @@ async function runOnePersona(
 
   const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   const text =
-    (body.choices as Array<{ message?: { content?: string } }> | undefined)?.[0]?.message
-      ?.content ?? (typeof body.content === 'string' ? body.content : '');
+    (body.choices as Array<{ message?: { content?: string } }> | undefined)?.[0]?.message?.content ??
+    (typeof body.content === 'string' ? body.content : '');
   const parsed = parseJsonBlock(text);
 
   if (!parsed) {

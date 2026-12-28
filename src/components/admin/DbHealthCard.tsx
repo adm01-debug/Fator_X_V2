@@ -11,7 +11,6 @@ import { Activity, Database, Clock, AlertTriangle, Sparkles } from 'lucide-react
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
 import { MetricCard } from '@/components/shared/MetricCard';
-import { formatDateTimeCompact } from '@/lib/format';
 
 interface LongQuery {
   pid: number;
@@ -204,7 +203,7 @@ export function DbHealthCard() {
             </section>
 
             <p className="text-meta text-muted-foreground">
-              Capturado em {formatDateTimeCompact(new Date(data.captured_at))}
+              Capturado em {new Date(data.captured_at).toLocaleString('pt-BR')}
             </p>
           </>
         )}

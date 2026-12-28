@@ -17,7 +17,6 @@ import { useWorkspaceId } from '@/hooks/use-data';
 import { budgetService, type BudgetEvent } from '@/services/budgetService';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
-import { formatDateTimeCompact } from '@/lib/format';
 
 const EVENT_LABEL: Record<
   BudgetEvent['event_type'],
@@ -295,7 +294,7 @@ export default function BudgetSettingsPage() {
                       </span>
                     </div>
                     <span className="text-meta text-muted-foreground">
-                      {formatDateTimeCompact(new Date(e.triggered_at))}
+                      {new Date(e.triggered_at).toLocaleString('pt-BR')}
                     </span>
                   </div>
                 );

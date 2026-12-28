@@ -50,7 +50,10 @@ export function listBookmarks(sessionId: string): TraceBookmark[] {
   return all[sessionId] ?? [];
 }
 
-export function upsertBookmark(sessionId: string, bookmark: TraceBookmark): TraceBookmark[] {
+export function upsertBookmark(
+  sessionId: string,
+  bookmark: TraceBookmark,
+): TraceBookmark[] {
   if (!sessionId || !bookmark.traceId) return [];
   const all = readAll();
   const list = all[sessionId] ?? [];
@@ -84,6 +87,9 @@ export function removeBookmark(sessionId: string, traceId: string): TraceBookmar
   return updated;
 }
 
-export function findBookmark(sessionId: string, traceId: string): TraceBookmark | undefined {
+export function findBookmark(
+  sessionId: string,
+  traceId: string,
+): TraceBookmark | undefined {
   return listBookmarks(sessionId).find((b) => b.traceId === traceId);
 }

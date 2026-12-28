@@ -20,10 +20,16 @@ import {
   type BundlePayload,
   type EncryptedBundle,
   type ReconciliationPlan,
-} from '@/services/e2eeService';
-import { logger } from '@/lib/logger';
+} from "@/services/e2eeService";
+import { logger } from "@/lib/logger";
 
-export type AutoSyncPhase = 'disabled' | 'idle' | 'running' | 'success' | 'error' | 'conflicts';
+export type AutoSyncPhase =
+  | "disabled"
+  | "idle"
+  | "running"
+  | "success"
+  | "error"
+  | "conflicts";
 
 export interface AutoSyncStatus {
   notebookId: string;
@@ -41,7 +47,7 @@ export interface AutoSyncStatus {
   intervalMs: number;
 }
 
-const CHECKPOINT_PREFIX = 'nexus.e2ee.checkpoint:';
+const CHECKPOINT_PREFIX = "nexus.e2ee.checkpoint:";
 const BASE_BACKOFF_MS = 5_000;
 const MAX_BACKOFF_MS = 5 * 60_000;
 const DEFAULT_INTERVAL_MS = 60_000;
@@ -58,7 +64,7 @@ const entries = new Map<string, Entry>();
 function makeInitial(notebookId: string, intervalMs: number): AutoSyncStatus {
   return {
     notebookId,
-    phase: 'idle',
+    phase: "idle",
     lastRunAt: null,
     lastError: null,
     attempt: 0,
@@ -81,12 +87,7 @@ function emit(entry: Entry) {
 function getEntry(notebookId: string, intervalMs: number): Entry {
   let e = entries.get(notebookId);
   if (!e) {
-    e = {
-      status: makeInitial(notebookId, intervalMs),
-      timer: null,
-      running: false,
-      listeners: new Set(),
-    };
+    e = { status: makeInitial(notebookId, intervalMs), timer: null, running: false, listeners: new Set() };
     entries.set(notebookId, e);
   } else {
     e.status.intervalMs = intervalMs;
@@ -127,15 +128,15 @@ async function runOnce(entry: Entry): Promise<void> {
   const { notebookId } = entry.status;
   const pass = getSessionPassphrase(notebookId);
   if (!pass) {
-    entry.status.phase = 'disabled';
-    entry.status.lastError = 'Passphrase ausente na sessão.';
+    entry.status.phase = "disabled";
+    entry.status.lastError = "Passphrase ausente na sessão.";
     entry.status.nextRunAt = null;
     emit(entry);
     return;
   }
 
   entry.running = true;
-  entry.status.phase = 'running';
+  entry.status.phase = "running";
   emit(entry);
 
   try {
@@ -145,22 +146,17 @@ async function runOnce(entry: Entry): Promise<void> {
     // Round-trip: garante que a passphrase decripta o que acabamos de cifrar.
     const roundTrip = await decryptBundle(bundle, pass);
     if (roundTrip.notes.length !== payload.notes.length) {
-      throw new Error('Round-trip AES-GCM divergente — sync abortado.');
+      throw new Error("Round-trip AES-GCM divergente — sync abortado.");
     }
 
     // Compara com o último checkpoint (se houver) para reportar drift.
-    let planSummary: AutoSyncStatus['lastPlanSummary'] = {
-      insert: 0,
-      update: 0,
-      keep: 0,
-      conflicts: 0,
-    };
+    let planSummary: AutoSyncStatus["lastPlanSummary"] = { insert: 0, update: 0, keep: 0, conflicts: 0 };
     let plan: ReconciliationPlan | null = null;
     const prev = loadCheckpoint(notebookId);
     if (prev) {
       try {
         const prevPayload = await decryptBundle(prev, pass);
-        const localSlim: BundlePayload['notes'] = prevPayload.notes;
+        const localSlim: BundlePayload["notes"] = prevPayload.notes;
         plan = planReconciliation(payload, localSlim);
         planSummary = {
           insert: plan.toInsert.length,
@@ -170,7 +166,7 @@ async function runOnce(entry: Entry): Promise<void> {
         };
       } catch (e) {
         // Passphrase mudou vs checkpoint antigo? Não é fatal — apenas re-carimba.
-        logger.warn('e2ee.autosync.prev_decrypt_failed', {
+        logger.warn("e2ee.autosync.prev_decrypt_failed", {
           notebookId,
           error: e instanceof Error ? e.message : String(e),
         });
@@ -179,7 +175,7 @@ async function runOnce(entry: Entry): Promise<void> {
 
     saveCheckpoint(notebookId, bundle);
 
-    entry.status.phase = plan && plan.conflicts.length > 0 ? 'conflicts' : 'success';
+    entry.status.phase = plan && plan.conflicts.length > 0 ? "conflicts" : "success";
     entry.status.lastRunAt = new Date().toISOString();
     entry.status.lastError = null;
     entry.status.attempt = 0;
@@ -187,19 +183,11 @@ async function runOnce(entry: Entry): Promise<void> {
     scheduleNext(entry, entry.status.intervalMs);
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
-    entry.status.phase = 'error';
+    entry.status.phase = "error";
     entry.status.lastError = msg;
     entry.status.attempt += 1;
-    const backoff = Math.min(
-      MAX_BACKOFF_MS,
-      BASE_BACKOFF_MS * Math.pow(2, entry.status.attempt - 1),
-    );
-    logger.warn('e2ee.autosync.failed', {
-      notebookId,
-      attempt: entry.status.attempt,
-      backoff,
-      error: msg,
-    });
+    const backoff = Math.min(MAX_BACKOFF_MS, BASE_BACKOFF_MS * Math.pow(2, entry.status.attempt - 1));
+    logger.warn("e2ee.autosync.failed", { notebookId, attempt: entry.status.attempt, backoff, error: msg });
     scheduleNext(entry, backoff);
   } finally {
     entry.running = false;
@@ -227,7 +215,7 @@ export function stopAutoSync(notebookId: string): void {
     clearTimeout(entry.timer);
     entry.timer = null;
   }
-  entry.status.phase = 'idle';
+  entry.status.phase = "idle";
   entry.status.nextRunAt = null;
   emit(entry);
 }

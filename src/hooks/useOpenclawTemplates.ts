@@ -7,7 +7,12 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
 
 export type OpenclawTemplateCategory =
-  'vendas' | 'atendimento' | 'produtividade' | 'observabilidade' | 'conteudo' | 'pessoal';
+  | 'vendas'
+  | 'atendimento'
+  | 'produtividade'
+  | 'observabilidade'
+  | 'conteudo'
+  | 'pessoal';
 
 export interface OpenclawTemplateSkillRef {
   name: string;

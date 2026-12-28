@@ -53,7 +53,6 @@ import {
 import { logger } from '@/lib/logger';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
-import { formatDateTimeCompact } from '@/lib/format';
 
 const STATUS_VARIANTS: Record<DRDrill['status'], { label: string; cls: string }> = {
   scheduled: { label: 'Agendado', cls: 'bg-secondary text-secondary-foreground' },
@@ -435,7 +434,7 @@ export default function DRDrillsPage() {
                       <div className="flex items-center gap-4 text-meta text-muted-foreground">
                         <span className="flex items-center gap-1">
                           <Clock className="h-3 w-3" />
-                          Agendado {formatDateTimeCompact(new Date(d.scheduled_at))}
+                          Agendado {new Date(d.scheduled_at).toLocaleString('pt-BR')}
                         </span>
                         <span>{d.target_tables.length} tabela(s)</span>
                       </div>

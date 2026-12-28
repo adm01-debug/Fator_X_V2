@@ -13,16 +13,13 @@ export interface CerebroCitation {
   notebook_name?: string | null;
 }
 
-export const CITATIONS_SENTINEL = '\n\u241E';
+export const CITATIONS_SENTINEL = "\n\u241E";
 
 /**
  * Splits a raw streamed cerebro-query response into visible text and citations
  * appended by the edge function after the sentinel marker.
  */
-export function splitCitationsSentinel(raw: string): {
-  text: string;
-  citations: CerebroCitation[];
-} {
+export function splitCitationsSentinel(raw: string): { text: string; citations: CerebroCitation[] } {
   const idx = raw.lastIndexOf(CITATIONS_SENTINEL);
   if (idx === -1) return { text: raw, citations: [] };
   const text = raw.slice(0, idx);

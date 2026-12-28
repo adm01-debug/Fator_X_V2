@@ -28,7 +28,6 @@ import {
 import { useCurrentWorkspace } from '@/hooks/useCurrentWorkspace';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { toastError } from '@/lib/feedback';
-import { formatDateTimeCompact } from '@/lib/format';
 
 const TARGETS: SyntheticTarget[] = ['llm-gateway', 'agent-workflow-runner', 'health'];
 
@@ -267,7 +266,7 @@ export default function SyntheticDataPage() {
                         ? `${s.uptime_pct.toFixed(1)}% uptime · ${s.total_runs} execuções · p50 ${s.p50_latency_ms ?? '-'}ms · p95 ${s.p95_latency_ms ?? '-'}ms (${s.window_hours}h)`
                         : 'Sem histórico na janela'}
                       {c.last_run_at &&
-                        ` · última execução ${formatDateTimeCompact(new Date(c.last_run_at))}`}
+                        ` · última execução ${new Date(c.last_run_at).toLocaleString('pt-BR')}`}
                     </div>
                   </div>
                 );

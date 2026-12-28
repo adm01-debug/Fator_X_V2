@@ -96,11 +96,8 @@ export function LightBarChart({
 
   return (
     <div ref={ref} className="relative w-full" style={{ height }}>
-      <svg
-        width={width || '100%'}
-        height={inner.height + m.top + m.bottom || height}
-        className="block w-full overflow-visible"
-      >
+      <svg width={width || '100%'} height={inner.height + m.top + m.bottom || height}
+        className="block w-full overflow-visible">
         <g transform={`translate(${m.left},${m.top})`}>
           {/* Grid + Y axis */}
           {showGrid &&

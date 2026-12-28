@@ -1,8 +1,8 @@
 import { logger } from '@/lib/logger';
 import { captureException } from '@/lib/sentry';
-import { Component, type ReactNode } from 'react';
-import { AlertTriangle, RefreshCw } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Component, type ReactNode } from "react";
+import { AlertTriangle, RefreshCw } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface Props {
   children: ReactNode;
@@ -31,7 +31,7 @@ export class ErrorBoundary extends Component<Props, State> {
     const errorInfo = info.componentStack || '';
 
     // Structured error logging
-    logger.error('[ErrorBoundary] Uncaught error:', {
+    logger.error("[ErrorBoundary] Uncaught error:", {
       name: error.name,
       message: error.message,
       stack: error.stack?.split('\n').slice(0, 5).join('\n'),
@@ -49,7 +49,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   handleReset = () => {
-    this.setState((prev) => ({
+    this.setState(prev => ({
       hasError: false,
       error: null,
       retryCount: prev.retryCount + 1,
@@ -63,21 +63,12 @@ export class ErrorBoundary extends Component<Props, State> {
       const canRetry = this.state.retryCount < MAX_RETRIES;
 
       return (
-        <div
-          className="flex-1 flex items-center justify-center min-h-[60vh] p-6"
-          role="alert"
-          aria-live="assertive"
-        >
+        <div className="flex-1 flex items-center justify-center min-h-[60vh] p-6" role="alert" aria-live="assertive">
           <div className="flex flex-col items-center gap-4 max-w-md text-center">
-            <div
-              className="h-14 w-14 rounded-xl bg-destructive/10 flex items-center justify-center"
-              aria-hidden="true"
-            >
+            <div className="h-14 w-14 rounded-xl bg-destructive/10 flex items-center justify-center" aria-hidden="true">
               <AlertTriangle className="h-7 w-7 text-destructive" />
             </div>
-            <h2 className="text-title-sm font-heading font-semibold text-foreground">
-              Algo deu errado
-            </h2>
+            <h2 className="text-title-sm font-heading font-semibold text-foreground">Algo deu errado</h2>
             <p className="text-body-sm text-muted-foreground">
               {canRetry
                 ? 'Ocorreu um erro inesperado. Tente novamente ou volte para o início.'
@@ -95,33 +86,17 @@ export class ErrorBoundary extends Component<Props, State> {
             )}
             <div className="flex gap-3">
               {canRetry ? (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={this.handleReset}
-                  aria-label="Tentar renderizar novamente"
-                >
+                <Button variant="outline" size="sm" onClick={this.handleReset} aria-label="Tentar renderizar novamente">
                   <RefreshCw className="h-3.5 w-3.5 mr-1.5" aria-hidden="true" />
                   Tentar novamente ({MAX_RETRIES - this.state.retryCount} restantes)
                 </Button>
               ) : (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => window.location.reload()}
-                  aria-label="Recarregar página"
-                >
+                <Button variant="outline" size="sm" onClick={() => window.location.reload()} aria-label="Recarregar página">
                   <RefreshCw className="h-3.5 w-3.5 mr-1.5" aria-hidden="true" />
                   Recarregar página
                 </Button>
               )}
-              <Button
-                size="sm"
-                onClick={() => {
-                  window.location.href = '/';
-                }}
-                aria-label="Navegar ao início"
-              >
+              <Button size="sm" onClick={() => { window.location.href = "/"; }} aria-label="Navegar ao início">
                 Ir ao início
               </Button>
             </div>

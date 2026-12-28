@@ -180,7 +180,10 @@ export function getIncompleteLocations(prompt: string): SectionLocation[] {
  *
  * Returns `null` if the section is not present in the source prompt.
  */
-export function extractSectionFromPrompt(prompt: string, key: PromptSectionKey): string | null {
+export function extractSectionFromPrompt(
+  prompt: string,
+  key: PromptSectionKey,
+): string | null {
   const loc = locateSections(prompt).find((l) => l.key === key);
   if (!loc || loc.status === 'missing') return null;
   return prompt.slice(loc.startChar, loc.endChar).replace(/\s+$/, '');

@@ -46,6 +46,7 @@ export function enrichTemplate(t: AgentTemplateRaw): AgentTemplate {
   };
 }
 
+
 const RAW_TEMPLATES: AgentTemplateRaw[] = [
   {
     id: 'customer_support',

@@ -24,7 +24,6 @@ import {
 } from '@/services/cronSchedulerService';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { toastError } from '@/lib/feedback';
-import { formatDateTimeCompact } from '@/lib/format';
 
 interface WorkflowSchedulerTabProps {
   workflows: Array<{ id: string; name: string }>;
@@ -186,7 +185,7 @@ export function WorkflowSchedulerTab({ workflows }: WorkflowSchedulerTabProps) {
             const isActive = s.status === 'active';
             const wf = workflows.find((w) => w.id === String(s.target_id));
             const nextRun = s.next_run_at
-              ? formatDateTimeCompact(new Date(String(s.next_run_at)))
+              ? new Date(String(s.next_run_at)).toLocaleString('pt-BR')
               : '—';
             return (
               <div key={String(s.id)} className="flex items-center gap-3 p-5">

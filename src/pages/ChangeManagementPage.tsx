@@ -75,7 +75,6 @@ import {
 } from '@/services/changeManagementService';
 import { MetricCard } from '@/components/shared/MetricCard';
 import { PageHeader } from '@/components/shared/PageHeader';
-import { formatDateTimeCompact } from '@/lib/format';
 
 const TYPES: ChangeType[] = ['standard', 'normal', 'emergency'];
 const RISKS: ChangeRiskLevel[] = ['low', 'medium', 'high', 'critical'];
@@ -630,7 +629,7 @@ export default function ChangeManagementPage() {
                                     : 'text-muted-foreground'
                                 }
                               >
-                                {formatDateTimeCompact(new Date(c.scheduled_for))}
+                                {new Date(c.scheduled_for).toLocaleString('pt-BR')}
                                 {inFreeze && ' ⚠ freeze'}
                               </span>
                             ) : (
@@ -678,8 +677,8 @@ export default function ChangeManagementPage() {
                             )}
                           </TableCell>
                           <TableCell className="text-body-sm">
-                            {formatDateTimeCompact(new Date(f.starts_at))} →{' '}
-                            {formatDateTimeCompact(new Date(f.ends_at))}
+                            {new Date(f.starts_at).toLocaleString('pt-BR')} →{' '}
+                            {new Date(f.ends_at).toLocaleString('pt-BR')}
                           </TableCell>
                           <TableCell>
                             {f.allow_emergency ? (
@@ -772,7 +771,7 @@ export default function ChangeManagementPage() {
                   {selected.scheduled_for && (
                     <Field
                       label="Agendado para"
-                      value={formatDateTimeCompact(new Date(selected.scheduled_for))}
+                      value={new Date(selected.scheduled_for).toLocaleString('pt-BR')}
                     />
                   )}
                   {selected.rollback_plan && (
@@ -849,7 +848,7 @@ export default function ChangeManagementPage() {
                                   {a.decision}
                                 </Badge>
                                 <span className="text-meta text-muted-foreground">
-                                  {formatDateTimeCompact(new Date(a.decided_at))}
+                                  {new Date(a.decided_at).toLocaleString('pt-BR')}
                                 </span>
                               </div>
                               {a.comment && <p className="text-body-sm mt-1">{a.comment}</p>}
@@ -911,13 +910,13 @@ export default function ChangeManagementPage() {
                   {selected.executed_at && (
                     <Field
                       label="Executado em"
-                      value={formatDateTimeCompact(new Date(selected.executed_at))}
+                      value={new Date(selected.executed_at).toLocaleString('pt-BR')}
                     />
                   )}
                   {selected.completed_at && (
                     <Field
                       label="Concluído em"
-                      value={formatDateTimeCompact(new Date(selected.completed_at))}
+                      value={new Date(selected.completed_at).toLocaleString('pt-BR')}
                     />
                   )}
                 </TabsContent>

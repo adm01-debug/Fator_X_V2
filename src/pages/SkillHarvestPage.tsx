@@ -70,7 +70,6 @@ import {
   type HarvestBatchResult,
 } from '@/services/skillHarvestService';
 import { MetricCard } from '@/components/shared/MetricCard';
-import { formatDateTimeCompact } from '@/lib/format';
 
 const STATUS_LABEL: Record<CandidateStatus, string> = {
   pending: 'Pendente',
@@ -748,7 +747,7 @@ export default function SkillHarvestPage() {
                             {r.status}
                           </Badge>
                           <span className="text-muted-foreground">
-                            {formatDateTimeCompact(new Date(r.created_at))}
+                            {new Date(r.created_at).toLocaleString('pt-BR')}
                           </span>
                           <span className="ml-auto text-meta text-muted-foreground">
                             {r.duration_ms ? `${(r.duration_ms / 1000).toFixed(1)}s` : '—'}

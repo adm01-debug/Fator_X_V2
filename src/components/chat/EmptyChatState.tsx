@@ -11,10 +11,13 @@ export function EmptyChatState() {
       </div>
       <h2 className="text-title-sm font-semibold mb-2">Selecione um agente para começar</h2>
       <p className="text-body-sm text-muted-foreground max-w-md mb-5">
-        Suas conversas com cada agente ficam salvas na sua conta. Escolha um agente à esquerda e
-        envie a primeira mensagem.
+        Suas conversas com cada agente ficam salvas na sua conta. Escolha um agente à esquerda e envie a primeira mensagem.
       </p>
-      <Button onClick={() => navigate('/agents/new')} variant="outline" className="gap-2">
+      <Button
+        onClick={() => navigate('/agents/new')}
+        variant="outline"
+        className="gap-2"
+      >
         <Plus className="h-4 w-4" /> Criar novo agente
       </Button>
     </div>

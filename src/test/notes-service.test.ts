@@ -79,10 +79,7 @@ describe('notesService', () => {
     it('não bloqueia o salvamento quando a trilha falha, mas registra o erro', async () => {
       db.setTableResult('knowledge_links', { data: null, error: null });
       db.setTableResult('notebook_notes', { data: null, error: null });
-      db.setRpcResult('log_audit_entry', {
-        data: null,
-        error: { message: 'function does not exist' },
-      });
+      db.setRpcResult('log_audit_entry', { data: null, error: { message: 'function does not exist' } });
       const { syncNoteLinks } = await import('@/services/notesService');
 
       await expect(syncNoteLinks(NOTA)).resolves.toBeUndefined();

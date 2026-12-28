@@ -90,7 +90,6 @@ import { cn } from '@/lib/utils';
 import { logger } from '@/lib/logger';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { toast } from 'sonner';
-import { formatDateTimeCompact } from '@/lib/format';
 
 const FILTROS: Array<{ value: CurationFeedFilter; label: string }> = [
   { value: 'all', label: 'Tudo' },
@@ -534,7 +533,7 @@ export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsP
                   <time
                     dateTime={f.failedAt}
                     className="text-muted-foreground/70"
-                    title={formatDateTimeCompact(new Date(f.failedAt))}
+                    title={new Date(f.failedAt).toLocaleString('pt-BR')}
                   >
                     (
                     {new Date(f.failedAt).toLocaleTimeString('pt-BR', {

@@ -2,7 +2,7 @@
  * CommandPalette — paleta global ⌘P / Ctrl+P (estilo Obsidian).
  * Complementa o ⌘K (que abre só o Quick Switcher de notas).
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 import {
   CommandDialog,
   CommandEmpty,
@@ -11,9 +11,9 @@ import {
   CommandItem as CmdItem,
   CommandList,
   CommandShortcut,
-} from '@/components/ui/command';
-import type { CommandItem } from '@/lib/commands';
-import { foldForSearch } from '@/lib/normalize';
+} from "@/components/ui/command";
+import type { CommandItem } from "@/lib/commands";
+import { foldForSearch } from "@/lib/normalize";
 
 interface Props {
   commands: CommandItem[];
@@ -24,7 +24,7 @@ export function CommandPalette({ commands }: Props) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const isP = e.key.toLowerCase() === 'p';
+      const isP = e.key.toLowerCase() === "p";
       if ((e.metaKey || e.ctrlKey) && e.shiftKey && isP) {
         e.preventDefault();
         setOpen((v) => !v);
@@ -34,8 +34,8 @@ export function CommandPalette({ commands }: Props) {
         setOpen((v) => !v);
       }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   const groups = commands.reduce<Record<string, CommandItem[]>>((acc, c) => {
@@ -55,7 +55,7 @@ export function CommandPalette({ commands }: Props) {
               return (
                 <CmdItem
                   key={c.id}
-                  value={`${c.label} ${foldForSearch(c.label)} ${c.keywords ?? ''}`}
+                  value={`${c.label} ${foldForSearch(c.label)} ${c.keywords ?? ""}`}
                   onSelect={async () => {
                     setOpen(false);
                     await c.run();

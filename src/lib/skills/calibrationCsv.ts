@@ -49,7 +49,7 @@ function formatRatio(value: number | null): string {
   return value === null ? '' : value.toFixed(2);
 }
 
-export function formatDate(iso: string | null): string {
+function formatDate(iso: string | null): string {
   if (iso === null) return '';
   const ts = Date.parse(iso);
   return Number.isNaN(ts) ? '' : new Date(ts).toISOString();

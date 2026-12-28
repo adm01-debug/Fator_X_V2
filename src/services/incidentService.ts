@@ -10,10 +10,8 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
  */
 const GRC_PAGE_SIZE = 50;
 
-export type TriggerType =
-  'slo_breach' | 'synthetic_fail' | 'cost_anomaly' | 'budget_block' | 'manual';
-export type ActionType =
-  'notify' | 'disable_chaos' | 'pause_agent' | 'switch_provider' | 'page_oncall';
+export type TriggerType = 'slo_breach' | 'synthetic_fail' | 'cost_anomaly' | 'budget_block' | 'manual';
+export type ActionType = 'notify' | 'disable_chaos' | 'pause_agent' | 'switch_provider' | 'page_oncall';
 
 export interface PlaybookAction {
   type: ActionType;
@@ -66,18 +64,12 @@ export async function listPlaybooks(workspaceId: string): Promise<IncidentPlaybo
     .from('incident_playbooks')
     .select('*')
     .eq('workspace_id', workspaceId)
-    .order('created_at', { ascending: false })
-    .limit(GRC_PAGE_SIZE);
+    .order('created_at', { ascending: false }).limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data ?? []) as unknown as IncidentPlaybook[];
 }
 
-export async function createPlaybook(
-  input: Omit<
-    IncidentPlaybook,
-    'id' | 'created_at' | 'updated_at' | 'run_count' | 'last_triggered_at'
-  > & { created_by: string },
-): Promise<string> {
+export async function createPlaybook(input: Omit<IncidentPlaybook, 'id' | 'created_at' | 'updated_at' | 'run_count' | 'last_triggered_at'> & { created_by: string }): Promise<string> {
   const payload = {
     workspace_id: input.workspace_id,
     name: input.name,
@@ -89,27 +81,14 @@ export async function createPlaybook(
     cooldown_minutes: input.cooldown_minutes,
     created_by: input.created_by,
   };
-  const { data, error } = await (
-    supabaseExternal.from('incident_playbooks') as never as {
-      insert: (p: typeof payload) => {
-        select: (c: string) => {
-          single: () => Promise<{ data: { id: string } | null; error: unknown }>;
-        };
-      };
-    }
-  )
-    .insert(payload)
-    .select('id')
-    .single();
+  const { data, error } = await (supabaseExternal.from('incident_playbooks') as never as { insert: (p: typeof payload) => { select: (c: string) => { single: () => Promise<{ data: { id: string } | null; error: unknown }> } } })
+    .insert(payload).select('id').single();
   if (error) throw error;
   return data!.id;
 }
 
 export async function togglePlaybook(id: string, enabled: boolean): Promise<void> {
-  const { error } = await supabaseExternal
-    .from('incident_playbooks')
-    .update({ enabled })
-    .eq('id', id);
+  const { error } = await supabaseExternal.from('incident_playbooks').update({ enabled }).eq('id', id);
   if (error) throw error;
 }
 
@@ -129,9 +108,7 @@ export async function listRuns(workspaceId: string, limit = 50): Promise<Inciden
   return (data ?? []) as unknown as IncidentRun[];
 }
 
-export async function triggerPlaybookManually(
-  playbookId: string,
-): Promise<{ run_id?: string; status?: string; skipped?: boolean }> {
+export async function triggerPlaybookManually(playbookId: string): Promise<{ run_id?: string; status?: string; skipped?: boolean }> {
   const { data, error } = await supabaseExternal.functions.invoke('incident-orchestrator', {
     body: { playbook_id: playbookId, triggered_by: 'manual', trigger_event: { source: 'ui' } },
   });
@@ -145,33 +122,18 @@ export async function listOncall(workspaceId: string): Promise<OncallEntry[]> {
     .from('oncall_schedule_safe')
     .select('*')
     .eq('workspace_id', workspaceId)
-    .order('starts_at', { ascending: true })
-    .limit(GRC_PAGE_SIZE);
+    .order('starts_at', { ascending: true }).limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data ?? []) as unknown as OncallEntry[];
 }
 
-export async function getCurrentOncall(
-  workspaceId: string,
-): Promise<
-  Array<{
-    user_id: string;
-    user_name?: string;
-    user_email?: string;
-    escalation_order: number;
-    ends_at: string;
-  }>
-> {
-  const { data, error } = await supabaseExternal.rpc('get_current_oncall', {
-    p_workspace_id: workspaceId,
-  });
+export async function getCurrentOncall(workspaceId: string): Promise<Array<{ user_id: string; user_name?: string; user_email?: string; escalation_order: number; ends_at: string }>> {
+  const { data, error } = await supabaseExternal.rpc('get_current_oncall', { p_workspace_id: workspaceId });
   if (error) throw error;
   return (data ?? []) as never;
 }
 
-export async function addOncallEntry(
-  input: Omit<OncallEntry, 'id'> & { created_by: string },
-): Promise<string> {
+export async function addOncallEntry(input: Omit<OncallEntry, 'id'> & { created_by: string }): Promise<string> {
   // Split PII (email) into the isolated table.
   const { user_email, ...scheduleRow } = input;
   const { data, error } = await supabaseExternal
@@ -183,12 +145,14 @@ export async function addOncallEntry(
   const scheduleId = data!.id;
 
   if (user_email) {
-    const { error: emailError } = await supabaseExternal.from('oncall_schedule_emails').insert({
-      schedule_id: scheduleId,
-      workspace_id: input.workspace_id,
-      user_id: input.user_id,
-      user_email,
-    });
+    const { error: emailError } = await supabaseExternal
+      .from('oncall_schedule_emails')
+      .insert({
+        schedule_id: scheduleId,
+        workspace_id: input.workspace_id,
+        user_id: input.user_id,
+        user_email,
+      });
     if (emailError) throw emailError;
   }
   return scheduleId;
@@ -199,12 +163,7 @@ export async function deleteOncallEntry(id: string): Promise<void> {
   if (error) throw error;
 }
 
-export const PLAYBOOK_TEMPLATES: Array<
-  Omit<
-    IncidentPlaybook,
-    'id' | 'workspace_id' | 'created_at' | 'updated_at' | 'run_count' | 'last_triggered_at'
-  >
-> = [
+export const PLAYBOOK_TEMPLATES: Array<Omit<IncidentPlaybook, 'id' | 'workspace_id' | 'created_at' | 'updated_at' | 'run_count' | 'last_triggered_at'>> = [
   {
     name: 'Provider down → switch + notify',
     description: 'When SLO breaches due to provider errors, switch LLM provider and notify team.',
@@ -212,10 +171,7 @@ export const PLAYBOOK_TEMPLATES: Array<
     trigger_config: { metric: 'success_rate', threshold: 95 },
     actions: [
       { type: 'switch_provider', config: { provider: 'fallback' } },
-      {
-        type: 'notify',
-        config: { message: 'Primary LLM provider degraded — switched to fallback.' },
-      },
+      { type: 'notify', config: { message: 'Primary LLM provider degraded — switched to fallback.' } },
     ],
     enabled: true,
     cooldown_minutes: 10,

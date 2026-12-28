@@ -27,9 +27,7 @@ interface PromptHistoryStore {
 function genId(): string {
   try {
     if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
-  } catch {
-    /* ignore */
-  }
+  } catch {/* ignore */}
   return `p_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 }
 
@@ -55,9 +53,7 @@ function persist(snapshots: PromptSnapshot[]): void {
   try {
     const store: PromptHistoryStore = { version: 1, snapshots };
     localStorage.setItem(PROMPT_HISTORY_KEY, JSON.stringify(store));
-  } catch {
-    /* ignore */
-  }
+  } catch {/* ignore */}
 }
 
 /**

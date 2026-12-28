@@ -32,7 +32,6 @@ import { toast } from 'sonner';
 import { SectionTitle } from '../ui';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { toastError } from '@/lib/feedback';
-import { formatDateTimeCompact } from '@/lib/format';
 
 export function OrchestratorModule() {
   const agent = useAgentBuilderStore((s) => s.agent);
@@ -380,7 +379,7 @@ export function OrchestratorModule() {
                           {r.status}
                         </Badge>
                         <span className="text-muted-foreground">
-                          {formatDateTimeCompact(new Date(r.started_at))}
+                          {new Date(r.started_at).toLocaleString('pt-BR')}
                         </span>
                       </div>
                       <span className="text-muted-foreground">{r.trace?.length || 0} nós</span>

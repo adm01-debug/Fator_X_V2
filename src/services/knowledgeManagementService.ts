@@ -63,11 +63,7 @@ export async function createHelpCenter(payload: {
   logo_url?: string | null;
   custom_domain?: string | null;
 }) {
-  const { data, error } = await supabaseExternal
-    .from('help_centers')
-    .insert(payload)
-    .select()
-    .single();
+  const { data, error } = await supabaseExternal.from('help_centers').insert(payload).select().single();
   if (error) throw error;
   return data;
 }
@@ -124,11 +120,7 @@ export async function listPublicArticles(helpCenterId: string, language = 'pt-BR
 }
 
 export async function getArticle(id: string) {
-  const { data, error } = await supabaseExternal
-    .from('kb_articles')
-    .select('*')
-    .eq('id', id)
-    .maybeSingle();
+  const { data, error } = await supabaseExternal.from('kb_articles').select('*').eq('id', id).maybeSingle();
   if (error) throw error;
   return data;
 }
@@ -261,10 +253,7 @@ export async function translateArticle(articleId: string, targetLanguage: string
 }
 
 export async function markTranslationReviewed(id: string) {
-  const { error } = await supabaseExternal
-    .from('kb_translations')
-    .update({ reviewed: true })
-    .eq('id', id);
+  const { error } = await supabaseExternal.from('kb_translations').update({ reviewed: true }).eq('id', id);
   if (error) throw error;
 }
 

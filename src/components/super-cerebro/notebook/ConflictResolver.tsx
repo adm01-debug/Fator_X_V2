@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { ArrowRight, GitMerge, HardDrive, DownloadCloud } from 'lucide-react';
 import { computeLineDiff, diffStats } from '@/lib/lineDiff';
 import type { Conflict, BundlePayload } from '@/services/e2eeService';
+import { formatDateShort } from '@/lib/format';
 
 export type Resolution = 'local' | 'incoming' | 'merge';
 
@@ -307,5 +308,5 @@ function countResolutions(m: Map<string, ResolvedConflict>) {
 
 function formatTs(ts: string): string {
   const d = new Date(ts);
-  return Number.isFinite(d.getTime()) ? ts : '—';
+  return Number.isFinite(d.getTime()) ? formatDateShort(d) : ts;
 }

@@ -56,16 +56,13 @@ export function PromptVariantDiffDialog({
                 {customLocked ? (
                   <>
                     <Lock className="inline h-3 w-3 mr-1 text-primary" />
-                    Você editou o prompt manualmente ({currentPrompt.length.toLocaleString(
-                      'pt-BR',
-                    )}{' '}
-                    chars). Aplicar <strong>"{nextLabel}"</strong> vai sobrescrever o texto atual e
-                    destravar o modo customizado.
+                    Você editou o prompt manualmente ({currentPrompt.length.toLocaleString('pt-BR')} chars).
+                    Aplicar <strong>"{nextLabel}"</strong> vai sobrescrever o texto atual e destravar o modo customizado.
                   </>
                 ) : (
                   <>
-                    Substituir o prompt de <strong>"{currentLabel}"</strong> por{' '}
-                    <strong>"{nextLabel}"</strong>. Revise as diferenças abaixo antes de confirmar.
+                    Substituir o prompt de <strong>"{currentLabel}"</strong> por <strong>"{nextLabel}"</strong>.
+                    Revise as diferenças abaixo antes de confirmar.
                   </>
                 )}
               </p>

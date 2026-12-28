@@ -31,11 +31,14 @@ vi.mock('sonner', () => ({
 }));
 
 const agent = {
-  rag_sources: [{ id: 'kb-1', name: 'Base Oficina', enabled: true }],
+  rag_sources: [
+    { id: 'kb-1', name: 'Base Oficina', enabled: true },
+  ],
 };
 
 vi.mock('@/stores/agentBuilderStore', () => ({
-  useAgentBuilderStore: (sel: (s: unknown) => unknown) => sel({ agent, updateAgent: vi.fn() }),
+  useAgentBuilderStore: (sel: (s: unknown) => unknown) =>
+    sel({ agent, updateAgent: vi.fn() }),
 }));
 
 const { RAGModule } = await import('@/components/agent-builder/modules/RAGModule');
@@ -68,7 +71,10 @@ describe('RAGModule busca na base real', () => {
     });
 
     render(<RAGModule />);
-    await userEvent.type(screen.getByPlaceholderText(/Digite uma pergunta/i), 'como cancelo');
+    await userEvent.type(
+      screen.getByPlaceholderText(/Digite uma pergunta/i),
+      'como cancelo',
+    );
     await userEvent.click(botaoBuscar());
 
     await waitFor(() => expect(screen.getByText(/Trecho real sobre cancelamento/)).toBeTruthy());

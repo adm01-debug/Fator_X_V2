@@ -84,7 +84,7 @@ function formatRelative(iso: string | null): string {
   return `${Math.floor(days / 365)}a atrás`;
 }
 
-function KnowledgeAreasTab() {
+export function KnowledgeAreasTab() {
   const {
     data: stats,
     isLoading,

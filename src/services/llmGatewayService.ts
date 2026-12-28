@@ -200,12 +200,14 @@ export async function saveWorkspaceSecret(
         .eq('key_name', keyName);
       if (error) throw error;
     } else {
-      const { error } = await supabaseExternal.from('workspace_secrets').insert({
-        workspace_id: wsId,
-        key_name: keyName,
-        key_value: '',
-        encrypted_value: value,
-      } as never);
+      const { error } = await supabaseExternal
+        .from('workspace_secrets')
+        .insert({
+          workspace_id: wsId,
+          key_name: keyName,
+          key_value: '',
+          encrypted_value: value,
+        } as never);
       if (error) throw error;
     }
   } catch (err) {

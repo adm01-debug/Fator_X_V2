@@ -44,11 +44,12 @@ export function useFieldHighlight(
     focusTimerRef.current = window.setTimeout(() => {
       // Prefer focusing the element itself if it's focusable (input, textarea,
       // button); otherwise locate the first focusable descendant.
-      const focusable = el.matches('input, textarea, select, button, [tabindex]')
-        ? (el as HTMLElement)
-        : el.querySelector<HTMLElement>(
-            'input, textarea, select, button, [tabindex]:not([tabindex="-1"])',
-          );
+      const focusable =
+        el.matches('input, textarea, select, button, [tabindex]')
+          ? (el as HTMLElement)
+          : el.querySelector<HTMLElement>(
+              'input, textarea, select, button, [tabindex]:not([tabindex="-1"])',
+            );
       focusable?.focus({ preventScroll: true });
     }, 250 + scrollDelay);
 

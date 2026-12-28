@@ -3,7 +3,7 @@
  * Connects to guardrails-ml edge function v2.2
  */
 import { logger } from '@/lib/logger';
-import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';;
 
 export interface GuardrailResult {
   passed: boolean;
@@ -23,11 +23,7 @@ export interface GuardrailResponse {
   score_average?: number;
 }
 
-export async function checkInput(
-  text: string,
-  agent_id?: string,
-  mode: string = 'Council',
-): Promise<GuardrailResponse> {
+export async function checkInput(text: string, agent_id?: string, mode: string = 'Council'): Promise<GuardrailResponse> {
   const { data, error } = await supabaseExternal.functions.invoke('guardrails-ml', {
     body: { text, direction: 'input', agent_id, mode },
   });
@@ -38,11 +34,7 @@ export async function checkInput(
   return data as GuardrailResponse;
 }
 
-export async function checkOutput(
-  text: string,
-  agent_id?: string,
-  mode: string = 'Council',
-): Promise<GuardrailResponse> {
+export async function checkOutput(text: string, agent_id?: string, mode: string = 'Council'): Promise<GuardrailResponse> {
   const { data, error } = await supabaseExternal.functions.invoke('guardrails-ml', {
     body: { text, direction: 'output', agent_id, mode },
   });
@@ -53,10 +45,7 @@ export async function checkOutput(
   return data as GuardrailResponse;
 }
 
-export async function isTextSafe(
-  text: string,
-  direction: 'input' | 'output' = 'input',
-): Promise<boolean> {
+export async function isTextSafe(text: string, direction: 'input' | 'output' = 'input'): Promise<boolean> {
   const result = direction === 'input' ? await checkInput(text) : await checkOutput(text);
   return result.allowed;
 }

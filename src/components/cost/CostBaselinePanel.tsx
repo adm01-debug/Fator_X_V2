@@ -35,7 +35,6 @@ import {
   recomputeBaselines,
   type CostBaselineRow,
 } from '@/services/costAnomalyService';
-import { formatDateTimeCompact } from '@/lib/format';
 
 const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
@@ -88,7 +87,7 @@ export function CostBaselinePanel() {
             <CardTitle className="text-title-sm">Baseline do detector</CardTitle>
             {latest && (
               <Badge variant="secondary" className="text-meta">
-                atualizado {formatDateTimeCompact(new Date(latest))}
+                atualizado {new Date(latest).toLocaleString('pt-BR')}
               </Badge>
             )}
           </div>

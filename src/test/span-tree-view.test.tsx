@@ -28,7 +28,9 @@ describe('SpanTreeView', () => {
   });
 
   it('renders header row when spans are present', () => {
-    render(<SpanTreeView spans={[baseSpan({ span_id: 's1', name: 'one' })]} />);
+    render(
+      <SpanTreeView spans={[baseSpan({ span_id: 's1', name: 'one' })]} />
+    );
     expect(screen.getByText('Span')).toBeInTheDocument();
     expect(screen.getByText('Duração')).toBeInTheDocument();
     expect(screen.getByText(/Linha do tempo/)).toBeInTheDocument();
@@ -47,12 +49,7 @@ describe('SpanTreeView', () => {
   it('renders nested spans hierarchically', () => {
     const spans: SpanLike[] = [
       baseSpan({ span_id: 'parent', name: 'parent-span', kind: 'workflow' }),
-      baseSpan({
-        span_id: 'child',
-        name: 'child-span',
-        parent_span_id: 'parent',
-        start_time: 1010,
-      }),
+      baseSpan({ span_id: 'child', name: 'child-span', parent_span_id: 'parent', start_time: 1010 }),
     ];
     render(<SpanTreeView spans={spans} defaultExpanded />);
     // Parent shows; child shows because defaultExpanded=true
@@ -84,13 +81,17 @@ describe('SpanTreeView', () => {
   });
 
   it('renders kind badge with the span kind label', () => {
-    const spans: SpanLike[] = [baseSpan({ span_id: 's1', name: 'llm-call', kind: 'llm' })];
+    const spans: SpanLike[] = [
+      baseSpan({ span_id: 's1', name: 'llm-call', kind: 'llm' }),
+    ];
     render(<SpanTreeView spans={spans} />);
     expect(screen.getByText('llm')).toBeInTheDocument();
   });
 
   it('shows duration in ms', () => {
-    const spans: SpanLike[] = [baseSpan({ span_id: 's1', name: 'op', duration_ms: 250 })];
+    const spans: SpanLike[] = [
+      baseSpan({ span_id: 's1', name: 'op', duration_ms: 250 }),
+    ];
     render(<SpanTreeView spans={spans} />);
     expect(screen.getByText('250ms')).toBeInTheDocument();
   });

@@ -9,7 +9,6 @@ import type { DbRow } from '@/types/dbRow';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { PaginationControls } from '@/components/shared/PaginationControls';
 import type { PaginationState } from '@/hooks/use-paginated-query';
-import { formatDateTimeCompact } from '@/lib/format';
 
 const PAGE_SIZE = 25;
 // O export não pode continuar herdando o recorte da tela: a trilha de auditoria
@@ -129,7 +128,7 @@ export function AuditLogSection() {
                 className="flex items-center gap-3 py-2 px-2 rounded hover:bg-secondary/30 text-meta"
               >
                 <span className="text-muted-foreground w-[130px] shrink-0 font-mono text-meta">
-                  {formatDateTimeCompact(new Date(log.created_at as string))}
+                  {new Date(log.created_at as string).toLocaleString('pt-BR')}
                 </span>
                 <Badge variant="outline" className="text-meta shrink-0">
                   {(log.action as string) || 'action'}

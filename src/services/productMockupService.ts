@@ -12,7 +12,7 @@
  *   segmentImage   — DETR panoptic segmentation
  */
 import { logger } from '@/lib/logger';
-import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';;
 
 // ─────────────────────────────────────────────
 // Shared types

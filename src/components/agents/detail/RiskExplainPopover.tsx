@@ -21,14 +21,7 @@ const LEVEL_THRESHOLDS: Array<{ level: RiskLevel; min: number; label: string }> 
 /** Popover explicativo ao lado do badge de risco. Detalha cada critério
  * que contribuiu para o score, mostra o cálculo e a faixa de classificação,
  * para que o usuário entenda exatamente como o nível foi atribuído. */
-export function RiskExplainPopover({
-  riskLabel,
-  riskTone,
-  level,
-  impact,
-  criteria,
-  reason,
-}: Props) {
+export function RiskExplainPopover({ riskLabel, riskTone, level, impact, criteria, reason }: Props) {
   const totalPoints = criteria.reduce((s, c) => s + c.points, 0);
   // Quando o impact final é diferente da soma bruta dos critérios, mostramos
   // um ajuste de cap (clamp em 100 ou Math.max no caso do prompt legacy).
@@ -53,9 +46,7 @@ export function RiskExplainPopover({
         className="w-80 p-0 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div
-          className={`px-3 py-2 border-b border-border/50 ${riskTone.replace('text-', 'bg-').replace(/border-\S+/, '')} bg-opacity-10`}
-        >
+        <div className={`px-3 py-2 border-b border-border/50 ${riskTone.replace('text-', 'bg-').replace(/border-\S+/, '')} bg-opacity-10`}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <Calculator className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
@@ -85,9 +76,7 @@ export function RiskExplainPopover({
                 : 'text-nexus-emerald bg-nexus-emerald/10 border-nexus-emerald/30';
               return (
                 <li key={idx} className="flex items-start gap-2 text-meta">
-                  <span
-                    className={`shrink-0 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border font-mono text-meta ${pointsTone}`}
-                  >
+                  <span className={`shrink-0 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border font-mono text-meta ${pointsTone}`}>
                     <Icon className="h-2.5 w-2.5" aria-hidden="true" />
                     {Math.abs(c.points)}
                   </span>
@@ -112,17 +101,12 @@ export function RiskExplainPopover({
                 <span className="text-muted-foreground italic">
                   {adjustment > 0 ? 'Ajuste mínimo' : 'Cap aplicado'}
                 </span>
-                <span className="font-mono text-muted-foreground">
-                  {adjustment > 0 ? '+' : ''}
-                  {adjustment} pts
-                </span>
+                <span className="font-mono text-muted-foreground">{adjustment > 0 ? '+' : ''}{adjustment} pts</span>
               </div>
             )}
             <div className="flex items-center justify-between text-meta">
               <span className="font-semibold text-foreground">Score final</span>
-              <span className={`font-mono font-semibold ${riskTone.split(' ')[0]}`}>
-                {impact}/100
-              </span>
+              <span className={`font-mono font-semibold ${riskTone.split(' ')[0]}`}>{impact}/100</span>
             </div>
           </div>
 
@@ -137,21 +121,12 @@ export function RiskExplainPopover({
                   <li
                     key={t.level}
                     className={`flex items-center justify-between text-meta px-1.5 py-0.5 rounded ${
-                      isCurrent
-                        ? 'bg-muted/60 font-semibold text-foreground'
-                        : 'text-muted-foreground'
+                      isCurrent ? 'bg-muted/60 font-semibold text-foreground' : 'text-muted-foreground'
                     }`}
                   >
                     <span>{t.label}</span>
                     <span className="font-mono">
-                      {t.min}
-                      {t.min === 75
-                        ? '–100'
-                        : t.min === 0
-                          ? '–24'
-                          : t.level === 'high'
-                            ? '–74'
-                            : '–49'}
+                      {t.min}{t.min === 75 ? '–100' : t.min === 0 ? '–24' : t.level === 'high' ? '–74' : '–49'}
                     </span>
                   </li>
                 );

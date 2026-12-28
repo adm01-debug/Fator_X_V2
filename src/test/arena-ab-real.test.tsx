@@ -22,8 +22,9 @@ vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 vi.mock('react-router-dom', () => ({ useNavigate: () => navigate }));
 
-const { PromptABTestDialog } =
-  await import('@/components/agent-builder/modules/PromptABTestDialog');
+const { PromptABTestDialog } = await import(
+  '@/components/agent-builder/modules/PromptABTestDialog'
+);
 
 const dialog = (open = true) => (
   <PromptABTestDialog
@@ -76,10 +77,7 @@ describe('PromptABTestDialog chama o modelo', () => {
       resolve(__dirname, '../components/agent-builder/modules/PromptABTestDialog.tsx'),
       'utf8',
     );
-    const codigo = src
-      .split('\n')
-      .filter((l) => !l.trim().startsWith('*'))
-      .join('\n');
+    const codigo = src.split('\n').filter((l) => !l.trim().startsWith('*')).join('\n');
     expect(codigo).not.toMatch(/Math\.random/);
     expect(codigo).not.toMatch(/setTimeout/);
   });

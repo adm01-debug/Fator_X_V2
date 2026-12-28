@@ -8,14 +8,14 @@
  *   await check(password);
  *   if (breached) toast.error(`Esta senha apareceu em ${count} vazamentos`);
  */
-import { useCallback, useState } from 'react';
+import { useCallback, useState } from "react";
 
 async function sha1Hex(input: string): Promise<string> {
   const buf = new TextEncoder().encode(input);
-  const digest = await crypto.subtle.digest('SHA-1', buf);
+  const digest = await crypto.subtle.digest("SHA-1", buf);
   return Array.from(new Uint8Array(digest))
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('')
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("")
     .toUpperCase();
 }
 
@@ -45,7 +45,7 @@ export function usePasswordBreachCheck() {
       const suffix = hash.slice(5);
 
       const res = await fetch(`https://api.pwnedpasswords.com/range/${prefix}`, {
-        headers: { 'Add-Padding': 'true' },
+        headers: { "Add-Padding": "true" },
       });
       if (!res.ok) throw new Error(`HIBP returned ${res.status}`);
 
@@ -53,9 +53,9 @@ export function usePasswordBreachCheck() {
       const lines = text.split(/\r?\n/);
       let foundCount = 0;
       for (const line of lines) {
-        const [hashSuffix, occStr] = line.split(':');
+        const [hashSuffix, occStr] = line.split(":");
         if (hashSuffix?.trim().toUpperCase() === suffix) {
-          foundCount = parseInt(occStr ?? '0', 10);
+          foundCount = parseInt(occStr ?? "0", 10);
           break;
         }
       }
@@ -64,7 +64,7 @@ export function usePasswordBreachCheck() {
       setCount(result.count);
       return result;
     } catch (e) {
-      const msg = e instanceof Error ? e.message : 'Falha ao verificar senha';
+      const msg = e instanceof Error ? e.message : "Falha ao verificar senha";
       setError(msg);
       // Fail-open: don't block user if HIBP is down
       const result = { breached: false, count: 0 };

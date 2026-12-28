@@ -10,7 +10,10 @@
  * Sem dependências de UI. Mensagens em PT-BR, alinhadas a `getPromptIssues`.
  */
 import type { AgentConfig } from '@/types/agentTypes';
-import { analyzePromptStructure, PROMPT_LIMITS } from '@/lib/validations/promptSanitizer';
+import {
+  analyzePromptStructure,
+  PROMPT_LIMITS,
+} from '@/lib/validations/promptSanitizer';
 import { compilePrompt } from '@/lib/promptCompiler';
 import type { DbRow } from '@/types/dbRow';
 
@@ -143,8 +146,7 @@ export function validateAgentVersion(
 
   // ─── Inconsistências (apenas warnings) ──────────────────
   const ragSources = Array.isArray(agent.rag_sources) ? agent.rag_sources : [];
-  const ragArch = (agent as unknown as Record<string, unknown>).rag_architecture as
-    string | undefined;
+  const ragArch = (agent as unknown as Record<string, unknown>).rag_architecture as string | undefined;
   if (ragSources.length === 0 && ragArch && ragArch !== 'none' && ragArch !== 'naive') {
     warnings.push({
       level: 'warning',

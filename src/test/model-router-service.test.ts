@@ -28,9 +28,7 @@ describe('modelRouterService', () => {
 
   it('routes complex queries to higher tier', async () => {
     const { routeQuery } = await import('@/services/modelRouterService');
-    const longQuery =
-      'Analise e compare os seguintes dados estatísticos, calcule o percentual de crescimento e explique por que houve variação. ' +
-      'x'.repeat(2500);
+    const longQuery = 'Analise e compare os seguintes dados estatísticos, calcule o percentual de crescimento e explique por que houve variação. ' + 'x'.repeat(2500);
     const result = await routeQuery(longQuery);
     expect(['balanced', 'premium']).toContain(result.tier);
   });
@@ -45,6 +43,6 @@ describe('modelRouterService', () => {
     const { routeQuery } = await import('@/services/modelRouterService');
     const result = await routeQuery('test');
     expect(result.alternatives.length).toBeGreaterThan(0);
-    expect(result.alternatives.every((a) => a.model !== result.recommended_model)).toBe(true);
+    expect(result.alternatives.every(a => a.model !== result.recommended_model)).toBe(true);
   });
 });

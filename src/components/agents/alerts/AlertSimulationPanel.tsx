@@ -8,7 +8,6 @@ import { evaluateRule, simulateRule24h, type AlertRule } from '@/services/alertR
 import { formatMetricValue } from '@/lib/alertMetrics';
 import type { AgentTraceRow } from '@/services/agentTracesService';
 import { MetricCard } from '@/components/shared/MetricCard';
-import { formatDateTimeCompact } from '@/lib/format';
 
 interface Props {
   rule: AlertRule | null;
@@ -196,7 +195,7 @@ function SimulationBody({
                 className="flex items-center justify-between text-meta py-1.5 px-2 rounded bg-destructive/5 border border-destructive/20"
               >
                 <span className="font-mono text-foreground">
-                  {formatDateTimeCompact(new Date(b.ts))}
+                  {new Date(b.ts).toLocaleString('pt-BR')}
                 </span>
                 <span className="font-mono tabular-nums text-destructive">
                   {formatMetricValue(rule.metric, b.value)}

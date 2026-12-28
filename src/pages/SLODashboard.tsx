@@ -55,6 +55,7 @@ import {
   successRateStatus,
   type SLOStatus,
 } from '@/lib/slo/sloTargets';
+import { formatDateShort, formatDateTimeCompact, formatNumber, formatPercent } from '@/lib/format';
 import { logger } from '@/lib/logger';
 import { exportDrilldownPdf, type DrilldownSection } from '@/lib/slo/exportDrilldownPdf';
 import { useDrilldownAuditLog } from '@/lib/slo/useDrilldownAuditLog';
@@ -855,7 +856,7 @@ export default function SLODashboard() {
           {lastRefreshAt && (
             <span
               className="hidden sm:inline-flex items-center gap-1.5 text-meta font-mono text-muted-foreground"
-              title={`Última atualização: ${lastRefreshAt.toLocaleString('pt-BR')}`}
+              title={`Última atualização: ${formatDateShort(lastRefreshAt)}`}
             >
               {autoRefreshMs > 0 && (
                 <span className="relative inline-flex h-2 w-2" aria-hidden>
@@ -1046,9 +1047,9 @@ export default function SLODashboard() {
               )}
               <span
                 className="text-meta font-mono text-muted-foreground"
-                title={errorAgg.lastAt.toLocaleString('pt-BR')}
+                title={formatDateTimeCompact(errorAgg.lastAt)}
               >
-                · última às {errorAgg.lastAt.toLocaleTimeString('pt-BR')}
+                · última às {formatDateShort(errorAgg.lastAt)}
               </span>
             </div>
             <p className="mt-1 text-meta text-muted-foreground break-words">
@@ -1112,14 +1113,14 @@ export default function SLODashboard() {
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
               <SloMetricCard
                 title="Taxa de Sucesso"
-                value={`${summary.success_rate.toFixed(2)}%`}
+                value={`${formatPercent(summary.success_rate, 2)}%`}
                 target={`≥ ${SLO_TARGETS.successRatePct}%`}
                 status={successStatus}
                 icon={Check}
                 current={summary.success_rate}
                 previous={compareSummary?.success_rate}
                 lowerIsBetter={false}
-                formatPrev={(n) => `${n.toFixed(2)}%`}
+                formatPrev={(n) => `${formatPercent(n, 2)}%`}
                 compareLabel={compareSummary ? `vs ${windowLabel(compareHours)}` : undefined}
               />
               <SloMetricCard
@@ -1148,7 +1149,7 @@ export default function SLODashboard() {
               />
               <SloMetricCard
                 title="Margem de erro usada"
-                value={`${errorBudgetConsumed.toFixed(1)}%`}
+                value={`${formatPercent(errorBudgetConsumed, 1)}%`}
                 target={`≤ 100%`}
                 status={budgetStatus}
                 icon={AlertTriangle}
@@ -1164,7 +1165,7 @@ export default function SLODashboard() {
                     : undefined
                 }
                 lowerIsBetter
-                formatPrev={(n) => `${n.toFixed(1)}%`}
+                formatPrev={(n) => `${formatPercent(n, 1)}%`}
                 compareLabel={compareSummary ? `vs ${windowLabel(compareHours)}` : undefined}
               />
             </div>
@@ -1272,7 +1273,7 @@ export default function SLODashboard() {
                       label: fmtBucketLabel(row.bucket.bucket_hour),
                       detail: `${row.errs} ${includeTools ? 'erros' : 'erros (não-tool)'} em ${row.bucket.total} traces`,
                       delta: row.delta,
-                      deltaLabel: `${row.delta > 0 ? '+' : ''}${row.delta.toFixed(1)} vs média`,
+                      deltaLabel: `${row.delta > 0 ? '+' : ''}${formatNumber(row.delta, 1)} vs média`,
                       href: bucketHref(row.bucket.bucket_hour),
                       worse: row.delta > 0,
                     }));
@@ -1822,7 +1823,7 @@ export default function SLODashboard() {
                           Traces analisados
                         </p>
                         <p className="text-2xl font-bold tabular-nums mt-1">
-                          {summary.total_traces.toLocaleString('pt-BR')}
+                          {formatNumber(summary.total_traces)}
                         </p>
                         <p className="text-meta text-muted-foreground mt-0.5">
                           ~{tracesPerHour.toFixed(tracesPerHour < 10 ? 1 : 0)}/h em média
@@ -1835,7 +1836,7 @@ export default function SLODashboard() {
                         <p
                           className={`text-2xl font-bold tabular-nums mt-1 ${statusColor[coverageStatus]}`}
                         >
-                          {coveragePct.toFixed(1)}%
+                          {formatPercent(coveragePct, 1)}%
                         </p>
                         <p className="text-meta text-muted-foreground mt-0.5">
                           {bucketsWithData}/{expectedBuckets} janelas horárias com dados
@@ -2017,7 +2018,7 @@ export default function SLODashboard() {
                           }>
                         ).map((row) => {
                           const fmt = (n: number) =>
-                            `${row.prefix ?? ''}${row.decimals !== undefined ? n.toFixed(row.decimals) : n.toLocaleString('pt-BR')}${row.suffix}`;
+                            `${row.prefix ?? ''}${row.decimals !== undefined ? n.toFixed(row.decimals) : formatNumber(n)}${row.suffix}`;
                           const d = formatDelta(row.curr, row.prev, row.lowerBetter);
                           return (
                             <TableRow key={row.label}>
@@ -2095,14 +2096,14 @@ export default function SLODashboard() {
                                 </span>
                               </TableCell>
                               <TableCell numeric className="font-semibold">
-                                {curr.toLocaleString('pt-BR')}
+                                {formatNumber(curr)}
                                 <span className="ml-1 text-meta font-normal text-muted-foreground">
-                                  ({currPct.toFixed(1)}%)
+                                  ({formatPercent(currPct, 1)}%)
                                 </span>
                               </TableCell>
                               <TableCell numeric className="text-muted-foreground">
-                                {prev.toLocaleString('pt-BR')}
-                                <span className="ml-1 text-meta">({prevPct.toFixed(1)}%)</span>
+                                {formatNumber(prev)}
+                                <span className="ml-1 text-meta">({formatPercent(prevPct, 1)}%)</span>
                               </TableCell>
                               <TableCell
                                 className={`text-right tabular-nums font-mono font-semibold ${d.className}`}
@@ -2186,33 +2187,33 @@ export default function SLODashboard() {
                 },
                 {
                   label: 'Taxa de erro (level=error)',
-                  value: `${errorRate.toFixed(2)}%`,
-                  prevValue: cmpErrorRate !== undefined ? `${cmpErrorRate.toFixed(2)}%` : undefined,
+                  value: `${formatPercent(errorRate, 2)}%`,
+                  prevValue: cmpErrorRate !== undefined ? `${formatPercent(cmpErrorRate, 2)}%` : undefined,
                   prevLabel: cmp ? `vs ${windowLabel(compareHours)}` : undefined,
                   trend: trend(errorRate, cmpErrorRate, true),
-                  hint: `${summary.error_count} de ${summary.total_traces.toLocaleString('pt-BR')} traces. Granularidade por nível (warn/critical/tool) requer extensão do RPC.`,
+                  hint: `${summary.error_count} de ${formatNumber(summary.total_traces)} traces. Granularidade por nível (warn/critical/tool) requer extensão do RPC.`,
                 },
                 {
                   label: 'Custo médio por requisição',
-                  value: `$${costPerReq.toFixed(6)}`,
+                  value: `$${formatNumber(costPerReq, 6)}`,
                   prevValue:
-                    cmpCostPerReq !== undefined ? `$${cmpCostPerReq.toFixed(6)}` : undefined,
+                    cmpCostPerReq !== undefined ? `$${formatNumber(cmpCostPerReq, 6)}` : undefined,
                   prevLabel: cmp ? `vs ${windowLabel(compareHours)}` : undefined,
                   trend: trend(costPerReq, cmpCostPerReq, true),
-                  hint: `Total $${summary.total_cost_usd.toFixed(4)} ÷ ${summary.total_traces.toLocaleString('pt-BR')} traces.`,
+                  hint: `Total $${formatNumber(summary.total_cost_usd, 4)} ÷ ${formatNumber(summary.total_traces)} traces.`,
                 },
                 {
                   label: 'Tokens médios por requisição',
-                  value: tokensPerReq.toFixed(0),
-                  prevValue: cmpTokensPerReq !== undefined ? cmpTokensPerReq.toFixed(0) : undefined,
+                  value: formatNumber(tokensPerReq, 0),
+                  prevValue: cmpTokensPerReq !== undefined ? formatNumber(cmpTokensPerReq, 0) : undefined,
                   prevLabel: cmp ? `vs ${windowLabel(compareHours)}` : undefined,
                   trend: trend(tokensPerReq, cmpTokensPerReq, true),
-                  hint: `Total ${summary.total_tokens.toLocaleString('pt-BR')} tokens ÷ ${summary.total_traces.toLocaleString('pt-BR')} traces.`,
+                  hint: `Total ${formatNumber(summary.total_tokens)} tokens ÷ ${formatNumber(summary.total_traces)} traces.`,
                 },
                 {
                   label: 'Taxa de sucesso',
-                  value: `${summary.success_rate.toFixed(2)}%`,
-                  prevValue: cmp ? `${cmp.success_rate.toFixed(2)}%` : undefined,
+                  value: `${formatPercent(summary.success_rate, 2)}%`,
+                  prevValue: cmp ? `${formatPercent(cmp.success_rate, 2)}%` : undefined,
                   prevLabel: cmp ? `vs ${windowLabel(compareHours)}` : undefined,
                   trend: trend(summary.success_rate, cmp?.success_rate, false),
                   hint: `Alvo SLO ≥ ${SLO_TARGETS.successRatePct}%. Inverte a taxa de erro: 100 − error_rate.`,
@@ -2651,13 +2652,13 @@ export default function SLODashboard() {
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Total traces</span>
                     <span className="font-semibold tabular-nums">
-                      {summary.total_traces.toLocaleString('pt-BR')}
+                      {formatNumber(summary.total_traces)}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Erros</span>
                     <span className="font-semibold tabular-nums text-destructive">
-                      {summary.error_count.toLocaleString('pt-BR')}
+                      {formatNumber(summary.error_count)}
                     </span>
                   </div>
                   <div className="flex justify-between">
@@ -2667,13 +2668,13 @@ export default function SLODashboard() {
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Custo total</span>
                     <span className="font-semibold tabular-nums">
-                      ${summary.total_cost_usd.toFixed(4)}
+                      ${formatNumber(summary.total_cost_usd, 4)}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Tokens</span>
                     <span className="font-semibold tabular-nums">
-                      {summary.total_tokens.toLocaleString('pt-BR')}
+                      {formatNumber(summary.total_tokens)}
                     </span>
                   </div>
                 </CardContent>

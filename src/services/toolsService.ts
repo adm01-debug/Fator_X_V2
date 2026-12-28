@@ -58,7 +58,10 @@ export async function toggleToolIntegration(id: string, enabled: boolean): Promi
 }
 
 export async function deleteToolIntegration(id: string): Promise<void> {
-  const { error } = await supabaseExternal.from('tool_integrations').delete().eq('id', id);
+  const { error } = await supabaseExternal
+    .from('tool_integrations')
+    .delete()
+    .eq('id', id);
   if (error) {
     logger.error('Failed to delete tool integration', { id, error: error.message });
     throw error;

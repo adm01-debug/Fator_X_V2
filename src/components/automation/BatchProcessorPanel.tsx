@@ -40,7 +40,7 @@ export function BatchProcessorPanel() {
           { label: 'Concluídos', value: stats?.completed ?? 0, color: 'hsl(var(--nexus-emerald))' },
           {
             label: 'Itens Processados',
-            value: formatNumber(stats?.total_items_processed ?? 0),
+            value: formatNumber((stats?.total_items_processed ?? 0)),
             color: 'hsl(var(--nexus-purple))',
           },
           {
@@ -90,8 +90,8 @@ export function BatchProcessorPanel() {
                   <Progress value={job.progress_pct} className="h-2 mb-2" />
                   <div className="flex items-center justify-between text-meta text-muted-foreground">
                     <span>
-                      {formatNumber(job.processed_items)} / {formatNumber(job.total_items)} itens (
-                      {job.progress_pct}%)
+                      {formatNumber(job.processed_items)} / {formatNumber(job.total_items)}{' '}
+                      itens ({job.progress_pct}%)
                     </span>
                     <span>
                       ✅ {job.successful_items} • ❌ {job.failed_items}

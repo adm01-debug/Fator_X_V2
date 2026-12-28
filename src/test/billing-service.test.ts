@@ -101,14 +101,8 @@ describe('billingService — agregação de consumo', () => {
 });
 
 describe('billingService — status de orçamento', () => {
-  function withBudgetAndCost(
-    limit: number | null,
-    cost: number,
-    alertThreshold: number | null = null,
-  ) {
-    db.setTableResult('budgets', {
-      data: { id: 'b1', limit_usd: limit, alert_threshold: alertThreshold },
-    });
+  function withBudgetAndCost(limit: number | null, cost: number, alertThreshold: number | null = null) {
+    db.setTableResult('budgets', { data: { id: 'b1', limit_usd: limit, alert_threshold: alertThreshold } });
     db.setTableResult('usage_records', {
       data: [{ cost_usd: cost, record_type: 'llm', tokens: 0, created_at: 'a' }],
     });
@@ -212,18 +206,12 @@ describe('billingService — listagens', () => {
   });
 
   it('getUsageSummary marca truncated quando o banco tem mais linhas que o teto', async () => {
-    db.setResult({
-      data: [{ cost_usd: 1, record_type: 'llm', tokens: 10, created_at: 'x' }],
-      count: 5000,
-    });
+    db.setResult({ data: [{ cost_usd: 1, record_type: 'llm', tokens: 10, created_at: 'x' }], count: 5000 });
     await expect(getUsageSummary('month', 1)).resolves.toMatchObject({ truncated: true });
   });
 
   it('getUsageSummary sem truncamento devolve truncated false', async () => {
-    db.setResult({
-      data: [{ cost_usd: 1, record_type: 'llm', tokens: 10, created_at: 'x' }],
-      count: 1,
-    });
+    db.setResult({ data: [{ cost_usd: 1, record_type: 'llm', tokens: 10, created_at: 'x' }], count: 1 });
     await expect(getUsageSummary('month')).resolves.toMatchObject({ truncated: false });
   });
 

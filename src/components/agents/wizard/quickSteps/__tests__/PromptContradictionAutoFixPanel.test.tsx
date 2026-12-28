@@ -22,11 +22,7 @@ function Host({ initial }: { initial: string }) {
   const [lastSummary, setLastSummary] = useState<string>('');
   return (
     <div>
-      <textarea
-        data-testid="prompt-editor"
-        value={prompt}
-        onChange={(e) => setPrompt(e.target.value)}
-      />
+      <textarea data-testid="prompt-editor" value={prompt} onChange={(e) => setPrompt(e.target.value)} />
       <p data-testid="last-summary">{lastSummary}</p>
       <p data-testid="conflict-count">{countContradictions(prompt)}</p>
       <PromptContradictionAutoFixPanel
@@ -52,9 +48,7 @@ describe('PromptContradictionAutoFixPanel', () => {
     render(<Host initial={CONFLICTING_PROMPT} />);
     expect(screen.getByText(/Corrigir contradições automaticamente/i)).toBeInTheDocument();
     // At least one "Aplicar" button is rendered for the detected conflict.
-    const applyButtons = screen.getAllByRole('button', {
-      name: /Aplicar correção da contradição/i,
-    });
+    const applyButtons = screen.getAllByRole('button', { name: /Aplicar correção da contradição/i });
     expect(applyButtons.length).toBeGreaterThan(0);
   });
 

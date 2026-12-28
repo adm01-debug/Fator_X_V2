@@ -1,4 +1,4 @@
-import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { supabaseExternal } from "@/integrations/supabase/externalClient";
 
 /**
  * Página padrão das listagens de GRC/resiliência. São tabelas de registro
@@ -7,14 +7,7 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
  */
 const GRC_PAGE_SIZE = 50;
 
-export type RiskCategory =
-  | 'strategic'
-  | 'operational'
-  | 'technical'
-  | 'security'
-  | 'compliance'
-  | 'financial'
-  | 'reputational';
+export type RiskCategory = 'strategic' | 'operational' | 'technical' | 'security' | 'compliance' | 'financial' | 'reputational';
 export type RiskTreatment = 'accept' | 'mitigate' | 'transfer' | 'avoid';
 export type RiskStatus = 'identified' | 'assessed' | 'treated' | 'monitored' | 'closed';
 
@@ -94,14 +87,10 @@ export function getRiskLevel(score: number | null): 'critical' | 'high' | 'mediu
 
 export function getRiskLevelColor(level: 'critical' | 'high' | 'medium' | 'low'): string {
   switch (level) {
-    case 'critical':
-      return 'bg-destructive text-destructive-foreground';
-    case 'high':
-      return 'bg-nexus-amber/80 text-background';
-    case 'medium':
-      return 'bg-nexus-yellow/80 text-background';
-    case 'low':
-      return 'bg-nexus-emerald/80 text-background';
+    case 'critical': return 'bg-destructive text-destructive-foreground';
+    case 'high': return 'bg-nexus-amber/80 text-background';
+    case 'medium': return 'bg-nexus-yellow/80 text-background';
+    case 'low': return 'bg-nexus-emerald/80 text-background';
   }
 }
 
@@ -144,10 +133,7 @@ export async function listRisks(workspaceId: string): Promise<RiskListItem[]> {
  * propria (`closeRisk`) porque grava `closed_at` e audita. Espelha o UPDATE que a
  * pagina fazia direto na tabela.
  */
-export async function setRiskStatus(
-  riskId: string,
-  status: Exclude<RiskStatus, 'closed'>,
-): Promise<void> {
+export async function setRiskStatus(riskId: string, status: Exclude<RiskStatus, 'closed'>): Promise<void> {
   const { error } = await supabaseExternal
     .from('risk_register')
     .update({ status })
@@ -160,8 +146,7 @@ export async function listRiskReviews(riskId: string): Promise<RiskReviewEvent[]
     .from('risk_review_events')
     .select('*')
     .eq('risk_id', riskId)
-    .order('reviewed_at', { ascending: false })
-    .limit(GRC_PAGE_SIZE);
+    .order('reviewed_at', { ascending: false }).limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data ?? []) as RiskReviewEvent[];
 }
@@ -194,11 +179,7 @@ export async function registerRisk(params: {
   return data as string;
 }
 
-export async function reviewRisk(
-  riskId: string,
-  newResidualScore: number,
-  notes?: string,
-): Promise<string> {
+export async function reviewRisk(riskId: string, newResidualScore: number, notes?: string): Promise<string> {
   const { data, error } = await supabaseExternal.rpc('review_risk', {
     p_risk_id: riskId,
     p_new_residual_score: newResidualScore,
@@ -209,17 +190,12 @@ export async function reviewRisk(
 }
 
 export async function closeRisk(riskId: string, notes?: string): Promise<void> {
-  const { error } = await supabaseExternal.rpc('close_risk', {
-    p_risk_id: riskId,
-    p_notes: notes ?? undefined,
-  });
+  const { error } = await supabaseExternal.rpc('close_risk', { p_risk_id: riskId, p_notes: notes ?? undefined });
   if (error) throw error;
 }
 
 export async function getRiskSummary(workspaceId: string): Promise<RiskSummary> {
-  const { data, error } = await supabaseExternal.rpc('get_risk_summary', {
-    p_workspace_id: workspaceId,
-  });
+  const { data, error } = await supabaseExternal.rpc('get_risk_summary', { p_workspace_id: workspaceId });
   if (error) throw error;
   return data as unknown as RiskSummary;
 }

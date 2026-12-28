@@ -54,9 +54,9 @@ describe('NotificationBell — marcar uma como lida (etapa 273)', () => {
     fireEvent.click(screen.getByRole('button', { name: /Notificações/ }));
 
     const botoes = screen.getAllByRole('button');
-    expect(botoes.some((b) => /marcar como lida/i.test(b.getAttribute('aria-label') ?? ''))).toBe(
-      false,
-    );
+    expect(
+      botoes.some((b) => /marcar como lida/i.test(b.getAttribute('aria-label') ?? '')),
+    ).toBe(false);
 
     // Clicar no proprio check tambem cai na linha, ainda uma unica vez.
     const linha = screen.getByText('Teste').closest('[role="button"]');

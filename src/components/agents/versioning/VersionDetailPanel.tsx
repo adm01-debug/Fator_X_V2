@@ -11,7 +11,6 @@ import {
   getVersionScalar,
 } from '@/lib/agentChangelog';
 import { RestoreVersionDialog } from './RestoreVersionDialog';
-import { formatDateTimeCompact } from '@/lib/format';
 
 interface Props {
   version: AgentVersion;
@@ -55,7 +54,7 @@ export function VersionDetailPanel({
               {version.change_summary || 'Sem resumo de mudanças'}
             </p>
             <p className="text-meta text-muted-foreground mt-1">
-              Criado em {formatDateTimeCompact(new Date(version.created_at))}
+              Criado em {new Date(version.created_at).toLocaleString('pt-BR')}
             </p>
           </div>
           <div className="flex gap-1.5">

@@ -8,7 +8,7 @@
  * so the API token stays server-side.
  */
 import { logger } from '@/lib/logger';
-import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';;
 
 export type OpenclawAction =
   | 'health'
@@ -83,7 +83,7 @@ async function extractEdgeErrorBody(err: unknown): Promise<Record<string, unknow
  * Generic OpenClaw proxy invocation. Prefer the typed helpers below.
  */
 export async function invokeOpenclaw<T = unknown>(
-  input: OpenclawInvokeInput,
+  input: OpenclawInvokeInput
 ): Promise<OpenclawInvokeResult<T>> {
   if (!input.action) throw new Error('OpenClaw action is required');
 
@@ -134,6 +134,8 @@ export async function getOpenclawHealth(): Promise<OpenclawHealthResult> {
   }
 }
 
+
+
 /** Lists agents currently deployed on OpenClaw. */
 export async function listOpenclawAgents(): Promise<OpenclawAgent[]> {
   const result = await invokeOpenclaw<{ agents?: OpenclawAgent[] } | OpenclawAgent[]>({
@@ -141,11 +143,7 @@ export async function listOpenclawAgents(): Promise<OpenclawAgent[]> {
   });
   const data = result.data;
   if (Array.isArray(data)) return data;
-  if (
-    data &&
-    typeof data === 'object' &&
-    Array.isArray((data as { agents?: OpenclawAgent[] }).agents)
-  ) {
+  if (data && typeof data === 'object' && Array.isArray((data as { agents?: OpenclawAgent[] }).agents)) {
     return (data as { agents: OpenclawAgent[] }).agents;
   }
   return [];
@@ -158,11 +156,7 @@ export async function listOpenclawSkills(): Promise<OpenclawSkill[]> {
   });
   const data = result.data;
   if (Array.isArray(data)) return data;
-  if (
-    data &&
-    typeof data === 'object' &&
-    Array.isArray((data as { skills?: OpenclawSkill[] }).skills)
-  ) {
+  if (data && typeof data === 'object' && Array.isArray((data as { skills?: OpenclawSkill[] }).skills)) {
     return (data as { skills: OpenclawSkill[] }).skills;
   }
   return [];
@@ -185,7 +179,7 @@ export async function deploySkillToOpenclaw(skill: {
 export async function chatWithOpenclawAgent(
   agentId: string,
   message: string,
-  context: Record<string, unknown> = {},
+  context: Record<string, unknown> = {}
 ): Promise<OpenclawInvokeResult<{ reply: string }>> {
   return invokeOpenclaw<{ reply: string }>({
     action: 'chat',

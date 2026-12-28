@@ -83,6 +83,6 @@ describe('o componente não guarda sugestão fixa', () => {
       'utf8',
     );
     expect(src, 'mockSuggestions voltou ao arquivo').not.toMatch(/mockSuggestions/);
-    expect(src, 'a espera artificial voltou').not.toMatch(/setTimeout\(/);
+    expect(src, "a espera artificial voltou").not.toMatch(/setTimeout\(/);
   });
 });

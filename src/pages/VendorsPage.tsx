@@ -51,6 +51,7 @@ import { EmptyState } from '@/components/shared/EmptyState';
 import { useAuth } from '@/contexts/AuthContext';
 import { getWorkspaceId } from '@/lib/agentService';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { formatDate } from '@/lib/format';
 import {
   listVendors,
   getVendor,
@@ -77,7 +78,6 @@ import {
   type DataClassification,
   type DocType,
 } from '@/services/vendorRiskService';
-import { formatDate, formatDateTimeCompact } from '@/lib/format';
 
 const VENDOR_TYPES: { v: VendorType; l: string }[] = [
   { v: 'saas', l: 'SaaS' },
@@ -896,7 +896,7 @@ function AssessmentsTab({ vendor, onChanged }: { vendor: Vendor; onChanged: () =
                 <CardContent className="pt-4 text-body-sm space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-meta text-muted-foreground">
-                      {formatDateTimeCompact(new Date(a.assessed_at))}
+                      {new Date(a.assessed_at).toLocaleString('pt-BR')}
                     </span>
                     <Badge
                       variant="outline"

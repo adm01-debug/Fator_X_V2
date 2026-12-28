@@ -43,7 +43,6 @@ import {
   type IngestionEvent,
   type IngestionStatus,
 } from '@/services/documentIngestionService';
-import { formatDateTimeCompact } from '@/lib/format';
 
 const CONCLUIDO: IngestionStatus[] = ['ready'];
 const FALHOU: IngestionStatus[] = ['error', 'cancelled'];
@@ -176,7 +175,7 @@ export function IngestionLogsPanel({ ingestionId = null, className }: Props) {
                         {evento.status} · {evento.progress_pct}%
                       </p>
                       <p className="text-meta text-muted-foreground font-mono">
-                        {formatDateTimeCompact(new Date(evento.created_at))}
+                        {new Date(evento.created_at).toLocaleString('pt-BR')}
                       </p>
                     </div>
                   </div>

@@ -9,63 +9,23 @@
  *  - Notas arquivadas → excluídas.
  *  - Stopwords PT/EN removidas para evitar falsos positivos triviais.
  */
-import { useQuery } from '@tanstack/react-query';
-import { listNotes, type NotebookNote } from './notesService';
-import { extractLinks } from '@/lib/wikilink';
+import { useQuery } from "@tanstack/react-query";
+import { listNotes, type NotebookNote } from "./notesService";
+import { extractLinks } from "@/lib/wikilink";
 
 const STOPWORDS = new Set([
-  'a',
-  'o',
-  'e',
-  'de',
-  'da',
-  'do',
-  'das',
-  'dos',
-  'que',
-  'para',
-  'por',
-  'com',
-  'um',
-  'uma',
-  'no',
-  'na',
-  'nos',
-  'nas',
-  'em',
-  'se',
-  'é',
-  'ao',
-  'à',
-  'às',
-  'aos',
-  'como',
-  'mais',
-  'mas',
-  'the',
-  'and',
-  'of',
-  'to',
-  'in',
-  'is',
-  'it',
-  'for',
-  'on',
-  'with',
-  'as',
-  'at',
-  'by',
-  'an',
-  'be',
+  "a","o","e","de","da","do","das","dos","que","para","por","com","um","uma",
+  "no","na","nos","nas","em","se","é","ao","à","às","aos","como","mais","mas",
+  "the","and","of","to","in","is","it","for","on","with","as","at","by","an","be",
 ]);
 
 function tokenize(text: string): Set<string> {
-  const clean = (text || '')
+  const clean = (text || "")
     .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/```[\s\S]*?```/g, ' ')
-    .replace(/[^\p{L}\p{N}\s]/gu, ' ');
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/[^\p{L}\p{N}\s]/gu, " ");
   const tokens = clean.split(/\s+/).filter((t) => t.length >= 3 && !STOPWORDS.has(t));
   return new Set(tokens);
 }
@@ -93,7 +53,7 @@ export function findRelatedNotes(
   const activeTokens = tokenize(`${active.title} ${active.body_md}`);
   const activeTags = new Set(active.tags ?? []);
   const activeLinks = new Set(
-    extractLinks(active.body_md ?? '').wikilinks.map((l) => l.label.toLowerCase()),
+    extractLinks(active.body_md ?? "").wikilinks.map((l) => l.label.toLowerCase()),
   );
 
   const scored: RelatedNote[] = [];
@@ -103,7 +63,7 @@ export function findRelatedNotes(
     const base = jaccard(activeTokens, tokens);
 
     const sharedTags = (n.tags ?? []).filter((t) => activeTags.has(t));
-    const nLinks = extractLinks(n.body_md ?? '').wikilinks.map((l) => l.label.toLowerCase());
+    const nLinks = extractLinks(n.body_md ?? "").wikilinks.map((l) => l.label.toLowerCase());
     const sharedLinks = nLinks.filter((l: string) => activeLinks.has(l));
 
     // Boosts: cada tag/wikilink compartilhado adiciona sinal.
@@ -123,7 +83,7 @@ export function useRelatedNotes(
   limit = 8,
 ) {
   return useQuery({
-    queryKey: ['related-notes', collectionId, activeNote?.id, activeNote?.updated_at, limit],
+    queryKey: ["related-notes", collectionId, activeNote?.id, activeNote?.updated_at, limit],
     enabled: Boolean(activeNote && collectionId),
     staleTime: 30_000,
     queryFn: async () => {

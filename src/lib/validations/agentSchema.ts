@@ -2,37 +2,22 @@ import { z } from 'zod/v3';
 
 // ═══ Enum Schemas ═══
 export const agentLifecycleStageSchema = z.enum([
-  'draft',
-  'configured',
-  'testing',
-  'staging',
-  'review',
-  'production',
-  'monitoring',
-  'deprecated',
-  'archived',
+  'draft', 'configured', 'testing', 'staging',
+  'review', 'production', 'monitoring', 'deprecated', 'archived',
 ]);
 
 export const agentPersonaSchema = z.enum([
-  'assistant',
-  'specialist',
-  'coordinator',
-  'analyst',
-  'creative',
-  'autonomous',
+  'assistant', 'specialist', 'coordinator', 'analyst', 'creative', 'autonomous',
 ]);
 
 export const llmModelSchema = z.enum([
-  'claude-opus-4.6',
-  'claude-sonnet-4.6',
-  'claude-haiku-4.5',
-  'gpt-4o',
-  'gemini-2.5-pro',
-  'llama-4',
-  'custom',
+  'claude-opus-4.6', 'claude-sonnet-4.6', 'claude-haiku-4.5',
+  'gpt-4o', 'gemini-2.5-pro', 'llama-4', 'custom',
 ]);
 
-export const reasoningPatternSchema = z.enum(['react', 'cot', 'tot', 'reflection', 'plan_execute']);
+export const reasoningPatternSchema = z.enum([
+  'react', 'cot', 'tot', 'reflection', 'plan_execute',
+]);
 
 export const outputFormatSchema = z.enum(['text', 'json', 'markdown', 'structured']);
 export const orchestrationPatternSchema = z.enum(['single', 'sequential', 'hierarchical', 'swarm']);
@@ -81,17 +66,14 @@ export const budgetSchema = z.object({
 });
 
 // ═══ Full Agent Config (for save operations) ═══
-export const agentSaveSchema = agentIdentitySchema
-  .merge(agentBrainSchema)
-  .merge(budgetSchema)
-  .extend({
-    status: agentLifecycleStageSchema,
-    version: z.number().int().min(1),
-    tags: z.array(z.string().max(50)).max(20),
-    output_format: outputFormatSchema,
-    orchestration_pattern: orchestrationPatternSchema,
-    deploy_environment: deployEnvironmentSchema,
-  });
+export const agentSaveSchema = agentIdentitySchema.merge(agentBrainSchema).merge(budgetSchema).extend({
+  status: agentLifecycleStageSchema,
+  version: z.number().int().min(1),
+  tags: z.array(z.string().max(50)).max(20),
+  output_format: outputFormatSchema,
+  orchestration_pattern: orchestrationPatternSchema,
+  deploy_environment: deployEnvironmentSchema,
+});
 
 // ═══ Knowledge Base Validation ═══
 export const knowledgeBaseSchema = z.object({
@@ -116,11 +98,7 @@ export const workflowSchema = z.object({
 
 // ═══ Environment Validation ═══
 export const environmentSchema = z.object({
-  name: z
-    .string()
-    .min(1, 'Nome é obrigatório')
-    .max(50, 'Máximo 50 caracteres')
-    .regex(/^[a-zA-Z0-9_-]+$/, 'Use apenas letras, números, _ e -'),
+  name: z.string().min(1, 'Nome é obrigatório').max(50, 'Máximo 50 caracteres').regex(/^[a-zA-Z0-9_-]+$/, 'Use apenas letras, números, _ e -'),
 });
 
 // ═══ Alert Rule Validation ═══

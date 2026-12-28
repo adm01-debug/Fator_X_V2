@@ -39,18 +39,13 @@ export function ChartTooltip({ tooltip }: Props) {
           {section.rows.map((row, ri) => (
             <div key={ri} className="flex items-center gap-2 whitespace-nowrap">
               {row.color !== undefined ? (
-                <div
-                  className="h-2 w-2 rounded-sm shrink-0"
-                  style={{ backgroundColor: row.color }}
-                />
+                <div className="h-2 w-2 rounded-sm shrink-0" style={{ backgroundColor: row.color }} />
               ) : (
                 <div className="h-2 w-2 shrink-0" />
               )}
               <span className="text-muted-foreground">{row.label}</span>
               {row.value !== undefined && (
-                <span className="font-mono font-medium text-foreground ml-auto pl-3">
-                  {row.value}
-                </span>
+                <span className="font-mono font-medium text-foreground ml-auto pl-3">{row.value}</span>
               )}
             </div>
           ))}

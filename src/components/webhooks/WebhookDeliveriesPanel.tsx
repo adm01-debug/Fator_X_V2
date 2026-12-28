@@ -21,7 +21,6 @@ import {
   type SituacaoEntrega,
 } from '@/services/deliveryFailuresService';
 import { cn } from '@/lib/utils';
-import { formatDateTimeCompact } from '@/lib/format';
 
 const ROTULO: Record<SituacaoEntrega, string> = {
   entregue: 'entregue',
@@ -31,7 +30,7 @@ const ROTULO: Record<SituacaoEntrega, string> = {
 
 function quando(iso: string | null): string {
   if (!iso) return '—';
-  return formatDateTimeCompact(new Date(iso));
+  return new Date(iso).toLocaleString('pt-BR');
 }
 
 export function WebhookDeliveriesPanel() {

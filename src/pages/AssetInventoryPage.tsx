@@ -62,7 +62,6 @@ import {
 } from '@/services/assetInventoryService';
 import { MetricCard } from '@/components/shared/MetricCard';
 import { toast } from 'sonner';
-import { formatDateTimeCompact } from '@/lib/format';
 
 const TYPE_LABELS: Record<string, string> = {
   hardware: 'Hardware',
@@ -719,7 +718,7 @@ export default function AssetInventoryPage() {
                       label="Última auditoria"
                       value={
                         drillAsset.last_seen_at
-                          ? formatDateTimeCompact(new Date(drillAsset.last_seen_at))
+                          ? new Date(drillAsset.last_seen_at).toLocaleString('pt-BR')
                           : 'Nunca'
                       }
                     />
@@ -779,7 +778,7 @@ export default function AssetInventoryPage() {
                           <div className="flex items-center justify-between mb-1">
                             <Badge variant={STATUS_VARIANT[a.status_after]}>{a.status_after}</Badge>
                             <span className="text-meta text-muted-foreground">
-                              {formatDateTimeCompact(new Date(a.audited_at))}
+                              {new Date(a.audited_at).toLocaleString('pt-BR')}
                             </span>
                           </div>
                           <p className="text-body-sm">{a.findings}</p>

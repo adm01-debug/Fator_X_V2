@@ -25,11 +25,10 @@ import {
   listarTentativasLogin,
 } from '@/services/rateLimitInsightsService';
 import { cn } from '@/lib/utils';
-import { formatDateTimeCompact } from '@/lib/format';
 
 function quando(iso: string | null): string {
   if (!iso) return '—';
-  return formatDateTimeCompact(new Date(iso));
+  return new Date(iso).toLocaleString('pt-BR');
 }
 
 function Cabecalho({

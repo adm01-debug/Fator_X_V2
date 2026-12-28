@@ -45,7 +45,6 @@ import { BookmarkButton } from './BookmarkButton';
 import { TraceCompareDialog } from './TraceCompareDialog';
 import { cn } from '@/lib/utils';
 import { MetricCard } from '@/components/shared/MetricCard';
-import { formatDateTimeCompact } from '@/lib/format';
 
 interface Props {
   open: boolean;
@@ -827,7 +826,7 @@ export function ReplayDialog({
                     {current.event}
                   </p>
                   <p className="text-meta font-mono text-muted-foreground">
-                    {formatDateTimeCompact(new Date(current.created_at))}
+                    {new Date(current.created_at).toLocaleString('pt-BR')}
                   </p>
                   {currentBookmark?.note && (
                     <p className="text-meta italic text-nexus-amber/90 mt-1 line-clamp-2">

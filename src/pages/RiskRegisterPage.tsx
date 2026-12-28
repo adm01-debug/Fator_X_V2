@@ -63,7 +63,6 @@ import {
 import { cn } from '@/lib/utils';
 import type { DbRow } from '@/types/dbRow';
 import { MetricCard } from '@/components/shared/MetricCard';
-import { formatDateTimeCompact } from '@/lib/format';
 
 const CATEGORIES: RiskCategory[] = [
   'strategic',
@@ -659,7 +658,7 @@ function ReviewRiskDialog({ risk, onSubmit, isPending }: ReviewRiskDialogProps) 
               {reviews.map((rev) => (
                 <li key={rev.id} className="rounded-md border p-2 text-body-sm">
                   <span className="text-meta text-muted-foreground">
-                    {formatDateTimeCompact(new Date(rev.reviewed_at))}
+                    {new Date(rev.reviewed_at).toLocaleString('pt-BR')}
                   </span>
                   <span className="ml-2 font-medium">
                     {rev.previous_residual_score ?? '—'} → {rev.new_residual_score ?? '—'}

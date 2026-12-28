@@ -50,7 +50,6 @@ import {
 import { toast } from 'sonner';
 import { MetricCard } from '@/components/shared/MetricCard';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
-import { formatMoney, formatNumber, formatPercent } from '@/lib/format';
 
 const STATUS_STYLES: Record<string, { label: string; className: string }> = {
   draft: { label: 'Rascunho', className: 'bg-muted text-muted-foreground' },
@@ -372,7 +371,7 @@ function VariantPanel({
             </Badge>
           )}
         </div>
-        <span className="text-meta text-muted-foreground">{formatPercent(sharePct, 0, 'cem')}</span>
+        <span className="text-meta text-muted-foreground">{sharePct.toFixed(0)}%</span>
       </div>
 
       <Progress value={sharePct} className="h-1.5" />
@@ -394,13 +393,13 @@ function VariantPanel({
           compact
           iconNode={<DollarSign className="h-3.5 w-3.5" />}
           title="Custo méd."
-          value={formatMoney(stats.avgCost, 'USD', 4)}
+          value={`$${stats.avgCost.toFixed(4)}`}
         />
         <MetricCard
           compact
           iconNode={<Star className="h-3.5 w-3.5" />}
           title="Score méd."
-          value={stats.avgScore ? formatNumber(stats.avgScore, 2) : '—'}
+          value={stats.avgScore ? stats.avgScore.toFixed(2) : '—'}
         />
       </div>
 

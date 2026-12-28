@@ -28,7 +28,6 @@ import {
 
 import { toast } from 'sonner';
 import { toastError } from '@/lib/feedback';
-import { formatDateTimeCompact } from '@/lib/format';
 
 export default function LGPDCompliancePage() {
   const queryClient = useQueryClient();
@@ -339,7 +338,7 @@ export default function LGPDCompliancePage() {
                       <div>
                         <span className="text-foreground font-medium">{item.label}</span>
                         <p className="text-meta text-muted-foreground">
-                          {formatDateTimeCompact(new Date(item._date))}
+                          {new Date(item._date).toLocaleString('pt-BR')}
                         </p>
                       </div>
                     </div>

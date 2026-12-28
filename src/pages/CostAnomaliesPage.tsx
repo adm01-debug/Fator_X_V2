@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { AlertTriangle, CheckCircle2, RefreshCw, Eye } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { formatMoney } from '@/lib/format';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -26,7 +27,6 @@ import {
 import { CostBaselinePanel } from '@/components/cost/CostBaselinePanel';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
-import { formatDateTimeCompact, formatMoney } from '@/lib/format';
 
 const severityVariant: Record<string, 'destructive' | 'warning' | 'secondary'> = {
   critical: 'destructive',
@@ -160,7 +160,7 @@ function AlertCard({ alert, onAck }: { alert: CostAlert; onAck: (id: string) => 
                 {alert.scope_label ?? `${alert.scope}`}
               </p>
               <p className="text-meta text-muted-foreground">
-                Disparado {formatDateTimeCompact(new Date(alert.triggered_at))} · z-score{' '}
+                Disparado {new Date(alert.triggered_at).toLocaleString('pt-BR')} · z-score{' '}
                 <span className="tabular-nums">{alert.z_score.toFixed(1)}σ</span>
               </p>
             </div>
@@ -209,7 +209,7 @@ function AlertCard({ alert, onAck }: { alert: CostAlert; onAck: (id: string) => 
           )}
           {alert.acknowledged_at && (
             <span className="text-meta text-muted-foreground">
-              ✓ Tratado em {formatDateTimeCompact(new Date(alert.acknowledged_at))}
+              ✓ Tratado em {new Date(alert.acknowledged_at).toLocaleString('pt-BR')}
             </span>
           )}
         </div>

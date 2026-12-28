@@ -28,7 +28,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { formatDateTimeCompact } from '@/lib/format';
 
 const PROMPT_TECHNIQUES: {
   id: string;
@@ -303,7 +302,7 @@ export function PromptModule() {
                     </div>
                     <p className="text-meta text-muted-foreground truncate">{pv.change_summary}</p>
                     <p className="text-meta text-muted-foreground">
-                      {formatDateTimeCompact(new Date(pv.created_at))}
+                      {new Date(pv.created_at).toLocaleString('pt-BR')}
                     </p>
                   </div>
                   <div className="flex items-center gap-1">

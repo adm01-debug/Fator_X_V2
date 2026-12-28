@@ -25,24 +25,8 @@ import { listMembersForTeam } from '@/services/teamsService';
 const db = getSharedSupabaseMock('teams-external');
 
 const viewRows = [
-  {
-    id: 'm1',
-    workspace_id: 'ws1',
-    user_id: 'u1',
-    role: 'owner',
-    name: 'Ana Souza',
-    invited_at: null,
-    accepted_at: null,
-  },
-  {
-    id: 'm2',
-    workspace_id: 'ws1',
-    user_id: 'u2',
-    role: 'editor',
-    name: 'Bruno Lima',
-    invited_at: null,
-    accepted_at: null,
-  },
+  { id: 'm1', workspace_id: 'ws1', user_id: 'u1', role: 'owner', name: 'Ana Souza', invited_at: null, accepted_at: null },
+  { id: 'm2', workspace_id: 'ws1', user_id: 'u2', role: 'editor', name: 'Bruno Lima', invited_at: null, accepted_at: null },
 ];
 
 beforeEach(() => {

@@ -15,7 +15,6 @@ import { getSecurityEvents, type SecurityEventRow } from '@/services/securitySer
 import { useRBAC } from '@/hooks/useRBAC';
 import { cn } from '@/lib/utils';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
-import { formatDateTimeCompact } from '@/lib/format';
 
 const SEVERITY_FILTERS = [
   { value: '', label: 'Todos' },
@@ -114,7 +113,7 @@ function SecurityEventRowItem({ event }: { event: SecurityEventRow }) {
     <details className="group rounded hover:bg-secondary/30">
       <summary className="flex items-center gap-3 py-2 px-2 text-meta cursor-pointer list-none">
         <span className="text-muted-foreground w-[130px] shrink-0 font-mono">
-          {formatDateTimeCompact(new Date(event.created_at))}
+          {new Date(event.created_at).toLocaleString('pt-BR')}
         </span>
         <Badge variant="outline" className="text-meta shrink-0">
           {event.event_type}

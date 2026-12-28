@@ -26,7 +26,7 @@ import {
 } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
-import { formatTime } from '@/lib/format';
+import { formatDateShort } from '@/lib/format';
 
 export function ApprovalQueuePanel() {
   const queryClient = useQueryClient();
@@ -137,7 +137,7 @@ export function ApprovalQueuePanel() {
                 </div>
                 <div className="flex items-center gap-2 text-meta text-muted-foreground">
                   <Clock className="h-3 w-3" />
-                  <span>Há {formatTime(new Date(run.started_at ?? Date.now()))}</span>
+                  <span>Há {formatDateShort(run.started_at ?? Date.now())}</span>
                   <span className="opacity-40">•</span>
                   <span className="font-mono">{run.id.slice(0, 8)}</span>
                 </div>

@@ -2,44 +2,27 @@
  * StudioPanel — coluna direita do workspace: properties, backlinks,
  * unlinked mentions, tags globais, grafo local, resumo IA e podcast.
  */
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import { Badge } from '@/components/ui/badge';
-import {
-  Link2,
-  Tag,
-  Sparkles,
-  Network,
-  Mic,
-  List,
-  Settings2,
-  Link2Off,
-  Hash,
-  History,
-  FileStack,
-  Zap,
-  Pencil,
-} from 'lucide-react';
-import { useNote } from '@/services/notesService';
-import { useCerebroStore } from '@/stores/cerebroStore';
-import { useCurrentWorkspace } from '@/hooks/useCurrentWorkspace';
-import { BacklinksList } from './BacklinksList';
-import { LocalGraphView } from './LocalGraphView';
-import { AiStudio } from './AiStudio';
-import { PodcastPanel } from './PodcastPanel';
-import { OutlinePanel } from './OutlinePanel';
-import { PropertiesPanel } from './PropertiesPanel';
-import { UnlinkedMentions } from './UnlinkedMentions';
-import { TagsGlobalPanel } from './TagsGlobalPanel';
-import { VersionHistoryPanel } from './VersionHistoryPanel';
-import { TemplatesPanel } from './TemplatesPanel';
-import { RelatedNotesPanel } from './RelatedNotesPanel';
-import { SketchPanel } from './SketchPanel';
-import { emitJumpToLine } from './NoteEditor';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { Link2, Tag, Sparkles, Network, Mic, List, Settings2, Link2Off, Hash, History, FileStack, Zap, Pencil } from "lucide-react";
+import { useNote } from "@/services/notesService";
+import { useCerebroStore } from "@/stores/cerebroStore";
+import { useCurrentWorkspace } from "@/hooks/useCurrentWorkspace";
+import { BacklinksList } from "./BacklinksList";
+import { LocalGraphView } from "./LocalGraphView";
+import { AiStudio } from "./AiStudio";
+import { PodcastPanel } from "./PodcastPanel";
+import { OutlinePanel } from "./OutlinePanel";
+import { PropertiesPanel } from "./PropertiesPanel";
+import { UnlinkedMentions } from "./UnlinkedMentions";
+import { TagsGlobalPanel } from "./TagsGlobalPanel";
+import { VersionHistoryPanel } from "./VersionHistoryPanel";
+import { TemplatesPanel } from "./TemplatesPanel";
+import { RelatedNotesPanel } from "./RelatedNotesPanel";
+import { SketchPanel } from "./SketchPanel";
+import { emitJumpToLine } from "./NoteEditor";
 
-interface Props {
-  noteId: string | null;
-  notebookId?: string | null;
-}
+interface Props { noteId: string | null; notebookId?: string | null }
 
 export function StudioPanel({ noteId, notebookId }: Props) {
   const { data: note } = useNote(noteId);
@@ -52,8 +35,7 @@ export function StudioPanel({ noteId, notebookId }: Props) {
       <div className="border-l border-border/50 h-full flex flex-col bg-secondary/10">
         <div className="p-3 border-b border-border/50">
           <p className="text-meta text-muted-foreground">
-            Selecione uma nota para ver backlinks, tags, grafo e resumos — ou explore as tags do
-            notebook abaixo.
+            Selecione uma nota para ver backlinks, tags, grafo e resumos — ou explore as tags do notebook abaixo.
           </p>
         </div>
         {notebookId && (
@@ -76,45 +58,19 @@ export function StudioPanel({ noteId, notebookId }: Props) {
     <div className="border-l border-border/50 h-full flex flex-col bg-secondary/10">
       <Tabs value={studioTab} onValueChange={setStudioTab} className="flex-1 flex flex-col">
         <TabsList className="mx-2 mt-2 self-start flex-wrap h-auto">
-          <TabsTrigger value="properties" className="text-meta gap-1">
-            <Settings2 className="h-3 w-3" /> Props
-          </TabsTrigger>
-          <TabsTrigger value="backlinks" className="text-meta gap-1">
-            <Link2 className="h-3 w-3" /> Backlinks
-          </TabsTrigger>
-          <TabsTrigger value="unlinked" className="text-meta gap-1">
-            <Link2Off className="h-3 w-3" /> Não linkadas
-          </TabsTrigger>
-          <TabsTrigger value="outline" className="text-meta gap-1">
-            <List className="h-3 w-3" /> Outline
-          </TabsTrigger>
-          <TabsTrigger value="graph" className="text-meta gap-1">
-            <Network className="h-3 w-3" /> Grafo
-          </TabsTrigger>
-          <TabsTrigger value="tagsGlobal" className="text-meta gap-1">
-            <Hash className="h-3 w-3" /> Tags
-          </TabsTrigger>
-          <TabsTrigger value="studio" className="text-meta gap-1">
-            <Sparkles className="h-3 w-3" /> IA
-          </TabsTrigger>
-          <TabsTrigger value="podcast" className="text-meta gap-1">
-            <Mic className="h-3 w-3" /> Podcast
-          </TabsTrigger>
-          <TabsTrigger value="versions" className="text-meta gap-1">
-            <History className="h-3 w-3" /> Versões
-          </TabsTrigger>
-          <TabsTrigger value="templates" className="text-meta gap-1">
-            <FileStack className="h-3 w-3" /> Templates
-          </TabsTrigger>
-          <TabsTrigger value="related" className="text-meta gap-1">
-            <Zap className="h-3 w-3" /> Similares
-          </TabsTrigger>
-          <TabsTrigger value="sketch" className="text-meta gap-1">
-            <Pencil className="h-3 w-3" /> Sketch
-          </TabsTrigger>
-          <TabsTrigger value="tags" className="text-meta gap-1">
-            <Tag className="h-3 w-3" /> #Nota
-          </TabsTrigger>
+          <TabsTrigger value="properties" className="text-meta gap-1"><Settings2 className="h-3 w-3" /> Props</TabsTrigger>
+          <TabsTrigger value="backlinks" className="text-meta gap-1"><Link2 className="h-3 w-3" /> Backlinks</TabsTrigger>
+          <TabsTrigger value="unlinked" className="text-meta gap-1"><Link2Off className="h-3 w-3" /> Não linkadas</TabsTrigger>
+          <TabsTrigger value="outline" className="text-meta gap-1"><List className="h-3 w-3" /> Outline</TabsTrigger>
+          <TabsTrigger value="graph" className="text-meta gap-1"><Network className="h-3 w-3" /> Grafo</TabsTrigger>
+          <TabsTrigger value="tagsGlobal" className="text-meta gap-1"><Hash className="h-3 w-3" /> Tags</TabsTrigger>
+          <TabsTrigger value="studio" className="text-meta gap-1"><Sparkles className="h-3 w-3" /> IA</TabsTrigger>
+          <TabsTrigger value="podcast" className="text-meta gap-1"><Mic className="h-3 w-3" /> Podcast</TabsTrigger>
+          <TabsTrigger value="versions" className="text-meta gap-1"><History className="h-3 w-3" /> Versões</TabsTrigger>
+          <TabsTrigger value="templates" className="text-meta gap-1"><FileStack className="h-3 w-3" /> Templates</TabsTrigger>
+          <TabsTrigger value="related" className="text-meta gap-1"><Zap className="h-3 w-3" /> Similares</TabsTrigger>
+          <TabsTrigger value="sketch" className="text-meta gap-1"><Pencil className="h-3 w-3" /> Sketch</TabsTrigger>
+          <TabsTrigger value="tags" className="text-meta gap-1"><Tag className="h-3 w-3" /> #Nota</TabsTrigger>
         </TabsList>
 
         <TabsContent value="properties" className="flex-1 overflow-auto m-0">
@@ -201,9 +157,7 @@ export function StudioPanel({ noteId, notebookId }: Props) {
           ) : (
             <div className="flex flex-wrap gap-1.5">
               {note.tags.map((t) => (
-                <Badge key={t} variant="secondary" className="text-meta">
-                  #{t}
-                </Badge>
+                <Badge key={t} variant="secondary" className="text-meta">#{t}</Badge>
               ))}
             </div>
           )}
@@ -212,3 +166,4 @@ export function StudioPanel({ noteId, notebookId }: Props) {
     </div>
   );
 }
+

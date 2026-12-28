@@ -5,20 +5,19 @@
  */
 import type { AgentConfig } from '@/types/agentTypes';
 import { logger } from '@/lib/logger';
-import { formatDateTimeCompact } from '@/lib/format';
 
 const STORAGE_KEY = 'nexus.agent.draft-versions.v1';
 const MAX_DRAFTS_PER_AGENT = 20;
 
 export interface DraftVersion {
-  id: string; // uuid local
-  agentId: string; // 'new' quando ainda não foi salvo
+  id: string;            // uuid local
+  agentId: string;       // 'new' quando ainda não foi salvo
   agentName: string;
-  label: string; // título dado pelo usuário ou auto
+  label: string;         // título dado pelo usuário ou auto
   note?: string;
   snapshot: AgentConfig; // cópia completa
-  createdAt: string; // ISO
-  size: number; // bytes aproximados
+  createdAt: string;     // ISO
+  size: number;          // bytes aproximados
 }
 
 function readAll(): DraftVersion[] {
@@ -61,7 +60,7 @@ export function saveDraftVersion(params: {
     id: crypto.randomUUID(),
     agentId,
     agentName: agent.name || 'Sem nome',
-    label: (label || '').trim() || `Rascunho ${formatDateTimeCompact(new Date())}`,
+    label: (label || '').trim() || `Rascunho ${new Date().toLocaleString('pt-BR')}`,
     note: (note || '').trim() || undefined,
     snapshot: JSON.parse(json) as AgentConfig,
     createdAt: new Date().toISOString(),

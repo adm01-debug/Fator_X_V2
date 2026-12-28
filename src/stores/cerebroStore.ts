@@ -68,8 +68,7 @@ export const useCerebroStore = create<CerebroState>()(
       setIsSearching: (searching) => set({ isSearching: searching }),
       setCollections: (collections) => set({ collections }),
       selectCollection: (id) => set({ selectedCollectionId: id }),
-      setActiveNotebook: (id) =>
-        set({ activeNotebookId: id, activeNoteId: null, selectedSourceIds: [] }),
+      setActiveNotebook: (id) => set({ activeNotebookId: id, activeNoteId: null, selectedSourceIds: [] }),
       setActiveNote: (id) => set({ activeNoteId: id }),
       toggleSource: (id) =>
         set((s) => ({
@@ -104,3 +103,4 @@ export const useCerebroStore = create<CerebroState>()(
     },
   ),
 );
+

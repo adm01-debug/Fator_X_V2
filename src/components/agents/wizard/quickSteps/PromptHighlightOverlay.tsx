@@ -29,14 +29,7 @@ interface Props {
  *  - `pointer-events: none` so clicks fall through.
  *  - scrollTop syncs with the textarea on every scroll event.
  */
-export function PromptHighlightOverlay({
-  prompt,
-  locations,
-  textareaRef,
-  paddingLeftPx,
-  conflictLines,
-  pulseLines,
-}: Props) {
+export function PromptHighlightOverlay({ prompt, locations, textareaRef, paddingLeftPx, conflictLines, pulseLines }: Props) {
   const overlayRef = useRef<HTMLPreElement>(null);
 
   // Build the overlay content as a sequence of styled segments.
@@ -181,10 +174,7 @@ export function PromptHighlightOverlay({
   }, [textareaRef, prompt]);
 
   // Hide overlay when nothing to show.
-  const hasSomething =
-    locations.some((l) => l.status !== 'ok') ||
-    (conflictLines?.length ?? 0) > 0 ||
-    (pulseLines?.length ?? 0) > 0;
+  const hasSomething = locations.some((l) => l.status !== 'ok') || (conflictLines?.length ?? 0) > 0 || (pulseLines?.length ?? 0) > 0;
   if (!hasSomething) return null;
 
   return (
@@ -205,9 +195,7 @@ export function PromptHighlightOverlay({
       }}
     >
       {segments.map((seg, idx) => (
-        <span key={idx} className={seg.cls}>
-          {seg.text}
-        </span>
+        <span key={idx} className={seg.cls}>{seg.text}</span>
       ))}
     </pre>
   );

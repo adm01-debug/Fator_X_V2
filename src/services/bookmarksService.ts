@@ -2,8 +2,8 @@
  * bookmarksService — favoritos de notas por notebook (persistência localStorage).
  * Paridade com Obsidian: paleta ⌘P + panel dedicado + toggle no editor.
  */
-const KEY_PREFIX = 'sc.bm.';
-const EVT = 'cerebro:bookmarks-changed';
+const KEY_PREFIX = "sc.bm.";
+const EVT = "cerebro:bookmarks-changed";
 
 function keyOf(notebookId: string) {
   return `${KEY_PREFIX}${notebookId}`;
@@ -15,7 +15,7 @@ export function listBookmarks(notebookId: string): string[] {
     const raw = localStorage.getItem(keyOf(notebookId));
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
   } catch {
     return [];
   }

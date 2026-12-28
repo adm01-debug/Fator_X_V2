@@ -37,6 +37,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { departmentLabel } from '@/config/skill-departments';
 import { logger } from '@/lib/logger';
+import { formatDateTimeShort } from '@/lib/format';
 import {
   MAX_DECISION_REASON,
   ReviewOperationError,
@@ -45,7 +46,6 @@ import {
   type ReclassificationReview,
   type ReviewStatus,
 } from '@/services/skillReclassificationReviewService';
-import { formatDateTimeShort } from '@/lib/format';
 
 type Aba = ReviewStatus | 'todos';
 

@@ -43,7 +43,7 @@ import {
   restorePromptVersion,
   diffLines,
 } from '@/services/promptVersionService';
-import { formatDateTimeCompact, formatNumber } from '@/lib/format';
+import { formatNumber } from '@/lib/format';
 
 const SUGGESTION_HINTS: Record<string, string> = {
   clarity:
@@ -314,7 +314,9 @@ export default function PromptEditorPage() {
                   <div className="flex items-center gap-4">
                     <div className="flex flex-col">
                       <span className="text-meta text-muted-foreground">Caracteres</span>
-                      <span className="text-body-sm font-bold">{formatNumber(content.length)}</span>
+                      <span className="text-body-sm font-bold">
+                        {formatNumber(content.length)}
+                      </span>
                     </div>
                     <Separator orientation="vertical" className="h-8 bg-border/40" />
                     <div className="flex flex-col">
@@ -486,7 +488,7 @@ export default function PromptEditorPage() {
                               )}
                             </div>
                             <p className="text-meta text-muted-foreground font-mono">
-                              {formatDateTimeCompact(new Date(v.created_at ?? Date.now()))}
+                              {new Date(v.created_at ?? Date.now()).toLocaleString('pt-BR')}
                             </p>
                           </div>
                         </div>

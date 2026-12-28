@@ -18,7 +18,15 @@ export interface TemplateContext {
   now?: Date;
 }
 
-const WEEKDAYS_PT = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const WEEKDAYS_PT = [
+  "domingo",
+  "segunda",
+  "terça",
+  "quarta",
+  "quinta",
+  "sexta",
+  "sábado",
+];
 
 function pad(n: number): string {
   return n < 10 ? `0${n}` : String(n);
@@ -37,9 +45,9 @@ export function applyTemplate(input: string, ctx: TemplateContext = {}): string 
     year: String(now.getFullYear()),
     month: pad(now.getMonth() + 1),
     day: pad(now.getDate()),
-    weekday: WEEKDAYS_PT[now.getDay()] ?? '',
-    title: ctx.title ?? '',
-    user: ctx.user ?? '',
+    weekday: WEEKDAYS_PT[now.getDay()] ?? "",
+    title: ctx.title ?? "",
+    user: ctx.user ?? "",
   };
   return input.replace(/\{\{\s*([a-z_]+)\s*\}\}/gi, (_m, key: string) => {
     const k = key.toLowerCase();

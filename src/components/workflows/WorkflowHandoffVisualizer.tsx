@@ -5,7 +5,7 @@ import { Loader2, ArrowRightLeft, User, Bot, CheckCircle2, Clock } from 'lucide-
 import { getHandoffHistory } from '@/services/agentHandoffService';
 import type { HandoffRecord } from '@/services/types/agentHandoffTypes';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
-import { formatTime } from '@/lib/format';
+import { formatDateShort } from '@/lib/format';
 
 export function WorkflowHandoffVisualizer() {
   const {
@@ -102,7 +102,7 @@ export function WorkflowHandoffVisualizer() {
                     <div className="flex flex-col items-center gap-1 z-10">
                       <p className="text-meta font-bold text-foreground">{h.reason}</p>
                       <p className="text-[9px] text-muted-foreground">
-                        {formatTime(new Date(h.created_at))}
+                        {formatDateShort(h.created_at)}
                       </p>
                     </div>
                   </div>

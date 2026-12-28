@@ -1,11 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const mockInvoke = vi
-  .fn()
-  .mockResolvedValue({
-    data: { content: 'response', usage: { input_tokens: 10, output_tokens: 20 } },
-    error: null,
-  });
+const mockInvoke = vi.fn().mockResolvedValue({ data: { content: 'response', usage: { input_tokens: 10, output_tokens: 20 } }, error: null });
 
 vi.mock('@/integrations/supabase/externalClient', () => ({
   supabaseExternal: {
@@ -16,7 +11,7 @@ vi.mock('@/integrations/supabase/externalClient', () => ({
         update: vi.fn().mockReturnThis(),
         eq: vi.fn().mockReturnValue({ error: null }),
       };
-      Object.values(chain).forEach((fn) => fn.mockReturnValue(chain));
+      Object.values(chain).forEach(fn => fn.mockReturnValue(chain));
       chain.eq.mockReturnValue({ error: null });
       chain.insert.mockReturnValue({ error: null });
       return chain;
@@ -47,10 +42,7 @@ describe('llmGatewayService', () => {
 
   it('invokeLLMGateway calls llm-gateway', async () => {
     const { invokeLLMGateway } = await import('@/services/llmGatewayService');
-    const result = await invokeLLMGateway({
-      model: 'test',
-      messages: [{ role: 'user', content: 'hi' }],
-    });
+    const result = await invokeLLMGateway({ model: 'test', messages: [{ role: 'user', content: 'hi' }] });
     expect(result).toHaveProperty('content');
     expect(mockInvoke).toHaveBeenCalledWith('llm-gateway', expect.any(Object));
   });
@@ -85,9 +77,6 @@ describe('llmGatewayService', () => {
     mockInvoke.mockResolvedValue({ data: null, error: { message: 'gateway error' } });
     const { invokeLLMGateway } = await import('@/services/llmGatewayService');
     await expect(invokeLLMGateway({ model: 'x', messages: [] })).rejects.toBeTruthy();
-    mockInvoke.mockResolvedValue({
-      data: { content: 'response', usage: { input_tokens: 10, output_tokens: 20 } },
-      error: null,
-    });
+    mockInvoke.mockResolvedValue({ data: { content: 'response', usage: { input_tokens: 10, output_tokens: 20 } }, error: null });
   }, 20000);
 });

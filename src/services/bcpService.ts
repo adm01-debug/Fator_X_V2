@@ -68,8 +68,7 @@ export async function listBusinessSystems(workspaceId: string): Promise<Business
     .select('*')
     .eq('workspace_id', workspaceId)
     .order('criticality', { ascending: true })
-    .order('name', { ascending: true })
-    .limit(GRC_PAGE_SIZE);
+    .order('name', { ascending: true }).limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data ?? []) as unknown as BusinessSystem[];
 }
@@ -79,8 +78,7 @@ export async function listSystemTests(systemId: string): Promise<BcpTestRun[]> {
     .from('bcp_test_runs')
     .select('*')
     .eq('system_id', systemId)
-    .order('executed_at', { ascending: false })
-    .limit(GRC_PAGE_SIZE);
+    .order('executed_at', { ascending: false }).limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data ?? []) as BcpTestRun[];
 }

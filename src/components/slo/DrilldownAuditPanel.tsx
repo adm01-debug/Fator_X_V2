@@ -18,7 +18,6 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { History, Copy, ExternalLink, Trash2, Check } from 'lucide-react';
 import { toast } from 'sonner';
 import type { DrilldownAuditEntry } from '@/lib/slo/useDrilldownAuditLog';
-import { formatDateTimeCompact } from '@/lib/format';
 
 interface DrilldownAuditPanelProps {
   entries: DrilldownAuditEntry[];
@@ -42,7 +41,7 @@ function formatRelative(ts: string): string {
   });
 }
 
-function DrilldownAuditPanel({ entries, onClear }: DrilldownAuditPanelProps) {
+export function DrilldownAuditPanel({ entries, onClear }: DrilldownAuditPanelProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const handleCopy = async (entry: DrilldownAuditEntry) => {
@@ -144,7 +143,7 @@ function DrilldownAuditPanel({ entries, onClear }: DrilldownAuditPanelProps) {
                       <time
                         className="text-meta font-medium text-muted-foreground tabular-nums"
                         dateTime={entry.ts}
-                        title={formatDateTimeCompact(new Date(entry.ts))}
+                        title={new Date(entry.ts).toLocaleString('pt-BR')}
                       >
                         {formatRelative(entry.ts)}
                       </time>

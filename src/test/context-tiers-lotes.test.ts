@@ -90,9 +90,7 @@ describe('loadL1 / loadL2 — fatiamento do .in()', () => {
   });
 
   it('lista vazia ou com ids repetidos não gera requisição inútil', async () => {
-    const { b, lotes } = builderDeChunks({
-      c1: { id: 'c1', document_id: 'd1', content: 'a', token_count: 1, metadata: {} },
-    });
+    const { b, lotes } = builderDeChunks({ c1: { id: 'c1', document_id: 'd1', content: 'a', token_count: 1, metadata: {} } });
     fromMock.mockReturnValue(b);
 
     expect(await loadL1([])).toEqual([]);

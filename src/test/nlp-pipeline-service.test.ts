@@ -2,11 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const mockInvoke = vi.fn().mockResolvedValue({
   data: {
-    ner: {
-      entities: [{ type: 'product', value: 'caneca', confidence: 0.95 }],
-      structured_order: { product: 'caneca' },
-      entity_count: 1,
-    },
+    ner: { entities: [{ type: 'product', value: 'caneca', confidence: 0.95 }], structured_order: { product: 'caneca' }, entity_count: 1 },
     sentiment: { label: 'positive', score: 0.85, emoji: '😊' },
     processing_time_ms: 120,
     version: '2.4',

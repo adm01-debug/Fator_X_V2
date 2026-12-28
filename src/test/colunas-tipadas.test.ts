@@ -34,8 +34,7 @@ function colunasDa(tabela: string): Set<string> {
 function colunasPorTabela(arquivo: string): Map<string, string[]> {
   const fonte = readFileSync(arquivo, 'utf8');
   const out = new Map<string, string[]>();
-  const re =
-    /\.from\(\s*['"`]([a-z0-9_]+)['"`][\s\S]{0,400}?\.(?:eq|neq|order|lte|gte)\(\s*(?:asColumn\()?['"`]([a-z0-9_]+)['"`]/g;
+  const re = /\.from\(\s*['"`]([a-z0-9_]+)['"`][\s\S]{0,400}?\.(?:eq|neq|order|lte|gte)\(\s*(?:asColumn\()?['"`]([a-z0-9_]+)['"`]/g;
   for (const m of fonte.matchAll(re)) {
     const [, tabela, coluna] = m;
     out.set(tabela, [...(out.get(tabela) ?? []), coluna]);

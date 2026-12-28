@@ -59,7 +59,7 @@ function formatAbsolute(iso: string): string {
   }
 }
 
-function PromptHistoryPanel({ prompt, type, onRestore }: Props) {
+export function PromptHistoryPanel({ prompt, type, onRestore }: Props) {
   const [snapshots, setSnapshots] = useState<PromptSnapshot[]>(() => loadPromptHistory());
   const [open, setOpen] = useState(false);
   const [confirmId, setConfirmId] = useState<string | null>(null);

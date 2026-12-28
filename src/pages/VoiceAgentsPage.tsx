@@ -41,7 +41,6 @@ import { cn } from '@/lib/utils';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { toastError } from '@/lib/feedback';
-import { formatDateTimeCompact } from '@/lib/format';
 
 type State = 'idle' | 'listening' | 'processing' | 'speaking';
 
@@ -396,7 +395,7 @@ export default function VoiceAgentsPage() {
                       </span>
                     </div>
                     <p className="text-meta text-muted-foreground mt-0.5">
-                      {formatDateTimeCompact(new Date(h.started_at))} · $
+                      {new Date(h.started_at).toLocaleString('pt-BR')} · $
                       {(h.cost_cents / 100).toFixed(4)}
                     </p>
                   </div>
@@ -406,7 +405,7 @@ export default function VoiceAgentsPage() {
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     }
-                    title={`Excluir a sessão de ${formatDateTimeCompact(new Date(h.started_at))}?`}
+                    title={`Excluir a sessão de ${new Date(h.started_at).toLocaleString('pt-BR')}?`}
                     description={`A transcrição com ${h.transcript.length} turnos e o custo registrado saem do histórico. Não dá para desfazer.`}
                     confirmLabel="Excluir"
                     variant="destructive"

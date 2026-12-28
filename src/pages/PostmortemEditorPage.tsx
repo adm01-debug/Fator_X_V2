@@ -34,7 +34,6 @@ import {
   type ActionStatus,
   type TimelineEvent,
 } from '@/services/postmortemService';
-import { formatDateTimeCompact } from '@/lib/format';
 
 const SEV_COLORS: Record<PostmortemSeverity, string> = {
   SEV1: 'bg-destructive/15 text-destructive border-destructive/30',
@@ -259,7 +258,7 @@ export default function PostmortemEditorPage() {
               </Badge>
               {pm.published_at && (
                 <span className="text-meta text-muted-foreground">
-                  Publicado em {formatDateTimeCompact(new Date(pm.published_at))}
+                  Publicado em {new Date(pm.published_at).toLocaleString('pt-BR')}
                 </span>
               )}
             </div>

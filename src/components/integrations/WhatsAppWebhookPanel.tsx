@@ -50,7 +50,6 @@ import {
 import { listAgents } from '@/lib/agentService';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
-import { formatDateTimeCompact } from '@/lib/format';
 
 export function WhatsAppWebhookPanel() {
   const queryClient = useQueryClient();
@@ -384,7 +383,7 @@ export function WhatsAppWebhookPanel() {
                       className="border-b border-border/20 hover:bg-secondary/20"
                     >
                       <TableCell className="px-3 py-2 text-meta text-muted-foreground whitespace-nowrap">
-                        {formatDateTimeCompact(new Date(e.received_at))}
+                        {new Date(e.received_at).toLocaleString('pt-BR')}
                       </TableCell>
                       <TableCell className="px-3 py-2 text-meta font-mono text-foreground whitespace-nowrap">
                         {e.from_phone ?? '—'}

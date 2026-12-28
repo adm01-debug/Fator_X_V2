@@ -13,7 +13,6 @@ import { useCurrentWorkspace } from '@/hooks/useCurrentWorkspace';
 import { logger } from '@/lib/logger';
 import { MetricCard } from '@/components/shared/MetricCard';
 import { toastError } from '@/lib/feedback';
-import { formatDateTimeCompact } from '@/lib/format';
 
 interface DlqStats {
   workspace_id: string;
@@ -111,7 +110,7 @@ export function SlackDlqPanel() {
         </div>
         {s?.oldest_pending_at && (
           <div className="text-meta text-muted-foreground">
-            Mais antigo pendente: {formatDateTimeCompact(new Date(s.oldest_pending_at))}
+            Mais antigo pendente: {new Date(s.oldest_pending_at).toLocaleString('pt-BR')}
           </div>
         )}
         <div className="flex flex-wrap gap-2">

@@ -55,7 +55,11 @@ vi.mock('@/lib/logger', () => ({
   logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
 }));
 
-import { listPosts, listTranslations, KB_PAGE_SIZE } from '@/services/knowledgeManagementService';
+import {
+  listPosts,
+  listTranslations,
+  KB_PAGE_SIZE,
+} from '@/services/knowledgeManagementService';
 
 describe('etapa 260 — ajuda e fórum', () => {
   beforeEach(() => {

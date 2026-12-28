@@ -55,7 +55,6 @@ import {
   type CrmCompany,
   type DealStatus,
 } from '@/services/crmService';
-import { formatDateTimeCompact } from '@/lib/format';
 
 interface DealDialogProps {
   open: boolean;
@@ -374,7 +373,7 @@ export function DealDialog({
                       </Badge>
                       <span className="text-foreground">{activity.body ?? '—'}</span>
                       <span className="ml-auto tabular-nums">
-                        {formatDateTimeCompact(new Date(activity.occurred_at))}
+                        {new Date(activity.occurred_at).toLocaleString('pt-BR')}
                       </span>
                     </li>
                   ))}

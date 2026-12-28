@@ -106,9 +106,7 @@ export async function disableChaosExperiment(id: string): Promise<void> {
 }
 
 export async function disableAllChaos(workspaceId: string): Promise<number> {
-  const { data, error } = await supabaseExternal.rpc('disable_all_chaos', {
-    p_workspace_id: workspaceId,
-  });
+  const { data, error } = await supabaseExternal.rpc('disable_all_chaos', { p_workspace_id: workspaceId });
   if (error) throw error;
   return Number(data ?? 0);
 }

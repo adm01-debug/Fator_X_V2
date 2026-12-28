@@ -853,7 +853,9 @@ export async function rebuildTemplateSkillLinks(
   for (let offset = 0; ; offset += PAGINA) {
     const { data, error } = await supabaseExternal
       .from('skill_registry')
-      .select('id, name, slug, description, tags, category, department, install_count, is_public')
+      .select(
+        'id, name, slug, description, tags, category, department, install_count, is_public',
+      )
       .eq('is_public', true)
       .order('id')
       .range(offset, offset + PAGINA - 1);

@@ -1,9 +1,5 @@
 import { AlertCircle, AlertTriangle, FileText } from 'lucide-react';
-import {
-  analyzePromptStructure,
-  getPromptIssues,
-  PROMPT_LIMITS,
-} from '@/lib/validations/promptSanitizer';
+import { analyzePromptStructure, getPromptIssues, PROMPT_LIMITS } from '@/lib/validations/promptSanitizer';
 import { PromptAutoFixPanel } from './PromptAutoFixPanel';
 import { PromptContradictionAutoFixPanel } from './PromptContradictionAutoFixPanel';
 import { PromptDiagnosticsPanel } from './PromptDiagnosticsPanel';
@@ -37,8 +33,7 @@ export function PromptValidationFeedback({ prompt, onApplyFix, onJumpToLine }: P
         <div className="flex items-center gap-1.5 text-muted-foreground">
           <FileText className="h-3 w-3" />
           <span className="font-mono">
-            {stats.charCount.toLocaleString('pt-BR')} /{' '}
-            {PROMPT_LIMITS.MAX_TOTAL.toLocaleString('pt-BR')} chars
+            {stats.charCount.toLocaleString('pt-BR')} / {PROMPT_LIMITS.MAX_TOTAL.toLocaleString('pt-BR')} chars
           </span>
           <span className="opacity-50">·</span>
           <span className="font-mono">
@@ -48,10 +43,7 @@ export function PromptValidationFeedback({ prompt, onApplyFix, onJumpToLine }: P
 
         <div className="flex items-center gap-2 ml-auto">
           <div className="flex flex-col gap-0.5">
-            <div
-              className="h-1 w-24 bg-secondary rounded-full overflow-hidden"
-              aria-label="Progresso de caracteres"
-            >
+            <div className="h-1 w-24 bg-secondary rounded-full overflow-hidden" aria-label="Progresso de caracteres">
               <div
                 className={`h-full transition-all ${
                   charDanger ? 'bg-destructive' : charWarn ? 'bg-nexus-amber' : 'bg-primary'
@@ -59,10 +51,7 @@ export function PromptValidationFeedback({ prompt, onApplyFix, onJumpToLine }: P
                 style={{ width: `${charPct}%` }}
               />
             </div>
-            <div
-              className="h-1 w-24 bg-secondary rounded-full overflow-hidden"
-              aria-label="Progresso de linhas"
-            >
+            <div className="h-1 w-24 bg-secondary rounded-full overflow-hidden" aria-label="Progresso de linhas">
               <div
                 className={`h-full transition-all ${
                   lineDanger ? 'bg-destructive' : lineWarn ? 'bg-nexus-amber' : 'bg-primary/60'

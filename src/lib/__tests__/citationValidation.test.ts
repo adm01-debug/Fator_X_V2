@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { validateCitations, extractMarkerNumbers, MAX_CITATIONS } from '@/lib/citationValidation';
+import {
+  validateCitations,
+  extractMarkerNumbers,
+  MAX_CITATIONS,
+} from '@/lib/citationValidation';
 import type { CerebroCitation } from '@/types/cerebroCitations';
 
 const cit = (n: number, over: Partial<CerebroCitation> = {}): CerebroCitation => ({

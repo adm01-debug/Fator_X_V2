@@ -25,9 +25,7 @@ const EDGES = join(RAIZ, 'supabase', 'functions');
 
 function indices(nome: string): string[] {
   try {
-    return readFileSync(join(EDGES, nome, 'index.ts'), 'utf8')
-      ? [join(EDGES, nome, 'index.ts')]
-      : [];
+    return readFileSync(join(EDGES, nome, 'index.ts'), 'utf8') ? [join(EDGES, nome, 'index.ts')] : [];
   } catch {
     return [];
   }

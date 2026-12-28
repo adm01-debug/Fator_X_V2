@@ -53,11 +53,7 @@ export const agentGraphService = {
   },
 
   async getGraph(id: string): Promise<AgentGraph> {
-    const { data, error } = await supabaseExternal
-      .from('agent_graphs')
-      .select('*')
-      .eq('id', id)
-      .single();
+    const { data, error } = await supabaseExternal.from('agent_graphs').select('*').eq('id', id).single();
     if (error) throw error;
     return data as unknown as AgentGraph;
   },

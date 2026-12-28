@@ -29,7 +29,6 @@ import {
   type AuditLogEntry,
   type AuditStatus,
 } from '@/services/auditLogService';
-import { formatDateTimeCompact } from '@/lib/format';
 
 const ACTION_LABELS: Record<string, string> = {
   delete: 'Excluir',
@@ -251,7 +250,7 @@ export function AuditTrailPanel() {
                       </span>
                     </div>
                     <span className="text-meta text-muted-foreground shrink-0">
-                      {e.created_at ? formatDateTimeCompact(new Date(e.created_at)) : '—'}
+                      {e.created_at ? new Date(e.created_at).toLocaleString('pt-BR') : '—'}
                     </span>
                   </div>
                   {e.reason && (

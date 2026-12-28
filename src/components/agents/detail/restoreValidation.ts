@@ -80,78 +80,38 @@ function detectModelCaps(modelRaw: string | null | undefined): ModelCaps {
 
   // Reasoning models — não aceitam temperature customizada
   if (/^(?:o[1-9]|gpt-5|gpt-4\.5|deepseek-r1|r1-)/.test(m)) {
-    return {
-      supportsReasoning: true,
-      supportsTemperature: false,
-      maxTokensCap: 128_000,
-      family: 'reasoning',
-    };
+    return { supportsReasoning: true, supportsTemperature: false, maxTokensCap: 128_000, family: 'reasoning' };
   }
-
+  
   if (/^gpt/.test(m)) {
-    return {
-      supportsReasoning: false,
-      supportsTemperature: true,
-      maxTokensCap: 16_384,
-      family: 'openai',
-    };
+    return { supportsReasoning: false, supportsTemperature: true, maxTokensCap: 16_384, family: 'openai' };
   }
-
+  
   if (/claude/.test(m)) {
     // Claude 3.7+ aceita extended thinking
     const hasThinking = /3\.7|sonnet-4|opus-4|claude-4/.test(m);
-    return {
-      supportsReasoning: hasThinking,
-      supportsTemperature: true,
-      maxTokensCap: 64_000,
-      family: 'anthropic',
-    };
+    return { supportsReasoning: hasThinking, supportsTemperature: true, maxTokensCap: 64_000, family: 'anthropic' };
   }
-
+  
   if (/gemini/.test(m)) {
     const isThinking = /2\.5|thinking|3\./.test(m);
-    return {
-      supportsReasoning: isThinking,
-      supportsTemperature: true,
-      maxTokensCap: 65_536,
-      family: 'google',
-    };
+    return { supportsReasoning: isThinking, supportsTemperature: true, maxTokensCap: 65_536, family: 'google' };
   }
-
+  
   if (/deepseek/.test(m)) {
-    return {
-      supportsReasoning: false,
-      supportsTemperature: true,
-      maxTokensCap: 8192,
-      family: 'deepseek',
-    };
+    return { supportsReasoning: false, supportsTemperature: true, maxTokensCap: 8192, family: 'deepseek' };
   }
-
+  
   if (/grok/.test(m)) {
-    return {
-      supportsReasoning: false,
-      supportsTemperature: true,
-      maxTokensCap: 32_768,
-      family: 'xai',
-    };
+    return { supportsReasoning: false, supportsTemperature: true, maxTokensCap: 32_768, family: 'xai' };
   }
 
   if (/llama|mistral|qwen|gemma/.test(m)) {
-    return {
-      supportsReasoning: false,
-      supportsTemperature: true,
-      maxTokensCap: 8_192,
-      family: 'opensource',
-    };
+    return { supportsReasoning: false, supportsTemperature: true, maxTokensCap: 8_192, family: 'opensource' };
   }
-
+  
   // Desconhecido — modo permissivo, mas marcamos família como 'unknown' para alertar trocas.
-  return {
-    supportsReasoning: true,
-    supportsTemperature: true,
-    maxTokensCap: 32_000,
-    family: 'unknown',
-  };
+  return { supportsReasoning: true, supportsTemperature: true, maxTokensCap: 32_000, family: 'unknown' };
 }
 
 /**
@@ -184,11 +144,7 @@ function cfgOf(v?: AgentVersion | null): Record<string, unknown> {
   const c = v.config;
   if (!c) return {};
   if (typeof c === 'string') {
-    try {
-      return JSON.parse(c);
-    } catch {
-      return {};
-    }
+    try { return JSON.parse(c); } catch { return {}; }
   }
   return c as Record<string, unknown>;
 }
@@ -230,12 +186,7 @@ export function validateRestore(
    * painel reflita imediatamente que a issue foi resolvida.
    */
   overrides?: {
-    config?: Partial<{
-      temperature: number | null;
-      max_tokens: number | null;
-      reasoning: string | null;
-      tools: DbRow[] | null;
-    }>;
+    config?: Partial<{ temperature: number | null; max_tokens: number | null; reasoning: string | null; tools: DbRow[] | null }>;
     model?: string | null;
   },
 ): RestoreValidation {
@@ -259,8 +210,7 @@ export function validateRestore(
       severity: 'error',
       group: 'general',
       title: 'Nenhum campo selecionado',
-      detail:
-        'Marque ao menos um grupo (Prompt, Ferramentas ou Modelo) para que o rollback tenha efeito.',
+      detail: 'Marque ao menos um grupo (Prompt, Ferramentas ou Modelo) para que o rollback tenha efeito.',
     });
     return finalize(issues);
   }
@@ -324,15 +274,10 @@ export function validateRestore(
         severity: 'error',
         group: 'prompt',
         title: 'System prompt ficaria vazio',
-        detail:
-          'A versão de origem não tem system prompt nem prompt legado. Sem prompt o agente não tem instruções para operar.',
+        detail: 'A versão de origem não tem system prompt nem prompt legado. Sem prompt o agente não tem instruções para operar.',
         hint: 'Desmarque "Prompt" para preservar o prompt atual.',
         quickFixes: [
-          {
-            kind: 'uncheck-prompt',
-            label: 'Desmarcar Prompt',
-            description: 'Mantém o prompt atual e libera o rollback.',
-          },
+          { kind: 'uncheck-prompt', label: 'Desmarcar Prompt', description: 'Mantém o prompt atual e libera o rollback.' },
         ],
       });
     } else if (sp.length < 20 && !legacy) {
@@ -342,7 +287,9 @@ export function validateRestore(
         group: 'prompt',
         title: 'Prompt muito curto',
         detail: `O prompt da origem tem apenas ${sp.length} caracteres — pode não ser suficiente para guiar o agente.`,
-        quickFixes: [{ kind: 'uncheck-prompt', label: 'Desmarcar Prompt' }],
+        quickFixes: [
+          { kind: 'uncheck-prompt', label: 'Desmarcar Prompt' },
+        ],
       });
     }
   }
@@ -355,21 +302,11 @@ export function validateRestore(
         severity: 'error',
         group: 'model',
         title: 'Modelo obrigatório ausente',
-        detail:
-          'A versão de origem não define um modelo. Restaurar deixaria o agente sem LLM configurado.',
+        detail: 'A versão de origem não define um modelo. Restaurar deixaria o agente sem LLM configurado.',
         hint: 'Desmarque "Modelo & parâmetros" para manter o modelo atual.',
         quickFixes: [
-          {
-            kind: 'suggest-model',
-            value: 'gpt-4o',
-            label: 'Usar GPT-4o (Padrão)',
-            description: 'Define um modelo robusto para liberar o rollback.',
-          },
-          {
-            kind: 'uncheck-model',
-            label: 'Desmarcar Modelo & parâmetros',
-            description: 'Preserva o modelo atual.',
-          },
+          { kind: 'suggest-model', value: 'gpt-4o', label: 'Usar GPT-4o (Padrão)', description: 'Define um modelo robusto para liberar o rollback.' },
+          { kind: 'uncheck-model', label: 'Desmarcar Modelo & parâmetros', description: 'Preserva o modelo atual.' },
         ],
       });
     }
@@ -381,13 +318,8 @@ export function validateRestore(
         title: 'Persona não definida',
         detail: 'O agente ficará sem persona após o restore — comportamento padrão será aplicado.',
         quickFixes: [
-          {
-            kind: 'set-model',
-            value: mergedModel ?? '',
-            label: 'Manter modelo',
-            description: 'Garante que o modelo seja preservado mesmo sem persona.',
-          },
-        ],
+          { kind: 'set-model', value: mergedModel ?? '', label: 'Manter modelo', description: 'Garante que o modelo seja preservado mesmo sem persona.' }
+        ]
       });
     }
 
@@ -402,12 +334,7 @@ export function validateRestore(
           title: `Temperature inválida (${String(temp)})`,
           detail: 'Temperature precisa ser um número entre 0 e 2.',
           quickFixes: [
-            {
-              kind: 'set-temperature',
-              value: 0.7,
-              label: 'Redefinir temperature para 0.7',
-              description: 'Valor padrão equilibrado.',
-            },
+            { kind: 'set-temperature', value: 0.7, label: 'Redefinir temperature para 0.7', description: 'Valor padrão equilibrado.' },
             { kind: 'set-temperature', value: 1, label: 'Redefinir temperature para 1' },
             { kind: 'uncheck-model', label: 'Desmarcar Modelo & parâmetros' },
           ],
@@ -421,12 +348,7 @@ export function validateRestore(
           detail: `O modelo "${mergedModel}" é um reasoning model e ignora/rejeita temperature ≠ 1. A versão de origem define temperature=${temp}.`,
           hint: 'Restaure também o prompt para revisar — ou edite manualmente após o rollback.',
           quickFixes: [
-            {
-              kind: 'set-temperature',
-              value: 1,
-              label: 'Redefinir temperature para 1',
-              description: 'Único valor aceito por reasoning models.',
-            },
+            { kind: 'set-temperature', value: 1, label: 'Redefinir temperature para 1', description: 'Único valor aceito por reasoning models.' },
             { kind: 'uncheck-model', label: 'Desmarcar Modelo & parâmetros' },
           ],
         });
@@ -474,33 +396,19 @@ export function validateRestore(
           title: 'max_tokens próximo do teto',
           detail: `${mx} tokens está perto do limite (${caps.maxTokensCap}) — respostas longas podem ser truncadas e o custo cresce linearmente.`,
           quickFixes: [
-            {
-              kind: 'set-max-tokens',
-              value: Math.floor(caps.maxTokensCap * 0.5),
-              label: 'Reduzir para 50%',
-              description: 'Define um limite mais seguro.',
-            },
-          ],
+            { kind: 'set-max-tokens', value: Math.floor(caps.maxTokensCap * 0.5), label: 'Reduzir para 50%', description: 'Define um limite mais seguro.' }
+          ]
         });
       }
     }
 
     // Reasoning
     const rsn = merged.reasoning;
-    if (
-      rsn !== undefined &&
-      rsn !== null &&
-      String(rsn).trim() &&
-      String(rsn).toLowerCase() !== 'none'
-    ) {
+    if (rsn !== undefined && rsn !== null && String(rsn).trim() && String(rsn).toLowerCase() !== 'none') {
       if (!caps.supportsReasoning) {
         const swap = suggestModelForReasoning(mergedModel);
         const fixes: QuickFix[] = [
-          {
-            kind: 'clear-reasoning',
-            label: 'Remover reasoning',
-            description: 'Mantém o modelo atual e descarta o parâmetro incompatível.',
-          },
+          { kind: 'clear-reasoning', label: 'Remover reasoning', description: 'Mantém o modelo atual e descarta o parâmetro incompatível.' },
         ];
         if (swap) {
           fixes.push({
@@ -528,12 +436,12 @@ export function validateRestore(
       const sp = String(merged.system_prompt ?? '');
       const tools = (merged.tools as unknown[]) ?? [];
       const enabledTools = tools.filter(isToolEnabled).map(toolNameOf);
-
+      
       // Busca menções no prompt a ferramentas que NÃO estão habilitadas
       // Precisamos de uma lista de ferramentas que poderiam estar lá.
       const allKnownTools = tools.map(toolNameOf);
       const mentionedTools = extractPromptToolMentions(sp, allKnownTools);
-      const missingTools = mentionedTools.filter((name) => !enabledTools.includes(name));
+      const missingTools = mentionedTools.filter(name => !enabledTools.includes(name));
 
       if (missingTools.length > 0) {
         issues.push({
@@ -542,15 +450,11 @@ export function validateRestore(
           group: 'prompt',
           title: 'Ferramentas mencionadas mas ausentes',
           detail: `O prompt restaurado menciona "${missingTools.join(', ')}", mas estas ferramentas não estão habilitadas na configuração resultante.`,
-          hint: options.copyTools
-            ? 'Verifique se as ferramentas estavam habilitadas na versão de origem.'
-            : 'Marque também "Ferramentas" para restaurar a lista compatível.',
-          quickFixes: !options.copyTools
-            ? [
-                { kind: 'uncheck-prompt', label: 'Desmarcar Prompt' },
-                // Aqui poderíamos ter um "Habilitar ferramentas", mas é complexo via quickFix sem IDs.
-              ]
-            : [],
+          hint: options.copyTools ? 'Verifique se as ferramentas estavam habilitadas na versão de origem.' : 'Marque também "Ferramentas" para restaurar a lista compatível.',
+          quickFixes: !options.copyTools ? [
+            { kind: 'uncheck-prompt', label: 'Desmarcar Prompt' },
+            // Aqui poderíamos ter um "Habilitar ferramentas", mas é complexo via quickFix sem IDs.
+          ] : []
         });
       }
     }
@@ -558,27 +462,20 @@ export function validateRestore(
     // Cross-provider — quando muda família + parâmetros provider-específicos
     const curCaps = detectModelCaps(current?.model);
     if (
-      current?.model &&
-      mergedModel &&
-      curCaps.family !== caps.family &&
-      curCaps.family !== 'unknown' &&
-      caps.family !== 'unknown'
+      current?.model && mergedModel
+      && curCaps.family !== caps.family
+      && curCaps.family !== 'unknown' && caps.family !== 'unknown'
     ) {
       issues.push({
         id: 'cross-provider',
         severity: 'warning',
         group: 'model',
         title: `Troca de provider (${curCaps.family} → ${caps.family})`,
-        detail:
-          'Mudar de provider pode alterar drasticamente comportamento, custo e latência. Tokenização, formatos de tool-call e suporte a recursos diferem entre famílias.',
+        detail: 'Mudar de provider pode alterar drasticamente comportamento, custo e latência. Tokenização, formatos de tool-call e suporte a recursos diferem entre famílias.',
         hint: 'Considere rodar uma simulação antes de aplicar em produção.',
         quickFixes: [
-          {
-            kind: 'uncheck-model',
-            label: 'Desmarcar Modelo & parâmetros',
-            description: 'Mantém o modelo atual e evita troca de provider.',
-          },
-        ],
+          { kind: 'uncheck-model', label: 'Desmarcar Modelo & parâmetros', description: 'Mantém o modelo atual e evita troca de provider.' }
+        ]
       });
     }
   }
@@ -591,9 +488,7 @@ export function validateRestore(
     // Detecta nomes duplicados na origem — bug latente
     const dupCheck = new Map<string, number>();
     enabledSrcTools.forEach((n) => dupCheck.set(n, (dupCheck.get(n) ?? 0) + 1));
-    const dups = Array.from(dupCheck.entries())
-      .filter(([, c]) => c > 1)
-      .map(([n]) => n);
+    const dups = Array.from(dupCheck.entries()).filter(([, c]) => c > 1).map(([n]) => n);
     if (dups.length) {
       issues.push({
         id: 'tools-duplicate',
@@ -624,16 +519,8 @@ export function validateRestore(
         detail: `O prompt menciona "${missing.join('", "')}" mas essas tools não estão na versão de origem. O agente tentará chamá-las e falhará.`,
         hint: 'Desmarque "Ferramentas" ou desmarque "Prompt" para evitar a inconsistência.',
         quickFixes: [
-          {
-            kind: 'uncheck-tools',
-            label: 'Desmarcar Ferramentas',
-            description: 'Mantém as tools atuais.',
-          },
-          {
-            kind: 'uncheck-prompt',
-            label: 'Desmarcar Prompt',
-            description: 'Mantém o prompt atual.',
-          },
+          { kind: 'uncheck-tools', label: 'Desmarcar Ferramentas', description: 'Mantém as tools atuais.' },
+          { kind: 'uncheck-prompt', label: 'Desmarcar Prompt', description: 'Mantém o prompt atual.' },
         ],
       });
     }

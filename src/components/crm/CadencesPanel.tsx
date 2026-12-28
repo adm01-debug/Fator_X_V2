@@ -38,7 +38,6 @@ import {
 // scoring assim que uma faixa nova entrar.
 import { TIER_LABELS as TIER_LABEL, type LeadTier } from '@/services/crmScoringService';
 import { toast } from 'sonner';
-import { formatDateTimeCompact } from '@/lib/format';
 
 const STATUS_LABEL: Record<string, string> = {
   active: 'Ativa',
@@ -271,7 +270,8 @@ export function CadencesPanel() {
                             </span>
                           </div>
                           <p className="truncate text-caption text-muted-foreground">
-                            Próximo envio: {formatDateTimeCompact(new Date(enrollment.next_run_at))}
+                            Próximo envio:{' '}
+                            {new Date(enrollment.next_run_at).toLocaleString('pt-BR')}
                           </p>
                           {enrollment.last_error && (
                             <p className="truncate text-caption text-destructive">

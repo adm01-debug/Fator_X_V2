@@ -38,7 +38,6 @@ import { toast } from 'sonner';
 import { StateDiff } from '@/components/replay/StateDiff';
 import { ForkHistoryPanel } from '@/components/replay/ForkHistoryPanel';
 import { replayForkService, type ReplayFork } from '@/services/replayForkService';
-import { formatDateTimeCompact } from '@/lib/format';
 
 type Snapshot = {
   id: string;
@@ -425,7 +424,7 @@ export default function ReplayForkPage() {
                       </Badge>
                     </div>
                     <span className="text-meta text-muted-foreground">
-                      {formatDateTimeCompact(new Date(current.created_at))}
+                      {new Date(current.created_at).toLocaleString('pt-BR')}
                     </span>
                   </div>
                   <Slider

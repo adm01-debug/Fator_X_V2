@@ -28,7 +28,6 @@ import {
   translateArticle,
   markTranslationReviewed,
 } from '@/services/knowledgeManagementService';
-import { formatDateTimeCompact } from '@/lib/format';
 
 const LANGUAGES = [
   { code: 'en', label: 'English' },
@@ -247,7 +246,7 @@ function VersionsTab({
           <SelectContent>
             {versions.map((v: DbRow) => (
               <SelectItem key={v.id} value={v.id}>
-                v{v.version} — {formatDateTimeCompact(new Date(v.created_at))}
+                v{v.version} — {new Date(v.created_at).toLocaleString('pt-BR')}
               </SelectItem>
             ))}
           </SelectContent>
@@ -336,7 +335,7 @@ function TranslationsTab({
                 <p className="font-medium">{t.translated_title}</p>
                 <p className="text-meta text-muted-foreground">
                   {t.target_language} • {t.translation_method} •{' '}
-                  {formatDateTimeCompact(new Date(t.updated_at))}
+                  {new Date(t.updated_at).toLocaleString('pt-BR')}
                 </p>
               </div>
               <Badge variant={t.reviewed ? 'default' : 'secondary'}>

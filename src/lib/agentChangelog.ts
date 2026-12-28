@@ -25,21 +25,13 @@ export interface VersionLike {
   config?: Record<string, unknown> | null;
 }
 
-interface ToolLike {
-  name?: string;
-  id?: string;
-  enabled?: boolean;
-}
+interface ToolLike { name?: string; id?: string; enabled?: boolean }
 
 function getCfg(v: VersionLike): Record<string, unknown> {
   const cfg = v?.config;
   if (!cfg) return {};
   if (typeof cfg === 'string') {
-    try {
-      return JSON.parse(cfg) as Record<string, unknown>;
-    } catch {
-      return {};
-    }
+    try { return JSON.parse(cfg) as Record<string, unknown>; } catch { return {}; }
   }
   return cfg;
 }
@@ -52,14 +44,16 @@ function enabledNames(arr: DbRow): string[] {
     .filter(Boolean);
 }
 
-function compareNamedList(prev: string[], next: string[], prefix: string): ChangelogEntry[] {
+function compareNamedList(
+  prev: string[],
+  next: string[],
+  prefix: string,
+): ChangelogEntry[] {
   const prevSet = new Set(prev);
   const nextSet = new Set(next);
   const out: ChangelogEntry[] = [];
-  for (const name of nextSet)
-    if (!prevSet.has(name)) out.push({ kind: 'added', label: `${prefix}: ${name}` });
-  for (const name of prevSet)
-    if (!nextSet.has(name)) out.push({ kind: 'removed', label: `${prefix}: ${name}` });
+  for (const name of nextSet) if (!prevSet.has(name)) out.push({ kind: 'added', label: `${prefix}: ${name}` });
+  for (const name of prevSet) if (!nextSet.has(name)) out.push({ kind: 'removed', label: `${prefix}: ${name}` });
   return out;
 }
 
@@ -77,12 +71,7 @@ export function generateChangelog(prev: VersionLike, next: VersionLike): Changel
     out.push({ kind: 'modified', label: 'Modelo', from: prev.model ?? '—', to: next.model ?? '—' });
   }
   if ((prev.persona ?? null) !== (next.persona ?? null)) {
-    out.push({
-      kind: 'modified',
-      label: 'Persona',
-      from: prev.persona ?? '—',
-      to: next.persona ?? '—',
-    });
+    out.push({ kind: 'modified', label: 'Persona', from: prev.persona ?? '—', to: next.persona ?? '—' });
   }
   if ((prev.mission ?? null) !== (next.mission ?? null)) {
     out.push({ kind: 'modified', label: 'Missão', from: 'alterada', to: 'nova' });
@@ -98,12 +87,7 @@ export function generateChangelog(prev: VersionLike, next: VersionLike): Changel
     const a = cprev[key];
     const b = cnext[key];
     if (a !== b && (a !== undefined || b !== undefined)) {
-      out.push({
-        kind: 'modified',
-        label,
-        from: (a as string | number | null) ?? '—',
-        to: (b as string | number | null) ?? '—',
-      });
+      out.push({ kind: 'modified', label, from: (a as string | number | null) ?? '—', to: (b as string | number | null) ?? '—' });
     }
   }
 
@@ -125,13 +109,7 @@ export function generateChangelog(prev: VersionLike, next: VersionLike): Changel
 
   // Tools and guardrails
   out.push(...compareNamedList(enabledNames(cprev.tools), enabledNames(cnext.tools), 'Tool'));
-  out.push(
-    ...compareNamedList(
-      enabledNames(cprev.guardrails),
-      enabledNames(cnext.guardrails),
-      'Guardrail',
-    ),
-  );
+  out.push(...compareNamedList(enabledNames(cprev.guardrails), enabledNames(cnext.guardrails), 'Guardrail'));
 
   return out;
 }
@@ -201,10 +179,7 @@ export interface GuardrailDiff {
 
 const SEVERITY_RANK: Record<string, number> = { log: 1, warn: 2, block: 3 };
 
-export function compareSeverity(
-  from?: string,
-  to?: string,
-): 'stricter' | 'looser' | 'same' | 'unknown' {
+export function compareSeverity(from?: string, to?: string): 'stricter' | 'looser' | 'same' | 'unknown' {
   if (!from || !to) return 'unknown';
   const a = SEVERITY_RANK[from] ?? 0;
   const b = SEVERITY_RANK[to] ?? 0;
@@ -217,20 +192,14 @@ export function getVersionGuardrailObjects(v: VersionLike): GuardrailLike[] {
   const arr = getCfg(v).guardrails;
   if (!Array.isArray(arr)) return [];
   return arr
-    .filter(
-      (x): x is GuardrailLike =>
-        !!x && typeof x === 'object' && ((x as GuardrailLike).enabled ?? true),
-    )
+    .filter((x): x is GuardrailLike => !!x && typeof x === 'object' && ((x as GuardrailLike).enabled ?? true))
     .map((x) => ({
       id: x.id ? String(x.id) : undefined,
       name: x.name ? String(x.name) : undefined,
       category: x.category ? String(x.category) : undefined,
       severity: x.severity ? String(x.severity) : undefined,
       enabled: x.enabled ?? true,
-      config:
-        x.config && typeof x.config === 'object'
-          ? (x.config as Record<string, unknown>)
-          : undefined,
+      config: (x.config && typeof x.config === 'object' ? (x.config as Record<string, unknown>) : undefined),
     }));
 }
 

@@ -7,15 +7,24 @@ export const quickIdentitySchema = z.object({
     .min(2, 'Use 2 a 60 caracteres')
     .max(60, 'Use 2 a 60 caracteres')
     .regex(/^[\p{L}\p{N}\s\-_.]+$/u, 'Apenas letras, números, espaços, _ e -'),
-  emoji: z.string().trim().min(1, 'Escolha um emoji').max(4, 'Máximo 4 caracteres'),
-  mission: z.string().trim().min(10, 'Mínimo 10 caracteres').max(500, 'Máximo 500 caracteres'),
+  emoji: z
+    .string()
+    .trim()
+    .min(1, 'Escolha um emoji')
+    .max(4, 'Máximo 4 caracteres'),
+  mission: z
+    .string()
+    .trim()
+    .min(10, 'Mínimo 10 caracteres')
+    .max(500, 'Máximo 500 caracteres'),
   description: z.string().trim().max(300, 'Máximo 300 caracteres').default(''),
 });
 
 export const quickTypeSchema = z.object({
-  type: z.enum(['chatbot', 'copilot', 'analyst', 'sdr', 'support', 'researcher', 'orchestrator'], {
-    errorMap: () => ({ message: 'Selecione um tipo' }),
-  }),
+  type: z.enum(
+    ['chatbot', 'copilot', 'analyst', 'sdr', 'support', 'researcher', 'orchestrator'],
+    { errorMap: () => ({ message: 'Selecione um tipo' }) },
+  ),
 });
 
 export const quickModelSchema = z.object({
@@ -34,6 +43,7 @@ export const quickModelSchema = z.object({
           'openai/gpt-5-mini',
           'openai/gpt-5-nano',
           'openai/gpt-5.2',
+
         ].includes(m),
       'Modelo inválido',
     ),
@@ -45,35 +55,16 @@ export const quickModelSchema = z.object({
  * (case-insensitive, sem acento).
  */
 export const REQUIRED_PROMPT_SECTIONS = [
-  {
-    key: 'persona',
-    label: 'Persona',
-    aliases: ['persona', 'identidade', 'role', 'voce e', 'voce eh'],
-  },
-  {
-    key: 'scope',
-    label: 'Escopo',
-    aliases: ['escopo', 'scope', 'objetivo', 'responsabilidade', 'metodo', 'fluxo'],
-  },
-  {
-    key: 'format',
-    label: 'Formato',
-    aliases: ['formato', 'format', 'estilo', 'tom', 'output', 'saida'],
-  },
-  {
-    key: 'rules',
-    label: 'Regras',
-    aliases: ['regras', 'rules', 'restricao', 'constraints', 'guardrails', 'nunca', 'sempre'],
-  },
+  { key: 'persona', label: 'Persona', aliases: ['persona', 'identidade', 'role', 'voce e', 'voce eh'] },
+  { key: 'scope', label: 'Escopo', aliases: ['escopo', 'scope', 'objetivo', 'responsabilidade', 'metodo', 'fluxo'] },
+  { key: 'format', label: 'Formato', aliases: ['formato', 'format', 'estilo', 'tom', 'output', 'saida'] },
+  { key: 'rules', label: 'Regras', aliases: ['regras', 'rules', 'restricao', 'constraints', 'guardrails', 'nunca', 'sempre'] },
 ] as const;
 
-export type PromptSectionKey = (typeof REQUIRED_PROMPT_SECTIONS)[number]['key'];
+export type PromptSectionKey = typeof REQUIRED_PROMPT_SECTIONS[number]['key'];
 
 function stripAccents(s: string): string {
-  return s
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase();
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
 
 function extractHeadings(prompt: string): string[] {
@@ -162,7 +153,9 @@ export function analyzeSectionContent(prompt: string): SectionContentReport[] {
     const body = bodyLines.join('\n').trim();
 
     // Strip markdown bullets / ordering chars before counting words.
-    const stripped = body.replace(/^[\s>*\-+]+/gm, '').replace(/^\d+\.\s+/gm, '');
+    const stripped = body
+      .replace(/^[\s>*\-+]+/gm, '')
+      .replace(/^\d+\.\s+/gm, '');
     const words = stripped.split(/\s+/).filter(Boolean);
     const nonEmptyLines = bodyLines.filter((l) => l.trim().length > 0).length;
 

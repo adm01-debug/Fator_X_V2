@@ -7,7 +7,6 @@ import { AlertCircle, Check, CheckCheck, Copy, FileText, RotateCw } from 'lucide
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
-import { formatTime } from '@/lib/format';
 
 export interface ChatAttachment {
   /** Nome original do arquivo, para exibição no balão. */
@@ -39,7 +38,7 @@ interface MessageBubbleProps {
   onRetry?: (id: string) => void;
 }
 
-export function Time(ts: number): string {
+function formatTime(ts: number): string {
   return new Date(ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 }
 

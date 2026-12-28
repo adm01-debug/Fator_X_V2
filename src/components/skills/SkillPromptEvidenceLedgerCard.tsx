@@ -16,13 +16,13 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { fetchPromptEvidenceLedger } from '@/services/promptEvidenceLedgerService';
+import { formatDateTimeShort } from '@/lib/format';
 import {
   summarizeEvidenceLedger,
   verifyArtifactContent,
   VERIFICATION_LABEL,
   type VerificationStatus,
 } from '@/lib/skills/promptEvidenceLedger';
-import { formatDateTimeShort } from '@/lib/format';
 
 const STATUS_ICON: Record<VerificationStatus, typeof ShieldCheck> = {
   vazio: HelpCircle,

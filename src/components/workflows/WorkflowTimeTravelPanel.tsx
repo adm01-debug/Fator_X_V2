@@ -148,7 +148,7 @@ function classifyKind(nodeType: string): KindFilter {
 
 // ──────── Main Component ────────
 
-function WorkflowTimeTravelPanel({
+export function WorkflowTimeTravelPanel({
   executionId,
   onForkCreated,
   onResumeFrom,

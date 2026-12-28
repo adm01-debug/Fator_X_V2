@@ -3,7 +3,16 @@
  */
 
 export type SpanKind =
-  'llm' | 'tool' | 'rag' | 'guardrail' | 'memory' | 'agent' | 'workflow' | 'http' | 'db' | 'custom';
+  | 'llm'
+  | 'tool'
+  | 'rag'
+  | 'guardrail'
+  | 'memory'
+  | 'agent'
+  | 'workflow'
+  | 'http'
+  | 'db'
+  | 'custom';
 
 export type SpanStatus = 'unset' | 'ok' | 'error';
 

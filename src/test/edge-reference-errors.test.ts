@@ -50,9 +50,7 @@ describe('edges: nomes não definidos', { timeout: 300_000 }, () => {
   const roda = temDeno();
 
   it.skipIf(!roda)('nenhuma edge tem ReferenceError em potencial', async () => {
-    const saidas = await Promise.all(
-      edges().map((edge) => verificar(edge).then((s) => ({ edge, s }))),
-    );
+    const saidas = await Promise.all(edges().map((edge) => verificar(edge).then((s) => ({ edge, s }))));
     const falhas: string[] = [];
     for (const { edge, s } of saidas) {
       const ansi = new RegExp(String.fromCharCode(27) + '\\[[0-9;]*m', 'g');

@@ -10,11 +10,8 @@ import { getSharedSupabaseMock } from '@/test/utils/supabaseMock';
 
 describe('RBAC hasPermission', () => {
   const userPerms = new Set<PermissionKey>([
-    'agents.create',
-    'agents.read',
-    'agents.update',
-    'workflows.read',
-    'knowledge.read',
+    'agents.create', 'agents.read', 'agents.update',
+    'workflows.read', 'knowledge.read',
   ]);
 
   it('returns true for single permission the user has', () => {

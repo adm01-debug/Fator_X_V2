@@ -30,12 +30,11 @@ export const useAgentDrilldownStore = create<AgentDrilldownState>()(
       agentName: null,
       origin: null,
 
-      setDrilldown: (agentId, agentName, origin) =>
-        set({
-          agentId,
-          agentName: agentName ?? null,
-          origin: origin ?? null,
-        }),
+      setDrilldown: (agentId, agentName, origin) => set({
+        agentId,
+        agentName: agentName ?? null,
+        origin: origin ?? null,
+      }),
       clearDrilldown: () => set({ agentId: null, agentName: null, origin: null }),
     }),
     {

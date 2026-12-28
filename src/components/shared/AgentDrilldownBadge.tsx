@@ -43,9 +43,7 @@ export function AgentDrilldownBadge() {
         type="button"
         onClick={handleClick}
         className="font-medium text-foreground hover:text-primary transition-colors max-w-[140px] truncate focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring rounded-sm"
-        title={
-          location.pathname.startsWith('/traces') ? label : `Ir para Traces filtrado por ${label}`
-        }
+        title={location.pathname.startsWith('/traces') ? label : `Ir para Traces filtrado por ${label}`}
       >
         {label}
       </button>

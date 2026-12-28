@@ -58,11 +58,7 @@ export type ComplianceEvidence = {
 
 export const complianceService = {
   async listFrameworks(): Promise<ComplianceFramework[]> {
-    const { data, error } = await supabaseExternal
-      .from('compliance_frameworks')
-      .select('*')
-      .order('code')
-      .limit(GRC_PAGE_SIZE);
+    const { data, error } = await supabaseExternal.from('compliance_frameworks').select('*').order('code').limit(GRC_PAGE_SIZE);
     if (error) throw error;
     return (data ?? []) as ComplianceFramework[];
   },
@@ -72,8 +68,7 @@ export const complianceService = {
       .from('compliance_controls')
       .select('*')
       .eq('framework_id', frameworkId)
-      .order('code')
-      .limit(GRC_PAGE_SIZE);
+      .order('code').limit(GRC_PAGE_SIZE);
     if (error) throw error;
     return (data ?? []) as ComplianceControl[];
   },
@@ -83,8 +78,7 @@ export const complianceService = {
       .from('compliance_reports')
       .select('*')
       .eq('workspace_id', workspaceId)
-      .order('created_at', { ascending: false })
-      .limit(GRC_PAGE_SIZE);
+      .order('created_at', { ascending: false }).limit(GRC_PAGE_SIZE);
     if (error) throw error;
     return (data ?? []) as ComplianceReport[];
   },
@@ -104,8 +98,7 @@ export const complianceService = {
       .from('compliance_evidence')
       .select('*')
       .eq('report_id', reportId)
-      .order('collected_at')
-      .limit(GRC_PAGE_SIZE);
+      .order('collected_at').limit(GRC_PAGE_SIZE);
     if (error) throw error;
     return (data ?? []) as ComplianceEvidence[];
   },

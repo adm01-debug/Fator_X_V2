@@ -30,7 +30,6 @@ import {
 import { useWorkspaceId } from '@/hooks/use-data';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
-import { formatDateTimeCompact } from '@/lib/format';
 
 export function EvalsModule() {
   const { id: agentId } = useParams();
@@ -278,7 +277,7 @@ export function EvalsModule() {
                               {run.status}
                             </Badge>
                             <span className="text-meta text-muted-foreground">
-                              {formatDateTimeCompact(new Date(run.created_at))}
+                              {new Date(run.created_at).toLocaleString('pt-BR')}
                             </span>
                           </div>
                           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-3 text-meta">

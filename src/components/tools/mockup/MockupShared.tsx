@@ -1,7 +1,7 @@
-import { Upload, Download } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { isSafePreviewUrl } from './safePreview';
+import { Upload, Download } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { isSafePreviewUrl } from "./safePreview";
 import { Input } from '@/components/ui/input';
 
 export function FilePicker({
@@ -44,7 +44,7 @@ export function FilePicker({
 
 export function ResultImage({ src, label }: { src: string; label: string }) {
   const handleDownload = () => {
-    const a = document.createElement('a');
+    const a = document.createElement("a");
     a.href = src;
     a.download = `${label}-${Date.now()}.png`;
     a.click();

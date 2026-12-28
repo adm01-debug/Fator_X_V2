@@ -66,13 +66,8 @@ describe('geoCodeService', () => {
 
   it('erro HTTP traz a mensagem do corpo quando disponível', async () => {
     const context = new Response(JSON.stringify({ error: 'geocoding failed' }), { status: 502 });
-    invokeMock.mockResolvedValueOnce({
-      data: null,
-      error: Object.assign(new Error('boom'), { context }),
-    });
-    await expect(reverseGeocode(0, 0)).rejects.toThrow(
-      'O provedor de mapas não encontrou esse local',
-    );
+    invokeMock.mockResolvedValueOnce({ data: null, error: Object.assign(new Error('boom'), { context }) });
+    await expect(reverseGeocode(0, 0)).rejects.toThrow('O provedor de mapas não encontrou esse local');
   });
 
   it('isGeoCodeAvailable lê ok do health', async () => {

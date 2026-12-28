@@ -106,11 +106,7 @@ function percentile(sorted: number[], p: number): number {
 function outputChars(o: DbRow): number {
   if (o === null || o === undefined) return 0;
   if (typeof o === 'string') return o.length;
-  try {
-    return JSON.stringify(o).length;
-  } catch {
-    return 0;
-  }
+  try { return JSON.stringify(o).length; } catch { return 0; }
 }
 
 /**
@@ -142,9 +138,7 @@ export async function getAgentBehaviorImpact(
   try {
     const { data, error } = await supabaseExternal
       .from('agent_traces')
-      .select(
-        'event, level, latency_ms, tokens_used, cost_usd, session_id, created_at, output, metadata',
-      )
+      .select('event, level, latency_ms, tokens_used, cost_usd, session_id, created_at, output, metadata')
       .eq('agent_id', agentId)
       .gte('created_at', from.toISOString())
       .order('created_at', { ascending: false })
@@ -158,18 +152,15 @@ export async function getAgentBehaviorImpact(
     if (traces.length === 0) return empty;
 
     // ── Tools ────────────────────────────────────────────────
-    const toolMap = new Map<
-      string,
-      {
-        displayName: string;
-        calls: number;
-        failures: number;
-        sessions: Set<string>;
-        events: Set<string>;
-        latencies: number[];
-        lastUsedAt: string | null;
-      }
-    >();
+    const toolMap = new Map<string, {
+      displayName: string;
+      calls: number;
+      failures: number;
+      sessions: Set<string>;
+      events: Set<string>;
+      latencies: number[];
+      lastUsedAt: string | null;
+    }>();
     for (const t of traces) {
       const name = pickToolName(t);
       if (!name) continue;
@@ -245,24 +236,13 @@ export async function getAgentBehaviorImpact(
       const m = pickModelName(t);
       if (m) modelCounts.set(m, (modelCounts.get(m) ?? 0) + 1);
       if (typeof t.latency_ms === 'number') lats.push(t.latency_ms);
-      if (typeof t.cost_usd === 'number') {
-        costSum += t.cost_usd;
-        costN++;
-      }
-      if (typeof t.tokens_used === 'number') {
-        tokSum += t.tokens_used;
-        tokN++;
-      }
+      if (typeof t.cost_usd === 'number') { costSum += t.cost_usd; costN++; }
+      if (typeof t.tokens_used === 'number') { tokSum += t.tokens_used; tokN++; }
     }
     lats.sort((a, b) => a - b);
     let observedModel: string | null = null;
     let maxCount = 0;
-    modelCounts.forEach((c, m) => {
-      if (c > maxCount) {
-        maxCount = c;
-        observedModel = m;
-      }
-    });
+    modelCounts.forEach((c, m) => { if (c > maxCount) { maxCount = c; observedModel = m; } });
 
     const model: ModelBehaviorSummary = {
       observedModel,

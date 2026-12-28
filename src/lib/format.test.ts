@@ -4,10 +4,10 @@ const NBSP = String.fromCharCode(160);
 import {
   formatDate,
   formatDateTime,
+  formatDateTimeCompact,
   formatDateTimeLong,
   formatDateTimeShort,
   formatDateShort,
-  formatDateTimeCompact,
   formatDuration,
   formatMoney,
   formatNumber,
@@ -71,11 +71,11 @@ describe('formatos unicos do sistema', () => {
     expect(formatNumber(1234.56)).toBe('1.235');
   });
 
-  it('hora sai no fuso de Sao Paulo e so com hora e minuto', () => {
+  it('so o horario, no fuso de Sao Paulo', () => {
     expect(formatTime('2026-12-25T17:00:00Z')).toBe('14:00');
   });
 
-  it('data e hora compactas usam a mesma fonte', () => {
+  it('data e hora compactas no fuso do sistema', () => {
     expect(formatDateTimeCompact('2026-12-25T17:00:00Z')).toBe('25/12/2026, 14:00');
   });
 });

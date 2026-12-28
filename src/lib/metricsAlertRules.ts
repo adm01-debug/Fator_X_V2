@@ -47,46 +47,18 @@ export function saveMetricRules(rules: MetricAlertRule[]): void {
 
 export function defaultMetricRules(): MetricAlertRule[] {
   return [
-    {
-      id: 'r-cost',
-      name: 'Custo diário alto',
-      metric: 'total_cost_usd',
-      operator: '>',
-      threshold: 5,
-      severity: 'warning',
-      enabled: true,
-    },
-    {
-      id: 'r-p95',
-      name: 'Latência p95 crítica',
-      metric: 'p95_latency_ms',
-      operator: '>',
-      threshold: 2000,
-      severity: 'critical',
-      enabled: true,
-    },
-    {
-      id: 'r-errors',
-      name: 'Taxa de erros elevada',
-      metric: 'error_rate',
-      operator: '>',
-      threshold: 0.05,
-      severity: 'critical',
-      enabled: true,
-    },
+    { id: 'r-cost', name: 'Custo diário alto', metric: 'total_cost_usd', operator: '>', threshold: 5, severity: 'warning', enabled: true },
+    { id: 'r-p95', name: 'Latência p95 crítica', metric: 'p95_latency_ms', operator: '>', threshold: 2000, severity: 'critical', enabled: true },
+    { id: 'r-errors', name: 'Taxa de erros elevada', metric: 'error_rate', operator: '>', threshold: 0.05, severity: 'critical', enabled: true },
   ];
 }
 
 function compare(v: number, op: MetricRuleOperator, t: number): boolean {
   switch (op) {
-    case '>':
-      return v > t;
-    case '>=':
-      return v >= t;
-    case '<':
-      return v < t;
-    case '<=':
-      return v <= t;
+    case '>': return v > t;
+    case '>=': return v >= t;
+    case '<': return v < t;
+    case '<=': return v <= t;
   }
 }
 
@@ -105,13 +77,7 @@ export function evaluateMetricRules(
     for (const row of rows) {
       const value = metricValue(row, rule.metric);
       if (compare(value, rule.operator, rule.threshold)) {
-        violations.push({
-          rule,
-          agent_id: row.agent_id,
-          agent_name: row.agent_name,
-          day: row.day,
-          value,
-        });
+        violations.push({ rule, agent_id: row.agent_id, agent_name: row.agent_name, day: row.day, value });
       }
     }
   }
@@ -120,14 +86,10 @@ export function evaluateMetricRules(
 
 export function formatMetricValue(metric: MetricRuleMetric, v: number): string {
   switch (metric) {
-    case 'total_cost_usd':
-      return `$${v.toFixed(4)}`;
-    case 'p95_latency_ms':
-      return `${Math.round(v)}ms`;
-    case 'total_tokens':
-      return v.toLocaleString('pt-BR');
-    case 'error_rate':
-      return `${(v * 100).toFixed(1)}%`;
+    case 'total_cost_usd': return `$${v.toFixed(4)}`;
+    case 'p95_latency_ms': return `${Math.round(v)}ms`;
+    case 'total_tokens': return v.toLocaleString('pt-BR');
+    case 'error_rate': return `${(v * 100).toFixed(1)}%`;
   }
 }
 

@@ -57,7 +57,9 @@ export function saveReplayState(sessionId: string, state: Omit<ReplayState, 'upd
   // LRU: se passou do limite, remove os mais antigos.
   const keys = Object.keys(store);
   if (keys.length > MAX_ENTRIES) {
-    const sorted = keys.map((k) => [k, store[k].updatedAt] as const).sort((a, b) => a[1] - b[1]);
+    const sorted = keys
+      .map((k) => [k, store[k].updatedAt] as const)
+      .sort((a, b) => a[1] - b[1]);
     const toRemove = sorted.slice(0, keys.length - MAX_ENTRIES);
     for (const [k] of toRemove) delete store[k];
   }
