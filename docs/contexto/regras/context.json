@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "856807872cda1f85c83981bebdcb33a7451a66fd",
+  "sha": "004d8568fc940f24e8eff594287c6d1c955b3658",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-28 07:15 UTC",
+  "generated_at": "2026-12-28 11:11 UTC",
   "files_total": 2596,
   "code_files": 2282,
   "code_lines": 446053
@@ -229636,10 +229636,19 @@
   }
  },
  "git": {
-  "sha": "856807872cda1f85c83981bebdcb33a7451a66fd",
+  "sha": "004d8568fc940f24e8eff594287c6d1c955b3658",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "004d856",
+    "date": "2026-12-28",
+    "author": "github-actions[bot]",
+    "subject": "chore: inventario do estado real [auto] (#698)",
+    "files": [
+     "inventario/estado/edges.json"
+    ]
+   },
    {
     "sha": "8568078",
     "date": "2026-12-28",
@@ -230683,30 +230692,12 @@
      ".github/workflows/ci.yml",
      ".github/workflows/release-drafter.yml"
     ]
-   },
-   {
-    "sha": "edf933c",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "feat(crm): templates, gatilhos e conector nativos substituem o Bitrix nas automações (#579)",
-    "files": [
-     "docs/migration/MATRIZ_EDGE_TABELA.md",
-     "src/components/workflows/nodes/index.ts",
-     "src/services/automationTemplateService.ts",
-     "src/services/presets/connectorPresets.ts",
-     "src/services/webhookTriggerService.ts",
-     "src/test/workflow-nodes.test.ts",
-     "src/tests/automation-services.test.ts",
-     "src/tests/nexus-complete-test-suite.test.ts",
-     "supabase/deployment-manifest.json",
-     "supabase/functions/agent-workflow-runner/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    11
+    10
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
@@ -230721,10 +230712,6 @@
     5
    ],
    [
-    "docs/migration/MATRIZ_EDGE_TABELA.md",
-    4
-   ],
-   [
     "src/integrations/supabase/types.ts",
     4
    ],
@@ -230737,12 +230724,12 @@
     4
    ],
    [
-    "supabase/functions/agent-workflow-runner/index.ts",
+    "supabase/functions/notebook-podcast-generate/index.ts",
     4
    ],
    [
-    "supabase/functions/notebook-podcast-generate/index.ts",
-    4
+    "docs/migration/MATRIZ_EDGE_TABELA.md",
+    3
    ],
    [
     "scripts/shims/lucide.ts",
@@ -230774,6 +230761,10 @@
    ],
    [
     "supabase/functions/a2a-server/index.ts",
+    3
+   ],
+   [
+    "supabase/functions/agent-workflow-runner/index.ts",
     3
    ],
    [

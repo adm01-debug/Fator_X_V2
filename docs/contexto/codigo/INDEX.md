@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `856807872cda1f85c83981bebdcb33a7451a66fd` (2026-12-28T06:45:42Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `004d8568fc940f24e8eff594287c6d1c955b3658` (2026-12-28T07:52:55-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -449,7 +449,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 20452 nós · 50470 arestas · 1644 comunidades · grafo do commit `85680787`
+- 20452 nós · 50470 arestas · 1644 comunidades · grafo do commit `004d8568`
 - comunidades maiores: badge.tsx (313), App.tsx (293), agentTypes.ts (242), vitest (239), mod.ts (236), button.tsx (222), @testing-library/react (198), select.tsx (177), authenticateRequest (171), externalClient.ts (168), react (168), lucide-react (161)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), useWorkspaceId() (src/hooks/use-data.ts), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCerebroStore (src/stores/cerebroStore.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -606,6 +606,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-28 `004d856` chore: inventario do estado real [auto] (#698)
 - 2026-12-28 `8568078` chore: atualiza o grafo do Graphify [auto] (#697)
 - 2026-12-27 `a52256e` fix(db): rotinas internas e limite de login (#687)
 - 2026-12-27 `17efebc` feat(garimpo): traz para a main o trabalho preso na #607, em 15 branches e na #676 (#673)
@@ -620,7 +621,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-25 `cd9c74b` fix(sentry): tira a gravação de tela e impede que dado de pessoa saia para o Sentry (#653)
 - 2026-12-25 `a46ba3f` feat(fatos): aba Fatos lê a contagem do Singu pela RPC fator_x_resumo_institucional (#648)
 - 2026-12-25 `13535d5` ci(edge-deploy): aplica as conexões externas do datahub-query no deploy (#646)
-- 2026-12-25 `614a340` chore(db): pausa rotinas de expurgo (#652)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
