@@ -24,6 +24,7 @@ import {
 import { AccessControl, DangerousActionDialog } from '@/components/rbac';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { toastError } from '@/lib/feedback';
+import { formatNumber, formatPercent } from '@/lib/format';
 
 const LEVEL_CONFIG: Record<
   DecayLevel,
@@ -252,11 +253,11 @@ export function DecayDetectionTab() {
                         {cfg.label}
                       </Badge>
                       <span className="text-meta text-muted-foreground">
-                        {item.age_days.toFixed(0)}d atrás
+                        {formatNumber(item.age_days, 0)}d atrás
                       </span>
                       {item.importance != null && (
                         <span className="text-meta text-muted-foreground">
-                          imp: {(item.importance * 100).toFixed(0)}%
+                          imp: {formatPercent(item.importance, 0)}
                         </span>
                       )}
                     </div>
@@ -267,7 +268,7 @@ export function DecayDetectionTab() {
                       Decay
                     </p>
                     <p className="text-body-sm font-bold font-mono" style={{ color: cfg.color }}>
-                      {(item.decay_score * 100).toFixed(0)}%
+                      {formatPercent(item.decay_score, 0)}
                     </p>
                   </div>
                 </div>

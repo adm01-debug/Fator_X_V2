@@ -21,6 +21,7 @@ import { ConsensusMatrix } from './ConsensusMatrix';
 import { ModelCard } from './ModelCard';
 import { exportToMarkdown, exportToJson, exportToPdf, downloadText } from '@/lib/oracleExport';
 import { toast } from 'sonner';
+import { formatNumber } from '@/lib/format';
 
 export function OracleResultsPanel() {
   const store = useOracleStore();
@@ -94,13 +95,13 @@ export function OracleResultsPanel() {
             icon: <Activity className="h-4 w-4" />,
           },
           {
-            v: `$${results.metrics.total_cost_usd.toFixed(4)}`,
+            v: `$${formatNumber(results.metrics.total_cost_usd, 4)}`,
             l: 'Investimento',
             c: 'text-foreground',
             icon: <DollarSign className="h-4 w-4" />,
           },
           {
-            v: `${(results.metrics.total_latency_ms / 1000).toFixed(1)}s`,
+            v: `${formatNumber(results.metrics.total_latency_ms / 1000, 1)}s`,
             l: 'Tempo Global',
             c: 'text-foreground',
             icon: <Zap className="h-4 w-4" />,
@@ -277,8 +278,8 @@ export function OracleResultsPanel() {
                 ['Preset de Conselho', currentPreset?.name || store.selectedPreset],
                 ['Presidente da Sessão', store.chairmanModel.split('/').pop()],
                 ['Quorum Utilizado', `${results.metrics.models_used} especialistas`],
-                ['Volume de Dados', `${results.metrics.total_tokens.toLocaleString()} tokens`],
-                ['Custo Operacional', `$${results.metrics.total_cost_usd.toFixed(4)}`],
+                ['Volume de Dados', `${formatNumber(results.metrics.total_tokens)} tokens`],
+                ['Custo Operacional', `$${formatNumber(results.metrics.total_cost_usd, 4)}`],
                 ...ORACLE_MODES[store.mode].stages.map((s, i) => {
                   const latencies = [
                     results.metrics.stage1_latency_ms,
@@ -304,7 +305,7 @@ export function OracleResultsPanel() {
                 Tempo Total de Processamento
               </span>
               <span className="text-2xl font-heading font-bold text-primary font-mono">
-                {(results.metrics.total_latency_ms / 1000).toFixed(1)}s
+                {formatNumber(results.metrics.total_latency_ms / 1000, 1)}s
               </span>
             </div>
           </Card>

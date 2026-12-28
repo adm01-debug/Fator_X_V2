@@ -3,6 +3,7 @@ import { HardDrive, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { formatNumber } from '@/lib/format';
 
 interface WalSample {
   captured_at: string;
@@ -97,18 +98,18 @@ export function WalGenerationCard() {
       <CardContent>
         <div className="flex items-baseline gap-2">
           <span className="text-2xl font-bold tracking-tight text-foreground tabular-nums">
-            {latest.toFixed(2)}
+            {formatNumber(latest, 2)}
           </span>
           <span className="text-body-sm text-muted-foreground font-medium">MB/min</span>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 pt-3 border-t border-border/30">
           <div>
             <p className="text-meta text-muted-foreground uppercase tracking-widest">Média 60min</p>
-            <p className="text-body-sm font-bold tabular-nums">{avg.toFixed(2)} MB/min</p>
+            <p className="text-body-sm font-bold tabular-nums">{formatNumber(avg, 2)} MB/min</p>
           </div>
           <div>
             <p className="text-meta text-muted-foreground uppercase tracking-widest">Pico 60min</p>
-            <p className="text-body-sm font-bold tabular-nums">{peak.toFixed(2)} MB/min</p>
+            <p className="text-body-sm font-bold tabular-nums">{formatNumber(peak, 2)} MB/min</p>
           </div>
         </div>
       </CardContent>

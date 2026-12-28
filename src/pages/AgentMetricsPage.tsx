@@ -53,6 +53,7 @@ import { EmbeddingCoverageCard } from '@/components/metrics/EmbeddingCoverageCar
 import { useCurrentWorkspace } from '@/hooks/useCurrentWorkspace';
 import { MetricCard } from '@/components/shared/MetricCard';
 import { Input } from '@/components/ui/input';
+import { formatNumber } from '@/lib/format';
 
 type DayKey = string;
 
@@ -180,7 +181,7 @@ export default function AgentMetricsPage() {
   // Séries dos 3 gráficos
   const tokens = useMemo(() => buildSeriesByAgent(rows, (r) => r.total_tokens), [rows]);
   const cost = useMemo(
-    () => buildSeriesByAgent(rows, (r) => Number(r.total_cost_usd.toFixed(6))),
+    () => buildSeriesByAgent(rows, (r) => Number(formatNumber(r.total_cost_usd, 6))),
     [rows],
   );
   const p95 = useMemo(() => buildSeriesByAgent(rows, (r) => r.p95_latency_ms), [rows]);
@@ -241,9 +242,9 @@ export default function AgentMetricsPage() {
 
       {/* KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
-        <MetricCard compact title="Execuções" value={totals.executions.toLocaleString('pt-BR')} />
-        <MetricCard compact title="Tokens" value={totals.totalTokens.toLocaleString('pt-BR')} />
-        <MetricCard compact title="Custo total" value={`$${totals.totalCost.toFixed(4)}`} />
+        <MetricCard compact title="Execuções" value={formatNumber(totals.executions)} />
+        <MetricCard compact title="Tokens" value={formatNumber(totals.totalTokens)} />
+        <MetricCard compact title="Custo total" value={`$${formatNumber(totals.totalCost, 4)}`} />
         <MetricCard compact title="p95 máx." value={`${Math.round(totals.maxP95)}ms`} />
         <MetricCard
           compact
@@ -283,7 +284,7 @@ export default function AgentMetricsPage() {
                   color: s.color,
                 }))}
                 height={280}
-                yFormatter={(v) => v.toLocaleString('pt-BR')}
+                yFormatter={(v) => formatNumber(v)}
                 showLegend
               />
             </CardContent>
@@ -305,7 +306,7 @@ export default function AgentMetricsPage() {
                     strokeWidth: 2,
                   }))}
                   height={260}
-                  yFormatter={(v) => `$${v.toFixed(2)}`}
+                  yFormatter={(v) => `$${formatNumber(v, 2)}`}
                 />
               </CardContent>
             </Card>
@@ -365,7 +366,7 @@ export default function AgentMetricsPage() {
                           >
                             <TableCell className="py-2 font-medium">{a.agent_name}</TableCell>
                             <TableCell className="py-2 text-right">
-                              {m.executions.toLocaleString('pt-BR')}
+                              {formatNumber(m.executions)}
                             </TableCell>
                             <TableCell className="py-2 text-right">
                               {(m.errorRate * 100).toFixed(2)}%
@@ -374,7 +375,7 @@ export default function AgentMetricsPage() {
                               {Math.round(m.p95Latency)}ms
                             </TableCell>
                             <TableCell className="py-2 text-right">
-                              ${m.costPerExec.toFixed(4)}
+                              ${formatNumber(m.costPerExec, 4)}
                             </TableCell>
                             <TableCell className="py-2 text-right font-semibold">
                               {m.score}/100

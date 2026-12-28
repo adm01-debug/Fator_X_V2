@@ -36,6 +36,7 @@ import { saveRun } from '@/services/savedTestRunsStore';
 import { ErrorAnalysisPanel } from './ErrorAnalysisPanel';
 import { toast } from 'sonner';
 import { MetricCard } from '@/components/shared/MetricCard';
+import { formatNumber, formatPercent } from '@/lib/format';
 
 interface Props {
   open: boolean;
@@ -61,8 +62,8 @@ const PLACEHOLDER =
 
 function formatCost(v: number | null): string {
   if (v === null || !Number.isFinite(v)) return 'sem preço';
-  if (v >= 1) return `$${v.toFixed(2)}`;
-  return `$${v.toFixed(4)}`;
+  if (v >= 1) return `$${formatNumber(v, 2)}`;
+  return `$${formatNumber(v, 4)}`;
 }
 
 function successColor(rate: number): string {
@@ -111,7 +112,7 @@ export function SimulationResultDialog({
 
   const handleSave = () => {
     if (!summary || !agentId) return;
-    const defaultName = `Run ${new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })} · ${summary.successRate.toFixed(0)}% · ${summary.total} runs`;
+    const defaultName = `Run ${new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })} · ${formatPercent(summary.successRate, 0, 'cem')} · ${summary.total} runs`;
     const saved = saveRun({
       agentId,
       name: saveName.trim() || defaultName,
@@ -248,7 +249,7 @@ export function SimulationResultDialog({
                 <p
                   className={`text-2xl font-heading font-bold tabular-nums ${successColor(summary.successRate)}`}
                 >
-                  {summary.successRate.toFixed(0)}%
+                  {formatPercent(summary.successRate, 0, 'cem')}
                 </p>
               </div>
             </div>

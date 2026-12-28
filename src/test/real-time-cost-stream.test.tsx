@@ -66,7 +66,7 @@ describe('RealTimeCostStream', () => {
   it('shows zero totals on empty state', () => {
     render(<RealTimeCostStream />);
     // Cost label
-    expect(screen.getByText('$0.0000')).toBeInTheDocument();
+    expect(screen.getByText('$0,0000')).toBeInTheDocument();
     // The "Eventos" + "Tokens" cards both show 0
     const zeros = screen.getAllByText('0');
     expect(zeros.length).toBeGreaterThanOrEqual(2);

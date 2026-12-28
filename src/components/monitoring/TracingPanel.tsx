@@ -5,6 +5,7 @@ import { Loader2, Zap, ChevronDown, ChevronRight } from 'lucide-react';
 import { SpanTreeView, type SpanLike } from '@/components/monitoring/SpanTreeView';
 import { LangfuseExporterDialog } from '@/components/monitoring/LangfuseExporterDialog';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { formatNumber } from '@/lib/format';
 
 function TraceCard({
   trace,
@@ -62,7 +63,7 @@ function TraceCard({
           </div>
           <div className="p-2 rounded bg-secondary/30">
             <p className="text-body-sm font-bold text-foreground">
-              {typeof d.token_count === 'number' ? (d.token_count as number).toLocaleString() : '-'}
+              {typeof d.token_count === 'number' ? formatNumber(d.token_count as number) : '-'}
             </p>
             <p className="text-meta text-muted-foreground">Tokens</p>
           </div>

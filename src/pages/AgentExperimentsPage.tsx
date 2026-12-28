@@ -37,7 +37,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAgents } from '@/hooks/use-data';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { EmptyState } from '@/components/shared/EmptyState';
-import { formatMoney } from '@/lib/format';
+import { formatMoney, formatNumber } from '@/lib/format';
 import {
   useExperiments,
   useExperimentRuns,
@@ -479,7 +479,7 @@ export default function AgentExperimentsPage() {
                           </div>
                           <div className="flex justify-between">
                             <span className="text-muted-foreground">Tokens totais</span>
-                            <span className="font-mono">{stats.totalTokens.toLocaleString()}</span>
+                            <span className="font-mono">{formatNumber(stats.totalTokens)}</span>
                           </div>
                         </CardContent>
                       </Card>

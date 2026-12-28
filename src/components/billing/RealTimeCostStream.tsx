@@ -21,6 +21,7 @@ import {
   TableCell,
 } from '@/components/ui/table';
 import { logger } from '@/lib/logger';
+import { formatNumber } from '@/lib/format';
 
 interface StreamEvent {
   id: string;
@@ -182,7 +183,7 @@ export function RealTimeCostStream() {
             </span>
           </div>
           <p className="text-xl font-heading font-bold text-foreground tabular-nums">
-            ${totals.cost.toFixed(4)}
+            ${formatNumber(totals.cost, 4)}
           </p>
         </div>
         <div className="p-5">
@@ -191,7 +192,7 @@ export function RealTimeCostStream() {
             <span className="text-meta uppercase tracking-wider text-muted-foreground">Tokens</span>
           </div>
           <p className="text-xl font-heading font-bold text-foreground tabular-nums">
-            {totals.tokens.toLocaleString()}
+            {formatNumber(totals.tokens)}
           </p>
         </div>
         <div className="p-5">
@@ -218,7 +219,7 @@ export function RealTimeCostStream() {
               <Badge key={type} variant="outline" className="text-meta gap-1.5">
                 <span className="font-mono">{type}</span>
                 <span className="text-muted-foreground">·</span>
-                <span className="text-foreground tabular-nums">${agg.cost.toFixed(4)}</span>
+                <span className="text-foreground tabular-nums">${formatNumber(agg.cost, 4)}</span>
                 <span className="text-muted-foreground">({agg.count})</span>
               </Badge>
             ))}
@@ -271,10 +272,10 @@ export function RealTimeCostStream() {
                       {e.model ?? '—'}
                     </TableCell>
                     <TableCell className="px-4 py-2 text-right text-meta text-foreground tabular-nums">
-                      {e.tokens.toLocaleString()}
+                      {formatNumber(e.tokens)}
                     </TableCell>
                     <TableCell className="px-4 py-2 text-right text-meta text-foreground tabular-nums">
-                      ${e.cost_usd.toFixed(6)}
+                      ${formatNumber(e.cost_usd, 6)}
                     </TableCell>
                     <TableCell className="px-4 py-2 text-right text-meta text-muted-foreground">
                       {formatRelative(e.receivedAt)}

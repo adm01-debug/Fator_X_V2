@@ -43,6 +43,7 @@ import {
 } from '@/services/syntheticService';
 import { getWorkspaceId } from '@/lib/agentService';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { formatDateShort } from '@/lib/format';
 
 function Sparkline({ data }: { data: SyntheticSummary['recent'] }) {
   if (!data.length) return <div className="text-meta text-muted-foreground">Sem dados</div>;
@@ -56,7 +57,7 @@ function Sparkline({ data }: { data: SyntheticSummary['recent'] }) {
             key={i}
             className={`w-1 rounded-sm ${d.success ? 'bg-primary/70' : 'bg-destructive'}`}
             style={{ height: `${h}px` }}
-            title={`${new Date(d.ran_at).toLocaleTimeString()} — ${d.success ? 'ok' : 'fail'} ${d.latency_ms}ms`}
+            title={`${formatDateShort(d.ran_at)} — ${d.success ? 'ok' : 'fail'} ${d.latency_ms}ms`}
           />
         );
       })}

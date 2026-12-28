@@ -17,6 +17,7 @@ import { useWorkspaceId } from '@/hooks/use-data';
 import { budgetService, type BudgetEvent } from '@/services/budgetService';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { formatPercent } from '@/lib/format';
 
 const EVENT_LABEL: Record<
   BudgetEvent['event_type'],
@@ -143,7 +144,9 @@ export default function BudgetSettingsPage() {
                 </span>
               </div>
               <Progress value={Math.min(monthlyPct, 100)} className="h-2" />
-              <p className="text-meta text-muted-foreground">{monthlyPct.toFixed(1)}% utilizado</p>
+              <p className="text-meta text-muted-foreground">
+                {formatPercent(monthlyPct, 1, 'cem')} utilizado
+              </p>
             </CardContent>
           </Card>
           <Card>
@@ -160,7 +163,9 @@ export default function BudgetSettingsPage() {
                 </span>
               </div>
               <Progress value={Math.min(dailyPct, 100)} className="h-2" />
-              <p className="text-meta text-muted-foreground">{dailyPct.toFixed(1)}% utilizado</p>
+              <p className="text-meta text-muted-foreground">
+                {formatPercent(dailyPct, 1, 'cem')} utilizado
+              </p>
             </CardContent>
           </Card>
         </div>

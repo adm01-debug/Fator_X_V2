@@ -43,6 +43,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { EmptyState } from '@/components/shared/EmptyState';
+import { formatNumber, formatPercent } from '@/lib/format';
 import {
   Select,
   SelectContent,
@@ -488,7 +489,7 @@ export default function AgentInstalledSkillsPage() {
                         variant={skill.confidence >= 0.6 ? 'default' : 'secondary'}
                         className="text-meta"
                       >
-                        confiança {(skill.confidence * 100).toFixed(0)}%
+                        confiança {formatPercent(skill.confidence, 0)}
                       </Badge>
                       {taxa !== null && (
                         <Badge variant="outline" className="text-meta">
@@ -573,7 +574,7 @@ export default function AgentInstalledSkillsPage() {
                       </p>
                       <div className="flex items-center gap-3 mt-2 text-meta text-muted-foreground">
                         <span className="flex items-center gap-1">
-                          <Star className="size-3" /> {Number(s.rating).toFixed(1)}
+                          <Star className="size-3" /> {formatNumber(s.rating, 1)}
                         </span>
                         <span>{s.install_count} instalações</span>
                       </div>
@@ -661,7 +662,7 @@ function EvolutionReportCard({ report }: { report: EvolutionReport }) {
               Confianca media
             </p>
             <p className="mt-1 text-xl font-semibold tabular-nums">
-              {(report.avg_confidence * 100).toFixed(0)}%
+              {formatPercent(report.avg_confidence, 0)}
             </p>
             <p className="mt-0.5 text-meta text-muted-foreground">
               em {report.total_skills} skill(s)

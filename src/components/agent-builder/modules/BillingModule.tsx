@@ -26,6 +26,7 @@ import {
 } from '@/lib/llmPricing';
 import type { AgentConfig } from '@/types/agentTypes';
 import { Calculator, TrendingDown, Zap, Check } from 'lucide-react';
+import { formatNumber, formatPercent } from '@/lib/format';
 
 // Real data from Supabase via useBillingData hook — no more mocks!
 
@@ -148,11 +149,11 @@ export function BillingModule() {
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
         {[
-          { label: 'Custo Semanal', value: `$${totalWeek.toFixed(2)}`, color: 'nexus-blue' },
-          { label: 'Média Diária', value: `$${avgDaily.toFixed(2)}`, color: 'nexus-green' },
+          { label: 'Custo Semanal', value: `$${formatNumber(totalWeek, 2)}`, color: 'nexus-blue' },
+          { label: 'Média Diária', value: `$${formatNumber(avgDaily, 2)}`, color: 'nexus-green' },
           {
             label: 'Projeção Mensal',
-            value: `$${projectedMonth.toFixed(0)}`,
+            value: `$${formatNumber(projectedMonth, 0)}`,
             color: 'nexus-yellow',
           },
           { label: 'Interações/dia', value: '~340', color: 'nexus-purple' },
@@ -228,10 +229,12 @@ export function BillingModule() {
             <div key={cat.key} className="rounded-xl border border-border bg-card p-4 space-y-2">
               <p className="text-body-sm font-medium">{cat.label}</p>
               <p className="text-xl font-bold" style={{ color: cat.color }}>
-                ${total.toFixed(2)}
+                ${formatNumber(total, 2)}
               </p>
               <ProgressBar value={pct} max={100} color={cat.color} />
-              <p className="text-meta text-muted-foreground">{pct.toFixed(0)}% do total</p>
+              <p className="text-meta text-muted-foreground">
+                {formatPercent(pct, 0, 'cem')} do total
+              </p>
             </div>
           );
         })}
@@ -281,7 +284,7 @@ export function BillingModule() {
                       : 'text-[hsl(var(--nexus-green))]'
                 }
               >
-                ${projectedMonth.toFixed(0)} / ${agent.monthly_budget}
+                ${formatNumber(projectedMonth, 0)} / ${agent.monthly_budget}
               </span>
             </div>
             <ProgressBar
@@ -351,7 +354,7 @@ export function BillingModule() {
                 <p className="text-body-sm font-semibold truncate">{cheapest.label}</p>
               </div>
               <Badge variant="outline" className="text-meta font-mono">
-                ${cheapest.costUsd.toFixed(5)} · {cheapest.label}
+                ${formatNumber(cheapest.costUsd, 5)} · {cheapest.label}
               </Badge>
             </div>
             <div className="rounded-lg border border-nexus-blue/30 bg-nexus-blue/5 p-3 flex items-center gap-3">
@@ -403,11 +406,11 @@ export function BillingModule() {
                     {row.provider}
                   </TableCell>
                   <TableCell className="py-2 text-right font-mono">
-                    {row.precificado ? `$${row.costUsd.toFixed(5)}` : '—'}
+                    {row.precificado ? `$${formatNumber(row.costUsd, 5)}` : '—'}
                   </TableCell>
                   <TableCell className="py-2 text-right font-mono text-muted-foreground">
                     {row.precificado
-                      ? `R$ ${row.costBrl.toFixed(4).replace('.', ',')}`
+                      ? `R$ ${formatNumber(row.costBrl, 4).replace('.', ',')}`
                       : 'sem preço cadastrado'}
                   </TableCell>
                   <TableCell className="py-2 text-right font-mono text-muted-foreground">
@@ -471,8 +474,8 @@ export function BillingModule() {
                     </Badge>
                   </div>
                   <p className="text-body-sm text-muted-foreground">
-                    Baseado no volume de {dailyInteractions.toLocaleString()} requisições diárias,
-                    este modelo economizaria aprox.
+                    Baseado no volume de {formatNumber(dailyInteractions)} requisições diárias, este
+                    modelo economizaria aprox.
                     <span className="font-bold text-foreground">
                       {' '}
                       ${(trafficProjection[0].cost * 1.5 - trafficProjection[0].cost).toFixed(0)}
@@ -496,11 +499,11 @@ export function BillingModule() {
                   <p className="text-meta text-muted-foreground font-medium uppercase">{p.month}</p>
                   <div className="flex items-end justify-between mt-1">
                     <div>
-                      <p className="text-xl font-bold">${p.cost.toFixed(0)}</p>
+                      <p className="text-xl font-bold">${formatNumber(p.cost, 0)}</p>
                       <p className="text-meta text-muted-foreground">Custo estimado</p>
                     </div>
                     <div className="text-right">
-                      <p className="text-body-sm font-semibold">{p.traffic.toLocaleString()} req</p>
+                      <p className="text-body-sm font-semibold">{formatNumber(p.traffic)} req</p>
                       <p className="text-meta text-muted-foreground">Volume mensal</p>
                     </div>
                   </div>
@@ -517,7 +520,7 @@ export function BillingModule() {
                 ]}
                 height={200}
                 yFormatter={(v: number) => `$${v}`}
-                tooltipFormatter={(v: number) => `$${v.toFixed(2)}`}
+                tooltipFormatter={(v: number) => `$${formatNumber(v, 2)}`}
               />
             </div>
           </>
@@ -533,7 +536,7 @@ export function BillingModule() {
       <div className="rounded-xl border border-border bg-card p-6">
         <p className="text-body-sm text-muted-foreground mb-4">
           Baseado no uso atual, projeção para o mês:{' '}
-          <span className="text-foreground font-bold">${projectedMonth.toFixed(0)}</span>
+          <span className="text-foreground font-bold">${formatNumber(projectedMonth, 0)}</span>
         </p>
         <LightLineChart
           data={billing.projection}

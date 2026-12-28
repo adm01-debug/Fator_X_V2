@@ -26,6 +26,7 @@ import {
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import type { ExecutionGroup, AgentTraceRow } from '@/services/agentTracesService';
+import { formatNumber } from '@/lib/format';
 
 interface Props {
   open: boolean;
@@ -277,8 +278,8 @@ export function CompareTracesSheet({ open, onOpenChange, a, b }: Props) {
                 <MetricRow
                   label="Custo"
                   icon={DollarSign}
-                  valueA={`$${summaryA.cost.toFixed(4)}`}
-                  valueB={`$${summaryB.cost.toFixed(4)}`}
+                  valueA={`$${formatNumber(summaryA.cost, 4)}`}
+                  valueB={`$${formatNumber(summaryB.cost, 4)}`}
                   delta={fmtDelta(summaryB.cost - summaryA.cost, {
                     unit: 'USD',
                     precision: 4,

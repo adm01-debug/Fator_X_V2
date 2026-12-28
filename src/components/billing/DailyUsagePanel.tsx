@@ -21,6 +21,7 @@ import {
 import { EstadoObjetoBanco } from '@/components/shared/EstadoObjetoBanco';
 import { useWorkspaceId } from '@/hooks/use-data';
 import { getUsoDiario } from '@/services/billingService';
+import { formatNumber } from '@/lib/format';
 
 const JANELAS = [
   { valor: '7', rotulo: 'últimos 7 dias' },
@@ -112,11 +113,11 @@ export function DailyUsagePanel() {
       {temDado && (
         <>
           <div className="flex flex-wrap gap-4 mb-3 text-meta text-muted-foreground">
-            <span>US$ {custo.toFixed(4)} no período</span>
+            <span>US$ {formatNumber(custo, 4)} no período</span>
             <span>{tokens} tokens</span>
             {pico && (
               <span className="text-foreground">
-                pico: {dia(pico.usage_date)} · US$ {pico.total_cost_usd.toFixed(4)}
+                pico: {dia(pico.usage_date)} · US$ {formatNumber(pico.total_cost_usd, 4)}
               </span>
             )}
           </div>
@@ -131,7 +132,7 @@ export function DailyUsagePanel() {
                   {dia(l.usage_date)}
                 </span>
                 <span className="text-meta text-muted-foreground">
-                  {l.total_tokens} tokens · US$ {l.total_cost_usd.toFixed(4)}
+                  {l.total_tokens} tokens · US$ {formatNumber(l.total_cost_usd, 4)}
                 </span>
               </li>
             ))}
