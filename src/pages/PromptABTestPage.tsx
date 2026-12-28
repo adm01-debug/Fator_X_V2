@@ -179,7 +179,7 @@ export default function PromptABTestPage() {
                   id="promptabtestpage-prompt"
                   value={v.prompt}
                   readOnly
-                  className="mt-1 text-meta h-20"
+                  className="mt-1 h-20"
                 />
               </div>
 

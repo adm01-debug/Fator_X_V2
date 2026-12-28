@@ -242,7 +242,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                     Busca Global...
                   </span>
                   <kbd
-                    className="ml-6 inline-flex h-6 items-center gap-1 rounded-lg border border-border/40 bg-background/50 px-2 text-meta font-bold font-mono text-muted-foreground/60 shadow-nexus-sm"
+                    className="ml-6 inline-flex h-6 items-center gap-1 rounded-lg border border-border/40 bg-background/50 px-2 text-meta font-bold font-mono text-muted-foreground shadow-nexus-sm"
                     aria-hidden="true"
                   >
                     <Command className="h-3 w-3" />K

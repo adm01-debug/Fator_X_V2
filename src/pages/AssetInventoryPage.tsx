@@ -580,7 +580,7 @@ export default function AssetInventoryPage() {
             <p className="text-body-sm text-muted-foreground">Carregando...</p>
           ) : filtered.length === 0 ? (
             <div className="text-center py-12">
-              <Boxes className="h-10 w-10 mx-auto text-muted-foreground/50 mb-3" />
+              <Boxes className="h-10 w-10 mx-auto text-muted-foreground mb-3" />
               <p className="text-body-sm text-muted-foreground">Nenhum ativo encontrado.</p>
             </div>
           ) : (

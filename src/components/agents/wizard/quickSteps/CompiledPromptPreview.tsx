@@ -146,7 +146,7 @@ function renderMarkdown(
       );
     } else if (line.startsWith('<!--')) {
       bucket.push(
-        <p key={i} className="text-meta text-muted-foreground/60 font-mono mt-2">
+        <p key={i} className="text-meta text-muted-foreground font-mono mt-2">
           {line}
         </p>,
       );

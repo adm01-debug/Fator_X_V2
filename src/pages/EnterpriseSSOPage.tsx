@@ -152,7 +152,7 @@ export default function EnterpriseSSOPage() {
                       id="enterprisessopage-acs-url-assertion-consumer-servi"
                       value={acsUrl}
                       readOnly
-                      className="font-mono text-meta"
+                      className="font-mono "
                     />
                     <Button
                       size="icon"
@@ -171,7 +171,7 @@ export default function EnterpriseSSOPage() {
                       id="enterprisessopage-entity-id-audience"
                       value="urn:nexus:fatorx:saml"
                       readOnly
-                      className="font-mono text-meta"
+                      className="font-mono "
                     />
                     <Button
                       size="icon"
@@ -189,7 +189,7 @@ export default function EnterpriseSSOPage() {
                     id="enterprisessopage-name-id-format"
                     value="urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress"
                     readOnly
-                    className="font-mono text-meta"
+                    className="font-mono "
                   />
                 </div>
                 <div className="text-meta text-muted-foreground p-3 bg-muted/30 rounded-md">
@@ -234,7 +234,7 @@ export default function EnterpriseSSOPage() {
                   <Textarea
                     id="enterprisessopage-certificate-x-509-pem"
                     placeholder="-----BEGIN CERTIFICATE-----&#10;..."
-                    className="text-meta font-mono h-24"
+                    className="font-mono h-24"
                   />
                 </div>
                 <Button
@@ -292,7 +292,7 @@ export default function EnterpriseSSOPage() {
                         id="enterprisessopage-scim-base-url"
                         value={scimEndpoint}
                         readOnly
-                        className="font-mono text-meta"
+                        className="font-mono "
                       />
                       <Button
                         size="icon"
@@ -312,7 +312,7 @@ export default function EnterpriseSSOPage() {
                         value=""
                         placeholder="Nenhum token emitido"
                         readOnly
-                        className="font-mono text-meta"
+                        className="font-mono "
                         disabled
                       />
                     </div>

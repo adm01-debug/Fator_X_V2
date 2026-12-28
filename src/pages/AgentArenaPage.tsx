@@ -194,7 +194,7 @@ export default function AgentArenaPage() {
                 <Textarea
                   id="arena-prompt"
                   placeholder="Ex: Escreva um código Python que ordene uma lista usando bubble sort..."
-                  className="min-h-[120px] bg-secondary/20 text-body-sm"
+                  className="min-h-[120px] bg-secondary/20 "
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
                 />
@@ -252,7 +252,7 @@ export default function AgentArenaPage() {
           {!results && !running ? (
             <div className="h-full flex flex-col items-center justify-center border-2 border-dashed border-border/40 rounded-xl bg-muted/5 p-12 text-center">
               <div className="h-16 w-16 rounded-full bg-primary/5 flex items-center justify-center mb-6">
-                <BarChart3 className="h-8 w-8 text-muted-foreground/30" />
+                <BarChart3 className="h-8 w-8 text-muted-foreground" />
               </div>
               <h3 className="text-title-sm font-bold text-foreground">Aguardando Arena</h3>
               <p className="text-body-sm text-muted-foreground max-w-xs mt-2 leading-relaxed">

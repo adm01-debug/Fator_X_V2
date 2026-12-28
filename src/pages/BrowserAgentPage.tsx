@@ -313,7 +313,7 @@ export default function BrowserAgentPage() {
                     />
                   ) : (
                     <div className="text-center space-y-3">
-                      <Globe2 className="h-12 w-12 mx-auto text-muted-foreground/30 animate-pulse" />
+                      <Globe2 className="h-12 w-12 mx-auto text-muted-foreground animate-pulse" />
                       <p className="text-meta text-muted-foreground">Aguardando sinal visual...</p>
                     </div>
                   )}

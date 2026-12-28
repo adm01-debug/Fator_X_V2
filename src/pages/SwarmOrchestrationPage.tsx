@@ -179,7 +179,7 @@ export default function SwarmOrchestrationPage() {
                             {log.agent}
                           </span>
                         </div>
-                        <span className="text-muted-foreground/60">{log.timestamp}</span>
+                        <span className="text-muted-foreground">{log.timestamp}</span>
                       </div>
                       <div
                         className={`p-3 rounded-xl border ${

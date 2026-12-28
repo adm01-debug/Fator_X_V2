@@ -402,7 +402,7 @@ export default function DRDrillsPage() {
           {loading && <p className="text-body-sm text-muted-foreground">Carregando…</p>}
           {!loading && drills.length === 0 && (
             <div className="text-center py-10 space-y-2">
-              <Archive className="h-10 w-10 mx-auto text-muted-foreground/50" />
+              <Archive className="h-10 w-10 mx-auto text-muted-foreground" />
               <p className="text-body-sm text-muted-foreground">Nenhum drill agendado ainda.</p>
               <Button size="sm" onClick={() => setOpenDialog(true)}>
                 Criar o primeiro

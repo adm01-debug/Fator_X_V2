@@ -242,7 +242,7 @@ export function ExecutionList({
           className="flex-1 flex flex-col items-center justify-center p-6 text-center"
           role="status"
         >
-          <Search className="h-6 w-6 text-muted-foreground/50 mb-2" aria-hidden />
+          <Search className="h-6 w-6 text-muted-foreground mb-2" aria-hidden />
           <p className="text-meta font-medium text-foreground">Nenhum match para "{localQuery}"</p>
           <p className="text-meta text-muted-foreground mt-1 max-w-xs">
             Tente outro termo, ou limpe a busca para ver todas as {executions.length} execuções

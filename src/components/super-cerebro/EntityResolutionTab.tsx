@@ -153,7 +153,7 @@ export function EntityResolutionTab() {
         </div>
       ) : (report?.clusters ?? []).length === 0 ? (
         <div className="text-center py-12">
-          <Layers className="h-12 w-12 mx-auto text-muted-foreground/30 mb-3" />
+          <Layers className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
           <p className="text-body-sm text-muted-foreground">
             Nenhuma duplicata detectada com este limite
           </p>

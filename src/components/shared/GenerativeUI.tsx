@@ -134,7 +134,7 @@ function ProgressWidget({ widget }: { widget: UIWidget }) {
       {steps.map((step, i) => (
         <div
           key={i}
-          className={`flex items-center gap-2 text-meta ${i < current ? 'text-nexus-emerald' : i === current ? 'text-primary' : 'text-muted-foreground/50'}`}
+          className={`flex items-center gap-2 text-meta ${i < current ? 'text-nexus-emerald' : i === current ? 'text-primary' : 'text-muted-foreground'}`}
         >
           <span>{i < current ? '✅' : i === current ? '⏳' : '○'}</span>
           <span>{step}</span>

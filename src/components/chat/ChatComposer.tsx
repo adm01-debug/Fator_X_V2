@@ -207,7 +207,7 @@ export function ChatComposer({
             aria-invalid={overLimit || undefined}
             className={cn(
               'w-full resize-none rounded-xl bg-muted/50 border border-border/50',
-              'px-3.5 py-2.5 text-body-sm text-foreground placeholder:text-muted-foreground',
+              'px-3.5 py-2.5 text-body-lg md:text-body-sm text-foreground placeholder:text-muted-foreground',
               'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus:border-primary/60',
               'transition-colors disabled:opacity-60 disabled:cursor-not-allowed',
               overLimit && 'border-destructive/70 focus:border-destructive',

@@ -61,7 +61,7 @@ export function AutomationTemplatesPanel() {
                 <p className="font-medium text-muted-foreground mb-1">Fluxo:</p>
                 {tpl.steps.map((step, i) => (
                   <span key={i} className="inline-flex items-center">
-                    {i > 0 && <ArrowRight size={10} className="mx-1 text-muted-foreground/50" />}
+                    {i > 0 && <ArrowRight size={10} className="mx-1 text-muted-foreground" />}
                     <span className={step.type === 'trigger' ? 'text-primary' : step.type === 'notification' ? 'text-nexus-emerald' : 'text-muted-foreground'}>{step.name}</span>
                   </span>
                 ))}

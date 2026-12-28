@@ -188,7 +188,7 @@ export function OrchestrationModule() {
                 <div key={idx} className="flex items-center gap-2">
                   <Input
                     aria-label={`Gatilho de aprovação ${idx + 1}`}
-                    className="flex-1 rounded-lg border border-border bg-muted/30 px-3 py-2 text-body-sm text-foreground placeholder:text-muted-foreground"
+                    className="flex-1 rounded-lg border border-border bg-muted/30 px-3 py-2 text-foreground placeholder:text-muted-foreground"
                     value={trigger}
                     onChange={(e) => updateTrigger(idx, e.target.value)}
                     placeholder="Ex: Enviar email, deletar dados, valor > R$1000"

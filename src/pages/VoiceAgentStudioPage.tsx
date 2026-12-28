@@ -230,7 +230,7 @@ export default function VoiceAgentStudioPage() {
                     {connected ? (
                       <Mic className="h-20 w-20 text-primary animate-pulse" />
                     ) : (
-                      <MicOff className="h-16 w-16 text-muted-foreground/40" />
+                      <MicOff className="h-16 w-16 text-muted-foreground" />
                     )}
                   </div>
 

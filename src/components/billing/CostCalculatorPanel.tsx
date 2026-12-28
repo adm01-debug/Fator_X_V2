@@ -174,7 +174,7 @@ export function CostCalculatorPanel() {
           </label>
           <Input
             id="cost-calc-input-tokens"
-            className="h-8 text-meta"
+            className="h-8 "
             type="number"
             value={inputTokens}
             onChange={(e) => setInputTokens(e.target.value)}
@@ -189,7 +189,7 @@ export function CostCalculatorPanel() {
           </label>
           <Input
             id="cost-calc-output-tokens"
-            className="h-8 text-meta"
+            className="h-8 "
             type="number"
             value={outputTokens}
             onChange={(e) => setOutputTokens(e.target.value)}

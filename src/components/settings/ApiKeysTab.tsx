@@ -172,7 +172,7 @@ export function ApiKeysTab() {
                     {s.masked_value}
                   </p>
                 )}
-                <p className="text-meta text-muted-foreground/50 mt-0.5">
+                <p className="text-meta text-muted-foreground mt-0.5">
                   Atualizado:{' '}
                   {new Date(s.updated_at ?? s.created_at ?? '').toLocaleDateString('pt-BR')}
                 </p>

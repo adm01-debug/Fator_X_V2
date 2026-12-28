@@ -165,7 +165,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
             </Select>
             <Input
               type="date"
-              className="h-8 text-meta"
+              className="h-8 "
               value={filters.dateFrom || ''}
               onChange={(e) => setFilters((f) => ({ ...f, dateFrom: e.target.value || undefined }))}
             />

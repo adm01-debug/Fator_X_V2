@@ -74,7 +74,7 @@ export function BackButton({ className, to }: BackButtonProps) {
         side="bottom"
         className="text-meta font-bold uppercase tracking-widest bg-background/95 backdrop-blur-md border-primary/20"
       >
-        Voltar <span className="ml-2 text-muted-foreground/60">Alt+←</span>
+        Voltar <span className="ml-2 text-muted-foreground">Alt+←</span>
       </TooltipContent>
     </Tooltip>
   );

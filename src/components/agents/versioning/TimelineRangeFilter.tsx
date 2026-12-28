@@ -167,7 +167,7 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
                   min={minVersion}
                   max={maxVersion}
                   value={range.vMin ?? minVersion}
-                  className="h-7 text-meta font-mono"
+                  className="h-7 font-mono"
                   onChange={(e) =>
                     onChange({
                       ...range,
@@ -186,7 +186,7 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
                   min={minVersion}
                   max={maxVersion}
                   value={range.vMax ?? maxVersion}
-                  className="h-7 text-meta font-mono"
+                  className="h-7 font-mono"
                   onChange={(e) =>
                     onChange({
                       ...range,
@@ -239,7 +239,7 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
                 <Input
                   id="range-from"
                   type="datetime-local"
-                  className="h-7 text-meta"
+                  className="h-7 "
                   value={range.fromIso ? toLocalInput(range.fromIso) : ''}
                   onChange={(e) =>
                     onChange({
@@ -256,7 +256,7 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
                 <Input
                   id="range-to"
                   type="datetime-local"
-                  className="h-7 text-meta"
+                  className="h-7 "
                   value={range.toIso ? toLocalInput(range.toIso) : ''}
                   onChange={(e) =>
                     onChange({

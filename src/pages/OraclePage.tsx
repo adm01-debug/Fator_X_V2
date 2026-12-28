@@ -134,7 +134,7 @@ export default function OraclePage() {
                 <h2 className="text-title-sm font-bold flex items-center gap-2">
                   <History className="h-5 w-5 text-muted-foreground" />
                   Histórico de Consultas
-                </h3>
+                </h2>
                 <Button variant="ghost" size="sm" onClick={() => setShowHistory(false)}>
                   Fechar
                 </Button>
@@ -154,7 +154,7 @@ export default function OraclePage() {
               <h3 className="font-bold text-body-sm mb-3 flex items-center gap-2">
                 <Activity className="h-4 w-4 text-primary" />
                 Status do Conselho
-              </h4>
+              </h3>
               <div className="space-y-3">
                 {[
                   { label: 'Uptime', value: '99,9%', color: 'text-nexus-emerald' },

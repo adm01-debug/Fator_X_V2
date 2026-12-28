@@ -80,7 +80,7 @@ export function ConsentPanel({ workspaceId }: ConsentPanelProps) {
               >
                 <div className="flex-1 min-w-[220px]">
                   <p className="text-meta font-medium text-foreground">{CONSENT_LABELS[type]}</p>
-                  <p className="text-meta text-muted-foreground/60">
+                  <p className="text-meta text-muted-foreground">
                     {record
                       ? granted
                         ? `Concedido em ${formatDate(record.granted_at)} (v${record.version})`

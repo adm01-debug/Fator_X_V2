@@ -164,7 +164,7 @@ export function KPIDeepInsightsPanel({ daily, traces, agentName }: Props) {
                       ? 'bg-primary text-primary-foreground'
                       : supported
                         ? 'text-muted-foreground hover:text-foreground hover:bg-secondary/60'
-                        : 'text-muted-foreground/40 cursor-not-allowed'
+                        : 'text-muted-foreground cursor-not-allowed'
                   }`}
                 >
                   {w.label}

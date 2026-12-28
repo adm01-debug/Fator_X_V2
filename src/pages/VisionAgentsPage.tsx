@@ -83,7 +83,7 @@ export default function VisionAgentsPage() {
                 onKeyDown={onActivateKey(() => fileRef.current?.click())}
                 className="aspect-video border-2 border-dashed border-border/50 rounded-md flex flex-col items-center justify-center cursor-pointer hover:border-primary/50 hover:bg-primary/5 transition-colors"
               >
-                <Upload className="h-10 w-10 text-muted-foreground/40 mb-2" />
+                <Upload className="h-10 w-10 text-muted-foreground mb-2" />
                 <div className="text-body-sm text-muted-foreground">
                   Clique ou arraste uma imagem
                 </div>

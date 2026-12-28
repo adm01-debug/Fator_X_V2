@@ -125,7 +125,7 @@ export function ErrorAnalysisPanel({ runs }: Props) {
                   {meta.label}
                 </span>
                 <span className="tabular-nums text-muted-foreground">
-                  {count}× <span className="text-muted-foreground/60">({pct.toFixed(0)}% do total)</span>
+                  {count}× <span className="text-muted-foreground">({pct.toFixed(0)}% do total)</span>
                 </span>
               </div>
               <div className="h-1.5 rounded-full bg-secondary/60 overflow-hidden">

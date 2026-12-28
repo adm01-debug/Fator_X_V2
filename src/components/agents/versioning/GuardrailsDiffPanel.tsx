@@ -42,7 +42,7 @@ const CATEGORY_LABEL: Record<string, { label: string; icon: string }> = {
 };
 
 function severityBadge(sev?: string) {
-  if (!sev) return <span className="text-muted-foreground/60">—</span>;
+  if (!sev) return <span className="text-muted-foreground">—</span>;
   const map: Record<string, string> = {
     block: 'bg-destructive/10 text-destructive',
     warn: 'bg-nexus-amber/10 text-nexus-amber',

@@ -235,7 +235,7 @@ export function DataHubIdentityResolutionTab() {
         </div>
       ) : result && result.total_matches === 0 && submittedQuery ? (
         <div className="text-center py-12">
-          <AlertTriangle className="h-12 w-12 mx-auto text-muted-foreground/30 mb-3" />
+          <AlertTriangle className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
           <p className="text-body-sm text-muted-foreground">
             Nenhum match encontrado para "<span className="font-mono">{submittedQuery}</span>"
           </p>

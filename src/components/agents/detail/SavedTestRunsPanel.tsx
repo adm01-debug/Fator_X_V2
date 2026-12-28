@@ -97,7 +97,7 @@ export function SavedTestRunsPanel({ agentId, agentName }: Props) {
           </h3>
         </div>
         <div className="flex flex-col items-center justify-center py-8 text-center">
-          <FlaskConical className="h-8 w-8 text-muted-foreground/50 mb-2" aria-hidden="true" />
+          <FlaskConical className="h-8 w-8 text-muted-foreground mb-2" aria-hidden="true" />
           <p className="text-meta text-muted-foreground">
             Nenhum run salvo ainda. Use{' '}
             <span className="font-medium text-foreground">Simular run</span> e salve o resultado

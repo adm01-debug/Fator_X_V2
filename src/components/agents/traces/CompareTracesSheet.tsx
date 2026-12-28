@@ -289,10 +289,10 @@ export function CompareTracesSheet({ open, onOpenChange, a, b }: Props) {
                           className={`grid grid-cols-[1fr_auto_auto] items-center gap-3 px-3 py-1.5 text-meta ${stripeClass}`}
                         >
                           <span className="font-mono truncate text-foreground/90" title={row.event}>{row.event}</span>
-                          <span className={`font-mono tabular-nums text-right min-w-[40px] ${row.countA === 0 ? 'text-muted-foreground/50' : 'text-foreground'}`}>
+                          <span className={`font-mono tabular-nums text-right min-w-[40px] ${row.countA === 0 ? 'text-muted-foreground' : 'text-foreground'}`}>
                             {row.countA}
                           </span>
-                          <span className={`font-mono tabular-nums text-right min-w-[40px] ${row.countB === 0 ? 'text-muted-foreground/50' : 'text-foreground'}`}>
+                          <span className={`font-mono tabular-nums text-right min-w-[40px] ${row.countB === 0 ? 'text-muted-foreground' : 'text-foreground'}`}>
                             {row.countB}
                           </span>
                         </li>
@@ -327,10 +327,10 @@ export function CompareTracesSheet({ open, onOpenChange, a, b }: Props) {
                         return (
                           <li key={row.tool} className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-3 px-3 py-1.5 text-meta">
                             <span className="font-mono truncate text-foreground/90" title={row.tool}>{row.tool}</span>
-                            <span className={`font-mono tabular-nums text-right min-w-[40px] ${row.countA === 0 ? 'text-muted-foreground/50' : 'text-foreground'}`}>
+                            <span className={`font-mono tabular-nums text-right min-w-[40px] ${row.countA === 0 ? 'text-muted-foreground' : 'text-foreground'}`}>
                               {row.countA}
                             </span>
-                            <span className={`font-mono tabular-nums text-right min-w-[40px] ${row.countB === 0 ? 'text-muted-foreground/50' : 'text-foreground'}`}>
+                            <span className={`font-mono tabular-nums text-right min-w-[40px] ${row.countB === 0 ? 'text-muted-foreground' : 'text-foreground'}`}>
                               {row.countB}
                             </span>
                             <span className={`font-mono tabular-nums text-right min-w-[60px] ${tone}`}>

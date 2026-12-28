@@ -113,7 +113,7 @@ export function DrilldownAuditPanel({ entries, onClear }: DrilldownAuditPanelPro
         <ScrollArea className="flex-1">
           {entries.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 px-6 text-center">
-              <History className="h-8 w-8 text-muted-foreground/40 mb-3" />
+              <History className="h-8 w-8 text-muted-foreground mb-3" />
               <p className="text-body-sm font-medium text-foreground mb-1">
                 Nada para mostrar ainda
               </p>
@@ -163,7 +163,7 @@ export function DrilldownAuditPanel({ entries, onClear }: DrilldownAuditPanelPro
                           <span className="text-muted-foreground line-through decoration-destructive/40">
                             {c.from}
                           </span>
-                          <span className="mx-1.5 text-muted-foreground/50" aria-hidden>
+                          <span className="mx-1.5 text-muted-foreground" aria-hidden>
                             →
                           </span>
                           <span className="text-primary font-medium">{c.to}</span>

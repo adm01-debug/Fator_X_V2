@@ -334,7 +334,7 @@ export default function ReplayForkPage() {
                           })}
                         </span>
                       </div>
-                      <span className="mt-1 block font-mono text-caption text-muted-foreground/60">
+                      <span className="mt-1 block font-mono text-caption text-muted-foreground">
                         {e.id.slice(0, 14)}…
                       </span>
                     </button>

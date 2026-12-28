@@ -136,7 +136,7 @@ export function DeepResearchPanel({
           rows={3}
           className="w-full bg-secondary/40 border border-border/60 rounded-xl p-4 text-title-sm text-foreground placeholder-muted-foreground/60 resize-none focus:ring-primary focus:border-primary transition-all shadow-nexus-inner"
         />
-        <div className="absolute bottom-3 right-3 text-meta font-mono text-muted-foreground/50 uppercase tracking-widest">
+        <div className="absolute bottom-3 right-3 text-meta font-mono text-muted-foreground uppercase tracking-widest">
           Protocolo Web-Browsing Ativo
         </div>
       </div>

@@ -613,7 +613,7 @@ export function GuardrailsModule() {
             <div key={idx} className="flex items-center gap-2">
               <Input
                 aria-label={`Tópico bloqueado ${idx + 1}`}
-                className="flex-1 rounded-lg border border-border bg-muted/30 px-3 py-2 text-body-sm text-foreground placeholder:text-muted-foreground"
+                className="flex-1 rounded-lg border border-border bg-muted/30 px-3 py-2 text-foreground placeholder:text-muted-foreground"
                 value={topic}
                 onChange={(e) => updateBlockedTopic(idx, e.target.value)}
                 placeholder="Ex: política, religião, investimentos financeiros"
@@ -652,7 +652,7 @@ export function GuardrailsModule() {
             <div key={idx} className="flex items-center gap-2">
               <Input
                 aria-label={`Domínio permitido ${idx + 1}`}
-                className="flex-1 rounded-lg border border-border bg-muted/30 px-3 py-2 text-body-sm text-foreground placeholder:text-muted-foreground"
+                className="flex-1 rounded-lg border border-border bg-muted/30 px-3 py-2 text-foreground placeholder:text-muted-foreground"
                 value={domain}
                 onChange={(e) => updateDomain(idx, e.target.value)}
                 placeholder="Ex: *.empresa.com, api.exemplo.com"

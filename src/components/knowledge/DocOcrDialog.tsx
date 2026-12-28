@@ -152,7 +152,7 @@ export function DocOcrDialog() {
                 type="file"
                 accept="image/*"
                 onChange={handleFile}
-                className="flex-1 text-meta file:mr-3 file:px-3 file:py-1.5 file:rounded-md file:border-0 file:bg-background file:text-foreground hover:file:bg-muted"
+                className="flex-1 file:mr-3 file:px-3 file:py-1.5 file:rounded-md file:border-0 file:bg-background file:text-foreground hover:file:bg-muted"
               />
               <Upload className="h-4 w-4 text-muted-foreground" />
             </div>
@@ -257,7 +257,7 @@ export function DocOcrDialog() {
                 value={result}
                 readOnly
                 rows={10}
-                className="bg-background border-border font-mono text-meta"
+                className="bg-background border-border font-mono "
               />
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" onClick={handleCopy} className="gap-1.5">

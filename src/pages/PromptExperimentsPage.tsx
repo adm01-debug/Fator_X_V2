@@ -109,7 +109,7 @@ export default function PromptExperimentsPage() {
       ) : experiments.length === 0 ? (
         <Card>
           <CardContent className="py-16 text-center space-y-3">
-            <Beaker className="h-12 w-12 mx-auto text-muted-foreground/50" />
+            <Beaker className="h-12 w-12 mx-auto text-muted-foreground" />
             <div className="text-body-sm text-muted-foreground">
               Nenhum experimento ainda. Crie seu primeiro A/B test.
             </div>

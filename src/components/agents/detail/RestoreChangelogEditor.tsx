@@ -182,7 +182,7 @@ function ChangelogStat({
           ? count > 0
             ? 'border-primary/40 bg-primary/10 text-foreground'
             : 'border-border bg-background/40 text-muted-foreground'
-          : 'border-border/50 bg-background/20 text-muted-foreground/60'
+          : 'border-border/50 bg-background/20 text-muted-foreground'
       }`}
     >
       <div className="flex items-center gap-1 mb-0.5">

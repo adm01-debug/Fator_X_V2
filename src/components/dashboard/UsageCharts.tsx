@@ -146,7 +146,7 @@ export function UsageCharts({ data }: UsageChartsProps) {
                 </span>
               </div>
               <p className="text-body-sm text-muted-foreground">Sem dados neste período</p>
-              <p className="text-meta text-muted-foreground/60 mt-1">
+              <p className="text-meta text-muted-foreground mt-1">
                 Os dados aparecerão quando seus agentes processarem requisições
               </p>
             </div>

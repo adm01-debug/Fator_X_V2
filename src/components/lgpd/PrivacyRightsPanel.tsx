@@ -237,7 +237,7 @@ export function PrivacyRightsPanel() {
             </p>
           </div>
         ) : (requests.data ?? []).length === 0 ? (
-          <p className="text-meta text-muted-foreground/60">Nenhuma solicitacao registrada.</p>
+          <p className="text-meta text-muted-foreground">Nenhuma solicitacao registrada.</p>
         ) : (
           <div className="space-y-2">
             {(requests.data ?? []).map((item) => (
@@ -249,7 +249,7 @@ export function PrivacyRightsPanel() {
                   <p className="text-meta font-medium text-foreground">
                     {item.scope ? (SCOPE_LABELS[item.scope as Scope] ?? item.scope) : 'Tudo'}
                   </p>
-                  <p className="text-meta text-muted-foreground/60">
+                  <p className="text-meta text-muted-foreground">
                     Solicitado em {formatDate(item.requested_at)}
                     {item.reason ? ` - ${item.reason}` : ''}
                   </p>

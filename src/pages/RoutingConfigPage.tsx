@@ -185,7 +185,7 @@ export function RoutingConfigPage() {
                   <Icon className="h-4 w-4 text-primary" />
                   <h2 className="text-body-sm font-semibold text-foreground">
                     {getSourceLabel(s.source)}
-                  </h3>
+                  </h2>
                 </div>
                 <Badge variant="outline" className="text-[9px]">
                   {s.total}
@@ -275,7 +275,7 @@ export function RoutingConfigPage() {
         <div className="px-4 py-2 border-b border-border/40 bg-secondary/30 flex items-center justify-between">
           <h3 className="text-meta uppercase tracking-wider text-muted-foreground">
             {t('routing.all_routes')} {filterSource ? `· ${getSourceLabel(filterSource)}` : ''}
-          </h4>
+          </h3>
           <Badge variant="outline" className="text-[9px]">
             {filteredRoutes.length} {t('routing.results')}
           </Badge>

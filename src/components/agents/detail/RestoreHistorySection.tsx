@@ -379,7 +379,7 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
       <ol className="space-y-2 max-h-[280px] overflow-y-auto">
         {entries.length === 0 && (
           <li className="flex flex-col items-center justify-center py-8 text-center bg-secondary/10 rounded-lg border border-dashed border-border/40">
-            <Clock className="h-6 w-6 text-muted-foreground/40 mb-2" />
+            <Clock className="h-6 w-6 text-muted-foreground mb-2" />
             <p className="text-meta text-muted-foreground">
               Nenhum rollback encontrado para este filtro.
             </p>
@@ -688,18 +688,18 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
                             <li
                               key={key}
                               className={`flex items-center gap-2 text-meta ${
-                                active ? 'text-foreground' : 'text-muted-foreground/50 line-through'
+                                active ? 'text-foreground' : 'text-muted-foreground line-through'
                               }`}
                             >
                               <Icon
                                 className={`h-3 w-3 ${
-                                  active ? 'text-primary' : 'text-muted-foreground/40'
+                                  active ? 'text-primary' : 'text-muted-foreground'
                                 }`}
                                 aria-hidden
                               />
                               {FIELD_LABELS[key]}
                               {!active && (
-                                <span className="text-meta uppercase tracking-wider text-muted-foreground/60">
+                                <span className="text-meta uppercase tracking-wider text-muted-foreground">
                                   (não incluído)
                                 </span>
                               )}
@@ -885,7 +885,7 @@ function RestoreOptionBadge({
       className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-meta font-mono ${
         active
           ? 'bg-primary/10 text-primary border border-primary/20'
-          : 'bg-muted/30 text-muted-foreground/50 border border-border/40 line-through'
+          : 'bg-muted/30 text-muted-foreground border border-border/40 line-through'
       }`}
     >
       {icon}
