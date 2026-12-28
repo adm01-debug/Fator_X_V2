@@ -188,7 +188,18 @@ export default function SBOMPage() {
                   const c = severityCounts(vulnsBySnapshot[s.id] || []);
                   return (
                     <TableRow key={s.id} className="cursor-pointer" onClick={() => openDetail(s)}>
-                      <TableCell className="font-medium">{s.name}</TableCell>
+                      <TableCell className="font-medium">
+                        <button
+                          type="button"
+                          className="rounded text-left underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          onClick={(ev) => {
+                            ev.stopPropagation();
+                            void openDetail(s);
+                          }}
+                        >
+                          {s.name}
+                        </button>
+                      </TableCell>
                       <TableCell>{s.total_components}</TableCell>
                       <TableCell>
                         <div className="flex gap-1 flex-wrap">

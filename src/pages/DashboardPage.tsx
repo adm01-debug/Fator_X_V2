@@ -253,7 +253,7 @@ export default function DashboardPage() {
                 onClick={() => navigate(action.path)}
                 className="flex flex-col items-center justify-center gap-4 p-7 rounded-xl bg-card/50 border border-border/40 hover:border-primary/40 hover:bg-card hover:shadow-nexus-sm hover:shadow-primary/5 transition-all duration-200 group relative overflow-hidden"
               >
-                <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-200" />
                 <div
                   className={cn(
                     'h-16 w-16 rounded-xl flex items-center justify-center relative z-10 transition-all duration-200 group-hover:scale-110 group-hover:rotate-6 shadow-nexus-lg',

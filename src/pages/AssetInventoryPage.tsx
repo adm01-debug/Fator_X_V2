@@ -603,7 +603,18 @@ export default function AssetInventoryPage() {
                   const auditOver = isAuditOverdue(a);
                   return (
                     <TableRow key={a.id} onClick={() => openDrill(a)} className="cursor-pointer">
-                      <TableCell className="font-medium">{a.name}</TableCell>
+                      <TableCell className="font-medium">
+                        <button
+                          type="button"
+                          className="rounded text-left underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          onClick={(ev) => {
+                            ev.stopPropagation();
+                            openDrill(a);
+                          }}
+                        >
+                          {a.name}
+                        </button>
+                      </TableCell>
                       <TableCell>{TYPE_LABELS[a.asset_type ?? '']}</TableCell>
                       <TableCell>
                         <Badge

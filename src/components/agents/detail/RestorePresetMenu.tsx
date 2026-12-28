@@ -276,7 +276,7 @@ export function RestorePresetMenu({ current, onApply, onPresetsLoaded, disabled 
                 </button>
                 <button
                   type="button"
-                  className={`p-1 rounded hover:bg-muted/60 ${p.is_default ? 'text-nexus-amber' : 'text-muted-foreground/40 opacity-0 group-hover:opacity-100'}`}
+                  className={`p-1 rounded hover:bg-muted/60 ${p.is_default ? 'text-nexus-amber' : 'text-muted-foreground/40 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100'}`}
                   onClick={() => !p.is_default && setDefaultMut.mutate(p.id)}
                   disabled={setDefaultMut.isPending || p.is_default}
                   title={
@@ -290,7 +290,7 @@ export function RestorePresetMenu({ current, onApply, onPresetsLoaded, disabled 
                   trigger={
                     <button
                       type="button"
-                      className="p-1 rounded hover:bg-destructive/10 text-muted-foreground/40 hover:text-destructive opacity-0 group-hover:opacity-100"
+                      className="p-1 rounded hover:bg-destructive/10 text-muted-foreground/40 hover:text-destructive opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100"
                       disabled={deleteMut.isPending}
                       title="Apagar preset"
                       aria-label={`Apagar preset ${p.name}`}

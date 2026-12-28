@@ -96,7 +96,7 @@ export function WorkflowListTab({
                 <Button
                   size="icon"
                   variant="ghost"
-                  className="h-8 w-7 opacity-0 group-hover:opacity-100"
+                  className="h-8 w-7 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100"
                   onClick={() => onToggleStatus(wf.id)}
                   aria-label="Executar"
                 >
@@ -105,7 +105,7 @@ export function WorkflowListTab({
                 <Button
                   size="icon"
                   variant="ghost"
-                  className="h-8 w-7 opacity-0 group-hover:opacity-100 text-primary"
+                  className="h-8 w-7 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 text-primary"
                   onClick={() => onExecute(wf)}
                   disabled={executing === wf.id}
                   title="Executar workflow"
@@ -121,7 +121,7 @@ export function WorkflowListTab({
                     <Button
                       size="icon"
                       variant="ghost"
-                      className="h-8 w-7 opacity-0 group-hover:opacity-100 text-destructive"
+                      className="h-8 w-7 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 text-destructive"
                       aria-label="Excluir"
                     >
                       <Trash2 className="h-3 w-3" />

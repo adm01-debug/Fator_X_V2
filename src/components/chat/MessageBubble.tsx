@@ -170,7 +170,7 @@ export function MessageBubble({ message, streaming, onRetry }: MessageBubbleProp
         {(hover || message.failed) && !streaming && (
           <div
             className={cn(
-              'absolute -top-3 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity',
+              'absolute -top-3 flex items-center gap-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 transition-opacity',
               isUser ? 'right-2' : 'left-2',
               message.failed && 'opacity-100',
             )}

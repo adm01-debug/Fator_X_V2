@@ -2729,7 +2729,17 @@ export default function SLODashboard() {
                                     ●
                                   </span>
                                 )}
-                                {a.agent_name}
+                                <button
+                                  type="button"
+                                  className="rounded text-left underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                  onClick={(ev) => {
+                                    ev.stopPropagation();
+                                    setSelectedAgentId(isSelected ? '' : a.agent_id);
+                                  }}
+                                  aria-pressed={isSelected}
+                                >
+                                  {a.agent_name}
+                                </button>
                               </TableCell>
                               <TableCell numeric>{a.traces}</TableCell>
                               <TableCell numeric className="text-destructive">

@@ -171,7 +171,7 @@ export function KanbanBoard({ collectionId, onOpenNote }: Props) {
                       }}
                     >
                       <div className="flex items-start gap-1.5">
-                        <GripVertical className="h-3 w-3 text-muted-foreground mt-0.5 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
+                        <GripVertical className="h-3 w-3 text-muted-foreground mt-0.5 shrink-0 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity" />
                         <div className="flex-1 min-w-0">
                           <p className="text-meta font-medium truncate">
                             {note.title || 'Sem título'}

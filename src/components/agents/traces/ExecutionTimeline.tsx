@@ -774,7 +774,7 @@ const TraceItem = forwardRef<HTMLLIElement, TraceItemProps>(
               'shrink-0 transition-opacity',
               isBookmarked
                 ? 'opacity-100'
-                : 'opacity-0 group-hover:opacity-100 hover:opacity-100 focus-within:opacity-100',
+                : 'opacity-0 group-hover:opacity-100 hover:opacity-100 focus-within:opacity-100 group-focus-within:opacity-100',
             )}
           >
             <BookmarkButton

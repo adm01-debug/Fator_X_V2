@@ -403,7 +403,7 @@ export function ExecutionList({
                         onSelect(e);
                         onReplay(e);
                       }}
-                      className="absolute top-2 right-2 h-6 px-2 text-meta gap-1 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity bg-primary/10 hover:bg-primary/20 text-primary"
+                      className="absolute top-2 right-2 h-6 px-2 text-meta gap-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus:opacity-100 transition-opacity bg-primary/10 hover:bg-primary/20 text-primary"
                       aria-label={`Replay da execução ${e.session_id}`}
                       title="Reproduzir esta execução passo a passo"
                     >
