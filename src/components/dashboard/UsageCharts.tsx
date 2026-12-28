@@ -240,10 +240,7 @@ export function UsageCharts({ data }: UsageChartsProps) {
               <span className="h-2 w-2 rounded-full bg-primary shadow-[0_0_8px_rgba(var(--primary),0.5)]" />
               Pico: {chartData[peakRequestIdx]?.label}
             </p>
-            <Badge
-              variant="outline"
-              className="text-meta font-bold border-primary/20 text-primary"
-            >
+            <Badge variant="outline" className="text-meta font-bold border-primary/20 text-primary">
               {chartData[peakRequestIdx]?.requests} Req
             </Badge>
           </div>

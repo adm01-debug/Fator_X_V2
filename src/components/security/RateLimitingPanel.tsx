@@ -43,7 +43,7 @@ export function RateLimitingPanel() {
           <RefreshCw className={`h-3 w-3 ${loading ? 'animate-spin' : ''}`} /> Atualizar
         </Button>
       </div>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
         {limits.map((l) => {
           const pct = l.max > 0 ? (l.current / l.max) * 100 : 0;
           const isHigh = pct > 80;

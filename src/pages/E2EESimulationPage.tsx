@@ -214,7 +214,7 @@ export default function E2EESimulationPage() {
               <CardTitle className="text-body">Resultado</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                 <MetricCard compact title="Total" value={summary.total} />
                 <MetricCard compact title="Passaram" value={summary.passed} tone="success" />
                 <MetricCard
@@ -228,7 +228,7 @@ export default function E2EESimulationPage() {
 
               <Separator />
 
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                 {OUTCOMES.map((o) => {
                   const bucket = summary.byOutcome[o];
                   const pct =

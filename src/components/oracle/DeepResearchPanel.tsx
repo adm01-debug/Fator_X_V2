@@ -200,7 +200,7 @@ export function DeepResearchPanel({
 
       {result && (
         <div className="space-y-6 mt-8 animate-in fade-in slide-in-from-top-4 duration-200">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
             {[
               { label: 'Ciclos IA', value: result.iterations, cls: 'text-primary' },
               { label: 'Fontes Web', value: result.sources.length, cls: 'text-nexus-cyan' },

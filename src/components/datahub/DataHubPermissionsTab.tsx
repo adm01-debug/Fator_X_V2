@@ -231,7 +231,7 @@ export function DataHubPermissionsTab() {
           </p>
 
           {/* Stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
             {(['admin', 'write', 'read', 'none'] as AccessLevel[]).map((lvl) => {
               const cfg = LEVEL_CONFIG[lvl];
               const count = stats[lvl];

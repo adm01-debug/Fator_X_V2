@@ -144,7 +144,7 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
       <KPIDeepInsightsPanel daily={dailyExtended} traces={traces} agentName={agentName} />
 
       {/* Top metric cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <MetricCard
           title="Requisições"
           value={formatNumber(totals.totalRequests)}
@@ -329,7 +329,7 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
               color="bg-destructive"
             />
           </div>
-          <div className="mt-4 pt-3 border-t border-border/50 grid grid-cols-2 gap-3 text-meta">
+          <div className="mt-4 pt-3 border-t border-border/50 grid grid-cols-1 sm:grid-cols-2 gap-3 text-meta">
             <div>
               <p className="text-muted-foreground">Custo médio/req</p>
               <p className="font-mono font-semibold text-foreground mt-0.5">

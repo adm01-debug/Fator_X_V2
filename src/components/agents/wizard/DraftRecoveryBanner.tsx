@@ -244,7 +244,11 @@ function RestoreModeSelector({ mode, onChange, summary }: RestoreModeSelectorPro
 
   return (
     <div className="rounded-lg border border-border/40 bg-background/30 p-2 space-y-2">
-      <div role="radiogroup" aria-label="Modo de restauração" className="grid grid-cols-2 gap-1.5">
+      <div
+        role="radiogroup"
+        aria-label="Modo de restauração"
+        className="grid grid-cols-1 sm:grid-cols-2 gap-1.5"
+      >
         <button
           type="button"
           role="radio"

@@ -240,7 +240,7 @@ export default function AgentDetailPage() {
             <Wrench className="h-4 w-4 text-primary" />
             <h3 className="text-body-sm font-bold text-foreground">Configuração</h3>
           </div>
-          <div className="grid grid-cols-2 gap-x-8 gap-y-3 text-meta">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-meta">
             <div className="flex items-center justify-between gap-3 border-b border-border/50 pb-1.5">
               <span className="shrink-0 text-meta text-muted-foreground">Modelo</span>
               <span className="text-foreground font-mono">{String(agent.model ?? '—')}</span>

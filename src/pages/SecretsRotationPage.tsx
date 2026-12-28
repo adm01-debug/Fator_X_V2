@@ -234,7 +234,7 @@ export default function SecretsRotationPage() {
                         ))}
                       </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
                         <Label htmlFor="secretsrotationpage-nome">Nome *</Label>
                         <Input
@@ -326,7 +326,7 @@ export default function SecretsRotationPage() {
       />
 
       {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
         <MetricCard
           compact
           title="Total"

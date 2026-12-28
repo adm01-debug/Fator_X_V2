@@ -281,7 +281,7 @@ export default function DRDrillsPage() {
                   </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4">
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-2 lg:grid-cols-3 gap-2">
                     {DR_TEMPLATES.map((tpl) => (
                       <Button
                         key={tpl.id}
@@ -315,7 +315,7 @@ export default function DRDrillsPage() {
                       rows={2}
                     />
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-2">
                       <Label>Escopo</Label>
                       <Select
@@ -346,7 +346,7 @@ export default function DRDrillsPage() {
                       />
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-2">
                       <Label htmlFor="drdrillspage-rto-target-segundos">
                         RTO target (segundos)

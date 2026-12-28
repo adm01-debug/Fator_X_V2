@@ -53,7 +53,7 @@ function TraceCard({
             {new Date(trace.created_at).toLocaleString('pt-BR')}
           </span>
         </div>
-        <div className="grid grid-cols-4 gap-2 text-center">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 text-center">
           <div className="p-2 rounded bg-secondary/30">
             <p className="text-body-sm font-bold text-foreground">
               {d.duration_ms ? `${Number(d.duration_ms)}ms` : '-'}

@@ -138,7 +138,11 @@ export function CommandPalette() {
   } = useGlobalSearch(search, open);
 
   // ═══ Fetch agents ═══
-  const { data: agents = [], error, refetch} = useQuery({
+  const {
+    data: agents = [],
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['agents_palette'],
     queryFn: async () => {
       const { data } = await supabaseExternal

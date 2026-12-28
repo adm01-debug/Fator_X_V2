@@ -173,7 +173,7 @@ export function RealTimeCostStream() {
       </div>
 
       {/* Live totals */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
         <div className="p-5">
           <div className="flex items-center gap-2 mb-1">
             <DollarSign className="h-3.5 w-3.5 text-primary" />

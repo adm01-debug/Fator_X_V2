@@ -155,7 +155,7 @@ export function NewVersionDialog({ open, onOpenChange, agentId, baseVersion }: P
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
             <div>
               <Label htmlFor="newversiondialog-modelo">Modelo</Label>
               <Input

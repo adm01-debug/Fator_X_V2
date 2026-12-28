@@ -311,7 +311,7 @@ export default function BCPPage() {
                   </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4 py-2">
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <Label htmlFor="bcppage-nome">Nome *</Label>
                       <Input
@@ -442,7 +442,7 @@ export default function BCPPage() {
       />
 
       {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
         <MetricCard
           compact
           title="Total ativos"
@@ -638,7 +638,7 @@ export default function BCPPage() {
                 </TabsList>
 
                 <TabsContent value="details" className="space-y-4 pt-4">
-                  <div className="grid grid-cols-2 gap-4 text-body-sm">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-body-sm">
                     <Field label="Categoria" value={CATEGORY_LABEL[selected.category]} />
                     <Field label="MTPD" value={`${selected.mtpd_hours}h`} />
                     <Field label="RTO objetivo" value={formatDuration(selected.rto_minutes)} />
@@ -708,7 +708,7 @@ export default function BCPPage() {
                       <CardTitle className="text-title-sm">Registrar novo teste</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-3">
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                           <Label className="text-meta">Tipo</Label>
                           <Select
@@ -757,7 +757,7 @@ export default function BCPPage() {
                           placeholder="Ex.: Falha total da região primária; failover para us-west-2"
                         />
                       </div>
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                           <Label htmlFor="bcppage-rto-real-min">RTO real (min)</Label>
                           <Input

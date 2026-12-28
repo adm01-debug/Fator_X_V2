@@ -82,7 +82,7 @@ export function AccessControlPanel() {
       </CardHeader>
       <CardContent>
         <Tabs defaultValue="ip" className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-2 lg:grid-cols-3">
             <TabsTrigger value="ip">IPs Permitidos</TabsTrigger>
             <TabsTrigger value="geo">Países Permitidos</TabsTrigger>
             <TabsTrigger value="log">Bloqueios Recentes</TabsTrigger>

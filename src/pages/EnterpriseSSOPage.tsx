@@ -120,7 +120,7 @@ export default function EnterpriseSSOPage() {
               <CardDescription>Selecione seu IdP e configure o SAML SSO</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                 {PROVIDERS.map((p) => (
                   <button
                     type="button"
@@ -322,7 +322,7 @@ export default function EnterpriseSSOPage() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-3 pt-2">
+                  <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 pt-2">
                     <Card>
                       <CardContent className="p-3">
                         <div className="text-meta text-muted-foreground">

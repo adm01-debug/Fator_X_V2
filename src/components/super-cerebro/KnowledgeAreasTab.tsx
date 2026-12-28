@@ -172,7 +172,7 @@ export function KnowledgeAreasTab() {
                   {area.desc}
                 </p>
 
-                <div className="grid grid-cols-3 gap-1 mb-3 text-center">
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-1 mb-3 text-center">
                   <div className="p-1.5 rounded bg-secondary/30">
                     <p className="text-meta text-muted-foreground">KBs</p>
                     <p className="text-body-sm font-bold" style={{ color: area.color }}>

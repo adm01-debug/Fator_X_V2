@@ -190,7 +190,7 @@ export function WhatsAppInboxPanel() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-4 gap-3 mb-5">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
         {[
           { label: 'Total', val: stats.total, color: 'text-foreground' },
           { label: 'Roteados', val: stats.routed, color: 'text-nexus-emerald' },
@@ -332,7 +332,7 @@ export function WhatsAppInboxPanel() {
           </DialogHeader>
           {selected && (
             <div className="space-y-4 mt-4">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Field label="De" value={maskPhone(selected.from_phone)} />
                 <Field label="Para" value={maskPhone(selected.to_phone)} />
                 <Field label="Tipo" value={selected.event_type} />

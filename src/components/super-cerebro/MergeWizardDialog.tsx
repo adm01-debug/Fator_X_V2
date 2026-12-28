@@ -240,7 +240,7 @@ export function MergeWizardDialog({
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="py-2 px-3">
                 <p className="text-meta text-muted-foreground uppercase tracking-wider">
                   Serão apagadas

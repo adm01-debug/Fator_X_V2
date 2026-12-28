@@ -264,7 +264,7 @@ export function CitationDialog({ citation, onOpenChange }: CitationDialogProps) 
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <Button
               onClick={() => handleOpenDocument('inline')}
               disabled={loading || !citation?.document_id}

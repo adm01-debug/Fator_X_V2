@@ -320,7 +320,7 @@ export default function KnowledgePage() {
                           {kb.description || 'Base de conhecimento ativa em produção'}
                         </p>
 
-                        <div className="grid grid-cols-2 gap-4 bg-secondary/20 rounded-xl p-3 border border-border/10">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-secondary/20 rounded-xl p-3 border border-border/10">
                           <div>
                             <p className="text-body-sm font-bold text-foreground">
                               {kb.document_count ?? 0}
@@ -475,7 +475,7 @@ export default function KnowledgePage() {
                 <h4 className="text-meta font-bold uppercase tracking-widest text-muted-foreground text-center">
                   Neural Ecosystem Status
                 </h4>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-2">
                   {[
                     { icon: Globe, color: 'text-nexus-cyan' },
                     { icon: Database, color: 'text-primary' },

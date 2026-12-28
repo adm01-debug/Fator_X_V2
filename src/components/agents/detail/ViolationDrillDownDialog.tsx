@@ -197,7 +197,7 @@ export function ViolationDrillDownDialog({
           <Tabs value={kind} onValueChange={(v) => setKind(v as ViolationKind)}>
             <TabsList
               aria-label="Tipo de violação"
-              className="mt-3 grid h-auto w-full grid-cols-3 gap-2 rounded-none bg-transparent p-0"
+              className="mt-3 grid h-auto w-full grid-cols-2 lg:grid-cols-3 gap-2 rounded-none bg-transparent p-0"
             >
               {(Object.keys(KIND_META) as ViolationKind[]).map((k) => {
                 const m = KIND_META[k];
@@ -235,7 +235,7 @@ export function ViolationDrillDownDialog({
             {/* Description + summary stats */}
             <div className={`rounded-lg border ${meta.border} ${meta.bg} p-3`}>
               <p className="text-meta text-foreground mb-3">{meta.description}</p>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 sm:grid-cols-4 gap-2">
                 <MetricCard
                   compact
                   title="Violações"

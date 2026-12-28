@@ -169,7 +169,7 @@ export function MigracaoCrmLegado() {
       </div>
 
       {connected && (
-        <div className="pt-3 border-t border-border/20 grid grid-cols-2 gap-4">
+        <div className="pt-3 border-t border-border/20 grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="flex flex-col">
             <span className="text-[9px] text-muted-foreground uppercase font-bold tracking-widest">
               Protocol

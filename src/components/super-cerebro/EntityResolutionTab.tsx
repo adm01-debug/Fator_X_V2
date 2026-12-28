@@ -129,7 +129,7 @@ export function EntityResolutionTab() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
         <div className="text-center py-3">
           <p className="text-meta text-muted-foreground uppercase tracking-wider">Escaneadas</p>
           <p className="text-xl font-bold text-primary mt-1">{report?.total_scanned ?? 0}</p>

@@ -480,7 +480,7 @@ export default function SkillHarvestPage() {
             </Card>
           )}
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
             <MetricCard compact title="Candidatos listados" value={stats.total} />
             <MetricCard compact title="Bloqueados por política" value={stats.blocked} />
             <MetricCard compact title="Qualidade média" value={stats.avgQuality} />

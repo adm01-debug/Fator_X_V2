@@ -130,7 +130,7 @@ function CheckCard({ check, onChanged }: { check: SyntheticCheck; onChanged: () 
         </div>
       </CardHeader>
       <CardContent className="space-y-3">
-        <div className="grid grid-cols-3 gap-3 text-body-sm">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 text-body-sm">
           <div>
             <div className="text-meta text-muted-foreground">Uptime 24h</div>
             <div className={`text-title font-semibold tabular-nums ${uptimeColor}`}>
@@ -272,7 +272,7 @@ export default function SyntheticMonitoringPage() {
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <Label htmlFor="syntheticmonitoringpage-intervalo-min">Intervalo (min)</Label>
                     <Input

@@ -215,7 +215,7 @@ export function AgentCard({
       </p>
 
       {/* Metrics Grid */}
-      <div className="grid grid-cols-3 gap-2 mb-4 bg-muted/30 p-2.5 rounded-xl border border-border/30">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 mb-4 bg-muted/30 p-2.5 rounded-xl border border-border/30">
         <div className="flex flex-col items-center justify-center gap-1">
           <div className="flex items-center gap-1 text-muted-foreground">
             <MessageSquare className="h-3 w-3" />

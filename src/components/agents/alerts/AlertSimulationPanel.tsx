@@ -75,7 +75,7 @@ export function AlertSimulationPanel({ rule, traces, onEdit }: Props) {
               </Badge>
             )}
           </div>
-          <div className="grid grid-cols-2 gap-3 text-meta">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-meta">
             <div>
               <p className="text-muted-foreground">Valor atual</p>
               <p className="font-mono text-foreground text-title-sm font-semibold tabular-nums">
@@ -134,7 +134,7 @@ function SimulationBody({
 
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-3 gap-2 text-center">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 text-center">
         <MetricCard
           compact
           title="Disparos"

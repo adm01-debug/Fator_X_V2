@@ -314,7 +314,7 @@ export default function DataHubPage() {
               Atualizar Contagens
             </Button>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
             {ENTITY_LIST.map((entity) => {
               const Icon = ENTITY_ICONS[entity.id] ?? Database;
               const count = entityCounts[entity.id];

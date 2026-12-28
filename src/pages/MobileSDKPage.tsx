@@ -134,7 +134,7 @@ export default function MobileSDKPage() {
         description="SDKs nativos para iOS, Android, React Native e Flutter — embarque agentes Nexus em qualquer app mobile."
       />
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
         {SDK_VERSIONS.map((s) => {
           const Icon = s.icon;
           return (
@@ -253,7 +253,7 @@ dependencies:
             <CardHeader className="pb-3">
               <CardTitle className="text-body-sm">Form factors</CardTitle>
             </CardHeader>
-            <CardContent className="grid grid-cols-3 gap-2 text-center">
+            <CardContent className="grid grid-cols-2 lg:grid-cols-3 gap-2 text-center">
               <div className="p-3 rounded-md bg-primary/8">
                 <Phone className="h-5 w-5 mx-auto text-primary" />
                 <div className="text-meta mt-1">Phone</div>

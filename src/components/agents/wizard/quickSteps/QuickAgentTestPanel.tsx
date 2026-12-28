@@ -295,7 +295,7 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
 
       {result && (
         <div role="status" aria-live="polite" className="space-y-2.5 pt-1">
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-2">
             <SharedMetricCard
               compact
               iconNode={<Zap className="h-3.5 w-3.5" />}

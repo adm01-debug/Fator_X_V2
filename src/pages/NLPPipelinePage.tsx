@@ -236,7 +236,7 @@ export default function NLPPipelinePage() {
                       <Package className="h-4 w-4 text-nexus-emerald" />
                       <span className="text-meta font-semibold">Pedido estruturado</span>
                     </div>
-                    <div className="grid grid-cols-2 gap-2 text-meta">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-meta">
                       {Object.entries(result.ner.structured_order).map(([key, val]) =>
                         val ? (
                           <div key={key} className="bg-background/50 rounded px-2 py-1">

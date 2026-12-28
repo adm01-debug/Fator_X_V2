@@ -157,7 +157,7 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
             <p className="text-meta uppercase tracking-wider text-muted-foreground font-semibold">
               Entre dois checkpoints (v{minVersion}–v{maxVersion})
             </p>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <label htmlFor="range-vmin" className="text-meta text-muted-foreground space-y-1">
                 <span>De (vMin)</span>
                 <Input
@@ -233,7 +233,7 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
             <p className="text-meta uppercase tracking-wider text-muted-foreground font-semibold pt-1">
               Janela absoluta
             </p>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <label htmlFor="range-from" className="text-meta text-muted-foreground space-y-1">
                 <span>De</span>
                 <Input

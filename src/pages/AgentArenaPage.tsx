@@ -341,7 +341,7 @@ function CompetidorResult({
               />
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-2">
               <MetricItem icon={Timer} label="Latência" value={`${result.latency_ms}ms`} />
               <MetricItem icon={Coins} label="Custo" value={`$${result.cost.toFixed(4)}`} />
               <MetricItem icon={BarChart3} label="Tokens" value={result.tokens.toString()} />

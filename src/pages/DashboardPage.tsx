@@ -164,7 +164,7 @@ export default function DashboardPage() {
         />
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:grid-cols-4">
             <MetricCard
               compact
               icon={Bot}
@@ -202,7 +202,7 @@ export default function DashboardPage() {
           </div>
 
           {/* Industrial Quick Actions Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
             {[
               {
                 label: 'Conhecimento',

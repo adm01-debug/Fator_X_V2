@@ -225,7 +225,7 @@ export default function EmailCalendarTriggersPage() {
               <CardTitle className="text-body-sm">Configurar novo trigger</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button
                   type="button"
                   onClick={() => setForm((f) => ({ ...f, type: 'email', provider: 'Gmail' }))}

@@ -377,7 +377,7 @@ export default function ChaosLabPage() {
                               </Badge>
                             )}
                           </div>
-                          <div className="grid grid-cols-2 gap-2 text-meta text-muted-foreground font-mono">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-meta text-muted-foreground font-mono">
                             <div className="flex items-center gap-1">
                               <Globe className="w-3 h-3" /> {exp.target}
                             </div>

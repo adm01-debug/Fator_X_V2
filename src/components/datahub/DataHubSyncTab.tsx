@@ -161,7 +161,7 @@ export function DataHubSyncTab() {
       </div>
 
       {/* Overview */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
         <div className="text-center py-3">
           <p className="text-meta text-muted-foreground uppercase tracking-wider">
             Tabelas Configuradas
@@ -263,7 +263,7 @@ export function DataHubSyncTab() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-3 text-meta text-muted-foreground mb-2">
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 text-meta text-muted-foreground mb-2">
                   <span>
                     Total:{' '}
                     <span className="text-foreground font-semibold">

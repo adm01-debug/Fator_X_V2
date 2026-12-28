@@ -286,7 +286,7 @@ export function GuardrailsModule() {
             </NexusBadge>
           }
         />
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
           {categories.map((cat) => {
             const meta = CATEGORY_META[cat];
             const catGuardrails = guardrails.filter((g) => g.category === cat);

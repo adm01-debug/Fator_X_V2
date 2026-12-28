@@ -675,7 +675,7 @@ function LiveDiffPreview({
         <p className="text-[9px] uppercase tracking-wider text-muted-foreground font-semibold">
           Editar diretamente no agente
         </p>
-        <div className="grid grid-cols-3 gap-1.5">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-1.5">
           <Button
             type="button"
             variant="outline"

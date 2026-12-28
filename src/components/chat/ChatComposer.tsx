@@ -130,23 +130,23 @@ export function ChatComposer({
         <div className="order-2 flex items-center gap-1 sm:order-none sm:contents">
           <EmojiPicker onPick={insertEmoji} disabled={isDisabled} />
 
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="shrink-0"
-              aria-label="Anexar arquivo"
-              disabled={isDisabled}
-              onClick={() => fileRef.current?.click()}
-            >
-              <Paperclip className="h-4 w-4" />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>
-            {attachments.length > 0 ? 'Adicionar mais anexos' : 'Anexar arquivo'}
-          </TooltipContent>
-        </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="shrink-0"
+                aria-label="Anexar arquivo"
+                disabled={isDisabled}
+                onClick={() => fileRef.current?.click()}
+              >
+                <Paperclip className="h-4 w-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              {attachments.length > 0 ? 'Adicionar mais anexos' : 'Anexar arquivo'}
+            </TooltipContent>
+          </Tooltip>
         </div>
         <Input
           ref={fileRef}

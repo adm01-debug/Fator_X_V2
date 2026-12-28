@@ -261,7 +261,7 @@ export default function SkillbookAuditPage() {
       </div>
 
       {/* KPIs */}
-      <div className="grid gap-4 grid-cols-2 md:grid-cols-4 lg:grid-cols-5">
+      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5">
         <MetricCard
           compact
           icon={Brain}
@@ -631,7 +631,7 @@ export default function SkillbookAuditPage() {
                           </Badge>
                         )}
                       </div>
-                      <div className="grid grid-cols-2 gap-2 text-meta">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-meta">
                         <InlineStat label="Aprendidas" value={row.learnedCount} icon={Brain} />
                         <InlineStat label="Instaladas" value={row.installedCount} icon={Package} />
                         <InlineStat

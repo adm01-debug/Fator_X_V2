@@ -238,7 +238,7 @@ function ExperimentCard({
         </div>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-meta">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 text-meta">
           <Campo label="Métrica" value={experiment.success_metric} />
           <Campo
             label="Split"
@@ -458,7 +458,7 @@ function ExperimentDetail({ experimentId }: { experimentId: string }) {
       <TabsContent value="config">
         <Card>
           <CardContent className="p-4 space-y-3 text-body-sm">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <span className="text-muted-foreground">Métrica:</span>{' '}
                 <b>{experiment.success_metric}</b>
@@ -480,7 +480,7 @@ function ExperimentDetail({ experimentId }: { experimentId: string }) {
             </div>
             <div className="pt-2 border-t">
               <div className="text-meta font-semibold mb-2">Guardrails</div>
-              <div className="grid grid-cols-3 gap-3 text-meta">
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 text-meta">
                 <div>
                   <span className="text-muted-foreground">Custo máx:</span> +
                   {experiment.guardrails.max_cost_increase_pct}%
@@ -527,7 +527,7 @@ function VariantCard({
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3 text-meta">
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Campo label="Runs" value={stats.runs} />
           <Campo label="Sucesso" value={`${(stats.success_rate * 100).toFixed(1)}%`} />
           <Campo label="Latência" value={`${Math.round(stats.avg_latency_ms)}ms`} />

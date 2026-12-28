@@ -93,7 +93,7 @@ function CardWidget({
       )}
       {description && <p className="text-meta text-muted-foreground">{description}</p>}
       {metrics && (
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2">
           {metrics.map((m, i) => (
             <div
               key={i}

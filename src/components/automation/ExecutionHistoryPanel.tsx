@@ -51,7 +51,7 @@ export function ExecutionHistoryPanel() {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
         {[
           { label: 'Total (24h)', value: stats?.total ?? 0, color: 'hsl(var(--nexus-blue))' },
           { label: 'Sucesso', value: stats?.success ?? 0, color: 'hsl(var(--nexus-emerald))' },

@@ -369,7 +369,7 @@ export default function IRPlaybooksPage() {
                       placeholder="Ex: Data Breach LGPD"
                     />
                   </div>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <Label>Tipo de incidente</Label>
                       <Select
@@ -717,7 +717,7 @@ export default function IRPlaybooksPage() {
                               }
                             />
                           </div>
-                          <div className="grid grid-cols-2 gap-3">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                               <Label htmlFor="irplaybookspage-duracao-min">Duração (min)</Label>
                               <Input
@@ -925,7 +925,7 @@ export default function IRPlaybooksPage() {
               <p className="text-meta text-muted-foreground">
                 Playbook: <b>{tabletopDialog.name}</b>
               </p>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <Label htmlFor="irplaybookspage-agendado-para">Agendado para</Label>
                   <Input
@@ -971,7 +971,7 @@ export default function IRPlaybooksPage() {
                   placeholder="DPO, SecOps, Engenharia"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <Label>Outcome</Label>
                   <Select

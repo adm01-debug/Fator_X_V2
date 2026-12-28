@@ -644,7 +644,7 @@ export default function ToolsPage() {
             <p className="text-meta text-muted-foreground leading-relaxed mb-4">
               Instale pacotes de habilidades cognitivas pré-configuradas para resposta imediata.
             </p>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {SKILL_CATEGORIES.slice(0, 4).map((cat) => (
                 <div
                   key={cat.id}

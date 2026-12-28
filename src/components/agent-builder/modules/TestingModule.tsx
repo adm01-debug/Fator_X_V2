@@ -154,7 +154,7 @@ export function TestingModule() {
           badge={<NexusBadge color="blue">{agent.test_cases.length} testes</NexusBadge>}
         />
         {agent.test_cases.length > 0 && (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
             {Object.entries(statusCounts).map(([status, count]) => {
               const meta = STATUS_META[status];
               return (
@@ -427,7 +427,7 @@ export function TestingModule() {
             title="Últimos Resultados"
             subtitle={`Executado em ${agent.last_test_results.timestamp}`}
           />
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
             {[
               { label: 'Acurácia', value: `${agent.last_test_results.accuracy}%` },
               { label: 'Safety', value: `${agent.last_test_results.safety_score}%` },

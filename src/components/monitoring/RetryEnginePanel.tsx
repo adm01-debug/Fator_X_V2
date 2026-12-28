@@ -62,7 +62,7 @@ export function RetryEnginePanel() {
       </p>
 
       {/* Presets grid */}
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
         {Object.entries(PRESET_META).map(([key, meta]) => (
           <button
             type="button"
@@ -87,7 +87,7 @@ export function RetryEnginePanel() {
           <h4 className="text-meta font-semibold text-foreground">
             Configuração: {PRESET_META[selectedPreset]?.label}
           </h4>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-center">
             <div>
               <p className="text-title-sm font-heading font-bold text-foreground">
                 {preset.max_attempts}
@@ -138,7 +138,7 @@ export function RetryEnginePanel() {
         <h4 className="text-meta font-semibold text-foreground flex items-center gap-2">
           <Shield className="h-3.5 w-3.5 text-nexus-amber" /> Circuit Breaker (Default)
         </h4>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-center">
           <div>
             <p className="text-title-sm font-heading font-bold text-foreground">
               {DEFAULT_CIRCUIT_CONFIG.failure_threshold}

@@ -191,7 +191,7 @@ export function RoutingConfigPage() {
                   {s.total}
                 </Badge>
               </div>
-              <div className="grid grid-cols-2 gap-2 text-meta">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-meta">
                 <div className="flex items-center gap-1">
                   <CheckCircle2 className="h-3 w-3 text-nexus-emerald" />
                   <span className="text-foreground">

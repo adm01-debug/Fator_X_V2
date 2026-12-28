@@ -366,7 +366,7 @@ export default function PromptEditorPage() {
                 <h3 className="text-meta font-bold uppercase tracking-widest text-muted-foreground mb-4">
                   Neural Tokens (Estimated)
                 </h3>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="p-3 rounded-xl bg-secondary/20 border border-border/10">
                     <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-tighter">
                       System Tokens
@@ -580,7 +580,7 @@ export default function PromptEditorPage() {
                     })()}
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="p-4 rounded-xl bg-secondary/30 border border-border/10">
                       <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest mb-1">
                         Impacto Estimado

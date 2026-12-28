@@ -80,7 +80,7 @@ export function RestoreChangelogEditor({
       </div>
 
       {/* Mini-stats por grupo */}
-      <div className="grid grid-cols-3 gap-1.5">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-1.5">
         <ChangelogStat
           icon={<FileText className="h-3 w-3" aria-hidden />}
           label="Prompt"

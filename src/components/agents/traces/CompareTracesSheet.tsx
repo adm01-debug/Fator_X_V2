@@ -6,8 +6,23 @@
  * and full error messages from each side.
  */
 import { useMemo } from 'react';
-import { ArrowRight, CheckCircle2, Clock, DollarSign, Hash, Info, Wrench, XCircle } from 'lucide-react';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
+import {
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  DollarSign,
+  Hash,
+  Info,
+  Wrench,
+  XCircle,
+} from 'lucide-react';
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+} from '@/components/ui/sheet';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import type { ExecutionGroup, AgentTraceRow } from '@/services/agentTracesService';
@@ -32,7 +47,10 @@ function toolNameOf(t: AgentTraceRow): string | null {
     const fromEndpoint = meta?.endpoint;
     if (typeof fromEndpoint === 'string' && fromEndpoint.trim()) return fromEndpoint.trim();
     // Strip common prefixes when nothing else is available.
-    return t.event.replace(/^tool[._-]?(call[._-]?)?(success|error|started|finished)?[._-]?/i, '') || t.event;
+    return (
+      t.event.replace(/^tool[._-]?(call[._-]?)?(success|error|started|finished)?[._-]?/i, '') ||
+      t.event
+    );
   }
   return null;
 }
@@ -73,7 +91,10 @@ function summarize(g: ExecutionGroup): Summary {
 }
 
 /** Format a delta with sign + color hint. */
-function fmtDelta(delta: number, opts: { unit?: string; precision?: number; invertColor?: boolean } = {}) {
+function fmtDelta(
+  delta: number,
+  opts: { unit?: string; precision?: number; invertColor?: boolean } = {},
+) {
   const { unit = '', precision = 0, invertColor = false } = opts;
   if (delta === 0) return { text: '±0' + (unit ? ` ${unit}` : ''), tone: 'neutral' as const };
   const sign = delta > 0 ? '+' : '';
@@ -126,9 +147,15 @@ function MetricRow({ label, icon: Icon, valueA, valueB, delta }: MetricCellProps
         <Icon className="h-3.5 w-3.5 text-muted-foreground shrink-0" aria-hidden />
         <span className="text-meta text-muted-foreground truncate">{label}</span>
       </div>
-      <span className="text-body-sm font-mono tabular-nums text-foreground text-right min-w-[80px]">{valueA}</span>
-      <span className="text-body-sm font-mono tabular-nums text-foreground text-right min-w-[80px]">{valueB}</span>
-      <span className={`text-meta font-mono tabular-nums text-right min-w-[70px] ${toneClass(delta.tone)}`}>
+      <span className="text-body-sm font-mono tabular-nums text-foreground text-right min-w-[80px]">
+        {valueA}
+      </span>
+      <span className="text-body-sm font-mono tabular-nums text-foreground text-right min-w-[80px]">
+        {valueB}
+      </span>
+      <span
+        className={`text-meta font-mono tabular-nums text-right min-w-[70px] ${toneClass(delta.tone)}`}
+      >
         {delta.text}
       </span>
     </div>
@@ -141,15 +168,31 @@ export function CompareTracesSheet({ open, onOpenChange, a, b }: Props) {
 
   // Event diff: union of event names with side-by-side counts.
   const eventDiff = useMemo(() => {
-    if (!a || !b) return [] as Array<{ event: string; countA: number; countB: number; status: 'only-a' | 'only-b' | 'both' }>;
+    if (!a || !b)
+      return [] as Array<{
+        event: string;
+        countA: number;
+        countB: number;
+        status: 'only-a' | 'only-b' | 'both';
+      }>;
     const mapA = countByEvent(a);
     const mapB = countByEvent(b);
     const all = new Set<string>([...mapA.keys(), ...mapB.keys()]);
-    const rows: Array<{ event: string; countA: number; countB: number; status: 'only-a' | 'only-b' | 'both' }> = [];
+    const rows: Array<{
+      event: string;
+      countA: number;
+      countB: number;
+      status: 'only-a' | 'only-b' | 'both';
+    }> = [];
     for (const ev of all) {
       const ca = mapA.get(ev) ?? 0;
       const cb = mapB.get(ev) ?? 0;
-      rows.push({ event: ev, countA: ca, countB: cb, status: ca && cb ? 'both' : ca ? 'only-a' : 'only-b' });
+      rows.push({
+        event: ev,
+        countA: ca,
+        countB: cb,
+        status: ca && cb ? 'both' : ca ? 'only-a' : 'only-b',
+      });
     }
     // Order: only-a / only-b first (most interesting), then both, alpha within group.
     return rows.sort((x, y) => {
@@ -160,7 +203,8 @@ export function CompareTracesSheet({ open, onOpenChange, a, b }: Props) {
   }, [a, b]);
 
   const toolDiff = useMemo(() => {
-    if (!a || !b) return [] as Array<{ tool: string; countA: number; countB: number; delta: number }>;
+    if (!a || !b)
+      return [] as Array<{ tool: string; countA: number; countB: number; delta: number }>;
     const mapA = countTools(a);
     const mapB = countTools(b);
     const all = new Set<string>([...mapA.keys(), ...mapB.keys()]);
@@ -170,7 +214,9 @@ export function CompareTracesSheet({ open, onOpenChange, a, b }: Props) {
       const cb = mapB.get(tool) ?? 0;
       rows.push({ tool, countA: ca, countB: cb, delta: cb - ca });
     }
-    return rows.sort((x, y) => Math.abs(y.delta) - Math.abs(x.delta) || x.tool.localeCompare(y.tool));
+    return rows.sort(
+      (x, y) => Math.abs(y.delta) - Math.abs(x.delta) || x.tool.localeCompare(y.tool),
+    );
   }, [a, b]);
 
   const errorsA = useMemo(() => (a ? a.traces.filter((t) => t.level === 'error') : []), [a]);
@@ -216,7 +262,10 @@ export function CompareTracesSheet({ open, onOpenChange, a, b }: Props) {
                   icon={Clock}
                   valueA={`${summaryA.totalMs}ms`}
                   valueB={`${summaryB.totalMs}ms`}
-                  delta={fmtDelta(summaryB.totalMs - summaryA.totalMs, { unit: 'ms', invertColor: true })}
+                  delta={fmtDelta(summaryB.totalMs - summaryA.totalMs, {
+                    unit: 'ms',
+                    invertColor: true,
+                  })}
                 />
                 <MetricRow
                   label="Tokens"
@@ -230,7 +279,11 @@ export function CompareTracesSheet({ open, onOpenChange, a, b }: Props) {
                   icon={DollarSign}
                   valueA={`$${summaryA.cost.toFixed(4)}`}
                   valueB={`$${summaryB.cost.toFixed(4)}`}
-                  delta={fmtDelta(summaryB.cost - summaryA.cost, { unit: 'USD', precision: 4, invertColor: true })}
+                  delta={fmtDelta(summaryB.cost - summaryA.cost, {
+                    unit: 'USD',
+                    precision: 4,
+                    invertColor: true,
+                  })}
                 />
                 <MetricRow
                   label="Steps"
@@ -269,30 +322,49 @@ export function CompareTracesSheet({ open, onOpenChange, a, b }: Props) {
                 Timeline de eventos
               </h3>
               <div className="flex items-center gap-3 mb-2 text-meta text-muted-foreground">
-                <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-nexus-emerald/60" />Apenas em A</span>
-                <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-destructive/60" />Apenas em B</span>
-                <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-muted" />Em ambos</span>
+                <span className="flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-sm bg-nexus-emerald/60" />
+                  Apenas em A
+                </span>
+                <span className="flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-sm bg-destructive/60" />
+                  Apenas em B
+                </span>
+                <span className="flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-sm bg-muted" />
+                  Em ambos
+                </span>
               </div>
               <div className="rounded-lg border border-border/40 overflow-hidden">
                 {eventDiff.length === 0 ? (
-                  <p className="text-meta text-muted-foreground px-3 py-4 text-center">Sem eventos para comparar.</p>
+                  <p className="text-meta text-muted-foreground px-3 py-4 text-center">
+                    Sem eventos para comparar.
+                  </p>
                 ) : (
                   <ul className="divide-y divide-border/30">
                     {eventDiff.map((row) => {
                       const stripeClass =
-                        row.status === 'only-a' ? 'border-l-2 border-l-nexus-emerald/60 bg-nexus-emerald/5'
-                          : row.status === 'only-b' ? 'border-l-2 border-l-destructive/60 bg-destructive/5'
-                          : 'border-l-2 border-l-transparent';
+                        row.status === 'only-a'
+                          ? 'border-l-2 border-l-nexus-emerald/60 bg-nexus-emerald/5'
+                          : row.status === 'only-b'
+                            ? 'border-l-2 border-l-destructive/60 bg-destructive/5'
+                            : 'border-l-2 border-l-transparent';
                       return (
                         <li
                           key={row.event}
                           className={`grid grid-cols-[1fr_auto_auto] items-center gap-3 px-3 py-1.5 text-meta ${stripeClass}`}
                         >
-                          <span className="font-mono truncate text-foreground/90" title={row.event}>{row.event}</span>
-                          <span className={`font-mono tabular-nums text-right min-w-[40px] ${row.countA === 0 ? 'text-muted-foreground' : 'text-foreground'}`}>
+                          <span className="font-mono truncate text-foreground/90" title={row.event}>
+                            {row.event}
+                          </span>
+                          <span
+                            className={`font-mono tabular-nums text-right min-w-[40px] ${row.countA === 0 ? 'text-muted-foreground' : 'text-foreground'}`}
+                          >
                             {row.countA}
                           </span>
-                          <span className={`font-mono tabular-nums text-right min-w-[40px] ${row.countB === 0 ? 'text-muted-foreground' : 'text-foreground'}`}>
+                          <span
+                            className={`font-mono tabular-nums text-right min-w-[40px] ${row.countB === 0 ? 'text-muted-foreground' : 'text-foreground'}`}
+                          >
                             {row.countB}
                           </span>
                         </li>
@@ -323,18 +395,41 @@ export function CompareTracesSheet({ open, onOpenChange, a, b }: Props) {
                     </div>
                     <ul className="divide-y divide-border/30">
                       {toolDiff.map((row) => {
-                        const tone = row.delta === 0 ? 'text-muted-foreground' : row.delta > 0 ? 'text-nexus-amber' : 'text-nexus-emerald';
+                        const tone =
+                          row.delta === 0
+                            ? 'text-muted-foreground'
+                            : row.delta > 0
+                              ? 'text-nexus-amber'
+                              : 'text-nexus-emerald';
                         return (
-                          <li key={row.tool} className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-3 px-3 py-1.5 text-meta">
-                            <span className="font-mono truncate text-foreground/90" title={row.tool}>{row.tool}</span>
-                            <span className={`font-mono tabular-nums text-right min-w-[40px] ${row.countA === 0 ? 'text-muted-foreground' : 'text-foreground'}`}>
+                          <li
+                            key={row.tool}
+                            className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-3 px-3 py-1.5 text-meta"
+                          >
+                            <span
+                              className="font-mono truncate text-foreground/90"
+                              title={row.tool}
+                            >
+                              {row.tool}
+                            </span>
+                            <span
+                              className={`font-mono tabular-nums text-right min-w-[40px] ${row.countA === 0 ? 'text-muted-foreground' : 'text-foreground'}`}
+                            >
                               {row.countA}
                             </span>
-                            <span className={`font-mono tabular-nums text-right min-w-[40px] ${row.countB === 0 ? 'text-muted-foreground' : 'text-foreground'}`}>
+                            <span
+                              className={`font-mono tabular-nums text-right min-w-[40px] ${row.countB === 0 ? 'text-muted-foreground' : 'text-foreground'}`}
+                            >
                               {row.countB}
                             </span>
-                            <span className={`font-mono tabular-nums text-right min-w-[60px] ${tone}`}>
-                              {row.delta === 0 ? '±0' : row.delta > 0 ? `+${row.delta}` : String(row.delta)}
+                            <span
+                              className={`font-mono tabular-nums text-right min-w-[60px] ${tone}`}
+                            >
+                              {row.delta === 0
+                                ? '±0'
+                                : row.delta > 0
+                                  ? `+${row.delta}`
+                                  : String(row.delta)}
                             </span>
                           </li>
                         );
@@ -353,8 +448,12 @@ export function CompareTracesSheet({ open, onOpenChange, a, b }: Props) {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div className="rounded-lg border border-border/40 overflow-hidden">
                   <div className="px-3 py-1.5 bg-secondary/30 text-meta uppercase tracking-wider text-muted-foreground flex items-center justify-between">
-                    <span>A — {errorsA.length} erro{errorsA.length === 1 ? '' : 's'}</span>
-                    <Badge variant="outline" className="text-meta h-4 px-1">{summaryA.error}</Badge>
+                    <span>
+                      A — {errorsA.length} erro{errorsA.length === 1 ? '' : 's'}
+                    </span>
+                    <Badge variant="outline" className="text-meta h-4 px-1">
+                      {summaryA.error}
+                    </Badge>
                   </div>
                   {errorsA.length === 0 ? (
                     <p className="text-meta text-nexus-emerald px-3 py-3 flex items-center gap-1.5">
@@ -373,8 +472,12 @@ export function CompareTracesSheet({ open, onOpenChange, a, b }: Props) {
                 </div>
                 <div className="rounded-lg border border-border/40 overflow-hidden">
                   <div className="px-3 py-1.5 bg-secondary/30 text-meta uppercase tracking-wider text-muted-foreground flex items-center justify-between">
-                    <span>B — {errorsB.length} erro{errorsB.length === 1 ? '' : 's'}</span>
-                    <Badge variant="outline" className="text-meta h-4 px-1">{summaryB.error}</Badge>
+                    <span>
+                      B — {errorsB.length} erro{errorsB.length === 1 ? '' : 's'}
+                    </span>
+                    <Badge variant="outline" className="text-meta h-4 px-1">
+                      {summaryB.error}
+                    </Badge>
                   </div>
                   {errorsB.length === 0 ? (
                     <p className="text-meta text-nexus-emerald px-3 py-3 flex items-center gap-1.5">

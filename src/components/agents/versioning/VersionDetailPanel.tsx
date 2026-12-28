@@ -85,7 +85,7 @@ export function VersionDetailPanel({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-meta">
+        <div className="grid grid-cols-1 sm:grid-cols-2 sm:grid-cols-4 gap-2 text-meta">
           <Field label="Modelo" value={version.model ?? '—'} />
           <Field label="Persona" value={version.persona ?? '—'} />
           <Field

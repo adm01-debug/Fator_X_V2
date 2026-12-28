@@ -473,7 +473,7 @@ export function RAGModule() {
           title="Qualidade do RAG"
           subtitle="Resumo da configuração atual do pipeline RAG."
         />
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 sm:grid-cols-4 gap-3">
           <ConfigCard
             icon="📐"
             title="Arquitetura"

@@ -85,7 +85,7 @@ export default function A2APanelPage() {
       </Card>
 
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList className="grid grid-cols-3 w-full max-w-2xl">
+        <TabsList className="grid grid-cols-2 lg:grid-cols-3 w-full max-w-2xl">
           <TabsTrigger value="registry" className="gap-2">
             <Globe className="h-4 w-4" /> Registro
           </TabsTrigger>

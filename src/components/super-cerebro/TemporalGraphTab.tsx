@@ -170,7 +170,7 @@ export function TemporalGraphTab() {
       </div>
 
       {/* Stats grid */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
         <div className="text-center py-3">
           <p className="text-meta text-muted-foreground uppercase tracking-wider">Memórias</p>
           <p className="text-xl font-bold text-nexus-purple mt-1">
