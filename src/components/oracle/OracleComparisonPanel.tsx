@@ -306,7 +306,7 @@ export function OracleComparisonPanel() {
               {
                 icon: <DollarSign className="h-4 w-4" />,
                 label: 'Custo Total',
-                value: `$${aggregate.cost.toFixed(4)}`,
+                value: `$${formatNumber(aggregate.cost, 4)}`,
                 cls: 'text-nexus-emerald',
               },
               {

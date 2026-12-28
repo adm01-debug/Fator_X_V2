@@ -29,6 +29,7 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { handleKeyboardClick } from '@/lib/a11y';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { formatNumber } from '@/lib/format';
 
 const STATUS_VARIANT: Record<string, 'default' | 'secondary' | 'outline' | 'destructive'> = {
   draft: 'outline',
@@ -244,10 +245,10 @@ function ExperimentCard({
             label="Split"
             value={`${experiment.traffic_split}/${100 - experiment.traffic_split}`}
           />
-          <Campo label="Runs" value={totalRuns.toLocaleString('pt-BR')} />
+          <Campo label="Runs" value={formatNumber(totalRuns)} />
           <Campo
             label="p-value"
-            value={stats ? stats.p_value.toFixed(3) : '—'}
+            value={stats ? formatNumber(stats.p_value, 3) : '—'}
             highlight={stats?.significant}
           />
           <Campo
@@ -347,11 +348,11 @@ function ExperimentDetail({ experimentId }: { experimentId: string }) {
                 <Activity className="h-8 w-8 text-primary" />
                 <div>
                   <div className="text-body-sm font-semibold">
-                    Significância: p={stats.p_value.toFixed(4)}{' '}
+                    Significância: p={formatNumber(stats.p_value, 4)}{' '}
                     {stats.significant ? '✓ significativo' : '— ainda não'}
                   </div>
                   <div className="text-meta text-muted-foreground">
-                    n={stats.variant_a.runs + stats.variant_b.runs} · z={stats.z_score.toFixed(2)} ·
+                    n={stats.variant_a.runs + stats.variant_b.runs} · z={formatNumber(stats.z_score, 2)} ·
                     winner candidato: {stats.winner_candidate.toUpperCase()}
                     {stats.excluded_runs > 0 && (
                       <>

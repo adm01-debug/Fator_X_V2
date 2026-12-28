@@ -32,7 +32,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { DailyUsagePanel } from '@/components/billing/DailyUsagePanel';
-import { formatMoney, formatNumber } from '@/lib/format';
+import { formatMoney, formatNumber, formatPercent } from '@/lib/format';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getWorkspaceId } from '@/lib/agentService';
 import {
@@ -226,7 +226,7 @@ export default function BillingPage() {
                   xKey="date"
                   height={250}
                   yFormatter={(v) => `$${v}`}
-                  tooltipFormatter={(v) => `$${v.toFixed(2)}`}
+                  tooltipFormatter={(v) => `$${formatNumber(v, 2)}`}
                   series={[
                     { dataKey: 'cost', name: 'Custo', color: 'hsl(var(--primary))', radius: 4 },
                   ]}
@@ -356,7 +356,7 @@ export default function BillingPage() {
                           ${(b.current_usd ?? 0).toFixed(2)}
                         </span>
                         <span className="text-meta text-muted-foreground">
-                          / ${b.limit_usd.toFixed(2)}
+                          / ${formatNumber(b.limit_usd, 2)}
                         </span>
                       </div>
                       <div className="h-2 rounded-full bg-secondary overflow-hidden">
@@ -368,7 +368,7 @@ export default function BillingPage() {
                       {overThreshold && (
                         <div className="flex items-center gap-1 mt-2 text-nexus-amber">
                           <AlertTriangle className="h-3 w-3" />
-                          <span className="text-meta">Alerta: {pct.toFixed(0)}% do limite</span>
+                          <span className="text-meta">Alerta: {formatPercent(pct, 0)}% do limite</span>
                         </div>
                       )}
                     </div>

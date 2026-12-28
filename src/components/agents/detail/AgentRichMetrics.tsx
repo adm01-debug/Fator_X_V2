@@ -24,6 +24,7 @@ import { AgentFailuresTable } from './AgentFailuresTable';
 import { TrendInsightsBanner } from './TrendInsightsBanner';
 import { KPIDeepInsightsPanel } from './KPIDeepInsightsPanel';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { formatNumber, formatNumber as formatNumberCompleto, formatPercent } from '@/lib/format';
 import {
   Table,
   TableHeader,
@@ -114,7 +115,7 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
             key: 'success',
             label: 'Taxa de sucesso',
             cmp: totals.successCmp,
-            format: (v) => `${v.toFixed(1)}%`,
+            format: (v) => `${formatPercent(v, 1)}%`,
             priority: 1,
           },
           {
@@ -153,7 +154,7 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
           trend={
             totals.reqCmp.hasPrev && totals.reqCmp.trend !== 'flat'
               ? {
-                  value: `${totals.reqCmp.deltaPct >= 0 ? '+' : ''}${totals.reqCmp.deltaPct.toFixed(1)}% vs 7d ant.`,
+                  value: `${totals.reqCmp.deltaPct >= 0 ? '+' : ''}${formatPercent(totals.reqCmp.deltaPct, 1)}% vs 7d ant.`,
                   positive: totals.reqCmp.isPositive,
                 }
               : undefined
@@ -168,7 +169,7 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
           trend={
             totals.costCmp.hasPrev && totals.costCmp.trend !== 'flat'
               ? {
-                  value: `${totals.costCmp.deltaPct >= 0 ? '+' : ''}${totals.costCmp.deltaPct.toFixed(1)}% vs 7d ant.`,
+                  value: `${totals.costCmp.deltaPct >= 0 ? '+' : ''}${formatPercent(totals.costCmp.deltaPct, 1)}% vs 7d ant.`,
                   positive: totals.costCmp.isPositive,
                 }
               : undefined
@@ -184,7 +185,7 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
           trend={
             totals.latCmp.hasPrev && totals.latCmp.trend !== 'flat'
               ? {
-                  value: `${totals.latCmp.deltaPct >= 0 ? '+' : ''}${totals.latCmp.deltaPct.toFixed(1)}% vs 7d ant.`,
+                  value: `${totals.latCmp.deltaPct >= 0 ? '+' : ''}${formatPercent(totals.latCmp.deltaPct, 1)}% vs 7d ant.`,
                   positive: totals.latCmp.isPositive,
                 }
               : undefined
@@ -193,13 +194,13 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
         />
         <MetricCard
           title="Taxa de sucesso"
-          value={`${slo.successRate.toFixed(1)}%`}
+          value={`${formatPercent(slo.successRate, 1)}%`}
           subtitle={`${slo.successCount}/${slo.totalTraces} traces`}
           icon={ShieldCheck}
           trend={
             totals.successCmp.hasPrev && totals.successCmp.trend !== 'flat'
               ? {
-                  value: `${totals.successCmp.deltaAbs >= 0 ? '+' : ''}${totals.successCmp.deltaAbs.toFixed(2)}pp vs 7d ant.`,
+                  value: `${totals.successCmp.deltaAbs >= 0 ? '+' : ''}${formatNumberCompleto(totals.successCmp.deltaAbs, 2)}pp vs 7d ant.`,
                   positive: totals.successCmp.isPositive,
                 }
               : { value: `${slo.errorCount} erros`, positive: slo.errorCount === 0 }
@@ -240,7 +241,7 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
               series={[{ dataKey: 'cost', name: 'Custo', color: 'hsl(var(--nexus-amber))' }]}
               height={200}
               tooltipFormatter={(v) => formatCost(v)}
-              yFormatter={(v) => (v < 1 ? `$${v.toFixed(2)}` : `$${v.toFixed(0)}`)}
+              yFormatter={(v) => (v < 1 ? `$${formatNumberCompleto(v, 2)}` : `$${formatNumberCompleto(v, 0)}`)}
               onBarClick={(d) => setSelectedDay(d as unknown as DailyPoint)}
             />
           ) : (
@@ -464,7 +465,7 @@ function StatusBar({
       <div className="flex items-center justify-between text-meta mb-1">
         <span className="text-muted-foreground">{label}</span>
         <span className="font-mono text-foreground">
-          {count} <span className="text-muted-foreground">({pct.toFixed(1)}%)</span>
+          {count} <span className="text-muted-foreground">({formatPercent(pct, 1)}%)</span>
         </span>
       </div>
       <div className="h-1.5 bg-secondary/60 rounded-full overflow-hidden">
