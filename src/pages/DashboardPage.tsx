@@ -278,7 +278,7 @@ export default function DashboardPage() {
                       <TrendingUp className="h-6 w-6 text-primary" />
                     </div>
                     <div>
-                      <h3 className="text-2xl font-heading font-bold text-foreground tracking-tight">
+                      <h2 className="text-2xl font-heading font-bold text-foreground tracking-tight">
                         Utilização da Infraestrutura
                       </h3>
                       <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest mt-1">
@@ -298,7 +298,7 @@ export default function DashboardPage() {
                       <div className="h-12 w-12 rounded-xl bg-nexus-blue/10 flex items-center justify-center">
                         <Layers className="h-6 w-6 text-nexus-blue" />
                       </div>
-                      <h3 className="text-xl font-heading font-bold text-foreground tracking-tight">
+                      <h2 className="text-xl font-heading font-bold text-foreground tracking-tight">
                         Top Agentes
                       </h3>
                     </div>
@@ -358,7 +358,7 @@ export default function DashboardPage() {
                       <div className="h-12 w-12 rounded-xl bg-nexus-emerald/10 flex items-center justify-center">
                         <Radio className="h-6 w-6 text-nexus-emerald animate-pulse" />
                       </div>
-                      <h3 className="text-xl font-heading font-bold text-foreground tracking-tight">
+                      <h2 className="text-xl font-heading font-bold text-foreground tracking-tight">
                         Live Telemetria
                       </h3>
                     </div>
@@ -423,7 +423,7 @@ export default function DashboardPage() {
                   <div className="h-12 w-12 rounded-xl bg-nexus-purple/10 flex items-center justify-center">
                     <Activity className="h-6 w-6 text-nexus-purple" />
                   </div>
-                  <h3 className="text-2xl font-heading font-bold text-foreground tracking-tight">
+                  <h2 className="text-2xl font-heading font-bold text-foreground tracking-tight">
                     Fluxo de Eventos
                   </h3>
                 </div>
@@ -435,7 +435,7 @@ export default function DashboardPage() {
                   <div className="h-12 w-12 rounded-xl bg-nexus-cyan/10 flex items-center justify-center">
                     <Target className="h-6 w-6 text-nexus-cyan" />
                   </div>
-                  <h3 className="text-2xl font-heading font-bold text-foreground tracking-tight">
+                  <h2 className="text-2xl font-heading font-bold text-foreground tracking-tight">
                     Cognitive Insights
                   </h3>
                 </div>

@@ -217,7 +217,10 @@ export function AdvancedSearchPanel({ onOpenNote }: { onOpenNote?: (id: string) 
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-medium truncate">{n.title || '(sem título)'}</span>
-                      <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 group-focus-within:opacity-100" />
+                      <ChevronRight
+                        aria-hidden="true"
+                        className="h-3.5 w-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
+                      />
                     </div>
                     <p className="text-meta text-muted-foreground mt-0.5 line-clamp-2">
                       {highlight(n.body_md ?? '')}

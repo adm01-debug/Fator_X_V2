@@ -183,7 +183,16 @@ function ExperimentCard({
         <div className="flex items-center justify-between gap-3">
           <div className="space-y-1 min-w-0">
             <CardTitle className="text-title-sm truncate flex items-center gap-2">
-              {experiment.name}
+              <button
+                type="button"
+                className="min-w-0 truncate rounded text-left underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpen();
+                }}
+              >
+                {experiment.name}
+              </button>
               {experiment.winner && <Trophy className="h-4 w-4 text-nexus-green shrink-0" />}
             </CardTitle>
             <div className="text-meta text-muted-foreground line-clamp-1">

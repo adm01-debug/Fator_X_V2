@@ -131,7 +131,7 @@ export default function OraclePage() {
           {showHistory && activeTab !== 'history' && (
             <Card className="p-6 rounded-xl animate-in fade-in slide-in-from-top-4 duration-200">
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-title-sm font-bold flex items-center gap-2">
+                <h2 className="text-title-sm font-bold flex items-center gap-2">
                   <History className="h-5 w-5 text-muted-foreground" />
                   Histórico de Consultas
                 </h3>
@@ -151,7 +151,7 @@ export default function OraclePage() {
           <div className="space-y-6">
             <OracleAnalyticsPanel />
             <Card className="p-6 rounded-xl bg-gradient-to-br from-primary/10 to-primary/5 border-primary/20">
-              <h4 className="font-bold text-body-sm mb-3 flex items-center gap-2">
+              <h3 className="font-bold text-body-sm mb-3 flex items-center gap-2">
                 <Activity className="h-4 w-4 text-primary" />
                 Status do Conselho
               </h4>

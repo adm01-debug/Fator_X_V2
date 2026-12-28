@@ -333,7 +333,16 @@ function SkillCard({ skill, onOpen }: { skill: MarketplaceSkill; onOpen: () => v
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <div className="font-semibold text-body-sm truncate">{skill.name}</div>
+              <button
+                type="button"
+                className="truncate rounded text-left font-semibold text-body-sm underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpen();
+                }}
+              >
+                {skill.name}
+              </button>
               {skill.verified && <Shield className="h-3.5 w-3.5 text-nexus-emerald shrink-0" />}
             </div>
             <div className="text-meta text-muted-foreground mt-0.5 truncate">

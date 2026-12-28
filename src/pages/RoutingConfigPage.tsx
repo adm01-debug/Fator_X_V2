@@ -183,7 +183,7 @@ export function RoutingConfigPage() {
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
                   <Icon className="h-4 w-4 text-primary" />
-                  <h3 className="text-body-sm font-semibold text-foreground">
+                  <h2 className="text-body-sm font-semibold text-foreground">
                     {getSourceLabel(s.source)}
                   </h3>
                 </div>
@@ -273,7 +273,7 @@ export function RoutingConfigPage() {
       {/* Unified table */}
       <div className="overflow-hidden p-0">
         <div className="px-4 py-2 border-b border-border/40 bg-secondary/30 flex items-center justify-between">
-          <h4 className="text-meta uppercase tracking-wider text-muted-foreground">
+          <h3 className="text-meta uppercase tracking-wider text-muted-foreground">
             {t('routing.all_routes')} {filterSource ? `· ${getSourceLabel(filterSource)}` : ''}
           </h4>
           <Badge variant="outline" className="text-[9px]">

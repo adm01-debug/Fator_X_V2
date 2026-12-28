@@ -170,10 +170,15 @@ export function AgentCard({
                 <Pencil className="h-4 w-4" aria-hidden /> Editar no Builder
               </DropdownMenuItem>
               <DropdownMenuItem
-                onSelect={() => onToggleFav({ stopPropagation: () => {} } as React.MouseEvent, agent.id)}
+                onSelect={() =>
+                  onToggleFav({ stopPropagation: () => {} } as React.MouseEvent, agent.id)
+                }
                 className="gap-2"
               >
-                <Star className={cn('h-4 w-4', isFav && 'fill-nexus-amber text-nexus-amber')} aria-hidden />
+                <Star
+                  className={cn('h-4 w-4', isFav && 'fill-nexus-amber text-nexus-amber')}
+                  aria-hidden
+                />
                 {isFav ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
               </DropdownMenuItem>
               <DropdownMenuItem

@@ -326,7 +326,7 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
           <Card className="p-6 bg-gradient-to-br from-primary/5 to-background border-primary/20">
             <div className="flex items-center gap-2 mb-4">
               <Sparkles className="text-primary" />
-              <h3 className="font-bold">Geração Mágica</h3>
+              <h2 className="font-bold">Geração Mágica</h2>
             </div>
             <div className="flex gap-2">
               <Input

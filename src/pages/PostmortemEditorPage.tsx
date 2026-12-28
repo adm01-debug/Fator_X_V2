@@ -240,6 +240,7 @@ export default function PostmortemEditorPage() {
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <div className="flex-1 min-w-0">
+            <h1 className="sr-only">Pós-incidente: {title || 'sem título'}</h1>
             <Input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
