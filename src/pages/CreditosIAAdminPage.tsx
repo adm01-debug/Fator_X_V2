@@ -231,7 +231,8 @@ export default function CreditosIAAdminPage() {
                     Desligada: o saldo continua sendo registrado, mas não bloqueia chamadas de IA.
                   </p>
                 </div>
-                <Switch id="creditosiaadminpage-carteira-ativa"
+                <Switch
+                  id="creditosiaadminpage-carteira-ativa"
                   checked={campos.carteira_ativa}
                   onCheckedChange={(v) => setCampos({ ...campos, carteira_ativa: v })}
                 />
@@ -320,7 +321,9 @@ export default function CreditosIAAdminPage() {
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <Label htmlFor="creditosiaadminpage-cota-por-cargo-tokens-mes">Cota por cargo (tokens/mês)</Label>
+                  <Label htmlFor="creditosiaadminpage-cota-por-cargo-tokens-mes">
+                    Cota por cargo (tokens/mês)
+                  </Label>
                   <Button
                     type="button"
                     variant="outline"
@@ -332,7 +335,8 @@ export default function CreditosIAAdminPage() {
                 </div>
                 {cotasCargo.map((par, i) => (
                   <div key={i} className="flex gap-2">
-                    <Input id="creditosiaadminpage-cota-por-cargo-tokens-mes"
+                    <Input
+                      id="creditosiaadminpage-cota-por-cargo-tokens-mes"
                       placeholder="cargo (ex: closer)"
                       value={par.chave}
                       onChange={(e) => {

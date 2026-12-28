@@ -575,15 +575,19 @@ export default function ReplayForkPage() {
           <div className="space-y-3">
             <div>
               <Label htmlFor="replayforkpage-nome-do-fork">Nome do fork</Label>
-              <Input id="replayforkpage-nome-do-fork"
+              <Input
+                id="replayforkpage-nome-do-fork"
                 value={forkName}
                 onChange={(e) => setForkName(e.target.value)}
                 className="mt-1"
               />
             </div>
             <div>
-              <Label htmlFor="replayforkpage-override-input-json-opcional">Override input (JSON, opcional)</Label>
-              <Textarea id="replayforkpage-override-input-json-opcional"
+              <Label htmlFor="replayforkpage-override-input-json-opcional">
+                Override input (JSON, opcional)
+              </Label>
+              <Textarea
+                id="replayforkpage-override-input-json-opcional"
                 value={overrideInput}
                 onChange={(e) => setOverrideInput(e.target.value)}
                 className="mt-1 font-mono text-meta"
@@ -593,7 +597,8 @@ export default function ReplayForkPage() {
             </div>
             <div>
               <Label htmlFor="replayforkpage-seed-deterministico">Seed determinístico</Label>
-              <Input id="replayforkpage-seed-deterministico"
+              <Input
+                id="replayforkpage-seed-deterministico"
                 value={seed}
                 onChange={(e) => setSeed(e.target.value)}
                 className="mt-1 font-mono text-meta"

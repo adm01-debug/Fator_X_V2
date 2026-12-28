@@ -150,14 +150,16 @@ export default function OncallPage() {
                 <div className="space-y-3">
                   <div>
                     <Label htmlFor="oncallpage-nome-do-responsavel">Nome do responsável</Label>
-                    <Input id="oncallpage-nome-do-responsavel"
+                    <Input
+                      id="oncallpage-nome-do-responsavel"
                       value={form.user_name}
                       onChange={(e) => setForm({ ...form, user_name: e.target.value })}
                     />
                   </div>
                   <div>
                     <Label htmlFor="oncallpage-email">Email</Label>
-                    <Input id="oncallpage-email"
+                    <Input
+                      id="oncallpage-email"
                       type="email"
                       value={form.user_email}
                       onChange={(e) => setForm({ ...form, user_email: e.target.value })}
@@ -166,7 +168,8 @@ export default function OncallPage() {
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <Label htmlFor="oncallpage-inicio">Início</Label>
-                      <Input id="oncallpage-inicio"
+                      <Input
+                        id="oncallpage-inicio"
                         type="datetime-local"
                         value={form.starts_at}
                         onChange={(e) => setForm({ ...form, starts_at: e.target.value })}
@@ -174,7 +177,8 @@ export default function OncallPage() {
                     </div>
                     <div>
                       <Label htmlFor="oncallpage-fim">Fim</Label>
-                      <Input id="oncallpage-fim"
+                      <Input
+                        id="oncallpage-fim"
                         type="datetime-local"
                         value={form.ends_at}
                         onChange={(e) => setForm({ ...form, ends_at: e.target.value })}
@@ -183,7 +187,8 @@ export default function OncallPage() {
                   </div>
                   <div>
                     <Label htmlFor="oncallpage-ordem-de-escalacao">Ordem de escalação</Label>
-                    <Input id="oncallpage-ordem-de-escalacao"
+                    <Input
+                      id="oncallpage-ordem-de-escalacao"
                       type="number"
                       min={1}
                       value={form.escalation_order}
@@ -194,7 +199,8 @@ export default function OncallPage() {
                   </div>
                   <div>
                     <Label htmlFor="oncallpage-notas">Notas</Label>
-                    <Input id="oncallpage-notas"
+                    <Input
+                      id="oncallpage-notas"
                       value={form.notes}
                       onChange={(e) => setForm({ ...form, notes: e.target.value })}
                     />

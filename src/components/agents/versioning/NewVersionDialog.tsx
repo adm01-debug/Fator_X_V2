@@ -141,10 +141,9 @@ export function NewVersionDialog({ open, onOpenChange, agentId, baseVersion }: P
 
         <div className="space-y-4 mt-2">
           <div>
-            <Label htmlFor="newversiondialog-system-prompt">
-              System prompt
-            </Label>
-            <Textarea id="newversiondialog-system-prompt"
+            <Label htmlFor="newversiondialog-system-prompt">System prompt</Label>
+            <Textarea
+              id="newversiondialog-system-prompt"
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
               rows={10}
@@ -159,17 +158,17 @@ export function NewVersionDialog({ open, onOpenChange, agentId, baseVersion }: P
           <div className="grid grid-cols-3 gap-3">
             <div>
               <Label htmlFor="newversiondialog-modelo">Modelo</Label>
-              <Input id="newversiondialog-modelo"
+              <Input
+                id="newversiondialog-modelo"
                 value={model}
                 onChange={(e) => setModel(e.target.value)}
                 className="text-meta h-8"
               />
             </div>
             <div>
-              <Label htmlFor="newversiondialog-temperature">
-                Temperature
-              </Label>
-              <Input id="newversiondialog-temperature"
+              <Label htmlFor="newversiondialog-temperature">Temperature</Label>
+              <Input
+                id="newversiondialog-temperature"
                 type="number"
                 min={0}
                 max={2}
@@ -180,10 +179,9 @@ export function NewVersionDialog({ open, onOpenChange, agentId, baseVersion }: P
               />
             </div>
             <div>
-              <Label htmlFor="newversiondialog-max-tokens">
-                Max tokens
-              </Label>
-              <Input id="newversiondialog-max-tokens"
+              <Label htmlFor="newversiondialog-max-tokens">Max tokens</Label>
+              <Input
+                id="newversiondialog-max-tokens"
                 type="number"
                 min={1}
                 value={maxTokens}
@@ -222,7 +220,8 @@ export function NewVersionDialog({ open, onOpenChange, agentId, baseVersion }: P
             <Label htmlFor="newversiondialog-resumo-da-mudanca-opcional">
               Resumo da mudança (opcional)
             </Label>
-            <Input id="newversiondialog-resumo-da-mudanca-opcional"
+            <Input
+              id="newversiondialog-resumo-da-mudanca-opcional"
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
               placeholder={autoSummary}

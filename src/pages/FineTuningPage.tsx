@@ -465,7 +465,14 @@ export default function FineTuningPage() {
                   <Label>LoRA rank</Label>
                   <span className="font-mono">{rank[0]}</span>
                 </div>
-                <Slider aria-label="LoRA rank"  value={rank} onValueChange={setRank} min={4} max={64} step={4} />
+                <Slider
+                  aria-label="LoRA rank"
+                  value={rank}
+                  onValueChange={setRank}
+                  min={4}
+                  max={64}
+                  step={4}
+                />
               </div>
             )}
             <div>
@@ -473,14 +480,28 @@ export default function FineTuningPage() {
                 <Label>Epochs</Label>
                 <span className="font-mono">{epochs[0]}</span>
               </div>
-              <Slider aria-label="Epochs"  value={epochs} onValueChange={setEpochs} min={1} max={10} step={1} />
+              <Slider
+                aria-label="Epochs"
+                value={epochs}
+                onValueChange={setEpochs}
+                min={1}
+                max={10}
+                step={1}
+              />
             </div>
             <div>
               <div className="flex justify-between text-meta mb-1.5">
                 <Label>Learning rate</Label>
                 <span className="font-mono">{lr[0]}e-4</span>
               </div>
-              <Slider aria-label="Learning rate"  value={lr} onValueChange={setLr} min={1} max={10} step={1} />
+              <Slider
+                aria-label="Learning rate"
+                value={lr}
+                onValueChange={setLr}
+                min={1}
+                max={10}
+                step={1}
+              />
             </div>
             <div className="p-3 bg-muted/30 rounded text-meta space-y-1">
               <div className="flex justify-between gap-3">

@@ -323,7 +323,8 @@ export default function BCPTestRunsPage() {
             </div>
             <div>
               <Label htmlFor="bcptestrunspage-cenario">Cenário</Label>
-              <Textarea id="bcptestrunspage-cenario"
+              <Textarea
+                id="bcptestrunspage-cenario"
                 value={form.scenario}
                 onChange={(e) => setForm({ ...form, scenario: e.target.value })}
                 rows={2}
@@ -333,7 +334,8 @@ export default function BCPTestRunsPage() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Label htmlFor="bcptestrunspage-rto-real-min">RTO Real (min)</Label>
-                <Input id="bcptestrunspage-rto-real-min"
+                <Input
+                  id="bcptestrunspage-rto-real-min"
                   type="number"
                   min={0}
                   value={form.actual_rto_minutes}
@@ -342,7 +344,8 @@ export default function BCPTestRunsPage() {
               </div>
               <div>
                 <Label htmlFor="bcptestrunspage-rpo-real-min">RPO Real (min)</Label>
-                <Input id="bcptestrunspage-rpo-real-min"
+                <Input
+                  id="bcptestrunspage-rpo-real-min"
                   type="number"
                   min={0}
                   value={form.actual_rpo_minutes}
@@ -357,14 +360,18 @@ export default function BCPTestRunsPage() {
                   O teste atendeu aos critérios de aceite
                 </p>
               </div>
-              <Switch id="bcptestrunspage-sucesso"
+              <Switch
+                id="bcptestrunspage-sucesso"
                 checked={form.success}
                 onCheckedChange={(v) => setForm({ ...form, success: v })}
               />
             </div>
             <div>
-              <Label htmlFor="bcptestrunspage-gaps-encontrados-um-por-linha">Gaps encontrados (um por linha)</Label>
-              <Textarea id="bcptestrunspage-gaps-encontrados-um-por-linha"
+              <Label htmlFor="bcptestrunspage-gaps-encontrados-um-por-linha">
+                Gaps encontrados (um por linha)
+              </Label>
+              <Textarea
+                id="bcptestrunspage-gaps-encontrados-um-por-linha"
                 value={form.gaps}
                 onChange={(e) => setForm({ ...form, gaps: e.target.value })}
                 rows={2}
@@ -372,7 +379,8 @@ export default function BCPTestRunsPage() {
             </div>
             <div>
               <Label htmlFor="bcptestrunspage-acoes-corretivas">Ações corretivas</Label>
-              <Textarea id="bcptestrunspage-acoes-corretivas"
+              <Textarea
+                id="bcptestrunspage-acoes-corretivas"
                 value={form.action_items}
                 onChange={(e) => setForm({ ...form, action_items: e.target.value })}
                 rows={2}
@@ -380,7 +388,8 @@ export default function BCPTestRunsPage() {
             </div>
             <div>
               <Label htmlFor="bcptestrunspage-notas">Notas</Label>
-              <Textarea id="bcptestrunspage-notas"
+              <Textarea
+                id="bcptestrunspage-notas"
                 value={form.notes}
                 onChange={(e) => setForm({ ...form, notes: e.target.value })}
                 rows={2}

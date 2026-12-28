@@ -210,7 +210,8 @@ export function SlackAgentNotificationsPanel() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-2">
                 <Label htmlFor="slackagentnotificationspanel-id-do-canal">ID do canal</Label>
-                <Input id="slackagentnotificationspanel-id-do-canal"
+                <Input
+                  id="slackagentnotificationspanel-id-do-canal"
                   value={form.channel_id}
                   onChange={(e) => setForm({ ...form, channel_id: e.target.value.trim() })}
                   placeholder="C0123456789"
@@ -218,7 +219,8 @@ export function SlackAgentNotificationsPanel() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="slackagentnotificationspanel-nome-opcional">Nome (opcional)</Label>
-                <Input id="slackagentnotificationspanel-nome-opcional"
+                <Input
+                  id="slackagentnotificationspanel-nome-opcional"
                   value={form.channel_name}
                   onChange={(e) => setForm({ ...form, channel_name: e.target.value })}
                   placeholder="agentes-prod"
@@ -242,8 +244,11 @@ export function SlackAgentNotificationsPanel() {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="slackagentnotificationspanel-template-opcional">Template (opcional)</Label>
-              <Textarea id="slackagentnotificationspanel-template-opcional"
+              <Label htmlFor="slackagentnotificationspanel-template-opcional">
+                Template (opcional)
+              </Label>
+              <Textarea
+                id="slackagentnotificationspanel-template-opcional"
                 rows={4}
                 value={form.template}
                 onChange={(e) => setForm({ ...form, template: e.target.value })}

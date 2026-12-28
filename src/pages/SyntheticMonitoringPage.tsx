@@ -252,7 +252,8 @@ export default function SyntheticMonitoringPage() {
               <div className="space-y-4 py-2">
                 <div>
                   <Label htmlFor="syntheticmonitoringpage-nome">Nome</Label>
-                  <Input id="syntheticmonitoringpage-nome"
+                  <Input
+                    id="syntheticmonitoringpage-nome"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="LLM Gateway — production probe"
@@ -274,7 +275,8 @@ export default function SyntheticMonitoringPage() {
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <Label htmlFor="syntheticmonitoringpage-intervalo-min">Intervalo (min)</Label>
-                    <Input id="syntheticmonitoringpage-intervalo-min"
+                    <Input
+                      id="syntheticmonitoringpage-intervalo-min"
                       type="number"
                       min={1}
                       max={60}
@@ -283,8 +285,11 @@ export default function SyntheticMonitoringPage() {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="syntheticmonitoringpage-threshold-latencia-ms">Threshold latência (ms)</Label>
-                    <Input id="syntheticmonitoringpage-threshold-latencia-ms"
+                    <Label htmlFor="syntheticmonitoringpage-threshold-latencia-ms">
+                      Threshold latência (ms)
+                    </Label>
+                    <Input
+                      id="syntheticmonitoringpage-threshold-latencia-ms"
                       type="number"
                       min={100}
                       max={30000}

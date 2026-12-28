@@ -215,7 +215,8 @@ export function ResearchSettingsDialog({ trigger }: Props) {
                   {draft.queriesPerIteration}
                 </Badge>
               </div>
-              <Slider aria-label="Queries geradas por iteração" 
+              <Slider
+                aria-label="Queries geradas por iteração"
                 value={[draft.queriesPerIteration]}
                 onValueChange={([v]) => set('queriesPerIteration', v)}
                 min={1}
@@ -405,12 +406,15 @@ export function ResearchSettingsDialog({ trigger }: Props) {
           <section className="space-y-3">
             <div className="flex items-center justify-between p-3 rounded-xl bg-secondary/30 border border-border/50">
               <div>
-                <Label htmlFor="researchsettingsdialog-encerrar-ao-esgotar-gaps">Encerrar ao esgotar gaps</Label>
+                <Label htmlFor="researchsettingsdialog-encerrar-ao-esgotar-gaps">
+                  Encerrar ao esgotar gaps
+                </Label>
                 <p className="text-meta text-muted-foreground">
                   Interrompe iterações quando nenhum gap é identificado.
                 </p>
               </div>
-              <Switch id="researchsettingsdialog-encerrar-ao-esgotar-gaps"
+              <Switch
+                id="researchsettingsdialog-encerrar-ao-esgotar-gaps"
                 checked={draft.stopOnNoGaps}
                 onCheckedChange={(v) => set('stopOnNoGaps', v)}
               />

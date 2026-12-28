@@ -526,11 +526,14 @@ export default function SkillHarvestPage() {
             </CardHeader>
             <CardContent className="space-y-5">
               <div>
-                <Label htmlFor="skillharvestpage-departamentos-vazio-todos">Departamentos (vazio = todos)</Label>
+                <Label htmlFor="skillharvestpage-departamentos-vazio-todos">
+                  Departamentos (vazio = todos)
+                </Label>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                   {SKILL_DEPARTMENTS.map((d) => (
                     <label key={d} className="flex items-center gap-2 text-body-sm cursor-pointer">
-                      <Checkbox id="skillharvestpage-departamentos-vazio-todos"
+                      <Checkbox
+                        id="skillharvestpage-departamentos-vazio-todos"
                         checked={pickedDepts.has(d)}
                         onCheckedChange={() => {
                           setPickedDepts((prev) => {

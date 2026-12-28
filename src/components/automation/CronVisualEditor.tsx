@@ -29,7 +29,8 @@ export function CronVisualEditor({ value, onChange }: CronVisualEditorProps) {
       <div className="grid grid-cols-5 gap-2">
         <div className="space-y-1.5">
           <Label htmlFor="cronvisualeditor-minuto">Minuto</Label>
-          <Input id="cronvisualeditor-minuto"
+          <Input
+            id="cronvisualeditor-minuto"
             value={parts[0] || '*'}
             onChange={(e) => updatePart(0, e.target.value)}
             className="h-8 text-meta font-mono"
@@ -38,7 +39,8 @@ export function CronVisualEditor({ value, onChange }: CronVisualEditorProps) {
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="cronvisualeditor-hora">Hora</Label>
-          <Input id="cronvisualeditor-hora"
+          <Input
+            id="cronvisualeditor-hora"
             value={parts[1] || '*'}
             onChange={(e) => updatePart(1, e.target.value)}
             className="h-8 text-meta font-mono"
@@ -47,7 +49,8 @@ export function CronVisualEditor({ value, onChange }: CronVisualEditorProps) {
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="cronvisualeditor-dia">Dia</Label>
-          <Input id="cronvisualeditor-dia"
+          <Input
+            id="cronvisualeditor-dia"
             value={parts[2] || '*'}
             onChange={(e) => updatePart(2, e.target.value)}
             className="h-8 text-meta font-mono"
@@ -56,7 +59,8 @@ export function CronVisualEditor({ value, onChange }: CronVisualEditorProps) {
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="cronvisualeditor-mes">Mês</Label>
-          <Input id="cronvisualeditor-mes"
+          <Input
+            id="cronvisualeditor-mes"
             value={parts[3] || '*'}
             onChange={(e) => updatePart(3, e.target.value)}
             className="h-8 text-meta font-mono"
@@ -65,7 +69,8 @@ export function CronVisualEditor({ value, onChange }: CronVisualEditorProps) {
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="cronvisualeditor-semana">Semana</Label>
-          <Input id="cronvisualeditor-semana"
+          <Input
+            id="cronvisualeditor-semana"
             value={parts[4] || '*'}
             onChange={(e) => updatePart(4, e.target.value)}
             className="h-8 text-meta font-mono"

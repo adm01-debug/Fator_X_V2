@@ -256,7 +256,8 @@ export default function SBOMPage() {
           <div className="space-y-3">
             <div>
               <Label htmlFor="sbompage-nome">Nome</Label>
-              <Input id="sbompage-nome"
+              <Input
+                id="sbompage-nome"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="ex: Production v1.2.3"
@@ -264,7 +265,8 @@ export default function SBOMPage() {
             </div>
             <div>
               <Label htmlFor="sbompage-conteudo-do-package-json">Conteúdo do package.json</Label>
-              <Textarea id="sbompage-conteudo-do-package-json"
+              <Textarea
+                id="sbompage-conteudo-do-package-json"
                 value={pkgJson}
                 onChange={(e) => setPkgJson(e.target.value)}
                 rows={12}

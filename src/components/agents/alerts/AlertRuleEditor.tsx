@@ -313,7 +313,8 @@ export function AlertRuleEditor({
             <div className="mt-2 space-y-2">
               {CHANNELS.map((c) => (
                 <label key={c.id} className="flex items-center gap-2 text-body-sm cursor-pointer">
-                  <Checkbox id="alertruleeditor-canais-de-notificacao"
+                  <Checkbox
+                    id="alertruleeditor-canais-de-notificacao"
                     checked={draft.channels.includes(c.id)}
                     onCheckedChange={() => toggleChannel(c.id)}
                     aria-label={c.label}

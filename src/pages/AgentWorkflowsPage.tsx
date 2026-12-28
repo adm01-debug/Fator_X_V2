@@ -351,7 +351,8 @@ export default function AgentWorkflowsPage() {
           <div className="space-y-4 py-2">
             <div>
               <Label htmlFor="agentworkflowspage-nome">Nome</Label>
-              <Input id="agentworkflowspage-nome"
+              <Input
+                id="agentworkflowspage-nome"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder="Ex: Onboarding de Cliente"
@@ -359,7 +360,8 @@ export default function AgentWorkflowsPage() {
             </div>
             <div>
               <Label htmlFor="agentworkflowspage-descricao">Descrição</Label>
-              <Textarea id="agentworkflowspage-descricao"
+              <Textarea
+                id="agentworkflowspage-descricao"
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
                 rows={2}

@@ -2018,7 +2018,14 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Script de medida: 0 campos visíveis sem nome acessível nas 143 rotas.
 - **Impacto:** M · **Esforço:** G · **Risco:** B
 - **Depende de:** E053
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** medida a partir do que o test runner enxerga (`getByLabelText`), não só do texto: **333 rótulos soltos em 90 arquivos** antes, **0** depois.
+  - **297 campos ligados** por `htmlFor`/`id` (`<Label htmlFor="pagina-campo">` + `id="pagina-campo"` no `Input`/`Textarea`/`SelectTrigger`/`Checkbox`/`Switch`), com id derivado de `<arquivo>-<rótulo>` normalizado ("Título" em `SBOMPage` → `sbonpage-titulo`) e sufixo `-2` quando o nome repetia na tela.
+  - **Controles que não aceitam `htmlFor`** ganharam `aria-label` com o próprio texto do rótulo: 48 `Slider` do Radix ("Temperatura", "Score mínimo", "Split de tráfego", "Chunk Size", "Overlap", "Cronômetro de memórias").
+  - **`Label` do projeto agora é sempre `<label>`.** `src/components/ui/label.tsx` recebeu `asChild={false}`: sem isso o Radix troca o elemento por `<span>` em quem passa `asChild` e o campo volta a não ter nome.
+  - **Casos condicionais tratados à mão** (`{cond ? <Textarea/> : <Input/>}`, `Select` booleano x `Input`): `ExperimentsModule` (as duas variantes do teste A/B), `BulkEditDialog` (valor booleano x livre), `SearchTab` (`Knowledge Base` do rerank), `ChangeManagement` (nome da janela de congelamento). Em todos o `id` caiu no controle errado na primeira passada; os pares foram conferidos com um auditor que exige `id` único por arquivo e `htmlFor` apontando para `id` existente.
+  - **Falso negativo do ratchet corrigido:** `isNamedByLabel` só enxergava `<label>` minúsculo; o produto usa `<Label>`. Sem isso, `LGPDGovernancePage` acusava 2 violações em campos que já estavam ligados.
+  - Evidência de verificação: auditor de pares → 0 problemas em `src/` (restam 2 em arquivos de teste, que montam JSX de propósito); `node scripts/ci/a11y-button-name-ratchet.mjs` → `0 (baseline: 0)`; `tsc -p tsconfig.app.json` limpo; `eslint --quiet` limpo nos 86 arquivos; vitest 7 arquivos de rótulo **113/113** e 11 arquivos das telas mexidas **verdes** (`fine-tuning-page`, `game-days-acompanhar-ao-vivo`, `lgpd-governance`, `paginacao-orcamento-sessoes`, `risk-register-rpc-ui`, `portas-de-entrada-slack-e-busca`, `research-config-leitura-coage`, `entity-resolution-logs-paginacao`, `e2ee-service`, `voice-ciclo-real`).
 
 ### E132 — Aumentar a área de toque dos controles pequenos
 

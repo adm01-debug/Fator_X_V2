@@ -166,9 +166,7 @@ export function IngestionConfigPanel() {
 
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <Label htmlFor="ingestionconfigpanel-l2-normalization">
-                  L2 Normalization
-                </Label>
+                <Label htmlFor="ingestionconfigpanel-l2-normalization">L2 Normalization</Label>
                 <Switch id="ingestionconfigpanel-l2-normalization" defaultChecked />
               </div>
               <p className="text-meta text-muted-foreground">
@@ -178,9 +176,7 @@ export function IngestionConfigPanel() {
 
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <Label htmlFor="ingestionconfigpanel-rerank-filter">
-                  Rerank Filter
-                </Label>
+                <Label htmlFor="ingestionconfigpanel-rerank-filter">Rerank Filter</Label>
                 <Switch id="ingestionconfigpanel-rerank-filter" defaultChecked />
               </div>
               <p className="text-meta text-muted-foreground">

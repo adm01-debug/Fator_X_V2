@@ -307,7 +307,8 @@ export default function LGPDGovernancePage() {
               </div>
               <div className="space-y-1">
                 <Label htmlFor="lgpdgovernancepage-detalhe-opcional">Detalhe (opcional)</Label>
-                <Input id="lgpdgovernancepage-detalhe-opcional"
+                <Input
+                  id="lgpdgovernancepage-detalhe-opcional"
                   value={requestDescription}
                   onChange={(e) => setRequestDescription(e.target.value)}
                   placeholder="O que você precisa?"
@@ -451,7 +452,8 @@ export default function LGPDGovernancePage() {
               </div>
               <div className="space-y-1">
                 <Label htmlFor="lgpdgovernancepage-tipo-de-dado-2">Tipo de dado</Label>
-                <Input id="lgpdgovernancepage-tipo-de-dado-2"
+                <Input
+                  id="lgpdgovernancepage-tipo-de-dado-2"
                   value={operation.dataType}
                   onChange={(e) => setOperation({ ...operation, dataType: e.target.value })}
                   placeholder="email, cpf, histórico de compras"
@@ -460,7 +462,8 @@ export default function LGPDGovernancePage() {
               </div>
               <div className="space-y-1">
                 <Label htmlFor="lgpdgovernancepage-finalidade">Finalidade</Label>
-                <Input id="lgpdgovernancepage-finalidade"
+                <Input
+                  id="lgpdgovernancepage-finalidade"
                   value={operation.processingPurpose}
                   onChange={(e) =>
                     setOperation({ ...operation, processingPurpose: e.target.value })
@@ -523,7 +526,8 @@ export default function LGPDGovernancePage() {
               </div>
               <div className="space-y-1">
                 <Label htmlFor="lgpdgovernancepage-retencao">Retenção</Label>
-                <Input id="lgpdgovernancepage-retencao"
+                <Input
+                  id="lgpdgovernancepage-retencao"
                   value={operation.retentionPeriod}
                   onChange={(e) => setOperation({ ...operation, retentionPeriod: e.target.value })}
                   placeholder="90 dias, 5 anos"
@@ -679,7 +683,8 @@ export default function LGPDGovernancePage() {
             <div className="grid grid-cols-1 gap-3 md:grid-cols-[1.4fr_1fr_auto_auto] md:items-end">
               <div className="space-y-1">
                 <Label htmlFor="lgpdgovernancepage-tipo-de-dado">Tipo de dado</Label>
-                <Input id="lgpdgovernancepage-tipo-de-dado"
+                <Input
+                  id="lgpdgovernancepage-tipo-de-dado"
                   value={policy.dataType}
                   onChange={(e) => setPolicy({ ...policy, dataType: e.target.value })}
                   placeholder="chat_messages, agent_logs, audit_log"
@@ -688,7 +693,8 @@ export default function LGPDGovernancePage() {
               </div>
               <div className="space-y-1">
                 <Label htmlFor="lgpdgovernancepage-dias">Dias</Label>
-                <Input id="lgpdgovernancepage-dias"
+                <Input
+                  id="lgpdgovernancepage-dias"
                   type="number"
                   min={1}
                   value={policy.retentionDays}
@@ -771,7 +777,8 @@ export default function LGPDGovernancePage() {
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
               <div className="space-y-1">
                 <Label htmlFor="lgpdgovernancepage-nome">Nome</Label>
-                <Input id="lgpdgovernancepage-nome"
+                <Input
+                  id="lgpdgovernancepage-nome"
                   value={dpo.name}
                   onChange={(e) => setDpo({ ...dpo, name: e.target.value })}
                   placeholder={settings.data?.dpo_name ?? 'Nome do DPO'}
@@ -780,7 +787,8 @@ export default function LGPDGovernancePage() {
               </div>
               <div className="space-y-1">
                 <Label htmlFor="lgpdgovernancepage-e-mail">E-mail</Label>
-                <Input id="lgpdgovernancepage-e-mail"
+                <Input
+                  id="lgpdgovernancepage-e-mail"
                   value={dpo.email}
                   onChange={(e) => setDpo({ ...dpo, email: e.target.value })}
                   placeholder={settings.data?.dpo_email ?? 'dpo@empresa.com'}
@@ -789,7 +797,8 @@ export default function LGPDGovernancePage() {
               </div>
               <div className="space-y-1">
                 <Label htmlFor="lgpdgovernancepage-telefone">Telefone</Label>
-                <Input id="lgpdgovernancepage-telefone"
+                <Input
+                  id="lgpdgovernancepage-telefone"
                   value={dpo.phone}
                   onChange={(e) => setDpo({ ...dpo, phone: e.target.value })}
                   placeholder={settings.data?.dpo_phone ?? '+55 11 90000-0000'}

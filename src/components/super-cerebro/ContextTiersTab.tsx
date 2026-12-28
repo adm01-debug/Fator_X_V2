@@ -91,7 +91,8 @@ export function ContextTiersTab() {
           <div className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_260px_auto]">
             <div>
               <Label htmlFor="contexttierstab-consulta">Consulta</Label>
-              <Input id="contexttierstab-consulta"
+              <Input
+                id="contexttierstab-consulta"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Ex: procedimento de escalonamento SLA"
@@ -99,8 +100,11 @@ export function ContextTiersTab() {
               />
             </div>
             <div>
-              <Label htmlFor="contexttierstab-collection-id-opcional">Collection ID (opcional)</Label>
-              <Input id="contexttierstab-collection-id-opcional"
+              <Label htmlFor="contexttierstab-collection-id-opcional">
+                Collection ID (opcional)
+              </Label>
+              <Input
+                id="contexttierstab-collection-id-opcional"
                 value={collectionId}
                 onChange={(e) => setCollectionId(e.target.value)}
                 placeholder="uuid da coleção"

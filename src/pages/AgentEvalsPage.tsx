@@ -193,7 +193,8 @@ export default function AgentEvalsPage() {
             <div className="space-y-4">
               <div>
                 <Label htmlFor="agentevalspage-nome">Nome</Label>
-                <Input id="agentevalspage-nome"
+                <Input
+                  id="agentevalspage-nome"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Ex.: Regressão QA suporte v1"
@@ -201,7 +202,8 @@ export default function AgentEvalsPage() {
               </div>
               <div>
                 <Label htmlFor="agentevalspage-descricao">Descrição</Label>
-                <Input id="agentevalspage-descricao"
+                <Input
+                  id="agentevalspage-descricao"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Contexto do dataset"

@@ -170,7 +170,8 @@ export function EvaluationDatasetsPanel() {
             <div className="space-y-3 mt-2">
               <div className="space-y-1">
                 <Label htmlFor="evaluationdatasetspanel-nome">Nome *</Label>
-                <Input id="evaluationdatasetspanel-nome"
+                <Input
+                  id="evaluationdatasetspanel-nome"
                   value={dsName}
                   onChange={(e) => setDsName(e.target.value)}
                   className="bg-secondary/50"
@@ -179,7 +180,8 @@ export function EvaluationDatasetsPanel() {
               </div>
               <div className="space-y-1">
                 <Label htmlFor="evaluationdatasetspanel-descricao">Descrição</Label>
-                <Input id="evaluationdatasetspanel-descricao"
+                <Input
+                  id="evaluationdatasetspanel-descricao"
                   value={dsDesc}
                   onChange={(e) => setDsDesc(e.target.value)}
                   className="bg-secondary/50"
@@ -291,7 +293,8 @@ export function EvaluationDatasetsPanel() {
                     <div className="space-y-3 mt-2">
                       <div className="space-y-1">
                         <Label htmlFor="evaluationdatasetspanel-input">Input *</Label>
-                        <Textarea id="evaluationdatasetspanel-input"
+                        <Textarea
+                          id="evaluationdatasetspanel-input"
                           value={caseInput}
                           onChange={(e) => setCaseInput(e.target.value)}
                           className="bg-secondary/50"
@@ -300,8 +303,11 @@ export function EvaluationDatasetsPanel() {
                         />
                       </div>
                       <div className="space-y-1">
-                        <Label htmlFor="evaluationdatasetspanel-output-esperado">Output esperado</Label>
-                        <Textarea id="evaluationdatasetspanel-output-esperado"
+                        <Label htmlFor="evaluationdatasetspanel-output-esperado">
+                          Output esperado
+                        </Label>
+                        <Textarea
+                          id="evaluationdatasetspanel-output-esperado"
                           value={caseExpected}
                           onChange={(e) => setCaseExpected(e.target.value)}
                           className="bg-secondary/50"
@@ -310,8 +316,11 @@ export function EvaluationDatasetsPanel() {
                         />
                       </div>
                       <div className="space-y-1">
-                        <Label htmlFor="evaluationdatasetspanel-tags-separadas-por-virgula">Tags (separadas por vírgula)</Label>
-                        <Input id="evaluationdatasetspanel-tags-separadas-por-virgula"
+                        <Label htmlFor="evaluationdatasetspanel-tags-separadas-por-virgula">
+                          Tags (separadas por vírgula)
+                        </Label>
+                        <Input
+                          id="evaluationdatasetspanel-tags-separadas-por-virgula"
                           value={caseTags}
                           onChange={(e) => setCaseTags(e.target.value)}
                           className="bg-secondary/50"

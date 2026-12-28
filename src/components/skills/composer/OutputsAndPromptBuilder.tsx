@@ -79,7 +79,8 @@ export function OutputsBuilder({ outputs, onChange }: OutputsBuilderProps) {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_180px_auto]">
               <div className="space-y-1.5">
                 <Label htmlFor="outputsandpromptbuilder-nome">Nome</Label>
-                <Input id="outputsandpromptbuilder-nome"
+                <Input
+                  id="outputsandpromptbuilder-nome"
                   value={o.name}
                   onChange={(e) => update(o.id, { name: e.target.value })}
                   maxLength={40}
@@ -119,7 +120,8 @@ export function OutputsBuilder({ outputs, onChange }: OutputsBuilderProps) {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="outputsandpromptbuilder-descricao">Descrição</Label>
-              <Textarea id="outputsandpromptbuilder-descricao"
+              <Textarea
+                id="outputsandpromptbuilder-descricao"
                 value={o.description}
                 onChange={(e) => update(o.id, { description: e.target.value })}
                 rows={2}

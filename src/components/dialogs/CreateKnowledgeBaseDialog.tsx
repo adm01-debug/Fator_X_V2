@@ -88,7 +88,8 @@ export function CreateKnowledgeBaseDialog({ onCreated }: CreateKnowledgeBaseDial
         <div className="space-y-4 mt-2">
           <div className="space-y-1.5">
             <Label htmlFor="createknowledgebasedialog-nome">Nome *</Label>
-            <Input id="createknowledgebasedialog-nome"
+            <Input
+              id="createknowledgebasedialog-nome"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Ex: Documentação Técnica"
@@ -98,7 +99,8 @@ export function CreateKnowledgeBaseDialog({ onCreated }: CreateKnowledgeBaseDial
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="createknowledgebasedialog-descricao">Descrição</Label>
-            <Textarea id="createknowledgebasedialog-descricao"
+            <Textarea
+              id="createknowledgebasedialog-descricao"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Para que serve esta base..."

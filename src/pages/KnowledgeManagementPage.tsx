@@ -600,14 +600,16 @@ function CreateHelpCenterDialog({
         <div className="space-y-3">
           <div>
             <Label htmlFor="knowledgemanagementpage-titulo-2">Título</Label>
-            <Input id="knowledgemanagementpage-titulo-2"
+            <Input
+              id="knowledgemanagementpage-titulo-2"
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
             />
           </div>
           <div>
             <Label htmlFor="knowledgemanagementpage-slug-url-publica">Slug (URL pública)</Label>
-            <Input id="knowledgemanagementpage-slug-url-publica"
+            <Input
+              id="knowledgemanagementpage-slug-url-publica"
               value={form.slug}
               placeholder="minha-empresa"
               onChange={(e) =>
@@ -617,7 +619,8 @@ function CreateHelpCenterDialog({
           </div>
           <div>
             <Label htmlFor="knowledgemanagementpage-descricao">Descrição</Label>
-            <Textarea id="knowledgemanagementpage-descricao"
+            <Textarea
+              id="knowledgemanagementpage-descricao"
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
             />
@@ -642,7 +645,8 @@ function CreateHelpCenterDialog({
           </div>
           <div>
             <Label htmlFor="knowledgemanagementpage-cor-primaria">Cor primária</Label>
-            <Input id="knowledgemanagementpage-cor-primaria"
+            <Input
+              id="knowledgemanagementpage-cor-primaria"
               type="color"
               value={form.primary_color}
               onChange={(e) => setForm({ ...form, primary_color: e.target.value })}
@@ -703,7 +707,8 @@ function CreateArticleDialog({
         <div className="space-y-3">
           <div>
             <Label htmlFor="knowledgemanagementpage-titulo">Título</Label>
-            <Input id="knowledgemanagementpage-titulo"
+            <Input
+              id="knowledgemanagementpage-titulo"
               value={form.title}
               onChange={(e) => {
                 const t = e.target.value;
@@ -720,7 +725,11 @@ function CreateArticleDialog({
           </div>
           <div>
             <Label htmlFor="knowledgemanagementpage-slug">Slug</Label>
-            <Input id="knowledgemanagementpage-slug" value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} />
+            <Input
+              id="knowledgemanagementpage-slug"
+              value={form.slug}
+              onChange={(e) => setForm({ ...form, slug: e.target.value })}
+            />
           </div>
           <div>
             <Label>Help Center (opcional)</Label>

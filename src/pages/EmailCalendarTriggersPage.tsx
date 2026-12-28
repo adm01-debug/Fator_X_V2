@@ -253,7 +253,8 @@ export default function EmailCalendarTriggersPage() {
               </div>
               <div>
                 <Label htmlFor="emailcalendartriggerspage-nome-do-trigger">Nome do trigger</Label>
-                <Input id="emailcalendartriggerspage-nome-do-trigger"
+                <Input
+                  id="emailcalendartriggerspage-nome-do-trigger"
                   placeholder="Ex: Triagem de tickets"
                   className="mt-1"
                   value={form.name}
@@ -262,7 +263,8 @@ export default function EmailCalendarTriggersPage() {
               </div>
               <div>
                 <Label htmlFor="emailcalendartriggerspage-provider">Provider</Label>
-                <Input id="emailcalendartriggerspage-provider"
+                <Input
+                  id="emailcalendartriggerspage-provider"
                   placeholder="Gmail / Outlook / Google Cal"
                   className="mt-1"
                   value={form.provider}
@@ -270,8 +272,11 @@ export default function EmailCalendarTriggersPage() {
                 />
               </div>
               <div>
-                <Label htmlFor="emailcalendartriggerspage-filtro-gmail-query-syntax">Filtro (Gmail query syntax)</Label>
-                <Input id="emailcalendartriggerspage-filtro-gmail-query-syntax"
+                <Label htmlFor="emailcalendartriggerspage-filtro-gmail-query-syntax">
+                  Filtro (Gmail query syntax)
+                </Label>
+                <Input
+                  id="emailcalendartriggerspage-filtro-gmail-query-syntax"
                   placeholder="from:cliente@empresa.com is:unread"
                   className="mt-1 font-mono"
                   value={form.filter}
@@ -279,8 +284,11 @@ export default function EmailCalendarTriggersPage() {
                 />
               </div>
               <div>
-                <Label htmlFor="emailcalendartriggerspage-agente-que-processa">Agente que processa</Label>
-                <Input id="emailcalendartriggerspage-agente-que-processa"
+                <Label htmlFor="emailcalendartriggerspage-agente-que-processa">
+                  Agente que processa
+                </Label>
+                <Input
+                  id="emailcalendartriggerspage-agente-que-processa"
                   placeholder="Nome ou ID do agente"
                   className="mt-1"
                   value={form.agent}

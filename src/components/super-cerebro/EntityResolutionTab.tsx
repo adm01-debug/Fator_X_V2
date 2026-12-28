@@ -80,7 +80,8 @@ export function EntityResolutionTab() {
                 {threshold.toFixed(2)}
               </span>
             </div>
-            <Slider aria-label="Limite de similaridade" 
+            <Slider
+              aria-label="Limite de similaridade"
               value={[threshold]}
               onValueChange={(v) => setThreshold(v[0])}
               min={0.5}
@@ -101,7 +102,8 @@ export function EntityResolutionTab() {
               <Label className="text-meta">Memórias a escanear</Label>
               <span className="text-meta font-mono font-semibold text-primary">{scanLimit}</span>
             </div>
-            <Slider aria-label="Memórias a escanear" 
+            <Slider
+              aria-label="Memórias a escanear"
               value={[scanLimit]}
               onValueChange={(v) => setScanLimit(v[0])}
               min={50}

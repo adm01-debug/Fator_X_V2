@@ -270,7 +270,8 @@ export default function VulnerabilitiesPage() {
               <code>{actionTarget?.finding.cve_id}</code>
             </p>
             <Label htmlFor="vulnerabilitiespage-notas">Notas</Label>
-            <Textarea id="vulnerabilitiespage-notas"
+            <Textarea
+              id="vulnerabilitiespage-notas"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={4}

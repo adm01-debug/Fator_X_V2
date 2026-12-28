@@ -221,11 +221,10 @@ export default function SettingsPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="settingspage-status-do-plano">
-                      Status do Plano
-                    </Label>
+                    <Label htmlFor="settingspage-status-do-plano">Status do Plano</Label>
                     <div className="relative">
-                      <Input id="settingspage-status-do-plano"
+                      <Input
+                        id="settingspage-status-do-plano"
                         value="Plano Enterprise (Ativo)"
                         disabled
                         className="bg-background/30 border-border/20 text-foreground font-medium"

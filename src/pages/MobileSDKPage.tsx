@@ -300,7 +300,8 @@ dependencies:
               </div>
               <div>
                 <Label htmlFor="mobilesdkpage-api-key">API Key</Label>
-                <Input id="mobilesdkpage-api-key"
+                <Input
+                  id="mobilesdkpage-api-key"
                   value={apiKey}
                   onChange={(e) => setApiKey(e.target.value)}
                   className="mt-1 font-mono text-meta"

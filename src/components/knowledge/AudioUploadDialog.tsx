@@ -192,7 +192,8 @@ export function AudioUploadDialog() {
           {result && (
             <div className="space-y-2">
               <Label htmlFor="audiouploaddialog-resultado">Resultado</Label>
-              <Textarea id="audiouploaddialog-resultado"
+              <Textarea
+                id="audiouploaddialog-resultado"
                 value={result}
                 readOnly
                 rows={8}

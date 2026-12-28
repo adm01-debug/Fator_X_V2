@@ -281,9 +281,7 @@ export function WebhookManagerPanel() {
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <Label htmlFor="webhookmanagerpanel-json-payload">
-                  JSON Payload
-                </Label>
+                <Label htmlFor="webhookmanagerpanel-json-payload">JSON Payload</Label>
                 <Button
                   variant="ghost"
                   size="sm"
@@ -293,7 +291,8 @@ export function WebhookManagerPanel() {
                   <Clipboard className="h-3 w-3" /> Copiar
                 </Button>
               </div>
-              <Textarea id="webhookmanagerpanel-json-payload"
+              <Textarea
+                id="webhookmanagerpanel-json-payload"
                 value={testPayload}
                 onChange={(e) => setTestPayload(e.target.value)}
                 className="font-mono text-meta min-h-[160px] rounded-xl bg-secondary/20"

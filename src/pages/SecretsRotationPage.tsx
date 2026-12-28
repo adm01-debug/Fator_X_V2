@@ -237,7 +237,8 @@ export default function SecretsRotationPage() {
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <Label htmlFor="secretsrotationpage-nome">Nome *</Label>
-                        <Input id="secretsrotationpage-nome"
+                        <Input
+                          id="secretsrotationpage-nome"
                           value={regName}
                           onChange={(e) => setRegName(e.target.value)}
                           placeholder="OpenAI API Key"
@@ -245,7 +246,8 @@ export default function SecretsRotationPage() {
                       </div>
                       <div>
                         <Label htmlFor="secretsrotationpage-provedor">Provedor</Label>
-                        <Input id="secretsrotationpage-provedor"
+                        <Input
+                          id="secretsrotationpage-provedor"
                           value={regProvider}
                           onChange={(e) => setRegProvider(e.target.value)}
                           placeholder="OpenAI"
@@ -286,8 +288,11 @@ export default function SecretsRotationPage() {
                         </Select>
                       </div>
                       <div className="col-span-2">
-                        <Label htmlFor="secretsrotationpage-intervalo-de-rotacao-dias">Intervalo de rotação (dias)</Label>
-                        <Input id="secretsrotationpage-intervalo-de-rotacao-dias"
+                        <Label htmlFor="secretsrotationpage-intervalo-de-rotacao-dias">
+                          Intervalo de rotação (dias)
+                        </Label>
+                        <Input
+                          id="secretsrotationpage-intervalo-de-rotacao-dias"
                           type="number"
                           min={1}
                           value={regInterval}
@@ -296,7 +301,8 @@ export default function SecretsRotationPage() {
                       </div>
                       <div className="col-span-2">
                         <Label htmlFor="secretsrotationpage-notas-2">Notas</Label>
-                        <Textarea id="secretsrotationpage-notas-2"
+                        <Textarea
+                          id="secretsrotationpage-notas-2"
                           value={regNotes}
                           onChange={(e) => setRegNotes(e.target.value)}
                           rows={2}
@@ -546,7 +552,8 @@ export default function SecretsRotationPage() {
             </div>
             <div>
               <Label htmlFor="secretsrotationpage-notas">Notas</Label>
-              <Textarea id="secretsrotationpage-notas"
+              <Textarea
+                id="secretsrotationpage-notas"
                 value={rotateNotes}
                 onChange={(e) => setRotateNotes(e.target.value)}
                 rows={3}

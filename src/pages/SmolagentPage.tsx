@@ -124,7 +124,8 @@ export default function SmolagentPage() {
             <h3 className="font-semibold text-body-sm">Configuração</h3>
             <div className="space-y-2">
               <Label htmlFor="smolagentpage-tarefa">Tarefa</Label>
-              <Textarea id="smolagentpage-tarefa"
+              <Textarea
+                id="smolagentpage-tarefa"
                 placeholder="Ex: Pesquise sobre IA generativa e crie um resumo..."
                 value={task}
                 onChange={(e) => setTask(e.target.value)}
@@ -150,7 +151,8 @@ export default function SmolagentPage() {
             </div>
             <div className="space-y-2">
               <Label>Max Steps: {maxSteps}</Label>
-              <Slider aria-label="Modelo" 
+              <Slider
+                aria-label="Modelo"
                 value={[maxSteps]}
                 onValueChange={([v]) => setMaxSteps(v)}
                 min={1}

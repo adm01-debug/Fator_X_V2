@@ -115,7 +115,8 @@ export function DecayDetectionTab() {
             <Label className="text-meta">Memórias a escanear</Label>
             <span className="text-meta font-mono font-semibold text-primary">{scanLimit}</span>
           </div>
-          <Slider aria-label="Memórias a escanear" 
+          <Slider
+            aria-label="Memórias a escanear"
             value={[scanLimit]}
             onValueChange={(v) => setScanLimit(v[0])}
             min={50}

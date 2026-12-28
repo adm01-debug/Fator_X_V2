@@ -206,7 +206,8 @@ export default function BudgetSettingsPage() {
               <Label>Limiar de aviso suave</Label>
               <Badge variant="outline">{threshold}%</Badge>
             </div>
-            <Slider aria-label="Limiar de aviso suave" 
+            <Slider
+              aria-label="Limiar de aviso suave"
               value={[threshold]}
               onValueChange={(v) => setThreshold(v[0])}
               min={50}

@@ -299,7 +299,8 @@ export default function SkillComposerPage() {
                 <div className="space-y-1.5">
                   <Label htmlFor="skillcomposerpage-tags">Tags</Label>
                   <div className="flex gap-2">
-                    <Input id="skillcomposerpage-tags"
+                    <Input
+                      id="skillcomposerpage-tags"
                       value={tagInput}
                       onChange={(e) => setTagInput(e.target.value)}
                       onKeyDown={(e) => {

@@ -299,7 +299,8 @@ export default function DRDrillsPage() {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="drdrillspage-nome">Nome</Label>
-                    <Input id="drdrillspage-nome"
+                    <Input
+                      id="drdrillspage-nome"
                       value={form.name}
                       onChange={(e) => setForm({ ...form, name: e.target.value })}
                       placeholder="Ex: Drill mensal críticas"
@@ -307,7 +308,8 @@ export default function DRDrillsPage() {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="drdrillspage-descricao">Descrição</Label>
-                    <Textarea id="drdrillspage-descricao"
+                    <Textarea
+                      id="drdrillspage-descricao"
                       value={form.description}
                       onChange={(e) => setForm({ ...form, description: e.target.value })}
                       rows={2}
@@ -333,8 +335,11 @@ export default function DRDrillsPage() {
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="drdrillspage-tabelas-alvo-separadas-por-virgu">Tabelas alvo (separadas por vírgula)</Label>
-                      <Input id="drdrillspage-tabelas-alvo-separadas-por-virgu"
+                      <Label htmlFor="drdrillspage-tabelas-alvo-separadas-por-virgu">
+                        Tabelas alvo (separadas por vírgula)
+                      </Label>
+                      <Input
+                        id="drdrillspage-tabelas-alvo-separadas-por-virgu"
                         value={form.target_tables}
                         onChange={(e) => setForm({ ...form, target_tables: e.target.value })}
                         placeholder="agents,agent_traces"
@@ -343,8 +348,11 @@ export default function DRDrillsPage() {
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-2">
-                      <Label htmlFor="drdrillspage-rto-target-segundos">RTO target (segundos)</Label>
-                      <Input id="drdrillspage-rto-target-segundos"
+                      <Label htmlFor="drdrillspage-rto-target-segundos">
+                        RTO target (segundos)
+                      </Label>
+                      <Input
+                        id="drdrillspage-rto-target-segundos"
                         type="number"
                         min={1}
                         value={form.rto_target_seconds}
@@ -354,8 +362,11 @@ export default function DRDrillsPage() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="drdrillspage-rpo-target-segundos">RPO target (segundos)</Label>
-                      <Input id="drdrillspage-rpo-target-segundos"
+                      <Label htmlFor="drdrillspage-rpo-target-segundos">
+                        RPO target (segundos)
+                      </Label>
+                      <Input
+                        id="drdrillspage-rpo-target-segundos"
                         type="number"
                         min={1}
                         value={form.rpo_target_seconds}

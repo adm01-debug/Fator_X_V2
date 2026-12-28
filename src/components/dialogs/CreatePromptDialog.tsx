@@ -130,7 +130,8 @@ export function CreatePromptDialog({
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="createpromptdialog-descricao-da-versao">Descrição da versão</Label>
-            <Input id="createpromptdialog-descricao-da-versao"
+            <Input
+              id="createpromptdialog-descricao-da-versao"
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
               placeholder="Ex: Ajuste de tom e persona"
@@ -139,7 +140,8 @@ export function CreatePromptDialog({
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="createpromptdialog-conteudo-do-prompt">Conteúdo do prompt *</Label>
-            <Textarea id="createpromptdialog-conteudo-do-prompt"
+            <Textarea
+              id="createpromptdialog-conteudo-do-prompt"
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="Você é um assistente..."

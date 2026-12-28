@@ -67,7 +67,8 @@ export function NodeConfigPanel({ node, agents, isEntry, onChange, onDelete, onS
       <CardContent className="space-y-3">
         <div>
           <Label htmlFor="nodeconfigpanel-rotulo">Rótulo</Label>
-          <Input id="nodeconfigpanel-rotulo"
+          <Input
+            id="nodeconfigpanel-rotulo"
             value={label}
             onChange={(e) => {
               setLabel(e.target.value);
@@ -79,7 +80,8 @@ export function NodeConfigPanel({ node, agents, isEntry, onChange, onDelete, onS
         </div>
         <div>
           <Label htmlFor="nodeconfigpanel-papel-role">Papel / Role</Label>
-          <Input id="nodeconfigpanel-papel-role"
+          <Input
+            id="nodeconfigpanel-papel-role"
             value={role}
             onChange={(e) => {
               setRole(e.target.value);

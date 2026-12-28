@@ -489,7 +489,8 @@ function CreateVendorDialog({
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="md:col-span-2">
             <Label htmlFor="vendorspage-nome">Nome *</Label>
-            <Input id="vendorspage-nome"
+            <Input
+              id="vendorspage-nome"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="OpenAI, Stripe, AWS…"
@@ -542,7 +543,8 @@ function CreateVendorDialog({
           </div>
           <div>
             <Label htmlFor="vendorspage-website">Website</Label>
-            <Input id="vendorspage-website"
+            <Input
+              id="vendorspage-website"
               value={website}
               onChange={(e) => setWebsite(e.target.value)}
               placeholder="https://…"
@@ -550,7 +552,8 @@ function CreateVendorDialog({
           </div>
           <div>
             <Label htmlFor="vendorspage-e-mail-de-contato">E-mail de contato</Label>
-            <Input id="vendorspage-e-mail-de-contato"
+            <Input
+              id="vendorspage-e-mail-de-contato"
               value={contactEmail}
               onChange={(e) => setContactEmail(e.target.value)}
               type="email"
@@ -573,15 +576,30 @@ function CreateVendorDialog({
           </div>
           <div>
             <Label htmlFor="vendorspage-soc-2-valido-ate">SOC 2 válido até</Label>
-            <Input id="vendorspage-soc-2-valido-ate" type="date" value={soc2} onChange={(e) => setSoc2(e.target.value)} />
+            <Input
+              id="vendorspage-soc-2-valido-ate"
+              type="date"
+              value={soc2}
+              onChange={(e) => setSoc2(e.target.value)}
+            />
           </div>
           <div>
             <Label htmlFor="vendorspage-iso-27001-valido-ate">ISO 27001 válido até</Label>
-            <Input id="vendorspage-iso-27001-valido-ate" type="date" value={iso} onChange={(e) => setIso(e.target.value)} />
+            <Input
+              id="vendorspage-iso-27001-valido-ate"
+              type="date"
+              value={iso}
+              onChange={(e) => setIso(e.target.value)}
+            />
           </div>
           <div className="md:col-span-2">
             <Label htmlFor="vendorspage-notas">Notas</Label>
-            <Textarea id="vendorspage-notas" value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
+            <Textarea
+              id="vendorspage-notas"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              rows={2}
+            />
           </div>
         </div>
         <DialogFooter>
@@ -846,7 +864,8 @@ function AssessmentsTab({ vendor, onChanged }: { vendor: Vendor; onChanged: () =
           <ScoreInput label="Operacional" value={op} onChange={setOp} />
           <div>
             <Label htmlFor="vendorspage-findings-uma-linha-cada">Findings (uma linha cada)</Label>
-            <Textarea id="vendorspage-findings-uma-linha-cada"
+            <Textarea
+              id="vendorspage-findings-uma-linha-cada"
               value={findings}
               onChange={(e) => setFindings(e.target.value)}
               rows={3}
@@ -855,7 +874,12 @@ function AssessmentsTab({ vendor, onChanged }: { vendor: Vendor; onChanged: () =
           </div>
           <div>
             <Label htmlFor="vendorspage-recomendacoes">Recomendações</Label>
-            <Textarea id="vendorspage-recomendacoes" value={recs} onChange={(e) => setRecs(e.target.value)} rows={2} />
+            <Textarea
+              id="vendorspage-recomendacoes"
+              value={recs}
+              onChange={(e) => setRecs(e.target.value)}
+              rows={2}
+            />
           </div>
           <Button onClick={submit} disabled={saving} size="sm">
             Registrar assessment
@@ -1019,7 +1043,8 @@ function DocumentsTab({ vendor, onChanged }: { vendor: Vendor; onChanged: () => 
             </div>
             <div>
               <Label htmlFor="vendorspage-validade">Validade</Label>
-              <Input id="vendorspage-validade"
+              <Input
+                id="vendorspage-validade"
                 type="date"
                 value={validUntil}
                 onChange={(e) => setValidUntil(e.target.value)}
@@ -1028,7 +1053,8 @@ function DocumentsTab({ vendor, onChanged }: { vendor: Vendor; onChanged: () => 
           </div>
           <div>
             <Label htmlFor="vendorspage-titulo">Título *</Label>
-            <Input id="vendorspage-titulo"
+            <Input
+              id="vendorspage-titulo"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="DPA OpenAI 2026"
@@ -1036,7 +1062,8 @@ function DocumentsTab({ vendor, onChanged }: { vendor: Vendor; onChanged: () => 
           </div>
           <div>
             <Label htmlFor="vendorspage-url-opcional">URL (opcional)</Label>
-            <Input id="vendorspage-url-opcional"
+            <Input
+              id="vendorspage-url-opcional"
               value={fileUrl}
               onChange={(e) => setFileUrl(e.target.value)}
               placeholder="https://..."

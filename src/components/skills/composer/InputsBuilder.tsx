@@ -171,7 +171,8 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div className="space-y-1.5">
                       <Label htmlFor="inputsbuilder-nome-do-parametro">Nome do parâmetro</Label>
-                      <Input id="inputsbuilder-nome-do-parametro"
+                      <Input
+                        id="inputsbuilder-nome-do-parametro"
                         value={input.name}
                         onChange={(e) => updateInput(input.id, { name: e.target.value })}
                         maxLength={40}
@@ -201,7 +202,8 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
 
                   <div className="space-y-1.5">
                     <Label htmlFor="inputsbuilder-descricao">Descrição</Label>
-                    <Textarea id="inputsbuilder-descricao"
+                    <Textarea
+                      id="inputsbuilder-descricao"
                       value={input.description}
                       onChange={(e) => updateInput(input.id, { description: e.target.value })}
                       rows={2}
@@ -213,7 +215,8 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div className="space-y-1.5">
                       <Label htmlFor="inputsbuilder-valor-padrao">Valor padrão</Label>
-                      <Input id="inputsbuilder-valor-padrao"
+                      <Input
+                        id="inputsbuilder-valor-padrao"
                         value={input.defaultValue ?? ''}
                         onChange={(e) => updateInput(input.id, { defaultValue: e.target.value })}
                         maxLength={200}
@@ -240,7 +243,8 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
                           <Label className="text-meta">
                             {input.type === 'number' ? 'Mínimo' : 'Tamanho mín.'}
                           </Label>
-                          <Input id="inputsbuilder-validacoes"
+                          <Input
+                            id="inputsbuilder-validacoes"
                             type="number"
                             value={input.validation.min ?? ''}
                             onChange={(e) =>
@@ -270,7 +274,8 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
                     {input.type === 'string' && (
                       <div className="space-y-1.5">
                         <Label htmlFor="inputsbuilder-regex-opcional">Regex (opcional)</Label>
-                        <Input id="inputsbuilder-regex-opcional"
+                        <Input
+                          id="inputsbuilder-regex-opcional"
                           value={input.validation.pattern ?? ''}
                           onChange={(e) => updateValidation(input.id, { pattern: e.target.value })}
                           spellCheck={false}
@@ -309,7 +314,8 @@ function EnumEditor({ values, onChange }: { values: string[]; onChange: (v: stri
     <div className="space-y-2">
       <Label htmlFor="inputsbuilder-valores-possiveis">Valores possíveis</Label>
       <div className="flex gap-2">
-        <Input id="inputsbuilder-valores-possiveis"
+        <Input
+          id="inputsbuilder-valores-possiveis"
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {

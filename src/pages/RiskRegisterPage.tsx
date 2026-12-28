@@ -481,7 +481,8 @@ function NewRiskDialog({ onSubmit, isPending }: NewRiskDialogProps) {
       <div className="grid gap-4 py-2">
         <div className="grid gap-2">
           <Label htmlFor="riskregisterpage-titulo">Título</Label>
-          <Input id="riskregisterpage-titulo"
+          <Input
+            id="riskregisterpage-titulo"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Ex: Exposição de chaves de API em logs"
@@ -489,7 +490,12 @@ function NewRiskDialog({ onSubmit, isPending }: NewRiskDialogProps) {
         </div>
         <div className="grid gap-2">
           <Label htmlFor="riskregisterpage-descricao">Descrição</Label>
-          <Textarea id="riskregisterpage-descricao" value={description} onChange={(e) => setDescription(e.target.value)} rows={2} />
+          <Textarea
+            id="riskregisterpage-descricao"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            rows={2}
+          />
         </div>
         <div className="grid grid-cols-3 gap-3">
           <div className="grid gap-2">
@@ -555,7 +561,8 @@ function NewRiskDialog({ onSubmit, isPending }: NewRiskDialogProps) {
         </div>
         <div className="grid gap-2">
           <Label htmlFor="riskregisterpage-plano-de-mitigacao">Plano de Mitigação</Label>
-          <Textarea id="riskregisterpage-plano-de-mitigacao"
+          <Textarea
+            id="riskregisterpage-plano-de-mitigacao"
             value={mitigationPlan}
             onChange={(e) => setMitigationPlan(e.target.value)}
             rows={3}

@@ -171,10 +171,9 @@ export function CronSchedulerPanel() {
               </DialogHeader>
               <div className="space-y-6 mt-4">
                 <div className="space-y-2">
-                  <Label htmlFor="cronschedulerpanel-nome-da-automacao">
-                    Nome da Automação
-                  </Label>
-                  <Input id="cronschedulerpanel-nome-da-automacao"
+                  <Label htmlFor="cronschedulerpanel-nome-da-automacao">Nome da Automação</Label>
+                  <Input
+                    id="cronschedulerpanel-nome-da-automacao"
                     value={newName}
                     onChange={(e) => setNewName(e.target.value)}
                     placeholder="Ex: Sync de Estoque Diário"
@@ -205,10 +204,9 @@ export function CronSchedulerPanel() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="cronschedulerpanel-id-do-alvo">
-                      ID do Alvo
-                    </Label>
-                    <Input id="cronschedulerpanel-id-do-alvo"
+                    <Label htmlFor="cronschedulerpanel-id-do-alvo">ID do Alvo</Label>
+                    <Input
+                      id="cronschedulerpanel-id-do-alvo"
                       value={targetId}
                       onChange={(e) => setTargetId(e.target.value)}
                       placeholder="UUID do recurso"

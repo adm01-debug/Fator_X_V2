@@ -144,9 +144,16 @@ export default function EnterpriseSSOPage() {
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="space-y-1.5">
-                  <Label htmlFor="enterprisessopage-acs-url-assertion-consumer-servi">ACS URL (Assertion Consumer Service)</Label>
+                  <Label htmlFor="enterprisessopage-acs-url-assertion-consumer-servi">
+                    ACS URL (Assertion Consumer Service)
+                  </Label>
                   <div className="flex gap-2">
-                    <Input id="enterprisessopage-acs-url-assertion-consumer-servi" value={acsUrl} readOnly className="font-mono text-meta" />
+                    <Input
+                      id="enterprisessopage-acs-url-assertion-consumer-servi"
+                      value={acsUrl}
+                      readOnly
+                      className="font-mono text-meta"
+                    />
                     <Button
                       size="icon"
                       variant="outline"
@@ -160,7 +167,12 @@ export default function EnterpriseSSOPage() {
                 <div className="space-y-1.5">
                   <Label htmlFor="enterprisessopage-entity-id-audience">Entity ID / Audience</Label>
                   <div className="flex gap-2">
-                    <Input id="enterprisessopage-entity-id-audience" value="urn:nexus:fatorx:saml" readOnly className="font-mono text-meta" />
+                    <Input
+                      id="enterprisessopage-entity-id-audience"
+                      value="urn:nexus:fatorx:saml"
+                      readOnly
+                      className="font-mono text-meta"
+                    />
                     <Button
                       size="icon"
                       variant="outline"
@@ -173,7 +185,8 @@ export default function EnterpriseSSOPage() {
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="enterprisessopage-name-id-format">Name ID Format</Label>
-                  <Input id="enterprisessopage-name-id-format"
+                  <Input
+                    id="enterprisessopage-name-id-format"
                     value="urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress"
                     readOnly
                     className="font-mono text-meta"
@@ -193,7 +206,8 @@ export default function EnterpriseSSOPage() {
               <CardContent className="space-y-3">
                 <div className="space-y-1.5">
                   <Label htmlFor="enterprisessopage-metadata-url">Metadata URL</Label>
-                  <Input id="enterprisessopage-metadata-url"
+                  <Input
+                    id="enterprisessopage-metadata-url"
                     value={metadataUrl}
                     onChange={(e) => setMetadataUrl(e.target.value)}
                     placeholder="https://your-idp.com/metadata.xml"
@@ -202,8 +216,11 @@ export default function EnterpriseSSOPage() {
                 </div>
                 <div className="text-center text-meta text-muted-foreground py-1">— ou —</div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="enterprisessopage-saml-entity-id-do-idp">SAML Entity ID do IdP</Label>
-                  <Input id="enterprisessopage-saml-entity-id-do-idp"
+                  <Label htmlFor="enterprisessopage-saml-entity-id-do-idp">
+                    SAML Entity ID do IdP
+                  </Label>
+                  <Input
+                    id="enterprisessopage-saml-entity-id-do-idp"
                     value={entityId}
                     onChange={(e) => setEntityId(e.target.value)}
                     placeholder="http://www.okta.com/exk..."
@@ -211,8 +228,11 @@ export default function EnterpriseSSOPage() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="enterprisessopage-certificate-x-509-pem">Certificate (X.509 PEM)</Label>
-                  <Textarea id="enterprisessopage-certificate-x-509-pem"
+                  <Label htmlFor="enterprisessopage-certificate-x-509-pem">
+                    Certificate (X.509 PEM)
+                  </Label>
+                  <Textarea
+                    id="enterprisessopage-certificate-x-509-pem"
                     placeholder="-----BEGIN CERTIFICATE-----&#10;..."
                     className="text-meta font-mono h-24"
                   />
@@ -268,7 +288,12 @@ export default function EnterpriseSSOPage() {
                   <div className="space-y-1.5">
                     <Label htmlFor="enterprisessopage-scim-base-url">SCIM Base URL</Label>
                     <div className="flex gap-2">
-                      <Input id="enterprisessopage-scim-base-url" value={scimEndpoint} readOnly className="font-mono text-meta" />
+                      <Input
+                        id="enterprisessopage-scim-base-url"
+                        value={scimEndpoint}
+                        readOnly
+                        className="font-mono text-meta"
+                      />
                       <Button
                         size="icon"
                         variant="outline"
@@ -282,7 +307,8 @@ export default function EnterpriseSSOPage() {
                   <div className="space-y-1.5">
                     <Label htmlFor="enterprisessopage-bearer-token">Bearer Token</Label>
                     <div className="flex gap-2">
-                      <Input id="enterprisessopage-bearer-token"
+                      <Input
+                        id="enterprisessopage-bearer-token"
                         value=""
                         placeholder="Nenhum token emitido"
                         readOnly

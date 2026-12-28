@@ -240,7 +240,8 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
                 <div className="space-y-3 mt-2">
                   <div className="space-y-1">
                     <Label htmlFor="knowledgebasedetail-nome">Nome *</Label>
-                    <Input id="knowledgebasedetail-nome"
+                    <Input
+                      id="knowledgebasedetail-nome"
                       value={collName}
                       onChange={(e) => setCollName(e.target.value)}
                       className="bg-secondary/50"
@@ -249,7 +250,8 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
                   </div>
                   <div className="space-y-1">
                     <Label htmlFor="knowledgebasedetail-descricao">Descrição</Label>
-                    <Input id="knowledgebasedetail-descricao"
+                    <Input
+                      id="knowledgebasedetail-descricao"
                       value={collDesc}
                       onChange={(e) => setCollDesc(e.target.value)}
                       className="bg-secondary/50"
@@ -359,7 +361,8 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
                   <div className="space-y-3 mt-2">
                     <div className="space-y-1">
                       <Label htmlFor="knowledgebasedetail-titulo">Título *</Label>
-                      <Input id="knowledgebasedetail-titulo"
+                      <Input
+                        id="knowledgebasedetail-titulo"
                         value={docTitle}
                         onChange={(e) => setDocTitle(e.target.value)}
                         className="bg-secondary/50"
@@ -367,8 +370,11 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
                       />
                     </div>
                     <div className="space-y-1">
-                      <Label htmlFor="knowledgebasedetail-url-da-fonte-opcional">URL da fonte (opcional)</Label>
-                      <Input id="knowledgebasedetail-url-da-fonte-opcional"
+                      <Label htmlFor="knowledgebasedetail-url-da-fonte-opcional">
+                        URL da fonte (opcional)
+                      </Label>
+                      <Input
+                        id="knowledgebasedetail-url-da-fonte-opcional"
                         value={docSourceUrl}
                         onChange={(e) => setDocSourceUrl(e.target.value)}
                         className="bg-secondary/50"

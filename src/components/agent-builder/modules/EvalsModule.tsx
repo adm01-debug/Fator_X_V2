@@ -101,7 +101,8 @@ export function EvalsModule() {
                 <div className="space-y-4">
                   <div>
                     <Label htmlFor="evalsmodule-nome">Nome</Label>
-                    <Input id="evalsmodule-nome"
+                    <Input
+                      id="evalsmodule-nome"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Ex: Suporte básico"
@@ -109,7 +110,8 @@ export function EvalsModule() {
                   </div>
                   <div>
                     <Label htmlFor="evalsmodule-descricao">Descrição</Label>
-                    <Input id="evalsmodule-descricao"
+                    <Input
+                      id="evalsmodule-descricao"
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
                       placeholder="Opcional"
@@ -134,7 +136,8 @@ export function EvalsModule() {
                               </Button>
                             )}
                           </div>
-                          <Textarea id="evalsmodule-casos-de-teste"
+                          <Textarea
+                            id="evalsmodule-casos-de-teste"
                             placeholder="Input (pergunta do usuário)"
                             value={item.input}
                             onChange={(e) => {

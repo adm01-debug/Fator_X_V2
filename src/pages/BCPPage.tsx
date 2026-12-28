@@ -314,7 +314,8 @@ export default function BCPPage() {
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <Label htmlFor="bcppage-nome">Nome *</Label>
-                      <Input id="bcppage-nome"
+                      <Input
+                        id="bcppage-nome"
                         value={form.name}
                         onChange={(e) => setForm({ ...form, name: e.target.value })}
                         placeholder="Ex.: Auth Service"
@@ -341,7 +342,8 @@ export default function BCPPage() {
                   </div>
                   <div>
                     <Label htmlFor="bcppage-descricao">Descrição</Label>
-                    <Textarea id="bcppage-descricao"
+                    <Textarea
+                      id="bcppage-descricao"
                       value={form.description}
                       onChange={(e) => setForm({ ...form, description: e.target.value })}
                       rows={2}
@@ -367,7 +369,8 @@ export default function BCPPage() {
                   </div>
                   <div>
                     <Label>RTO — Recovery Time Objective: {formatDuration(form.rto_minutes)}</Label>
-                    <Slider aria-label="Criticidade" 
+                    <Slider
+                      aria-label="Criticidade"
                       min={5}
                       max={1440}
                       step={5}
@@ -401,16 +404,22 @@ export default function BCPPage() {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="bcppage-dependencias-separadas-por-virgu">Dependências (separadas por vírgula)</Label>
-                    <Input id="bcppage-dependencias-separadas-por-virgu"
+                    <Label htmlFor="bcppage-dependencias-separadas-por-virgu">
+                      Dependências (separadas por vírgula)
+                    </Label>
+                    <Input
+                      id="bcppage-dependencias-separadas-por-virgu"
                       value={form.dependencies}
                       onChange={(e) => setForm({ ...form, dependencies: e.target.value })}
                       placeholder="Postgres, Redis, Stripe API"
                     />
                   </div>
                   <div>
-                    <Label htmlFor="bcppage-estrategia-de-recuperacao">Estratégia de recuperação</Label>
-                    <Textarea id="bcppage-estrategia-de-recuperacao"
+                    <Label htmlFor="bcppage-estrategia-de-recuperacao">
+                      Estratégia de recuperação
+                    </Label>
+                    <Textarea
+                      id="bcppage-estrategia-de-recuperacao"
                       value={form.recovery_strategy}
                       onChange={(e) => setForm({ ...form, recovery_strategy: e.target.value })}
                       rows={3}
@@ -740,7 +749,8 @@ export default function BCPPage() {
                       </div>
                       <div>
                         <Label htmlFor="bcppage-cenario">Cenário *</Label>
-                        <Textarea id="bcppage-cenario"
+                        <Textarea
+                          id="bcppage-cenario"
                           rows={2}
                           value={testForm.scenario}
                           onChange={(e) => setTestForm({ ...testForm, scenario: e.target.value })}
@@ -750,7 +760,8 @@ export default function BCPPage() {
                       <div className="grid grid-cols-2 gap-3">
                         <div>
                           <Label htmlFor="bcppage-rto-real-min">RTO real (min)</Label>
-                          <Input id="bcppage-rto-real-min"
+                          <Input
+                            id="bcppage-rto-real-min"
                             type="number"
                             min={0}
                             value={testForm.actual_rto_minutes}
@@ -761,7 +772,8 @@ export default function BCPPage() {
                         </div>
                         <div>
                           <Label htmlFor="bcppage-rpo-real-min">RPO real (min)</Label>
-                          <Input id="bcppage-rpo-real-min"
+                          <Input
+                            id="bcppage-rpo-real-min"
                             type="number"
                             min={0}
                             value={testForm.actual_rpo_minutes}
@@ -783,7 +795,8 @@ export default function BCPPage() {
                       </div>
                       <div>
                         <Label htmlFor="bcppage-action-items">Action items</Label>
-                        <Textarea id="bcppage-action-items"
+                        <Textarea
+                          id="bcppage-action-items"
                           rows={2}
                           value={testForm.action_items}
                           onChange={(e) =>

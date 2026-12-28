@@ -308,7 +308,8 @@ export default function SlackSettingsPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-2">
                 <Label htmlFor="slacksettingspage-id-do-canal">ID do canal</Label>
-                <Input id="slacksettingspage-id-do-canal"
+                <Input
+                  id="slacksettingspage-id-do-canal"
                   placeholder="C0123456789"
                   value={form.channel_id}
                   onChange={(e) => setForm({ ...form, channel_id: e.target.value.trim() })}
@@ -316,7 +317,8 @@ export default function SlackSettingsPage() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="slacksettingspage-nome-opcional">Nome (opcional)</Label>
-                <Input id="slacksettingspage-nome-opcional"
+                <Input
+                  id="slacksettingspage-nome-opcional"
                   placeholder="alerts-prod"
                   value={form.channel_name ?? ''}
                   onChange={(e) => setForm({ ...form, channel_name: e.target.value })}
@@ -344,8 +346,11 @@ export default function SlackSettingsPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="slacksettingspage-mencoes-ids-de-usuario-slack-sep">Menções (IDs de usuário Slack separados por vírgula)</Label>
-              <Input id="slacksettingspage-mencoes-ids-de-usuario-slack-sep"
+              <Label htmlFor="slacksettingspage-mencoes-ids-de-usuario-slack-sep">
+                Menções (IDs de usuário Slack separados por vírgula)
+              </Label>
+              <Input
+                id="slacksettingspage-mencoes-ids-de-usuario-slack-sep"
                 placeholder="U012ABC, U345DEF"
                 value={(form.mention_users ?? []).join(', ')}
                 onChange={(e) =>
