@@ -30,6 +30,7 @@ import {
 import { useWorkspaceId } from '@/hooks/use-data';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { formatNumber, formatPercent } from '@/lib/format';
 
 export function EvalsModule() {
   const { id: agentId } = useParams();
@@ -286,7 +287,7 @@ export function EvalsModule() {
                               <div
                                 className={`font-semibold text-title-sm ${passRate >= 70 ? 'text-nexus-emerald' : passRate >= 40 ? 'text-nexus-amber' : 'text-destructive'}`}
                               >
-                                {passRate.toFixed(0)}%
+                                {formatPercent(passRate, 0, 'cem')}
                               </div>
                             </div>
                             <div>
@@ -419,7 +420,7 @@ function RunDetails({ runId }: { runId: string | null }) {
               ) : (
                 <XCircle className="h-4 w-4 text-destructive" />
               )}
-              Caso #{r.item_index + 1} — score {Number(r.score).toFixed(2)} · {r.latency_ms}ms
+              Caso #{r.item_index + 1} — score {formatNumber(r.score, 2)} · {r.latency_ms}ms
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2 text-meta">

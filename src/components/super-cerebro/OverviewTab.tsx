@@ -17,6 +17,7 @@ import { toast } from 'sonner';
 import { compactMemories } from '@/services/memoryService';
 import { useState } from 'react';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { formatDateShort } from '@/lib/format';
 
 interface MemoryEntry {
   id: string;
@@ -287,7 +288,7 @@ export function OverviewTab() {
                           {m.memory_type}
                         </Badge>
                         <span className="text-[9px] text-muted-foreground">
-                          {new Date(m.created_at).toLocaleTimeString()}
+                          {formatDateShort(m.created_at)}
                         </span>
                       </div>
                       <p className="text-meta text-foreground line-clamp-2 leading-relaxed">

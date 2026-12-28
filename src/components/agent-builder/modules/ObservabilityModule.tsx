@@ -28,6 +28,7 @@ import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { MetricCard } from '@/components/shared/MetricCard';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { toastError } from '@/lib/feedback';
+import { formatNumber } from '@/lib/format';
 
 // Real data from Supabase via useTracesData hook — no more mocks!
 
@@ -154,7 +155,7 @@ export function ObservabilityModule() {
             compact
             iconNode={<DollarSign className="h-4 w-4 text-nexus-orange" />}
             title="Custo Total"
-            value={`$${totalCost.toFixed(4)}`}
+            value={`$${formatNumber(totalCost, 4)}`}
           />
         </div>
       </section>
@@ -213,7 +214,7 @@ export function ObservabilityModule() {
                   <div className="flex items-center gap-4 text-meta text-muted-foreground shrink-0 ml-3">
                     <span>{trace.total_tokens} tok</span>
                     <span>{trace.latency_ms}ms</span>
-                    <span>${trace.total_cost.toFixed(4)}</span>
+                    <span>${formatNumber(trace.total_cost, 4)}</span>
                     <span>{time}</span>
                     <Button
                       size="sm"
@@ -262,7 +263,7 @@ export function ObservabilityModule() {
                     <div key={i} className="rounded-lg bg-muted/30 p-3">
                       <div className="flex justify-between text-meta text-muted-foreground mb-1">
                         <span>Fonte: {ctx.source}</span>
-                        <span>Score: {ctx.score.toFixed(2)}</span>
+                        <span>Score: {formatNumber(ctx.score, 2)}</span>
                       </div>
                       <p className="text-body-sm text-foreground">{ctx.chunk}</p>
                     </div>
@@ -354,7 +355,7 @@ export function ObservabilityModule() {
               </span>
               <span>
                 Custo:{' '}
-                <strong className="text-foreground">${selected.total_cost.toFixed(4)}</strong>
+                <strong className="text-foreground">${formatNumber(selected.total_cost, 4)}</strong>
               </span>
               <span>
                 Latência: <strong className="text-foreground">{selected.latency_ms}ms</strong>

@@ -60,6 +60,7 @@ import {
 } from '@/lib/skills/calibrationGovernance';
 
 import { normalizeConfidenceThreshold } from '@/lib/skills/skillDemand';
+import { formatNumber } from '@/lib/format';
 
 import {
   CONFIDENCE_SCALES,
@@ -276,7 +277,7 @@ export function SkillClassificationEfficacyCard({
         // Só recarrega depois da escrita: refetch antes traria a lista sem a
         // linha nova e pareceria que nada foi gravado.
         .then(() => carregar());
-      toast.success(`Limiar de revisão ajustado para ${sugerido.toFixed(2)}`);
+      toast.success(`Limiar de revisão ajustado para ${formatNumber(sugerido, 2)}`);
     },
     [
       onApplyThreshold,
@@ -371,7 +372,7 @@ export function SkillClassificationEfficacyCard({
                 <p className="text-caption text-muted-foreground">
                   {m.suggestedThreshold === null
                     ? `Amostra insuficiente (${m.sampleSize}/${MIN_SUGGESTION_SAMPLE} confirmações) para sugerir limiar.`
-                    : `Limiar sugerido ${m.suggestedThreshold.toFixed(2)} (teto da régua ${SCALE_CEILING[escala].toFixed(2)}).`}
+                    : `Limiar sugerido ${formatNumber(m.suggestedThreshold, 2)} (teto da régua ${formatNumber(SCALE_CEILING[escala], 2)}).`}
                 </p>
               </div>
             );
@@ -418,7 +419,7 @@ export function SkillClassificationEfficacyCard({
                           {instabilidade.reason === 'volume'
                             ? `Houve ${instabilidade.eventsInWindow} calibrações nos últimos ${INSTABILITY_WINDOW_DAYS} dias`
                             : `Houve ${instabilidade.reversals} inversões de sentido nos últimos ${INSTABILITY_WINDOW_DAYS} dias`}
-                          {` (amplitude de ${instabilidade.spread.toFixed(2)}). Recalibrar agora tende a perseguir ruído da amostra. Registre por que aplicar ${sugerido.toFixed(2)} mesmo assim.`}
+                          {` (amplitude de ${formatNumber(instabilidade.spread, 2)}). Recalibrar agora tende a perseguir ruído da amostra. Registre por que aplicar ${formatNumber(sugerido, 2)} mesmo assim.`}
                         </DialogDescription>
                       </DialogHeader>
                       <Textarea
@@ -439,7 +440,7 @@ export function SkillClassificationEfficacyCard({
                           onClick={confirmarOverride}
                           disabled={!justificativaValida || !podeAplicar}
                         >
-                          Aplicar {sugerido.toFixed(2)}
+                          Aplicar {formatNumber(sugerido, 2)}
                         </Button>
                       </DialogFooter>
                     </DialogContent>
@@ -560,8 +561,8 @@ export function SkillClassificationEfficacyCard({
                   {instabilidade.reason === 'volume'
                     ? `${instabilidade.eventsInWindow} calibrações em ${INSTABILITY_WINDOW_DAYS} dias`
                     : `${instabilidade.reversals} inversões de sentido em ${INSTABILITY_WINDOW_DAYS} dias`}
-                  {' — '}amplitude de {instabilidade.spread.toFixed(2)}. Sinal de amostra pequena ou
-                  léxico instável: acumule mais decisões antes de recalibrar.
+                  {' — '}amplitude de {formatNumber(instabilidade.spread, 2)}. Sinal de amostra
+                  pequena ou léxico instável: acumule mais decisões antes de recalibrar.
                 </span>
               </div>
             )}
@@ -597,7 +598,7 @@ export function SkillClassificationEfficacyCard({
                       </Badge>
                     )}
                     <span className="text-muted-foreground">
-                      {c.from === null ? '—' : c.from.toFixed(2)} → {c.to.toFixed(2)}
+                      {c.from === null ? '—' : formatNumber(c.from, 2)} → {formatNumber(c.to, 2)}
                     </span>
                     <span className="text-muted-foreground">
                       amostra {c.sampleSize} · acerto {pct(c.accuracy)}
@@ -657,10 +658,10 @@ export function SkillClassificationEfficacyCard({
                     {d.from ?? 'sem depto.'} → {d.to ?? '—'}
                   </span>
                   <Badge variant="outline" className="text-meta">
-                    antes: {d.previousSource} {d.previousConfidence.toFixed(2)}
+                    antes: {d.previousSource} {formatNumber(d.previousConfidence, 2)}
                   </Badge>
                   <Badge variant="outline" className="text-meta">
-                    proposta {d.origin} {d.confidence.toFixed(2)}
+                    proposta {d.origin} {formatNumber(d.confidence, 2)}
                   </Badge>
                   {d.decidedAt && (
                     <span className="text-meta text-muted-foreground ml-auto">

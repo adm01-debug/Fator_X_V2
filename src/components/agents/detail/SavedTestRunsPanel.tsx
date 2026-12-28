@@ -36,6 +36,7 @@ import { SimulationResultDialog } from './SimulationResultDialog';
 import { toast } from 'sonner';
 import { Input } from '@/components/ui/input';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { formatNumber, formatPercent } from '@/lib/format';
 
 interface Props {
   agentId: string;
@@ -44,8 +45,8 @@ interface Props {
 
 function formatCost(v: number | null): string {
   if (v === null || !Number.isFinite(v)) return 'sem preço';
-  if (v >= 1) return `$${v.toFixed(2)}`;
-  return `$${v.toFixed(4)}`;
+  if (v >= 1) return `$${formatNumber(v, 2)}`;
+  return `$${formatNumber(v, 4)}`;
 }
 
 function successColor(rate: number): string {
@@ -199,7 +200,7 @@ export function SavedTestRunsPanel({ agentId, agentName }: Props) {
                         <TableCell
                           className={`py-1.5 px-2 text-right tabular-nums font-semibold ${successColor(run.summary.successRate)}`}
                         >
-                          {run.summary.successRate.toFixed(0)}%
+                          {formatPercent(run.summary.successRate, 0, 'cem')}
                         </TableCell>
                         <TableCell className="py-1.5 px-2 text-right tabular-nums text-muted-foreground">
                           {run.summary.avgLatency}ms
@@ -309,7 +310,7 @@ function CompareDialog({
       label: 'Taxa de sucesso',
       baseVal: base.summary.successRate,
       currVal: current.summary.successRate,
-      format: (v) => (v === null ? '—' : `${v.toFixed(1)}%`),
+      format: (v) => (v === null ? '—' : `${formatPercent(v, 1, 'cem')}`),
       higherIsBetter: true,
       suffix: 'pp',
       precision: 2,
@@ -395,7 +396,7 @@ function CompareDialog({
                 const deltaDisplay = semCusto
                   ? '—'
                   : isSuccessRate
-                    ? `${deltaAbs >= 0 ? '+' : ''}${deltaAbs.toFixed(2)}pp`
+                    ? `${deltaAbs >= 0 ? '+' : ''}${formatNumber(deltaAbs, 2)}pp`
                     : r.baseVal === 0
                       ? deltaAbs === 0
                         ? '—'

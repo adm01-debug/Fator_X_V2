@@ -25,6 +25,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Search, FileText, Link as LinkIcon, AlertTriangle, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { semanticSearch, type SemanticSearchResult } from '@/services/searchService';
+import { formatPercent } from '@/lib/format';
 
 const COMO_ENCONTROU: Record<SemanticSearchResult['matched_via'], string> = {
   vector: 'Semelhança vetorial',
@@ -154,7 +155,7 @@ export function VectorSearchResults({ knowledgeBaseId = null }: Props) {
                             : 'bg-muted text-muted-foreground border border-border/40',
                       )}
                     >
-                      Score: {(resultado.similarity * 100).toFixed(1)}%
+                      Score: {formatPercent(resultado.similarity, 1)}
                     </div>
                     <div className="flex items-center gap-1.5 text-meta font-bold text-muted-foreground uppercase tracking-widest">
                       <FileText className="h-3 w-3" />

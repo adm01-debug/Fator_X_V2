@@ -53,6 +53,7 @@ import {
   DATAHUB_DELETE_MESSAGE,
 } from '@/config/datahub-write-lock';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { formatNumber } from '@/lib/format';
 
 const ENTITY_ICONS: Record<string, React.ElementType> = {
   cliente: Users,
@@ -291,7 +292,7 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
             {mapping?.name ?? entityId}
           </h3>
           <Badge variant="secondary" className="text-meta">
-            {total.toLocaleString()} registros
+            {formatNumber(total)} registros
           </Badge>
         </div>
         <div className="flex items-center gap-2">

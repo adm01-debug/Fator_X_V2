@@ -37,6 +37,7 @@ import { browserAgentService, type BrowserSession } from '@/services/browserAgen
 import { PageHeader } from '@/components/shared/PageHeader';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { formatNumber } from '@/lib/format';
 
 const statusBadge = (status: BrowserSession['status']) => {
   const map: Record<
@@ -163,7 +164,7 @@ export default function BrowserAgentPage() {
             <div className="flex items-center gap-3">
               <DollarSign className="h-5 w-5 text-muted-foreground" />
               <div>
-                <p className="text-2xl font-bold">${(totalCostCents / 100).toFixed(2)}</p>
+                <p className="text-2xl font-bold">${formatNumber(totalCostCents / 100, 2)}</p>
                 <p className="text-meta text-muted-foreground">Custo total</p>
               </div>
             </div>
@@ -355,7 +356,9 @@ export default function BrowserAgentPage() {
                     <TableCell className="text-right">
                       {s.steps_count}/{s.max_steps}
                     </TableCell>
-                    <TableCell className="text-right">${(s.cost_cents / 100).toFixed(2)}</TableCell>
+                    <TableCell className="text-right">
+                      ${formatNumber(s.cost_cents / 100, 2)}
+                    </TableCell>
                     <TableCell className="text-right space-x-2">
                       <Button size="sm" variant="ghost" onClick={() => setReplaySession(s)}>
                         Replay
@@ -398,7 +401,7 @@ export default function BrowserAgentPage() {
                 <span className="text-muted-foreground">·</span>
                 <span>{replaySession.steps_count} steps</span>
                 <span className="text-muted-foreground">·</span>
-                <span>${(replaySession.cost_cents / 100).toFixed(2)}</span>
+                <span>${formatNumber(replaySession.cost_cents / 100, 2)}</span>
               </div>
               {replaySession.final_result && (
                 <div className="p-3 rounded-md bg-nexus-emerald/10 border border-nexus-emerald/30">

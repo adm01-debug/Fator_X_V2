@@ -165,6 +165,8 @@ jobs:
         run: node scripts/ci/grade-responsiva-ratchet.mjs
       - name: Formato unico ratchet
         run: node scripts/ci/formato-unico-ratchet.mjs
+      - name: Locale fixo ratchet
+        run: node scripts/ci/locale-fixo-ratchet.mjs
       - name: Math.random ratchet
         run: node scripts/ci/math-random-ratchet.mjs
       - name: ADR-006 dual-client ratchet

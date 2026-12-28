@@ -25,6 +25,7 @@ import {
 } from '@/stores/oracleStore';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { formatNumber } from '@/lib/format';
 
 interface OracleHistoryProps {
   onClose?: () => void;
@@ -286,7 +287,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
                     <div className="flex gap-2 mt-2 text-meta text-muted-foreground">
                       <span>💰 ${Number(entry.total_cost_usd || 0).toFixed(4)}</span>
                       <span>⏱️ {((entry.total_latency_ms || 0) / 1000).toFixed(1)}s</span>
-                      <span>📊 {entry.total_tokens?.toLocaleString()} tokens</span>
+                      <span>📊 {formatNumber(entry.total_tokens)} tokens</span>
                     </div>
                   </div>
                 )}

@@ -26,6 +26,7 @@ import { fetchOracleHistory, type OracleHistoryEntry } from '@/lib/oracleHistory
 import { getOracleStats } from '@/services/oracleService';
 import { ORACLE_MODES, type OracleMode } from '@/stores/oracleStore';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { formatNumber, formatPercent } from '@/lib/format';
 
 interface ModeMetrics {
   mode: string;
@@ -164,19 +165,19 @@ export function OracleAnalyticsPanel() {
               {
                 icon: <DollarSign className="h-4 w-4" />,
                 label: 'Custo Total',
-                value: `$${totals.totalCost.toFixed(4)}`,
+                value: `$${formatNumber(totals.totalCost, 4)}`,
                 cls: 'text-nexus-emerald',
               },
               {
                 icon: <TrendingUp className="h-4 w-4" />,
                 label: 'Confiança',
-                value: `${totals.avgConfidence.toFixed(0)}%`,
+                value: `${formatPercent(totals.avgConfidence, 0, 'cem')}`,
                 cls: 'text-nexus-purple',
               },
               {
                 icon: <Clock className="h-4 w-4" />,
                 label: 'Latência',
-                value: `${totals.avgLatencyS.toFixed(1)}s`,
+                value: `${formatNumber(totals.avgLatencyS, 1)}s`,
                 cls: 'text-nexus-amber',
               },
             ].map((stat) => (
@@ -209,7 +210,7 @@ export function OracleAnalyticsPanel() {
                     {ORACLE_MODES[totals.bestMode.mode as OracleMode]?.label ??
                       totals.bestMode.mode}
                     <span className="text-meta text-primary font-mono ml-3 px-2 py-0.5 rounded bg-primary/10">
-                      {totals.bestMode.avg_confidence.toFixed(0)}% AVG Confiança
+                      {formatPercent(totals.bestMode.avg_confidence, 0, 'cem')} AVG Confiança
                     </span>
                   </p>
                 </div>
@@ -283,14 +284,14 @@ export function OracleAnalyticsPanel() {
                                     : 'hsl(var(--nexus-red))',
                             }}
                           >
-                            {m.avg_confidence.toFixed(0)}%
+                            {formatPercent(m.avg_confidence, 0, 'cem')}
                           </Badge>
                         </TableCell>
                         <TableCell className="text-right py-3 px-2 font-mono font-bold text-foreground/80">
-                          ${m.total_cost.toFixed(4)}
+                          ${formatNumber(m.total_cost, 4)}
                         </TableCell>
                         <TableCell className="text-right py-3 px-2 font-mono font-bold text-nexus-amber">
-                          {m.avg_latency_s.toFixed(1)}s
+                          {formatNumber(m.avg_latency_s, 1)}s
                         </TableCell>
                       </TableRow>
                     );

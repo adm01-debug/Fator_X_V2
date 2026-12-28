@@ -11,6 +11,7 @@ import {
 } from '@/services/executionHistoryService';
 import { toast } from 'sonner';
 import { ExecutionTimelineDialog } from './ExecutionTimelineDialog';
+import { formatNumber } from '@/lib/format';
 
 const STATUS_COLORS: Record<string, string> = {
   running: 'bg-nexus-blue/20 text-nexus-blue',
@@ -120,7 +121,7 @@ export function ExecutionHistoryPanel() {
                     {e.status}
                   </Badge>
                   <p className="text-meta text-muted-foreground mt-1">
-                    {e.duration_ms ? `${(e.duration_ms / 1000).toFixed(1)}s` : '...'}
+                    {e.duration_ms ? `${formatNumber(e.duration_ms / 1000, 1)}s` : '...'}
                   </p>
                 </div>
                 <Button

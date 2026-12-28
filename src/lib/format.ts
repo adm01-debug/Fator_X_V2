@@ -7,10 +7,14 @@ function paraData(valor: string | number | Date | null | undefined): Date | null
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
+/** Fuso do sistema: toda data/hora exibida e a de Sao Paulo, independente do computador. */
+const FUSO = 'America/Sao_Paulo';
+
 export function formatDate(valor: string | number | Date | null | undefined): string {
   const d = paraData(valor);
   if (!d) return '—';
   return new Intl.DateTimeFormat('pt-BR', {
+    timeZone: FUSO,
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -21,6 +25,7 @@ export function formatDateTime(valor: string | number | Date | null | undefined)
   const d = paraData(valor);
   if (!d) return '—';
   return new Intl.DateTimeFormat('pt-BR', {
+    timeZone: FUSO,
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -48,6 +53,7 @@ export function formatDateTimeShort(valor: string | number | Date | null | undef
   const d = paraData(valor);
   if (!d) return '—';
   return new Intl.DateTimeFormat('pt-BR', {
+    timeZone: FUSO,
     dateStyle: 'short',
     timeStyle: 'short',
   }).format(d);
@@ -58,6 +64,7 @@ export function formatDateTimeLong(valor: string | number | Date | null | undefi
   const d = paraData(valor);
   if (!d) return '—';
   return new Intl.DateTimeFormat('pt-BR', {
+    timeZone: FUSO,
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -71,9 +78,32 @@ export function formatDateShort(valor: string | number | Date | null | undefined
   const d = paraData(valor);
   if (!d) return '—';
   return new Intl.DateTimeFormat('pt-BR', {
+    timeZone: FUSO,
     day: '2-digit',
     month: '2-digit',
     year: '2-digit',
+  }).format(d);
+}
+
+/** Data curta com a hora local (`25/12/2026, 14:30`), no fuso do sistema. */
+export function formatDateTimeCompact(valor: string | number | Date | null | undefined): string {
+  const d = paraData(valor);
+  if (!d) return '—';
+  return new Intl.DateTimeFormat('pt-BR', {
+    timeZone: FUSO,
+    dateStyle: 'short',
+    timeStyle: 'short',
+  }).format(d);
+}
+
+/** So o horario (`14:30`), no fuso do sistema. */
+export function formatTime(valor: string | number | Date | null | undefined): string {
+  const d = paraData(valor);
+  if (!d) return '—';
+  return new Intl.DateTimeFormat('pt-BR', {
+    timeZone: FUSO,
+    hour: '2-digit',
+    minute: '2-digit',
   }).format(d);
 }
 

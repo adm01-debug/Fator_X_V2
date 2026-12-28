@@ -58,6 +58,7 @@ import {
 } from '@/services/skillbookAuditService';
 import { toast } from 'sonner';
 import { MetricCard } from '@/components/shared/MetricCard';
+import { formatNumber } from '@/lib/format';
 
 const relTime = (iso: string) =>
   formatDistanceToNow(new Date(iso), { addSuffix: true, locale: ptBR });
@@ -298,7 +299,7 @@ export default function SkillbookAuditPage() {
           compact
           icon={DollarSign}
           title="Custo total (USD)"
-          value={`$${stats.totalCost.toFixed(2)}`}
+          value={`$${formatNumber(stats.totalCost, 2)}`}
           tone="warning"
           loading={isLoading}
           className="col-span-2 md:col-span-1"
@@ -647,7 +648,7 @@ export default function SkillbookAuditPage() {
                         />
                         <InlineStat
                           label="Custo"
-                          value={`$${row.totalCostUsd.toFixed(2)}`}
+                          value={`$${formatNumber(row.totalCostUsd, 2)}`}
                           icon={DollarSign}
                         />
                       </div>

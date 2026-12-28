@@ -43,6 +43,7 @@ import { logger } from '@/lib/logger';
 import { toast } from 'sonner';
 import type { DbRow } from '@/types/dbRow';
 import { MetricCard } from '@/components/shared/MetricCard';
+import { formatNumber } from '@/lib/format';
 
 interface TraceRecord {
   trace_id: string;
@@ -281,19 +282,14 @@ export default function TracesTimelinePage() {
         <MetricCard
           compact
           title="Custo total"
-          value={`$${totals.cost.toFixed(4)}`}
+          value={`$${formatNumber(totals.cost, 4)}`}
           icon={DollarSign}
         />
-        <MetricCard
-          compact
-          title="Tokens"
-          value={totals.tokens.toLocaleString('pt-BR')}
-          icon={TrendingUp}
-        />
+        <MetricCard compact title="Tokens" value={formatNumber(totals.tokens)} icon={TrendingUp} />
         <MetricCard
           compact
           title="Latência p95"
-          value={`${totals.p95.toFixed(0)}ms`}
+          value={`${formatNumber(totals.p95, 0)}ms`}
           icon={Clock}
         />
         <MetricCard
@@ -337,7 +333,7 @@ export default function TracesTimelinePage() {
                     />
                   </div>
                   <div className="text-meta text-muted-foreground">
-                    {k.avgMs.toFixed(0)}ms média
+                    {formatNumber(k.avgMs, 0)}ms média
                   </div>
                 </button>
               ))}
@@ -414,7 +410,7 @@ export default function TracesTimelinePage() {
               <div>
                 <div className="flex items-center justify-between text-meta text-muted-foreground mb-1">
                   <span>Custo min</span>
-                  <span className="font-mono">${minCost.toFixed(4)}</span>
+                  <span className="font-mono">${formatNumber(minCost, 4)}</span>
                 </div>
                 <Slider
                   value={[minCost * 10000]}
@@ -483,13 +479,13 @@ export default function TracesTimelinePage() {
                         {t.duration_ms}ms
                       </span>
                       <span className="flex items-center gap-1">
-                        <DollarSign className="h-2.5 w-2.5" />${t.cost_usd.toFixed(5)}
+                        <DollarSign className="h-2.5 w-2.5" />${formatNumber(t.cost_usd, 5)}
                       </span>
                       <span className="flex items-center gap-1">
                         <Zap className="h-2.5 w-2.5" />
                         {t.span_count}
                       </span>
-                      {t.tokens > 0 && <span>{t.tokens.toLocaleString('pt-BR')} tk</span>}
+                      {t.tokens > 0 && <span>{formatNumber(t.tokens)} tk</span>}
                     </div>
                     {t.has_error && t.error_message && (
                       <div className="text-meta text-destructive italic mt-1 truncate">
@@ -573,8 +569,11 @@ export default function TracesTimelinePage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-meta">
                     <DetailMetric label="Duration" value={`${selected.duration_ms}ms`} />
                     <DetailMetric label="Spans" value={selected.span_count.toString()} />
-                    <DetailMetric label="Total cost" value={`$${selected.cost_usd.toFixed(6)}`} />
-                    <DetailMetric label="Tokens" value={selected.tokens.toLocaleString('pt-BR')} />
+                    <DetailMetric
+                      label="Total cost"
+                      value={`$${formatNumber(selected.cost_usd, 6)}`}
+                    />
+                    <DetailMetric label="Tokens" value={formatNumber(selected.tokens)} />
                     <DetailMetric label="Status" value={selected.status} />
                     <DetailMetric
                       label="Errors"

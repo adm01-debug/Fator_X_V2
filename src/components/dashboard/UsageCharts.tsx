@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { useNavigate } from 'react-router-dom';
 import { TooltipExtraSection } from '@/components/charts/types';
 import type { DbRow } from '@/types/dbRow';
+import { formatNumber } from '@/lib/format';
 
 interface UsageRow {
   date: string;
@@ -266,7 +267,7 @@ export function UsageCharts({ data }: UsageChartsProps) {
           height={240}
           margin={{ top: 10, right: 10, left: -10, bottom: 0 }}
           yFormatter={(v) => `$${v}`}
-          tooltipFormatter={(v) => `$${v.toFixed(4)}`}
+          tooltipFormatter={(v) => `$${formatNumber(v, 4)}`}
           showLegend={compareCost}
           onBarClick={handleDrilldown}
           series={[
@@ -345,7 +346,7 @@ export function UsageCharts({ data }: UsageChartsProps) {
           xKey="label"
           height={240}
           margin={{ top: 10, right: 10, left: -10, bottom: 0 }}
-          yFormatter={(v) => (v >= 1000 ? `${(v / 1000).toFixed(0)}k` : String(v))}
+          yFormatter={(v) => (v >= 1000 ? `${formatNumber(v / 1000, 0)}k` : String(v))}
           showLegend
           onBarClick={handleDrilldown}
           series={[

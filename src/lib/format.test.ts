@@ -4,6 +4,7 @@ const NBSP = String.fromCharCode(160);
 import {
   formatDate,
   formatDateTime,
+  formatDateTimeCompact,
   formatDateTimeLong,
   formatDateTimeShort,
   formatDateShort,
@@ -12,6 +13,7 @@ import {
   formatNumber,
   formatPercent,
   formatRelative,
+  formatTime,
 } from '@/lib/format';
 
 describe('formatos unicos do sistema', () => {
@@ -67,5 +69,13 @@ describe('formatos unicos do sistema', () => {
   it('numero com casas fixas', () => {
     expect(formatNumber(1234.5, 2)).toBe('1.234,50');
     expect(formatNumber(1234.56)).toBe('1.235');
+  });
+
+  it('so o horario, no fuso de Sao Paulo', () => {
+    expect(formatTime('2026-12-25T17:00:00Z')).toBe('14:00');
+  });
+
+  it('data e hora compactas no fuso do sistema', () => {
+    expect(formatDateTimeCompact('2026-12-25T17:00:00Z')).toBe('25/12/2026, 14:00');
   });
 });

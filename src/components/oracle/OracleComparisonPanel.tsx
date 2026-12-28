@@ -26,6 +26,7 @@ import {
   type OracleMode,
   type OracleResult,
 } from '@/stores/oracleStore';
+import { formatNumber } from '@/lib/format';
 
 interface ComparisonRun {
   mode: OracleMode;
@@ -305,13 +306,13 @@ export function OracleComparisonPanel() {
               {
                 icon: <DollarSign className="h-4 w-4" />,
                 label: 'Custo Total',
-                value: `$${aggregate.cost.toFixed(4)}`,
+                value: `$${formatNumber(aggregate.cost, 4)}`,
                 cls: 'text-nexus-emerald',
               },
               {
                 icon: <Hash className="h-4 w-4" />,
                 label: 'Volume Tokens',
-                value: aggregate.tokens.toLocaleString(),
+                value: formatNumber(aggregate.tokens),
                 cls: 'text-foreground',
               },
               {

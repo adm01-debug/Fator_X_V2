@@ -51,6 +51,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useAgents, useWorkspaceId } from '@/hooks/use-data';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { formatNumber } from '@/lib/format';
 import {
   useEvalDatasets,
   useEvalRuns,
@@ -267,7 +268,7 @@ export default function AgentEvalsPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold">{summary.avgLatency.toFixed(0)}ms</p>
+            <p className="text-2xl font-bold">{formatNumber(summary.avgLatency, 0)}ms</p>
           </CardContent>
         </Card>
         <Card>
@@ -278,7 +279,7 @@ export default function AgentEvalsPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold">${summary.avgCost.toFixed(4)}</p>
+            <p className="text-2xl font-bold">${formatNumber(summary.avgCost, 4)}</p>
           </CardContent>
         </Card>
       </div>

@@ -24,6 +24,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAgent } from '@/hooks/use-data';
 import type { ExecutionGroup } from '@/services/agentTracesService';
+import { formatNumber } from '@/lib/format';
 
 interface Props {
   agentId: string;
@@ -222,20 +223,22 @@ export function AgentContextPanel({ agentId, executions, loading }: Props) {
           </div>
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-2">
             <div>
-              <p className="text-body-sm font-mono tabular-nums">${observed.cost.toFixed(4)}</p>
+              <p className="text-body-sm font-mono tabular-nums">
+                ${formatNumber(observed.cost, 4)}
+              </p>
               <p className="text-meta text-muted-foreground">Custo total</p>
             </div>
             <div>
               <p className="text-body-sm font-mono tabular-nums">
                 {observed.tokens >= 1000
-                  ? `${(observed.tokens / 1000).toFixed(1)}k`
+                  ? `${formatNumber(observed.tokens / 1000, 1)}k`
                   : observed.tokens}
               </p>
               <p className="text-meta text-muted-foreground">Tokens</p>
             </div>
             <div>
               <p className="text-body-sm font-mono tabular-nums">
-                ${observed.avgCostPerRun.toFixed(4)}
+                ${formatNumber(observed.avgCostPerRun, 4)}
               </p>
               <p className="text-meta text-muted-foreground flex items-center gap-0.5">
                 <TrendingUp className="h-2.5 w-2.5" aria-hidden /> Média/exec

@@ -29,6 +29,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { formatNumber } from '@/lib/format';
 
 interface Row {
   workspace_id: string | null;
@@ -144,7 +145,9 @@ export default function LlmCostByCallerPage() {
           <CardHeader>
             <CardTitle className="text-body-sm">Custo total</CardTitle>
           </CardHeader>
-          <CardContent className="text-2xl font-semibold">${totals.cost.toFixed(4)}</CardContent>
+          <CardContent className="text-2xl font-semibold">
+            ${formatNumber(totals.cost, 4)}
+          </CardContent>
         </Card>
       </div>
 
@@ -196,7 +199,9 @@ export default function LlmCostByCallerPage() {
                       <TableCell className="py-2 pr-4">
                         {r.tokens.toLocaleString('pt-BR')}
                       </TableCell>
-                      <TableCell className="py-2 pr-4 font-medium">${r.cost.toFixed(4)}</TableCell>
+                      <TableCell className="py-2 pr-4 font-medium">
+                        ${formatNumber(r.cost, 4)}
+                      </TableCell>
                       <TableCell className="py-2 pr-4 text-muted-foreground">
                         {totals.cost > 0 ? ((r.cost / totals.cost) * 100).toFixed(1) : '0.0'}%
                       </TableCell>

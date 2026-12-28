@@ -53,6 +53,7 @@ import {
 import { downloadMarkdown, openPrintablePdf } from '@/lib/workflows/exportTimeTravelReport';
 import { toast } from 'sonner';
 import { handleKeyboardClick } from '@/lib/a11y';
+import { formatNumber } from '@/lib/format';
 
 // ──────── Types ────────
 
@@ -80,17 +81,17 @@ const STATUS_CONFIG: Record<string, { icon: typeof CheckCircle2; color: string; 
 
 function formatDuration(ms: number): string {
   if (ms < 1000) return `${ms}ms`;
-  if (ms < 60000) return `${(ms / 1000).toFixed(1)}s`;
+  if (ms < 60000) return `${formatNumber(ms / 1000, 1)}s`;
   return `${Math.floor(ms / 60000)}m ${Math.round((ms % 60000) / 1000)}s`;
 }
 
 function formatCost(usd: number): string {
-  if (usd < 0.01) return `$${usd.toFixed(4)}`;
-  return `$${usd.toFixed(2)}`;
+  if (usd < 0.01) return `$${formatNumber(usd, 4)}`;
+  return `$${formatNumber(usd, 2)}`;
 }
 
 function formatTokens(tokens: number): string {
-  if (tokens > 1000) return `${(tokens / 1000).toFixed(1)}K`;
+  if (tokens > 1000) return `${formatNumber(tokens / 1000, 1)}K`;
   return String(tokens);
 }
 

@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { RefreshCcw, Shield, Zap, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { RETRY_PRESETS, DEFAULT_CIRCUIT_CONFIG } from '@/services/retryEngineService';
+import { formatNumber } from '@/lib/format';
 
 const PRESET_META: Record<string, { label: string; icon: React.ReactNode; description: string }> = {
   aggressive: {
@@ -102,13 +103,13 @@ export function RetryEnginePanel() {
             </div>
             <div>
               <p className="text-title-sm font-heading font-bold text-foreground">
-                {(preset.max_delay_ms / 1000).toFixed(0)}s
+                {formatNumber(preset.max_delay_ms / 1000, 0)}s
               </p>
               <p className="text-meta text-muted-foreground">Delay máximo</p>
             </div>
             <div>
               <p className="text-title-sm font-heading font-bold text-foreground">
-                {(preset.timeout_ms / 1000).toFixed(0)}s
+                {formatNumber(preset.timeout_ms / 1000, 0)}s
               </p>
               <p className="text-meta text-muted-foreground">Timeout</p>
             </div>
@@ -153,7 +154,7 @@ export function RetryEnginePanel() {
           </div>
           <div>
             <p className="text-title-sm font-heading font-bold text-foreground">
-              {(DEFAULT_CIRCUIT_CONFIG.timeout_ms / 1000).toFixed(0)}s
+              {formatNumber(DEFAULT_CIRCUIT_CONFIG.timeout_ms / 1000, 0)}s
             </p>
             <p className="text-meta text-muted-foreground">Timeout reset</p>
           </div>

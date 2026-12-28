@@ -15,6 +15,7 @@ import { Loader2, FlaskConical, Trophy } from 'lucide-react';
 import { toast } from 'sonner';
 import { invokeRagRerank } from '@/services/ragPipelineService';
 import { toastError } from '@/lib/feedback';
+import { formatPercent } from '@/lib/format';
 
 interface RerankedItem {
   chunk: Record<string, unknown>;
@@ -139,7 +140,7 @@ export function RagRerankTestDialog() {
                         <div className="flex items-center gap-1 shrink-0">
                           {i === 0 && <Trophy className="h-3.5 w-3.5 text-nexus-amber" />}
                           <span className="text-meta font-mono text-primary">
-                            {(r.relevance_score * 100).toFixed(1)}%
+                            {formatPercent(r.relevance_score, 1)}
                           </span>
                         </div>
                       </div>
