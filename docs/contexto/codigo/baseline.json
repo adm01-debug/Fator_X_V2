@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a52256e2cf017153c856589f13b412f2c4d31a68",
+  "commit": "856807872cda1f85c83981bebdcb33a7451a66fd",
   "branch": "main",
-  "data_commit": "2026-12-27T21:32:51Z",
+  "data_commit": "2026-12-28T06:45:42Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "8568078",
+    "data": "2026-12-28",
+    "assunto": "chore: atualiza o grafo do Graphify [auto] (#697)"
+   },
    {
     "sha": "a52256e",
     "data": "2026-12-27",
@@ -126,11 +131,6 @@
     "sha": "e138fd3",
     "data": "2026-12-22",
     "assunto": "infra: regera o grafo do Graphify todo dia e entrega por PR (#596)"
-   },
-   {
-    "sha": "0624902",
-    "data": "2026-12-22",
-    "assunto": "fix(telemetria): traz de volta a telemetria das 86 edges (#591) (#595)"
    }
   ],
   "arquivos_mudados_7d": 604,
@@ -309,7 +309,7 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 5
+    "commits": 6
    }
   ]
  },

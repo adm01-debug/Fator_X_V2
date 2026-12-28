@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "a52256e2cf017153c856589f13b412f2c4d31a68",
+  "sha": "856807872cda1f85c83981bebdcb33a7451a66fd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-27 21:38 UTC",
+  "generated_at": "2026-12-28 07:15 UTC",
   "files_total": 2596,
   "code_files": 2282,
   "code_lines": 446053
@@ -229636,10 +229636,20 @@
   }
  },
  "git": {
-  "sha": "a52256e2cf017153c856589f13b412f2c4d31a68",
+  "sha": "856807872cda1f85c83981bebdcb33a7451a66fd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "8568078",
+    "date": "2026-12-28",
+    "author": "github-actions[bot]",
+    "subject": "chore: atualiza o grafo do Graphify [auto] (#697)",
+    "files": [
+     "graphify-out/GRAPH_REPORT.md",
+     "graphify-out/manifest.json"
+    ]
+   },
    {
     "sha": "a52256e",
     "date": "2026-12-27",
@@ -230691,15 +230701,6 @@
      "supabase/deployment-manifest.json",
      "supabase/functions/agent-workflow-runner/index.ts"
     ]
-   },
-   {
-    "sha": "a13ba66",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "fix(ci): declara datahub_sync_state no baseline de inquilino (#580)",
-    "files": [
-     "scripts/ci/policy-tenant-baseline.json"
-    ]
    }
   ],
   "hot_files": [
@@ -230709,11 +230710,11 @@
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
-    6
+    7
    ],
    [
     "graphify-out/manifest.json",
-    6
+    7
    ],
    [
     "supabase/functions/datahub-query/index.ts",
