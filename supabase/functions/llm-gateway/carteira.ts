@@ -156,6 +156,12 @@ const CHAVE_DA_PLATAFORMA: Record<string, string> = {
   hermes: HERMES_API_KEY_ENV,
 };
 
+// O teste importa este arquivo fora do Deno, onde o nome global não existe.
+const lerEnvDoServidor = (nome: string): string | undefined =>
+  (globalThis as { Deno?: { env: { get: (nome: string) => string | undefined } } }).Deno?.env.get(
+    nome,
+  );
+
 /**
  * Põe na frente da cadeia o provedor e o modelo escolhidos pelo gestor de TI. A cadeia de sempre
  * continua atrás, como reserva. Sem escolha, nada muda.
@@ -166,7 +172,7 @@ const CHAVE_DA_PLATAFORMA: Record<string, string> = {
 export function aplicarEscolha<T extends EloDeProvedor>(
   cadeia: T[],
   carteira: RespostaDaCarteira | undefined,
-  lerEnv: (nome: string) => string | undefined = (nome) => Deno.env.get(nome),
+  lerEnv: (nome: string) => string | undefined = lerEnvDoServidor,
 ): Array<T | EloDeProvedor> {
   const provedor = carteira?.provedor;
   const modelo = carteira?.modelo;
