@@ -9,6 +9,7 @@ import { resolveWorkspaceId } from '@/hooks/useCurrentWorkspace';
 import type { Json } from '@/integrations/supabase/types';
 import { invokeTracedFunction } from '@/services/llmGatewayService';
 import { asJson } from '@/lib/supabaseExtended';
+import { getUserPermissions, getUserRole } from '@/services/rbacService';
 
 export async function listApiKeys() {
   const { data, error } = await supabaseExternal
@@ -62,6 +63,22 @@ export async function createApiKey(name: string, scopes: string[] = ['read', 'ex
 
   // Etapa 102 do `docs/qa/04-PLANO.md`: a chave nasce no workspace canonico do usuario.
   const workspaceId = await resolveWorkspaceId(user.id);
+
+  // Auditor/viewer não emitem chave. Passa quem tem `workspace_admin` ou
+  // `settings.api_keys`, e o dono/admin que a RLS de `api_keys` aceita mesmo
+  // sem linha em `user_roles` (`is_workspace_admin`).
+  if (
+    workspaceId &&
+    (await getUserRole(user.id, workspaceId))?.role_key !== 'workspace_admin' &&
+    !(await getUserPermissions(user.id, workspaceId)).has('settings.api_keys')
+  ) {
+    const { data: admin, error: adminError } = await supabaseExternal.rpc('is_workspace_admin', {
+      _user_id: user.id,
+      _workspace_id: workspaceId,
+    });
+    if (adminError) throw adminError;
+    if (admin !== true) throw new Error('Sem permissão para gerar chave de API');
+  }
 
   const { error } = await supabaseExternal.from('api_keys').insert({
     user_id: user.id,
@@ -173,24 +190,17 @@ export async function resolveSecurityAlert(id: string) {
 }
 
 export async function getAuditLog(options?: { userId?: string; limit?: number }) {
-  try {
-    let query = supabaseExternal
-      .from('audit_log_safe')
-      .select('*')
-      .order('created_at', { ascending: false })
-      .limit(options?.limit || 100);
+  let query = supabaseExternal
+    .from('audit_log_safe')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(options?.limit || 100);
 
-    if (options?.userId) query = query.eq('user_id', options.userId);
+  if (options?.userId) query = query.eq('user_id', options.userId);
 
-    const { data, error } = await query;
-    if (error) {
-      logger.warn('Audit log query failed in securityService', { error: error.message });
-      return [];
-    }
-    return (data ?? []) as Array<Record<string, unknown>>;
-  } catch {
-    return [];
-  }
+  const { data, error } = await query;
+  if (error) throw error;
+  return (data ?? []) as Array<Record<string, unknown>>;
 }
 
 /**
@@ -198,7 +208,11 @@ export async function getAuditLog(options?: { userId?: string; limit?: number })
  * A consulta antiga cortava em `limit` e escondia o resto: quem investigava via
  * só o recorte mais recente sem saber que havia mais eventos atrás.
  */
-export async function getAuditLogPage(options?: { userId?: string; limit?: number; offset?: number }) {
+export async function getAuditLogPage(options?: {
+  userId?: string;
+  limit?: number;
+  offset?: number;
+}) {
   const limit = options?.limit || 25;
   const offset = options?.offset || 0;
   let query = supabaseExternal
@@ -522,44 +536,15 @@ export async function getSecurityPosture() {
 
 // ──────── Rate Limiting Stats ────────
 
+/**
+ * `audit_log` não guarda endpoint nem bloqueio, então só o volume de ações é
+ * real aqui. Estouros por endpoint vêm de `rateLimitInsightsService`.
+ */
 export async function getRateLimitStats() {
-  try {
-    const { data, error } = await supabaseExternal
-      .from('audit_log')
-      .select('action')
-      .gte('created_at', new Date(Date.now() - 60000).toISOString())
-      .limit(100);
-    if (error) throw error;
-    const eps: Record<string, { total: number; blocked: number }> = {};
-    ((data ?? []) as unknown[]).forEach((row) => {
-      const r = row as { endpoint?: string; blocked?: boolean };
-      const ep = r.endpoint ?? 'unknown';
-      if (!eps[ep]) eps[ep] = { total: 0, blocked: 0 };
-      eps[ep].total++;
-      if (r.blocked) eps[ep].blocked++;
-    });
-    return [
-      {
-        name: 'API Requests',
-        current: Object.values(eps).reduce((s, e) => s + e.total, 0),
-        max: 1000,
-        unit: '/min',
-      },
-      { name: 'LLM Calls', current: eps['llm-gateway']?.total ?? 0, max: 200, unit: '/min' },
-      { name: 'File Uploads', current: eps['rag-ingest']?.total ?? 0, max: 50, unit: '/hora' },
-      {
-        name: 'Blocked',
-        current: Object.values(eps).reduce((s, e) => s + e.blocked, 0),
-        max: 100,
-        unit: '/min',
-      },
-    ];
-  } catch {
-    return [
-      { name: 'API Requests', current: 0, max: 1000, unit: '/min' },
-      { name: 'LLM Calls', current: 0, max: 200, unit: '/min' },
-      { name: 'File Uploads', current: 0, max: 50, unit: '/hora' },
-      { name: 'Blocked', current: 0, max: 100, unit: '/min' },
-    ];
-  }
+  const { count, error } = await supabaseExternal
+    .from('audit_log')
+    .select('*', { count: 'exact', head: true })
+    .gte('created_at', new Date(Date.now() - 60000).toISOString());
+  if (error) throw error;
+  return [{ name: 'Ações registradas', current: count ?? 0, unit: '/min' }];
 }

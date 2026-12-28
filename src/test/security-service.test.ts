@@ -66,6 +66,32 @@ describe('securityService', () => {
   });
 
   describe('createApiKey', () => {
+    beforeEach(() => {
+      ext.setTableResult('user_roles', { data: { role_key: 'workspace_admin' }, error: null });
+    });
+
+    it.each(['auditor', 'viewer'])('papel %s não gera chave nem grava nada', async (papel) => {
+      ext.setTableResult('workspace_members', { data: { workspace_id: 'ws-1' }, error: null });
+      ext.setTableResult('workspaces', { data: { id: 'ws-1' }, error: null });
+      ext.setTableResult('user_roles', { data: { role_key: papel }, error: null });
+      ext.setTableResult('roles', { data: { id: 'r-1' }, error: null });
+      ext.setTableResult('role_permissions', { data: [], error: null });
+      const { createApiKey } = await import('@/services/securityService');
+
+      await expect(createApiKey('x')).rejects.toThrow('Sem permissão');
+      expect(ext.calls.insert).not.toHaveBeenCalled();
+    });
+
+    it('dono do workspace sem linha em user_roles gera a chave, como a RLS aceita', async () => {
+      ext.setTableResult('workspace_members', { data: { workspace_id: 'ws-1' }, error: null });
+      ext.setTableResult('user_roles', { data: null, error: null });
+      ext.setRpcResult('is_workspace_admin', { data: true, error: null });
+      const { createApiKey } = await import('@/services/securityService');
+
+      await createApiKey('x');
+      expect(ext.calls.insert).toHaveBeenCalled();
+    });
+
     it('grava apenas o hash e o prefixo, devolvendo a chave crua uma única vez', async () => {
       const { createApiKey } = await import('@/services/securityService');
       const result = await createApiKey('CI Token', ['read']);
@@ -133,16 +159,18 @@ describe('securityService', () => {
   describe('getSecurityEvents', () => {
     it('lê a tabela security_events com a severidade real, sem inventar "info"', async () => {
       ext.setTableResult('security_events', {
-        data: [{
-          id: 'e1',
-          event_type: 'lgpd_delete_data',
-          severity: 'critical',
-          user_id: 'u-1',
-          workspace_id: 'w-1',
-          ip_address: '203.0.113.7',
-          details: { scope: 'memories' },
-          created_at: '2026-07-25T00:00:00Z',
-        }],
+        data: [
+          {
+            id: 'e1',
+            event_type: 'lgpd_delete_data',
+            severity: 'critical',
+            user_id: 'u-1',
+            workspace_id: 'w-1',
+            ip_address: '203.0.113.7',
+            details: { scope: 'memories' },
+            created_at: '2026-07-25T00:00:00Z',
+          },
+        ],
         error: null,
       });
       const { getSecurityEvents } = await import('@/services/securityService');
@@ -181,10 +209,10 @@ describe('securityService', () => {
       expect(ext.calls.limit).toHaveBeenCalledWith(100);
     });
 
-    it('devolve lista vazia quando a consulta falha', async () => {
+    it('propaga o erro em vez de fingir trilha vazia', async () => {
       ext.setTableResult('audit_log_safe', { data: null, error: { message: 'denied' } });
       const { getAuditLog } = await import('@/services/securityService');
-      expect(await getAuditLog()).toEqual([]);
+      await expect(getAuditLog()).rejects.toMatchObject({ message: 'denied' });
     });
   });
 

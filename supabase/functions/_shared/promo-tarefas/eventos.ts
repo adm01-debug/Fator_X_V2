@@ -7,7 +7,14 @@
  * todo recebedor recusa evento sem assinatura válida.
  */
 import { cabecalhosAssinados } from './assinatura.ts';
-import { json, lerPostAssinado, UUID } from './http.ts';
+import { json, lerPostAssinado } from './http.ts';
+import { EventosInboxContracts } from '../contracts.ts';
+import {
+  buildValidationErrorBody,
+  sanitizeValidationFields,
+  type ValidationFieldIssue,
+} from '../cors.ts';
+import { formatZodErrors } from '../validation.ts';
 
 export interface Envelope {
   evento_id: string;
@@ -19,33 +26,38 @@ export interface Envelope {
   dados: Record<string, unknown>;
 }
 
-const TIPO = /^[a-z0-9_]+(\.[a-z0-9_]+)+$/;
-const NOME_ID = /^[a-z][a-z0-9]*(_[a-z0-9]+)*_id$/;
-
-/** Valida o corpo recebido e devolve o envelope, ou o motivo da recusa. */
-export function lerEnvelope(corpo: Record<string, unknown>): { envelope: Envelope } | { erro: string } {
-  const { evento_id, tipo, origem, ocorrido_em, versao } = corpo;
-  const ids = corpo.ids ?? {};
-  const dados = corpo.dados ?? {};
-  if (typeof evento_id !== 'string' || !UUID.test(evento_id)) return { erro: 'evento_id_invalido' };
-  if (typeof tipo !== 'string' || !TIPO.test(tipo)) return { erro: 'tipo_invalido' };
-  if (typeof dados !== 'object' || dados === null || Array.isArray(dados)) return { erro: 'dados_invalidos' };
-  if (typeof ids !== 'object' || ids === null || Array.isArray(ids)) return { erro: 'ids_invalidos' };
-  for (const [k, v] of Object.entries(ids)) {
-    if (!NOME_ID.test(k) || typeof v !== 'string') return { erro: 'ids_invalidos' };
+/**
+ * Valida o corpo recebido e devolve o envelope, ou os campos recusados.
+ *
+ * Era uma bateria de `typeof`/regex que devolvia só o PRIMEIRO motivo
+ * (`'evento_id_invalido'`) e virava um 400 `{ erro }` sem `fields` nem CORS —
+ * fora do contrato 422 que as outras edges falam. As regras são as mesmas,
+ * agora declaradas em `EventosInboxContracts` (`_shared/contracts.ts`), que
+ * lista TODOS os campos recusados de uma vez e aceita `x-api-version`.
+ */
+export function lerEnvelope(
+  corpo: Record<string, unknown>,
+  versaoContrato: 'v1' | 'v2' = 'v1',
+): { envelope: Envelope } | { erro: string; fields: ValidationFieldIssue[] } {
+  const r = EventosInboxContracts[versaoContrato].safeParse(corpo);
+  if (!r.success) {
+    const fields = formatZodErrors(r.error);
+    // Deriva do campo JÁ saneado: o caminho cru do Zod inclui a chave vinda do
+    // payload (`ids` é z.record), e `erro` vai no MESMO corpo que `fields[]`.
+    // Montar daqui fazia o `erro` entregar a chave que o `(invalid)` esconde.
+    const saneado = sanitizeValidationFields(fields);
+    return { erro: `${saneado[0]?.field ?? '(root)'}_invalido`, fields };
   }
-  if (ocorrido_em != null && (typeof ocorrido_em !== 'string' || Number.isNaN(Date.parse(ocorrido_em)))) {
-    return { erro: 'ocorrido_em_invalido' };
-  }
+  const d = r.data as Record<string, unknown>;
   return {
     envelope: {
-      evento_id,
-      tipo,
-      versao: typeof versao === 'number' ? versao : 1,
-      origem: typeof origem === 'string' ? origem : null,
-      ocorrido_em: (ocorrido_em as string | null | undefined) ?? null,
-      ids: ids as Record<string, string>,
-      dados: dados as Record<string, unknown>,
+      evento_id: d.evento_id as string,
+      tipo: d.tipo as string,
+      versao: typeof d.versao === 'number' ? d.versao : 1,
+      origem: typeof d.origem === 'string' ? d.origem : null,
+      ocorrido_em: (d.ocorrido_em as string | null | undefined) ?? null,
+      ids: (d.ids ?? {}) as Record<string, string>,
+      dados: (d.dados ?? {}) as Record<string, unknown>,
     },
   };
 }
@@ -64,7 +76,12 @@ export interface EntregaReservada {
 
 export interface FilaDeSaida {
   reservarLote(limite: number): Promise<EntregaReservada[]>;
-  finalizar(evento_id: string, destino: string, ok: boolean, erro: string | null): Promise<string | null>;
+  finalizar(
+    evento_id: string,
+    destino: string,
+    ok: boolean,
+    erro: string | null,
+  ): Promise<string | null>;
 }
 
 export interface ResumoDespacho {
@@ -115,7 +132,12 @@ export async function despacharLote(opts: {
     if (ok) resumo.entregues++;
     else if (status === 'morto') resumo.mortos++;
     else resumo.falhas++;
-    resumo.detalhes.push({ evento_id: e.evento_id, destino: e.destino, status, ...(erro ? { erro } : {}) });
+    resumo.detalhes.push({
+      evento_id: e.evento_id,
+      destino: e.destino,
+      status,
+      ...(erro ? { erro } : {}),
+    });
   }
   return resumo;
 }
@@ -138,9 +160,13 @@ export function criarHandlerDespachante(opts: {
   return async (req) => {
     if (req.method !== 'POST') return json({ erro: 'metodo_nao_permitido' }, 405);
     if (!opts.segredoCron) return json({ erro: 'sem_segredo' }, 500);
-    if (!iguais(req.headers.get('x-cron-secret') ?? '', opts.segredoCron)) return json({ erro: 'nao_autorizado' }, 401);
+    if (!iguais(req.headers.get('x-cron-secret') ?? '', opts.segredoCron))
+      return json({ erro: 'nao_autorizado' }, 401);
     try {
-      return json({ ok: true, ...(await despacharLote({ fila: opts.fila, segredoDe: opts.segredoDe, fetch: opts.fetch })) });
+      return json({
+        ok: true,
+        ...(await despacharLote({ fila: opts.fila, segredoDe: opts.segredoDe, fetch: opts.fetch })),
+      });
     } catch (erro) {
       (opts.logErro ?? console.error)('eventos-despachante: falha', erro);
       return json({ erro: 'falha_interna' }, 500);
@@ -165,8 +191,14 @@ export function criarHandlerRecebedor(opts: {
   return async (req) => {
     const lido = await lerPostAssinado(req, opts.segredos, opts.agoraMs?.());
     if ('resposta' in lido) return lido.resposta;
-    const r = lerEnvelope(lido.corpo);
-    if ('erro' in r) return json({ erro: r.erro }, 400);
+    const versao = req.headers.get('x-api-version') === 'v2' ? 'v2' : 'v1';
+    const r = lerEnvelope(lido.corpo, versao);
+    if ('erro' in r) {
+      // 422 canônico (mesmo corpo do `parseBody`), mantendo `erro` para quem já
+      // lê esse campo hoje. 400 -> 422 não muda o comportamento do remetente:
+      // `despacharLote` só considera entregue o 2xx (eventos.ts, `ok = 2xx`).
+      return json({ ...buildValidationErrorBody(r.fields), erro: r.erro }, 422);
+    }
     try {
       const novo = await opts.caixa.receber(r.envelope);
       return json({ ok: true, repetido: !novo });
@@ -197,13 +229,18 @@ export interface ClienteRpcEventos {
 export function criarFilaSupabase(cliente: ClienteRpcEventos): FilaDeSaida {
   return {
     async reservarLote(limite) {
-      const { data, error } = await cliente.rpc<EntregaReservada[]>('eventos_reservar_lote', { p_limite: limite });
+      const { data, error } = await cliente.rpc<EntregaReservada[]>('eventos_reservar_lote', {
+        p_limite: limite,
+      });
       if (error) throw error;
       return (data ?? []) as EntregaReservada[];
     },
     async finalizar(evento_id, destino, ok, erro) {
       const { data, error } = await cliente.rpc<string>('eventos_finalizar', {
-        p_evento_id: evento_id, p_destino: destino, p_ok: ok, p_erro: erro,
+        p_evento_id: evento_id,
+        p_destino: destino,
+        p_ok: ok,
+        p_erro: erro,
       });
       if (error) throw error;
       return (data ?? null) as string | null;
@@ -215,8 +252,12 @@ export function criarCaixaSupabase(cliente: ClienteRpcEventos): CaixaDeEntrada {
   return {
     async receber(e) {
       const { data, error } = await cliente.rpc<boolean>('eventos_receber', {
-        p_evento_id: e.evento_id, p_tipo: e.tipo, p_origem: e.origem,
-        p_ocorrido_em: e.ocorrido_em ?? null, p_ids: e.ids, p_dados: e.dados,
+        p_evento_id: e.evento_id,
+        p_tipo: e.tipo,
+        p_origem: e.origem,
+        p_ocorrido_em: e.ocorrido_em ?? null,
+        p_ids: e.ids,
+        p_dados: e.dados,
       });
       if (error) throw error;
       return data === true;

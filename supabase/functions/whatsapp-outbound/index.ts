@@ -24,33 +24,18 @@ import {
   getRateLimitIdentifier,
   RATE_LIMITS,
   requireEnv,
+  parseBody,
 } from '../_shared/mod.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { WhatsAppOutboundContracts } from '../_shared/contracts.ts';
 
 // Grupo de trabalho do Zapp: `5511999999999-1234567890@g.us` (passa de 32 chars).
+// As tres expressoes de destino moraram aqui ate a migracao do contrato 422; agora
+// vivem em `WhatsAppOutboundContracts`. Esta fica porque o handler ainda decide
+// provedor por ela (so o Evolution entrega em grupo).
 const GROUP_JID_RE = /^\d[\d-]*@g\.us$/;
-const DIRECT_JID_RE = /^\d+@(s\.whatsapp\.net|c\.us|lid)$/;
-const PHONE_RE = /^\+?\d{10,15}$/;
 
-const WhatsAppTargetSchema = z
-  .string()
-  .min(1)
-  .max(64)
-  .refine((v) => GROUP_JID_RE.test(v) || DIRECT_JID_RE.test(v) || PHONE_RE.test(v), {
-    message: 'Destino invalido: use +5511999999999 ou <id>@g.us',
-  });
-
-const BodySchema = z.object({
-  to: WhatsAppTargetSchema,
-  text: z.string().max(8000).optional(),
-  imageUrl: z.string().url().optional(),
-  documentUrl: z.string().url().optional(),
-  documentFilename: z.string().max(255).optional(),
-  caption: z.string().max(2000).optional(),
-  templateName: z.string().max(255).optional(),
-  templateLanguage: z.string().max(20).optional(),
-  templateParams: z.array(z.string().max(4000)).max(40).optional(),
-});
+type OutboundBody = z.infer<typeof WhatsAppOutboundContracts.v1>;
 
 export type WhatsAppProvider = 'twilio' | 'meta' | 'zapi' | 'evolution';
 
@@ -132,7 +117,7 @@ function sendResult(
   return { ok, provider, message_id, raw_response, error };
 }
 
-async function sendViaTwilio(config: Record<string, string>, body: z.infer<typeof BodySchema>) {
+async function sendViaTwilio(config: Record<string, string>, body: OutboundBody) {
   const sid = config.account_sid;
   const token = config.auth_token;
   const from = config.from_phone;
@@ -161,7 +146,7 @@ async function sendViaTwilio(config: Record<string, string>, body: z.infer<typeo
   return sendResult(true, 'twilio', data.sid ?? null, data);
 }
 
-async function sendViaMeta(config: Record<string, string>, input: z.infer<typeof BodySchema>) {
+async function sendViaMeta(config: Record<string, string>, input: OutboundBody) {
   const phoneNumberId = config.phone_number_id;
   const accessToken = config.access_token;
   if (!phoneNumberId || !accessToken) throw new Error('Meta config incomplete');
@@ -231,7 +216,7 @@ async function sendViaMeta(config: Record<string, string>, input: z.infer<typeof
   return sendResult(true, 'meta', data.messages?.[0]?.id ?? null, data);
 }
 
-async function sendViaZapi(config: Record<string, string>, input: z.infer<typeof BodySchema>) {
+async function sendViaZapi(config: Record<string, string>, input: OutboundBody) {
   const instanceId = config.instance_id;
   const token = config.token;
   if (!instanceId || !token) throw new Error('Z-API config incomplete');
@@ -265,7 +250,7 @@ async function sendViaZapi(config: Record<string, string>, input: z.infer<typeof
   return sendResult(true, 'zapi', data.messageId ?? data.id ?? null, data);
 }
 
-async function sendViaEvolution(config: Record<string, string>, input: z.infer<typeof BodySchema>) {
+async function sendViaEvolution(config: Record<string, string>, input: OutboundBody) {
   const baseUrl = config.base_url;
   const instance = config.instance;
   const apikey = config.apikey;
@@ -304,87 +289,88 @@ async function sendViaEvolution(config: Record<string, string>, input: z.infer<t
   return sendResult(true, 'evolution', data.key?.id ?? null, data);
 }
 
-Deno.serve(handlerComTelemetria('whatsapp-outbound', async (req) => {
-  if (req.method === 'OPTIONS') return handleCorsPreflight(req);
-  const corsHeaders = getCorsHeaders(req);
-  const identifier = getRateLimitIdentifier(req);
-  const rate = await checkRateLimit(identifier, RATE_LIMITS.light);
-  if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
-  if (req.method !== 'POST') return jsonResponse(req, { error: 'method_not_allowed' }, 405);
+Deno.serve(
+  handlerComTelemetria('whatsapp-outbound', async (req) => {
+    if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+    const corsHeaders = getCorsHeaders(req);
+    const identifier = getRateLimitIdentifier(req);
+    const rate = await checkRateLimit(identifier, RATE_LIMITS.light);
+    if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
+    if (req.method !== 'POST') return jsonResponse(req, { error: 'method_not_allowed' }, 405);
 
-  const auth = await authenticateRequest(req, { requireWorkspace: true });
-  if (auth.error) return auth.error;
-  if (!auth.workspaceId) return jsonResponse(req, { error: 'workspace_required' }, 403);
+    const auth = await authenticateRequest(req, { requireWorkspace: true });
+    if (auth.error) return auth.error;
+    if (!auth.workspaceId) return jsonResponse(req, { error: 'workspace_required' }, 403);
 
-  const raw = await req.json().catch(() => null);
-  const parsed = BodySchema.safeParse(raw);
-  if (!parsed.success) {
-    return jsonResponse(
+    // Antes devolvia 400 `{ error: 'Payload inválido', details: fieldErrors }`; agora o
+    // 422 canônico `{ error, code, message, fields[] }`.
+    const { data: parsed, error: validationError } = await parseBody(
       req,
-      { error: 'Payload inválido', details: parsed.error.flatten().fieldErrors },
-      400,
+      WhatsAppOutboundContracts,
+      { defaultVersion: 'v1' },
     );
-  }
+    if (validationError) return validationError;
 
-  try {
-    const supabase = createClient(
-      requireEnv('SUPABASE_URL'),
-      requireEnv('SUPABASE_SERVICE_ROLE_KEY'),
-      { auth: { persistSession: false } },
-    );
-    const providerSecrets = await loadActiveProviderConfig(
-      supabase as unknown as SecretsLookup,
-      auth.workspaceId,
-    );
-
-    // Grupos de trabalho so existem no Zapp Web V2 (Evolution); os outros
-    // provedores nao entregam em JID de grupo e devolveriam erro opaco.
-    if (GROUP_JID_RE.test(parsed.data.to) && providerSecrets.provider !== 'evolution') {
-      return jsonResponse(
-        req,
-        {
-          error: 'grupo_requer_zapp',
-          message: 'Grupo de trabalho so e entregue pelo Zapp Web V2 (provider Evolution).',
-        },
-        400,
+    try {
+      const supabase = createClient(
+        requireEnv('SUPABASE_URL'),
+        requireEnv('SUPABASE_SERVICE_ROLE_KEY'),
+        { auth: { persistSession: false } },
       );
-    }
-
-    // Template aprovado so e entregue pelo Meta. Nos demais provedores o
-    // templateName era aceito e ignorado, e o contato recebia mensagem vazia.
-    if (parsed.data.templateName && providerSecrets.provider !== 'meta') {
-      return jsonResponse(
-        req,
-        {
-          error: 'template_requer_meta',
-          message: 'Template aprovado so e entregue pelo provedor Meta.',
-        },
-        400,
+      const providerSecrets = await loadActiveProviderConfig(
+        supabase as unknown as SecretsLookup,
+        auth.workspaceId,
       );
-    }
 
-    let result;
-    switch (providerSecrets.provider) {
-      case 'twilio':
-        result = await sendViaTwilio(providerSecrets.config, parsed.data);
-        break;
-      case 'meta':
-        result = await sendViaMeta(providerSecrets.config, parsed.data);
-        break;
-      case 'zapi':
-        result = await sendViaZapi(providerSecrets.config, parsed.data);
-        break;
-      case 'evolution':
-        result = await sendViaEvolution(providerSecrets.config, parsed.data);
-        break;
-      default:
-        throw new Error(`Unsupported provider: ${providerSecrets.provider}`);
+      // Grupos de trabalho so existem no Zapp Web V2 (Evolution); os outros
+      // provedores nao entregam em JID de grupo e devolveriam erro opaco.
+      if (GROUP_JID_RE.test(parsed!.to) && providerSecrets.provider !== 'evolution') {
+        return jsonResponse(
+          req,
+          {
+            error: 'grupo_requer_zapp',
+            message: 'Grupo de trabalho so e entregue pelo Zapp Web V2 (provider Evolution).',
+          },
+          400,
+        );
+      }
+
+      // Template aprovado so e entregue pelo Meta. Nos demais provedores o
+      // templateName era aceito e ignorado, e o contato recebia mensagem vazia.
+      if (parsed!.templateName && providerSecrets.provider !== 'meta') {
+        return jsonResponse(
+          req,
+          {
+            error: 'template_requer_meta',
+            message: 'Template aprovado so e entregue pelo provedor Meta.',
+          },
+          400,
+        );
+      }
+
+      let result;
+      switch (providerSecrets.provider) {
+        case 'twilio':
+          result = await sendViaTwilio(providerSecrets.config, parsed!);
+          break;
+        case 'meta':
+          result = await sendViaMeta(providerSecrets.config, parsed!);
+          break;
+        case 'zapi':
+          result = await sendViaZapi(providerSecrets.config, parsed!);
+          break;
+        case 'evolution':
+          result = await sendViaEvolution(providerSecrets.config, parsed!);
+          break;
+        default:
+          throw new Error(`Unsupported provider: ${providerSecrets.provider}`);
+      }
+      return jsonResponse(req, result, result.ok ? 200 : 502);
+    } catch (err) {
+      // A mensagem do erro do provedor carrega URL, token e stack. `errorResponse`
+      // com 5xx troca por texto generico e deixa o detalhe somente no log.
+      const msg = err instanceof Error ? err.message : String(err);
+      return errorResponse(req, msg, 502);
     }
-    return jsonResponse(req, result, result.ok ? 200 : 502);
-  } catch (err) {
-    // A mensagem do erro do provedor carrega URL, token e stack. `errorResponse`
-    // com 5xx troca por texto generico e deixa o detalhe somente no log.
-    const msg = err instanceof Error ? err.message : String(err);
-    return errorResponse(req, msg, 502);
-  }
-}));
+  }),
+);

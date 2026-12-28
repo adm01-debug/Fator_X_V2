@@ -8,29 +8,26 @@
  * Uso típico: quando o retrieval do RAG injeta uma memória no prompt, chame touchMemory
  * fire-and-forget. Para random-recall, cheque a flag `random_recall_enabled` do agente.
  */
-import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
+import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 
-export type MemoryTier = "core" | "active" | "warm" | "cold" | "archive";
+export type MemoryTier = 'core' | 'active' | 'warm' | 'cold' | 'archive';
 
 /** Espelha os thresholds usados por public.recompute_memory_tier() no Postgres. */
 export function computeTier(relevance: number, pinned = false): MemoryTier {
-  if (pinned) return "core";
-  if (relevance >= 3.0) return "core";
-  if (relevance >= 1.5) return "active";
-  if (relevance >= 0.5) return "warm";
-  if (relevance >= 0.1) return "cold";
-  return "archive";
+  if (pinned) return 'core';
+  if (relevance >= 3.0) return 'core';
+  if (relevance >= 1.5) return 'active';
+  if (relevance >= 0.5) return 'warm';
+  if (relevance >= 0.1) return 'cold';
+  return 'archive';
 }
 
 /** Registra acesso à memória (não bloqueia o caller em caso de erro). */
-export async function touchMemory(
-  client: SupabaseClient,
-  memoryId: string,
-): Promise<void> {
+export async function touchMemory(client: SupabaseClient, memoryId: string): Promise<void> {
   try {
-    await client.rpc("touch_memory", { p_id: memoryId });
+    await client.rpc('touch_memory', { p_id: memoryId });
   } catch (e) {
-    console.warn("touchMemory failed", { memoryId, error: (e as Error).message });
+    console.warn('touchMemory failed', { memoryId, error: (e as Error).message });
   }
 }
 
@@ -53,10 +50,10 @@ export async function pickRandomRecall(
 ): Promise<RandomRecallItem | null> {
   if (Math.random() >= probability) return null;
   const { data, error } = await client
-    .from("agent_memories_v2")
-    .select("id, content, memory_type")
-    .eq("agent_id", agentId)
-    .eq("memory_tier", "archive")
+    .from('agent_memories_v2')
+    .select('id, content, memory_type')
+    .eq('agent_id', agentId)
+    .eq('memory_tier', 'archive')
     .limit(50);
   if (error || !data || data.length === 0) return null;
   const pick = data[Math.floor(Math.random() * data.length)] as {
@@ -69,22 +66,22 @@ export async function pickRandomRecall(
 
   // Auditoria fire-and-forget: registra o disparo da serendipidade para observabilidade.
   try {
-    await client.from("audit_events").insert({
-      event_type: "memory.random_recall",
-      severity: "info",
+    await client.from('audit_events').insert({
+      event_type: 'memory.random_recall',
       workspace_id: auditContext?.workspaceId ?? null,
       user_id: auditContext?.userId ?? null,
-      resource_type: "agent_memory",
+      resource_type: 'agent_memory',
       resource_id: pick.id,
       metadata: {
+        severity: 'info',
         agent_id: agentId,
         memory_type: pick.memory_type,
         probability,
-        source: auditContext?.source ?? "pickRandomRecall",
+        source: auditContext?.source ?? 'pickRandomRecall',
       },
     });
   } catch (e) {
-    console.warn("random_recall audit failed", (e as Error).message);
+    console.warn('random_recall audit failed', (e as Error).message);
   }
 
   return {

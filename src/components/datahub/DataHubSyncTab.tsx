@@ -71,32 +71,26 @@ export function DataHubSyncTab() {
   const queryClient = useQueryClient();
   const [syncingAll, setSyncingAll] = useState(false);
 
-  const { data: report, isLoading } = useQuery({
+  const {
+    data: report,
+    isLoading,
+    error: erroLeitura,
+    refetch,
+  } = useQuery({
     queryKey: ['datahub-sync-status'],
     queryFn: async (): Promise<SyncReport> => {
-      try {
-        const { data, error } = await supabaseExternal.functions.invoke('datahub-query', {
-          body: { action: 'sync_status' },
-        });
-        if (error) throw new Error(error.message);
-        const r = data as Record<string, unknown>;
-        return {
-          configured_count: typeof r?.configured_count === 'number' ? r.configured_count : 0,
-          total_records: typeof r?.total_records === 'number' ? r.total_records : 0,
-          synced_records: typeof r?.synced_records === 'number' ? r.synced_records : 0,
-          last_run_at: typeof r?.last_run_at === 'string' ? r.last_run_at : null,
-          statuses: (r?.statuses ?? []) as SyncStatus[],
-        };
-      } catch {
-        // Return empty report instead of throwing — sync infra may not be ready yet
-        return {
-          configured_count: 0,
-          total_records: 0,
-          synced_records: 0,
-          last_run_at: null,
-          statuses: [],
-        };
-      }
+      const { data, error } = await supabaseExternal.functions.invoke('datahub-query', {
+        body: { action: 'sync_status' },
+      });
+      if (error) throw new Error(error.message);
+      const r = data as Record<string, unknown>;
+      return {
+        configured_count: typeof r?.configured_count === 'number' ? r.configured_count : 0,
+        total_records: typeof r?.total_records === 'number' ? r.total_records : 0,
+        synced_records: typeof r?.synced_records === 'number' ? r.synced_records : 0,
+        last_run_at: typeof r?.last_run_at === 'string' ? r.last_run_at : null,
+        statuses: (r?.statuses ?? []) as SyncStatus[],
+      };
     },
     refetchInterval: 30_000,
   });
@@ -104,11 +98,13 @@ export function DataHubSyncTab() {
   const handleSyncAll = async () => {
     setSyncingAll(true);
     try {
-      const { error } = await supabaseExternal.functions.invoke('datahub-query', {
+      const { data, error } = await supabaseExternal.functions.invoke('datahub-query', {
         body: { action: 'sync_to_cerebro' },
       });
       if (error) throw new Error(error.message);
-      toast.success('Sincronização iniciada');
+      const r = data as { ok?: boolean; mensagem?: string } | null;
+      if (r?.ok === false) throw new Error(r.mensagem ?? 'Nenhuma origem respondeu');
+      toast.success(r?.mensagem ?? 'Totais medidos');
       await queryClient.invalidateQueries({ queryKey: ['datahub-sync-status'] });
     } catch (e) {
       toastError('sincronizar', e);
@@ -146,8 +142,8 @@ export function DataHubSyncTab() {
             <Brain className="h-4 w-4 text-primary" /> Sync para Super Cérebro
           </h3>
           <p className="text-meta text-muted-foreground mt-0.5">
-            Sincroniza dados dos 5 bancos do DataHub para o knowledge graph do Super Cérebro como
-            fatos consumíveis pelos agentes.
+            Mede quantos registros cada banco do DataHub tem hoje. A cópia para o Super Cérebro
+            ainda não existe: o cadastro continua no sistema dono.
           </p>
         </div>
         <Button onClick={handleSyncAll} disabled={syncingAll || isLoading} className="gap-1.5">
@@ -156,19 +152,19 @@ export function DataHubSyncTab() {
           ) : (
             <Sparkles className="h-4 w-4" />
           )}
-          Sincronizar Tudo
+          Medir totais
         </Button>
       </div>
 
       {/* Overview */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-        <div className="text-center py-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="nexus-card text-center py-3">
           <p className="text-meta text-muted-foreground uppercase tracking-wider">
             Tabelas Configuradas
           </p>
           <p className="text-xl font-bold text-primary mt-1">{report?.configured_count ?? 0}</p>
         </div>
-        <div className="text-center py-3">
+        <div className="nexus-card text-center py-3">
           <p className="text-meta text-muted-foreground uppercase tracking-wider">
             Total de Registros
           </p>
@@ -182,7 +178,7 @@ export function DataHubSyncTab() {
             {report?.synced_records?.toLocaleString('pt-BR') ?? 0}
           </p>
         </div>
-        <div className="text-center py-3">
+        <div className="nexus-card text-center py-3">
           <p className="text-meta text-muted-foreground uppercase tracking-wider">
             Última Execução
           </p>
@@ -213,9 +209,20 @@ export function DataHubSyncTab() {
         <div className="flex justify-center py-12">
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
+      ) : erroLeitura ? (
+        <div className="nexus-card text-center py-12" role="alert">
+          <AlertTriangle className="h-12 w-12 mx-auto text-destructive mb-3" />
+          <p className="text-body-sm text-foreground">
+            Não foi possível ler o estado da sincronização
+          </p>
+          <p className="text-meta text-muted-foreground mt-1">{erroLeitura.message}</p>
+          <Button variant="outline" size="sm" className="mt-3" onClick={() => void refetch()}>
+            Tentar de novo
+          </Button>
+        </div>
       ) : (report?.statuses?.length ?? 0) === 0 ? (
-        <div className="text-center py-12">
-          <Database className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
+        <div className="nexus-card text-center py-12">
+          <Database className="h-12 w-12 mx-auto text-muted-foreground/30 mb-3" />
           <p className="text-body-sm text-muted-foreground">
             Nenhuma tabela configurada para sincronização
           </p>

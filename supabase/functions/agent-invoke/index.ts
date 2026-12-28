@@ -43,21 +43,24 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import {
   authenticateRequest,
+  buildValidationErrorBody,
   checkRateLimit,
   createAdminClient,
   createRateLimitResponse,
+  formatZodErrors,
   getCorsHeaders,
   getRateLimitIdentifier,
   handleCorsPreflight,
   RATE_LIMITS,
+  UNSUPPORTED_VERSION_CODE,
   validateApiKey,
 } from '../_shared/mod.ts';
+import { AgentInvokeContracts } from '../_shared/contracts.ts';
 import {
   colaboradorConfere,
   MAX_CONTEXT_CHARS,
   montarMensagens,
   PUBLIC_STATUSES,
-  SCHEMA,
 } from './contrato.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
@@ -134,9 +137,35 @@ serve(
       } catch {
         return fail(req, 400, 'json_invalido');
       }
-      const parsed = SCHEMA.safeParse(body);
+      // `parseBody` nao serve aqui: o corpo cru e lido acima, para o teto de
+      // `MAX_CONTEXT_CHARS * 4` (413 `payload_grande_demais`), que o helper nao tem.
+      // A resolucao de versao e o envelope 422 sao os mesmos, como em `openclaw-webhook`.
+      // Antes: 422 com `{ ok: false, error: 'validation_error', details: <flatten do Zod> }`.
+      const versao = req.headers.get('x-api-version') ?? 'v1';
+      const contrato = AgentInvokeContracts[versao as keyof typeof AgentInvokeContracts];
+      if (!contrato) {
+        return new Response(
+          JSON.stringify(
+            buildValidationErrorBody(
+              [
+                {
+                  field: 'x-api-version',
+                  message: 'Unsupported contract version',
+                  code: 'invalid_value',
+                },
+              ],
+              { code: UNSUPPORTED_VERSION_CODE },
+            ),
+          ),
+          { status: 400, headers },
+        );
+      }
+      const parsed = contrato.safeParse(body);
       if (!parsed.success) {
-        return fail(req, 422, 'validation_error', { details: parsed.error.flatten() });
+        return new Response(
+          JSON.stringify(buildValidationErrorBody(formatZodErrors(parsed.error))),
+          { status: 422, headers },
+        );
       }
       const { agente: agenteRef, colaborador, sistema_origem, contexto, mensagem } = parsed.data;
 
@@ -183,6 +212,30 @@ serve(
         return fail(req, 403, 'agente_nao_publicado', { status: agent.status });
       }
 
+      // ─── Base de conhecimento e regras fixas ──────────────────────
+      // O recorte por workspace mora na função do banco. Falha aqui não derruba o atendimento:
+      // o agente responde sem material e o trace guarda o motivo.
+      const { data: linhasBase, error: erroBase } = await admin.rpc('agent_knowledge_context', {
+        p_agente: agent.id,
+        p_consulta: mensagem,
+      });
+      if (erroBase) console.error('[agent-invoke] agent_knowledge_context', erroBase.message);
+      const base = (Array.isArray(linhasBase) ? linhasBase[0] : null) as {
+        bases_usadas: number;
+        trechos: number;
+        contexto: string;
+        regras_fixas: string[] | null;
+      } | null;
+      const conhecimento = {
+        bases_usadas: base?.bases_usadas ?? 0,
+        trechos: base?.trechos ?? 0,
+        ausente: erroBase
+          ? 'falha_ao_consultar_base'
+          : base?.contexto
+            ? null
+            : 'sem_material_recuperado',
+      };
+
       const config = (agent.config ?? {}) as Record<string, unknown>;
       const systemPrompt =
         typeof config.system_prompt === 'string' && config.system_prompt.trim().length > 0
@@ -199,6 +252,8 @@ serve(
         sistemaOrigem: sistema_origem,
         contextoTexto,
         mensagem,
+        regrasFixas: base?.regras_fixas ?? [],
+        conhecimento: base?.contexto ?? '',
       });
 
       const gwResp = await fetch(`${supabaseUrl}/functions/v1/llm-gateway`, {
@@ -253,15 +308,17 @@ serve(
         latency_ms: latenciaMs,
         tokens_used: typeof tokens.total === 'number' ? tokens.total : null,
         cost_usd: custoUsd,
-        model: typeof gw.model === 'string' ? gw.model : null,
-        provider: typeof gw.provider === 'string' ? gw.provider : null,
         input: { mensagem, contexto_chaves: contexto ? Object.keys(contexto) : [] },
         output: { resposta },
+        // `agent_traces` não tem coluna de modelo nem de provedor: fora daqui o insert falhava.
         metadata: {
+          model: typeof gw.model === 'string' ? gw.model : null,
+          provider: typeof gw.provider === 'string' ? gw.provider : null,
           porta: 'agent-invoke',
           sistema_origem,
           colaborador,
           via_api_key: claims.valid,
+          conhecimento,
         },
       });
       if (traceError) {
@@ -279,6 +336,7 @@ serve(
           sugestoes: [],
           acoes_propostas: [],
           capacidades: { ferramentas: false },
+          conhecimento,
           custo: { usd: custoUsd, tokens: tokens.total ?? null },
           modelo: gw.model ?? null,
           provedor: gw.provider ?? null,

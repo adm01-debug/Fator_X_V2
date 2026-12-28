@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, ChevronUp, Sparkles, Coins, Info } from 'lucide-react';
+import { ChevronDown, ChevronUp, Sparkles, Coins, Info, Play, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
@@ -9,7 +9,15 @@ import { QUICK_AGENT_MOCK_INPUTS, type QuickAgentType } from '@/data/quickAgentT
 import type { QuickAgentForm } from '@/lib/validations/quickAgentSchema';
 import { detectPromptSections, REQUIRED_PROMPT_SECTIONS } from '@/lib/validations/quickAgentSchema';
 import { PROMPT_LIMITS } from '@/lib/validations/promptSanitizer';
-import { formatNumber } from '@/lib/format';
+import { Input } from '@/components/ui/input';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import {
+  montarPedidoTeste,
+  motivoIndisponivel,
+  lerRespostaTeste,
+  lerErroTeste,
+  type RespostaTesteAgente,
+} from '@/lib/agente/testeRapido';
 
 interface Props {
   form: QuickAgentForm;
@@ -41,6 +49,10 @@ export function AgentLivePreviewCard({ form }: Props) {
   const [expanded, setExpanded] = useState(false);
   const [pulsing, setPulsing] = useState(false);
   const lastSerialized = useRef('');
+  const [mensagemTeste, setMensagemTeste] = useState('');
+  const [testando, setTestando] = useState(false);
+  const [resultado, setResultado] = useState<RespostaTesteAgente | null>(null);
+  const [erroTeste, setErroTeste] = useState<string | null>(null);
 
   // Pulse when debounced form actually changes
   useEffect(() => {
@@ -97,9 +109,45 @@ export function AgentLivePreviewCard({ form }: Props) {
         ? 'text-nexus-amber'
         : 'text-destructive';
 
+  /* A prévia era só desenho: nenhuma chamada saía, então "testar" não provava
+     nada. Este botão roda uma execução real pela function quick-agent-test. */
+  const executarTeste = async () => {
+    const impedimento = motivoIndisponivel(debounced.prompt, mensagemTeste);
+    if (impedimento) {
+      setErroTeste(impedimento);
+      setResultado(null);
+      return;
+    }
+    setTestando(true);
+    setErroTeste(null);
+    setResultado(null);
+    try {
+      const { data, error } = await supabaseExternal.functions.invoke('quick-agent-test', {
+        body: montarPedidoTeste(debounced.prompt, mensagemTeste, debounced.model),
+      });
+      if (error) {
+        // A edge devolve {error} no corpo; o cliente só repassa o status.
+        const ctx = (error as { context?: Response }).context;
+        let corpo: unknown = null;
+        try {
+          corpo = await ctx?.json();
+        } catch {
+          corpo = null;
+        }
+        setErroTeste(corpo ? lerErroTeste(corpo) : error.message);
+        return;
+      }
+      setResultado(lerRespostaTeste(data));
+    } catch (e) {
+      setErroTeste(e instanceof Error ? e.message : 'Falha ao testar o agente.');
+    } finally {
+      setTestando(false);
+    }
+  };
+
   return (
     <TooltipProvider delayDuration={200}>
-      <div className="space-y-4 p-5">
+      <div className="nexus-card space-y-4">
         {/* Header */}
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -191,7 +239,7 @@ export function AgentLivePreviewCard({ form }: Props) {
                   .toFixed(2)
                   .replace('.', ',')}`
               : 'sem preço cadastrado'}{' '}
-            · ~{formatNumber(cost.estLatencyMs / 1000, 1)}s
+            · ~{(cost.estLatencyMs / 1000).toFixed(1)}s
           </div>
 
           <div className="flex h-1.5 rounded-full overflow-hidden bg-secondary/40" aria-hidden>
@@ -209,9 +257,7 @@ export function AgentLivePreviewCard({ form }: Props) {
               <span className="font-mono text-muted-foreground">sem preço cadastrado</span>
             ) : (
               <>
-                <span className="font-mono text-foreground/80">
-                  US$ {formatNumber(dailyUsd, 2)}
-                </span>
+                <span className="font-mono text-foreground/80">US$ {dailyUsd.toFixed(2)}</span>
                 {' · '}
                 <span className="font-mono text-foreground/80">
                   R$ {dailyBrl.toFixed(2).replace('.', ',')}/dia
@@ -281,6 +327,61 @@ export function AgentLivePreviewCard({ form }: Props) {
             <p className="text-meta text-muted-foreground italic py-3">
               Comece a escrever o prompt para ver a prévia aqui.
             </p>
+          )}
+        </div>
+
+        {/* Execução de teste */}
+        <div className="space-y-2 pt-2 border-t border-border/50">
+          <p className="text-meta uppercase tracking-wider text-muted-foreground">
+            Testar com uma mensagem
+          </p>
+          <div className="flex gap-2">
+            <Input
+              value={mensagemTeste}
+              onChange={(e) => setMensagemTeste(e.target.value)}
+              placeholder="Ex.: Quero um brinde para 200 pessoas"
+              aria-label="Mensagem de teste"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !testando) executarTeste();
+              }}
+              className="text-body-sm"
+            />
+            <Button
+              type="button"
+              size="sm"
+              onClick={executarTeste}
+              disabled={testando}
+              aria-label="Executar teste real do agente"
+            >
+              {testando ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Play className="h-3.5 w-3.5" />
+              )}
+              <span className="ml-1">Testar</span>
+            </Button>
+          </div>
+
+          {erroTeste && (
+            <p role="alert" className="text-meta text-destructive">
+              {erroTeste}
+            </p>
+          )}
+
+          {resultado && (
+            <div className="rounded-lg bg-secondary/30 p-3 space-y-1">
+              <p className="text-meta text-foreground/90 whitespace-pre-wrap break-words">
+                {resultado.texto || 'O agente não devolveu texto.'}
+              </p>
+              <p className="text-meta font-mono text-muted-foreground">
+                {resultado.modeloUsado ?? debounced.model}
+                {resultado.latenciaMs !== null ? ` · ${resultado.latenciaMs} ms` : ''}
+                {resultado.tokens !== null ? ` · ${resultado.tokens} tokens` : ''}
+                {resultado.custoUsd !== null
+                  ? ` · US$ ${resultado.custoUsd.toFixed(4)}`
+                  : ' · custo não informado'}
+              </p>
+            </div>
           )}
         </div>
       </div>

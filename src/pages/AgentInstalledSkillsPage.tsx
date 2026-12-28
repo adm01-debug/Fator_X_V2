@@ -23,7 +23,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 
-import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import {
   getSkillbook,
   reflectAndEvolve,
@@ -31,8 +31,12 @@ import {
   type AgentSkill,
   type EvolutionReport,
 } from '@/services/agentEvolutionService';
+import { installSkill } from '@/services/skillsRegistryService';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { EmptyState } from '@/components/shared/EmptyState';
+import { formatNumber, formatPercent } from '@/lib/format';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -41,9 +45,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
-import { EmptyState } from '@/components/shared/EmptyState';
-import { formatNumber, formatPercent } from '@/lib/format';
 import {
   Select,
   SelectContent,
@@ -109,7 +110,7 @@ export default function AgentInstalledSkillsPage() {
   } = useQuery({
     queryKey: ['agents', 'for-skills'],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await supabaseExternal
         .from('agents')
         .select('id, name, avatar_emoji')
         .order('name');
@@ -122,7 +123,7 @@ export default function AgentInstalledSkillsPage() {
     queryKey: ['agent_installed_skills', agentId],
     enabled: !!agentId,
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await supabaseExternal
         .from('agent_installed_skills')
         .select('*, skill:skill_registry(*)')
         .eq('agent_id', agentId)
@@ -135,7 +136,7 @@ export default function AgentInstalledSkillsPage() {
   const { data: catalog } = useQuery({
     queryKey: ['skill_registry_catalog'],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await supabaseExternal
         .from('skill_registry')
         .select('*')
         .eq('is_public', true)
@@ -231,15 +232,11 @@ export default function AgentInstalledSkillsPage() {
   const install = useMutation({
     mutationFn: async (skillId: string) => {
       if (!agentId) throw new Error('Selecione um agente');
-      const { error } = await supabase.from('agent_installed_skills').insert({
-        agent_id: agentId,
-        skill_id: skillId,
-        config_overrides: {},
-      });
-      if (error) throw error;
+      return installSkill(agentId, skillId);
     },
-    onSuccess: () => {
-      toast.success('Skill instalada');
+    onSuccess: (inserted) => {
+      if (inserted) toast.success('Skill instalada');
+      else toast.info('Skill já instalada neste agente');
       qc.invalidateQueries({ queryKey: ['agent_installed_skills'] });
     },
     onError: (e: Error) => toast.error(e.message),
@@ -247,7 +244,7 @@ export default function AgentInstalledSkillsPage() {
 
   const uninstall = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from('agent_installed_skills').delete().eq('id', id);
+      const { error } = await supabaseExternal.from('agent_installed_skills').delete().eq('id', id);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -266,7 +263,7 @@ export default function AgentInstalledSkillsPage() {
       } catch {
         throw new Error('JSON inválido');
       }
-      const { error } = await supabase
+      const { error } = await supabaseExternal
         .from('agent_installed_skills')
         .update({ config_overrides: parsed as never })
         .eq('id', configTarget.id);

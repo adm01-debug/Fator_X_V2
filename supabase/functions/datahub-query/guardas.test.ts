@@ -70,3 +70,18 @@ Deno.test('identity_resolution detecta o tipo da chave', () => {
 Deno.test('identity_resolution respeita o tipo informado pelo usuário', () => {
   assertEquals(tipoDeChave('Promo Brindes', 'cpf'), 'cpf');
 });
+
+Deno.test('execute_sql recusa CTE que grava (WITH ... DELETE RETURNING)', () => {
+  for (const sql of [
+    'WITH x AS (DELETE FROM companies RETURNING *) SELECT * FROM x',
+    'with x as (update companies set nome = 1 returning id) select id from x',
+    'SELECT * INTO copia FROM companies',
+  ]) {
+    assert(!vereditoDoSql(sql).ok, `deveria recusar: ${sql}`);
+  }
+});
+
+Deno.test('execute_sql aceita palavra de escrita dentro de texto e em nome de coluna', () => {
+  assert(vereditoDoSql("SELECT id FROM logs WHERE acao = 'delete' AND obs = 'it''s drop'").ok);
+  assert(vereditoDoSql('SELECT created_at, updated_at, "update" FROM companies').ok);
+});

@@ -11,11 +11,12 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { invokeCerebroBrain } from '@/services/cerebroService';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { useCurrentWorkspace } from '@/hooks/useCurrentWorkspace';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
-import { toastError } from '@/lib/feedback';
 
 interface HealthItem {
   id: string;
@@ -35,7 +36,8 @@ interface HealthData {
 }
 
 export function KnowledgeHealthTab() {
-  const [reindexingId, setReindexingId] = useState<string | null>(null);
+  const [reprocessing, setReprocessing] = useState(false);
+  const { workspaceId } = useCurrentWorkspace();
   const { data, isLoading, refetch, error } = useQuery({
     queryKey: ['cerebro_health'],
     queryFn: async () => {
@@ -47,20 +49,27 @@ export function KnowledgeHealthTab() {
   const erroConsulta = error;
   const recarregar = refetch;
 
-  const handleReindex = async (item: HealthItem) => {
-    setReindexingId(item.id);
+  // O backfill é por workspace (não por base) e só pega trechos ainda sem vetor.
+  const handleReprocess = async () => {
+    setReprocessing(true);
     try {
-      await invokeCerebroBrain({
-        action: 'reindex_kb',
-        kb_id: item.id,
-        kb_name: item.name,
-      });
-      toast.success(`Reindexação iniciada para "${item.name}"`);
+      const { data: run, error: invokeErr } = await supabaseExternal.functions.invoke(
+        'rag-embed-backfill',
+        {
+          headers: { 'x-workspace-id': workspaceId as string },
+          body: { workspace_id: workspaceId },
+        },
+      );
+      if (invokeErr) throw invokeErr;
+      const { processed = 0, failed = 0 } = (run ?? {}) as { processed?: number; failed?: number };
+      if (failed > 0) toast.error(`${processed} item(ns) vetorizado(s) · ${failed} falharam`);
+      else if (processed > 0) toast.success(`${processed} item(ns) vetorizado(s)`);
+      else toast.info('Nenhuma pendência reprocessável neste workspace');
       await refetch();
     } catch (e) {
-      toastError('reindexar', e);
+      toast.error(e instanceof Error ? e.message : 'Falha ao reprocessar pendências');
     } finally {
-      setReindexingId(null);
+      setReprocessing(false);
     }
   };
 
@@ -100,8 +109,8 @@ export function KnowledgeHealthTab() {
         </div>
       ) : data ? (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-            <div className="text-center py-3">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div className="nexus-card text-center py-3">
               <p className="text-title-sm font-bold text-nexus-emerald">
                 {data.summary?.fresh || 0}
               </p>
@@ -135,6 +144,22 @@ export function KnowledgeHealthTab() {
                   )}
                 </p>
               )}
+              {((data.chunks?.pending ?? 0) > 0 || (data.chunks?.failed ?? 0) > 0) && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-7 gap-1.5 text-meta mt-1.5"
+                  disabled={!workspaceId || reprocessing}
+                  onClick={handleReprocess}
+                >
+                  {reprocessing ? (
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                  ) : (
+                    <Wand2 className="h-3 w-3" />
+                  )}
+                  Reprocessar pendências
+                </Button>
+              )}
             </div>
           </div>
 
@@ -154,7 +179,7 @@ export function KnowledgeHealthTab() {
             </div>
           )}
 
-          <div className="p-5">
+          <div className="nexus-card">
             <h4 className="text-meta font-semibold text-foreground mb-3">
               📋 Inventário de Conhecimento ({data.items?.length || 0})
             </h4>
@@ -190,22 +215,6 @@ export function KnowledgeHealthTab() {
                       {item.daysSinceUpdate}d atrás
                     </p>
                   </div>
-                  {item.type === 'knowledge_base' && item.freshness !== 'fresh' && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="h-8 gap-1.5 text-meta shrink-0"
-                      disabled={reindexingId === item.id}
-                      onClick={() => handleReindex(item)}
-                    >
-                      {reindexingId === item.id ? (
-                        <Loader2 className="h-3 w-3 animate-spin" />
-                      ) : (
-                        <Wand2 className="h-3 w-3" />
-                      )}
-                      Reindexar
-                    </Button>
-                  )}
                 </div>
               ))}
             </div>

@@ -21,6 +21,7 @@ import { Loader2, Plus, CheckCircle2 } from 'lucide-react';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { toast } from 'sonner';
 import { isValidCPF, isValidCNPJ } from '@/lib/validations/brazilianDocuments';
+import { isDatahubWriteLocked, datahubWriteLockMessage } from '@/config/datahub-write-lock';
 
 /* ── Field definitions per entity for creation forms ── */
 
@@ -166,6 +167,7 @@ export function CreateRecordDialog({
   onSuccess,
 }: CreateRecordDialogProps) {
   const fields = ENTITY_CREATE_FIELDS[entityId] ?? [];
+  const writeLocked = isDatahubWriteLocked(entityId);
   const [values, setValues] = useState<Record<string, string>>(() => {
     const defaults: Record<string, string> = {};
     for (const f of fields) {
@@ -307,10 +309,19 @@ export function CreateRecordDialog({
         </div>
 
         <DialogFooter>
+          {writeLocked && (
+            <p className="mr-auto text-meta text-muted-foreground">
+              {datahubWriteLockMessage(entityId)}
+            </p>
+          )}
           <Button variant="outline" onClick={handleClose}>
             Cancelar
           </Button>
-          <Button onClick={handleCreate} disabled={saving || !isValid} className="gap-1.5">
+          <Button
+            onClick={handleCreate}
+            disabled={saving || !isValid || writeLocked}
+            className="gap-1.5"
+          >
             {saving ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
