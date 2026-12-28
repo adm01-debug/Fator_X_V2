@@ -454,3 +454,5 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261226160600 | [webhook_events_sem_endpoint](migrations/20261226160600_webhook_events_sem_endpoint.sql) | 4 |
 | 20261226160700 | [estatistica_de_experimento_para_membro](migrations/20261226160700_estatistica_de_experimento_para_membro.sql) | 3 |
 | 20261227155900 | [rotinas_internas_e_limite_de_login](migrations/20261227155900_rotinas_internas_e_limite_de_login.sql) | 24 |
+| 20261227155950 | [administrador_da_plataforma](migrations/20261227155950_administrador_da_plataforma.sql) | 3 |
+| 20261227155955 | [plano_de_consulta_com_a_permissao_de_quem_pede](migrations/20261227155955_plano_de_consulta_com_a_permissao_de_quem_pede.sql) | 1 |

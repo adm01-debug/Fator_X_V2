@@ -69962,6 +69962,23 @@
       },
       {
         "columns": [
+          "role_key"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (role_key <> 'platform_admin'::text)",
+        "name": "user_roles_papel_de_area",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "user_roles",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
           "id"
         ],
         "deferrable": false,
@@ -75002,7 +75019,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "ebd58e4589222445",
+        "definition_sha": "116990ff6f2c78bf",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -75013,7 +75030,7 @@
         "owner": "postgres",
         "returns": "jsonb",
         "schema": "public",
-        "security_definer": true,
+        "security_definer": false,
         "strict": false,
         "volatility": "volatile"
       },
@@ -77905,7 +77922,7 @@
           "search_path=pg_catalog, public"
         ],
         "definition": null,
-        "definition_sha": "e18067ad219f33e1",
+        "definition_sha": "e95f487c684d0101",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -78088,7 +78105,7 @@
               "hits": 9
             }
           ],
-          "code_total_files": 104,
+          "code_total_files": 105,
           "cron": [],
           "db": [
             "internal.ensure_monthly_partitions",
@@ -78308,7 +78325,7 @@
               "hits": 9
             }
           ],
-          "code_total_files": 104,
+          "code_total_files": 105,
           "cron": [],
           "db": [
             "internal.ensure_monthly_partitions",
@@ -95966,6 +95983,18 @@
         "statements": 24,
         "statements_sha": "d895377a3f10cccb",
         "version": "20261227155900"
+      },
+      {
+        "name": "administrador_da_plataforma",
+        "statements": 3,
+        "statements_sha": "4eb0c1c235c6b00c",
+        "version": "20261227155950"
+      },
+      {
+        "name": "plano_de_consulta_com_a_permissao_de_quem_pede",
+        "statements": 1,
+        "statements_sha": "692c2380a3f4383b",
+        "version": "20261227155955"
       }
     ],
     "policies": [

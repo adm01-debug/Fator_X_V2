@@ -2,6 +2,12 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-28 20:21 UTC
+
+- **constraints** adicionado (1): `public.user_roles.user_roles_papel_de_area`
+- **functions** alterado (4): `public.explain_query_plan(_query text)`, `public.is_platform_admin(_user_id uuid)`, `public.is_workspace_admin(_user_id uuid)`, `public.is_workspace_admin(_user_id uuid, _workspace_id uuid)`
+- **migrations** adicionado (2): `20261227155950_administrador_da_plataforma`, `20261227155955_plano_de_consulta_com_a_permissao_de_quem_pede`
+
 ## 2026-12-27 22:15 UTC
 
 - **functions** adicionado (1): `internal.origem_da_requisicao()`

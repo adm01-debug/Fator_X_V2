@@ -46,6 +46,7 @@ user_roles_workspace_id_fkey: FOREIGN KEY (workspace_id) REFERENCES workspaces(i
 
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
+| user_roles_papel_de_area | CHECK | `CHECK (role_key <> 'platform_admin'::text)` |  |  | sim |
 | user_roles_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | user_roles_workspace_id_fkey | FOREIGN KEY | `FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
 

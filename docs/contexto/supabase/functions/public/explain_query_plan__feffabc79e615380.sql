@@ -1,11 +1,11 @@
 CREATE OR REPLACE FUNCTION public.explain_query_plan(_query text)
  RETURNS jsonb
  LANGUAGE plpgsql
- SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
 DECLARE
   v_plan JSONB;
+  v_linha record;
   v_normalized TEXT;
   v_seq_scans INT := 0;
   v_suggestions TEXT[] := ARRAY[]::TEXT[];
@@ -23,8 +23,10 @@ BEGIN
     RAISE EXCEPTION 'mutating keywords are not allowed';
   END IF;
 
-  -- EXPLAIN sem ANALYZE para não executar (planos apenas)
-  EXECUTE 'EXPLAIN (FORMAT JSON) ' || _query INTO v_plan;
+  -- EXPLAIN sem ANALYZE para não executar (planos apenas). O laço abre um cursor, que só aceita um comando.
+  FOR v_linha IN EXECUTE 'EXPLAIN (FORMAT JSON) ' || _query LOOP
+    v_plan := to_jsonb(v_linha) -> 'QUERY PLAN';
+  END LOOP;
 
   -- Heurística: contar Seq Scans em tabelas grandes
   FOR v_node IN
