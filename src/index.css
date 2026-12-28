@@ -956,3 +956,15 @@ mark.cerebro-viewer-hit {
   border-radius: 3px;
   box-shadow: 0 0 0 2px hsl(var(--primary) / 0.4);
 }
+
+/* ═══ E132 — área de toque mínima ═══
+ * Caixa de marcar e rádio têm 16 px visuais; o `before` em ui/checkbox.tsx e
+ * ui/radio-group.tsx estende o alvo clicável para 24 px (WCAG 2.5.8).
+ * Em apontador grosseiro (dedo) os controles pequenos sobem para 44 px (WCAG 2.5.5).
+ */
+@media (pointer: coarse) {
+  [data-touch-target] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

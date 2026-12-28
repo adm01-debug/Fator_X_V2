@@ -2039,7 +2039,11 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Script de medida: 0 alvos com menos de 24×24 px em 1366 px, e botões com 44 px no celular simulado.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** E049
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** caixa de marcar e rádio desenham 16 px, mas o `before:absolute before:-inset-1` (32 px) em `src/components/ui/checkbox.tsx:14` e `radio-group.tsx:23` estende o alvo clicável sem mexer no desenho.
+  - **44 px no dedo:** `Button` (`button.tsx`) e `TabsTrigger` (`tabs.tsx`) passaram a emitir `data-touch-target`, e `src/index.css` ganhou `@media (pointer: coarse) { [data-touch-target] { min-height: 44px; min-width: 44px } }`.
+  - **Medida virou guarda de CI:** `scripts/ci/touch-target-ratchet.mjs` varre os elementos interativos de `src/components/ui/` (ignora o ícone decorativo dentro deles) e falha se algum ficar abaixo de 24 px sem área invisível. Resultado: `controles pequenos sem area de toque: 0`. Rodado em `guards.yml`, job de ratchets.
+  - Evidência: `src/test/area-de-toque.test.tsx` **4/4** (alvo em caixa e rádio, CSS de dedo, `data-touch-target` em botão e aba).
 
 ### E133 — Mostrar sem depender do mouse as ações escondidas
 
@@ -2053,7 +2057,11 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE 'opacity-0 group-hover[/a-z]*:opacity-100' src --include=*.tsx | wc -l` não mostra nenhum botão.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E056
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** as 26 ocorrências de `opacity-0 group-hover:opacity-100` foram classificadas e corrigidas: **19 ações** ganharam `group-focus-within:opacity-100` no container e/ou `focus-visible:opacity-100` no próprio botão (`KnowledgeBaseDetail`, `MessageBubble`, `CanvasesPanel`, `SecurityMonitoringPanel`, `GuardrailPolicies`, `WorkflowListTab`, `EvaluationDatasetsPanel`, `RecordSubComponents`, `AlertRulesList`, `AgentCard`, `BillingPage`, `RestorePresetMenu`, `ReadinessModule`, `ExecutionList`, `ExecutionTimeline`).
+  - **7 peças decorativas** (chevron, grip de arrastar, brilho de fundo do cartão, marcador de "voltar"): ganharam `group-focus-within`/`group-focus-visible` para não piscar ao navegar por teclado, e `aria-hidden="true"` em `AdvancedSearchPanel` e `BackButton`.
+  - **Guarda de CI:** `scripts/ci/acoes-no-hover-ratchet.mjs` falha em qualquer linha com `opacity-0 group-hover:opacity-100` que não traga uma contraparte de foco. Resultado: `acoes so no hover sem revelacao por foco: 0`. Rodado em `guards.yml`.
+  - Evidência: `src/test/acoes-escondidas-foco.test.tsx` **1/1** (Tab chega no botão da lista de workflows e ele está focável e visível).
 
 ### E134 — Permitir abrir pelo teclado as linhas clicáveis
 
@@ -2067,7 +2075,14 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Script de medida: 0 elementos com clique sem papel de botão ou link e sem foco.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** E058
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** **6 telas** tinham linha/cartão com `onClick` e cursor de mão, sem nada focável dentro. Em todas, o nome do item virou `<button>` com `stopPropagation` — o clique na linha continua sendo o atalho do mouse:
+  - `PentestPage.tsx` (nome do engagement, seleciona o painel de achados);
+  - `SBOMPage.tsx` (nome do snapshot, abre o detalhe de componentes e vulnerabilidades);
+  - `SLODashboard.tsx` (nome do agente em "top agentes", com `aria-pressed` para o recorte de URL);
+  - `AssetInventoryPage.tsx` (nome do ativo, abre o drill-down);
+  - `PromptExperimentsPage.tsx` e `MarketplaceMonetizedPage.tsx` (cartões inteiros clicáveis: o título do experimento e o nome da skill agora abrem pelo Enter).
+  - **Guarda de CI:** `scripts/ci/linhas-clicaveis-ratchet.mjs` procura `TableRow`/`tr`/`div`/`li`/`Card` com `onClick` sem descendente focável (`button`, `a[href]`, `role="button"`, `Button`, `Link`). Resultado: `linhas clicaveis sem alvo focavel: 0`. Rodado em `guards.yml`.
 
 ### E135 — Pôr os títulos em ordem
 
