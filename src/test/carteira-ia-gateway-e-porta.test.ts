@@ -3,6 +3,7 @@ import {
   aplicarEscolha,
   conferirCarteira,
   registrarNaCarteira,
+  tokensDaResposta,
   type BancoDaCarteira,
 } from '../../supabase/functions/llm-gateway/carteira.ts';
 import {
@@ -72,6 +73,25 @@ describe('gateway: conferir antes', () => {
     }
   });
 
+  it('banco pendurado: espera 3 segundos, segue e registra', async () => {
+    vi.useFakeTimers();
+    try {
+      const erro = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const pendente = conferirCarteira(
+        { rpc: () => new Promise(() => {}) },
+        { userId: 'u1', funcao: 'chat' },
+      );
+      await vi.advanceTimersByTimeAsync(2_999);
+      expect(erro).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1);
+      expect(await pendente).toEqual({ allowed: true });
+      expect(erro).toHaveBeenCalledTimes(1);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('com a chave de barrar desligada ninguém para, nem com resposta negativa', async () => {
     const b = banco({ data: { aplicavel: false, autorizado: false }, error: null });
     expect((await conferirCarteira(b, { userId: 'u1', funcao: 'chat' })).allowed).toBe(true);
@@ -79,6 +99,16 @@ describe('gateway: conferir antes', () => {
 });
 
 describe('gateway: registrar depois', () => {
+  it('usa os tokens do provedor e só estima o que ele não informou', () => {
+    const texto = { entrada: 'a'.repeat(40), saida: 'b'.repeat(9) };
+    expect(tokensDaResposta({ entrada: 100, saida: 200 }, texto)).toEqual({
+      entrada: 100,
+      saida: 200,
+    });
+    expect(tokensDaResposta({ entrada: 0, saida: 0 }, texto)).toEqual({ entrada: 10, saida: 3 });
+    expect(tokensDaResposta({ entrada: 7, saida: 0 }, texto)).toEqual({ entrada: 7, saida: 3 });
+  });
+
   it('cada chamada tem referência própria, nascida no servidor', async () => {
     const b = banco({ data: {}, error: null });
     const uso = { tokens: 10, modelo: 'm' };
