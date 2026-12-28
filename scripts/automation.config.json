@@ -440,6 +440,22 @@
       "reason": "Rodado pelo job ratchets de .github/workflows/guards.yml e pelos testes de scripts/ci."
     },
     {
+      "id": "legacy-unsafe-cast-ratchet",
+      "kind": "legacy",
+      "files": ["scripts/ci/unsafe-cast-ratchet.mjs", "scripts/ci/unsafe-cast-ratchet.unit.mjs"],
+      "manual": ["node", "scripts/ci/unsafe-cast-ratchet.mjs"],
+      "triggers": ["manual"],
+      "reason": "Rodado pelo caso 'repositório real' de unsafe-cast-ratchet.unit.mjs, no job de testes dos guards (.github/workflows/guards.yml)."
+    },
+    {
+      "id": "legacy-node-version-unit",
+      "kind": "legacy",
+      "files": ["scripts/ci/node-version.unit.mjs"],
+      "manual": ["node", "--test", "scripts/ci/node-version.unit.mjs"],
+      "triggers": ["manual"],
+      "reason": "Suite rodada por node --test scripts/ci/*.unit.mjs em .github/workflows/guards.yml."
+    },
+    {
       "id": "legacy-math-random-ratchet-unit",
       "kind": "legacy",
       "files": ["scripts/ci/math-random-ratchet.unit.mjs"],
