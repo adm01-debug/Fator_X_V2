@@ -3,6 +3,7 @@ import { AlertCircle, Check, Loader2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { formatDate } from '@/lib/format';
 import {
   CONSENT_LABELS,
   REQUIRED_CONSENTS,
@@ -11,10 +12,6 @@ import {
   type ConsentType,
 } from '@/services/consentService';
 
-function formatDate(value: string | null): string {
-  if (!value) return '-';
-  return new Date(value).toLocaleDateString('pt-BR');
-}
 
 interface ConsentPanelProps {
   workspaceId: string | null;

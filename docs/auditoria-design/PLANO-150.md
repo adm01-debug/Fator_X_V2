@@ -2086,6 +2086,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 
 ### E135 — Pôr os títulos em ordem
 
+- **Situação:** [x]
+- **Nota:** `CardTitle` passou a renderizar `h2` por padrão (aceita `as=h2|h3|h4`); `EmptyState` também é `h2`; fórum e central de ajuda trocaram o `h1` do conteúdo por `h2` (o `h1` é o da página); `PostmortemEditorPage` e `ArticleEditorPage` ganharam `h1` só para leitor de tela; seções com `h3` viraram `h2` em `DashboardPage`, `OraclePage`, `RoutingConfigPage` e no `CreateAgentWizard`. Novo `scripts/ci/titulos-ratchet.mjs` (job Hierarquia de titulos ratchet) audita `src/pages/**`, aceita `PageHeader` como fonte do `h1` e falha em salto de nível — medido: 0 telas quebradas.
 - **Onda:** 8 Navegação e acessibilidade
 - **Tipo:** Correção
 - **Problema:** Em 113 telas os títulos pulam do nível 1 para o 3; três telas têm dois títulos principais.
@@ -2100,6 +2102,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 
 ### E136 — Retirar a transparência dos textos de apoio
 
+- **Situação:** [x]
+- **Nota:** 155 ocorrências de `text-muted-foreground/20` a `/60` inventariadas; 103 linhas de texto ganharam a cor cheia em 76 arquivos; ícones decorativos e o separador central do `DraftRecoveryBanner` mantiveram a transparência. Novo `scripts/ci/contraste-texto-ratchet.mjs` (job Contraste do texto de apoio ratchet) — medido: 0 textos abaixo do mínimo.
 - **Onda:** 8 Navegação e acessibilidade
 - **Tipo:** Correção
 - **Problema:** Em 98 linhas o texto suave recebe opacidade de 20% a 60% e fica abaixo do contraste mínimo.
@@ -2116,6 +2120,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 
 ### E137 — Evitar que o iPhone aproxime a tela ao digitar
 
+- **Situação:** [x]
+- **Nota:** `Input`, `Textarea` e `SelectTrigger` usam `text-body-lg` no celular e `md:text-body-sm` no desktop; 39 campos escritos à mão perderam `text-xs`, `text-meta` ou `text-body-sm`; o campo de mensagem do `ChatComposer` acompanhou. Novo `scripts/ci/campo-16px-ratchet.mjs` (job Campo 16px ratchet) — medido: 0 campos com letra menor que 16 px no celular.
 - **Onda:** 9 Responsivo, textos e formatos
 - **Tipo:** Correção
 - **Problema:** 225 campos em 66 telas têm letra menor que 16 px no celular.
@@ -2130,6 +2136,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 
 ### E138 — Empilhar no celular as grades de várias colunas
 
+- **Situação:** [x]
+- **Nota:** 191 arquivos ajustados: `grid-cols-2` virou `grid-cols-1 sm:grid-cols-2`; `grid-cols-3` e `grid-cols-4` viraram `grid-cols-2 lg:grid-cols-N`. Medidor de 3 números do `RealtimeVectorCharts` ficou em 3 colunas por ser compacto. Novo `scripts/ci/grade-responsiva-ratchet.mjs` (job Grade responsiva ratchet) entende a combinação de breakpoints por string de classe — medido: 0 grades fixas sem versão para celular.
 - **Onda:** 9 Responsivo, textos e formatos
 - **Tipo:** Correção
 - **Problema:** Grades de duas a quatro colunas sem versão para celular espremem campos e cartões.

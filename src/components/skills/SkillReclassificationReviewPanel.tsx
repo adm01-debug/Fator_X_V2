@@ -37,6 +37,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { departmentLabel } from '@/config/skill-departments';
 import { logger } from '@/lib/logger';
+import { formatDateTimeShort } from '@/lib/format';
 import {
   MAX_DECISION_REASON,
   ReviewOperationError,
@@ -61,10 +62,6 @@ const STATUS_BADGE: Record<ReviewStatus, { label: string; className: string }> =
   rejeitado: { label: 'Rejeitada', className: 'border-destructive/40 text-destructive' },
 };
 
-function formatarData(iso: string): string {
-  const data = new Date(iso);
-  return Number.isNaN(data.getTime()) ? '—' : data.toLocaleString('pt-BR');
-}
 
 function pct(valor: number): string {
   return `${Math.round(valor * 100)}%`;
@@ -297,7 +294,7 @@ export function SkillReclassificationReviewPanel({
                       </div>
                     ) : (
                       <p className="text-meta text-muted-foreground">
-                        Decidida em {formatarData(review.reviewedAt ?? review.createdAt)}
+                        Decidida em {formatDateTimeShort(review.reviewedAt ?? review.createdAt)}
                         {review.decisionReason ? ` — ${review.decisionReason}` : ''}
                       </p>
                     )}

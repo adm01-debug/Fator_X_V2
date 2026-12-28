@@ -12,6 +12,7 @@ import { useRBAC } from '@/hooks/useRBAC';
 import { getWorkspaceId } from '@/lib/agentService';
 import { ConsentPanel } from '@/components/lgpd/ConsentPanel';
 import { PrivacyRightsPanel } from '@/components/lgpd/PrivacyRightsPanel';
+import { formatDate } from '@/lib/format';
 import {
   DSAR_DEADLINE_DAYS,
   createProcessingOperation,
@@ -71,10 +72,6 @@ const RISK_TONE: Record<string, string> = {
   critical: 'bg-nexus-red/15 text-nexus-red border-nexus-red/30',
 };
 
-function formatDate(value: string | null | undefined): string {
-  if (!value) return '—';
-  return new Date(value).toLocaleDateString('pt-BR');
-}
 
 function isOverdue(deadline: string, status: SubjectRequestStatus): boolean {
   return (

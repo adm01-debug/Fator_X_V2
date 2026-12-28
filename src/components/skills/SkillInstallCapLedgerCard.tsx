@@ -15,11 +15,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { fetchInstallCapLedger } from '@/services/installCapLedgerService';
 import { summarizeInstallCapLedger } from '@/lib/skills/installCapLedger';
+import { formatDateTimeShort } from '@/lib/format';
 
-function formatDate(iso: string): string {
-  if (iso === '') return '—';
-  return new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-}
 
 const MAX_LISTED = 6;
 
@@ -100,7 +97,7 @@ export function SkillInstallCapLedgerCard() {
                     <div className="min-w-0">
                       <p className="truncate text-body-sm font-medium">{a.agentName}</p>
                       <p className="text-meta text-muted-foreground">
-                        {a.slotsAfter} slots · última operação {formatDate(a.lastAt)}
+                        {a.slotsAfter} slots · última operação {formatDateTimeShort(a.lastAt)}
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
@@ -140,7 +137,7 @@ export function SkillInstallCapLedgerCard() {
 
             <p className="text-meta text-muted-foreground">
               {resumo.crossings} operação(ões) cruzaram o teto pela primeira vez · {resumo.agents}{' '}
-              agente(s) na trilha · último registro em {formatDate(resumo.lastAt)}.
+              agente(s) na trilha · último registro em {formatDateTimeShort(resumo.lastAt)}.
             </p>
           </>
         )}

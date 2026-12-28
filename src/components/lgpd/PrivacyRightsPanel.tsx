@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { formatDateTimeShort } from '@/lib/format';
 import {
   anonymizeMyData,
   deleteMyData,
@@ -32,11 +33,6 @@ const SCOPE_LABELS: Record<Scope, string> = {
   evaluations: 'Avaliacoes',
 };
 
-function formatDate(value?: string | null) {
-  if (!value) return '-';
-  const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? '-' : d.toLocaleString('pt-BR');
-}
 
 function downloadJson(payload: unknown, filename: string) {
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -250,7 +246,7 @@ export function PrivacyRightsPanel() {
                     {item.scope ? (SCOPE_LABELS[item.scope as Scope] ?? item.scope) : 'Tudo'}
                   </p>
                   <p className="text-meta text-muted-foreground">
-                    Solicitado em {formatDate(item.requested_at)}
+                    Solicitado em {formatDateTimeShort(item.requested_at)}
                     {item.reason ? ` - ${item.reason}` : ''}
                   </p>
                 </div>

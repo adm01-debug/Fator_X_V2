@@ -1,4 +1,3 @@
-import { logger } from '@/lib/logger';
 /**
  * Column definitions per entity for DataHub list/detail views.
  * Controls which columns are visible, their labels, widths, and formatting.
@@ -118,12 +117,9 @@ export function formatPhone(value: string | null): string {
   return value;
 }
 
-export function formatDate(value: string | null): string {
-  if (!value) return '—';
-  try {
-    return new Date(value).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' });
-  } catch (err) { logger.error("Operation failed:", err); return value; }
-}
+import { formatDateShort } from '@/lib/format';
+
+export const formatDate = formatDateShort;
 
 export function formatCellValue(value: unknown, format?: ColumnDef['format']): string {
   if (value === null || value === undefined) return '—';

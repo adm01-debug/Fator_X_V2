@@ -51,6 +51,7 @@ import { EmptyState } from '@/components/shared/EmptyState';
 import { useAuth } from '@/contexts/AuthContext';
 import { getWorkspaceId } from '@/lib/agentService';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { formatDate } from '@/lib/format';
 import {
   listVendors,
   getVendor,
@@ -104,9 +105,6 @@ const DOC_TYPES: { v: DocType; l: string }[] = [
   { v: 'other', l: 'Outro' },
 ];
 
-function fmtDate(d: string | null) {
-  return d ? new Date(d).toLocaleDateString('pt-BR') : '—';
-}
 function daysUntil(d: string | null) {
   if (!d) return null;
   return Math.ceil((new Date(d).getTime() - Date.now()) / 86_400_000);
@@ -383,7 +381,7 @@ export default function VendorsPage() {
                           </Badge>
                         ) : (
                           <span className="text-muted-foreground">
-                            {fmtDate(v.next_review_due)}
+                            {formatDate(v.next_review_due)}
                           </span>
                         )}
                       </TableCell>
@@ -755,15 +753,15 @@ function DetailsTab({
       </Field>
       <Field label="Contato">{vendor.contact_email || '—'}</Field>
       <Field label="Classificação de dados">{vendor.data_classification.toUpperCase()}</Field>
-      <Field label="Onboarded em">{fmtDate(vendor.onboarded_at)}</Field>
+      <Field label="Onboarded em">{formatDate(vendor.onboarded_at)}</Field>
       <Field label="DPA">
         {vendor.dpa_signed
-          ? `Assinado · validade ${fmtDate(vendor.dpa_expires_at)}`
+          ? `Assinado · validade ${formatDate(vendor.dpa_expires_at)}`
           : 'Não assinado'}
       </Field>
-      <Field label="SOC 2">{fmtDate(vendor.soc2_valid_until)}</Field>
-      <Field label="ISO 27001">{fmtDate(vendor.iso27001_valid_until)}</Field>
-      <Field label="Próxima review">{fmtDate(vendor.next_review_due)}</Field>
+      <Field label="SOC 2">{formatDate(vendor.soc2_valid_until)}</Field>
+      <Field label="ISO 27001">{formatDate(vendor.iso27001_valid_until)}</Field>
+      <Field label="Próxima review">{formatDate(vendor.next_review_due)}</Field>
       {vendor.notes && <Field label="Notas">{vendor.notes}</Field>}
       {vendor.status === 'suspended' ? (
         <div className="pt-4 border-t border-border/40">
@@ -936,7 +934,7 @@ function AssessmentsTab({ vendor, onChanged }: { vendor: Vendor; onChanged: () =
                   )}
                   {a.next_review_due && (
                     <p className="text-meta text-muted-foreground">
-                      Próxima review: {fmtDate(a.next_review_due)}
+                      Próxima review: {formatDate(a.next_review_due)}
                     </p>
                   )}
                 </CardContent>
@@ -1097,7 +1095,7 @@ function DocumentsTab({ vendor, onChanged }: { vendor: Vendor; onChanged: () => 
                       </div>
                       <p className="text-meta text-muted-foreground mt-1">
                         Enviado em {new Date(d.uploaded_at).toLocaleDateString('pt-BR')}
-                        {d.valid_until && <> · Válido até {fmtDate(d.valid_until)}</>}
+                        {d.valid_until && <> · Válido até {formatDate(d.valid_until)}</>}
                       </p>
                     </div>
                     <div className="flex items-center gap-2">

@@ -20,6 +20,7 @@ import {
 import { cn } from '@/lib/utils';
 import { JanelaAviso } from '@/components/shared/JanelaAviso';
 import { toast } from 'sonner';
+import { formatDateTimeShort } from '@/lib/format';
 
 interface WhatsAppEvent {
   id: string;
@@ -71,13 +72,6 @@ const STATUS_META: Record<
   },
 };
 
-function fmtDate(iso: string) {
-  try {
-    return new Date(iso).toLocaleString('pt-BR');
-  } catch {
-    return iso;
-  }
-}
 
 function maskPhone(p: string | null) {
   if (!p) return '—';
@@ -311,7 +305,7 @@ export function WhatsAppInboxPanel() {
                       {meta.label}
                     </div>
                     <div className="text-caption text-muted-foreground font-mono mt-0.5 whitespace-nowrap tabular-nums">
-                      {fmtDate(evt.received_at)}
+                      {formatDateTimeShort(evt.received_at)}
                     </div>
                   </div>
                 </button>
@@ -347,10 +341,10 @@ export function WhatsAppInboxPanel() {
                 />
                 <Field label="Message ID" value={selected.message_id ?? '—'} mono />
                 <Field label="Trace ID" value={selected.trace_id ?? '—'} mono />
-                <Field label="Recebido" value={fmtDate(selected.received_at)} />
+                <Field label="Recebido" value={formatDateTimeShort(selected.received_at)} />
                 <Field
                   label="Processado"
-                  value={selected.processed_at ? fmtDate(selected.processed_at) : '—'}
+                  value={selected.processed_at ? formatDateTimeShort(selected.processed_at) : '—'}
                 />
               </div>
 
