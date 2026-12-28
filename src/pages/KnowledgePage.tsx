@@ -164,7 +164,7 @@ export default function KnowledgePage() {
               value="analytics"
               className="rounded-xl px-6 font-bold h-full data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-nexus-lg gap-2"
             >
-              <BarChart3 className="h-4 w-4" /> Ingestion Analytics
+              <BarChart3 className="h-4 w-4" /> Análise da ingestão
             </TabsTrigger>
             <TabsTrigger
               value="versions"
@@ -472,7 +472,7 @@ export default function KnowledgePage() {
 
               <div className="p-5 space-y-4">
                 <h4 className="text-meta font-bold uppercase tracking-widest text-muted-foreground text-center">
-                  Neural Ecosystem Status
+                  Situação dos índices
                 </h4>
                 <div className="grid grid-cols-2 lg:grid-cols-3 gap-2">
                   {[

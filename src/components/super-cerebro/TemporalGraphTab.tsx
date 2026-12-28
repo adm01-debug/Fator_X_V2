@@ -129,7 +129,7 @@ export function TemporalGraphTab() {
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
           <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
-            <Clock className="h-4 w-4 text-primary" /> Temporal Knowledge Graph
+            <Clock className="h-4 w-4 text-primary" /> Temporal Mapa de conhecimento
           </h3>
           <p className="text-meta text-muted-foreground mt-0.5">
             Como o conhecimento evoluiu ao longo do tempo — velocidade, frescor e timeline

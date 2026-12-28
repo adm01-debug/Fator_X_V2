@@ -194,7 +194,7 @@ export default function CanaryDeploymentsPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
-        title="Canary Deployments"
+        title="Liberação gradual"
         description="Deploy gradual com rollback automático. Compare métricas entre versão estável e canary em tempo real."
       />
       <div className="flex flex-wrap items-center gap-3">

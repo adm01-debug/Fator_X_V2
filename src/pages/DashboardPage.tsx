@@ -436,7 +436,7 @@ export default function DashboardPage() {
                     <Target className="h-6 w-6 text-nexus-cyan" />
                   </div>
                   <h2 className="text-2xl font-heading font-bold text-foreground tracking-tight">
-                    Cognitive Insights
+                    Análises do assistente
                   </h2>
                 </div>
                 <DashboardInsight

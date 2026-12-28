@@ -86,7 +86,7 @@ function GovernancePanel({
       </div>
       <div className="flex flex-col gap-2">
         <ToggleField
-          label="Audit Trail"
+          label="Trilha de auditoria"
           description="Registrar todas as operações de memória"
           checked={config.audit_trail}
           onCheckedChange={(v) => onChange({ [`${prefix}.audit_trail`]: v })}
@@ -395,7 +395,7 @@ export function MemoryModule() {
                   }
                   options={[
                     { value: 'vector_db', label: 'Vector DB' },
-                    { value: 'knowledge_graph', label: 'Knowledge Graph' },
+                    { value: 'knowledge_graph', label: 'Mapa de conhecimento' },
                     { value: 'hybrid', label: 'Híbrido' },
                   ]}
                 />
@@ -745,7 +745,7 @@ export function MemoryModule() {
         />
         <div className="rounded-xl border border-border bg-card p-4 space-y-3">
           <ToggleField
-            label="Audit Trail Global"
+            label="Trilha de auditoria global"
             description="Registrar todas as operações de leitura/escrita em qualquer memória"
             checked={agent.logging_enabled}
             onCheckedChange={(v) => updateAgent({ logging_enabled: v })}

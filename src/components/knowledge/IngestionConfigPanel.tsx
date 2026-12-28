@@ -152,9 +152,9 @@ export function IngestionConfigPanel() {
               <Select defaultValue="text-embedding-3-small">
                 <SelectTrigger
                   className="bg-secondary/20 border-border/40 h-10"
-                  aria-label="Select model"
+                  aria-label="Selecionar modelo"
                 >
-                  <SelectValue placeholder="Select model" />
+                  <SelectValue placeholder="Selecionar modelo" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="text-embedding-3-small">OpenAI v3 Small (1536d)</SelectItem>

@@ -163,7 +163,7 @@ export default function AgentDebuggerPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
-        title="Agent Debugger"
+        title="Depurador de agentes"
         description="Passo a passo da última execução real registrada em agent_traces, com inspeção de input, saída e metadados."
         actions={
           <div className="flex items-center gap-2">

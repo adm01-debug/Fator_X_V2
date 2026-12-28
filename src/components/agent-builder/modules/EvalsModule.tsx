@@ -283,7 +283,7 @@ export function EvalsModule() {
                           </div>
                           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-3 text-meta">
                             <div>
-                              <div className="text-muted-foreground">Pass rate</div>
+                              <div className="text-muted-foreground">Taxa de aprovação</div>
                               <div
                                 className={`font-semibold text-title-sm ${passRate >= 70 ? 'text-nexus-emerald' : passRate >= 40 ? 'text-nexus-amber' : 'text-destructive'}`}
                               >

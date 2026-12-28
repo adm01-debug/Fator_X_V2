@@ -1,5 +1,5 @@
 /**
- * Nexus Agents Studio — SLO Dashboard
+ * Nexus Agents Studio — Painel de metas de serviço
  * ═══════════════════════════════════════════════════════════════
  * Real-time view of Service Level Objectives.
  * Sprint 27 — Continuous Hardening.

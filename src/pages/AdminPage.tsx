@@ -323,7 +323,7 @@ export default function AdminPage() {
               className="gap-1.5 text-meta data-[state=active]:bg-primary/10 data-[state=active]:text-primary"
             >
               <Shield className="h-3.5 w-3.5" />
-              Audit Trail
+              Trilha de auditoria
             </TabsTrigger>
             <TabsTrigger
               value="maintenance"

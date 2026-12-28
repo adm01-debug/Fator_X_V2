@@ -87,7 +87,7 @@ export default function KnowledgeGraphPage() {
   return (
     <div className="container mx-auto p-6 space-y-6 animate-fade-in">
       <PageHeader
-        title="Knowledge Graph"
+        title="Mapa de conhecimento"
         description="Grafo de entidades e relações do workspace: agentes, bases de conhecimento, ferramentas e integrações."
         leading={<Network className="h-8 w-8 text-primary" />}
         actions={

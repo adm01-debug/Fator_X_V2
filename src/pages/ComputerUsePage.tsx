@@ -127,7 +127,7 @@ export default function ComputerUsePage() {
               <div className="flex items-center justify-between">
                 <CardTitle className="text-body-sm flex items-center gap-2">
                   <Monitor className="h-4 w-4 text-primary" />
-                  Live Viewport (Sandbox Isolated)
+                  Visão ao vivo (ambiente isolado)
                 </CardTitle>
                 <div className="flex gap-2">
                   <Badge
@@ -172,7 +172,7 @@ export default function ComputerUsePage() {
                     <div className="flex items-center gap-2 mb-1.5">
                       <Brain className="h-3.5 w-3.5 text-primary" />
                       <span className="text-meta font-bold uppercase tracking-widest text-white">
-                        Neural Reasoning
+                        Raciocínio do assistente
                       </span>
                     </div>
                     <p className="text-meta text-white/90 leading-relaxed italic">
@@ -305,7 +305,7 @@ export default function ComputerUsePage() {
                     </div>
                     <div>
                       <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
-                        Neural Settings
+                        Ajustes do assistente
                       </p>
                       <p className="text-meta font-bold text-foreground">Vision Optimization ON</p>
                     </div>

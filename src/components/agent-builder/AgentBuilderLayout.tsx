@@ -138,7 +138,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
                 {agent.name || 'Novo agente'}
               </h1>
               <span className="mt-1 text-meta text-muted-foreground">
-                Agent Forge · Construtor de agentes
+                Estúdio de agentes · Construtor de agentes
               </span>
             </div>
           </div>

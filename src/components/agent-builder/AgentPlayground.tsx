@@ -223,7 +223,7 @@ export function AgentPlayground() {
                   size="icon"
                   className="h-8 w-7"
                   onClick={() => setDebugMode(!debugMode)}
-                  title="Debug mode"
+                  title="Modo de depuração"
                 >
                   <Bug
                     className={`h-3.5 w-3.5 ${debugMode ? 'text-primary' : 'text-muted-foreground'}`}

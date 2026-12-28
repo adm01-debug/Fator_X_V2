@@ -137,7 +137,7 @@ export default function ChaosLabPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
       <PageHeader
-        title="Chaos Lab"
+        title="Laboratório de falhas"
         description="Valide a resiliência do Nexus injetando latência e erros controlados. Teste seus"
         actions={
           <div className="flex items-center gap-4">

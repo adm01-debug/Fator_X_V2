@@ -1,5 +1,5 @@
 /**
- * Skills Marketplace — Browse, search, and install agent skills
+ * Loja de skills — Browse, search, and install agent skills
  * Connects to skill_registry table via skillsRegistryService
  */
 import { useState } from 'react';
@@ -95,7 +95,7 @@ export default function SkillsMarketplacePage() {
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <PageHeader
-          title="Skills Marketplace"
+          title="Loja de skills"
           description="Descubra e instale habilidades para potencializar seus agentes"
         />
         <Button asChild variant="default" className="gap-2">

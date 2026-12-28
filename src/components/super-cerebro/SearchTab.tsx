@@ -395,7 +395,7 @@ export function SearchTab() {
               <div className="bg-nexus-emerald/5 backdrop-blur-sm rounded-xl p-3 text-center border border-nexus-emerald/20 shadow-nexus-sm ring-1 ring-nexus-emerald/10">
                 <p className="text-xl font-bold text-nexus-emerald">{tieredResults.tokensSaved}</p>
                 <p className="text-[9px] text-muted-foreground uppercase tracking-widest font-bold">
-                  Tokens Saved
+                  Tokens economizados
                 </p>
               </div>
             </div>

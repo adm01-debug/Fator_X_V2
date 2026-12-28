@@ -98,7 +98,7 @@ export default function ObservabilityOTelPage() {
               onClick={() => toast.success('Configurações do Collector abertas')}
             >
               <Box className="h-5 w-5 text-muted-foreground" />
-              Collector Settings
+              Ajustes do coletor
             </Button>
           </div>
         }
@@ -128,7 +128,7 @@ export default function ObservabilityOTelPage() {
           color="text-primary"
         />
         <PulseMetricCard
-          title="System Health"
+          title="Saúde do sistema"
           value={health?.status?.toUpperCase() || 'OK'}
           icon={ShieldAlert}
           subtitle="Node-level Status"
@@ -142,7 +142,7 @@ export default function ObservabilityOTelPage() {
             <CardHeader className="p-8 border-b bg-muted/20 flex flex-row items-center justify-between">
               <div>
                 <CardTitle className="text-xl font-bold flex items-center gap-3">
-                  <Terminal className="h-5 w-5 text-primary" /> Trace Stream (Live)
+                  <Terminal className="h-5 w-5 text-primary" /> Fluxo de rastros (ao vivo)
                 </CardTitle>
                 <CardDescription className="text-meta uppercase tracking-widest font-bold mt-1">
                   Spans compatíveis com OTel GenAI v1.2
@@ -282,7 +282,7 @@ export default function ObservabilityOTelPage() {
           <Card className="border-border/40 rounded-xl bg-card/50 backdrop-blur-xl">
             <CardHeader className="p-8 border-b">
               <CardTitle className="text-title-sm font-bold flex items-center gap-2">
-                <Box className="h-5 w-5 text-primary" /> Active Exporters
+                <Box className="h-5 w-5 text-primary" /> Exportadores ativos
               </CardTitle>
             </CardHeader>
             <CardContent className="p-6 space-y-4">

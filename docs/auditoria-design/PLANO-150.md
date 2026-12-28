@@ -2194,7 +2194,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Nenhuma das 40 expressões da tabela existe em `src/pages` ou `src/components`.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E129
-- **Status:** [ ]
+- **Situação:** [x] concluída em 26/12/2026
+- **Status:** [x]
+- **Nota:** todas as 58 expressões multipalavra da tabela 5.4.1 e da "rodada seguinte" foram para o português em 54 arquivos (`AppSidebar`, `Breadcrumbs`, as 40 telas da tabela e a rodada Audit Trail / Debug mode / Pass rate / Select model / Run Worker / Split traffic / Tokens Saved / Total Traces). `src/test/menu-um-item-aceso.test.ts` (espelho do menu) acompanhou. Recontagem automática das expressões sobre `src/**/*.tsx` volta 0; sobram só dois comentários de código (`OverviewTab:138` e `AgentTracesPage:77`) e o casamento falso de `knowledge-graph` em minúsculas, que não aparecem na tela. `tsc` 0 erros, 179 testes verdes nos arquivos tocados, `lint-ratchet`/`locale-fixo-ratchet`/`formato-unico-ratchet`/`typecheck-ratchet` verdes.
 
 ### E142 — Trocar o vocabulário de vitrine por palavras do dia a dia
 
