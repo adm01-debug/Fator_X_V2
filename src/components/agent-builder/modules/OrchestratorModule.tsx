@@ -38,7 +38,7 @@ export function OrchestratorModule() {
 
   const [activeId, setActiveId] = useState<string | null>(null);
   const active = workflows.data?.find((w) => w.id === activeId);
-  const { data: runs } = useWorkflowRuns(activeId || undefined);
+  const { data: runs, refetch: recarregarRuns } = useWorkflowRuns(activeId || undefined);
 
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
@@ -46,12 +46,14 @@ export function OrchestratorModule() {
   const [running, setRunning] = useState(false);
   const [isGeneratingDoc, setIsGeneratingDoc] = useState(false);
   const [autoDoc, setAutoDoc] = useState<string | null>(null);
+  const [nome, setNome] = useState('');
 
   useEffect(() => {
     const wf = workflows.data?.find((w) => w.id === activeId);
     if (wf) {
       setNodes((wf.nodes as unknown as Node[]) || []);
       setEdges((wf.edges as unknown as Edge[]) || []);
+      setNome(wf.name);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: run-on-mount/derived deps; adding unstable deps would loop
   }, [activeId]);
@@ -77,6 +79,20 @@ export function OrchestratorModule() {
     updateWorkflow.mutate({ id: active.id, nodes, edges });
   };
 
+  /** Grava o nome uma vez só, ao sair do campo; vazio ou igual não vai ao banco. */
+  const salvarNome = () => {
+    if (!active) return;
+    const novo = nome.trim();
+    if (!novo || novo === active.name) {
+      setNome(active.name);
+      return;
+    }
+    updateWorkflow.mutate(
+      { id: active.id, name: novo },
+      { onError: () => setNome(active.name) },
+    );
+  };
+
   const handleRun = async () => {
     if (!active) return;
     setRunning(true);
@@ -88,12 +104,16 @@ export function OrchestratorModule() {
         /* not JSON: keep raw text */
       }
       const result = await runWorkflow(active.id, parsed);
-      toast.success('Execução concluída');
+      // A edge devolve o estado real da execução; só `completed` é conclusão.
+      const status = (result as { status?: string } | null)?.status;
+      if (status === 'completed') toast.success('Execução concluída');
+      else toast.info(`Execução ainda não terminou (${status ?? 'sem status'})`);
       logger.info('Workflow execution result', { workflow_id: active.id, result });
     } catch (e: unknown) {
       toast.error(e instanceof Error ? e.message : 'Falha na execução');
     } finally {
       setRunning(false);
+      void recarregarRuns();
     }
   };
 
@@ -247,8 +267,13 @@ export function OrchestratorModule() {
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-3">
                   <Input
-                    value={active.name}
-                    onChange={(e) => updateWorkflow.mutate({ id: active.id, name: e.target.value })}
+                    value={nome}
+                    onChange={(e) => setNome(e.target.value)}
+                    onBlur={salvarNome}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') e.currentTarget.blur();
+                    }}
+                    aria-label="Nome do workflow"
                     className="max-w-xs h-8 text-body-sm"
                   />
                   <Button

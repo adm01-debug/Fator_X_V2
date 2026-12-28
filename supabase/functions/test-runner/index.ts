@@ -15,6 +15,7 @@ import {
 } from '../_shared/mod.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { configDoAgente } from '../_shared/agentConfig.ts';
 
 // ═══ Input Schema ═══
 // Etapa 178 do `docs/qa/04-PLANO.md` (D-04). O diálogo manda `agent_id` + `dataset_id` +
@@ -97,7 +98,7 @@ serve(
 
       const sysPrompt =
         system_prompt ||
-        ((agent.config as Record<string, unknown>)?.system_prompt as string) ||
+        (configDoAgente(agent.config).system_prompt as string) ||
         'You are a helpful assistant.';
 
       // Run test cases

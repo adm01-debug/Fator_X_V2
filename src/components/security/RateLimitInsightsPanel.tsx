@@ -35,6 +35,7 @@ function Cabecalho({
   icone,
   titulo,
   contagem,
+  total,
   alerta,
   filtro,
   aoRecarregar,
@@ -44,6 +45,8 @@ function Cabecalho({
   icone: React.ReactNode;
   titulo: string;
   contagem?: number;
+  /** Total no banco, quando a lista mostra só um recorte. */
+  total?: number | null;
   alerta?: boolean;
   filtro?: React.ReactNode;
   aoRecarregar: () => void;
@@ -56,7 +59,7 @@ function Cabecalho({
         {icone} {titulo}
         {contagem !== undefined && contagem > 0 && (
           <Badge variant={alerta ? 'destructive' : 'outline'} className="text-meta">
-            {contagem}
+            {total && total > contagem ? `${contagem} de ${total}` : contagem}
           </Badge>
         )}
       </h3>
@@ -96,6 +99,7 @@ function BloqueiosIp({ workspaceId }: { workspaceId: string }) {
         icone={<Ban className="h-4 w-4 text-nexus-red" />}
         titulo="IPs bloqueados"
         contagem={temDado ? linhas.length : undefined}
+        total={data?.total}
         alerta
         recarregando={isFetching}
         aoRecarregar={() => refetch()}
@@ -169,6 +173,7 @@ function TentativasLogin({ workspaceId }: { workspaceId: string }) {
         icone={<KeyRound className="h-4 w-4 text-nexus-amber" />}
         titulo="Tentativas de login"
         contagem={temDado ? linhas.length : undefined}
+        total={data?.total}
         alerta={apenasFalhas}
         recarregando={isFetching}
         aoRecarregar={() => refetch()}
@@ -231,6 +236,7 @@ function EstourosLimite({ workspaceId }: { workspaceId: string }) {
         icone={<Gauge className="h-4 w-4 text-nexus-purple" />}
         titulo="Estouros de limite por endpoint"
         contagem={temDado ? linhas.length : undefined}
+        total={data?.total}
         alerta={apenasBloqueados}
         recarregando={isFetching}
         aoRecarregar={() => refetch()}

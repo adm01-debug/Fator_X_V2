@@ -147,6 +147,8 @@ export default function AgentMetricsPage() {
   };
   const updateRule = (id: string, patch: Partial<MetricAlertRule>) =>
     setRules((prev) => prev.map((r) => (r.id === id ? { ...r, ...patch } : r)));
+  // Zero só quando o banco respondeu: sem leitura, a faixa de resumo não é medição.
+  const medido = (valor: string) => (isLoading || isError ? '—' : valor);
   const removeRule = (id: string) => setRules((prev) => prev.filter((r) => r.id !== id));
 
   return (
@@ -173,11 +175,11 @@ export default function AgentMetricsPage() {
 
       {/* KPIs */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-        <KpiCard label="Execuções" value={totals.executions.toLocaleString('pt-BR')} />
-        <KpiCard label="Tokens" value={totals.totalTokens.toLocaleString('pt-BR')} />
-        <KpiCard label="Custo total" value={`$${totals.totalCost.toFixed(4)}`} />
-        <KpiCard label="p95 máx." value={`${Math.round(totals.maxP95)}ms`} />
-        <KpiCard label="Taxa de erros" value={`${(totals.errorRate * 100).toFixed(2)}%`} />
+        <KpiCard label="Execuções" value={medido(totals.executions.toLocaleString('pt-BR'))} />
+        <KpiCard label="Tokens" value={medido(totals.totalTokens.toLocaleString('pt-BR'))} />
+        <KpiCard label="Custo total" value={medido(`$${totals.totalCost.toFixed(4)}`)} />
+        <KpiCard label="p95 máx." value={medido(`${Math.round(totals.maxP95)}ms`)} />
+        <KpiCard label="Taxa de erros" value={medido(`${(totals.errorRate * 100).toFixed(2)}%`)} />
       </div>
 
       {isLoading ? (

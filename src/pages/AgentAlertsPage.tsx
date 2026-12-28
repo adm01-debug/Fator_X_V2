@@ -251,6 +251,10 @@ export default function AgentAlertsPage() {
             )}
           </div>
         </CardContent>
+        <CardContent className="pt-0 pb-4 text-meta text-muted-foreground">
+          As regras são avaliadas aqui, com esta tela aberta, sobre os eventos das últimas 24h. Elas
+          ainda não geram aviso sozinhas.
+        </CardContent>
         {tracesError && (
           <CardContent className="pt-0 pb-4">
             <QueryErrorState

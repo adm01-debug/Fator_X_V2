@@ -30,6 +30,7 @@ import type {
 import { asJson } from '@/lib/supabaseExtended';
 import { carimboDoInquilino } from '@/lib/inquilino';
 import { carimboDoPai } from '@/lib/carimboDoPai';
+import { buscarEmPaginas } from '@/services/buscarEmPaginas';
 
 /* ── Queue CRUD ── */
 
@@ -285,18 +286,21 @@ export async function failItem(itemId: string, errorMsg: string): Promise<void> 
 export async function getQueueMetrics(queueId: string): Promise<QueueMetrics> {
   const queue = await getQueue(queueId);
   if (!queue) throw new Error(`Queue ${queueId} not found`);
-  const { data: items, error } = await supabaseExternal
-    .from('queue_items')
-    .select('status, created_at, started_at, completed_at')
-    .eq('queue_id', queueId);
-  if (error) throw error;
+  const { linhas } = await buscarEmPaginas((de, ate) =>
+    supabaseExternal
+      .from('queue_items')
+      .select('status, created_at, started_at, completed_at')
+      .eq('queue_id', queueId)
+      .order('id', { ascending: true })
+      .range(de, ate),
+  );
   type MetricRow = {
     status: string;
     created_at: string;
     started_at: string | null;
     completed_at: string | null;
   };
-  const all = (items ?? []) as MetricRow[];
+  const all = linhas as MetricRow[];
   const now = Date.now();
   const pending = all.filter((i) => i.status === 'pending');
   const processing = all.filter((i) => i.status === 'processing');
@@ -312,7 +316,9 @@ export async function getQueueMetrics(queueId: string): Promise<QueueMetrics> {
     .filter((i) => i.started_at && i.completed_at)
     .map((i) => new Date(i.completed_at!).getTime() - new Date(i.started_at!).getTime());
   const oldestPending =
-    pending.length > 0 ? now - new Date(pending[pending.length - 1].created_at).getTime() : 0;
+    pending.length > 0
+      ? now - pending.reduce((min, i) => Math.min(min, new Date(i.created_at).getTime()), now)
+      : 0;
   return {
     queue_id: queueId,
     name: queue.name,

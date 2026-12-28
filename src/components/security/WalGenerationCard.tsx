@@ -3,6 +3,7 @@ import { HardDrive, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { supabaseExternal } from "@/integrations/supabase/externalClient";
+import { classificarErro, mensagemErro } from "@/lib/postgrestAvailability";
 
 interface WalSample {
   captured_at: string;
@@ -17,6 +18,7 @@ interface WalSample {
 export function WalGenerationCard() {
   const [samples, setSamples] = useState<WalSample[]>([]);
   const [loading, setLoading] = useState(true);
+  const [semLeitura, setSemLeitura] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -32,8 +34,15 @@ export function WalGenerationCard() {
             }),
           ),
         );
+        setSemLeitura("O banco ainda não registrou amostras nos últimos 60 minutos.");
         setLoading(false);
       } else if (!cancelled) {
+        setSamples([]);
+        setSemLeitura(
+          classificarErro(error) === "sem_permissao"
+            ? "Seu usuário não tem permissão para ler esta medição."
+            : `Falha ao ler: ${mensagemErro(error)}`,
+        );
         setLoading(false);
       }
     };
@@ -82,10 +91,20 @@ export function WalGenerationCard() {
             </CardTitle>
             <CardDescription className="text-body-sm">Volume de write-ahead log por minuto</CardDescription>
           </div>
-          {loading ? <Badge variant="outline">…</Badge> : badge}
+          {loading ? (
+            <Badge variant="outline">…</Badge>
+          ) : samples.length === 0 ? (
+            <Badge variant="outline">Sem medição</Badge>
+          ) : (
+            badge
+          )}
         </div>
       </CardHeader>
       <CardContent>
+        {samples.length === 0 ? (
+          !loading && <p className="text-body-sm text-muted-foreground">{semLeitura}</p>
+        ) : (
+        <>
         <div className="flex items-baseline gap-2">
           <span className="text-4xl font-black tracking-tight text-foreground tabular-nums">
             {latest.toFixed(2)}
@@ -102,6 +121,8 @@ export function WalGenerationCard() {
             <p className="text-body-sm font-bold tabular-nums">{peak.toFixed(2)} MB/min</p>
           </div>
         </div>
+        </>
+        )}
       </CardContent>
     </Card>
   );

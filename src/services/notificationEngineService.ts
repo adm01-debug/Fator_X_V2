@@ -34,6 +34,7 @@ import type {
 } from './types/notificationTypes';
 import { asJson } from '@/lib/supabaseExtended';
 import { carimboDoInquilino } from '@/lib/inquilino';
+import { buscarEmPaginas } from '@/services/buscarEmPaginas';
 
 /* ------------------------------------------------------------------ */
 /*  Template Engine                                                    */
@@ -142,11 +143,14 @@ export async function markDelivered(id: string): Promise<void> {
 }
 
 export async function markRead(id: string): Promise<void> {
-  const { error } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('notifications')
     .update({ status: 'read', read_at: new Date().toISOString() })
-    .eq('id', id);
+    .eq('id', id)
+    .select('id');
   if (error) throw error;
+  // A RLS filtra a linha sem devolver erro: zero linhas = continua não lida.
+  if (!data?.length) throw new Error('Notificação não foi marcada como lida');
 }
 
 export async function markFailed(id: string, errorMsg: string): Promise<void> {
@@ -287,12 +291,15 @@ export async function createTemplate(
 /* ------------------------------------------------------------------ */
 
 export async function getNotificationStats(): Promise<NotificationStats> {
-  const { data, error } = await supabaseExternal
-    .from('notifications')
-    .select('channel, priority, status, sent_at, delivered_at');
-  if (error) throw error;
+  const { linhas } = await buscarEmPaginas((de, ate) =>
+    supabaseExternal
+      .from('notifications')
+      .select('channel, priority, status, sent_at, delivered_at')
+      .order('id', { ascending: true })
+      .range(de, ate),
+  );
 
-  const items = (data ?? []) as Array<{
+  const items = linhas as Array<{
     channel: NotificationChannel;
     priority: NotificationPriority;
     status: NotificationStatus;

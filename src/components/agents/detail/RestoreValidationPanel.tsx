@@ -72,7 +72,7 @@ export function RestoreValidationPanel({ validation, onApplyFix }: Props) {
           </h4>
         </div>
         <div className="flex items-center gap-2">
-          {errors.length > 1 && issues.some(i => i.quickFixes && i.quickFixes.length > 0) && (
+          {errors.some(i => i.quickFixes && i.quickFixes.length > 0) && (
             <Button
               variant="ghost"
               size="sm"
@@ -80,7 +80,8 @@ export function RestoreValidationPanel({ validation, onApplyFix }: Props) {
                 errors.length ? 'hover:bg-destructive/20 text-destructive' : 'hover:bg-nexus-amber/20 text-nexus-amber'
               }`}
               onClick={() => {
-                issues.forEach(i => {
+                // Só o que bloqueia o rollback; aviso é decisão de quem está restaurando.
+                errors.forEach(i => {
                   if (i.quickFixes && i.quickFixes.length > 0) {
                     onApplyFix?.(i.quickFixes[0]);
                   }

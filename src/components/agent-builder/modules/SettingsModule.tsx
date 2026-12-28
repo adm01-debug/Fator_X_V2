@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { getMaskedSecrets, saveWorkspaceSecret } from '@/services/llmGatewayService';
 import { getWorkspaceId } from '@/lib/agentService';
 import { Button } from '@/components/ui/button';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Check, AlertTriangle, Loader2, ShieldCheck, Lock, ShieldAlert, Key } from 'lucide-react';
 
 const API_KEYS = [
@@ -30,12 +31,15 @@ export function SettingsModule() {
   const [editValue, setEditValue] = useState('');
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<unknown>(null);
 
   useEffect(() => {
     loadKeys();
   }, []);
 
   async function loadKeys() {
+    setLoading(true);
+    setLoadError(null);
     try {
       const wsId = await getWorkspaceId();
       const data = await getMaskedSecrets(wsId);
@@ -45,7 +49,7 @@ export function SettingsModule() {
       }
       setKeys(map);
     } catch (err) { logger.error("Operation failed:", err);
-      // No workspace yet
+      setLoadError(err);
     } finally {
       setLoading(false);
     }
@@ -68,7 +72,9 @@ export function SettingsModule() {
     }
   }
 
-  const configuredCount = Object.values(keys).filter(k => k.saved).length;
+  // Só as integrações desta lista: o workspace pode guardar segredos com outros nomes.
+  const configuredCount = API_KEYS.filter((k) => keys[k.key_name]?.saved).length;
+  const lido = !loading && !loadError;
   const securityHealth = (configuredCount / API_KEYS.length) * 100;
 
   return (
@@ -85,7 +91,7 @@ export function SettingsModule() {
             {securityHealth >= 80 ? <ShieldCheck className="h-5 w-5 text-nexus-emerald" /> : <ShieldAlert className="h-5 w-5 text-nexus-amber" />}
           </div>
           <div>
-            <p className="text-meta font-bold">Security Score: {securityHealth.toFixed(0)}%</p>
+            <p className="text-meta font-bold">Security Score: {lido ? `${securityHealth.toFixed(0)}%` : '—'}</p>
             <p className="text-meta text-muted-foreground">Saúde das chaves de integração.</p>
           </div>
         </div>
@@ -103,7 +109,7 @@ export function SettingsModule() {
             <Key className="h-5 w-5 text-primary" />
           </div>
           <div>
-            <p className="text-meta font-bold">{configuredCount} de {API_KEYS.length}</p>
+            <p className="text-meta font-bold">{lido ? configuredCount : '—'} de {API_KEYS.length}</p>
             <p className="text-meta text-muted-foreground">Integrações prontas para uso.</p>
           </div>
         </div>
@@ -114,6 +120,13 @@ export function SettingsModule() {
       <div className="rounded-xl border border-border bg-card p-6 space-y-5">
         {loading ? (
           <div className="flex items-center justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+        ) : loadError ? (
+          // Sem saber o que já está gravado, "Adicionar" tentaria duplicar a chave.
+          <QueryErrorState
+            title="Não foi possível ler as chaves"
+            error={loadError}
+            onRetry={() => void loadKeys()}
+          />
         ) : (
           API_KEYS.map(({ key_name, label, placeholder, description }) => {
             const stored = keys[key_name];

@@ -1,13 +1,15 @@
 /**
  * OpenclawEventsPanel — últimos eventos emitidos pelas Edge Functions do OpenClaw.
- * Fonte: tabela public.openclaw_events (workspace-scoped via RLS).
+ * Fonte: tabela public.openclaw_events, só do workspace ativo.
  */
 import { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Activity, Loader2 } from 'lucide-react';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { getWorkspaceId } from '@/lib/agentService';
 import { logger } from '@/lib/logger';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
@@ -29,28 +31,34 @@ const LEVEL_STYLES: Record<OpenclawEvent['level'], string> = {
 export function OpenclawEventsPanel() {
   const [events, setEvents] = useState<OpenclawEvent[]>([]);
   const [loading, setLoading] = useState(true);
+  const [erro, setErro] = useState<unknown>(null);
+  const [tentativa, setTentativa] = useState(0);
   const [counters, setCounters] = useState({ total: 0, errors: 0, warns: 0 });
 
   useEffect(() => {
     let mounted = true;
     (async () => {
       try {
+        const workspaceId = await getWorkspaceId();
         const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
         const { data, error } = await supabaseExternal
           .from('openclaw_events')
           .select('*')
+          .eq('workspace_id', workspaceId)
           .order('created_at', { ascending: false })
           .limit(100);
         if (error) throw error;
         if (!mounted) return;
         const rows = (data ?? []) as unknown as OpenclawEvent[];
         setEvents(rows);
+        setErro(null);
         // Os badges somam o banco, não a janela de 100: `rows` pode ter menos que 24h
         // de eventos, e o número exibido precisa ser o do período real.
         const contar = (nivel?: 'error' | 'warn') => {
           let q = supabaseExternal
             .from('openclaw_events')
             .select('id', { count: 'exact', head: true })
+            .eq('workspace_id', workspaceId)
             .gte('created_at', since);
           if (nivel) q = q.eq('level', nivel);
           return q;
@@ -68,6 +76,7 @@ export function OpenclawEventsPanel() {
         });
       } catch (err) {
         logger.error('Failed to load openclaw events', err);
+        if (mounted) setErro(err);
       } finally {
         if (mounted) setLoading(false);
       }
@@ -75,7 +84,7 @@ export function OpenclawEventsPanel() {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [tentativa]);
 
   return (
     <Card className="bg-card border-border">
@@ -102,6 +111,14 @@ export function OpenclawEventsPanel() {
           <div className="flex justify-center py-10">
             <Loader2 className="h-6 w-6 animate-spin text-muted-foreground/40" />
           </div>
+        ) : erro ? (
+          <QueryErrorState
+            error={erro}
+            onRetry={() => {
+              setLoading(true);
+              setTentativa((n) => n + 1);
+            }}
+          />
         ) : events.length === 0 ? (
           <p className="text-body-sm text-muted-foreground text-center py-8">
             Nenhum evento OpenClaw registrado ainda.

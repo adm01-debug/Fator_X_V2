@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { supabaseExternal } from "@/integrations/supabase/externalClient";
 import { useWorkspaceId } from "@/hooks/use-data";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { QueryErrorState } from "@/components/shared/QueryErrorState";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -63,9 +64,14 @@ const RUN_STATUS_ICON: Record<string, JSX.Element> = {
 };
 
 export default function AgentWorkflowsPage() {
-  const { data: workspaceId } = useWorkspaceId();
+  const workspaceQuery = useWorkspaceId();
+  const workspaceId = workspaceQuery.data;
   const [workflows, setWorkflows] = useState<WorkflowRow[]>([]);
   const [runs, setRuns] = useState<WorkflowRun[]>([]);
+  // Contados no banco; nulo = a contagem não veio.
+  const [totalDeRuns, setTotalDeRuns] = useState<number | null>(null);
+  const [totalDeFalhas, setTotalDeFalhas] = useState<number | null>(null);
+  const [erroDeCarga, setErroDeCarga] = useState<Error | null>(null);
   const [agents, setAgents] = useState<Array<{ id: string; name: string }>>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -93,8 +99,9 @@ export default function AgentWorkflowsPage() {
     ]);
 
     if (wfRes.error) {
-      toast.error("Erro ao carregar workflows: " + wfRes.error.message);
+      setErroDeCarga(new Error(wfRes.error.message));
     } else {
+      setErroDeCarga(null);
       setWorkflows((wfRes.data ?? []) as WorkflowRow[]);
     }
     if (!agentsRes.error) {
@@ -105,6 +112,15 @@ export default function AgentWorkflowsPage() {
     if (ids.length > 0) {
       // A ultima execucao e a taxa de sucesso sao por workflow: uma unica janela global
       // deixava os workflows menos ativos sem nenhum run conhecido.
+      const contar = () =>
+        supabaseExternal
+          .from("agent_workflow_runs")
+          .select("id", { count: "exact", head: true })
+          .in("workflow_id", ids);
+      const [todas, falhas] = await Promise.all([contar(), contar().eq("status", "failed")]);
+      setTotalDeRuns(todas.error ? null : (todas.count ?? null));
+      setTotalDeFalhas(falhas.error ? null : (falhas.count ?? null));
+
       const BLOCO = 200;
       const TETO = 1000;
       let coletados: WorkflowRun[] = [];
@@ -126,6 +142,8 @@ export default function AgentWorkflowsPage() {
       setRuns(coletados);
     } else {
       setRuns([]);
+      setTotalDeRuns(wfRes.error ? null : 0);
+      setTotalDeFalhas(wfRes.error ? null : 0);
     }
     setLoading(false);
   };
@@ -138,10 +156,8 @@ export default function AgentWorkflowsPage() {
   const stats = useMemo(() => {
     const total = workflows.length;
     const active = workflows.filter((w) => w.status === "active").length;
-    const totalRuns = runs.length;
-    const failed = runs.filter((r) => r.status === "failed").length;
-    return { total, active, totalRuns, failed };
-  }, [workflows, runs]);
+    return { total, active };
+  }, [workflows]);
 
   const runsByWorkflow = useMemo(() => {
     const map = new Map<string, WorkflowRun[]>();
@@ -241,7 +257,7 @@ export default function AgentWorkflowsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Execuções</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold">{stats.totalRuns}</div>
+            <div className="text-3xl font-bold">{totalDeRuns ?? "—"}</div>
           </CardContent>
         </Card>
         <Card>
@@ -249,7 +265,7 @@ export default function AgentWorkflowsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Falhas</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-destructive">{stats.failed}</div>
+            <div className="text-3xl font-bold text-destructive">{totalDeFalhas ?? "—"}</div>
           </CardContent>
         </Card>
       </div>
@@ -262,8 +278,26 @@ export default function AgentWorkflowsPage() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          {loading ? (
+          {totalDeRuns !== null && totalDeRuns > runs.length && (
+            <p className="text-meta text-muted-foreground mb-3">
+              A taxa de sucesso de cada workflow considera as {runs.length} execuções mais recentes
+              de {totalDeRuns}.
+            </p>
+          )}
+          {workspaceQuery.isError ? (
+            <QueryErrorState
+              error={workspaceQuery.error}
+              onRetry={() => void workspaceQuery.refetch()}
+              title="Workspace indisponível"
+            />
+          ) : loading ? (
             <p className="text-body-sm text-muted-foreground">Carregando…</p>
+          ) : erroDeCarga ? (
+            <QueryErrorState
+              error={erroDeCarga}
+              onRetry={() => void load()}
+              title="Não foi possível carregar os workflows"
+            />
           ) : workflows.length === 0 ? (
             <p className="text-body-sm text-muted-foreground">
               Nenhum workflow criado. Clique em "Novo Workflow" para começar.

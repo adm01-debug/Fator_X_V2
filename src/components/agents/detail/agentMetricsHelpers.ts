@@ -165,19 +165,39 @@ export interface KPIComparison {
   inverted: boolean;
 }
 
-/** Compara janela atual (últimos `window` dias) vs janela anterior. */
+/** Média da janela ponderada por `weight`; dias de peso zero (sem tráfego) não entram. */
+function mediaPonderada(
+  dias: DailyPoint[],
+  pick: (d: DailyPoint) => number,
+  weight: (d: DailyPoint) => number,
+): number {
+  const peso = dias.reduce((s, d) => s + weight(d), 0);
+  return peso > 0 ? dias.reduce((s, d) => s + pick(d) * weight(d), 0) / peso : 0;
+}
+
+/** Peso da latência média diária: as requisições do dia; dia sem latência medida não conta. */
+export const pesoDaLatencia = (d: DailyPoint) => (d.avgLatency > 0 ? d.requests : 0);
+
+/**
+ * Compara janela atual (últimos `window` dias) vs janela anterior. Sem `weight` os dias são
+ * somados (requisições, custo, tokens); com ele a janela vira média ponderada (latência).
+ */
 export function compareWindows(
   daily: DailyPoint[],
   pick: (d: DailyPoint) => number,
-  opts: { inverted?: boolean; window?: number } = {},
+  opts: { inverted?: boolean; window?: number; weight?: (d: DailyPoint) => number } = {},
 ): KPIComparison {
   const window = opts.window ?? 7;
   const inverted = !!opts.inverted;
   const last = daily.slice(-window);
   const prev = daily.slice(-window * 2, -window);
-  const current = last.reduce((s, d) => s + pick(d), 0);
-  const previous = prev.reduce((s, d) => s + pick(d), 0);
-  const hasPrev = prev.length > 0 && previous > 0;
+  const { weight } = opts;
+  const agrega = (dias: DailyPoint[]) =>
+    weight ? mediaPonderada(dias, pick, weight) : dias.reduce((s, d) => s + pick(d), 0);
+  const current = agrega(last);
+  const previous = agrega(prev);
+  // Média sem medição na janela atual não é queda para zero: não há o que comparar.
+  const hasPrev = prev.length > 0 && previous > 0 && (!weight || current > 0);
   const deltaAbs = current - previous;
   const deltaPct = hasPrev ? (deltaAbs / previous) * 100 : 0;
   const absPct = Math.abs(deltaPct);
@@ -245,6 +265,16 @@ export function compareSuccessRateWindows(traces: AgentTrace[], window = 7): KPI
   };
 }
 
+/**
+ * Tamanho da variação em escala comum, para ordenar KPIs entre si. Taxa de sucesso varia em
+ * pontos percentuais; aqui ela conta pela variação relativa da taxa de erro (99% → 98% dobra
+ * o erro), que se compara com a variação relativa de custo, latência e volume.
+ */
+export function magnitudeRelativa(cmp: KPIComparison): number {
+  if (cmp.deltaUnit !== 'pp') return Math.abs(cmp.deltaPct);
+  return (Math.abs(cmp.deltaAbs) / Math.max(100 - cmp.previous, 0.1)) * 100;
+}
+
 export function formatCost(v: number): string {
   if (v >= 1) return `$${v.toFixed(2)}`;
   return `$${v.toFixed(4)}`;
@@ -254,10 +284,19 @@ export function formatNumber(v: number): string {
   return v.toLocaleString('pt-BR');
 }
 
-/** Calcula consumo de error budget mensal e ETA de exaustão. */
+const DIAS_DO_MES = 30;
+
+/**
+ * Projeta o error budget do mês (30 dias) a partir da taxa de erro da janela observada.
+ *
+ * `consumedPct` é quanto do budget o mês inteiro gastaria nesse ritmo. `daysToExhaustion` conta
+ * a partir de agora e desconta o que a própria janela já gastou: por isso depende de `windowMs`.
+ * É `null` quando não há traces ou quando o ritmo não esgota o budget dentro do mês.
+ */
 export function computeBudgetBurn(
   slo: SLOMetrics,
   errorBudgetPct: number,
+  windowMs: number,
 ): {
   consumedPct: number;
   daysToExhaustion: number | null;
@@ -266,11 +305,11 @@ export function computeBudgetBurn(
   if (slo.totalTraces === 0 || errorBudgetPct <= 0) {
     return { consumedPct: 0, daysToExhaustion: null, status: 'healthy' };
   }
-  const consumedPct = Math.min(999, (slo.errorRate / errorBudgetPct) * 100);
-  // assume janela observada = ~14 dias; mês = 30 dias
-  const burnRatePerDay = slo.errorRate / 14;
-  const remainingBudget = Math.max(0, errorBudgetPct - slo.errorRate);
-  const daysToExhaustion = burnRatePerDay > 0 ? Math.round(remainingBudget / burnRatePerDay) : null;
+  const ritmo = slo.errorRate / errorBudgetPct;
+  const consumedPct = Math.min(999, ritmo * 100);
+  const diasObservados = windowMs / 86_400_000;
+  const daysToExhaustion =
+    ritmo > 1 ? Math.max(0, Math.round((DIAS_DO_MES / ritmo - diasObservados) * 10) / 10) : null;
   const status: 'healthy' | 'warning' | 'critical' =
     consumedPct >= 100 ? 'critical' : consumedPct >= 70 ? 'warning' : 'healthy';
   return { consumedPct, daysToExhaustion, status };

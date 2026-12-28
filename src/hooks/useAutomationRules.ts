@@ -6,6 +6,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { useToast } from '@/hooks/use-toast';
 import { carimboDoInquilino } from '@/lib/inquilino';
+import { exigirLinhaGravada } from '@/services/crmService';
 
 export type TriggerType = 'interaction_created' | 'interaction_length' | 'manual' | 'scheduled' | 'webhook';
 export type ActionType = 'disc_analysis' | 'eq_analysis' | 'bias_analysis' | 'full_pipeline' | 'notify' | 'webhook';
@@ -44,6 +45,7 @@ export function useAutomationRules(workspaceId: string | null) {
   const [rules, setRules] = useState<AutomationRule[]>([]);
   const [logs, setLogs] = useState<AutomationLog[]>([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<unknown>(null);
   const { toast } = useToast();
 
   const refresh = useCallback(async () => {
@@ -58,7 +60,9 @@ export function useAutomationRules(workspaceId: string | null) {
       if (logsRes.error) throw logsRes.error;
       setRules((rulesRes.data ?? []) as AutomationRule[]);
       setLogs((logsRes.data ?? []) as AutomationLog[]);
+      setError(null);
     } catch (e) {
+      setError(e);
       toast({ title: 'Erro ao carregar automações', description: e instanceof Error ? e.message : 'Erro', variant: 'destructive' });
     } finally {
       setLoading(false);
@@ -77,14 +81,16 @@ export function useAutomationRules(workspaceId: string | null) {
   }, [refresh, toast]);
 
   const toggleRule = useCallback(async (id: string, is_active: boolean) => {
-    const { error } = await supabaseExternal.from('automation_rules').update({ is_active }).eq('id', id);
+    const { data, error } = await supabaseExternal.from('automation_rules').update({ is_active }).eq('id', id).select('id');
     if (error) throw error;
+    exigirLinhaGravada(data, 'alterar');
     await refresh();
   }, [refresh]);
 
   const deleteRule = useCallback(async (id: string) => {
-    const { error } = await supabaseExternal.from('automation_rules').delete().eq('id', id);
+    const { data, error } = await supabaseExternal.from('automation_rules').delete().eq('id', id).select('id');
     if (error) throw error;
+    exigirLinhaGravada(data, 'excluir');
     toast({ title: 'Regra removida' });
     await refresh();
   }, [refresh, toast]);
@@ -96,5 +102,5 @@ export function useAutomationRules(workspaceId: string | null) {
     await refresh();
   }, [refresh, toast]);
 
-  return { rules, logs, loading, refresh, createRule, toggleRule, deleteRule, runRule };
+  return { rules, logs, loading, error, refresh, createRule, toggleRule, deleteRule, runRule };
 }

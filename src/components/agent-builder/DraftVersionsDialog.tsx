@@ -12,6 +12,7 @@ import {
   listDraftVersions,
   saveDraftVersion,
   deleteDraftVersion,
+  getDraftVersion,
 } from '@/services/agentDraftVersionsService';
 import { useAgentBuilderStore } from '@/stores/agentBuilderStore';
 import { validateAgentVersion, type VersionValidationIssue } from '@/lib/validations/agentVersionValidator';
@@ -129,6 +130,15 @@ export function DraftVersionsDialog({ open, onOpenChange }: DraftVersionsDialogP
   const handleSave = (opts?: { override?: boolean }) => {
     if (!validation.canSave && !opts?.override) return;
     const draft = saveDraftVersion({ agent, label, note });
+    // A gravação local falha sem lançar (cota cheia, modo privado): confere antes de anunciar.
+    if (!getDraftVersion(draft.id)) {
+      toast({
+        title: 'O rascunho não foi salvo',
+        description: 'O armazenamento deste navegador está cheio ou bloqueado.',
+        variant: 'destructive',
+      });
+      return;
+    }
     if (opts?.override) {
       toast({
         title: 'Rascunho salvo com erros pendentes',

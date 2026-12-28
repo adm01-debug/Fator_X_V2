@@ -261,15 +261,6 @@ export function WhatsAppLiveConsole() {
               Processamento Criptografado
             </span>
           </div>
-          <div className="h-3 w-px bg-border/40" />
-          <span className="text-meta text-muted-foreground font-medium">Uptime: 99.98%</span>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <span className="text-meta text-muted-foreground">Log retention: 30 days</span>
-          <Badge variant="outline" className="text-[9px] border-primary/20 text-primary">
-            v1.2.4-EVO
-          </Badge>
         </div>
       </div>
     </div>

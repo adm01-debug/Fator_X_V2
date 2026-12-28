@@ -10,6 +10,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Progress } from '@/components/ui/progress';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Loader2, AlertCircle, CheckCircle2, XCircle, Clock } from 'lucide-react';
 import {
   listIngestionEvents, subscribeIngestionEvents, statusLabel,
@@ -59,20 +60,22 @@ function humanDelta(ms: number): string {
 export function IngestionHistoryDialog({ open, onOpenChange, ingestionId, filename }: Props) {
   const [events, setEvents] = useState<IngestionEvent[]>([]);
   const [loading, setLoading] = useState(false);
+  const [erro, setErro] = useState<unknown>(null);
+  const [tentativa, setTentativa] = useState(0);
 
   useEffect(() => {
     if (!open) return;
     let alive = true;
     setLoading(true);
     listIngestionEvents(ingestionId)
-      .then((rows) => { if (alive) setEvents(rows); })
-      .catch(() => { /* silent */ })
+      .then((rows) => { if (alive) { setEvents(rows); setErro(null); } })
+      .catch((e) => { if (alive) { setEvents([]); setErro(e); } })
       .finally(() => { if (alive) setLoading(false); });
     const unsub = subscribeIngestionEvents(ingestionId, (ev) => {
       setEvents((prev) => (prev.some((p) => p.id === ev.id) ? prev : [...prev, ev]));
     });
     return () => { alive = false; unsub(); };
-  }, [open, ingestionId]);
+  }, [open, ingestionId, tentativa]);
 
   const last = events[events.length - 1];
 
@@ -104,6 +107,8 @@ export function IngestionHistoryDialog({ open, onOpenChange, ingestionId, filena
         <ScrollArea className="h-[420px] pr-3">
           {loading ? (
             <div className="py-12 text-center text-muted-foreground text-meta">Carregando…</div>
+          ) : erro && events.length === 0 ? (
+            <QueryErrorState error={erro} onRetry={() => setTentativa((n) => n + 1)} />
           ) : events.length === 0 ? (
             <div className="py-12 text-center text-muted-foreground text-meta">
               Sem eventos registrados.

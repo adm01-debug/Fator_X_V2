@@ -92,7 +92,7 @@ export function AlertSimulationPanel({ rule, traces, onEdit }: Props) {
             <div>
               <p className="text-body-sm font-medium text-foreground">Simulação 24h (buckets de 1h)</p>
               <p className="text-meta text-muted-foreground">
-                Roda a regra retroativamente sobre os traces mockados para estimar quantos disparos teria gerado.
+                Roda a regra retroativamente sobre os traces lidos do agente para estimar quantos disparos teria gerado.
               </p>
             </div>
             <Button size="sm" onClick={() => setSimRun((n) => n + 1)}>
@@ -163,7 +163,7 @@ function SimulationBody({ rule, sim }: { rule: AlertRule; sim: NonNullable<Retur
               >
                 <span className="font-mono text-foreground">{new Date(b.ts).toLocaleString('pt-BR')}</span>
                 <span className="font-mono tabular-nums text-destructive">{formatMetricValue(rule.metric, b.value)}</span>
-                <Badge variant="outline" className="text-[9px] h-4">{b.trace_ids.length} traces</Badge>
+                <Badge variant="outline" className="text-[9px] h-4">{b.trace_count} {b.trace_count === 1 ? 'trace' : 'traces'}</Badge>
               </li>
             ))}
           </ul>

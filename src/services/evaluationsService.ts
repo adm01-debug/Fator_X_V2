@@ -88,7 +88,8 @@ export async function listTestCases(
 export async function createEvaluationRun(run: {
   name: string;
   agent_id: string;
-  dataset_id: string;
+  /** Ausente nos casos soltos do construtor, que não vêm de um dataset. */
+  dataset_id?: string;
   test_cases: number;
   workspace_id?: string;
   status?: string;
@@ -382,6 +383,8 @@ export async function runEvaluation(
         }),
       });
 
+      // Recusa do gateway (orçamento, cota, provedor fora) não é resposta do agente.
+      if (!resp.ok) throw new Error(`llm-gateway respondeu ${resp.status}`);
       const data = await resp.json();
       const actual = String((data as Record<string, unknown>).content || '');
       const latencyMs = Date.now() - start;
@@ -391,7 +394,8 @@ export async function runEvaluation(
       const statistical = scoreStatistical(tc.expected_output, actual);
 
       // LLM-as-Judge: use a fast model to evaluate semantic quality
-      let llmJudge = 0;
+      // `null` = o juiz não deu nota; zero seria reprovar o agente por falha do juiz.
+      let llmJudge: number | null = actual ? null : 0;
       if (tc.expected_output && actual && actual !== 'ERROR') {
         try {
           const judgeResp = await fetch(`${supabaseUrl}/functions/v1/llm-gateway`, {
@@ -413,18 +417,23 @@ export async function runEvaluation(
               max_tokens: 10,
             }),
           });
+          if (!judgeResp.ok) throw new Error(`llm-gateway respondeu ${judgeResp.status}`);
           const judgeData = await judgeResp.json();
-          const judgeContent = String((judgeData as Record<string, unknown>).content || '0');
+          const judgeContent = String((judgeData as Record<string, unknown>).content ?? '');
           const parsed = parseFloat(judgeContent.trim());
           if (!isNaN(parsed) && parsed >= 0 && parsed <= 1) {
             llmJudge = parsed;
           }
-        } catch {
-          // LLM judge is best-effort; fall back to 0
+        } catch (err) {
+          logger.warn('Juiz da avaliação não respondeu; caso pontuado sem ele', { error: String(err) });
         }
       }
 
-      const combined = deterministic * 0.2 + statistical * 0.4 + llmJudge * 0.4;
+      // Sem o juiz, os outros dois métodos mantêm entre si a proporção 0.2 : 0.4.
+      const combined =
+        llmJudge === null
+          ? (deterministic + statistical * 2) / 3
+          : deterministic * 0.2 + statistical * 0.4 + llmJudge * 0.4;
 
       results.push({
         test_case_id: tc.id,
@@ -461,9 +470,11 @@ export async function runEvaluation(
   const avgTokens = results.reduce((s, r) => s + r.tokens_used, 0) / n;
   const successRate = results.filter((r) => r.status !== 'fail').length / n;
 
-  // Assurance: average llm_judge score across all results (0–100)
-  const avgJudge = results.reduce((s, r) => s + r.scores.llm_judge, 0) / n;
-  const assurance = Math.round(avgJudge * 100);
+  // Assurance: average llm_judge score across the judged results (0–100); null = nenhum caso julgado
+  const notasDoJuiz = results.map((r) => r.scores.llm_judge).filter((nota) => nota !== null);
+  const assurance = notasDoJuiz.length
+    ? Math.round((notasDoJuiz.reduce((s, nota) => s + nota, 0) / notasDoJuiz.length) * 100)
+    : null;
 
   const clear: CLEARScore = {
     cost: Math.max(0, 100 - avgCost * 10000),
@@ -473,9 +484,10 @@ export async function runEvaluation(
     reliability: successRate * 100,
     overall: 0,
   };
-  clear.overall = Math.round(
-    (clear.cost + clear.latency + clear.efficiency + clear.assurance + clear.reliability) / 5,
+  const dimensoes = [clear.cost, clear.latency, clear.efficiency, clear.assurance, clear.reliability].filter(
+    (d) => d !== null,
   );
+  clear.overall = Math.round(dimensoes.reduce((s, d) => s + d, 0) / dimensoes.length);
 
   return { results, clear };
 }

@@ -69,6 +69,13 @@ const MAX_LINHAS_ANOMALAS = 5;
  *  reconvertido em token de texto pelo catch do JSON.parse. */
 class ErroDeStream extends Error {}
 
+/** Medidas do turno que acabou; o estado do hook só chega ao componente no render seguinte. */
+export interface StreamInfo {
+  provider: string | null;
+  model: string | null;
+  latencyMs: number;
+}
+
 export function useStreamingResponse() {
   const [state, setState] = useState<StreamingState>(INITIAL_STATE);
   const abortRef = useRef<AbortController | null>(null);
@@ -91,7 +98,7 @@ export function useStreamingResponse() {
       options?: {
         onToken?: (token: string) => void;
         onEvent?: (event: AGUIEvent) => void;
-        onComplete?: (fullText: string) => void;
+        onComplete?: (fullText: string, info: StreamInfo) => void;
         onError?: (error: string) => void;
         maxRetries?: number;
       },
@@ -161,6 +168,8 @@ export function useStreamingResponse() {
             let fullText = '';
             let tokenCount = 0;
             let linhasAnomalas = 0;
+            let provider: string | null = null;
+            let model: string | null = null;
 
             const emitEvent = (event: AGUIEvent) => {
               setState((prev) => ({ ...prev, events: [...prev.events, event] }));
@@ -188,6 +197,8 @@ export function useStreamingResponse() {
 
                 try {
                   const parsed = JSON.parse(raw) as Record<string, unknown>;
+                  if (typeof parsed.provider === 'string') provider = parsed.provider;
+                  if (typeof parsed.model === 'string') model = parsed.model;
 
                   // Custom gateway format: { token, model, provider }
                   if (typeof parsed.token === 'string' && parsed.token) {
@@ -343,7 +354,11 @@ export function useStreamingResponse() {
               timestamp: Date.now(),
               data: { tokens: tokenCount },
             });
-            options?.onComplete?.(fullText);
+            options?.onComplete?.(fullText, {
+              provider,
+              model,
+              latencyMs: Date.now() - startTimeRef.current,
+            });
             setState((prev) => ({
               ...prev,
               isStreaming: false,
@@ -374,7 +389,11 @@ export function useStreamingResponse() {
             provider: typeof data.provider === 'string' ? data.provider : null,
             model: typeof data.model === 'string' ? data.model : null,
           }));
-          options?.onComplete?.(text);
+          options?.onComplete?.(text, {
+            provider: typeof data.provider === 'string' ? data.provider : null,
+            model: typeof data.model === 'string' ? data.model : null,
+            latencyMs: Date.now() - startTimeRef.current,
+          });
           return; // Success
         } catch (err) {
           if ((err as Error).name === 'AbortError') return;

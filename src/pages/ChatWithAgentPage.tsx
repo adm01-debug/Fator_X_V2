@@ -40,6 +40,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { toast } from 'sonner';
 import { buildEdgeUrl } from '@/lib/edgeUrl';
+import { parametrosDoModelo, promptDeSistema } from '@/lib/execucaoDoAgente';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import {
   appendMessage,
   clearThread,
@@ -52,6 +54,8 @@ import {
 } from '@/services/chatThreadService';
 
 const TYPING_DELAY_MS = 400;
+/** Id do banco. O id provisório da tela (`newId`) não é UUID e não existe em `chat_messages`. */
+const ID_DO_BANCO = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 
 function newId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -82,31 +86,6 @@ function useOnline(): boolean {
     };
   }, []);
   return online;
-}
-
-/**
- * Monta o system prompt a partir do que o Builder grava no agente.
- *
- * Antes este chat mandava so `Você é {name}. {mission}` e descartava todo o
- * resto: o `system_prompt` editado no Builder (sincronizado de
- * `agent_versions` para `agents.config` por `createAgentVersion`), a persona e
- * o raciocínio nunca chegavam ao `llm-gateway`. O usuario editava o agente e
- * conversava com uma versao diferente da que configurou.
- */
-function buildSystemPrompt(agent: ChatAgentSummary): string {
-  const cfg = (agent.config ?? {}) as Record<string, unknown>;
-  const pick = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
-  const systemPrompt = pick(cfg.system_prompt);
-  const parts: string[] = [systemPrompt || `Voce e ${agent.name}. ${agent.mission ?? ''}`.trim()];
-  const persona = pick(agent.persona);
-  if (persona) parts.push(`Persona: ${persona}`);
-  const reasoning = pick(agent.reasoning);
-  if (reasoning) parts.push(`Diretrizes de raciocinio: ${reasoning}`);
-  const guidelines = Array.isArray(cfg.guidelines)
-    ? (cfg.guidelines as unknown[]).map(pick).filter(Boolean)
-    : [];
-  if (guidelines.length) parts.push(`Diretrizes:\n- ${guidelines.join('\n- ')}`);
-  return parts.filter(Boolean).join('\n\n');
 }
 
 export default function ChatWithAgentPage() {
@@ -140,6 +119,8 @@ export default function ChatWithAgentPage() {
   const [atBottom, setAtBottom] = useState(true);
   const [unreadCount, setUnreadCount] = useState(0);
   const [threadId, setThreadId] = useState<string | null>(null);
+  const [erroDaConversa, setErroDaConversa] = useState<unknown>(null);
+  const [recarga, setRecarga] = useState(0);
   const scrollRef = useRef<HTMLDivElement>(null);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const activeIdRef = useRef<string | null>(activeId);
@@ -149,9 +130,15 @@ export default function ChatWithAgentPage() {
 
   const { text: streamText, isStreaming, stream, cancel } = useStreamingResponse();
 
-  // Auto-seleciona primeiro agente
+  // Auto-seleciona o primeiro agente só na entrada: depois disso, ficar sem conversa aberta é
+  // escolha de quem tocou em Voltar (ou Esc) para ver a lista.
+  const jaAbriuConversaRef = useRef(false);
   useEffect(() => {
-    if (!activeId && agents.length > 0) {
+    if (activeId) {
+      jaAbriuConversaRef.current = true;
+      return;
+    }
+    if (!jaAbriuConversaRef.current && agents.length > 0) {
       const first = agents[0].id;
       setActiveId(first);
       navigate(`/chat/${first}`, { replace: true });
@@ -177,6 +164,7 @@ export default function ChatWithAgentPage() {
     if (isStreaming) cancel();
     setMessages([]);
     setThreadId(null);
+    setErroDaConversa(null);
     lastPersistedIdRef.current = null;
 
     let cancelled = false;
@@ -184,21 +172,26 @@ export default function ChatWithAgentPage() {
       const thread = await getOrCreateThread(activeId);
       if (cancelled || activeIdRef.current !== activeId) return;
       if (!thread) {
-        toast.error('Não foi possível abrir a conversa.');
+        setErroDaConversa(new Error('A conversa com este agente não abriu.'));
         return;
       }
-      setThreadId(thread.id);
-      const history = await fetchMessages(thread.id);
-      if (cancelled || activeIdRef.current !== activeId) return;
-      setMessages(history);
-      lastPersistedIdRef.current = history.length ? history[history.length - 1].id : null;
+      try {
+        const history = await fetchMessages(thread.id);
+        if (cancelled || activeIdRef.current !== activeId) return;
+        setMessages(history);
+        lastPersistedIdRef.current = history.length ? history[history.length - 1].id : null;
+        // Só libera o envio com o histórico na tela: sem ele a pergunta sairia sem contexto.
+        setThreadId(thread.id);
+      } catch (e) {
+        if (!cancelled && activeIdRef.current === activeId) setErroDaConversa(e);
+      }
     })();
 
     return () => {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeId]);
+  }, [activeId, recarga]);
 
   // Migra histórico legado do localStorage e popula as prévias da lista lateral.
   useEffect(() => {
@@ -297,7 +290,7 @@ export default function ChatWithAgentPage() {
       const payload = {
         model: agent.model ?? 'google/gemini-2.5-flash',
         messages: [
-          { role: 'system', content: buildSystemPrompt(agent) },
+          { role: 'system', content: promptDeSistema(agent) },
           ...nextMsgs.filter((m) => !m.failed).map((m) => ({ role: m.role, content: m.content })),
         ],
         agent_id: agent.id,
@@ -306,8 +299,7 @@ export default function ChatWithAgentPage() {
         // tráfego de /chat ficava invisível para a observabilidade. A thread
         // persistida é o identificador natural e estável desta conversa.
         session_id: activeThreadId,
-        temperature: 0.7,
-        max_tokens: 1024,
+        ...parametrosDoModelo(agent.config),
       };
 
       const startedAt = Date.now();
@@ -436,12 +428,16 @@ export default function ChatWithAgentPage() {
         id: persistedId ?? tempId,
         attachments: uploaded.length > 0 ? uploaded : optimistic.attachments,
       };
-      if (persistedId) {
-        lastPersistedIdRef.current = persistedId;
-        setMessages((prev) => prev.map((m) => (m.id === tempId ? userMsg : m)));
-      } else {
-        toast.warning('Sua mensagem não foi salva no histórico desta conversa.');
+      if (!persistedId) {
+        // Sem a pergunta gravada, a resposta seria paga e sumiria no próximo carregamento.
+        toast.error('Sua mensagem não foi enviada. Toque em tentar novamente.');
+        setMessages((prev) =>
+          prev.map((m) => (m.id === tempId ? { ...userMsg, failed: true } : m)),
+        );
+        return;
       }
+      lastPersistedIdRef.current = persistedId;
+      setMessages((prev) => prev.map((m) => (m.id === tempId ? userMsg : m)));
 
       await runStream(activeAgent, threadId, [...messages, userMsg], userMsg);
     },
@@ -453,6 +449,31 @@ export default function ChatWithAgentPage() {
       if (!activeAgent || isStreaming || !threadId) return;
       const target = messages.find((m) => m.id === msgId);
       if (!target || target.role !== 'user') return;
+
+      if (!ID_DO_BANCO.test(msgId)) {
+        // A pergunta nunca chegou ao banco: grava agora, no fim da conversa, e só então responde.
+        if (target.attachments?.some((a) => !a.storagePath)) {
+          toast.error('O anexo não foi enviado. Anexe o arquivo e mande a mensagem de novo.');
+          return;
+        }
+        const persistedId = await appendMessage({
+          threadId,
+          parentId: lastPersistedIdRef.current,
+          role: 'user',
+          content: target.content,
+          attachments: target.attachments,
+        });
+        if (!persistedId) {
+          toast.error('Sua mensagem ainda não foi enviada. Tente de novo em instantes.');
+          return;
+        }
+        lastPersistedIdRef.current = persistedId;
+        const gravada: ChatMessage = { ...target, id: persistedId, failed: false };
+        const conversa = [...messages.filter((m) => m.id !== msgId), gravada];
+        setMessages(conversa);
+        await runStream(activeAgent, threadId, conversa, gravada);
+        return;
+      }
 
       // Descarta o que veio depois da mensagem alvo (respostas quebradas),
       // no estado local e no banco, antes de reexecutar o stream.
@@ -630,7 +651,17 @@ export default function ChatWithAgentPage() {
                     aria-label={`Conversa com ${activeAgent.name}`}
                     className="relative flex flex-col gap-2.5 px-4 py-4 md:px-6 mx-auto w-full 2xl:max-w-[820px]"
                   >
-                    {messages.length === 0 && !isStreaming ? (
+                    {erroDaConversa ? (
+                      <QueryErrorState
+                        error={erroDaConversa}
+                        title="Não foi possível carregar a conversa"
+                        onRetry={() => setRecarga((n) => n + 1)}
+                      />
+                    ) : !threadId ? (
+                      <p className="mx-auto my-8 text-body-sm text-muted-foreground">
+                        Carregando conversa…
+                      </p>
+                    ) : messages.length === 0 && !isStreaming ? (
                       <div className="mx-auto my-8 max-w-md rounded-xl bg-muted/50 backdrop-blur-sm border border-border/50 px-4 py-3 text-center text-body-sm text-muted-foreground">
                         Diga olá para{' '}
                         <span className="text-foreground font-medium">{activeAgent.name}</span> ✨

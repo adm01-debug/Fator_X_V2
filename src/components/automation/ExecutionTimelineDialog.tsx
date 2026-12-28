@@ -7,6 +7,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { CheckCircle2, XCircle, Clock, Loader2, PauseCircle, TimerOff, RotateCcw, ChevronDown, ChevronRight } from 'lucide-react';
 import { getExecution, replayExecution, type ExecutionRecord, type ExecutionStepRecord, type ExecutionStatus } from '@/services/executionHistoryService';
 import { useToast } from '@/hooks/use-toast';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { formatDistanceToNow, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
@@ -30,17 +31,32 @@ export function ExecutionTimelineDialog({ executionId, open, onOpenChange, onRep
   const [execution, setExecution] = useState<ExecutionRecord | null>(null);
   const [loading, setLoading] = useState(false);
   const [replaying, setReplaying] = useState(false);
+  const [erro, setErro] = useState<unknown>(null);
+  const [tentativa, setTentativa] = useState(0);
   const [expandedSteps, setExpandedSteps] = useState<Set<number>>(new Set());
   const { toast } = useToast();
 
   useEffect(() => {
     if (!open || !executionId) return;
+    let atual = true;
     setLoading(true);
+    setErro(null);
+    // A execução anterior não pode ficar no lugar da que não veio.
+    setExecution(null);
     getExecution(executionId)
-      .then((exec) => setExecution(exec))
-      .catch(() => toast({ title: 'Erro ao carregar execução', variant: 'destructive' }))
-      .finally(() => setLoading(false));
-  }, [executionId, open, toast]);
+      .then((exec) => {
+        if (atual) setExecution(exec);
+      })
+      .catch((e: unknown) => {
+        if (atual) setErro(e);
+      })
+      .finally(() => {
+        if (atual) setLoading(false);
+      });
+    return () => {
+      atual = false;
+    };
+  }, [executionId, open, tentativa]);
 
   const toggleStep = (idx: number) => {
     setExpandedSteps((prev) => {
@@ -90,11 +106,17 @@ export function ExecutionTimelineDialog({ executionId, open, onOpenChange, onRep
                 <span>{formatDistanceToNow(new Date(execution.started_at), { addSuffix: true, locale: ptBR })}</span>
                 {totalDuration > 0 && (<><span>•</span><span>{(totalDuration / 1000).toFixed(2)}s</span></>)}
               </span>
-            ) : 'Carregando…'}
+            ) : loading ? 'Carregando…' : 'Sem dados para mostrar'}
           </DialogDescription>
         </DialogHeader>
 
-        {loading || !execution ? (
+        {!loading && erro ? (
+          <QueryErrorState error={erro} onRetry={() => setTentativa((n) => n + 1)} />
+        ) : !loading && !execution ? (
+          <p role="status" className="py-12 text-center text-muted-foreground">
+            Execução não encontrada ou sem permissão para vê-la.
+          </p>
+        ) : loading || !execution ? (
           <div className="py-12 text-center text-muted-foreground">
             <Loader2 size={32} className="mx-auto mb-3 animate-spin" />
             Carregando timeline…

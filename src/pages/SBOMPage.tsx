@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -10,6 +10,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { QueryErrorState } from "@/components/shared/QueryErrorState";
 import { Plus, Radar, Trash2, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { useWorkspaceId } from "@/hooks/use-data";
@@ -38,6 +39,10 @@ export default function SBOMPage() {
   const [detail, setDetail] = useState<SBOMSnapshot | null>(null);
   const [components, setComponents] = useState<SBOMComponent[]>([]);
   const [detailVulns, setDetailVulns] = useState<VulnerabilityFinding[]>([]);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState<unknown>(null);
+  /** Só a última abertura grava no painel: a resposta atrasada de outro SBOM é descartada. */
+  const detailRequest = useRef(0);
 
   const refresh = useCallback(async () => {
     if (!workspaceId) return;
@@ -97,9 +102,20 @@ export default function SBOMPage() {
   };
 
   const openDetail = async (snap: SBOMSnapshot) => {
+    const pedido = ++detailRequest.current;
     setDetail(snap);
-    const [c, v] = await Promise.all([getSnapshotComponents(snap.id), getSnapshotVulnerabilities(snap.id)]);
-    setComponents(c); setDetailVulns(v);
+    setComponents([]); setDetailVulns([]);
+    setDetailError(null);
+    setDetailLoading(true);
+    try {
+      const [c, v] = await Promise.all([getSnapshotComponents(snap.id), getSnapshotVulnerabilities(snap.id)]);
+      if (pedido !== detailRequest.current) return;
+      setComponents(c); setDetailVulns(v);
+    } catch (e) {
+      if (pedido === detailRequest.current) setDetailError(e);
+    } finally {
+      if (pedido === detailRequest.current) setDetailLoading(false);
+    }
   };
 
   return (
@@ -202,7 +218,19 @@ export default function SBOMPage() {
       <Sheet open={!!detail} onOpenChange={(o) => !o && setDetail(null)}>
         <SheetContent className="sm:max-w-2xl overflow-y-auto">
           <SheetHeader><SheetTitle>{detail?.name}</SheetTitle></SheetHeader>
-          {detail && (
+          {detail && detailLoading && (
+            <div className="text-body-sm text-muted-foreground py-6 text-center">Carregando…</div>
+          )}
+          {detail && !detailLoading && detailError !== null && (
+            <div className="mt-4">
+              <QueryErrorState
+                error={detailError}
+                title="Não foi possível carregar o inventário deste SBOM"
+                onRetry={() => openDetail(detail)}
+              />
+            </div>
+          )}
+          {detail && !detailLoading && detailError === null && (
             <Tabs defaultValue="components" className="mt-4">
               <TabsList>
                 <TabsTrigger value="components">Componentes ({components.length})</TabsTrigger>

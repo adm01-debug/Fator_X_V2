@@ -38,10 +38,7 @@ que é cópia atrasada).
 > `.github/workflows/edge-deploy.yml`, e que o `scripts/deploy-edge-functions.sh` lê o `verify_jwt` de cada
 > uma do manifesto (não passa mais `--no-verify-jwt` para todas).
 
-**Consequência prática:** os merges na `main` posteriores a 2026-09-05 **não têm deploy de produção
-correspondente** na Vercel, e o projeto está com `live: false`. Ou seja: **merge em `main` não está, hoje,
-publicando produção pela Vercel.** Por que parou é **NÃO VERIFICADO** (não abri a configuração de Git do
-projeto no painel).
+O que segue é o histórico do check `Vercel` em PR (2026-11-08); a publicação de produção é a da nota acima.
 
 **O que está medido é o bloqueio do preview de PR:** os deploys dos commits `47dee06`, `cac651b` e `297d4fc`
 (PR #69) voltaram com `state: BLOCKED` — a Vercel não buildou — e o `vercel[bot]` explicou por quê:
@@ -77,11 +74,14 @@ URLs sem sessão Vercel dá tela de login — não confunda isso com app quebrad
 
 ## Edge functions
 
-- **Não sobem no merge.** Não existe workflow de deploy de functions neste repo (`.github/workflows/` tem só
-  `ci.yml`, `codeql.yml`, `release-drafter.yml`).
-- Caminhos reais: `bash scripts/deploy-edge-functions.sh` (precisa de `SUPABASE_ACCESS_TOKEN`) ou o painel
-  Supabase/Lovable Cloud. O RUNBOOK afirma "deployadas automaticamente ao salvar" — isso vale para a edição
-  **dentro do Lovable**, não para merge no GitHub.
+- **Sobem no merge.** `.github/workflows/edge-deploy.yml` roda em todo push na `main` que toque
+  `supabase/functions/`, `supabase/config.toml` ou `scripts/deploy-edge-functions.sh`: confere o token, aplica os
+  secrets de runtime que existirem no repositório e publica todas as edges, com o `verify_jwt` de cada uma lido do
+  `supabase/deployment-manifest.json`. Por dispatch: rode o mesmo workflow na `main`.
+- Reserva manual: `bash scripts/deploy-edge-functions.sh` (precisa de `SUPABASE_ACCESS_TOKEN`). O "deployadas
+  automaticamente ao salvar" do RUNBOOK vale para a edição **dentro do Lovable**.
+- Edge nova: entra no manifesto (`node scripts/edge-deploy/generate-manifest.mjs`); sem entrada lá, o deploy falha.
+- Edge removida do repositório continua no ar até o workflow `Edge Prune` (manual).
 - `scripts/deploy-edge-functions.sh:8`, `scripts/set-secrets.sh:8` e `scripts/generate-types.sh:8` fazem
   `supabase link` no projeto oficial `qdlnzopxrlsoljcrcmzv` (corrigido na PR #80).
 - `verify_jwt = false` por função fica em `supabase/config.toml`. Mexer nisso é mudança de segurança: PR
@@ -100,7 +100,7 @@ URLs sem sessão Vercel dá tela de login — não confunda isso com app quebrad
      `SLACK_BOT_TOKEN`, `SLACK_SIGNING_SECRET`, `BITRIX24_WEBHOOK_TOKEN`, `TWILIO_AUTH_TOKEN`,
      `WHATSAPP_ZAPI_TOKEN`, `WHATSAPP_EVOLUTION_TOKEN`: num SPA estático **não são usados em runtime** (só
      existiriam no build), então estão guardados no lugar errado. O lugar deles é `supabase secrets set`.
-- As variáveis que o app realmente lê estão em `.env.example` (4 de Supabase + Sentry/Langfuse/OTel/app).
+- As variáveis que o app realmente lê estão em `.env.example` (Supabase, DataHub e Sentry).
   Sem `VITE_SUPABASE_URL`/`VITE_SUPABASE_PUBLISHABLE_KEY` o client cai em placeholder e
   `isSupabaseConfigured` fica `false` (`src/integrations/supabase/client.ts:5-10`).
 

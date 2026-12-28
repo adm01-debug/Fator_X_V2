@@ -1,5 +1,5 @@
 import { TrendingUp, TrendingDown, Minus, Sparkles } from 'lucide-react';
-import type { KPIComparison } from './agentMetricsHelpers';
+import { magnitudeRelativa, type KPIComparison } from './agentMetricsHelpers';
 
 interface InsightInput {
   key: string;
@@ -21,7 +21,7 @@ export function TrendInsightsBanner({ insights }: Props) {
   const relevant = valid
     .filter((i) => i.cmp.trend !== 'flat')
     .sort((a, b) => {
-      const diff = Math.abs(b.cmp.deltaPct) - Math.abs(a.cmp.deltaPct);
+      const diff = magnitudeRelativa(b.cmp) - magnitudeRelativa(a.cmp);
       if (Math.abs(diff) > 0.5) return diff;
       return a.priority - b.priority;
     })
@@ -64,8 +64,8 @@ export function TrendInsightsBanner({ insights }: Props) {
                 <Icon className={`h-3.5 w-3.5 mt-0.5 shrink-0 ${color}`} aria-hidden="true" />
                 <p className="text-muted-foreground">
                   <span className={`font-semibold ${color}`}>
-                    {arrow} {i.label} {direction} {cmp.deltaPct >= 0 ? '+' : ''}
-                    {cmp.deltaPct.toFixed(digits)}{unit}
+                    {arrow} {i.label} {direction}{' '}
+                    {Math.abs(cmp.deltaPct).toFixed(digits)}{unit}
                   </span>{' '}
                   <span className="text-foreground/80">
                     ({i.format(cmp.previous)} → {i.format(cmp.current)})

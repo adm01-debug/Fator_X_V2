@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -74,7 +75,8 @@ type CronJobHealth = {
 
 const statusBadge = (status: string) => {
   const s = status.toLowerCase();
-  if (s.includes('success') || s.includes('complet') || s === 'ok') {
+  // 'succe' cobre 'success' (nossas tabelas) e 'succeeded' (pg_cron).
+  if (s.includes('succe') || s.includes('complet') || s === 'ok') {
     return (
       <Badge variant="outline" className="text-nexus-emerald border-nexus-emerald/40">
         <CheckCircle2 className="h-3 w-3 mr-1" /> {status}
@@ -205,6 +207,10 @@ export default function SystemJobsPage() {
   const cronJobs = cron.data ?? [];
   const cronFails = cronJobs.filter((c) => c.last_status && c.last_status !== 'succeeded').length;
 
+  /** Sem leitura não há contagem: "0 falhas" passaria por medição. */
+  const resumo = (consulta: { data?: unknown }, valor: number | string) =>
+    consulta.data === undefined ? '—' : valor;
+
   const kpi = (label: string, value: number | string, icon: React.ReactNode) => (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between pb-2">
@@ -265,27 +271,27 @@ export default function SystemJobsPage() {
       <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
         {kpi(
           'pg_cron jobs',
-          `${cronJobs.length} • ${cronFails} falhas`,
+          resumo(cron, `${cronJobs.length} • ${cronFails} falhas`),
           <Activity className="h-4 w-4 text-primary" />,
         )}
         {kpi(
           'Retenção (últimas 50)',
-          `${retentionRuns.length} • ${retentionFails} falhas`,
+          resumo(retention, `${retentionRuns.length} • ${retentionFails} falhas`),
           <Activity className="h-4 w-4 text-primary" />,
         )}
         {kpi(
           'Automações (últimas 50)',
-          `${automationRuns.length} • ${automationFails} falhas`,
+          resumo(automation, `${automationRuns.length} • ${automationFails} falhas`),
           <Activity className="h-4 w-4 text-primary" />,
         )}
         {kpi(
           'pg_net smoke',
-          `${pgnetRuns.length} • ${pgnetFails} falhas`,
+          resumo(pgnet, `${pgnetRuns.length} • ${pgnetFails} falhas`),
           <Activity className="h-4 w-4 text-primary" />,
         )}
         {kpi(
           'Resoluções de entidade',
-          entityRuns.length,
+          resumo(entity, entityRuns.length),
           <Activity className="h-4 w-4 text-primary" />,
         )}
       </div>
@@ -307,6 +313,12 @@ export default function SystemJobsPage() {
             <CardContent>
               {cron.isLoading ? (
                 <Skeleton className="h-80 w-full" />
+              ) : cron.isError ? (
+                <QueryErrorState
+                  error={cron.error}
+                  title="Não foi possível ler os jobs agendados"
+                  onRetry={() => void cron.refetch()}
+                />
               ) : cronJobs.length === 0 ? (
                 <Alert>
                   <Info className="h-4 w-4" />
@@ -391,6 +403,12 @@ export default function SystemJobsPage() {
                     <Skeleton key={i} className="h-14 w-full" />
                   ))}
                 </div>
+              ) : retention.isError ? (
+                <QueryErrorState
+                  error={retention.error}
+                  title="Não foi possível ler as execuções de retenção"
+                  onRetry={() => void retention.refetch()}
+                />
               ) : retentionRuns.length === 0 ? (
                 <Alert>
                   <Info className="h-4 w-4" />
@@ -448,6 +466,12 @@ export default function SystemJobsPage() {
               </JanelaAviso>
               {automation.isLoading ? (
                 <Skeleton className="h-80 w-full" />
+              ) : automation.isError ? (
+                <QueryErrorState
+                  error={automation.error}
+                  title="Não foi possível ler as automações"
+                  onRetry={() => void automation.refetch()}
+                />
               ) : automationRuns.length === 0 ? (
                 <Alert>
                   <Info className="h-4 w-4" />
@@ -515,6 +539,12 @@ export default function SystemJobsPage() {
               </JanelaAviso>
               {pgnet.isLoading ? (
                 <Skeleton className="h-80 w-full" />
+              ) : pgnet.isError ? (
+                <QueryErrorState
+                  error={pgnet.error}
+                  title="Não foi possível ler os testes de pg_net"
+                  onRetry={() => void pgnet.refetch()}
+                />
               ) : pgnetRuns.length === 0 ? (
                 <Alert>
                   <Info className="h-4 w-4" />
@@ -587,6 +617,12 @@ export default function SystemJobsPage() {
               </JanelaAviso>
               {entity.isLoading ? (
                 <Skeleton className="h-80 w-full" />
+              ) : entity.isError ? (
+                <QueryErrorState
+                  error={entity.error}
+                  title="Não foi possível ler as resoluções de entidade"
+                  onRetry={() => void entity.refetch()}
+                />
               ) : entityRuns.length === 0 ? (
                 <Alert>
                   <Info className="h-4 w-4" />

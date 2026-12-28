@@ -29,6 +29,8 @@ export interface Leitura<T> {
   objeto: string;
   disponibilidade: DisponibilidadeObjeto;
   linhas: T[];
+  /** Quantas linhas existem no banco; `linhas` traz só as `PAGINA` mais recentes. */
+  total: number | null;
 }
 
 export interface BloqueioIp {
@@ -66,13 +68,13 @@ export interface EstouroLimite {
 
 async function ler<T>(
   objeto: string,
-  montar: () => PromiseLike<{ data: unknown; error: unknown }>,
+  montar: () => PromiseLike<{ data: unknown; error: unknown; count?: number | null }>,
 ): Promise<Leitura<T>> {
-  const { data, error } = await montar();
+  const { data, error, count } = await montar();
   const disponibilidade = classificarErro(error as { code?: string; message?: string } | null);
   if (disponibilidade === null) throw error;
-  if (disponibilidade !== 'ok') return { objeto, disponibilidade, linhas: [] };
-  return { objeto, disponibilidade: 'ok', linhas: (data ?? []) as T[] };
+  if (disponibilidade !== 'ok') return { objeto, disponibilidade, linhas: [], total: null };
+  return { objeto, disponibilidade: 'ok', linhas: (data ?? []) as T[], total: count ?? null };
 }
 
 export function listarBloqueiosIp(
@@ -84,6 +86,7 @@ export function listarBloqueiosIp(
       .from('ip_rate_limits')
       .select(
         'id, ip_address, action, attempt_count, is_blocked, blocked_until, first_attempt_at, last_attempt_at',
+        { count: 'exact' },
       )
       .eq('workspace_id', workspaceId)
       .order('last_attempt_at', { ascending: false })
@@ -100,7 +103,7 @@ export function listarTentativasLogin(
   return ler<TentativaLogin>('auth_attempts', () => {
     let q = supabaseExternal
       .from('auth_attempts')
-      .select('id, email, ip_address, success, requires_captcha, created_at')
+      .select('id, email, ip_address, success, requires_captcha, created_at', { count: 'exact' })
       .eq('workspace_id', workspaceId)
       .order('created_at', { ascending: false })
       .limit(PAGINA);
@@ -118,6 +121,7 @@ export function listarEstourosLimite(
       .from('rate_limit_logs')
       .select(
         'id, endpoint, limit_name, identifier, request_count, max_requests, window_ms, was_blocked, ip_address, created_at',
+        { count: 'exact' },
       )
       .eq('workspace_id', workspaceId)
       .order('created_at', { ascending: false })

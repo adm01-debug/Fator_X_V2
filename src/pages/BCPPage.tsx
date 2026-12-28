@@ -43,6 +43,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/contexts/AuthContext';
 import { getWorkspaceId } from '@/lib/agentService';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import {
   type BusinessSystem,
   type BcpTestRun,
@@ -56,6 +57,7 @@ import {
   getBcpSummary,
   registerBusinessSystem,
   recordBcpTest,
+  updateBusinessSystem,
   updateSystemStatus,
   isTestOverdue,
   daysUntilTest,
@@ -84,6 +86,18 @@ const statusBadgeClass = (s: BcpSystemStatus) =>
     retired: 'bg-muted text-muted-foreground border-border',
   })[s];
 
+const FORM_VAZIO = {
+  name: '',
+  description: '',
+  category: 'core' as BcpCategory,
+  criticality: 'tier_3' as BcpCriticality,
+  rto_minutes: 240,
+  rpo_minutes: 60,
+  mtpd_hours: 24,
+  dependencies: '',
+  recovery_strategy: '',
+};
+
 export default function BCPPage() {
   const { user } = useAuth();
   // Identidade, nao o objeto: o refresh de token entrega um `user` novo com o
@@ -93,6 +107,8 @@ export default function BCPPage() {
   const [systems, setSystems] = useState<BusinessSystem[]>([]);
   const [summary, setSummary] = useState<BcpSummary | null>(null);
   const [loading, setLoading] = useState(true);
+  const [erroDeCarga, setErroDeCarga] = useState<unknown>(null);
+  const [tentativa, setTentativa] = useState(0);
 
   // Filters
   const [tierFilter, setTierFilter] = useState<'all' | BcpCriticality>('all');
@@ -102,17 +118,9 @@ export default function BCPPage() {
   // New system dialog
   const [newOpen, setNewOpen] = useState(false);
   const [creating, setCreating] = useState(false);
-  const [form, setForm] = useState({
-    name: '',
-    description: '',
-    category: 'core' as BcpCategory,
-    criticality: 'tier_3' as BcpCriticality,
-    rto_minutes: 240,
-    rpo_minutes: 60,
-    mtpd_hours: 24,
-    dependencies: '',
-    recovery_strategy: '',
-  });
+  const [form, setForm] = useState(FORM_VAZIO);
+  // Com sistema aqui, o diálogo de cadastro corrige esse sistema em vez de criar outro.
+  const [editando, setEditando] = useState<BusinessSystem | null>(null);
 
   // Drill-in
   const [selected, setSelected] = useState<BusinessSystem | null>(null);
@@ -134,10 +142,15 @@ export default function BCPPage() {
 
   useEffect(() => {
     if (!userId) return;
-    getWorkspaceId().then((id) => {
-      if (id) setWorkspaceId(id);
-    });
-  }, [userId]);
+    getWorkspaceId()
+      .then((id) => {
+        if (id) setWorkspaceId(id);
+      })
+      .catch((e: unknown) => {
+        setErroDeCarga(e);
+        setLoading(false);
+      });
+  }, [userId, tentativa]);
 
   const refresh = async () => {
     if (!workspaceId) return;
@@ -149,8 +162,9 @@ export default function BCPPage() {
       ]);
       setSystems(list);
       setSummary(sum);
+      setErroDeCarga(null);
     } catch (e) {
-      toast.error('Falha ao carregar sistemas', { description: (e as Error).message });
+      setErroDeCarga(e);
     } finally {
       setLoading(false);
     }
@@ -159,7 +173,7 @@ export default function BCPPage() {
   useEffect(() => {
     if (workspaceId) refresh();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: run-on-mount/derived deps; adding unstable deps would loop
-  }, [workspaceId]);
+  }, [workspaceId, tentativa]);
 
   const refreshTests = async (sys: BusinessSystem) => {
     setTestsLoading(true);
@@ -184,6 +198,31 @@ export default function BCPPage() {
     [systems, tierFilter, catFilter, statusFilter],
   );
 
+  const abrirEdicao = (sys: BusinessSystem) => {
+    setForm({
+      name: sys.name,
+      description: sys.description ?? '',
+      category: sys.category,
+      criticality: sys.criticality,
+      rto_minutes: sys.rto_minutes,
+      rpo_minutes: sys.rpo_minutes,
+      mtpd_hours: sys.mtpd_hours,
+      dependencies: sys.dependencies.join(', '),
+      recovery_strategy: sys.recovery_strategy ?? '',
+    });
+    setEditando(sys);
+    setSelected(null);
+    setNewOpen(true);
+  };
+
+  const mudarDialogo = (aberto: boolean) => {
+    setNewOpen(aberto);
+    if (!aberto && editando) {
+      setEditando(null);
+      setForm(FORM_VAZIO);
+    }
+  };
+
   const handleCreate = async () => {
     if (!workspaceId || !form.name.trim()) {
       toast.error('Informe o nome do sistema');
@@ -191,8 +230,7 @@ export default function BCPPage() {
     }
     setCreating(true);
     try {
-      await registerBusinessSystem({
-        workspace_id: workspaceId,
+      const dados = {
         name: form.name.trim(),
         description: form.description.trim() || null,
         category: form.category,
@@ -205,23 +243,18 @@ export default function BCPPage() {
           .map((s) => s.trim())
           .filter(Boolean),
         recovery_strategy: form.recovery_strategy.trim() || null,
-      });
-      toast.success('Sistema cadastrado');
+      };
+      if (editando) await updateBusinessSystem(editando, dados);
+      else await registerBusinessSystem({ workspace_id: workspaceId, ...dados });
+      toast.success(editando ? 'Sistema atualizado' : 'Sistema cadastrado');
       setNewOpen(false);
-      setForm({
-        name: '',
-        description: '',
-        category: 'core',
-        criticality: 'tier_3',
-        rto_minutes: 240,
-        rpo_minutes: 60,
-        mtpd_hours: 24,
-        dependencies: '',
-        recovery_strategy: '',
-      });
+      setEditando(null);
+      setForm(FORM_VAZIO);
       refresh();
     } catch (e) {
-      toast.error('Falha ao cadastrar', { description: (e as Error).message });
+      toast.error(editando ? 'Falha ao salvar' : 'Falha ao cadastrar', {
+        description: (e as Error).message,
+      });
     } finally {
       setCreating(false);
     }
@@ -298,7 +331,7 @@ export default function BCPPage() {
             BIA, RTO/RPO e testes de continuidade conforme ISO 22301 / SOC2 A1.2.
           </p>
         </div>
-        <Dialog open={newOpen} onOpenChange={setNewOpen}>
+        <Dialog open={newOpen} onOpenChange={mudarDialogo}>
           <DialogTrigger asChild>
             <Button className="gap-2">
               <Plus className="h-4 w-4" /> Novo sistema
@@ -306,7 +339,9 @@ export default function BCPPage() {
           </DialogTrigger>
           <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>Cadastrar sistema crítico</DialogTitle>
+              <DialogTitle>
+                {editando ? `Editar ${editando.name}` : 'Cadastrar sistema crítico'}
+              </DialogTitle>
               <DialogDescription>
                 Defina criticidade, RTO/RPO e estratégia de recuperação. A próxima data de teste é
                 calculada automaticamente.
@@ -419,11 +454,17 @@ export default function BCPPage() {
               </div>
             </div>
             <DialogFooter>
-              <Button variant="ghost" onClick={() => setNewOpen(false)}>
+              <Button variant="ghost" onClick={() => mudarDialogo(false)}>
                 Cancelar
               </Button>
               <Button onClick={handleCreate} disabled={creating}>
-                {creating ? 'Cadastrando...' : 'Cadastrar'}
+                {editando
+                  ? creating
+                    ? 'Salvando...'
+                    : 'Salvar'
+                  : creating
+                    ? 'Cadastrando...'
+                    : 'Cadastrar'}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -434,33 +475,33 @@ export default function BCPPage() {
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
         <StatCard
           label="Total ativos"
-          value={summary?.total ?? 0}
+          value={summary?.total}
           icon={<Activity className="h-4 w-4" />}
           loading={loading}
         />
         <StatCard
           label="Tier 1 (críticos)"
-          value={summary?.tier_1 ?? 0}
+          value={summary?.tier_1}
           icon={<ShieldAlert className="h-4 w-4 text-destructive" />}
           loading={loading}
         />
         <StatCard
           label="Testes vencidos"
-          value={summary?.tests_overdue ?? 0}
+          value={summary?.tests_overdue}
           icon={<Clock className="h-4 w-4 text-nexus-amber" />}
           loading={loading}
           highlight={(summary?.tests_overdue ?? 0) > 0}
         />
         <StatCard
           label="Breaches RTO"
-          value={summary?.rto_breaches ?? 0}
+          value={summary?.rto_breaches}
           icon={<AlertTriangle className="h-4 w-4 text-destructive" />}
           loading={loading}
           highlight={(summary?.rto_breaches ?? 0) > 0}
         />
         <StatCard
           label="Down / Degradados"
-          value={summary?.degraded ?? 0}
+          value={summary?.degraded}
           icon={<AlertTriangle className="h-4 w-4 text-destructive" />}
           loading={loading}
           highlight={(summary?.degraded ?? 0) > 0}
@@ -524,6 +565,16 @@ export default function BCPPage() {
                 <Skeleton key={i} className="h-12 w-full" />
               ))}
             </div>
+          ) : erroDeCarga ? (
+            <QueryErrorState
+              error={erroDeCarga}
+              onRetry={() => {
+                setLoading(true);
+                setErroDeCarga(null);
+                setTentativa((n) => n + 1);
+              }}
+              title="Não foi possível carregar os sistemas"
+            />
           ) : filtered.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground">
               <LifeBuoy className="h-12 w-12 mx-auto mb-3 opacity-30" />
@@ -622,6 +673,9 @@ export default function BCPPage() {
                 </TabsList>
 
                 <TabsContent value="details" className="space-y-4 pt-4">
+                  <Button size="sm" variant="outline" onClick={() => abrirEdicao(selected)}>
+                    Editar cadastro
+                  </Button>
                   <div className="grid grid-cols-2 gap-4 text-body-sm">
                     <Field label="Categoria" value={CATEGORY_LABEL[selected.category]} />
                     <Field label="MTPD" value={`${selected.mtpd_hours}h`} />
@@ -784,6 +838,18 @@ export default function BCPPage() {
                           }
                         />
                       </div>
+                      <div>
+                        <Label className="text-meta" htmlFor="bcp-test-notes">
+                          Observações
+                        </Label>
+                        <Textarea
+                          id="bcp-test-notes"
+                          rows={2}
+                          value={testForm.notes}
+                          onChange={(e) => setTestForm({ ...testForm, notes: e.target.value })}
+                          placeholder="Ex.: executado com metade do time, janela de 2h"
+                        />
+                      </div>
                       <Button
                         onClick={handleRecordTest}
                         disabled={recordingTest}
@@ -871,6 +937,11 @@ export default function BCPPage() {
                                   → {t.action_items}
                                 </p>
                               )}
+                              {t.notes && (
+                                <p className="text-meta text-muted-foreground whitespace-pre-wrap">
+                                  Observações: {t.notes}
+                                </p>
+                              )}
                             </CardContent>
                           </Card>
                         );
@@ -895,7 +966,8 @@ function StatCard({
   highlight,
 }: {
   label: string;
-  value: number;
+  /** Indefinido = o banco não respondeu; não é zero. */
+  value: number | undefined;
   icon: React.ReactNode;
   loading?: boolean;
   highlight?: boolean;
@@ -910,7 +982,7 @@ function StatCard({
         {loading ? (
           <Skeleton className="h-7 w-16" />
         ) : (
-          <div className="text-2xl font-bold tabular-nums">{value}</div>
+          <div className="text-2xl font-bold tabular-nums">{value ?? '—'}</div>
         )}
       </CardContent>
     </Card>

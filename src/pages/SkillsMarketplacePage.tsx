@@ -7,6 +7,8 @@ import { PageHeader } from '@/components/shared/PageHeader';
 import { InfoHint } from '@/components/shared/InfoHint';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { CardGridSkeleton } from '@/components/shared/PageSkeleton';
+import { JanelaAviso } from '@/components/shared/JanelaAviso';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -18,7 +20,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Search, Package, Download, Star, CheckCircle2, Shield, Plus } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   DropdownMenu,
@@ -71,6 +73,11 @@ interface MarketplaceFilters extends Record<string, unknown> {
 
 const FILTER_DEFAULTS: MarketplaceFilters = { category: 'all', license: 'all' };
 
+/** Skills por carga da lista. */
+const PASSO_DO_CATALOGO = 50;
+/** O filtro de licença roda aqui no cliente: com ele ligado, a leitura cobre o catálogo. */
+const JANELA_COM_LICENCA = 500;
+
 export default function SkillsMarketplacePage() {
   // A busca textual é efêmera de propósito: persistir um termo digitado faria a
   // tela abrir "vazia" na próxima sessão sem explicação. Categoria e licença,
@@ -82,24 +89,33 @@ export default function SkillsMarketplacePage() {
     storageKey: 'nexus.filters.skills_marketplace',
   });
 
-  const category = typeof filters.category === 'string' ? filters.category : 'all';
+  // `?categoria=` (atalhos da tela de Ferramentas) vale sobre a preferência salva até o usuário
+  // escolher outra categoria.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const categoriaDoLink = CATEGORIES.find((c) => c.value === searchParams.get('categoria'))?.value;
+  const category =
+    categoriaDoLink ?? (typeof filters.category === 'string' ? filters.category : 'all');
   // Normaliza na leitura: o payload vem de Cloud/localStorage/outra aba e pode
   // estar corrompido ou vir de uma versão futura do app.
   const license = normalizeLicenseFilter(filters.license);
 
-  const { data, isLoading } = useQuery({
-    queryKey: ['skills_marketplace', search, category],
+  const [limite, setLimite] = useState(PASSO_DO_CATALOGO);
+  const janela = license === 'all' ? limite : Math.max(limite, JANELA_COM_LICENCA);
+
+  const { data, isLoading, isError, error, refetch } = useQuery({
+    queryKey: ['skills_marketplace', search, category, janela],
     queryFn: () =>
       listSkills({
         search: search || undefined,
         category: category === 'all' ? undefined : category,
-        limit: 50,
+        limit: janela,
       }),
   });
 
   // O filtro de licença é aplicado no cliente: a coluna `source_license` é
   // texto livre no banco (aliases como "mit"/"Apache License 2.0" convivem com
   // SPDX), então a normalização precisa acontecer antes da comparação.
+  const carregadas = data?.skills.length ?? 0;
   const skills = filterSkillsByLicense(data?.skills ?? [], license);
 
   return (
@@ -135,7 +151,18 @@ export default function SkillsMarketplacePage() {
         </div>
         <Select
           value={category}
-          onValueChange={(value) => setFilters((prev) => ({ ...prev, category: value }))}
+          onValueChange={(value) => {
+            if (searchParams.has('categoria')) {
+              setSearchParams(
+                (prev) => {
+                  prev.delete('categoria');
+                  return prev;
+                },
+                { replace: true },
+              );
+            }
+            setFilters((prev) => ({ ...prev, category: value }));
+          }}
         >
           <SelectTrigger className="w-[180px] bg-secondary/50">
             <SelectValue />
@@ -167,8 +194,26 @@ export default function SkillsMarketplacePage() {
         </Select>
       </div>
 
+      {data && (
+        <JanelaAviso
+          carregados={carregadas}
+          total={data.total}
+          passo={PASSO_DO_CATALOGO}
+          onMais={() => setLimite(janela + PASSO_DO_CATALOGO)}
+        >
+          Mostrando as {carregadas} skills mais instaladas de {data.total}.
+          {license !== 'all' && ' O filtro de licença vale só para as carregadas.'}
+        </JanelaAviso>
+      )}
+
       {isLoading ? (
         <CardGridSkeleton count={9} cols={3} />
+      ) : isError ? (
+        <QueryErrorState
+          error={error}
+          title="Não foi possível carregar o catálogo de skills"
+          onRetry={() => void refetch()}
+        />
       ) : skills.length === 0 ? (
         <EmptyState
           icon={Package}
@@ -176,7 +221,9 @@ export default function SkillsMarketplacePage() {
           description={
             license === 'all'
               ? 'Tente outro termo de busca ou categoria.'
-              : 'Nenhuma skill nesta faixa de licença. Tente "Todas as licenças".'
+              : data && data.total > carregadas
+                ? `Nenhuma das ${carregadas} skills carregadas está nesta faixa de licença.`
+                : 'Nenhuma skill nesta faixa de licença. Tente "Todas as licenças".'
           }
         />
       ) : (

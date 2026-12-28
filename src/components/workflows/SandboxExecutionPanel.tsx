@@ -92,6 +92,7 @@ export function SandboxExecutionPanel({
         artifacts: [],
       };
       setExecutions((prev) => [failedExecution, ...prev]);
+      setActiveTab('output');
     } finally {
       setIsRunning(false);
     }

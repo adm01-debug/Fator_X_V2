@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -34,6 +34,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { NovoWebhookDialog } from './NovoWebhookDialog';
+import { AcoesDoWebhook } from './AcoesDoWebhook';
 
 const AUTH_LABELS: Record<string, string> = {
   none: 'Sem Auth',
@@ -43,6 +46,9 @@ const AUTH_LABELS: Record<string, string> = {
   bearer: 'Bearer',
   api_key: 'API Key',
 };
+
+// O Bitrix24 está aposentado: o modelo dele não cria webhook novo.
+const MODELOS = Object.entries(WEBHOOK_TEMPLATES).filter(([key]) => key !== 'bitrix24_deal');
 
 export function WebhookManagerPanel() {
   const [webhooks, setWebhooks] = useState<WebhookEndpoint[]>([]);
@@ -58,13 +64,23 @@ export function WebhookManagerPanel() {
   const [historyEvents, setHistoryEvents] = useState<WebhookEvent[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [replayingId, setReplayingId] = useState<string | null>(null);
+  const [erro, setErro] = useState<unknown>(null);
+  const [modelo, setModelo] = useState<string | null>(null);
+
+  const carregar = useCallback(async () => {
+    try {
+      setWebhooks(await listWebhooks());
+      setErro(null);
+    } catch (e) {
+      setErro(e);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    listWebhooks()
-      .then(setWebhooks)
-      .catch(() => toast.error('Erro ao carregar webhooks'))
-      .finally(() => setLoading(false));
-  }, []);
+    void carregar();
+  }, [carregar]);
 
   const handleTest = async () => {
     if (!selectedWebhook) return;
@@ -145,15 +161,15 @@ export function WebhookManagerPanel() {
     <div className="space-y-6">
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
         {[
-          { label: 'Total Webhooks', value: webhooks.length, color: 'hsl(var(--nexus-purple))' },
+          { label: 'Total Webhooks', value: erro ? '—' : webhooks.length, color: 'hsl(var(--nexus-purple))' },
           {
             label: 'Ativos',
-            value: webhooks.filter((w) => w.status === 'active').length,
+            value: erro ? '—' : webhooks.filter((w) => w.status === 'active').length,
             color: 'hsl(var(--nexus-emerald))',
           },
           {
             label: 'Requests Total',
-            value: webhooks.reduce((s, w) => s + w.request_count, 0),
+            value: erro ? '—' : webhooks.reduce((s, w) => s + w.request_count, 0),
             color: 'hsl(var(--nexus-blue))',
           },
         ].map((s, i) => (
@@ -174,17 +190,20 @@ export function WebhookManagerPanel() {
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {Object.entries(WEBHOOK_TEMPLATES).map(([key, tpl]) => (
-              <div
+            {MODELOS.map(([key, tpl]) => (
+              <button
+                type="button"
                 key={key}
-                className="p-3 rounded-lg bg-background border border-border hover:border-nexus-purple/50 cursor-pointer"
+                onClick={() => setModelo(key)}
+                aria-label={`Criar webhook ${tpl.name}`}
+                className="p-3 text-left rounded-lg bg-background border border-border hover:border-nexus-purple/50 cursor-pointer"
               >
                 <p className="font-medium text-body-sm">{tpl.name}</p>
                 <p className="text-meta text-muted-foreground mt-1">{tpl.description}</p>
                 <Badge variant="outline" className="mt-2 text-meta border-border">
                   {tpl.auth_type ? (AUTH_LABELS[tpl.auth_type] ?? tpl.auth_type) : 'N/A'}
                 </Badge>
-              </div>
+              </button>
             ))}
           </div>
         </CardContent>
@@ -192,11 +211,17 @@ export function WebhookManagerPanel() {
 
       {loading ? (
         <div className="text-center py-12 text-muted-foreground">Carregando webhooks...</div>
+      ) : erro ? (
+        <QueryErrorState
+          error={erro}
+          title="Não foi possível carregar os webhooks"
+          onRetry={() => void carregar()}
+        />
       ) : webhooks.length === 0 ? (
         <Card className="bg-card border-border">
           <CardContent className="py-12 text-center text-muted-foreground">
             <Webhook size={48} className="mx-auto mb-4 opacity-30" />
-            <p>Nenhum webhook configurado.</p>
+            <p>Nenhum webhook configurado. Escolha um modelo acima para criar o primeiro.</p>
           </CardContent>
         </Card>
       ) : (
@@ -250,6 +275,7 @@ export function WebhookManagerPanel() {
                         <Send className="h-3 w-3" />
                         Testar
                       </Button>
+                      <AcoesDoWebhook webhook={w} onMudou={() => void carregar()} />
                     </div>
                   </div>
                 </div>
@@ -258,6 +284,12 @@ export function WebhookManagerPanel() {
           ))}
         </div>
       )}
+
+      <NovoWebhookDialog
+        modelo={modelo}
+        onClose={() => setModelo(null)}
+        onCriado={() => void carregar()}
+      />
 
       {/* Test Webhook Dialog */}
       <Dialog open={testDialogOpen} onOpenChange={setTestDialogOpen}>

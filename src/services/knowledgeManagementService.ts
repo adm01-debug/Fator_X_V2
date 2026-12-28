@@ -38,7 +38,7 @@ async function lerTudo<T>(
  * carregadas parava em 50 e aparecia como o total.
  */
 export async function contarRegistros(
-  tabela: 'help_centers' | 'kb_articles' | 'kb_query_gaps',
+  tabela: 'help_centers' | 'kb_articles' | 'kb_query_gaps' | 'forum_threads_safe',
   filtros: Record<string, string>,
 ): Promise<number> {
   const { count, error } = await fromTable(tabela)
@@ -217,8 +217,13 @@ export async function updateArticle(id: string, patch: Record<string, unknown>) 
 }
 
 export async function deleteArticle(id: string) {
-  const { error } = await supabaseExternal.from('kb_articles').delete().eq('id', id);
+  const { data, error } = await supabaseExternal
+    .from('kb_articles')
+    .delete()
+    .eq('id', id)
+    .select('id');
   if (error) throw error;
+  if (!data?.length) throw new Error('Você não tem permissão para excluir este artigo');
 }
 
 export async function rateArticle(id: string, helpful: boolean) {
@@ -228,11 +233,13 @@ export async function rateArticle(id: string, helpful: boolean) {
   const current = (article as unknown as Record<string, number>)[field] ?? 0;
   // Aqui a gravação é o produto do clique "isto foi útil?": engolir o erro
   // deixava o usuário com a avaliação aparentemente registrada e nada no banco.
-  const { error } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('kb_articles')
     .update({ [field]: current + 1 } as never)
-    .eq('id', id);
+    .eq('id', id)
+    .select('id');
   if (error) throw error;
+  if (!data?.length) throw new Error('Sua avaliação não foi registrada');
 }
 
 // ============ Versions ============
@@ -309,11 +316,13 @@ export async function analyzeQueryGaps(knowledgeBaseId: string) {
 }
 
 export async function updateGapStatus(id: string, status: string, resolvedArticleId?: string) {
-  const { error } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('kb_query_gaps')
     .update({ status, resolved_article_id: resolvedArticleId ?? null })
-    .eq('id', id);
+    .eq('id', id)
+    .select('id');
   if (error) throw error;
+  if (!data?.length) throw new Error('Você não tem permissão para alterar esta lacuna');
 }
 
 // ============ Forum ============
@@ -352,7 +361,10 @@ export interface ForumPostRow {
   updated_at: string;
 }
 
-export async function listThreads(helpCenterId: string): Promise<ForumThreadRow[]> {
+export async function listThreads(
+  helpCenterId: string,
+  limite = KB_PAGE_SIZE,
+): Promise<ForumThreadRow[]> {
   const { data, error } = await supabaseExternal
     .from('forum_threads_safe')
     .select('*')

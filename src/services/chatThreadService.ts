@@ -146,23 +146,24 @@ export async function getOrCreateThread(agentId: string): Promise<ChatThread | n
   }
 }
 
-/** Carrega as mensagens mais recentes de uma thread, em ordem cronológica. */
+/**
+ * Carrega as mensagens mais recentes de uma thread, em ordem cronológica.
+ * Lança quando a leitura falha: lista vazia quer dizer conversa nova, e só isso.
+ */
 export async function fetchMessages(threadId: string): Promise<ChatMessage[]> {
-  try {
-    const { data, error } = await supabaseExternal
-      .from('chat_messages')
-      .select('id, role, content, failed, created_at, attachments')
-      .eq('thread_id', threadId)
-      .order('created_at', { ascending: false })
-      .limit(MESSAGE_PAGE_SIZE);
+  const { data, error } = await supabaseExternal
+    .from('chat_messages')
+    .select('id, role, content, failed, created_at, attachments')
+    .eq('thread_id', threadId)
+    .order('created_at', { ascending: false })
+    .limit(MESSAGE_PAGE_SIZE);
 
-    if (error) throw error;
-    // Buscamos DESC para pegar as N mais recentes; a UI precisa ASC.
-    return (data ?? []).map((row) => rowToMessage(row as unknown as ChatMessageRow)).reverse();
-  } catch (err) {
-    logger.warn('Falha ao carregar mensagens do chat', err);
-    return [];
+  if (error) {
+    logger.warn('Falha ao carregar mensagens do chat', error);
+    throw new Error(error.message);
   }
+  // Buscamos DESC para pegar as N mais recentes; a UI precisa ASC.
+  return (data ?? []).map((row) => rowToMessage(row as unknown as ChatMessageRow)).reverse();
 }
 
 export interface AppendMessageInput {

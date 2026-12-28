@@ -12,6 +12,8 @@ import {
   QUEUE_PRESETS,
   type QueueDefinition,
 } from '@/services/queueManagerService';
+import { processBatch } from '@/services/batchProcessorService';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { toast } from 'sonner';
 
 const STRATEGY_LABELS: Record<string, string> = {
@@ -23,6 +25,7 @@ const STRATEGY_LABELS: Record<string, string> = {
 export function QueueMonitorPanel() {
   const [queues, setQueues] = useState<QueueDefinition[]>([]);
   const [loading, setLoading] = useState(true);
+  const [erro, setErro] = useState<unknown>(null);
   const [runningId, setRunningId] = useState<string | null>(null);
   const [creatingKey, setCreatingKey] = useState<string | null>(null);
   const [enqueueId, setEnqueueId] = useState<string | null>(null);
@@ -33,8 +36,9 @@ export function QueueMonitorPanel() {
     try {
       const data = await listQueues();
       setQueues(data);
-    } catch {
-      toast.error('Erro ao carregar filas');
+      setErro(null);
+    } catch (e) {
+      setErro(e);
     } finally {
       setLoading(false);
     }
@@ -66,14 +70,32 @@ export function QueueMonitorPanel() {
     } catch {
       dados = null;
     }
-    if (typeof dados !== 'object' || dados === null || Array.isArray(dados)) {
-      toast.error('Os dados do item precisam ser um objeto JSON, como {"pedido": 123}');
+    const itens = Array.isArray(dados) ? dados : [dados];
+    if (
+      itens.length === 0 ||
+      itens.some((d) => typeof d !== 'object' || d === null || Array.isArray(d))
+    ) {
+      toast.error(
+        'Os dados precisam ser um objeto JSON, como {"pedido": 123}, ou uma lista de objetos',
+      );
       return;
     }
     setEnqueuing(true);
     try {
-      await enqueue({ queue_id: q.id, payload: dados as Record<string, unknown> });
-      toast.success(`Item adicionado a "${q.name}"`);
+      if (Array.isArray(dados)) {
+        // Um por vez: `enqueue` lê e regrava o tamanho da fila.
+        const { job } = await processBatch(
+          itens as Record<string, unknown>[],
+          (item) => enqueue({ queue_id: q.id, payload: item }),
+          { name: `Fila ${q.name}: ${itens.length} itens`, concurrency: 1 },
+        );
+        const resumo = `${job.successful_items} de ${job.total_items} itens adicionados a "${q.name}"`;
+        if (job.successful_items === job.total_items) toast.success(resumo);
+        else toast.error(resumo, { description: 'Veja os erros na aba Batch.' });
+      } else {
+        await enqueue({ queue_id: q.id, payload: dados as Record<string, unknown> });
+        toast.success(`Item adicionado a "${q.name}"`);
+      }
       setEnqueueId(null);
       setPayload('{}');
       await loadQueues();
@@ -139,6 +161,12 @@ export function QueueMonitorPanel() {
 
       {loading ? (
         <div className="text-center py-12 text-muted-foreground">Carregando filas...</div>
+      ) : erro ? (
+        <QueryErrorState
+          error={erro}
+          title="Não foi possível carregar as filas"
+          onRetry={() => void loadQueues()}
+        />
       ) : queues.length === 0 ? (
         <Card className="bg-card border-border">
           <CardContent className="py-12 text-center text-muted-foreground">

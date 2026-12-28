@@ -238,11 +238,13 @@ export default function AuthPage() {
                     placeholder="voce@empresa.com"
                     className={`pl-10 h-12 bg-secondary/30 ${errors.email ? 'border-destructive' : ''}`}
                     required
+                    aria-invalid={!!errors.email}
+                    aria-describedby={errors.email ? 'email-error' : undefined}
                     autoComplete="email"
                   />
                 </div>
                 {errors.email && (
-                  <p id="email-error" className="text-meta text-destructive">
+                  <p id="email-error" role="alert" className="text-meta text-destructive">
                     {errors.email}
                   </p>
                 )}
@@ -268,6 +270,8 @@ export default function AuthPage() {
                       placeholder="••••••••"
                       className={`pl-10 pr-10 h-12 bg-secondary/30 ${errors.password ? 'border-destructive' : ''}`}
                       required
+                      aria-invalid={!!errors.password}
+                      aria-describedby={errors.password ? 'password-error' : undefined}
                     />
                     <button
                       type="button"
@@ -279,7 +283,9 @@ export default function AuthPage() {
                     </button>
                   </div>
                   {errors.password && (
-                    <p className="text-meta text-destructive">{errors.password}</p>
+                    <p id="password-error" role="alert" className="text-meta text-destructive">
+                      {errors.password}
+                    </p>
                   )}
                   {!isLogin && <PasswordStrength password={password} />}
                 </div>

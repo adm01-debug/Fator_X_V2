@@ -1,10 +1,10 @@
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+import { configDoAgente } from '../_shared/agentConfig.ts';
 import { chamarGatewayComoServico } from '../_shared/gatewayServico.ts';
 import { montarMensagens, PUBLIC_STATUSES } from './contrato.ts';
 
 export type RespostaDoAgente =
-  | { ok: true; resposta: string }
-  | { ok: false; status: number; erro: string };
+  { ok: true; resposta: string } | { ok: false; status: number; erro: string };
 
 /**
  * Pergunta a um agente sem usuário logado (agendamento, sistema com chave de API), com o prompt, as
@@ -66,7 +66,7 @@ export async function perguntarAoAgente(
     return [...montadas.slice(0, -1), ...(p.historico ?? []), ...montadas.slice(-1)];
   };
 
-  const config = (agente.config ?? {}) as Record<string, unknown>;
+  const config = configDoAgente(agente.config);
   const prompt = typeof config.system_prompt === 'string' ? config.system_prompt.trim() : '';
   const lido = await lerDoGateway(
     await chamarGatewayComoServico({
@@ -74,7 +74,9 @@ export async function perguntarAoAgente(
       caller: p.caller,
       onBehalfOf: p.onBehalfOf,
       corpo: {
-        model: String((typeof config.model === 'string' && config.model) || agente.model || 'gpt-4o'),
+        model: String(
+          (typeof config.model === 'string' && config.model) || agente.model || 'gpt-4o',
+        ),
         messages: mensagens(prompt || `Você é ${agente.name}, agente de IA da Promo Brindes.`),
         ...(p.sessaoId && { session_id: p.sessaoId }),
         agent_id: agente.id,

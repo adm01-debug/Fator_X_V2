@@ -141,7 +141,7 @@ export function ViolationDrillDownDialog({
   // Aggregate stats for the filtered set.
   const stats = useMemo(() => {
     if (filtered.length === 0) {
-      return { count: 0, p50: 0, p95: 0, p99: 0, avg: 0, totalCost: 0, totalTokens: 0 };
+      return { count: 0, p50: 0, p95: 0, p99: 0, max: 0, avg: 0, totalCost: 0, totalTokens: 0 };
     }
     const lats = filtered.map((t) => Number(t.latency_ms ?? 0)).filter((n) => n > 0);
     const totalCost = filtered.reduce((s, t) => s + Number(t.cost_usd ?? 0), 0);
@@ -151,6 +151,7 @@ export function ViolationDrillDownDialog({
       p50: lats.length ? Math.round(percentile(lats, 50)) : 0,
       p95: lats.length ? Math.round(percentile(lats, 95)) : 0,
       p99: lats.length ? Math.round(percentile(lats, 99)) : 0,
+      max: lats.length ? Math.max(...lats) : 0,
       avg: lats.length ? Math.round(lats.reduce((a, b) => a + b, 0) / lats.length) : 0,
       totalCost,
       totalTokens,
@@ -239,7 +240,7 @@ export function ViolationDrillDownDialog({
                   <>
                     <Stat label="p50" value={`${stats.p50}ms`} />
                     <Stat label="p95" value={`${stats.p95}ms`} />
-                    <Stat label="máx." value={`${stats.p99}ms`} />
+                    <Stat label="máx." value={`${stats.max}ms`} />
                   </>
                 )}
               </div>

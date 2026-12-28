@@ -1,5 +1,6 @@
 import { TableSkeleton } from '@/components/shared/PageSkeleton';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Users, Trash2, CheckCircle } from 'lucide-react';
@@ -12,6 +13,7 @@ import { toast } from 'sonner';
 import {
   listMembersForTeam,
   removeMember,
+  cancelInvite,
   getPendingInvites,
   acceptInvite,
   setMemberRole,
@@ -44,6 +46,8 @@ export default function TeamPage() {
   const {
     data: members = [],
     isLoading,
+    isError,
+    error,
     refetch,
   } = useQuery({
     queryKey: ['workspace_members'],
@@ -100,16 +104,15 @@ export default function TeamPage() {
     }
   };
 
+  // Sem catch de propósito: o DangerousActionDialog avisa o usuário e grava a auditoria com o
+  // resultado real.
   const handleRemoveMember = async (memberId: string) => {
-    try {
-      const wsId = await getWorkspaceId();
-      const member = members.find((m) => m.id === memberId);
-      if (member?.user_id) await removeMember(wsId, member.user_id);
-      toast.success('Membro removido');
-      refetch();
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro inesperado');
-    }
+    const wsId = await getWorkspaceId();
+    const member = members.find((m) => m.id === memberId);
+    if (!member) throw new Error('Membro não encontrado. Recarregue a lista.');
+    if (member.user_id) await removeMember(wsId, member.user_id);
+    else await cancelInvite(wsId, memberId);
+    void refetch();
   };
 
   return (
@@ -149,6 +152,12 @@ export default function TeamPage() {
 
       {isLoading ? (
         <TableSkeleton rows={5} cols={4} />
+      ) : isError ? (
+        <QueryErrorState
+          error={error}
+          title="Não foi possível carregar a equipe"
+          onRetry={() => void refetch()}
+        />
       ) : members.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <Users className="h-12 w-12 text-muted-foreground mb-4" />

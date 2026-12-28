@@ -5,13 +5,13 @@
  * (header `X-Caller-Function` propagado pelas edge functions ao chamar o `llm-gateway`).
  */
 import { useEffect, useMemo, useState } from 'react';
-import { toast } from 'sonner';
 
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/shared/EmptyState';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { JanelaAviso } from '@/components/shared/JanelaAviso';
 import {
   Select,
@@ -41,6 +41,8 @@ export default function LlmCostByCallerPage() {
   const [range, setRange] = useState<'7d' | '30d' | '90d'>('30d');
   const [rowLimit, setRowLimit] = useState(1000);
   const [totalRows, setTotalRows] = useState(0);
+  const [erro, setErro] = useState<Error | null>(null);
+  const [tentativa, setTentativa] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -56,9 +58,10 @@ export default function LlmCostByCallerPage() {
       if (cancelled) return;
       setTotalRows(count ?? 0);
       if (error) {
-        toast.error('Falha ao carregar custos por chamador', { description: error.message });
+        setErro(new Error(error.message));
         setRows([]);
       } else {
+        setErro(null);
         setRows((data ?? []) as unknown as Row[]);
       }
       setLoading(false);
@@ -66,7 +69,7 @@ export default function LlmCostByCallerPage() {
     return () => {
       cancelled = true;
     };
-  }, [range, rowLimit]);
+  }, [range, rowLimit, tentativa]);
 
   const byCaller = useMemo(() => {
     const map = new Map<string, { calls: number; tokens: number; cost: number }>();
@@ -95,6 +98,9 @@ export default function LlmCostByCallerPage() {
     [byCaller],
   );
 
+  /** Sem leitura não há total: zero seria lido como "nada foi gasto". */
+  const medido = (valor: string) => (erro || (loading && rows.length === 0) ? '—' : valor);
+
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
@@ -121,7 +127,7 @@ export default function LlmCostByCallerPage() {
             <CardTitle className="text-body-sm">Chamadas</CardTitle>
           </CardHeader>
           <CardContent className="text-2xl font-semibold">
-            {totals.calls.toLocaleString('pt-BR')}
+            {medido(totals.calls.toLocaleString('pt-BR'))}
           </CardContent>
         </Card>
         <Card>
@@ -129,14 +135,16 @@ export default function LlmCostByCallerPage() {
             <CardTitle className="text-body-sm">Tokens</CardTitle>
           </CardHeader>
           <CardContent className="text-2xl font-semibold">
-            {totals.tokens.toLocaleString('pt-BR')}
+            {medido(totals.tokens.toLocaleString('pt-BR'))}
           </CardContent>
         </Card>
         <Card>
           <CardHeader>
             <CardTitle className="text-body-sm">Custo total</CardTitle>
           </CardHeader>
-          <CardContent className="text-2xl font-semibold">${totals.cost.toFixed(4)}</CardContent>
+          <CardContent className="text-2xl font-semibold">
+            {medido(`$${totals.cost.toFixed(4)}`)}
+          </CardContent>
         </Card>
       </div>
 
@@ -161,6 +169,12 @@ export default function LlmCostByCallerPage() {
                 <Skeleton key={i} className="h-10 w-full" />
               ))}
             </div>
+          ) : erro ? (
+            <QueryErrorState
+              error={erro}
+              onRetry={() => setTentativa((t) => t + 1)}
+              title="Não foi possível carregar os custos por chamador"
+            />
           ) : byCaller.length === 0 ? (
             <EmptyState
               title="Sem dados no período"

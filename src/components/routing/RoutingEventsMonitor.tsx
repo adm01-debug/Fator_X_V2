@@ -31,7 +31,12 @@ export function RoutingEventsMonitor() {
   const erroConsulta = error;
   const recarregar = refetch;
 
-  const { data: whatsappEvents = [], isLoading: loadingWhatsApp } = useQuery({
+  const {
+    data: whatsappEvents = [],
+    isLoading: loadingWhatsApp,
+    error: erroWhatsApp,
+    refetch: recarregarWhatsApp,
+  } = useQuery({
     queryKey: ['whatsapp_webhook_events_routing'],
     queryFn: () => listRecentWhatsAppEvents(20),
     refetchInterval: 10000,
@@ -160,6 +165,10 @@ export function RoutingEventsMonitor() {
             {loadingWhatsApp ? (
               <div className="flex justify-center py-8">
                 <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+              </div>
+            ) : erroWhatsApp ? (
+              <div className="p-4">
+                <QueryErrorState error={erroWhatsApp} onRetry={recarregarWhatsApp} />
               </div>
             ) : whatsappEvents.length === 0 ? (
               <div className="py-12 text-center text-meta text-muted-foreground">

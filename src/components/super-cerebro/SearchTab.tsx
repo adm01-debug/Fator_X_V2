@@ -70,7 +70,7 @@ export function SearchTab() {
   const [isTieredSearching, setIsTieredSearching] = useState(false);
   const [tieredResults, setTieredResults] = useState<{ 
     l2Results: ContextTier[]; 
-    tokensSaved: number;
+    tokensSaved: number | null;
     l0Results: number;
     l1Results: number;
   } | null>(null);
@@ -206,7 +206,11 @@ export function SearchTab() {
         l2Limit: 3
       });
       setTieredResults(result);
-      toast.success(`Busca hierárquica concluída! Economia: ${result.tokensSaved} tokens`);
+      toast.success(
+        result.tokensSaved === null
+          ? 'Busca hierárquica concluída!'
+          : `Busca hierárquica concluída! ${result.tokensSaved} tokens ficaram fora do contexto`,
+      );
     } catch (e: unknown) {
       toast.error('Erro na busca tiered: ' + (e instanceof Error ? e.message : String(e)));
     } finally {
@@ -251,7 +255,7 @@ export function SearchTab() {
         <div className="bg-background/50 p-4 rounded-xl space-y-3">
           <p className="text-meta text-muted-foreground leading-relaxed">
             O Nexus utiliza uma arquitetura de contexto hierárquica inspirada no <span className="text-foreground font-semibold">OpenViking</span>. 
-            Este mecanismo permite que os agentes consultem bases massivas mantendo a precisão e economizando até <span className="text-nexus-emerald font-bold">80% de tokens</span>.
+            Este mecanismo permite que os agentes consultem bases massivas enviando ao modelo só os trechos escolhidos, em vez de todos os candidatos.
           </p>
           <div className="grid grid-cols-3 gap-2 py-2">
              <div className="text-center space-y-1">
@@ -368,8 +372,8 @@ export function SearchTab() {
                 <p className="text-[9px] text-muted-foreground uppercase tracking-widest font-bold">L1 Filtered</p>
               </div>
               <div className="bg-nexus-emerald/5 backdrop-blur-sm rounded-xl p-3 text-center border border-nexus-emerald/20 shadow-nexus-sm ring-1 ring-nexus-emerald/10">
-                <p className="text-xl font-black text-nexus-emerald">{tieredResults.tokensSaved}</p>
-                <p className="text-[9px] text-muted-foreground uppercase tracking-widest font-bold">Tokens Saved</p>
+                <p className="text-xl font-black text-nexus-emerald">{tieredResults.tokensSaved ?? '—'}</p>
+                <p className="text-[9px] text-muted-foreground uppercase tracking-widest font-bold">{tieredResults.tokensSaved === null ? 'Tokens: sem medição' : 'Tokens fora do contexto'}</p>
               </div>
             </div>
 

@@ -38,7 +38,7 @@ export const AccessControl = forwardRef<HTMLDivElement, AccessControlProps>(func
   { permission, mode = 'any', children, fallback = null, showLoading = false },
   ref,
 ) {
-  const { can, loading } = useRBAC();
+  const { can, loading, error, reload } = useRBAC();
 
   if (loading) {
     if (showLoading) {
@@ -49,6 +49,18 @@ export const AccessControl = forwardRef<HTMLDivElement, AccessControlProps>(func
 
   if (can(permission, mode)) {
     return <>{children}</>;
+  }
+
+  // Leitura que falhou não é falta de permissão: diz o que houve e deixa tentar de novo.
+  if (error) {
+    return (
+      <div ref={ref} role="alert" className="inline text-meta text-muted-foreground">
+        Não foi possível verificar suas permissões.{' '}
+        <button type="button" className="underline text-primary" onClick={reload}>
+          Tentar de novo
+        </button>
+      </div>
+    );
   }
 
   return <>{fallback}</>;
@@ -65,7 +77,7 @@ export const AccessControl = forwardRef<HTMLDivElement, AccessControlProps>(func
  */
 
 export function useAccessGuard() {
-  const { can } = useRBAC();
+  const { can, error } = useRBAC();
 
   return {
     guardAction: (
@@ -76,6 +88,10 @@ export function useAccessGuard() {
       return async () => {
         if (can(permission)) {
           await action();
+        } else if (error) {
+          toast.error('Não foi possível verificar suas permissões', {
+            description: 'Recarregue a página e tente de novo.',
+          });
         } else {
           toast.error('Acesso Negado', {
             description: 'Você não tem permissão para realizar esta ação.',

@@ -136,7 +136,7 @@ export default function SettingsPage() {
     toast.success('Alteracoes descartadas');
   };
 
-  const { data: workspace } = useQuery({
+  const { data: workspace, isError: workspaceIlegivel } = useQuery({
     queryKey: ['workspace_settings'],
     queryFn: async () => {
       const wsId = await getWorkspaceId();
@@ -264,6 +264,16 @@ export default function SettingsPage() {
                       disabled={!workspace}
                       className="bg-background/50 border-border/40 focus:border-primary/40 transition-colors"
                     />
+                    {workspace === null && (
+                      <p className="text-meta text-muted-foreground">
+                        Só o dono do workspace vê e altera o nome e o plano.
+                      </p>
+                    )}
+                    {workspaceIlegivel && (
+                      <p role="alert" className="text-meta text-destructive">
+                        Não foi possível ler os dados do workspace. Recarregue a página.
+                      </p>
+                    )}
                   </div>
                   <div className="space-y-2">
                     <Label className="text-meta font-medium uppercase tracking-tight text-muted-foreground">
@@ -440,7 +450,8 @@ export default function SettingsPage() {
                     Matriz de Notificações e Alertas
                   </h3>
                   <p className="text-meta text-muted-foreground">
-                    Defina a prioridade e canais de resposta para eventos críticos
+                    Escolha quais avisos aparecem para você dentro do sistema. É uma preferência
+                    sua: não muda o que os outros recebem nem liga envio por e-mail ou Slack.
                   </p>
                 </div>
 
@@ -449,27 +460,32 @@ export default function SettingsPage() {
                     {
                       key: 'errors',
                       label: 'Fail-Safe & Erros Críticos',
-                      desc: 'Alertas imediatos quando um agente ou workflow atinge o estado terminal',
+                      desc: 'Aviso na tela quando um agente falha',
+                      ligado: true,
                     },
                     {
                       key: 'email',
                       label: 'Digest de Operações',
-                      desc: 'Resumo periódico de performance via email para stakeholders',
+                      desc: 'Aviso na tela quando uma avaliação termina. O resumo periódico por e-mail ainda não é enviado pelo servidor',
+                      ligado: true,
                     },
                     {
                       key: 'slack',
                       label: 'Slack Webhook Stream',
-                      desc: 'Encaminha eventos em tempo real para o canal de monitoramento',
+                      desc: 'O servidor ainda não lê esta escolha. O envio ao Slack segue as rotas em Conexões › Slack',
+                      ligado: false,
                     },
                     {
                       key: 'billing',
                       label: 'Quota & Budget Guardrails',
-                      desc: 'Notificações proativas ao atingir 80% do limite de tokens mensal',
+                      desc: 'O servidor ainda não lê esta escolha. O limite e o alerta de gasto ficam em Orçamento',
+                      ligado: false,
                     },
                     {
                       key: 'webhooks',
                       label: 'External Service Callbacks',
-                      desc: 'Aciona URLs externas para automação de resposta a incidentes',
+                      desc: 'Aviso na tela quando um agente muda de situação. Não chama URL externa',
+                      ligado: true,
                     },
                   ].map((n) => (
                     <div
@@ -477,10 +493,19 @@ export default function SettingsPage() {
                       className="flex items-center justify-between p-4 rounded-lg bg-background/20 border border-border/20 hover:border-border/40 transition-all"
                     >
                       <div className="space-y-1">
-                        <p className="text-body-sm font-medium text-foreground">{n.label}</p>
+                        <p className="text-body-sm font-medium text-foreground">
+                          {n.label}
+                          {!n.ligado && (
+                            <Badge variant="outline" className="ml-2 text-meta">
+                              Sem envio ainda
+                            </Badge>
+                          )}
+                        </p>
                         <p className="text-meta text-muted-foreground leading-relaxed">{n.desc}</p>
                       </div>
                       <Switch
+                        aria-label={n.label}
+                        disabled={!n.ligado}
                         checked={notifications[n.key as keyof typeof notifications]}
                         onCheckedChange={(v) =>
                           setNotifications((prev) => ({ ...prev, [n.key]: v }))

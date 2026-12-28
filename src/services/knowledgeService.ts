@@ -191,7 +191,29 @@ export async function getChunkEmbeddingStats() {
       .select('id', { count: 'exact', head: true })
       .eq('embedding_status', 'failed'),
   ]);
+  // Contagem que falhou não é zero: quem mostra o número precisa saber que não mediu.
+  const falha = done.error ?? pending.error ?? failed.error;
+  if (falha) throw falha;
   return { done: done.count ?? 0, pending: pending.count ?? 0, failed: failed.count ?? 0 };
+}
+
+/** Arquivos em cada etapa da ingestão agora (`document_ingestions.status`). */
+export async function contarIngestoesPorEtapa() {
+  const contar = async (status: string[]) => {
+    const { count, error } = await supabaseExternal
+      .from('document_ingestions')
+      .select('id', { count: 'exact', head: true })
+      .in('status', status);
+    if (error) throw error;
+    return count ?? 0;
+  };
+  const [parsing, chunking, embeddings, prontos] = await Promise.all([
+    contar(['pending', 'uploading', 'parsing', 'ocr']),
+    contar(['chunking']),
+    contar(['embedding']),
+    contar(['ready']),
+  ]);
+  return { parsing, chunking, embeddings, prontos };
 }
 
 export type {

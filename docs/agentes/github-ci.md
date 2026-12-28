@@ -15,8 +15,8 @@ errado. Resumo no `AGENTS.md`.
 - Antes de qualquer push: `github_list_pull_requests` (state=open). PR aberta tocando os mesmos arquivos →
   pare e avise o dono.
 - Alternativa do Hermes (quando o agente roda local com vários chats no mesmo clone): worktree isolado
-  (`git worktree add "$HOME/hermes-workspaces/<id>" -b <branch>`, cleanup com `git worktree remove --force` +
-  `git worktree prune`). É só isolamento de disco — as regras de branch/PR acima continuam valendo.
+  (`git -C ~/projetos/Fator_X_V2 worktree add ~/projetos/_worktrees/Fator_X_V2/<nome> -b <branch> origin/main`; ao
+  terminar, push e `git worktree remove <pasta>`). É só isolamento de disco — as regras de branch/PR acima continuam valendo.
   Na orquestração do Hermes, worker/editor **não** mexe em git, branch ou PR: só o orquestrador.
 
 ## Perímetro do GitHub — estado canônico (tudo abaixo remedido em **09/12/2026**)
@@ -68,7 +68,7 @@ Outros fatos do perímetro:
 | `edge-prune.yml` (**Edge Prune**)   | `workflow_dispatch` (manual de propósito)          | confirma que a edge sumiu do repo **e** responde 404 no projeto antes de podar |
 | `gen-types.yml` (**Gerar tipos do Supabase**) | `workflow_dispatch`                            | regera `src/integrations/supabase/types.ts` a partir do banco               |
 | `migrations-deploy.yml` (**Migrations Deploy**) | `workflow_dispatch` com confirmação explícita | mostra as migrations pendentes e roda o `db push`                       |
-| `schema-probe.yml` (**Schema Probe**) | `workflow_dispatch` com SQL somente leitura             | consulta a Management API (default: confere se as RPCs existem)             |
+| `schema-probe.yml` (**Schema Probe**) | `workflow_dispatch` com o SQL que você passar           | roda na Management API do projeto oficial (default: confere se as RPCs existem). Mande só `SELECT` |
 | `inventario-estado-semanal.yml` | seg 10:23 UTC e dispatch                        | regera inventário de estado (banco, edges) a partir do banco oficial         |
 | `sync-vulnerabilities.yml` | diário 05:17 UTC e dispatch                        | leva os alertas do Dependabot para `/security/vulnerabilities`              |
 | `anti-stale-dependabot.yml` | sex 06:42 UTC e dispatch                           | rebase das PRs do Dependabot com base atrasada                              |
@@ -76,10 +76,10 @@ Outros fatos do perímetro:
 
 Jobs do `ci.yml` (**13**), na ordem de dependência:
 
-1. `Security Audit` — `npm audit --audit-level=critical --omit=dev`. O nível é `critical` de propósito:
-   `react-router` tem advisories HIGH sobrepostos sem versão que limpe os dois (comentário no próprio YAML).
-2. `DB Drift Check` — `node scripts/db-drift-check.mjs`; **opt-in** pela secret `DB_MCP_URL` (sem ela:
-   warning + exit 0).
+1. `Security Audit` — `node scripts/ci/audit-gate.mjs`: HIGH ou CRITICAL em dependência de runtime bloqueia. Exceção
+   só nomeada em `scripts/ci/audit-baseline.json`, com `motivo` e `revisar_em` (vencida, o job falha).
+2. `DB Drift Check` — `node scripts/db-drift-check.mjs` por `psql` (secret `SUPABASE_DB_URL`; `DB_MCP_URL` é reserva).
+   Sem nenhuma das duas, reprova no CI; só não roda em PR do Dependabot.
 3. `Lint & Typecheck` — `npm run typecheck` (app e configuracao Node explicitamente) + `npx eslint src/ --max-warnings 0 --format=json` (o formatter
    `stylish` do ESLint 9.32 quebra; `json` é o estável) + gate de zero regressão em
    `@typescript-eslint/no-explicit-any` e `nexus-design/no-hardcoded-colors|no-adhoc-typography|no-adhoc-shadows`.
@@ -98,9 +98,9 @@ Jobs do `ci.yml` (**13**), na ordem de dependência:
 
 Observações que já custaram tempo:
 
-- Vários jobs são **opt-in por secret** (`DB_MCP_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `VITE_SUPABASE_*`,
+- Vários jobs são **opt-in por secret** (`SUPABASE_SERVICE_ROLE_KEY`, `VITE_SUPABASE_*`,
   `SLACK_WEBHOOK_URL`): verde não prova cobertura. Leia o passo "status" do job antes de afirmar que passou.
-- CI roda **Node 20** e `npm ci`. O Vercel builda com **Node 24.x**. `bun.lock`/`bun.lockb` estão no repo mas
+- CI roda **Node 22** (`ci.yml`, `guards.yml`) e `npm ci`. O Vercel builda com **Node 24.x**. `bun.lock`/`bun.lockb` estão no repo mas
   não são usados por nenhum dos dois.
 - Mudar `.github/workflows/`, secrets, CODEOWNERS ou branch protection = **PR aberta + chamar o dono**
   (regra do `AGENTS.md`), nunca merge direto.

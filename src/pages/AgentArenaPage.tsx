@@ -14,17 +14,50 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { toast } from 'sonner';
-import { listAgentSummaries, type AgentSummary } from '@/services/agentsService';
+import { getAgentById, listAgentSummaries, type AgentSummary } from '@/services/agentsService';
 import { invokeLLMGateway } from '@/services/llmGatewayService';
+import { parametrosDoModelo, promptDeSistema } from '@/lib/execucaoDoAgente';
+
+const MODELO_PADRAO = 'google/gemini-2.5-flash';
+
+/** Campos da resposta do `llm-gateway` que a arena usa. */
+interface RespostaDoGateway {
+  content?: string;
+  model?: string;
+  tokens?: { total?: number };
+  cost_usd?: number | null;
+  latency_ms?: number;
+}
 
 interface ArenaResult {
   agent_id: string;
   response: string;
+  /** Modelo que respondeu de fato (o gateway pode ter trocado o do agente). */
+  model: string;
   latency_ms: number;
-  tokens: number;
-  cost: number;
-  score: number;
+  tokens: number | null;
+  cost: number | null;
+  /** Nulo até o juiz devolver um placar válido. */
+  score: number | null;
   reasoning: string;
+}
+
+function lerPlacar(
+  texto: string | undefined,
+): { scoreA: number; scoreB: number; reason: string } | null {
+  const json = texto?.match(/\{[\s\S]*\}/)?.[0];
+  if (!json) return null;
+  try {
+    const lido = JSON.parse(json) as Record<string, unknown>;
+    const nota = (v: unknown) =>
+      typeof v === 'number' && Number.isFinite(v) ? Math.min(100, Math.max(0, v)) : null;
+    const scoreA = nota(lido.scoreA);
+    const scoreB = nota(lido.scoreB);
+    if (scoreA === null || scoreB === null) return null;
+    return { scoreA, scoreB, reason: typeof lido.reason === 'string' ? lido.reason : '' };
+  } catch {
+    return null;
+  }
 }
 
 export default function AgentArenaPage() {
@@ -41,6 +74,8 @@ export default function AgentArenaPage() {
       .catch(() => toast.error('Falha ao carregar agentes'));
   }, []);
 
+  const getAgentName = (id: string) => agents.find((a) => a.id === id)?.name || id;
+
   const handleRunArena = async () => {
     if (!agentA || !agentB || !prompt.trim()) {
       toast.error('Selecione dois agentes e descreva o desafio.');
@@ -51,55 +86,69 @@ export default function AgentArenaPage() {
     setResults(null);
 
     try {
-      const startTime = Date.now();
+      const duelar = async (id: string): Promise<ArenaResult> => {
+        const agente = await getAgentById(id);
+        if (!agente) throw new Error(`O agente ${getAgentName(id)} não foi encontrado.`);
+        const modelo = agente.model ?? MODELO_PADRAO;
+        const config = agente.config as Record<string, unknown> | null;
+        const inicio = Date.now();
+        const resposta = (await invokeLLMGateway({
+          model: modelo,
+          messages: [
+            {
+              role: 'system',
+              content: promptDeSistema({
+                name: agente.name,
+                mission: agente.mission,
+                persona: agente.persona as string | null,
+                reasoning: agente.reasoning as string | null,
+                config,
+              }),
+            },
+            { role: 'user', content: prompt },
+          ],
+          ...parametrosDoModelo(config),
+          agentId: id,
+        })) as RespostaDoGateway;
+        if (!resposta.content) throw new Error(`${agente.name} não devolveu resposta.`);
+        return {
+          agent_id: id,
+          response: resposta.content,
+          model: resposta.model ?? modelo,
+          latency_ms: resposta.latency_ms ?? Date.now() - inicio,
+          tokens: resposta.tokens?.total ?? null,
+          cost: resposta.cost_usd ?? null,
+          score: null,
+          reasoning: '',
+        };
+      };
 
-      const [resA, resB] = (await Promise.all([
-        invokeLLMGateway({
-          model: 'gpt-4o',
-          messages: [{ role: 'user', content: prompt }],
-          agentId: agentA,
-        }),
-        invokeLLMGateway({
-          model: 'gpt-4o',
-          messages: [{ role: 'user', content: prompt }],
-          agentId: agentB,
-        }),
-      ])) as Array<{ text: string; usage?: { total_tokens: number; cost: number } }>;
+      const [a, b] = await Promise.all([duelar(agentA), duelar(agentB)]);
+      // As respostas já foram pagas: aparecem mesmo que o juiz falhe em seguida.
+      setResults({ a, b });
 
-      const endTime = Date.now();
-      const totalLatency = endTime - startTime;
-
-      const judgePrompt = `Avalie as duas respostas de IA abaixo para o prompt: "${prompt}"\n\nAgente A: ${resA.text}\n\nAgente B: ${resB.text}\n\nDetermine o vencedor, dê scores de 0-100 e explique o porquê. Responda em JSON: { "winner": "A" | "B", "scoreA": number, "scoreB": number, "reason": string }`;
+      const judgePrompt = `Avalie as duas respostas de IA abaixo para o prompt: "${prompt}"\n\nAgente A: ${a.response}\n\nAgente B: ${b.response}\n\nDetermine o vencedor, dê scores de 0-100 e explique o porquê. Responda em JSON: { "winner": "A" | "B", "scoreA": number, "scoreB": number, "reason": string }`;
 
       const judgement = (await invokeLLMGateway({
         model: 'gpt-4o',
         messages: [{ role: 'user', content: judgePrompt }],
-      })) as { text: string };
+      })) as RespostaDoGateway;
 
-      const evalData = JSON.parse(judgement.text.replace(/```json|```/g, ''));
-
+      const placar = lerPlacar(judgement.content);
+      if (!placar) {
+        toast.warning('O juiz não devolveu um placar válido. As respostas estão na tela, sem nota.');
+        return;
+      }
       setResults({
-        a: {
-          agent_id: agentA,
-          response: resA.text,
-          latency_ms: Math.round(totalLatency / 2),
-          tokens: resA.usage?.total_tokens ?? 0,
-          cost: resA.usage?.cost ?? 0.002,
-          score: evalData.scoreA,
-          reasoning: evalData.reason,
-        },
-        b: {
-          agent_id: agentB,
-          response: resB.text,
-          latency_ms: Math.round(totalLatency / 2 + 50),
-          tokens: resB.usage?.total_tokens ?? 0,
-          cost: resB.usage?.cost ?? 0.0015,
-          score: evalData.scoreB,
-          reasoning: evalData.reason,
-        },
+        a: { ...a, score: placar.scoreA, reasoning: placar.reason },
+        b: { ...b, score: placar.scoreB, reasoning: placar.reason },
       });
 
-      toast.success(`Arena concluída! Vencedor: Agente ${evalData.winner}`);
+      toast.success(
+        placar.scoreA === placar.scoreB
+          ? 'Arena concluída! Empate.'
+          : `Arena concluída! Vencedor: Agente ${placar.scoreA > placar.scoreB ? 'A' : 'B'}`,
+      );
     } catch (e) {
       const err = e as Error;
       toast.error('Erro na arena: ' + err.message);
@@ -107,8 +156,6 @@ export default function AgentArenaPage() {
       setRunning(false);
     }
   };
-
-  const getAgentName = (id: string) => agents.find((a) => a.id === id)?.name || id;
 
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
@@ -207,7 +254,7 @@ export default function AgentArenaPage() {
             </CardContent>
           </Card>
 
-          {results && (
+          {results?.a.reasoning && (
             <Card className="border-nexus-emerald/30 bg-nexus-emerald/5">
               <CardHeader className="pb-2">
                 <div className="flex items-center gap-2">
@@ -219,7 +266,7 @@ export default function AgentArenaPage() {
               </CardHeader>
               <CardContent>
                 <p className="text-meta text-foreground leading-relaxed italic">
-                  "{results.a.score > results.b.score ? results.a.reasoning : results.b.reasoning}"
+                  "{results.a.reasoning}"
                 </p>
               </CardContent>
             </Card>
@@ -244,15 +291,15 @@ export default function AgentArenaPage() {
                 label="Agente A"
                 name={getAgentName(agentA)}
                 result={results?.a || null}
-                isWinner={!!results && results.a.score > results.b.score}
-                loading={running}
+                isWinner={(results?.a.score ?? 0) > (results?.b.score ?? 0)}
+                loading={running && !results}
               />
               <CompetidorResult
                 label="Agente B"
                 name={getAgentName(agentB)}
                 result={results?.b || null}
-                isWinner={!!results && results.b.score > results.a.score}
-                loading={running}
+                isWinner={(results?.b.score ?? 0) > (results?.a.score ?? 0)}
+                loading={running && !results}
               />
             </div>
           )}
@@ -311,19 +358,26 @@ function CompetidorResult({
             <div className="space-y-2">
               <div className="flex items-center justify-between text-meta font-bold uppercase tracking-widest text-muted-foreground">
                 <span>Score Qualidade</span>
-                <span className={isWinner ? 'text-nexus-emerald' : ''}>{result.score}/100</span>
+                <span className={isWinner ? 'text-nexus-emerald' : ''}>
+                  {result.score === null ? 'Sem nota' : `${result.score}/100`}
+                </span>
               </div>
               <Progress
-                value={result.score}
+                value={result.score ?? 0}
                 className={`h-1.5 ${isWinner ? 'bg-nexus-emerald/20' : ''}`}
               />
             </div>
 
             <div className="grid grid-cols-3 gap-2">
               <MetricItem icon={Timer} label="Latência" value={`${result.latency_ms}ms`} />
-              <MetricItem icon={Coins} label="Custo" value={`$${result.cost.toFixed(4)}`} />
-              <MetricItem icon={BarChart3} label="Tokens" value={result.tokens.toString()} />
+              <MetricItem icon={Coins} label="Custo" value={result.cost === null ? 'Sem preço' : `$${result.cost.toFixed(4)}`} />
+              <MetricItem
+                icon={BarChart3}
+                label="Tokens"
+                value={result.tokens === null ? 'Sem medição' : result.tokens.toString()}
+              />
             </div>
+            <p className="text-meta text-muted-foreground">Respondido por {result.model}</p>
 
             <div className="space-y-2">
               <span className="block text-meta font-bold uppercase tracking-widest text-muted-foreground">

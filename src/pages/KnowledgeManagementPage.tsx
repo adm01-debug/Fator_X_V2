@@ -54,7 +54,8 @@ import {
   retryDeadLetterChunk,
 } from '@/services/knowledgeManagementService';
 import { listKnowledgeBases } from '@/services/knowledgeService';
-import { getCurrentUserWorkspace } from '@/services/workspaceContextService';
+import { useWorkspaceId } from '@/hooks/use-data';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import type { DbRow } from '@/types/dbRow';
 
 export default function KnowledgeManagementPage() {
@@ -62,41 +63,49 @@ export default function KnowledgeManagementPage() {
   const qc = useQueryClient();
   const [selectedKb, setSelectedKb] = useState<string>('');
 
-  const { data: workspace } = useQuery({
-    queryKey: ['my_workspace'],
-    queryFn: getCurrentUserWorkspace,
-  });
+  // O workspace ativo por filiação: procurar pelo dono deixava os demais membros sem nada.
+  const workspaceQuery = useWorkspaceId();
+  const workspaceId = workspaceQuery.data;
 
-  const { data: kbsResult } = useQuery({
+  const {
+    data: kbsResult,
+    isError: kbsError,
+    error: kbsErrorObj,
+    refetch: refetchKbs,
+  } = useQuery({
     queryKey: ['knowledge_bases'],
     queryFn: () => listKnowledgeBases(),
   });
   const kbs = kbsResult?.data ?? [];
   const [limite, setLimite] = useState(KB_PAGE_SIZE);
-  const { data: helpCenters = [] } = useQuery({
-    queryKey: ['help_centers', workspace?.id, limite],
-    queryFn: () => (workspace?.id ? listHelpCenters(workspace.id, limite) : Promise.resolve([])),
-    enabled: !!workspace?.id,
+  const helpCentersQuery = useQuery({
+    queryKey: ['help_centers', workspaceId, limite],
+    queryFn: () => (workspaceId ? listHelpCenters(workspaceId, limite) : Promise.resolve([])),
+    enabled: !!workspaceId,
   });
+  const helpCenters = helpCentersQuery.data ?? [];
 
-  const { data: articles = [] } = useQuery({
+  const articlesQuery = useQuery({
     queryKey: ['kb_articles', selectedKb, limite],
     queryFn: () => (selectedKb ? listArticles(selectedKb, { limite }) : Promise.resolve([])),
     enabled: !!selectedKb,
   });
 
-  const { data: gaps = [] } = useQuery({
+  const articles = articlesQuery.data ?? [];
+
+  const gapsQuery = useQuery({
     queryKey: ['kb_gaps', selectedKb, limite],
     queryFn: () =>
       selectedKb ? listQueryGaps(selectedKb, undefined, limite) : Promise.resolve([]),
     enabled: !!selectedKb,
   });
+  const gaps = gapsQuery.data ?? [];
 
   // Mesmo prefixo das listas: o invalidate delas renova o total junto.
   const { data: totalHelpCenters } = useQuery({
-    queryKey: ['help_centers', 'total', workspace?.id],
-    queryFn: () => contarRegistros('help_centers', { workspace_id: workspace?.id as string }),
-    enabled: !!workspace?.id,
+    queryKey: ['help_centers', 'total', workspaceId],
+    queryFn: () => contarRegistros('help_centers', { workspace_id: workspaceId as string }),
+    enabled: !!workspaceId,
   });
   const { data: totalArtigos } = useQuery({
     queryKey: ['kb_articles', 'total', selectedKb],
@@ -125,7 +134,6 @@ export default function KnowledgeManagementPage() {
       </div>
     ) : null;
 
-  const workspaceId = workspace?.id;
   const {
     data: embHealth,
     error: embHealthError,
@@ -137,11 +145,23 @@ export default function KnowledgeManagementPage() {
     refetchInterval: 60_000,
   });
 
-  const { data: deadLetter = [] } = useQuery({
+  const deadLetterQuery = useQuery({
     queryKey: ['kb_embed_dead_letter', workspaceId],
     queryFn: () => listDeadLetterChunks(workspaceId as string, 20),
     enabled: !!workspaceId && (embHealth?.dead_letter ?? 0) > 0,
   });
+  const deadLetter = deadLetterQuery.data ?? [];
+
+  /** Roda a gravação e só anuncia o sucesso depois que o banco confirma. */
+  const gravar = async (acao: () => Promise<unknown>, chave: string, sucesso?: string) => {
+    try {
+      await acao();
+      if (sucesso) toast.success(sucesso);
+      qc.invalidateQueries({ queryKey: [chave] });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Não foi possível gravar');
+    }
+  };
 
   const [retryingId, setRetryingId] = useState<string | null>(null);
   const retryChunk = async (id: string) => {
@@ -164,6 +184,22 @@ export default function KnowledgeManagementPage() {
         title="Gestão de Conhecimento"
         description="Help Centers públicos, artigos, versões, traduções e análise de lacunas"
       />
+
+      {workspaceQuery.isError && (
+        <QueryErrorState
+          error={workspaceQuery.error}
+          onRetry={() => void workspaceQuery.refetch()}
+          title="Não foi possível identificar o seu workspace"
+        />
+      )}
+
+      {kbsError && (
+        <QueryErrorState
+          error={kbsErrorObj}
+          onRetry={() => refetchKbs()}
+          title="Não foi possível carregar as bases de conhecimento"
+        />
+      )}
 
       <div className="flex items-center gap-3">
         <Label className="text-body-sm">Base de conhecimento:</Label>
@@ -213,7 +249,7 @@ export default function KnowledgeManagementPage() {
           <div className="flex justify-between items-center">
             <h3 className="text-title-sm font-semibold">Centrais de Ajuda Públicas</h3>
             <CreateHelpCenterDialog
-              workspaceId={workspace?.id}
+              workspaceId={workspaceId}
               kbs={kbs}
               onCreated={() => qc.invalidateQueries({ queryKey: ['help_centers'] })}
             />
@@ -254,6 +290,8 @@ export default function KnowledgeManagementPage() {
                     size="sm"
                     variant="outline"
                     className="flex-1"
+                    disabled={!hc.is_published}
+                    title={hc.is_published ? undefined : 'Publique antes de visitar'}
                     onClick={() => window.open(`/help/${hc.slug}`, '_blank')}
                   >
                     <ExternalLink className="h-3 w-3 mr-1" />
@@ -262,18 +300,29 @@ export default function KnowledgeManagementPage() {
                   <Button
                     size="sm"
                     variant="outline"
-                    onClick={async () => {
-                      await updateHelpCenter(hc.id, { is_published: !hc.is_published });
-                      qc.invalidateQueries({ queryKey: ['help_centers'] });
-                      toast.success(hc.is_published ? 'Despublicado' : 'Publicado');
-                    }}
+                    onClick={() =>
+                      void gravar(
+                        () => updateHelpCenter(hc.id, { is_published: !hc.is_published }),
+                        'help_centers',
+                        hc.is_published ? 'Despublicado' : 'Publicado',
+                      )
+                    }
                   >
                     {hc.is_published ? 'Despublicar' : 'Publicar'}
                   </Button>
                 </div>
               </div>
             ))}
-            {helpCenters.length === 0 && (
+            {helpCentersQuery.isError && (
+              <div className="col-span-full">
+                <QueryErrorState
+                  error={helpCentersQuery.error}
+                  onRetry={() => void helpCentersQuery.refetch()}
+                  title="Não foi possível carregar os Help Centers"
+                />
+              </div>
+            )}
+            {helpCentersQuery.isSuccess && helpCenters.length === 0 && (
               <div className="col-span-full text-center text-body-sm text-muted-foreground py-8">
                 Nenhum Help Center criado.
               </div>
@@ -295,6 +344,14 @@ export default function KnowledgeManagementPage() {
             <div className="text-center text-body-sm text-muted-foreground py-12">
               Selecione uma base de conhecimento.
             </div>
+          ) : articlesQuery.isError ? (
+            <QueryErrorState
+              error={articlesQuery.error}
+              onRetry={() => void articlesQuery.refetch()}
+              title="Não foi possível carregar os artigos"
+            />
+          ) : articlesQuery.isLoading ? (
+            <p className="text-center text-body-sm text-muted-foreground py-12">Carregando…</p>
           ) : articles.length === 0 ? (
             <div className="text-center text-body-sm text-muted-foreground py-12">
               Nenhum artigo. Crie o primeiro.
@@ -345,13 +402,12 @@ export default function KnowledgeManagementPage() {
                       <Button
                         size="sm"
                         variant="ghost"
+                        aria-label={`Excluir o artigo ${a.title ?? 'sem título'}`}
+                        onKeyDown={(e) => e.stopPropagation()}
                         onClick={(e) => {
                           e.stopPropagation();
                           if (confirm('Excluir artigo?')) {
-                            deleteArticle(a.id).then(() => {
-                              qc.invalidateQueries({ queryKey: ['kb_articles'] });
-                              toast.success('Excluído');
-                            });
+                            void gravar(() => deleteArticle(a.id), 'kb_articles', 'Excluído');
                           }
                         }}
                       >
@@ -375,8 +431,13 @@ export default function KnowledgeManagementPage() {
                 toast.info('Analisando...');
                 try {
                   const res = await analyzeQueryGaps(selectedKb);
+                  // Sem a contagem, a edge parou antes de analisar: não é sucesso.
+                  if (typeof res?.gaps_recorded !== 'number') {
+                    toast.warning('Nenhuma pergunta foi analisada: não há histórico para esta base.');
+                    return;
+                  }
                   toast.success(
-                    `${res.gaps_recorded} lacunas encontradas, ${res.suggestions_generated} sugestões geradas`,
+                    `${res.gaps_recorded} lacunas encontradas, ${res.suggestions_generated ?? 0} sugestões geradas`,
                   );
                   qc.invalidateQueries({ queryKey: ['kb_gaps'] });
                 } catch (e) {
@@ -388,7 +449,19 @@ export default function KnowledgeManagementPage() {
               Analisar Lacunas
             </Button>
           </div>
-          {gaps.length === 0 ? (
+          {!selectedKb ? (
+            <div className="text-center text-body-sm text-muted-foreground py-12">
+              Selecione uma base de conhecimento.
+            </div>
+          ) : gapsQuery.isError ? (
+            <QueryErrorState
+              error={gapsQuery.error}
+              onRetry={() => void gapsQuery.refetch()}
+              title="Não foi possível carregar as lacunas"
+            />
+          ) : gapsQuery.isLoading ? (
+            <p className="text-center text-body-sm text-muted-foreground py-12">Carregando…</p>
+          ) : gaps.length === 0 ? (
             <div className="text-center text-body-sm text-muted-foreground py-12">
               Nenhuma lacuna. Execute uma análise.
             </div>
@@ -409,7 +482,7 @@ export default function KnowledgeManagementPage() {
                     <div className="flex-1">
                       <p className="font-medium text-foreground">{g.query}</p>
                       <p className="text-meta text-muted-foreground mt-1">
-                        {g.occurrences} ocorrências
+                        {g.occurrences === 1 ? '1 ocorrência' : `${g.occurrences} ocorrências`}
                       </p>
                       {g.suggested_topic && (
                         <div className="mt-3 p-3 rounded-lg bg-primary/5 border border-primary/20">
@@ -443,16 +516,24 @@ export default function KnowledgeManagementPage() {
                           .toLowerCase()
                           .replace(/[^a-z0-9]+/g, '-')
                           .slice(0, 60);
-                        const a = await createArticle({
-                          knowledge_base_id: selectedKb,
-                          slug,
-                          title: g.suggested_topic,
-                          content_json: { type: 'doc', content: [] },
-                          language: 'pt-BR',
-                        });
-                        await updateGapStatus(g.id, 'in_progress', a.id);
-                        qc.invalidateQueries({ queryKey: ['kb_gaps'] });
-                        navigate(`/knowledge-management/article/${a.id}`);
+                        try {
+                          const a = await createArticle({
+                            knowledge_base_id: selectedKb,
+                            slug,
+                            title: g.suggested_topic,
+                            content_json: { type: 'doc', content: [] },
+                            language: 'pt-BR',
+                          });
+                          await gravar(
+                            () => updateGapStatus(g.id, 'in_progress', a.id),
+                            'kb_gaps',
+                          );
+                          navigate(`/knowledge-management/article/${a.id}`);
+                        } catch (e) {
+                          toast.error(
+                            e instanceof Error ? e.message : 'Não foi possível criar o artigo',
+                          );
+                        }
                       }}
                     >
                       Criar artigo
@@ -460,10 +541,9 @@ export default function KnowledgeManagementPage() {
                     <Button
                       size="sm"
                       variant="ghost"
-                      onClick={async () => {
-                        await updateGapStatus(g.id, 'dismissed');
-                        qc.invalidateQueries({ queryKey: ['kb_gaps'] });
-                      }}
+                      onClick={() =>
+                        void gravar(() => updateGapStatus(g.id, 'dismissed'), 'kb_gaps')
+                      }
                     >
                       Dispensar
                     </Button>
@@ -513,30 +593,38 @@ export default function KnowledgeManagementPage() {
               <div className="rounded-lg border p-4">
                 <p className="text-body-sm text-muted-foreground">Na fila</p>
                 <p className="text-title-md font-semibold">
-                  {embHealthLoading ? '?' : (embHealth?.pending ?? 0)}
+                  {embHealth?.pending ?? '—'}
                 </p>
                 <p className="text-caption text-muted-foreground">aguardando o próximo backfill</p>
               </div>
               <div className="rounded-lg border p-4">
                 <p className="text-body-sm text-muted-foreground">Falharam, ainda com retry</p>
                 <p className="text-title-md font-semibold">
-                  {embHealthLoading ? '?' : (embHealth?.failed_retryable ?? 0)}
+                  {embHealth?.failed_retryable ?? '—'}
                 </p>
                 <p className="text-caption text-muted-foreground">menos de 5 tentativas</p>
               </div>
               <div className="rounded-lg border border-destructive/40 p-4">
                 <p className="text-body-sm text-muted-foreground">Travados (dead-letter)</p>
                 <p className="text-title-md font-semibold text-destructive">
-                  {embHealthLoading ? '?' : (embHealth?.dead_letter ?? 0)}
+                  {embHealth?.dead_letter ?? '—'}
                 </p>
                 <p className="text-caption text-muted-foreground">5 tentativas ou mais — pararam</p>
               </div>
             </div>
           )}
 
-          {deadLetter.length === 0 ? (
+          {embHealthError || !embHealth ? null : deadLetterQuery.isError ? (
+            <QueryErrorState
+              error={deadLetterQuery.error}
+              onRetry={() => void deadLetterQuery.refetch()}
+              title="Não foi possível carregar os chunks travados"
+            />
+          ) : embHealth.dead_letter === 0 ? (
             <p className="text-body-sm text-muted-foreground rounded-lg border p-6 text-center">
-              Nenhum chunk travado. A busca está com todos os trechos indexados.
+              {embHealth.pending === 0 && embHealth.failed_retryable === 0
+                ? 'Nenhum chunk travado. A busca está com todos os trechos indexados.'
+                : 'Nenhum chunk travado. Os que estão na fila ainda não aparecem na busca.'}
             </p>
           ) : (
             <div className="space-y-2">

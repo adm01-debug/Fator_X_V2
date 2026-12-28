@@ -75,7 +75,14 @@ const EMPTY: FormState = {
 };
 
 export function SlackAgentNotificationsPanel() {
-  const { items, loading, upsert, remove } = useSlackAgentNotifications();
+  const {
+    items,
+    loading,
+    erro: erroLista,
+    recarregar: recarregarLista,
+    upsert,
+    remove,
+  } = useSlackAgentNotifications();
   const agentesQuery = useWorkspaceAgents();
   const agents = agentesQuery.data;
   const erroConsulta = agentesQuery.erro;
@@ -134,6 +141,8 @@ export function SlackAgentNotificationsPanel() {
       <CardContent>
         {loading ? (
           <div className="text-body-sm text-muted-foreground">Carregando…</div>
+        ) : erroLista ? (
+          <QueryErrorState error={erroLista} onRetry={() => void recarregarLista()} />
         ) : items.length === 0 ? (
           <div className="text-body-sm text-muted-foreground py-8 text-center">
             Nenhuma notificação. Clique em <strong>Nova</strong>.

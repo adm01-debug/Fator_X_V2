@@ -283,3 +283,28 @@ export async function getUsoDiario(workspaceId: string, dias = 30): Promise<UsoD
   }));
   return { objeto, disponibilidade: 'ok', linhas };
 }
+
+export interface ProjecaoDoMes {
+  /** Gasto já registrado no mês corrente. */
+  gasto: number;
+  /** Gasto estimado até o último dia do mês, no ritmo dos dias já corridos. */
+  projetado: number;
+  diasCorridos: number;
+  diasDoMes: number;
+}
+
+/**
+ * Projeção de fim de mês a partir do consumo diário já gravado: ritmo médio dos dias corridos
+ * vezes os dias do mês. `usage_date` é a data em UTC, então o mês corrente também é o de UTC.
+ */
+export function projetarFimDoMes(linhas: UsoDiarioLinha[], agora = new Date()): ProjecaoDoMes {
+  const mes = agora.toISOString().slice(0, 7);
+  const gasto = linhas
+    .filter((l) => l.usage_date.slice(0, 7) === mes)
+    .reduce((s, l) => s + l.total_cost_usd, 0);
+  const diasCorridos = agora.getUTCDate();
+  const diasDoMes = new Date(
+    Date.UTC(agora.getUTCFullYear(), agora.getUTCMonth() + 1, 0),
+  ).getUTCDate();
+  return { gasto, projetado: (gasto / diasCorridos) * diasDoMes, diasCorridos, diasDoMes };
+}

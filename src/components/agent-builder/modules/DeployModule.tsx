@@ -60,6 +60,12 @@ const CHANNEL_META: Record<DeployChannel, { icon: React.ReactNode; label: string
   huggingface_space: { icon: <Sparkles className="h-4 w-4" />, label: 'HF Space' },
 };
 
+/** Canais sem conexão no servidor: a tela não deixa ligar nem espelha em `deploy_connections`. */
+const CANAL_INDISPONIVEL: Partial<Record<DeployChannel, string>> = {
+  bitrix24: 'Descontinuado: este canal não recebe mais agentes.',
+  huggingface_space: 'Ainda não disponível: a conexão com o HF Space não é gravada no servidor.',
+};
+
 const DEFAULT_CHANNELS: DeployChannelConfig[] = [
   {
     id: 'ch-api',
@@ -227,7 +233,7 @@ export function DeployModule() {
     // Sync to deploy_connections table (non-blocking)
     if (agent.id) {
       const ch = updated.find((c) => c.id === id);
-      if (ch) {
+      if (ch && !CANAL_INDISPONIVEL[ch.channel]) {
         sincronizarCanal(agent.id, ch, partial.enabled !== undefined).catch((e: Error) => {
           logger.error('deploy_connections sync failed', { channel: ch.channel, error: e.message });
           if (partial.enabled !== undefined)
@@ -242,7 +248,9 @@ export function DeployModule() {
     updateAgent({ monitoring_kpis: updated });
   };
 
-  const activeChannels = channels.filter((c) => c.enabled).length;
+  const activeChannels = channels.filter(
+    (c) => c.enabled && !CANAL_INDISPONIVEL[c.channel],
+  ).length;
   const activeKPIs = kpis.filter((k) => k.enabled).length;
 
   return (
@@ -350,6 +358,7 @@ export function DeployModule() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {channels.map((ch) => {
             const meta = CHANNEL_META[ch.channel];
+            const indisponivel = CANAL_INDISPONIVEL[ch.channel];
             return (
               <div
                 key={ch.id}
@@ -365,12 +374,17 @@ export function DeployModule() {
                   <ToggleField
                     label=""
                     checked={ch.enabled}
+                    // Quem já estava ligado ainda pode ser desligado.
+                    disabled={Boolean(indisponivel) && !ch.enabled}
                     onCheckedChange={(v) =>
                       updateChannel(ch.id, { enabled: v, status: v ? 'active' : 'inactive' })
                     }
                   />
                 </div>
-                {ch.enabled && (
+                {indisponivel && (
+                  <p className="text-meta text-muted-foreground">{indisponivel}</p>
+                )}
+                {ch.enabled && !indisponivel && (
                   <div className="space-y-2">
                     {Object.entries(ch.config).map(([key, value]) => (
                       <div key={key}>

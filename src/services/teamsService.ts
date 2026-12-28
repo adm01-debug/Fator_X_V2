@@ -153,6 +153,21 @@ export async function removeMember(workspaceId: string, userId: string) {
   if (roleError) throw roleError;
 }
 
+/** Tira da equipe quem ainda não entrou: o convite não tem `user_id`, só o id da linha. */
+export async function cancelInvite(workspaceId: string, memberId: string) {
+  const { data, error } = await supabaseExternal
+    .from('workspace_members')
+    .delete()
+    .eq('workspace_id', workspaceId)
+    .eq('id', memberId)
+    .is('user_id', null)
+    .select('id');
+  if (error) throw error;
+  if ((data ?? []).length === 0) {
+    throw new Error('O convite não foi removido: só administradores do workspace podem remover.');
+  }
+}
+
 export async function getPendingInvites(email: string) {
   // Após o hardening P0, `email` não é mais legível diretamente.
   // RPC valida que o solicitante é dono do email antes de retornar.

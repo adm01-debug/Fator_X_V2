@@ -229,9 +229,9 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
         seen.add(id);
       }
     }
-    // Aplica a ordenação escolhida pelo usuário. Quando "pinned", mantemos
-    // exatamente a ordem definida pelo modo selecionado — sem reordenar
-    // dinamicamente caso o conjunto mude (mantém memória muscular do usuário).
+    // Aplica a ordenação escolhida pelo usuário. Quando "pinned", os botões de
+    // modo ficam travados; a ordem relativa só depende do modo, então mexer no
+    // filtro tira ou devolve itens sem trocar os demais de lugar.
     if (highlightSort === 'type') {
       return markers.sort((a, b) => {
         const ta = TYPE_ORDER[a.label] ?? 99;
@@ -391,13 +391,14 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
                     key={mode}
                     type="button"
                     onClick={() => setHighlightSort(mode)}
-                    className={`px-1.5 py-0.5 rounded text-meta font-medium border transition-colors ${
+                    disabled={highlightPinned}
+                    className={`px-1.5 py-0.5 rounded text-meta font-medium border transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
                       active
                         ? 'bg-primary/15 text-primary border-primary/40'
                         : 'bg-transparent text-muted-foreground border-border/50 hover:bg-muted/40 hover:text-foreground'
                     }`}
                     aria-pressed={active}
-                    title={`Ordenar por ${label.toLowerCase()}`}
+                    title={highlightPinned ? 'Ordem fixada: solte para trocar' : `Ordenar por ${label.toLowerCase()}`}
                   >
                     {label}
                   </button>

@@ -31,16 +31,25 @@ function GovernancePanel({
         Governança
       </p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <SliderField
-          label="Retenção (dias)"
-          value={config.retention_days === -1 ? 365 : config.retention_days}
-          onChange={(v) => onChange({ [`${prefix}.retention_days`]: v })}
-          min={1}
-          max={365}
-          step={1}
-          unit=" dias"
-          description="-1 = indefinido"
-        />
+        <div className="space-y-2">
+          <ToggleField
+            label="Reter sem prazo"
+            description="Sem prazo, nada desta memória expira"
+            checked={config.retention_days === -1}
+            onCheckedChange={(v) => onChange({ [`${prefix}.retention_days`]: v ? -1 : 365 })}
+          />
+          {config.retention_days !== -1 && (
+            <SliderField
+              label="Retenção (dias)"
+              value={config.retention_days}
+              onChange={(v) => onChange({ [`${prefix}.retention_days`]: v })}
+              min={1}
+              max={365}
+              step={1}
+              unit=" dias"
+            />
+          )}
+        </div>
         <SelectField
           label="Política de Atualização"
           value={config.update_policy}
@@ -167,6 +176,24 @@ export function MemoryModule() {
   const agent = useAgentBuilderStore((s) => s.agent);
   const updateAgent = useAgentBuilderStore((s) => s.updateAgent);
   const memUpdate = useMemoryUpdate();
+
+  /** Quantas das cinco memórias governadas estão com a opção ligada. */
+  const camadasCom = (campo: 'audit_trail' | 'gdpr_compliance') =>
+    [
+      agent.memory_episodic_config,
+      agent.memory_semantic_config,
+      agent.memory_procedural_config,
+      agent.memory_profile_config,
+      agent.memory_shared_config,
+    ].filter((c) => c[campo]).length;
+
+  const emTodasAsMemorias = (campo: 'audit_trail' | 'gdpr_compliance', valor: boolean) => ({
+    memory_episodic_config: { ...agent.memory_episodic_config, [campo]: valor },
+    memory_semantic_config: { ...agent.memory_semantic_config, [campo]: valor },
+    memory_procedural_config: { ...agent.memory_procedural_config, [campo]: valor },
+    memory_profile_config: { ...agent.memory_profile_config, [campo]: valor },
+    memory_shared_config: { ...agent.memory_shared_config, [campo]: valor },
+  });
 
   const memoryLayersStatus = useMemo(() => {
     return [
@@ -746,26 +773,17 @@ export function MemoryModule() {
         <div className="rounded-xl border border-border bg-card p-4 space-y-3">
           <ToggleField
             label="Audit Trail Global"
-            description="Registrar todas as operações de leitura/escrita em qualquer memória"
-            checked={agent.logging_enabled}
-            onCheckedChange={(v) => updateAgent({ logging_enabled: v })}
+            description={`Registrar leitura e escrita nas cinco memórias (ligado em ${camadasCom('audit_trail')} de 5)`}
+            checked={agent.logging_enabled && camadasCom('audit_trail') === 5}
+            onCheckedChange={(v) =>
+              updateAgent({ logging_enabled: v, ...emTodasAsMemorias('audit_trail', v) })
+            }
           />
           <ToggleField
             label="LGPD/GDPR Compliance Mode"
-            description="Ativar conformidade com leis de proteção de dados em todas as memórias"
-            checked={agent.memory_profile_config.gdpr_compliance}
-            onCheckedChange={(gdpr) => {
-              updateAgent({
-                memory_episodic_config: { ...agent.memory_episodic_config, gdpr_compliance: gdpr },
-                memory_semantic_config: { ...agent.memory_semantic_config, gdpr_compliance: gdpr },
-                memory_procedural_config: {
-                  ...agent.memory_procedural_config,
-                  gdpr_compliance: gdpr,
-                },
-                memory_profile_config: { ...agent.memory_profile_config, gdpr_compliance: gdpr },
-                memory_shared_config: { ...agent.memory_shared_config, gdpr_compliance: gdpr },
-              });
-            }}
+            description={`Conformidade com leis de proteção de dados nas cinco memórias (ligado em ${camadasCom('gdpr_compliance')} de 5)`}
+            checked={camadasCom('gdpr_compliance') === 5}
+            onCheckedChange={(v) => updateAgent(emTodasAsMemorias('gdpr_compliance', v))}
           />
         </div>
       </section>

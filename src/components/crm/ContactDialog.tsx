@@ -1,6 +1,8 @@
 /**
- * ContactDialog — criar, editar e excluir contato do CRM.
+ * ContactDialog — ver, marcar "não contatar" e excluir contato do CRM.
  *
+ * O cadastro do contato é do Singu (docs/agentes/regras-dominio.md): aqui é espelho, então nome,
+ * e-mail, telefone, cargo e empresa são só leitura.
  * `opted_out` é o consentimento de contato: quando marcado, cadências e
  * disparos devem ignorar o registro.
  */
@@ -39,7 +41,6 @@ import {
 import { toast } from '@/hooks/use-toast';
 import { Trash2, Loader2 } from 'lucide-react';
 import {
-  createContact,
   updateContact,
   softDeleteContact,
   type CrmContact,
@@ -60,20 +61,10 @@ export function ContactDialog({ open, onOpenChange, contact, companies }: Contac
   const queryClient = useQueryClient();
   const isEdit = Boolean(contact);
 
-  const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [jobTitle, setJobTitle] = useState('');
-  const [companyId, setCompanyId] = useState(NONE);
   const [optedOut, setOptedOut] = useState(false);
 
   useEffect(() => {
     if (!open) return;
-    setFullName(contact?.full_name ?? '');
-    setEmail(contact?.email ?? '');
-    setPhone(contact?.phone ?? '');
-    setJobTitle(contact?.job_title ?? '');
-    setCompanyId(contact?.company_id ?? NONE);
     setOptedOut(contact?.opted_out ?? false);
   }, [open, contact]);
 
@@ -81,31 +72,20 @@ export function ContactDialog({ open, onOpenChange, contact, companies }: Contac
 
   const saveContact = useMutation({
     mutationFn: async () => {
-      const payload = {
-        full_name: fullName.trim(),
-        email: email.trim() || null,
-        phone: phone.trim() || null,
-        job_title: jobTitle.trim() || null,
-        company_id: companyId === NONE ? null : companyId,
-        opted_out: optedOut,
-      };
-      if (contact) {
-        await updateContact(contact.id, payload);
-        return;
-      }
-      await createContact(payload);
+      if (!contact) return;
+      await updateContact(contact.id, { opted_out: optedOut });
     },
     onSuccess: () => {
       toast({
-        title: isEdit ? 'Contato atualizado' : 'Contato criado',
-        description: fullName.trim(),
+        title: 'Contato atualizado',
+        description: contact?.full_name ?? '',
       });
       invalidate();
       onOpenChange(false);
     },
     onError: (error: unknown) =>
       toast({
-        title: isEdit ? 'Falha ao salvar contato' : 'Falha ao criar contato',
+        title: 'Falha ao salvar contato',
         description: error instanceof Error ? error.message : String(error),
         variant: 'destructive',
       }),
@@ -133,19 +113,22 @@ export function ContactDialog({ open, onOpenChange, contact, companies }: Contac
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-xl">
         <DialogHeader>
-          <DialogTitle>{isEdit ? 'Editar contato' : 'Novo contato'}</DialogTitle>
+          <DialogTitle>{isEdit ? 'Contato' : 'Novo contato'}</DialogTitle>
           <DialogDescription>
-            Contatos alimentam as cadências e a timeline dos negócios.
+            {isEdit
+              ? 'O cadastro do contato vem do Singu. Aqui você só marca quem não quer ser contatado.'
+              : 'O cadastro de contato é feito no Singu. O CRM não cria contato por aqui.'}
           </DialogDescription>
         </DialogHeader>
 
+        {isEdit && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2 space-y-2">
             <Label htmlFor="contact-name">Nome completo</Label>
             <Input
               id="contact-name"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
+              value={contact?.full_name ?? ''}
+              readOnly
               maxLength={120}
             />
           </div>
@@ -155,8 +138,8 @@ export function ContactDialog({ open, onOpenChange, contact, companies }: Contac
             <Input
               id="contact-email"
               type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              value={contact?.email ?? ''}
+              readOnly
               maxLength={160}
             />
           </div>
@@ -165,8 +148,8 @@ export function ContactDialog({ open, onOpenChange, contact, companies }: Contac
             <Label htmlFor="contact-phone">Telefone</Label>
             <Input
               id="contact-phone"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              value={contact?.phone ?? ''}
+              readOnly
               maxLength={40}
             />
           </div>
@@ -175,15 +158,15 @@ export function ContactDialog({ open, onOpenChange, contact, companies }: Contac
             <Label htmlFor="contact-job">Cargo</Label>
             <Input
               id="contact-job"
-              value={jobTitle}
-              onChange={(e) => setJobTitle(e.target.value)}
+              value={contact?.job_title ?? ''}
+              readOnly
               maxLength={120}
             />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="contact-company">Empresa</Label>
-            <Select value={companyId} onValueChange={setCompanyId}>
+            <Select value={contact?.company_id ?? NONE} disabled>
               <SelectTrigger id="contact-company" aria-label="Empresa do contato">
                 <SelectValue placeholder="Nenhuma" />
               </SelectTrigger>
@@ -212,6 +195,7 @@ export function ContactDialog({ open, onOpenChange, contact, companies }: Contac
             />
           </div>
         </div>
+        )}
 
         <DialogFooter className="gap-2 sm:justify-between">
           {isEdit ? (
@@ -245,16 +229,18 @@ export function ContactDialog({ open, onOpenChange, contact, companies }: Contac
             <Button variant="outline" onClick={() => onOpenChange(false)}>
               Cancelar
             </Button>
-            <Button
-              onClick={() => saveContact.mutate()}
-              disabled={!fullName.trim() || saveContact.isPending}
-              className="gap-2"
-            >
-              {saveContact.isPending && (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              )}
-              {isEdit ? 'Salvar' : 'Criar contato'}
-            </Button>
+            {isEdit && (
+              <Button
+                onClick={() => saveContact.mutate()}
+                disabled={saveContact.isPending}
+                className="gap-2"
+              >
+                {saveContact.isPending && (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                )}
+                Salvar
+              </Button>
+            )}
           </div>
         </DialogFooter>
       </DialogContent>

@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Shield, Loader2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { getSecurityPosture, listGuardrailPolicies, getAuditLog } from '@/services/securityService';
+import { getSecurityPosture } from '@/services/securityService';
+import { complianceService } from '@/services/complianceService';
+import { getWorkspaceId } from '@/lib/agentService';
 
 export function ComplianceFrameworks() {
   const [frameworks, setFrameworks] = useState<
-    Array<{ name: string; status: string; coverage: number }>
+    Array<{ name: string; status: string; coverage: number; base?: string }>
   >([]);
   const [loading, setLoading] = useState(true);
   const [verificados, setVerificados] = useState({ checksPassados: 0, checksTotal: 0 });
@@ -16,41 +18,42 @@ export function ComplianceFrameworks() {
       // separados por familia. Nao existe bonus: SOC 2 e ISO 27001 exigem
       // auditoria externa e ficam explicitamente sem atestacao.
       let itensPostura: Array<{ status?: string | null; category?: string | null }> = [];
-      let hasGuardrails = false;
-      let hasLogs = false;
       try {
         itensPostura = (await getSecurityPosture()) as unknown as typeof itensPostura;
       } catch {
         /* posture unavailable */
       }
+      // Com catálogo de controles e relatório gerado, vale o resultado do relatório mais novo.
+      const doCatalogo = new Map<string, { aprovados: number; total: number }>();
       try {
-        const g = await listGuardrailPolicies();
-        hasGuardrails = g.some((x: { is_enabled?: boolean | null }) => x.is_enabled === true);
+        const [catalogo, relatorios] = await Promise.all([
+          complianceService.listFrameworks(),
+          complianceService.listReports(await getWorkspaceId()),
+        ]);
+        for (const r of relatorios) {
+          const codigo = catalogo.find((f) => f.id === r.framework_id)?.code.toUpperCase();
+          if (!codigo || doCatalogo.has(codigo) || r.total_controls === 0) continue;
+          doCatalogo.set(codigo, { aprovados: r.passed_controls, total: r.total_controls });
+        }
       } catch {
-        /* guardrails unavailable */
-      }
-      try {
-        const l = await getAuditLog({ limit: 1 });
-        hasLogs = l.length > 0;
-      } catch {
-        /* audit log unavailable */
+        /* sem catálogo legível: fica a postura, e o cartão diz qual base usou */
       }
 
       const checksPassados = itensPostura.filter((c) => c.status === 'pass').length;
       const checksTotal = itensPostura.length;
       const percentual = checksTotal > 0 ? Math.round((checksPassados / checksTotal) * 100) : 0;
-      // Guardrail ativo e trilha de auditoria sao controles LGPD/GDPR de
-      // verdade (art. 46 e art. 30), contados como itens verificados.
-      const extrasLgpd = [hasGuardrails, hasLogs].filter(Boolean).length;
-      const lgpd =
-        checksTotal + extrasLgpd > 0
-          ? Math.round(((checksPassados + extrasLgpd) / (checksTotal + extrasLgpd)) * 100)
-          : 0;
       const statusOf = (v: number) => (v >= 90 ? 'compliant' : v >= 60 ? 'partial' : 'in_progress');
 
+      const medir = (name: string) => {
+        const c = doCatalogo.get(name);
+        const coverage = c ? Math.round((c.aprovados / c.total) * 100) : percentual;
+        const base = c ? `${c.aprovados} de ${c.total} controles do catálogo` : 'pela postura';
+        return { name, status: statusOf(coverage), coverage, base };
+      };
+
       setFrameworks([
-        { name: 'LGPD', status: statusOf(lgpd), coverage: lgpd },
-        { name: 'GDPR', status: statusOf(percentual), coverage: percentual },
+        medir('LGPD'),
+        medir('GDPR'),
         { name: 'SOC 2', status: 'sem-atestacao', coverage: 0 },
         { name: 'ISO 27001', status: 'sem-atestacao', coverage: 0 },
       ]);
@@ -100,6 +103,7 @@ export function ComplianceFrameworks() {
                       : 'Planejado'}
               </Badge>
             </div>
+            {fw.base && <p className="text-meta text-muted-foreground mt-1">{fw.base}</p>}
           </div>
         ))}
       </div>

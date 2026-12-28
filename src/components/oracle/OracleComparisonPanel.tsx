@@ -155,9 +155,11 @@ export function OracleComparisonPanel() {
     (acc, r) => ({
       cost: acc.cost + (r.result?.metrics?.total_cost_usd ?? 0),
       tokens: acc.tokens + (r.result?.metrics?.total_tokens ?? 0),
+      semCusto: acc.semCusto || r.result?.metrics?.total_cost_usd == null,
+      semTokens: acc.semTokens || r.result?.metrics?.total_tokens == null,
       avgLatency: acc.avgLatency + r.duration_ms,
     }),
-    { cost: 0, tokens: 0, avgLatency: 0 },
+    { cost: 0, tokens: 0, avgLatency: 0, semCusto: false, semTokens: false },
   );
   if (successfulRuns.length > 0) {
     aggregate.avgLatency = aggregate.avgLatency / successfulRuns.length;
@@ -304,13 +306,13 @@ export function OracleComparisonPanel() {
               {
                 icon: <DollarSign className="h-4 w-4" />,
                 label: 'Custo Total',
-                value: `$${aggregate.cost.toFixed(4)}`,
+                value: aggregate.semCusto ? 'Sem medição' : `$${aggregate.cost.toFixed(4)}`,
                 cls: 'text-nexus-emerald',
               },
               {
                 icon: <Hash className="h-4 w-4" />,
                 label: 'Volume Tokens',
-                value: aggregate.tokens.toLocaleString(),
+                value: aggregate.semTokens ? 'Sem medição' : aggregate.tokens.toLocaleString(),
                 cls: 'text-foreground',
               },
               {
@@ -425,7 +427,9 @@ export function OracleComparisonPanel() {
                             Custo
                           </p>
                           <p className="text-meta font-mono font-extrabold text-foreground">
-                            ${(run.result.metrics?.total_cost_usd ?? 0).toFixed(4)}
+                            {run.result.metrics?.total_cost_usd == null
+                              ? '—'
+                              : `$${run.result.metrics.total_cost_usd.toFixed(4)}`}
                           </p>
                         </div>
                       </div>

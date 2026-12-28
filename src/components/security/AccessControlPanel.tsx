@@ -20,6 +20,7 @@ import {
   deleteAllowedCountry,
   listAccessBlockedLog,
   validateAccess,
+  isWorkspaceAdmin,
 } from "@/services/accessControlService";
 
 const COMMON_COUNTRIES: Array<{ code: string; name: string }> = [
@@ -42,8 +43,18 @@ const IPV4_OR_CIDR =
 
 export function AccessControlPanel() {
   const { data: workspaceId, isLoading: loadingWs } = useWorkspaceId();
+  const {
+    data: administra,
+    isLoading: loadingAdmin,
+    error: erroAdmin,
+    refetch: conferirAdmin,
+  } = useQuery({
+    queryKey: ["is_workspace_admin", workspaceId],
+    queryFn: () => isWorkspaceAdmin(workspaceId as string),
+    enabled: Boolean(workspaceId),
+  });
 
-  if (loadingWs) {
+  if (loadingWs || loadingAdmin) {
     return (
       <Card>
         <CardContent className="flex items-center justify-center p-12 text-muted-foreground">
@@ -80,6 +91,18 @@ export function AccessControlPanel() {
         </p>
       </CardHeader>
       <CardContent>
+        {erroAdmin ? (
+          <QueryErrorState
+            error={erroAdmin}
+            title="Não foi possível conferir se você administra este workspace"
+            onRetry={() => conferirAdmin()}
+          />
+        ) : !administra ? (
+          <p className="text-body-sm text-muted-foreground">
+            Só administradores do workspace veem as regras de IP, de país e os bloqueios. Esta tela não
+            mostra se existe alguma restrição.
+          </p>
+        ) : (
         <Tabs defaultValue="ip" className="w-full">
           <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="ip">IPs Permitidos</TabsTrigger>
@@ -96,6 +119,7 @@ export function AccessControlPanel() {
             <BlockedLogPanel workspaceId={workspaceId} />
           </TabsContent>
         </Tabs>
+        )}
       </CardContent>
     </Card>
   );

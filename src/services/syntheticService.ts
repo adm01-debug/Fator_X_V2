@@ -88,13 +88,23 @@ export async function createSyntheticCheck(input: {
 }
 
 export async function toggleSyntheticCheck(id: string, enabled: boolean): Promise<void> {
-  const { error } = await supabaseExternal.from("synthetic_checks").update({ enabled }).eq("id", id);
+  const { data, error } = await supabaseExternal
+    .from("synthetic_checks")
+    .update({ enabled })
+    .eq("id", id)
+    .select("id");
   if (error) throw error;
+  if (!data?.length) throw new Error("O check não foi alterado: sem permissão ou já removido.");
 }
 
 export async function deleteSyntheticCheck(id: string): Promise<void> {
-  const { error } = await supabaseExternal.from("synthetic_checks").delete().eq("id", id);
+  const { data, error } = await supabaseExternal
+    .from("synthetic_checks")
+    .delete()
+    .eq("id", id)
+    .select("id");
   if (error) throw error;
+  if (!data?.length) throw new Error("O check não foi removido: sem permissão ou já removido.");
 }
 
 export async function getSyntheticSummary(checkId: string, windowHours = 24): Promise<SyntheticSummary> {
@@ -106,9 +116,20 @@ export async function getSyntheticSummary(checkId: string, windowHours = 24): Pr
   return data as unknown as SyntheticSummary;
 }
 
-export async function runSyntheticCheckNow(checkId: string): Promise<void> {
-  const { error } = await supabaseExternal.functions.invoke("synthetic-runner", {
+export interface SyntheticRunResult {
+  success: boolean;
+  latency_ms: number;
+}
+
+/** Roda o check agora e devolve o que a sonda mediu. Sem resultado deste check, nada rodou: é erro. */
+export async function runSyntheticCheckNow(checkId: string): Promise<SyntheticRunResult> {
+  const { data, error } = await supabaseExternal.functions.invoke("synthetic-runner", {
     body: { check_id: checkId },
   });
   if (error) throw error;
+  const results = (data as { results?: Array<SyntheticRunResult & { check_id: string }> } | null)
+    ?.results;
+  const resultado = results?.find((r) => r.check_id === checkId);
+  if (!resultado) throw new Error("O check não foi executado.");
+  return { success: resultado.success, latency_ms: resultado.latency_ms };
 }

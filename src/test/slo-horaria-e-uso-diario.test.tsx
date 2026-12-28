@@ -12,7 +12,7 @@ const WS = '11111111-1111-1111-1111-111111111111';
 const mocks = vi.hoisted(() => {
   const terminal = { data: null as unknown, error: null as unknown };
   const builder: Record<string, unknown> = {};
-  const metodos = ['select', 'eq', 'gte', 'order', 'limit', 'maybeSingle'];
+  const metodos = ['select', 'eq', 'gte', 'order', 'limit', 'range', 'maybeSingle'];
   for (const m of metodos) builder[m] = vi.fn(() => builder);
   (builder as { then: unknown }).then = (resolve: (v: unknown) => unknown) =>
     Promise.resolve({ ...terminal }).then(resolve);
@@ -91,7 +91,7 @@ beforeEach(() => {
 });
 
 describe('sloHourlyService', () => {
-  it('filtra pela janela e respeita o teto de buckets', async () => {
+  it('filtra pela janela, com teto de 7 dias', async () => {
     responder([bucket({})]);
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-17T12:00:00Z') });
     try {
@@ -106,7 +106,31 @@ describe('sloHourlyService', () => {
       ['bucket_hour', '2026-12-10T12:00:00.000Z'], // 1000 h pedidas, 168 h (7 dias) no máximo
       ['bucket_hour', '2026-12-16T12:00:00.000Z'],
     ]);
-    expect(mocks.builder.limit).toHaveBeenCalledWith(MAX_BUCKETS);
+    expect(MAX_BUCKETS).toBe(168);
+  });
+
+  it('soma os grupos da mesma hora e calcula o sucesso em fração', async () => {
+    responder([
+      bucket({ agent_id: 'a', total_traces: 90, error_count: 0, success_rate: 100, p95_latency_ms: 100 }), // prettier-ignore
+      bucket({ agent_id: 'b', total_traces: 10, error_count: 5, success_rate: 50, p95_latency_ms: 900 }), // prettier-ignore
+    ]);
+    const { linhas } = await lerSerieHoraria(24);
+    expect(linhas).toHaveLength(1);
+    expect(linhas[0]).toMatchObject({ total_traces: 100, success_rate: 0.95, p95_latency_ms: 900, grupos: 2 }); // prettier-ignore
+  });
+
+  it('lê a janela inteira quando passa de uma página', async () => {
+    const pagina = Array.from({ length: 1000 }, (_, i) => bucket({ agent_id: `a${i}`, total_traces: 1 }));
+    let chamada = 0;
+    (mocks.builder as { then: unknown }).then = (resolve: (v: unknown) => unknown) =>
+      Promise.resolve({ data: chamada++ === 0 ? pagina : pagina.slice(0, 7), error: null }).then(resolve); // prettier-ignore
+    try {
+      const { linhas } = await lerSerieHoraria(24);
+      expect(totaisDaJanela(linhas).traces).toBe(1007);
+    } finally {
+      (mocks.builder as { then: unknown }).then = (resolve: (v: unknown) => unknown) =>
+        Promise.resolve({ ...mocks.terminal }).then(resolve);
+    }
   });
 
   it('restringe a um agente quando pedido', async () => {
@@ -176,7 +200,7 @@ describe('telas', () => {
       bucket({
         bucket_hour: '2026-12-17T02:00:00Z',
         p95_latency_ms: 4200,
-        success_rate: 0.8,
+        success_rate: 80, // a view entrega de 0 a 100
         error_count: 2,
       }),
     ]);

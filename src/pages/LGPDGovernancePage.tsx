@@ -200,19 +200,23 @@ export default function LGPDGovernancePage() {
     queryFn: () => (workspaceId ? getLgpdSettings(workspaceId) : Promise.resolve(null)),
     enabled: !!workspaceId,
   });
-  const [dpo, setDpo] = useState({ name: '', email: '', phone: '' });
+  // Só o que foi digitado: campo não tocado mostra o valor gravado e não entra na gravação.
+  const [dpo, setDpo] = useState<Partial<Record<'dpo_name' | 'dpo_email' | 'dpo_phone', string>>>(
+    {},
+  );
 
   const saveSettings = useMutation({
     mutationFn: () =>
-      saveLgpdSettings(workspaceId as string, {
-        dpo_name: dpo.name.trim() || null,
-        dpo_email: dpo.email.trim() || null,
-        dpo_phone: dpo.phone.trim() || null,
-        notify_anpd_on_breach: true,
-      }),
-    onSuccess: () => {
+      saveLgpdSettings(
+        workspaceId as string,
+        Object.fromEntries(
+          Object.entries(dpo).map(([campo, valor]) => [campo, valor.trim() || null]),
+        ),
+      ),
+    onSuccess: async () => {
       toast.success('Configurações de LGPD salvas');
-      queryClient.invalidateQueries({ queryKey: ['lgpd_settings'] });
+      await queryClient.invalidateQueries({ queryKey: ['lgpd_settings'] });
+      setDpo({});
     },
     onError: (e: Error) => toast.error(e.message || 'Erro ao salvar'),
   });
@@ -570,27 +574,30 @@ export default function LGPDGovernancePage() {
               <div className="space-y-1">
                 <Label className="text-meta">Nome</Label>
                 <Input
-                  value={dpo.name}
-                  onChange={(e) => setDpo({ ...dpo, name: e.target.value })}
-                  placeholder={settings.data?.dpo_name ?? 'Nome do DPO'}
+                  value={dpo.dpo_name ?? settings.data?.dpo_name ?? ''}
+                  onChange={(e) => setDpo({ ...dpo, dpo_name: e.target.value })}
+                  disabled={!settings.isSuccess}
+                  placeholder="Nome do DPO"
                   className="bg-secondary/50 text-meta"
                 />
               </div>
               <div className="space-y-1">
                 <Label className="text-meta">E-mail</Label>
                 <Input
-                  value={dpo.email}
-                  onChange={(e) => setDpo({ ...dpo, email: e.target.value })}
-                  placeholder={settings.data?.dpo_email ?? 'dpo@empresa.com'}
+                  value={dpo.dpo_email ?? settings.data?.dpo_email ?? ''}
+                  onChange={(e) => setDpo({ ...dpo, dpo_email: e.target.value })}
+                  disabled={!settings.isSuccess}
+                  placeholder="dpo@empresa.com"
                   className="bg-secondary/50 text-meta"
                 />
               </div>
               <div className="space-y-1">
                 <Label className="text-meta">Telefone</Label>
                 <Input
-                  value={dpo.phone}
-                  onChange={(e) => setDpo({ ...dpo, phone: e.target.value })}
-                  placeholder={settings.data?.dpo_phone ?? '+55 11 90000-0000'}
+                  value={dpo.dpo_phone ?? settings.data?.dpo_phone ?? ''}
+                  onChange={(e) => setDpo({ ...dpo, dpo_phone: e.target.value })}
+                  disabled={!settings.isSuccess}
+                  placeholder="+55 11 90000-0000"
                   className="bg-secondary/50 text-meta"
                 />
               </div>
@@ -598,7 +605,9 @@ export default function LGPDGovernancePage() {
             <Button
               size="sm"
               onClick={() => saveSettings.mutate()}
-              disabled={!isAdmin || saveSettings.isPending || !workspaceId}
+              disabled={
+                !isAdmin || saveSettings.isPending || !workspaceId || Object.keys(dpo).length === 0
+              }
               className="gap-1"
             >
               {saveSettings.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}

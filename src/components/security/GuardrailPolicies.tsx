@@ -71,7 +71,7 @@ export function GuardrailPolicies() {
 
   const { data: guardrails = [], isLoading, error, refetch } = useQuery({
     queryKey: ['guardrail_policies'],
-    queryFn: listGuardrailPolicies,
+    queryFn: async () => listGuardrailPolicies(await getWorkspaceId()),
   });
   const erroConsulta = error;
   const recarregar = refetch;
@@ -268,7 +268,11 @@ function GuardrailTester() {
   const [result, setResult] = useState<GuardrailsCheckResult | null>(null);
 
   // `get_config` era uma action sem consumidor: a UI chutava os rails disponíveis.
-  const { data: engineConfig } = useQuery({
+  const {
+    data: engineConfig,
+    error: erroMotor,
+    refetch: recarregarMotor,
+  } = useQuery({
     queryKey: ['guardrails-engine-config'],
     queryFn: getGuardrailsEngineConfig,
     staleTime: 5 * 60 * 1000,
@@ -328,6 +332,14 @@ function GuardrailTester() {
             Testar
           </Button>
         </div>
+        {erroMotor && (
+          <QueryErrorState
+            error={erroMotor}
+            title="Não foi possível ler a configuração do motor"
+            onRetry={recarregarMotor}
+            variant="inline"
+          />
+        )}
         {engineConfig && (
           <p className="text-meta text-muted-foreground">
             {engineConfig.catalog.rails.length} rails · {engineConfig.catalog.layers.length} camadas (

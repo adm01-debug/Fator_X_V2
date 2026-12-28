@@ -20,7 +20,7 @@ interface TieredResult {
   l0Results: number;
   l1Results: number;
   l2Results: ContextTier[];
-  tokensSaved: number;
+  tokensSaved: number | null;
 }
 
 export function ContextTiersTab() {
@@ -47,7 +47,11 @@ export function ContextTiersTab() {
         l2Limit: 5,
       });
       setResult(res);
-      toast.success(`Busca concluída — ${res.tokensSaved} tokens economizados`);
+      toast.success(
+        res.tokensSaved === null
+          ? 'Busca concluída'
+          : `Busca concluída — ${res.tokensSaved} tokens ficaram fora do contexto`,
+      );
     } catch (e) {
       logger.error('tieredSearch failed', { error: e });
       toast.error('Falha na busca hierárquica', {
@@ -143,9 +147,9 @@ export function ContextTiersTab() {
                 />
                 <MetricCard
                   icon={<TrendingDown className="h-4 w-4" />}
-                  label="Tokens economizados"
-                  value={result.tokensSaved.toLocaleString('pt-BR')}
-                  hint="vs. carga total"
+                  label="Tokens fora do contexto"
+                  value={result.tokensSaved?.toLocaleString('pt-BR') ?? 'Sem medição'}
+                  hint="dos candidatos que não foram escolhidos"
                   highlight
                 />
               </div>

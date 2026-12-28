@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useAgentBuilderStore } from '@/stores/agentBuilderStore';
 import { SectionTitle, NexusBadge, InputField, TextAreaField } from '../ui';
 import { CollapsibleCard } from '../ui/CollapsibleCard';
@@ -16,6 +16,7 @@ import {
   Undo2,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import type { PromptTechnique, FewShotExample, OutputFormat } from '@/types/agentTypes';
 import { PromptDiff } from '@/components/prompts/PromptDiff';
 import { PromptABTestDialog } from './PromptABTestDialog';
@@ -111,15 +112,44 @@ export function PromptModule() {
     agent,
     updateAgent,
     promptVersions,
+    loadPromptVersions,
     savePromptVersion,
     activatePromptVersion,
     rollbackToVersion,
   } = useAgentBuilderStore();
   const [versionSummary, setVersionSummary] = useState('');
+  const [versionsError, setVersionsError] = useState<Error | null>(null);
+  const [savingVersion, setSavingVersion] = useState(false);
   const [diffMode, setDiffMode] = useState(false);
   const [abTestOpen, setAbTestOpen] = useState(false);
   const [diffVersionA, setDiffVersionA] = useState<string | null>(null);
   const [diffVersionB, setDiffVersionB] = useState<string | null>(null);
+
+  const carregarVersoes = useCallback(() => {
+    setVersionsError(null);
+    loadPromptVersions().catch((e: Error) => setVersionsError(e));
+  }, [loadPromptVersions]);
+
+  useEffect(() => {
+    carregarVersoes();
+  }, [agent.id, carregarVersoes]);
+
+  /** O aviso de sucesso só sai depois de o banco confirmar a versão. */
+  const comVersao = async (acao: () => Promise<void>, sucesso: string) => {
+    setSavingVersion(true);
+    try {
+      await acao();
+      toast.success(sucesso);
+      return true;
+    } catch (e) {
+      toast.error('A versão do prompt não foi gravada', {
+        description: (e as { message?: string } | null)?.message,
+      });
+      return false;
+    } finally {
+      setSavingVersion(false);
+    }
+  };
 
   const techniques =
     agent.prompt_techniques.length > 0
@@ -194,9 +224,11 @@ export function PromptModule() {
       toast.error('System prompt está vazio');
       return;
     }
-    await savePromptVersion(versionSummary || 'Atualização de prompt');
-    setVersionSummary('');
-    toast.success('Nova versão salva!');
+    const salvou = await comVersao(
+      () => savePromptVersion(versionSummary || 'Atualização de prompt'),
+      'Nova versão salva!',
+    );
+    if (salvou) setVersionSummary('');
   };
 
   const versionA = promptVersions.find((v) => v.id === diffVersionA);
@@ -265,10 +297,30 @@ export function PromptModule() {
                 <Wand2 className="h-4 w-4" />
               </button>
             </div>
-            <Button size="sm" onClick={handleSaveVersion} className="w-full sm:w-auto self-end">
+            <Button
+              size="sm"
+              onClick={handleSaveVersion}
+              // Sem a lista lida, a versão nova repetiria um número que já existe.
+              disabled={!agent.id || savingVersion || Boolean(versionsError)}
+              className="w-full sm:w-auto self-end"
+            >
               <GitBranch className="h-3.5 w-3.5 mr-1" /> Salvar Versão
             </Button>
+            {!agent.id && (
+              <p className="text-meta text-muted-foreground self-end">
+                Salve o agente antes de versionar o prompt.
+              </p>
+            )}
           </div>
+
+          {versionsError && (
+            <QueryErrorState
+              variant="inline"
+              title="Não foi possível ler as versões"
+              error={versionsError}
+              onRetry={carregarVersoes}
+            />
+          )}
 
           {promptVersions.length > 0 && (
             <div className="space-y-2 max-h-60 overflow-y-auto">
@@ -301,10 +353,13 @@ export function PromptModule() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => {
-                            activatePromptVersion(pv.id);
-                            toast.success(`Versão v${pv.version} ativada`);
-                          }}
+                          disabled={savingVersion}
+                          onClick={() =>
+                            void comVersao(
+                              () => activatePromptVersion(pv.id),
+                              `Versão v${pv.version} ativada`,
+                            )
+                          }
                           title="Ativar conteúdo (sem criar nova versão)"
                         >
                           <Check className="h-3.5 w-3.5" />
@@ -313,15 +368,16 @@ export function PromptModule() {
                           variant="ghost"
                           size="sm"
                           className="hover:text-nexus-amber"
+                          disabled={savingVersion}
                           onClick={() => {
                             if (
                               confirm(
-                                `Deseja criar uma nova versão v${promptVersions.length + 1} com o conteúdo da v${pv.version}?`,
+                                `Deseja criar uma nova versão com o conteúdo da v${pv.version}?`,
                               )
                             ) {
-                              rollbackToVersion(pv.id);
-                              toast.success(
-                                `Rollback concluído! Criada v${promptVersions.length + 1}`,
+                              void comVersao(
+                                () => rollbackToVersion(pv.id),
+                                `Rollback concluído! O conteúdo da v${pv.version} virou a versão ativa`,
                               );
                             }
                           }}

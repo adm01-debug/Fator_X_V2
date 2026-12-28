@@ -42,7 +42,9 @@ function trunc(v: unknown, max = 80): string {
   if (v === null || v === undefined || v === '') return '_(vazio)_';
   const s = typeof v === 'string' ? v : Array.isArray(v) ? `[${v.join(', ')}]` : JSON.stringify(v);
   const oneLine = s.replace(/\s+/g, ' ').trim();
-  return oneLine.length > max ? oneLine.slice(0, max) + '…' : oneLine;
+  const curto = oneLine.length > max ? oneLine.slice(0, max) + '…' : oneLine;
+  // O valor vai para dentro de uma tabela markdown: `|` solto abriria outra coluna.
+  return curto.replace(/\|/g, '\\|');
 }
 
 function buildMarkdown({

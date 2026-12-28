@@ -228,7 +228,7 @@ export function useBaseRows(collectionId: string | null) {
   });
   const rows = useMemo(() => (q.data ?? []).map(noteToRow), [q.data]);
   const dynamicColumns = useMemo(() => discoverColumns(rows), [rows]);
-  return { rows, dynamicColumns, isLoading: q.isLoading, error: q.error };
+  return { rows, dynamicColumns, isLoading: q.isLoading, error: q.error, refetch: q.refetch };
 }
 
 // ─── Persistência de views (localStorage por notebook) ──────────────────
@@ -246,11 +246,13 @@ export function loadViews(collectionId: string): BaseView[] {
   }
 }
 
-export function saveViews(collectionId: string, views: BaseView[]): void {
+/** `false` = o navegador recusou a gravação (sem espaço ou armazenamento bloqueado). */
+export function saveViews(collectionId: string, views: BaseView[]): boolean {
   try {
     localStorage.setItem(LS_PREFIX + collectionId, JSON.stringify(views));
+    return true;
   } catch {
-    /* quota exceeded — ignora silenciosamente */
+    return false;
   }
 }
 

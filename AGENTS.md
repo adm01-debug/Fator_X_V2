@@ -74,8 +74,8 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 - Commit PT-BR, 1 atômico, Conventional Commits `<tipo>(<escopo>): <assunto sem ponto>`. O git cobra: hook
   `commit-msg` → `scripts/ci/commit-msg-lint.mjs` (tipo, escopo minúsculo, assunto); `pre-commit` → `npx lint-staged`.
 - PR sempre: título = o que muda; corpo = causa + o que foi verificado, com evidência.
-- Checks obrigatórios na `main`: `Security Audit`, `Lint & Typecheck`, `Unit Tests`, `Build`, `DB Drift Check`
-  (`strict=false` — PR atrasada não é barrada; rebase quando o diff da `main` importar). CODEOWNERS aponta
+- Checks obrigatórios na `main`: **14**, listados em `docs/agentes/github-ci.md`, com `strict=true` (PR atrasada não
+  entra: rebase na `main` antes do merge). CODEOWNERS aponta
   para `@adm01-debug` nos caminhos sensíveis (etapa 066).
 - Mergeie sem aprovação (squash, apague a branch) PR sua pronta: CI verde, sem conflito, escopo comum (front,
   edge, doc, config). **Deixe aberta e chame o dono**: DDL/migration em produção; `.github/workflows/`,
@@ -106,7 +106,7 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
   migrations de trigger já aplicadas (histórico; banco sem referência ativa) — não reaplique em ambiente novo sem corrigir.
 - Diagnóstico = produção **só leitura**; teste de comportamento = Postgres descartável. Migration registrada
   ≠ aplicada (drift real, `ESTADO-ATUAL.md` §3); `node scripts/db-drift-check.mjs` é o guard (precisa de
-  `DB_MCP_URL`). DDL só pelo fluxo de `banco.md`. Destrutivo, segredos e rotação: só com o dono.
+  `SUPABASE_DB_URL`). DDL só pelo fluxo de `banco.md`. Destrutivo, segredos e rotação: só com o dono.
 
 ## Serviços
 
@@ -131,7 +131,7 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 
 - Vite + React 18 + TS (`src/`), Supabase (`supabase/functions/` ~90 edges Deno, `supabase/migrations/` 329),
   Vitest (`src/**`, `tests/rls/`), Playwright (`e2e/`), k6 (`tests/load/`), Tailwind + shadcn/ui.
-- **npm** (`npm ci`): o CI roda Node 20 e o Vercel builda com 24.x. `bun.lock`/`bun.lockb` existem mas nem o
+- **npm** (`npm ci`): o CI roda Node 22 e o Vercel builda com 24.x. `bun.lock`/`bun.lockb` existem mas nem o
   CI nem o Vercel os usam — não troque de gerenciador.
 - `npx vitest run <caminho>`; `npx tsc --noEmit`; `npx eslint <arquivos>` (as regras `nexus-design/*` e
   `@typescript-eslint/no-explicit-any` são gate de CI com zero tolerância); `npx playwright test <spec>`;

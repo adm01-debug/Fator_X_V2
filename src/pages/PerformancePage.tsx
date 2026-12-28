@@ -7,7 +7,9 @@
 import { useEffect, useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { supabaseExternal } from "@/integrations/supabase/externalClient";
+import { useAuth } from "@/contexts/AuthContext";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { QueryErrorState } from "@/components/shared/QueryErrorState";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -52,7 +54,21 @@ export default function PerformancePage() {
     } catch { /* storage indisponível */ }
   }, []);
 
-  const { data: alerts = [], isLoading, refetch, isFetching } = useQuery({
+  const { user } = useAuth();
+  const userId = user?.id;
+  // A RPC do histórico devolve lista vazia, sem erro, para quem não é admin: sem saber quem
+  // pergunta, "nenhum alerta" não quer dizer nada.
+  const admin = useQuery({
+    queryKey: ["is_workspace_admin", "qualquer", userId],
+    enabled: !!userId,
+    queryFn: async (): Promise<boolean> => {
+      const { data, error } = await supabaseExternal.rpc("is_workspace_admin", { _user_id: userId as string });
+      if (error) throw error;
+      return data === true;
+    },
+  });
+
+  const { data: alerts = [], isLoading, isError, error, refetch, isFetching } = useQuery({
     queryKey: ["slow-query-alerts-history"],
     refetchInterval: 60_000,
     queryFn: async (): Promise<SlowAlert[]> => {
@@ -108,7 +124,19 @@ export default function PerformancePage() {
         </CardHeader>
         <CardContent className="space-y-2">
           {isLoading && <p className="text-body-sm text-muted-foreground">Carregando…</p>}
-          {!isLoading && alerts.length === 0 && (
+          {(isError || admin.isError) && (
+            <QueryErrorState
+              error={error ?? admin.error}
+              onRetry={() => { void refetch(); void admin.refetch(); }}
+              title="Não foi possível carregar o histórico de alertas"
+            />
+          )}
+          {!isLoading && !isError && admin.data === false && (
+            <p className="text-body-sm text-muted-foreground">
+              Só administradores do workspace veem estes alertas. A lista vazia não quer dizer que não houve nenhum.
+            </p>
+          )}
+          {!isLoading && !isError && admin.data === true && alerts.length === 0 && (
             <p className="text-body-sm text-nexus-emerald">Nenhum alerta nos últimos 7 dias. 🎉</p>
           )}
           {alerts.map((a) => {

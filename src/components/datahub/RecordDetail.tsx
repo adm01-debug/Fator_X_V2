@@ -17,9 +17,20 @@ import {
   SECONDARY_LABELS,
 } from './RecordSubComponents';
 
+/** Análise que a edge faz das últimas mensagens de uma conversa de WhatsApp. */
+export interface SentimentoDaConversa {
+  dominant: string;
+  score: number;
+  messages_analyzed: number;
+}
+
 interface RecordDetailProps {
   record: Record<string, unknown>;
-  enrichedData: { enriched: Record<string, unknown[]>; cross_db: Record<string, unknown[]> } | null;
+  enrichedData: {
+    enriched: Record<string, unknown[]>;
+    cross_db: Record<string, unknown[]>;
+    sentiment?: SentimentoDaConversa;
+  } | null;
   entityId: string;
   onClose: () => void;
   onRecordUpdate?: (updatedRecord: Record<string, unknown>) => void;
@@ -128,6 +139,14 @@ export function RecordDetail({
           </p>
         ) : null}
       </div>
+
+      {enrichedData?.sentiment && (
+        <p className="text-meta text-muted-foreground">
+          Tom das últimas {enrichedData.sentiment.messages_analyzed} mensagens (estimado por IA):{' '}
+          <strong className="text-foreground">{enrichedData.sentiment.dominant}</strong>, com{' '}
+          {Math.round(enrichedData.sentiment.score * 100)}% de confiança
+        </p>
+      )}
 
       {sensitiveFields.size > 0 && (
         <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-destructive/10 border border-destructive/20 text-meta text-destructive">

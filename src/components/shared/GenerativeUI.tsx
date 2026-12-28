@@ -11,14 +11,27 @@ import type { UIWidget } from '@/lib/a2ui';
 
 export type { UIWidget } from '@/lib/a2ui';
 
+/** O `data` vem do modelo: campo ausente ou de outro formato não pode derrubar a conversa. */
+function lista<T>(valor: unknown): T[] {
+  return Array.isArray(valor) ? valor.filter((v) => v !== null && v !== undefined) : [];
+}
+function objetos<T extends object>(valor: unknown): T[] {
+  return lista<T>(valor).filter((v) => typeof v === 'object');
+}
+function texto(valor: unknown): string {
+  if (valor === null || valor === undefined) return '';
+  return typeof valor === 'object' ? JSON.stringify(valor) : String(valor);
+}
+
 export interface GenerativeUIProps {
   widgets: UIWidget[];
   onAction?: (action: string, data: Record<string, unknown>) => void;
 }
 
 function TableWidget({ widget }: { widget: UIWidget }) {
-  const rows = (widget.data.rows || []) as Array<Record<string, string>>;
-  const columns = (widget.data.columns || Object.keys(rows[0] || {})) as string[];
+  const rows = objetos<Record<string, unknown>>(widget.data.rows);
+  const colunas = lista<unknown>(widget.data.columns).map(texto);
+  const columns = colunas.length > 0 ? colunas : Object.keys(rows[0] || {});
   return (
     <div className="bg-secondary/30 rounded-lg overflow-hidden border border-border/30">
       {widget.title && (
@@ -44,7 +57,7 @@ function TableWidget({ widget }: { widget: UIWidget }) {
             <tr key={i} className="border-b border-border/20 hover:bg-secondary/50">
               {columns.map((c) => (
                 <td key={c} className="px-3 py-2 text-foreground">
-                  {row[c]}
+                  {texto(row[c])}
                 </td>
               ))}
             </tr>
@@ -62,37 +75,30 @@ function CardWidget({
   widget: UIWidget;
   onAction?: (action: string, data: Record<string, unknown>) => void;
 }) {
-  const {
-    title: cardTitle,
-    description,
-    metrics,
-    actions,
-  } = widget.data as {
-    title?: string;
-    description?: string;
-    metrics?: Array<{ label: string; value: string; color?: string }>;
-    actions?: Array<{ label: string; action: string }>;
-  };
+  const cardTitle = texto(widget.data.title);
+  const description = texto(widget.data.description);
+  const metrics = objetos<{ label?: unknown; value?: unknown }>(widget.data.metrics);
+  const actions = objetos<{ label?: unknown; action?: unknown }>(widget.data.actions);
   return (
     <div className="nexus-card space-y-3">
       {(cardTitle || widget.title) && (
         <h4 className="text-body-sm font-bold text-foreground">{cardTitle || widget.title}</h4>
       )}
       {description && <p className="text-meta text-muted-foreground">{description}</p>}
-      {metrics && (
+      {metrics.length > 0 && (
         <div className="grid grid-cols-3 gap-2">
           {metrics.map((m, i) => (
             <div
               key={i}
               className="bg-secondary/30 rounded p-2 text-center border border-border/20"
             >
-              <div className="text-title-sm font-bold text-primary">{m.value}</div>
-              <div className="text-meta text-muted-foreground">{m.label}</div>
+              <div className="text-title-sm font-bold text-primary">{texto(m.value)}</div>
+              <div className="text-meta text-muted-foreground">{texto(m.label)}</div>
             </div>
           ))}
         </div>
       )}
-      {actions && (
+      {actions.length > 0 && (
         <div className="flex gap-2">
           {actions.map((a, i) => (
             <Button
@@ -101,10 +107,10 @@ function CardWidget({
               variant="outline"
               className="text-meta"
               disabled={!onAction}
-              aria-label={a.label}
-              onClick={() => onAction?.(a.action, widget.data)}
+              aria-label={texto(a.label)}
+              onClick={() => onAction?.(texto(a.action), widget.data)}
             >
-              {a.label}
+              {texto(a.label)}
             </Button>
           ))}
         </div>
@@ -114,7 +120,8 @@ function CardWidget({
 }
 
 function ProgressWidget({ widget }: { widget: UIWidget }) {
-  const { steps, current } = widget.data as { steps: string[]; current: number };
+  const steps = lista<unknown>(widget.data.steps).map(texto);
+  const current = Number(widget.data.current) || 0;
   return (
     <div className="nexus-card space-y-2">
       {widget.title && <h4 className="text-body-sm font-bold text-foreground">{widget.title}</h4>}
@@ -132,16 +139,16 @@ function ProgressWidget({ widget }: { widget: UIWidget }) {
 }
 
 function AlertWidget({ widget }: { widget: UIWidget }) {
-  const { severity, message } = widget.data as {
-    severity: 'info' | 'warning' | 'error' | 'success';
-    message: string;
-  };
+  const message = texto(widget.data.message);
   const colorMap = {
     info: 'bg-primary/10 border-primary/30 text-primary',
     warning: 'bg-nexus-amber/10 border-nexus-amber/30 text-nexus-amber',
     error: 'bg-destructive/10 border-destructive/30 text-destructive',
     success: 'bg-nexus-emerald/10 border-nexus-emerald/30 text-nexus-emerald',
   };
+  const severity = (
+    texto(widget.data.severity) in colorMap ? widget.data.severity : 'info'
+  ) as keyof typeof colorMap;
   return (
     <div className={`rounded-lg p-3 text-meta border ${colorMap[severity]}`}>
       <Badge variant="outline" className="mb-1">
@@ -153,7 +160,8 @@ function AlertWidget({ widget }: { widget: UIWidget }) {
 }
 
 function CodeWidget({ widget }: { widget: UIWidget }) {
-  const { language, code } = widget.data as { language?: string; code: string };
+  const language = texto(widget.data.language);
+  const code = texto(widget.data.code);
   return (
     <div className="bg-secondary/30 rounded-lg overflow-hidden border border-border/30">
       {(widget.title || language) && (
@@ -169,7 +177,7 @@ function CodeWidget({ widget }: { widget: UIWidget }) {
 }
 
 function ListWidget({ widget }: { widget: UIWidget }) {
-  const items = (widget.data.items || []) as Array<string | Record<string, unknown>>;
+  const items = lista<unknown>(widget.data.items);
   if (items.length === 0) {
     return <div className="text-meta text-muted-foreground">Lista vazia</div>;
   }
@@ -179,13 +187,13 @@ function ListWidget({ widget }: { widget: UIWidget }) {
       <ul className="list-disc pl-5 space-y-0.5 text-meta text-foreground">
         {items.map((item, i) => (
           <li key={i}>
-            {typeof item === 'string'
-              ? item
-              : String(
+            {typeof item === 'object'
+              ? texto(
                   (item as Record<string, unknown>).label ??
                     (item as Record<string, unknown>).text ??
-                    JSON.stringify(item),
-                )}
+                    item,
+                )
+              : texto(item)}
           </li>
         ))}
       </ul>
@@ -194,11 +202,11 @@ function ListWidget({ widget }: { widget: UIWidget }) {
 }
 
 function ChartWidget({ widget }: { widget: UIWidget }) {
-  const { series, unit } = widget.data as {
-    series?: Array<{ label: string; value: number }>;
-    unit?: string;
-  };
-  const data = series || [];
+  const unit = texto(widget.data.unit);
+  const data = objetos<{ label?: unknown; value?: unknown }>(widget.data.series).map((s) => ({
+    label: texto(s.label),
+    value: Number(s.value) || 0,
+  }));
   const max = data.reduce((m, s) => Math.max(m, Number(s.value) || 0), 0);
   if (data.length === 0) {
     return <div className="text-meta text-muted-foreground">Gráfico sem dados</div>;
@@ -238,19 +246,16 @@ function FormWidget({
   widget: UIWidget;
   onAction?: GenerativeUIProps['onAction'];
 }) {
-  const { fields, submitLabel } = widget.data as {
-    fields?: Array<{
-      name: string;
-      label?: string;
-      type?: string;
-      placeholder?: string;
-      required?: boolean;
-      options?: string[];
-    }>;
-    submitLabel?: string;
-  };
+  const submitLabel = texto(widget.data.submitLabel);
   const [values, setValues] = useState<Record<string, string>>({});
-  const campos = fields || [];
+  const campos = objetos<Record<string, unknown>>(widget.data.fields).map((f, i) => ({
+    name: texto(f.name) || `campo_${i + 1}`,
+    label: texto(f.label),
+    type: texto(f.type),
+    placeholder: texto(f.placeholder) || undefined,
+    required: f.required === true,
+    options: lista<unknown>(f.options).map(texto),
+  }));
   return (
     <form
       className="nexus-card space-y-2"
@@ -272,7 +277,7 @@ function FormWidget({
               className="mt-1 w-full bg-muted border border-border rounded px-2 py-1 text-body-sm text-foreground"
             >
               <option value="">{f.placeholder || 'Selecione...'}</option>
-              {(f.options || []).map((o) => (
+              {f.options.map((o) => (
                 <option key={o} value={o}>
                   {o}
                 </option>
@@ -307,7 +312,8 @@ function FormWidget({
 export function GenerativeUI({ widgets, onAction }: GenerativeUIProps) {
   return (
     <div className="space-y-3">
-      {widgets.map((w, i) => {
+      {widgets.map((bruto, i) => {
+        const w = { ...bruto, title: texto(bruto.title) || undefined };
         switch (w.type) {
           case 'form':
             return <FormWidget key={i} widget={w} onAction={onAction} />;
@@ -328,7 +334,7 @@ export function GenerativeUI({ widgets, onAction }: GenerativeUIProps) {
           case 'text':
             return (
               <p key={i} className="text-body-sm text-foreground">
-                {String(w.data.content)}
+                {texto(w.data.content)}
               </p>
             );
           default:

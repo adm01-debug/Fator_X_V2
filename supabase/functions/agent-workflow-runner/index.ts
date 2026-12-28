@@ -7,6 +7,7 @@ import { parseBody, z } from '../_shared/validation.ts';
 import { constantTimeEqual, exigirCota, RATE_LIMITS, requireEnv } from '../_shared/mod.ts';
 import { registrarIdentidade } from '../_shared/requestIdentity.ts';
 
+import { configDoAgente } from '../_shared/agentConfig.ts';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { validateWorkspaceMembership } from '../_shared/auth.ts';
 import { evaluateExpression, readPath } from '../_shared/safe-expression.ts';
@@ -298,11 +299,8 @@ async function executeNode(
       // das skills instaladas pelo usuário (que têm precedência no teto de 25).
       const skillbook = await loadAgentSkillbook(supa, agentId);
       const usadas = [...agentSkills, ...skillbook];
-      const agentRow = agent as {
-        config?: { system_prompt?: string } | null;
-        name?: string | null;
-      };
-      const baseSystem = agentRow.config?.system_prompt || `Você é ${agentRow.name}.`;
+      const baseSystem =
+        (configDoAgente(agent.config).system_prompt as string) || `Você é ${agent.name}.`;
       const messages = [
         {
           role: 'system',

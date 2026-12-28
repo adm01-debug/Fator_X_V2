@@ -76,10 +76,23 @@ const alertColors: Record<string, string> = {
   evaluation: 'text-nexus-violet bg-nexus-violet/10',
 };
 
+/** Alertas e traces do banco não têm coluna de "lido": o que esta pessoa já viu fica neste navegador. */
+const CHAVE_LIDAS = 'nexus:notificacoes-lidas';
+const MAX_LIDAS = 200;
+function lerLidas(): string[] {
+  try {
+    const v: unknown = JSON.parse(localStorage.getItem(CHAVE_LIDAS) ?? '[]');
+    return Array.isArray(v) ? v.filter((id): id is string => typeof id === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
 export function NotificationsDrawer() {
   const { permitido } = usePreferenciasNotificacao();
   const [open, setOpen] = useState(false);
   const [realtimeNotifs, setRealtimeNotifs] = useState<Notification[]>([]);
+  const [lidas, setLidas] = useState<string[]>(lerLidas);
   const queryClient = useQueryClient();
 
   const {
@@ -90,12 +103,13 @@ export function NotificationsDrawer() {
     queryKey: ['notifications'],
     queryFn: async () => {
       // Fetch warning/error traces
-      const { data: traces } = await supabaseExternal
+      const { data: traces, error: erroTraces } = await supabaseExternal
         .from('agent_traces')
         .select('id, event, level, created_at, metadata')
         .in('level', ['warning', 'error', 'critical'])
         .order('created_at', { ascending: false })
         .limit(20);
+      if (erroTraces) throw erroTraces;
       const traceNotifs = (traces ?? []).map((a) => ({
         id: a.id,
         type: 'trace' as const,
@@ -105,12 +119,13 @@ export function NotificationsDrawer() {
         read: false,
       }));
       // Fetch unresolved alerts (budget, guardrails, etc)
-      const { data: alerts } = await supabaseExternal
+      const { data: alerts, error: erroAlertas } = await supabaseExternal
         .from('alerts')
         .select('id, title, message, severity, is_resolved, created_at')
         .eq('is_resolved', false)
         .order('created_at', { ascending: false })
         .limit(20);
+      if (erroAlertas) throw erroAlertas;
       const alertNotifs: Notification[] = (alerts ?? []).map((a) => ({
         id: `alert-${a.id}`,
         type: 'trace' as const,
@@ -287,12 +302,13 @@ export function NotificationsDrawer() {
         });
     }
     for (const n of [...realtimeNotifs, ...dbAlerts]) {
-      if (!map.has(n.id)) map.set(n.id, { ...n, title: n.title ?? '' });
+      if (!map.has(n.id))
+        map.set(n.id, { ...n, title: n.title ?? '', read: n.read || lidas.includes(n.id) });
     }
     return Array.from(map.values())
       .sort((a, b) => new Date(b.created_at ?? 0).getTime() - new Date(a.created_at ?? 0).getTime())
       .slice(0, 30);
-  }, [realtimeNotifs, dbAlerts, storeNotifs]);
+  }, [realtimeNotifs, dbAlerts, storeNotifs, lidas]);
 
   const notifications = allNotifs();
   const uniqueUnread = new Set([
@@ -302,12 +318,19 @@ export function NotificationsDrawer() {
           !n.read && (n.level === 'error' || n.level === 'critical' || n.type === 'evaluation'),
       )
       .map((n) => n.id),
-    ...realtimeNotifs.filter((n) => !n.read).map((n) => n.id),
+    ...realtimeNotifs.filter((n) => !n.read && !lidas.includes(n.id)).map((n) => n.id),
   ]).size;
 
   const markAllRead = () => {
     setRealtimeNotifs((prev) => prev.map((n) => ({ ...n, read: true })));
     markStoreRead();
+    const proximas = [...new Set([...notifications.map((n) => n.id), ...lidas])].slice(0, MAX_LIDAS);
+    setLidas(proximas);
+    try {
+      localStorage.setItem(CHAVE_LIDAS, JSON.stringify(proximas));
+    } catch {
+      /* navegador sem espaço: vale só até recarregar a página */
+    }
   };
 
   return (

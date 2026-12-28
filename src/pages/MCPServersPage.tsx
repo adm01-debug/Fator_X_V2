@@ -13,8 +13,9 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
-import { listMCPServers, registerMCPServer, removeMCPServer, type MCPServer, type MCPTool } from "@/lib/mcp";
+import { listMCPServers, reconnectMCPServer, registerMCPServer, removeMCPServer, type MCPServer, type MCPTool } from "@/lib/mcp";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { QueryErrorState } from "@/components/shared/QueryErrorState";
 
 type Transport = "streamable-http" | "sse";
 
@@ -40,7 +41,7 @@ export default function MCPServersPage() {
   const [url, setUrl] = useState("");
   const [transport, setTransport] = useState<Transport>("streamable-http");
 
-  const { data: servers = [], isLoading, refetch, isFetching } = useQuery({
+  const { data: servers = [], isLoading, isError, error, refetch, isFetching } = useQuery({
     queryKey: ["mcp_servers"],
     queryFn: listMCPServers,
   });
@@ -69,6 +70,24 @@ export default function MCPServersPage() {
     onError: (e) => toast.error(e instanceof Error ? e.message : "Erro ao remover"),
   });
 
+  // O status é o da última conexão: atualizar é conectar de novo, não só reler a linha.
+  const reconnectMut = useMutation({
+    mutationFn: async (ids: string[]) => {
+      const feitas = await Promise.allSettled(ids.map((id) => reconnectMCPServer(id)));
+      const falha = feitas.find((r): r is PromiseRejectedResult => r.status === "rejected");
+      const { data: atuais } = await refetch();
+      if (falha) throw falha.reason;
+      return (atuais ?? []).filter((s) => ids.includes(s.id));
+    },
+    onSuccess: (atuais) => {
+      const fora = atuais.filter((s) => s.status !== "connected");
+      if (fora.length === 0) toast.success(`${atuais.length} servidor(es) respondendo`);
+      else toast.warning(`Sem resposta: ${fora.map((s) => s.name).join(", ")}`);
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Erro ao reconectar"),
+  });
+  const atualizando = isFetching || reconnectMut.isPending;
+
   const canSubmit = name.trim().length > 1 && /^https?:\/\/.+/i.test(url.trim());
   const totalTools = servers.reduce((s, sv) => s + (Array.isArray(sv.tools) ? sv.tools.length : 0), 0);
   const connectedCount = servers.filter((s) => s.status === "connected").length;
@@ -80,8 +99,14 @@ export default function MCPServersPage() {
         description="Gerencie servidores Model Context Protocol conectados ao workspace. Descubra e invoque tools remotas de forma padronizada."
         actions={
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching} className="gap-2">
-              <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} /> Atualizar
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => (servers.length > 0 ? reconnectMut.mutate(servers.map((s) => s.id)) : void refetch())}
+              disabled={atualizando}
+              className="gap-2"
+            >
+              <RefreshCw className={`h-4 w-4 ${atualizando ? "animate-spin" : ""}`} /> Atualizar
             </Button>
             <Dialog open={open} onOpenChange={setOpen}>
               <DialogTrigger asChild>
@@ -132,7 +157,7 @@ export default function MCPServersPage() {
           { label: "Falhas", value: servers.filter((s) => s.status === "error").length, cls: "text-destructive" },
         ].map((m) => (
           <Card key={m.label} className="p-4 text-center">
-            <div className={`text-2xl font-heading font-black ${m.cls}`}>{m.value}</div>
+            <div className={`text-2xl font-heading font-black ${m.cls}`}>{isError ? "—" : m.value}</div>
             <div className="text-meta font-bold uppercase tracking-widest text-muted-foreground mt-1">{m.label}</div>
           </Card>
         ))}
@@ -142,6 +167,8 @@ export default function MCPServersPage() {
         <div className="flex items-center justify-center py-20">
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
+      ) : isError ? (
+        <QueryErrorState error={error} onRetry={() => refetch()} title="Não foi possível carregar os servidores MCP" />
       ) : servers.length === 0 ? (
         <Card className="p-12 text-center border-dashed">
           <Boxes className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
@@ -166,6 +193,16 @@ export default function MCPServersPage() {
                       <p className="text-meta text-destructive mt-2">⚠️ {srv.error}</p>
                     )}
                   </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => reconnectMut.mutate([srv.id])}
+                    disabled={atualizando}
+                    className="gap-2"
+                    aria-label={`Reconectar ${srv.name}`}
+                  >
+                    <RefreshCw className="h-4 w-4" /> Reconectar
+                  </Button>
                   <Button
                     variant="ghost"
                     size="sm"

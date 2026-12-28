@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { useWorkspaceId } from '@/hooks/use-data';
 import {
   promptExperimentService,
@@ -43,13 +44,19 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 export default function PromptExperimentsPage() {
-  const { data: workspaceId } = useWorkspaceId();
-  const workspace = workspaceId ? { id: workspaceId } : null;
+  const ativo = useWorkspaceId();
+  const workspace = ativo.data ? { id: ativo.data } : null;
   const qc = useQueryClient();
   const [createOpen, setCreateOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const { data: experiments = [], isLoading } = useQuery({
+  const {
+    data: experiments = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['prompt_experiments', workspace?.id],
     queryFn: () => promptExperimentService.list(workspace!.id),
     enabled: !!workspace?.id,
@@ -71,6 +78,7 @@ export default function PromptExperimentsPage() {
       qc.invalidateQueries({ queryKey: ['prompt_experiments', workspace?.id] });
       toast.success('Experimento removido');
     },
+    onError: (e: Error) => toast.error(e.message),
   });
 
   return (
@@ -92,6 +100,12 @@ export default function PromptExperimentsPage() {
             Carregando…
           </CardContent>
         </Card>
+      ) : isError || ativo.isError ? (
+        <QueryErrorState
+          error={error ?? ativo.error}
+          onRetry={() => void (ativo.isError ? ativo.refetch() : refetch())}
+          title="Não foi possível carregar os experimentos"
+        />
       ) : experiments.length === 0 ? (
         <Card>
           <CardContent className="py-16 text-center space-y-3">
@@ -413,8 +427,8 @@ function ExperimentDetail({ experimentId }: { experimentId: string }) {
                       colSpan={6}
                       className="text-center text-body-sm text-muted-foreground py-8"
                     >
-                      Sem runs ainda. Nenhum runtime aplica o split nem grava execuções
-                      automaticamente.
+                      Sem execuções ainda. Com o experimento rodando, cada conversa com o agente é
+                      sorteada entre as variantes e entra aqui.
                     </TableCell>
                   </TableRow>
                 ) : (

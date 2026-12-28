@@ -86,7 +86,9 @@ export default function SkillLibraryPage() {
                   <Icon className="h-4 w-4" />
                   <span className="text-meta">{stat.label}</span>
                 </div>
-                {isLoading || typeof stat.value !== 'number' ? (
+                {error ? (
+                  <p className="mt-2 text-2xl font-semibold tracking-tight">—</p>
+                ) : isLoading || typeof stat.value !== 'number' ? (
                   <Skeleton className="mt-2 h-7 w-20" />
                 ) : (
                   <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight">

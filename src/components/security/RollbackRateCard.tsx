@@ -3,6 +3,7 @@ import { Activity, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { supabaseExternal } from "@/integrations/supabase/externalClient";
+import { classificarErro, mensagemErro } from "@/lib/postgrestAvailability";
 
 interface RollbackStats {
   commits: number;
@@ -25,6 +26,7 @@ export function RollbackRateCard() {
   const [stats, setStats] = useState<RollbackStats | null>(null);
   const [ratePerMin, setRatePerMin] = useState<RatePerMin | null>(null);
   const [loading, setLoading] = useState(true);
+  const [semLeitura, setSemLeitura] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -36,6 +38,15 @@ export function RollbackRateCard() {
       if (!cancelled) {
         if (!cumul.error && Array.isArray(cumul.data) && cumul.data.length > 0) {
           setStats(cumul.data[0] as RollbackStats);
+        } else {
+          setStats(null);
+          setSemLeitura(
+            !cumul.error
+              ? "O banco não devolveu nenhuma medição."
+              : classificarErro(cumul.error) === "sem_permissao"
+                ? "Seu usuário não tem permissão para ler esta medição."
+                : `Falha ao ler: ${mensagemErro(cumul.error)}`,
+          );
         }
         if (!perMin.error && Array.isArray(perMin.data) && perMin.data.length > 0) {
           const row = perMin.data[0] as {
@@ -60,7 +71,7 @@ export function RollbackRateCard() {
     };
   }, []);
 
-  const rate = stats?.rollback_rate_pct ?? 0;
+  const rate = Number(stats?.rollback_rate_pct ?? 0);
   const healthy = rate < 1;
   const warning = rate >= 1 && rate < 5;
 
@@ -79,6 +90,8 @@ export function RollbackRateCard() {
           </div>
           {loading ? (
             <Badge variant="outline">…</Badge>
+          ) : !stats ? (
+            <Badge variant="outline">Sem medição</Badge>
           ) : healthy ? (
             <Badge className="bg-nexus-emerald/20 text-nexus-emerald border-nexus-emerald/30 gap-1">
               <CheckCircle2 className="h-3 w-3" /> Saudável
@@ -95,12 +108,16 @@ export function RollbackRateCard() {
         </div>
       </CardHeader>
       <CardContent>
-        <div className="flex items-baseline gap-2">
-          <span className="text-4xl font-black tracking-tight text-foreground tabular-nums">
-            {rate.toFixed(3)}
-          </span>
-          <span className="text-body-sm text-muted-foreground font-medium">%</span>
-        </div>
+        {stats ? (
+          <div className="flex items-baseline gap-2">
+            <span className="text-4xl font-black tracking-tight text-foreground tabular-nums">
+              {rate.toFixed(3)}
+            </span>
+            <span className="text-body-sm text-muted-foreground font-medium">%</span>
+          </div>
+        ) : (
+          !loading && <p className="text-body-sm text-muted-foreground">{semLeitura}</p>
+        )}
         {ratePerMin && (
           <div className="mt-3 flex items-center justify-between rounded-md bg-muted/30 px-3 py-2">
             <span className="text-meta text-muted-foreground uppercase tracking-widest">

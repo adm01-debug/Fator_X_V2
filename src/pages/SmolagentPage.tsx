@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { logger } from '@/lib/logger';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { InfoHint } from '@/components/shared/InfoHint';
@@ -16,9 +16,9 @@ import {
 import { Slider } from '@/components/ui/slider';
 import { Loader2, Play, Trash2, ChevronDown, ChevronRight, Clock, Cpu, Wrench } from 'lucide-react';
 import { toast } from 'sonner';
-import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { StreamingChat } from '@/components/shared/StreamingChat';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyData = Record<string, any>;
@@ -49,23 +49,37 @@ export default function SmolagentPage() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<AgentResult | null>(null);
   const [tools, setTools] = useState<string[]>([]);
+  const [toolDescriptions, setToolDescriptions] = useState<Record<string, string>>({});
+  const [toolsState, setToolsState] = useState<'loading' | 'error' | 'ready'>('loading');
+  const [toolsError, setToolsError] = useState<Error | null>(null);
   const [expandedSteps, setExpandedSteps] = useState<Set<number>>(new Set());
   const resultRef = useRef<HTMLDivElement>(null);
 
-
-  useEffect(() => {
-    supabase.functions
+  const loadTools = useCallback(() => {
+    setToolsState('loading');
+    supabaseExternal.functions
       .invoke('smolagent-runtime', { body: { action: 'list_tools' } })
-      .then(({ data }) => {
-        if (data?.tools) setTools(data.tools.map((t: AnyData) => t.name));
+      .then(({ data, error }) => {
+        if (error) throw error;
+        const lista: AnyData[] = data?.tools ?? [];
+        setTools(lista.map((t) => t.name));
+        setToolDescriptions(
+          Object.fromEntries(lista.map((t) => [t.name, String(t.description ?? '')])),
+        );
+        setToolsState('ready');
       })
       .catch((err) => {
         logger.warn('Failed to fetch smolagent tools', {
           error: err instanceof Error ? err.message : String(err),
         });
+        setToolsError(err instanceof Error ? err : new Error(String(err)));
+        setToolsState('error');
       });
   }, []);
 
+  useEffect(() => {
+    loadTools();
+  }, [loadTools]);
 
   const handleRun = async () => {
     if (!task.trim()) {
@@ -326,7 +340,7 @@ export default function SmolagentPage() {
             <StreamingChat
               endpoint="/functions/v1/smolagent-runtime"
               placeholder="Desafie o agente: 'Analise o sentimento desta frase e traduza para inglês'..."
-              buildBody={(msg) => ({ task: msg, agent_id: 'default', stream: true, model })}
+              buildBody={(msg) => ({ action: 'run', task: msg, stream: true, model })}
             />
           </div>
         </div>
@@ -350,13 +364,25 @@ export default function SmolagentPage() {
                   <Badge variant="secondary" className="text-[9px]">Edge Tool</Badge>
                 </div>
                 <p className="text-meta text-muted-foreground line-clamp-2">
-                  Integrated capability for {t.replace(/_/g, ' ')} operations within the ReAct loop.
+                  {toolDescriptions[t] || 'Sem descrição.'}
                 </p>
               </div>
             ))}
-            {tools.length === 0 && (
+            {toolsState === 'loading' && (
               <div className="py-12 text-center text-muted-foreground text-meta animate-pulse">
                 Carregando inventário de ferramentas...
+              </div>
+            )}
+            {toolsState === 'error' && (
+              <QueryErrorState
+                error={toolsError}
+                title="Não foi possível carregar as ferramentas"
+                onRetry={loadTools}
+              />
+            )}
+            {toolsState === 'ready' && tools.length === 0 && (
+              <div className="py-12 text-center text-muted-foreground text-meta">
+                Nenhuma ferramenta disponível.
               </div>
             )}
           </div>

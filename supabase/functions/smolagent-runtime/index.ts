@@ -11,6 +11,7 @@ import {
   workspaceDoUsuario,
 } from '../_shared/mod.ts';
 import { baixarDeFora } from '../_shared/baixarDeFora.ts';
+import { mascararDadoPessoal, mascararTextos } from '../_shared/guardrailPatterns.ts';
 import { SmolagentRuntimeContracts } from '../_shared/contracts.ts';
 import { startEdgeTrace } from '../_shared/otel.ts';
 import { registrarIdentidade } from '../_shared/requestIdentity.ts';
@@ -811,8 +812,8 @@ async function registrarFerramentasExecutadas(
       tool_name: s.action,
       tool_success: s.tool_success !== false,
       tool_latency_ms: s.latency_ms ?? 0,
-      input: s.action_input,
-      output: { observation: s.observation.substring(0, 2000) },
+      input: mascararTextos(s.action_input),
+      output: { observation: mascararDadoPessoal(s.observation).substring(0, 2000) },
       metadata: { runtime: 'smolagent-runtime', step: s.step },
     }));
     const { error } = await supabase.from('agent_traces').insert(rows);
@@ -944,8 +945,12 @@ serveComTelemetria('smolagent-runtime', async (req) => {
           workspace_id: workspaceDaTrace,
           event: 'smolagent_run',
           level: 'info',
-          input: { task, model, max_steps: maxSteps },
-          output: { answer: result.answer.substring(0, 2000), steps_count: result.steps.length },
+          // O registro guarda o texto sem dado pessoal, como o gateway o manda ao provedor.
+          input: { task: mascararDadoPessoal(task), model, max_steps: maxSteps },
+          output: {
+            answer: mascararDadoPessoal(result.answer).substring(0, 2000),
+            steps_count: result.steps.length,
+          },
           metadata: {
             runtime: 'smolagent-runtime',
             total_tokens: result.totalTokens,

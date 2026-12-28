@@ -1,9 +1,19 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Layers, Play, Pause, XCircle, CheckCircle } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
-import { listBatchJobs, getBatchStats, type BatchJob } from '@/services/batchProcessorService';
+import {
+  listBatchJobs,
+  getBatchStats,
+  pauseBatchJob,
+  resumeBatchJob,
+  cancelBatchJob,
+  type BatchJob,
+} from '@/services/batchProcessorService';
 import { toast } from 'sonner';
 
 const STATUS_CONFIG: Record<string, { color: string; icon: typeof Play }> = {
@@ -20,31 +30,59 @@ export function BatchProcessorPanel() {
   const [jobs, setJobs] = useState<BatchJob[]>([]);
   const [stats, setStats] = useState<Awaited<ReturnType<typeof getBatchStats>> | null>(null);
   const [loading, setLoading] = useState(true);
+  const [erro, setErro] = useState<unknown>(null);
+  const [ocupado, setOcupado] = useState<string | null>(null);
+
+  const carregar = useCallback(async () => {
+    try {
+      const [j, s] = await Promise.all([listBatchJobs(undefined, 50), getBatchStats()]);
+      setJobs(j);
+      setStats(s);
+      setErro(null);
+    } catch (e) {
+      setErro(e);
+      setStats(null);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    Promise.all([listBatchJobs(undefined, 50), getBatchStats()])
-      .then(([j, s]) => {
-        setJobs(j);
-        setStats(s);
-      })
-      .catch(() => toast.error('Erro'))
-      .finally(() => setLoading(false));
-  }, []);
+    void carregar();
+  }, [carregar]);
+
+  const agir = async (
+    job: BatchJob,
+    acao: (id: string) => Promise<void>,
+    feito: string,
+    falhou: string,
+  ) => {
+    setOcupado(job.id);
+    try {
+      await acao(job.id);
+      toast.success(feito, { description: job.name });
+      await carregar();
+    } catch (e) {
+      toast.error(falhou, { description: e instanceof Error ? e.message : 'Erro desconhecido' });
+    } finally {
+      setOcupado(null);
+    }
+  };
 
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[
-          { label: 'Total Jobs', value: stats?.total_jobs ?? 0, color: 'hsl(var(--nexus-blue))' },
-          { label: 'Concluídos', value: stats?.completed ?? 0, color: 'hsl(var(--nexus-emerald))' },
+          { label: 'Total Jobs', value: stats?.total_jobs ?? '—', color: 'hsl(var(--nexus-blue))' },
+          { label: 'Concluídos', value: stats?.completed ?? '—', color: 'hsl(var(--nexus-emerald))' },
           {
             label: 'Itens Processados',
-            value: (stats?.total_items_processed ?? 0).toLocaleString(),
+            value: stats?.total_items_processed.toLocaleString('pt-BR') ?? '—',
             color: 'hsl(var(--nexus-purple))',
           },
           {
             label: 'Taxa Sucesso',
-            value: `${(stats?.success_rate ?? 0).toFixed(1)}%`,
+            value: stats && stats.total_items_processed > 0 ? `${stats.success_rate.toFixed(1)}%` : '—',
             color: 'hsl(var(--nexus-yellow))',
           },
         ].map((s, i) => (
@@ -61,13 +99,20 @@ export function BatchProcessorPanel() {
 
       {loading ? (
         <div className="text-center py-12 text-muted-foreground">Carregando batch jobs...</div>
+      ) : erro ? (
+        <QueryErrorState
+          error={erro}
+          title="Não foi possível carregar os lotes"
+          onRetry={() => void carregar()}
+        />
       ) : jobs.length === 0 ? (
         <Card className="bg-card border-border">
           <CardContent className="py-12 text-center text-muted-foreground">
             <Layers size={48} className="mx-auto mb-4 opacity-30" />
             <p>Nenhum batch job executado.</p>
             <p className="text-body-sm mt-1">
-              Use a API processBatch() para processar grandes volumes de dados.
+              Para criar um lote, adicione uma lista de itens a uma fila na aba Filas. Ele roda
+              enquanto a tela que o iniciou estiver aberta.
             </p>
           </CardContent>
         </Card>
@@ -97,6 +142,41 @@ export function BatchProcessorPanel() {
                       {job.duration_ms && ` • ${(job.duration_ms / 1000).toFixed(1)}s`}
                     </span>
                   </div>
+                  {(job.status === 'running' || job.status === 'paused') && (
+                    <div className="mt-3 flex gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={ocupado === job.id}
+                        onClick={() =>
+                          void (job.status === 'paused'
+                            ? agir(job, resumeBatchJob, 'Lote retomado', 'Falha ao retomar o lote')
+                            : agir(job, pauseBatchJob, 'Lote pausado', 'Falha ao pausar o lote'))
+                        }
+                      >
+                        {job.status === 'paused' ? 'Retomar' : 'Pausar'}
+                      </Button>
+                      <ConfirmDialog
+                        trigger={
+                          <Button size="sm" variant="outline" disabled={ocupado === job.id}>
+                            Cancelar lote
+                          </Button>
+                        }
+                        title={`Cancelar o lote “${job.name}”?`}
+                        description="Os itens que ainda não foram processados ficam de fora. O que já foi feito permanece."
+                        confirmLabel="Cancelar lote"
+                        cancelLabel="Voltar"
+                        onConfirm={() =>
+                          void agir(
+                            job,
+                            cancelBatchJob,
+                            'Lote cancelado',
+                            'Falha ao cancelar o lote',
+                          )
+                        }
+                      />
+                    </div>
+                  )}
                   {job.errors.length > 0 && (
                     <p className="text-meta text-destructive mt-2">
                       {job.errors.length} erros registrados

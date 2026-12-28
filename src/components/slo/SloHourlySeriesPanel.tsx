@@ -122,7 +122,7 @@ export function SloHourlySeriesPanel() {
           <ul className="divide-y divide-border">
             {linhas.map((l) => (
               <li
-                key={`${l.bucket_hour}:${l.agent_id ?? 'todos'}`}
+                key={l.bucket_hour}
                 className="flex flex-wrap items-center justify-between gap-3 py-2"
               >
                 <div className="min-w-0">
@@ -131,6 +131,7 @@ export function SloHourlySeriesPanel() {
                     p50 {l.p50_latency_ms ?? '—'} ms · p95 {l.p95_latency_ms ?? '—'} ms · p99{' '}
                     {l.p99_latency_ms ?? '—'} ms · {l.total_traces ?? 0} traces ·{' '}
                     {l.error_count ?? 0} erro(s)
+                    {(l.grupos ?? 1) > 1 && ` · latência do pior de ${l.grupos} grupos`}
                   </p>
                 </div>
                 <Badge

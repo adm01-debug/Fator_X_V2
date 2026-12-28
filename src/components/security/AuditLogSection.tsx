@@ -107,8 +107,8 @@ export function AuditLogSection() {
                 className="flex items-center gap-3 py-2 px-2 rounded hover:bg-secondary/30 text-meta">
                 <span className="text-muted-foreground w-[130px] shrink-0 font-mono text-meta">{new Date(log.created_at as string).toLocaleString('pt-BR')}</span>
                 <Badge variant="outline" className="text-meta shrink-0">{(log.action as string) || 'action'}</Badge>
-                <span className="text-foreground truncate">{(log.description as string) || (log.details as string) || JSON.stringify(log.metadata || {}).substring(0, 100)}</span>
-                <span className="text-muted-foreground ml-auto shrink-0">{(log.user_email as string) || ''}</span>
+                <span className="text-foreground truncate">{[log.entity_type ?? log.resource_type, log.entity_id].filter(Boolean).join(' · ')}</span>
+                <span className="text-muted-foreground ml-auto shrink-0">{log.user_id ? `usuário ${String(log.user_id).slice(0, 8)}` : ''}</span>
               </div>
             ))}
           </div>

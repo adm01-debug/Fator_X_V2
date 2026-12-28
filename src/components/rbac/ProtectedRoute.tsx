@@ -17,6 +17,7 @@ import { type ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useRBAC } from '@/hooks/useRBAC';
 import { useAuth } from '@/contexts/AuthContext';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import type { PermissionKey, RoleKey } from '@/services/rbacService';
 
 interface ProtectedRouteProps {
@@ -39,7 +40,7 @@ export function ProtectedRoute({
   mode = 'any',
 }: ProtectedRouteProps) {
   const { user, loading: authLoading } = useAuth();
-  const { can, isAtLeast, loading: rbacLoading } = useRBAC();
+  const { can, isAtLeast, loading: rbacLoading, error: erroPermissoes, reload } = useRBAC();
 
   // Still loading auth or RBAC
   if (authLoading || rbacLoading) {
@@ -56,6 +57,22 @@ export function ProtectedRoute({
   // Not authenticated
   if (!user) {
     return <Navigate to="/auth" replace />;
+  }
+
+  // A leitura das permissões falhou: não dá para dizer que a pessoa não tem acesso.
+  const negado = (permission && !can(permission, mode)) || (minRole && !isAtLeast(minRole));
+  if (negado && erroPermissoes) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-background">
+        <div className="max-w-md p-8">
+          <QueryErrorState
+            error={new Error(erroPermissoes)}
+            title="Não foi possível verificar suas permissões"
+            onRetry={reload}
+          />
+        </div>
+      </div>
+    );
   }
 
   // Check permission

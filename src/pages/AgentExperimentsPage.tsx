@@ -34,6 +34,8 @@ import {
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
+import { toast } from "sonner";
+import { QueryErrorState } from "@/components/shared/QueryErrorState";
 import { useAgents } from "@/hooks/use-data";
 import {
   useExperiments,
@@ -82,7 +84,13 @@ export default function AgentExperimentsPage() {
     [agents, agentId],
   );
 
-  const { data: experiments, isLoading: expLoading } = useExperiments(agentId);
+  const {
+    data: experiments,
+    isLoading: expLoading,
+    isError: expFalhou,
+    error: expErro,
+    refetch: recarregarExperimentos,
+  } = useExperiments(agentId);
   // A linha da lista é a atual; a guardada no clique fica velha após mudar o status.
   const selected = experiments?.find((e) => e.id === selectedRow?.id) ?? selectedRow;
   const { data: runs } = useExperimentRuns(selected?.id);
@@ -110,10 +118,13 @@ export default function AgentExperimentsPage() {
     if (!agentId || !activeAgent) return;
     let a: Record<string, unknown> = {};
     let b: Record<string, unknown> = {};
+    let variante = "A";
     try {
       a = JSON.parse(form.variant_a);
+      variante = "B";
       b = JSON.parse(form.variant_b);
     } catch {
+      toast.error(`A configuração da Variante ${variante} não é um JSON válido`);
       return;
     }
     await createExp.mutateAsync({
@@ -246,6 +257,13 @@ export default function AgentExperimentsPage() {
             </CardHeader>
             <CardContent className="space-y-2 max-h-[600px] overflow-y-auto">
               {expLoading && <Skeleton className="h-20 w-full" />}
+              {expFalhou && (
+                <QueryErrorState
+                  error={expErro}
+                  onRetry={() => void recarregarExperimentos()}
+                  title="Não foi possível carregar os experimentos"
+                />
+              )}
               {!expLoading && experiments?.length === 0 && (
                 <p className="text-body-sm text-muted-foreground text-center py-6">
                   Nenhum experimento ainda.

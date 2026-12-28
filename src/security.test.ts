@@ -29,6 +29,18 @@ describe('Security Service', () => {
     expect(supabaseExternal.from).toHaveBeenCalledWith('security_alerts');
   });
 
+  it('falha na consulta de alertas sobe como erro, não como lista vazia', async () => {
+    (supabaseExternal.from as unknown as { mockReturnValue: (v: DbRow) => void }).mockReturnValue({
+      select: vi.fn().mockReturnValue({
+        order: vi.fn().mockReturnValue({
+          limit: vi.fn().mockResolvedValue({ data: null, error: { message: 'permission denied' } }),
+        }),
+      }),
+    });
+
+    await expect(getSecurityAlerts()).rejects.toMatchObject({ message: 'permission denied' });
+  });
+
   it('resolves security alerts correctly', async () => {
     (supabaseExternal.from as unknown as { mockReturnValue: (v: DbRow) => void }).mockReturnValue({
       update: vi.fn().mockReturnValue({

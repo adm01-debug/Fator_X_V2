@@ -77,7 +77,15 @@ export function BulkEditDialog({
       });
       if (error) throw new Error(error.message);
       if (result?.error) throw new Error(result.error);
-      toast.success(`${result?.updated_count ?? selectedRecords.length} registros atualizados`);
+      const atualizados = Number(result?.updated_count ?? 0);
+      if (atualizados === 0) {
+        throw new Error('nenhum registro foi alterado. Eles podem ter sido removidos ou você não tem permissão');
+      }
+      if (atualizados < recordIds.length) {
+        toast.warning(`${atualizados} de ${recordIds.length} registros atualizados`);
+      } else {
+        toast.success(`${atualizados} registros atualizados`);
+      }
       handleClose();
       onSuccess();
     } catch (e) {

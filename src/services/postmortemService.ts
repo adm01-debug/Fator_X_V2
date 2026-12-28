@@ -100,8 +100,14 @@ export async function createManualPostmortem(input: {
 }
 
 export async function updatePostmortem(id: string, patch: Partial<Postmortem>): Promise<void> {
-  const { error } = await supabaseExternal.from("postmortems").update(patch as never).eq("id", id);
+  // A RLS filtra a linha sem devolver erro: zero linhas = nada foi salvo.
+  const { data, error } = await supabaseExternal
+    .from("postmortems")
+    .update(patch as never)
+    .eq("id", id)
+    .select("id");
   if (error) throw error;
+  if (!data?.length) throw new Error("Você não tem permissão para alterar este postmortem");
 }
 
 export async function deletePostmortem(id: string): Promise<void> {
@@ -162,13 +168,23 @@ export async function updateActionItem(id: string, patch: Partial<ActionItem>): 
   if (patch.status === "done" && !patch.completed_at) {
     next.completed_at = new Date().toISOString();
   }
-  const { error } = await supabaseExternal.from("postmortem_action_items").update(next as never).eq("id", id);
+  const { data, error } = await supabaseExternal
+    .from("postmortem_action_items")
+    .update(next as never)
+    .eq("id", id)
+    .select("id");
   if (error) throw error;
+  if (!data?.length) throw new Error("Você não tem permissão para alterar esta ação");
 }
 
 export async function deleteActionItem(id: string): Promise<void> {
-  const { error } = await supabaseExternal.from("postmortem_action_items").delete().eq("id", id);
+  const { data, error } = await supabaseExternal
+    .from("postmortem_action_items")
+    .delete()
+    .eq("id", id)
+    .select("id");
   if (error) throw error;
+  if (!data?.length) throw new Error("Você não tem permissão para excluir esta ação");
 }
 
 // Recent sources for "Generate from..." picker

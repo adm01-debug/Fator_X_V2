@@ -132,6 +132,8 @@ export default function SkillComposerPage() {
   };
 
   const canPublish = validation.success && !publishing;
+  const pendencia = validation.success ? null : validation.error.issues[0];
+  const abaDaPendencia = pendencia ? (ABA_DO_CAMPO[String(pendencia.path[0])] ?? 'Identidade') : null;
 
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
@@ -370,16 +372,16 @@ export default function SkillComposerPage() {
             </CardHeader>
             <CardContent className="space-y-2 text-body-sm">
               <StatusRow label="Identidade" ok={!errors.name && !errors.slug && !errors.description && !errors.version} />
-              <StatusRow label="Inputs" ok={draft.inputs.length > 0} count={draft.inputs.length} optional />
-              <StatusRow label="Prompt" ok={draft.prompt.template.length > 0} optional />
-              <StatusRow label="Execução" ok configured={draft.execution.kind} />
-              <StatusRow label="Outputs" ok={draft.outputs.length > 0} count={draft.outputs.length} optional />
+              <StatusRow label="Inputs" ok={draft.inputs.length > 0 && !errors.inputs} count={draft.inputs.length} optional={!errors.inputs} />
+              <StatusRow label="Prompt" ok={draft.prompt.template.length > 0 && !errors.prompt} optional={!errors.prompt} />
+              <StatusRow label="Execução" ok={!errors.execution} configured={draft.execution.kind} />
+              <StatusRow label="Outputs" ok={draft.outputs.length > 0 && !errors.outputs} count={draft.outputs.length} />
               <div className="pt-2 border-t border-border/50">
                 {validation.success ? (
                   <p className="text-meta text-nexus-emerald">✓ Pronto para publicar</p>
                 ) : (
                   <p className="text-meta text-destructive">
-                    Corrija os campos obrigatórios da aba <strong>Identidade</strong> para publicar.
+                    Falta corrigir na aba <strong>{abaDaPendencia}</strong>: {pendencia?.message}
                   </p>
                 )}
               </div>
@@ -390,6 +392,14 @@ export default function SkillComposerPage() {
     </div>
   );
 }
+
+/** Aba em que se corrige cada campo do rascunho (o que não está aqui fica em Identidade). */
+const ABA_DO_CAMPO: Record<string, string> = {
+  inputs: 'Inputs',
+  prompt: 'Prompt',
+  execution: 'Execução',
+  outputs: 'Outputs',
+};
 
 interface StatusRowProps {
   label: string;

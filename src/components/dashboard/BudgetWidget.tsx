@@ -41,7 +41,9 @@ export function BudgetWidget() {
               <Wallet className="h-5 w-5 text-muted-foreground" />
               <div>
                 <p className="text-body-sm font-medium">Orçamento</p>
-                <p className="text-meta text-muted-foreground">Não configurado</p>
+                <p className="text-meta text-muted-foreground">
+                  {status ? "Não configurado" : "Verificando…"}
+                </p>
 
               </div>
             </div>

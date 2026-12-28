@@ -91,16 +91,19 @@ export function GuardrailsModule() {
   const [mlTestText, setMlTestText] = useState('');
   const [mlTesting, setMlTesting] = useState(false);
   const [mlResult, setMlResult] = useState<GuardrailResponse | null>(null);
+  const [mlLatency, setMlLatency] = useState(0);
 
   const handleMLTest = async (direction: 'input' | 'output') => {
     if (!mlTestText.trim()) return;
     setMlTesting(true);
     setMlResult(null);
     try {
+      const inicio = performance.now();
       // Use useGuardrails hook for validation
       const verdict = direction === 'input'
         ? await guardrailValidateInput(mlTestText)
         : await guardrailValidateOutput(mlTestText);
+      setMlLatency(Math.round(performance.now() - inicio));
 
       // Três estados: sem o ramo 'unavailable', uma queda do serviço aparecia
       // como "Aprovado pelo ML" — o veredito anterior, lido sem relação com
@@ -238,7 +241,9 @@ export function GuardrailsModule() {
                       <p className="text-meta text-muted-foreground font-medium">v{mlResult.version} • {mlResult.direction}</p>
                     </div>
                   </div>
-                  <Badge variant="outline" className="font-mono text-[9px] opacity-60">ID: {mlResult.request_id?.slice(0, 8) || 'N/A'}</Badge>
+                  {mlResult.request_id && (
+                    <Badge variant="outline" className="font-mono text-[9px] opacity-60">ID: {mlResult.request_id.slice(0, 8)}</Badge>
+                  )}
                 </div>
                 
                 <div className="grid gap-2 mb-4">
@@ -260,14 +265,14 @@ export function GuardrailsModule() {
                   <div className="flex items-center gap-4">
                     <div className="flex flex-col">
                       <span className="text-[9px] font-black uppercase text-muted-foreground tracking-widest">Latência</span>
-                      <span className="text-meta font-bold text-foreground">{mlResult.latency_ms || 42}ms</span>
+                      <span className="text-meta font-bold text-foreground">{mlLatency}ms</span>
                     </div>
                     <div className="flex flex-col">
-                      <span className="text-[9px] font-black uppercase text-muted-foreground tracking-widest">Segurança</span>
-                      <span className="text-meta font-bold text-foreground">{( (mlResult.score_average || 0.98) * 100).toFixed(1)}%</span>
+                      <span className="text-[9px] font-black uppercase text-muted-foreground tracking-widest">Maior risco</span>
+                      <span className="text-meta font-bold text-foreground">{(Math.max(0, ...mlResult.results.map((r) => r.score)) * 100).toFixed(0)}%</span>
                     </div>
                   </div>
-                  <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 text-[9px] font-black">LOCAL INFERENCE</Badge>
+                  <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 text-[9px] font-black">{mlResult.degraded?.length ? 'SÓ REGRAS, SEM MODELO' : 'REGRAS E MODELO'}</Badge>
                 </div>
               </div>
             </div>

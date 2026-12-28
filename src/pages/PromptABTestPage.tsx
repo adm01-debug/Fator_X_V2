@@ -334,7 +334,9 @@ export default function PromptABTestPage() {
                           : totalRuns < criterios.amostras
                             ? `Promoção bloqueada: são necessárias ${criterios.amostras} execuções medidas (há ${totalRuns}).`
                             : `Promoção bloqueada: ganho de ${lift === null ? '—' : `${lift.toFixed(1)}%`}, abaixo do mínimo de ${criterios.lift}%.`
-                      : 'Nenhum runtime aplica o split hoje: execuções deste experimento não são coletadas automaticamente.'}
+                      : totalRuns === 0
+                        ? 'Sem execuções medidas ainda. Com o experimento rodando, cada conversa com o agente é sorteada entre as variantes e contada aqui.'
+                        : `Execuções medidas até agora: ${totalRuns.toLocaleString('pt-BR')}.`}
                   </div>
                 </div>
               </div>

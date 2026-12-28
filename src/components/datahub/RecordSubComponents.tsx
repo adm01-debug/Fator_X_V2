@@ -21,6 +21,7 @@ import { ENTITY_MAPPINGS } from '@/config/datahub-entities';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
 import { toast } from 'sonner';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 /* ── Helpers ─────────────────────────────────────────── */
 
@@ -377,7 +378,10 @@ export function GroupMembers({
   excludeId: string;
 }) {
   const [members, setMembers] = useState<Record<string, unknown>[]>([]);
+  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [erro, setErro] = useState<unknown>(null);
+  const [tentativa, setTentativa] = useState(0);
 
   useEffect(() => {
     if (!grupoId) {
@@ -385,8 +389,9 @@ export function GroupMembers({
       return;
     }
     (async () => {
+      setErro(null);
       try {
-        const { data } = await supabaseExternal.functions.invoke('datahub-query', {
+        const { data, error } = await supabaseExternal.functions.invoke('datahub-query', {
           body: {
             action: 'query_entity',
             entity: entityId,
@@ -395,16 +400,33 @@ export function GroupMembers({
             page_size: 10,
           },
         });
-        setMembers((data?.data ?? []).filter((r: Record<string, unknown>) => r.id !== excludeId));
+        if (error) throw error;
+        if (data?.error) throw new Error(data.error);
+        const linhas = (data?.data ?? []).filter(
+          (r: Record<string, unknown>) => r.id !== excludeId,
+        );
+        setMembers(linhas);
+        setTotal(data?.total ?? linhas.length);
       } catch (err) {
         logger.error('Operation failed:', err);
+        setErro(err);
       } finally {
         setLoading(false);
       }
     })();
-  }, [entityId, grupoId, excludeId]);
+  }, [entityId, grupoId, excludeId, tentativa]);
 
   if (loading) return <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />;
+  if (erro) {
+    return (
+      <QueryErrorState
+        variant="inline"
+        title="Não foi possível carregar as empresas do grupo"
+        error={erro}
+        onRetry={() => setTentativa((n) => n + 1)}
+      />
+    );
+  }
   if (!members.length) return null;
 
   const mapping = ENTITY_MAPPINGS[entityId];
@@ -415,7 +437,8 @@ export function GroupMembers({
       <div className="flex items-center gap-2 mb-2">
         <Building2 className="h-3.5 w-3.5 text-primary" />
         <span className="text-meta font-semibold text-foreground">
-          Empresas do mesmo grupo ({members.length})
+          Empresas do mesmo grupo (
+          {total > members.length ? `${members.length} de ${total}` : members.length})
         </span>
       </div>
       <div className="space-y-1">

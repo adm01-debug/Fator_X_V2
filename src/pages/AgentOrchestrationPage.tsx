@@ -48,7 +48,11 @@ export default function AgentOrchestrationPage() {
     // A falha da gravação anterior já chegou a quem a pediu; a fila só espera ela terminar.
     const proxima = filaDeGravacao.current.then(gravar, gravar);
     filaDeGravacao.current = proxima;
-    return proxima;
+    return proxima.catch((e: unknown) => {
+      toast.error('O grafo não foi salvo', {
+        description: e instanceof Error ? e.message : undefined,
+      });
+    });
   }
   const [agents, setAgents] = useState<AgentLite[]>([]);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
@@ -78,6 +82,13 @@ export default function AgentOrchestrationPage() {
     if (activeGraph) agentGraphService.listExecutions(activeGraph.id).then(setExecutions);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: run-on-mount/derived deps; adding unstable deps would loop
   }, [activeGraph?.id]);
+
+  // A lista lateral acompanha o grafo aberto: reabrir um grafo pela cópia antiga desfazia, na
+  // gravação seguinte, o que tinha sido editado.
+  useEffect(() => {
+    if (!activeGraph) return;
+    setGraphs((lista) => lista.map((g) => (g.id === activeGraph.id ? activeGraph : g)));
+  }, [activeGraph]);
 
   const selectedNode = useMemo(
     () => activeGraph?.nodes.find((n) => n.id === selectedNodeId) ?? null,
@@ -151,8 +162,15 @@ export default function AgentOrchestrationPage() {
 
   async function handleDeleteGraph(id: string) {
     if (!confirm('Excluir este grafo?')) return;
-    await agentGraphService.deleteGraph(id);
-    setGraphs(graphs.filter((g) => g.id !== id));
+    try {
+      await agentGraphService.deleteGraph(id);
+    } catch (e) {
+      toast.error('O grafo não foi excluído', {
+        description: e instanceof Error ? e.message : undefined,
+      });
+      return;
+    }
+    setGraphs((lista) => lista.filter((g) => g.id !== id));
     if (activeGraph?.id === id) setActiveGraph(null);
   }
 
@@ -216,13 +234,20 @@ export default function AgentOrchestrationPage() {
                     {g.nodes.length} nós · {g.edges.length} edges
                   </p>
                 </div>
-                <Trash2
-                  className="h-3 w-3 opacity-0 group-hover:opacity-100 text-destructive"
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="h-6 w-6 shrink-0"
+                  aria-label={`Excluir grafo ${g.name}`}
+                  // O Enter daqui não pode chegar à linha, que abriria o grafo.
+                  onKeyDown={(e) => e.stopPropagation()}
                   onClick={(e) => {
                     e.stopPropagation();
-                    handleDeleteGraph(g.id);
+                    void handleDeleteGraph(g.id);
                   }}
-                />
+                >
+                  <Trash2 className="h-3 w-3 text-destructive" />
+                </Button>
               </div>
             ))}
           </CardContent>
@@ -368,7 +393,7 @@ export default function AgentOrchestrationPage() {
                     {i + 1}. {t.agent_name}
                   </span>
                   <span className="text-muted-foreground">
-                    {t.latency_ms}ms · {(t.cost_cents / 100).toFixed(4)}¢
+                    {t.latency_ms}ms · {t.cost_cents.toFixed(4)}¢
                   </span>
                 </div>
                 <p className="text-muted-foreground">

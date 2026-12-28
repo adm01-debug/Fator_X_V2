@@ -8,12 +8,13 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Brain, Loader2, Tag, Heart } from 'lucide-react';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { useNLPAnalysis } from '@/hooks/useNLPAnalysis';
 
 export function NLPAnalysisDialog() {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
-  const { analyze, result, loading } = useNLPAnalysis();
+  const { analyze, result, loading, error } = useNLPAnalysis();
 
   const handleAnalyze = () => {
     if (text.trim()) analyze(text);
@@ -47,6 +48,15 @@ export function NLPAnalysisDialog() {
             {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Brain className="h-3.5 w-3.5" />}
             Analisar
           </Button>
+
+          {error && (
+            <QueryErrorState
+              error={new Error(error)}
+              title="A análise falhou"
+              onRetry={handleAnalyze}
+              variant="inline"
+            />
+          )}
 
           {result && (
             <div className="space-y-4 animate-fade-in">

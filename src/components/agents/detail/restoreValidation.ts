@@ -431,34 +431,6 @@ export function validateRestore(
       }
     }
 
-    /* ── Consistência Prompt vs Ferramentas ────────────────────── */
-    if (options.copyPrompt) {
-      const sp = String(merged.system_prompt ?? '');
-      const tools = (merged.tools as unknown[]) ?? [];
-      const enabledTools = tools.filter(isToolEnabled).map(toolNameOf);
-      
-      // Busca menções no prompt a ferramentas que NÃO estão habilitadas
-      // Precisamos de uma lista de ferramentas que poderiam estar lá.
-      const allKnownTools = tools.map(toolNameOf);
-      const mentionedTools = extractPromptToolMentions(sp, allKnownTools);
-      const missingTools = mentionedTools.filter(name => !enabledTools.includes(name));
-
-      if (missingTools.length > 0) {
-        issues.push({
-          id: 'prompt-tools-mismatch',
-          severity: 'warning',
-          group: 'prompt',
-          title: 'Ferramentas mencionadas mas ausentes',
-          detail: `O prompt restaurado menciona "${missingTools.join(', ')}", mas estas ferramentas não estão habilitadas na configuração resultante.`,
-          hint: options.copyTools ? 'Verifique se as ferramentas estavam habilitadas na versão de origem.' : 'Marque também "Ferramentas" para restaurar a lista compatível.',
-          quickFixes: !options.copyTools ? [
-            { kind: 'uncheck-prompt', label: 'Desmarcar Prompt' },
-            // Aqui poderíamos ter um "Habilitar ferramentas", mas é complexo via quickFix sem IDs.
-          ] : []
-        });
-      }
-    }
-
     // Cross-provider — quando muda família + parâmetros provider-específicos
     const curCaps = detectModelCaps(current?.model);
     if (
@@ -476,6 +448,35 @@ export function validateRestore(
         quickFixes: [
           { kind: 'uncheck-model', label: 'Desmarcar Modelo & parâmetros', description: 'Mantém o modelo atual e evita troca de provider.' }
         ]
+      });
+    }
+  }
+
+  /* ── Consistência Prompt vs Ferramentas ────────────────────── */
+  if (options.copyPrompt) {
+    const sp = String(merged.system_prompt ?? '');
+    const tools = (merged.tools as unknown[]) ?? [];
+    const enabledTools = tools.filter(isToolEnabled).map(toolNameOf);
+    
+    // Busca menções no prompt a ferramentas que NÃO estão habilitadas
+    // O prompt veio da origem: as ferramentas de lá também contam como conhecidas.
+    const srcTools = Array.isArray(cfgSrc.tools) ? (cfgSrc.tools as unknown[]) : [];
+    const allKnownTools = Array.from(new Set([...tools, ...srcTools].map(toolNameOf).filter(Boolean)));
+    const mentionedTools = extractPromptToolMentions(sp, allKnownTools);
+    const missingTools = mentionedTools.filter(name => !enabledTools.includes(name));
+
+    if (missingTools.length > 0) {
+      issues.push({
+        id: 'prompt-tools-mismatch',
+        severity: 'warning',
+        group: 'prompt',
+        title: 'Ferramentas mencionadas mas ausentes',
+        detail: `O prompt restaurado menciona "${missingTools.join(', ')}", mas estas ferramentas não estão habilitadas na configuração resultante.`,
+        hint: options.copyTools ? 'Verifique se as ferramentas estavam habilitadas na versão de origem.' : 'Marque também "Ferramentas" para restaurar a lista compatível.',
+        quickFixes: !options.copyTools ? [
+          { kind: 'uncheck-prompt', label: 'Desmarcar Prompt' },
+          // Aqui poderíamos ter um "Habilitar ferramentas", mas é complexo via quickFix sem IDs.
+        ] : []
       });
     }
   }

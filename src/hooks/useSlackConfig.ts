@@ -113,7 +113,7 @@ const CONFIG_KEY = (ws: string | null) => ['slack', 'config', ws] as const;
 const ROUTES_KEY = (ws: string | null) => ['slack', 'routes', ws] as const;
 
 export function useSlackConfig() {
-  const { workspaceId } = useCurrentWorkspace();
+  const { workspaceId, loading: carregandoWorkspace } = useCurrentWorkspace();
   const qc = useQueryClient();
 
   const configQuery = useQuery({
@@ -186,8 +186,13 @@ export function useSlackConfig() {
 
   const deleteRoute = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabaseExternal.from('slack_channel_routes').delete().eq('id', id);
+      const { data, error } = await supabaseExternal
+        .from('slack_channel_routes')
+        .delete()
+        .eq('id', id)
+        .select('id');
       if (error) throw error;
+      if (!data?.length) throw new Error('A rota não foi removida: sem permissão ou já removida.');
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ROUTES_KEY(workspaceId) });
@@ -245,12 +250,24 @@ export function useSlackConfig() {
     },
   });
 
+  const semWorkspace =
+    !workspaceId && !carregandoWorkspace
+      ? new Error('Não foi possível identificar o seu workspace. Recarregue a página.')
+      : null;
+
   return {
     workspaceId,
     config: configQuery.data ?? null,
     isConfigured: !!configQuery.data?.is_active,
     routes: routesQuery.data ?? [],
-    loading: configQuery.isLoading || routesQuery.isLoading,
+    loading: carregandoWorkspace || configQuery.isLoading || routesQuery.isLoading,
+    // Sem workspace as consultas nem começam: é "não sei", nunca "nada configurado".
+    configError: configQuery.error ?? semWorkspace,
+    routesError: routesQuery.error ?? semWorkspace,
+    refetch: () => {
+      void configQuery.refetch();
+      void routesQuery.refetch();
+    },
     upsertRoute,
     deleteRoute,
     testRoute,
@@ -331,16 +348,30 @@ export function useSlackAgentNotifications() {
 
   const remove = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabaseExternal.from('slack_agent_notifications').delete().eq('id', id);
+      const { data, error } = await supabaseExternal
+        .from('slack_agent_notifications')
+        .delete()
+        .eq('id', id)
+        .select('id');
       if (error) throw error;
+      // A RLS filtra a linha sem devolver erro: zero linhas = nada foi removido.
+      if (!data?.length) throw new Error('Sem permissão para remover esta notificação');
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: AGENT_NOTIF_KEY(workspaceId) });
       toast.success('Notificação removida');
     },
+    onError: (err) => toast.error(err instanceof Error ? err.message : 'Falha ao remover'),
   });
 
-  return { items: list.data ?? [], loading: list.isLoading, upsert, remove };
+  return {
+    items: list.data ?? [],
+    loading: list.isLoading,
+    erro: list.error,
+    recarregar: list.refetch,
+    upsert,
+    remove,
+  };
 }
 
 // ============================================================
@@ -414,13 +445,20 @@ export function useSlackRagSources() {
 
   const remove = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabaseExternal.from('slack_rag_sources').delete().eq('id', id);
+      const { data, error } = await supabaseExternal
+        .from('slack_rag_sources')
+        .delete()
+        .eq('id', id)
+        .select('id');
       if (error) throw error;
+      // A RLS filtra a linha sem devolver erro: zero linhas = nada foi removido.
+      if (!data?.length) throw new Error('Sem permissão para remover esta fonte');
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: RAG_KEY(workspaceId) });
       toast.success('Fonte removida');
     },
+    onError: (err) => toast.error(err instanceof Error ? err.message : 'Falha ao remover'),
   });
 
   const sync = useMutation({

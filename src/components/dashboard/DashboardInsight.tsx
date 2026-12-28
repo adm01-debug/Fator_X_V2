@@ -1,17 +1,26 @@
+import { useQuery } from '@tanstack/react-query';
 import { Sparkles } from 'lucide-react';
+import { countTraceErrors } from '@/services/dashboardService';
 
 interface InsightProps {
   agents: Array<{ status: string | null; name: string }>;
   usageStats: { totalCost: number; totalRequests: number; avgLatency: number; totalTokens: number } | null;
-  recentTraces: Array<{ level: string | null; event: string | null }>;
+  /** Amostra da lista da página. A conclusão sobre erros vem da contagem, não daqui. */
+  recentTraces?: Array<{ level: string | null; event: string | null }>;
 }
 
-export function DashboardInsight({ agents, usageStats, recentTraces }: InsightProps) {
+export function DashboardInsight({ agents, usageStats }: InsightProps) {
+  // Falhou ou ainda não chegou: `contagem` fica vazia e nada é afirmado sobre erros.
+  const { data: contagem } = useQuery({
+    queryKey: ['dashboard-trace-errors', 24],
+    queryFn: () => countTraceErrors(24),
+    staleTime: 60_000,
+  });
   const insights: Array<{ icon: string; text: string; type: 'info' | 'warning' | 'success' }> = [];
 
-  const errorTraces = recentTraces.filter(t => t.level === 'error' || t.level === 'critical');
-  if (errorTraces.length > 0) {
-    insights.push({ icon: '⚠️', text: `${errorTraces.length} erro${errorTraces.length > 1 ? 's' : ''} detectado${errorTraces.length > 1 ? 's' : ''} recentemente — verifique o Monitoramento para detalhes.`, type: 'warning' });
+  const erros = contagem?.erros ?? 0;
+  if (erros > 0) {
+    insights.push({ icon: '⚠️', text: `${erros} erro${erros > 1 ? 's' : ''} detectado${erros > 1 ? 's' : ''} nas últimas 24 horas — verifique o Monitoramento para detalhes.`, type: 'warning' });
   }
   if (usageStats && usageStats.avgLatency > 2000) {
     insights.push({ icon: '🐢', text: `Latência média de ${usageStats.avgLatency}ms está acima do ideal. Considere otimizar prompts ou trocar de modelo.`, type: 'warning' });
@@ -21,8 +30,8 @@ export function DashboardInsight({ agents, usageStats, recentTraces }: InsightPr
     insights.push({ icon: '📝', text: `Você tem ${draftAgents.length} agentes em rascunho. Considere finalizá-los ou arquivar os que não serão usados.`, type: 'info' });
   }
   const productionAgents = agents.filter(a => a.status === 'production' || a.status === 'monitoring');
-  if (productionAgents.length > 0 && errorTraces.length === 0) {
-    insights.push({ icon: '✅', text: `${productionAgents.length} agente${productionAgents.length > 1 ? 's' : ''} em produção operando sem erros. Tudo funcionando bem!`, type: 'success' });
+  if (productionAgents.length > 0 && contagem && contagem.total > 0 && erros === 0) {
+    insights.push({ icon: '✅', text: `${productionAgents.length} agente${productionAgents.length > 1 ? 's' : ''} em produção e nenhum erro nas ${contagem.total} execuções registradas nas últimas 24 horas.`, type: 'success' });
   }
   if (usageStats && usageStats.totalCost > 50) {
     insights.push({ icon: '💰', text: `Custo de $${usageStats.totalCost.toFixed(2)} nos últimos 30 dias. Confira o Faturamento para detalhes por agente.`, type: 'info' });

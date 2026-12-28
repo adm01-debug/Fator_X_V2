@@ -77,6 +77,10 @@ const DEFAULT_EVAL_METRICS: EvalMetric[] = [
   },
 ];
 
+/** Métrica que a bateria não mediu aparece como ausente, não como zero. */
+const medida = (valor: number | undefined, formata: (v: number) => string) =>
+  valor == null ? 'Sem medição' : formata(valor);
+
 export function TestingModule() {
   const agent = useAgentBuilderStore((s) => s.agent);
   const updateAgent = useAgentBuilderStore((s) => s.updateAgent);
@@ -211,9 +215,13 @@ export function TestingModule() {
                 <div>
                   <p className="text-meta font-bold">Ready for Production?</p>
                   <p className="text-meta text-muted-foreground">
-                    {statusCounts.failed > 0 ? '⛔ Bloqueado por falhas críticas.' : 
-                     agent.test_cases.length < 5 ? '⚠️ Mínimo de 5 testes recomendado.' : 
-                     '✅ Pronto para deploy.'}
+                    {statusCounts.failed > 0
+                      ? '⛔ Bloqueado por falhas críticas.'
+                      : agent.test_cases.length < 5
+                        ? '⚠️ Mínimo de 5 testes recomendado.'
+                        : statusCounts.passed < agent.test_cases.length
+                          ? `⏳ ${agent.test_cases.length - statusCounts.passed} teste(s) ainda sem aprovação.`
+                          : '✅ Pronto para deploy.'}
                   </p>
                 </div>
               </div>
@@ -386,17 +394,17 @@ export function TestingModule() {
           <SectionTitle
             icon="📈"
             title="Últimos Resultados"
-            subtitle={`Executado em ${agent.last_test_results.timestamp}`}
+            subtitle={`Executado em ${new Date(agent.last_test_results.timestamp).toLocaleString('pt-BR')}`}
           />
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
             {[
-              { label: 'Acurácia', value: `${agent.last_test_results.accuracy}%` },
-              { label: 'Safety', value: `${agent.last_test_results.safety_score}%` },
-              { label: 'Latência P95', value: `${agent.last_test_results.latency_p95}ms` },
-              { label: 'Alucinação', value: `${agent.last_test_results.hallucination_rate}%` },
+              { label: 'Acurácia', value: medida(agent.last_test_results.accuracy, (v) => `${v}%`) },
+              { label: 'Safety', value: medida(agent.last_test_results.safety_score, (v) => `${v}%`) },
+              { label: 'Latência P95', value: medida(agent.last_test_results.latency_p95, (v) => `${v}ms`) },
+              { label: 'Alucinação', value: medida(agent.last_test_results.hallucination_rate, (v) => `${v}%`) },
               {
                 label: 'Custo/Interação',
-                value: `$${agent.last_test_results.cost_per_interaction}`,
+                value: medida(agent.last_test_results.cost_per_interaction, (v) => `$${v}`),
               },
             ].map((item) => (
               <div

@@ -233,10 +233,12 @@ export async function revokeWebhook(id: string): Promise<WebhookEndpoint> {
  * servidor (o `webhook_rotate_secret` so devolve o valor para quem e admin do workspace), e o grant de
  * SELECT/UPDATE da coluna `secret` fica revogado para `authenticated`.
  */
-export async function regenerateSecret(id: string): Promise<{ rotated: true }> {
-  const { error } = await rpcCall('webhook_rotate_secret', { p_webhook_id: id });
+export async function regenerateSecret(id: string): Promise<{ rotated: true; secret: string }> {
+  const { data, error } = await rpcCall('webhook_rotate_secret', { p_webhook_id: id });
   if (error) throw error;
-  return { rotated: true };
+  if (typeof data !== 'string' || !data) throw new Error('O servidor não devolveu o novo segredo');
+  // O valor volta uma única vez, para configurar quem envia; não é guardado no cliente.
+  return { rotated: true, secret: data };
 }
 
 export async function deleteWebhook(id: string): Promise<void> {

@@ -2,10 +2,11 @@ import { useEffect, useState, useCallback } from "react";
 import { useWorkspaceId } from "@/hooks/use-data";
 import {
   listBusinessSystems,
-  listSystemTests,
+  listTestsOfSystems,
   recordBcpTest,
 } from "@/services/bcpService";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { QueryErrorState } from "@/components/shared/QueryErrorState";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -58,10 +59,12 @@ const TEST_LABELS: Record<TestType, string> = {
 };
 
 export default function BCPTestRunsPage() {
-  const { data: workspaceId } = useWorkspaceId();
+  const workspaceQuery = useWorkspaceId();
+  const workspaceId = workspaceQuery.data;
   const [runs, setRuns] = useState<BCPRun[]>([]);
   const [systems, setSystems] = useState<System[]>([]);
   const [loading, setLoading] = useState(true);
+  const [erroDeCarga, setErroDeCarga] = useState<unknown>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [form, setForm] = useState({
     system_id: "",
@@ -78,14 +81,16 @@ export default function BCPTestRunsPage() {
   const load = useCallback(async () => {
     if (!workspaceId) return;
     setLoading(true);
-    const [sys, r] = await Promise.all([
-      listBusinessSystems(workspaceId),
-      listSystemTests(workspaceId),
-    ]);
-    setSystems(sys.map((s) => ({ id: s.id, name: s.name, rto_minutes: s.rto_minutes, rpo_minutes: s.rpo_minutes })));
-    const sysIds = new Set(sys.map((s) => s.id));
-    setRuns(r.filter((run) => sysIds.has(run.system_id)));
-    setLoading(false);
+    setErroDeCarga(null);
+    try {
+      const sys = await listBusinessSystems(workspaceId);
+      setSystems(sys.map((s) => ({ id: s.id, name: s.name, rto_minutes: s.rto_minutes, rpo_minutes: s.rpo_minutes })));
+      setRuns(await listTestsOfSystems(sys.map((s) => s.id)));
+    } catch (e) {
+      setErroDeCarga(e);
+    } finally {
+      setLoading(false);
+    }
   }, [workspaceId]);
 
   useEffect(() => {
@@ -138,6 +143,9 @@ export default function BCPTestRunsPage() {
   };
 
   const sysMap = new Map(systems.map((s) => [s.id, s]));
+  const erro = workspaceQuery.isError ? workspaceQuery.error : erroDeCarga;
+  // Sem leitura não há contagem: zero só quando o banco respondeu.
+  const contagem = (n: number) => (loading || erro ? "—" : n);
   const stats = {
     total: runs.length,
     passed: runs.filter((r) => r.success).length,
@@ -158,7 +166,7 @@ export default function BCPTestRunsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Total de Testes</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-semibold">{stats.total}</p>
+            <p className="text-2xl font-semibold">{contagem(stats.total)}</p>
           </CardContent>
         </Card>
         <Card>
@@ -166,7 +174,7 @@ export default function BCPTestRunsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Aprovados</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-semibold text-primary">{stats.passed}</p>
+            <p className="text-2xl font-semibold text-primary">{contagem(stats.passed)}</p>
           </CardContent>
         </Card>
         <Card>
@@ -174,7 +182,7 @@ export default function BCPTestRunsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Falharam</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-semibold text-destructive">{stats.failed}</p>
+            <p className="text-2xl font-semibold text-destructive">{contagem(stats.failed)}</p>
           </CardContent>
         </Card>
         <Card>
@@ -182,7 +190,7 @@ export default function BCPTestRunsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Gaps Identificados</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-semibold">{stats.gaps}</p>
+            <p className="text-2xl font-semibold">{contagem(stats.gaps)}</p>
           </CardContent>
         </Card>
       </div>
@@ -202,7 +210,13 @@ export default function BCPTestRunsPage() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          {loading ? (
+          {erro ? (
+            <QueryErrorState
+              error={erro}
+              onRetry={() => void (workspaceQuery.isError ? workspaceQuery.refetch() : load())}
+              title="Não foi possível carregar os testes de continuidade"
+            />
+          ) : loading ? (
             <p className="text-body-sm text-muted-foreground">Carregando…</p>
           ) : runs.length === 0 ? (
             <p className="text-body-sm text-muted-foreground text-center py-8">

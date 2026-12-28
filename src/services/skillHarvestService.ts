@@ -599,6 +599,32 @@ export async function runHarvestAllBatches(
   return batches;
 }
 
+/** Quantos candidatos existem com os mesmos filtros da lista, sem o teto da página. */
+export async function contarCandidatos(filters: CandidateFilters = {}): Promise<number> {
+  let query = supabaseExternal
+    .from('skill_harvest_candidates')
+    .select('id', { count: 'exact', head: true });
+
+  if (filters.status && filters.status !== 'all') query = query.eq('status', filters.status);
+  if (filters.department && filters.department !== 'all')
+    query = query.eq('department', filters.department);
+  if (typeof filters.minQuality === 'number')
+    query = query.gte('quality_score', filters.minQuality);
+  if (filters.search?.trim()) {
+    const term = filters.search.trim().replace(/[%,]/g, '');
+    query = query.or(
+      `name.ilike.%${term}%,description.ilike.%${term}%,source_repo.ilike.%${term}%`,
+    );
+  }
+
+  const { count, error } = await query;
+  if (error) {
+    logger.error('Falha ao contar candidatos de harvest', { error: error.message });
+    throw new Error(error.message);
+  }
+  return count ?? 0;
+}
+
 export async function listCandidates(filters: CandidateFilters = {}): Promise<HarvestCandidate[]> {
   let query = supabaseExternal
     .from('skill_harvest_candidates')

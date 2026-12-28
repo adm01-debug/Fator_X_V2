@@ -10,6 +10,7 @@
  * vez de contar para uma versão que não rodou.
  */
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+import { configDoAgente } from '../_shared/agentConfig.ts';
 
 export interface Mensagem {
   role: string;
@@ -112,7 +113,7 @@ export async function carregarAgenteDaChamada(
     .eq('id', agentId)
     .maybeSingle();
   if (error) console.error('llm-gateway: agente da chamada não lido:', error.message);
-  return (data as AgenteDaChamada | null) ?? null;
+  return data ? ({ ...data, config: configDoAgente(data.config) } as AgenteDaChamada) : null;
 }
 
 async function sortearExperimento(
@@ -202,7 +203,8 @@ export async function escolherVariante(
     const { estavel, canary } = separarVersoes((data ?? []) as VersaoDoAgente[]);
     const escolhida = canary && caiNoCanary(pedido.usuario, trafego) ? canary : estavel;
     if (!escolhida) return comoVeio;
-    const prompt = texto(escolhida.config?.system_prompt) || texto(escolhida.system_prompt);
+    const prompt =
+      texto(configDoAgente(escolhida.config).system_prompt) || texto(escolhida.system_prompt);
     const mensagens = trocarPrompt(pedido.mensagens, atual, prompt);
     if (!mensagens) return comoVeio;
     return {
