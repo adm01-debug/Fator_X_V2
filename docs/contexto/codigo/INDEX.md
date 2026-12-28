@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `bcdbf2554b84419e61a494a75b32d65eb38bb507` (2026-12-28T19:36:39Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b1bafe062b7403574f68e68473befdb38eb583fe` (2026-12-28T22:21:53Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1730), SQL (457), Markdown (201), JavaScript (94), JSON (35), YAML (22), Shell (11), Python (5)
+- linguagens: TypeScript (1732), SQL (457), Markdown (201), JavaScript (94), JSON (35), YAML (22), Shell (11), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2590 |
-| arquivos_codigo | 1828 |
-| linhas_codigo | 392942 |
+| arquivos_total | 2592 |
+| arquivos_codigo | 1830 |
+| linhas_codigo | 393189 |
 | rotas | 153 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 307 |
 | migrations | 452 |
 | cron_jobs | 48 |
-| testes | 508 |
+| testes | 510 |
 | workflows | 16 |
 | scripts | 67 |
 | docs_md | 201 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (538), src/pages (141), src/App.tsx (1)
 - hooks: src/hooks (45), src/components (9), src/services (9)
 - servicos_logica: src/services (186), src/lib (110), src/stores (12)
-- testes: co-localizado (*.test) (444), outro (43), e2e/ (9)
+- testes: co-localizado (*.test) (446), outro (43), e2e/ (9)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (25), scripts/inventario (4), scripts/maintenance (4)
@@ -426,7 +426,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - env de integração (só nomes): ANTHROPIC_API_KEY, COHERE_API_KEY, CRON_SECRET, DEEPSEEK_API_KEY, GITHUB_API_KEY, GITHUB_TOKEN, GOOGLE_MAPS_API_KEY, HERMES_API_KEY, HF_API_TOKEN, HUGGINGFACE_API_KEY, LOVABLE_API_KEY, MAPBOX_ACCESS_TOKEN, OPENAI_API_KEY, OPENCLAW_API_TOKEN, OPENCLAW_WEBHOOK_SECRET, OPENROUTER_API_KEY, PROMO_EVENTOS_WEBHOOK_SECRETS, RESEND_API_KEY, SLACK_ALERT_WEBHOOK_URL, SLACK_BOT_TOKEN, SLACK_DISPATCH_SECRET, SLACK_NOTIFY_SECRET, SLACK_SIGNING_SECRET, VITE_LANGFUSE_SECRET_KEY, VITE_SENTRY_DSN, WHATSAPP_API_KEY, WHATSAPP_API_URL, WHATSAPP_EVOLUTION_TOKEN, WHATSAPP_INSTANCE, WHATSAPP_META_APP_SECRET, WHATSAPP_TWILIO_AUTH_TOKEN, WHATSAPP_ZAPI_TOKEN
 
 ## Permissões / papéis
-- papéis no código: user (65), system (44), button (41), status (33), alert (23), assistant (15), group (11), admin (10), radio (10), radiogroup (10), tab (7), tablist (7), dialog (6), listbox (6), option (6), img (5), progressbar (5), region (4), agent (2), anon (2), combobox (2), editor (2), log (2), navigation (2), searchbox (2), service_role (2), textbox (2), agent_editor (1), agente (1), alertdialog (1), article (1), ausente (1), authenticated (1), banner (1), colaborador (1), finance (1), link (1), list (1), logistics (1), manager (1), menuitem (1), owner (1), presentation (1), purchasing (1), sales (1), separator (1), string (1), sup (1), superadmin (1), support (1), switch (1), tool (1), toolbar (1), viewer (1), workspace_admin (1)
+- papéis no código: user (65), system (44), button (41), status (33), alert (24), assistant (15), group (11), admin (10), radio (10), radiogroup (10), tab (7), tablist (7), dialog (6), listbox (6), option (6), img (5), progressbar (5), region (4), agent (2), anon (2), combobox (2), editor (2), log (2), navigation (2), searchbox (2), service_role (2), textbox (2), agent_editor (1), agente (1), alertdialog (1), article (1), ausente (1), authenticated (1), banner (1), colaborador (1), finance (1), link (1), list (1), logistics (1), manager (1), menuitem (1), owner (1), presentation (1), purchasing (1), sales (1), separator (1), string (1), sup (1), superadmin (1), support (1), switch (1), tool (1), toolbar (1), viewer (1), workspace_admin (1)
 - enums de papel: nenhum
 - guards: src/components/agent-builder/GuardrailsConfig.tsx, src/components/agent-builder/GuardrailsPolicyEditor.tsx, src/components/agent-builder/modules/GuardrailsModule.tsx, src/components/agents/versioning/GuardrailsDiffPanel.tsx, src/components/rbac/AccessControl.tsx, src/components/rbac/ProtectedRoute.tsx, src/components/security/GuardrailPolicies.tsx, src/components/security/GuardrailsLibrary.tsx, src/components/security/GuardrailsSimulator.tsx · rotas protegidas: 46 · públicas: /, /*, /a2a, /ab-test, /agent-evals, /agent-experiments, /agent-sessions, /agents, /agents/:id, /agents/:id/alerts, /agents/:id/traces, /agents/:id/versions, /agents/:id/versions/v/:versionId, /agents/installed-skills, /agents/new, /agents/swarm, /agents/templates, /agents/workflows, /ai-studio, /arena, /automation, /brain, /builder/:id, /chat, /chat/:agentId, /cost-optimizer, /cost-simulator, /creditos-ia, /crm, /data-storage, /datahub, /debugger, /docs/partitioning, /docs/typography, /email-triggers, /entity-resolution, /evaluations, /fine-tuning, /graph-executions, /help/:slug, /help/:slug/:articleSlug, /help/:slug/forum, /help/:slug/forum/:threadId, /knowledge, /knowledge-decay, /knowledge-graph, /knowledge-management, /knowledge-management/article/:id, /llm-cost-by-caller, /marketplace-pro, /mcp-servers, /memory, /mobile-sdk, /monitoring, /monitoring/metrics, /nlp, /observability, /observability/cost-anomalies, /observability/game-days, /observability/game-days/:id/live, /observability/oncall, /observability/playbooks, /observability/postmortems, /observability/postmortems/:id, /observability/slo, /observability/synthetic, /openclaw, /openclaw/templates, /oracle, /orchestration, /portal/agente, /prompts, /prompts/:id, /prompts/experiments, /replay, /reset-password, /routing, /schema-dictionary, /search, /security/chaos-experiments, /share/n, /simulation, /skills, /skills/audit, /skills/composer, /skills/library, /smolagent, /super-cerebro/e2ee-simulacao, /synthetic-data, /system-jobs, /tools, /traces, /vision, /voice, /voice-agents, /voice-telephony, /webhook-events, /widget-builder, /workflows
 - feature flags: ENABLE_AUTO_CLASSIFY, ENABLE_HF_RERANKER, ENABLE_LANGUAGE_DETECTION, ENABLE_ML_INJECTION_CHECK, ENABLE_TOXICITY_CHECK, ENABLE_AGENTIC_GUARDRAIL, ENABLE_EMOTION_DETECTION, ENABLE_HALLUCINATION_CHECK, ENABLE_HF_EMBEDDINGS, ENABLE_KEYPHRASE_EXTRACTION, ENABLE_OUTPUT_TOXICITY, ENABLE_PII_ML, FEATURE_X, nova-tela, novo-inbox
@@ -449,8 +449,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 20458 nós · 50473 arestas · 1641 comunidades · grafo do commit `bcdbf255`
-- comunidades maiores: App.tsx (316), lucide-react (281), card.tsx (260), mod.ts (235), react (224), select.tsx (196), ref_node_fs (184), authenticateRequest (167), SuperCerebroPage.tsx (154), 7. Achados por tela (143), vitest (137), llm-gateway/index.ts (130)
+- 20473 nós · 50511 arestas · 1635 comunidades · grafo do commit `b1bafe06`
+- comunidades maiores: react (343), input.tsx (336), lucide-react (302), vitest (243), mod.ts (238), Button (204), authenticateRequest (185), ref_node_url (145), 7. Achados por tela (143), logger.ts (136), cn (129), @testing-library/react (127)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), useWorkspaceId() (src/hooks/use-data.ts), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCerebroStore (src/stores/cerebroStore.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -606,6 +606,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-28 `b1bafe0` fix(telas): execução de código, servidores MCP e instalação de skill (#679)
 - 2026-12-28 `bcdbf25` fix(db): ajuste de funções internas de acesso [banco] (#690)
 - 2026-12-28 `004d856` chore: inventario do estado real [auto] (#698)
 - 2026-12-28 `8568078` chore: atualiza o grafo do Graphify [auto] (#697)
@@ -620,7 +621,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-25 `d341078` fix(ui): aplica a Onda 1 do plano de auditoria de design (E001-E023) (#655)
 - 2026-12-25 `dd191c1` feat: resgata o lote orfao de agentes e liga cada peca ao produto (#649)
 - 2026-12-25 `cd9c74b` fix(sentry): tira a gravação de tela e impede que dado de pessoa saia para o Sentry (#653)
-- 2026-12-25 `a46ba3f` feat(fatos): aba Fatos lê a contagem do Singu pela RPC fator_x_resumo_institucional (#648)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "bcdbf2554b84419e61a494a75b32d65eb38bb507",
+  "sha": "b1bafe062b7403574f68e68473befdb38eb583fe",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-28 19:42 UTC",
-  "files_total": 2598,
-  "code_files": 2284,
-  "code_lines": 446125
+  "generated_at": "2026-12-28 22:28 UTC",
+  "files_total": 2600,
+  "code_files": 2286,
+  "code_lines": 446372
  },
  "version": "1.3.2",
- "facts_hash": "184bd22bdff2448f",
+ "facts_hash": "64eeb92cca080415",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -286,8 +286,8 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 928,
-   ".tsx": 800,
+   ".ts": 929,
+   ".tsx": 801,
    ".sql": 457,
    ".mjs": 87,
    ".js": 5,
@@ -61515,7 +61515,9 @@
      "alerts",
      "code_executions",
      "restore_field_presets",
-     "user_filter_preferences"
+     "user_filter_preferences",
+     "workspace_members",
+     "workspaces"
     ],
     "invokes_transitive": [
      "code-interpreter-execute",
@@ -61524,7 +61526,7 @@
     "rpc_transitive": [
      "is_user_locked_out"
     ],
-    "deps_count": 90
+    "deps_count": 94
    },
    {
     "path": "",
@@ -61590,10 +61592,11 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [
+     "increment_skill_installs",
      "learn_agent_skill",
      "record_agent_skill_outcome"
     ],
-    "deps_count": 24
+    "deps_count": 25
    },
    {
     "path": "",
@@ -62172,13 +62175,26 @@
     "file": "src/pages/CodeInterpreterPage.tsx",
     "component": "CodeInterpreterPage",
     "tables_transitive": [
-     "code_executions"
+     "agent_traces",
+     "agent_usage",
+     "agent_versions",
+     "agents",
+     "alerts",
+     "code_executions",
+     "user_roles",
+     "workspace_members",
+     "workspaces"
     ],
     "invokes_transitive": [
      "code-interpreter-execute"
     ],
-    "rpc_transitive": [],
-    "deps_count": 20
+    "rpc_transitive": [
+     "check_auth_security",
+     "get_my_2fa_status",
+     "is_mfa_valid_for_role",
+     "record_auth_attempt"
+    ],
+    "deps_count": 26
    },
    {
     "path": "",
@@ -69899,7 +69915,7 @@
   {
    "module": "src/components",
    "files": 577,
-   "lines": 112589,
+   "lines": 112609,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -70568,7 +70584,7 @@
   {
    "module": "src/pages",
    "files": 141,
-   "lines": 59474,
+   "lines": 59471,
    "tables": [
     "agent_installed_skills",
     "agent_workflow_runs",
@@ -70758,7 +70774,7 @@
   {
    "module": "src/services",
    "files": 187,
-   "lines": 38150,
+   "lines": 38157,
    "tables": [
     "access_blocked_log",
     "agent_daily_metrics",
@@ -71156,8 +71172,8 @@
   },
   {
    "module": "src/test",
-   "files": 433,
-   "lines": 52903,
+   "files": 435,
+   "lines": 53126,
    "tables": [
     "chunks",
     "documents",
@@ -71294,6 +71310,7 @@
     "src/test/chat-message-bubble.test.tsx",
     "src/test/chat-thread-service.test.ts",
     "src/test/cobertura-embedding-sem-cron.test.ts",
+    "src/test/code-interpreter-workspace.test.ts",
     "src/test/cofre-credencial-com-dono.test.ts",
     "src/test/colunas-tipadas.test.ts",
     "src/test/compliance-sem-nota-inventada.test.tsx",
@@ -71303,8 +71320,7 @@
     "src/test/context-tiers-lotes.test.ts",
     "src/test/context-tiers.test.ts",
     "src/test/cors-dev-em-producao-contrato.test.ts",
-    "src/test/cors-sem-curinga-subdominio.test.ts",
-    "src/test/cost-anomaly-service.test.ts"
+    "src/test/cors-sem-curinga-subdominio.test.ts"
    ]
   },
   {
@@ -71830,9 +71846,6 @@
      "src/services/skillbookAuditService.ts",
      "src/services/skillsRegistryService.ts",
      "supabase/functions/_shared/skills.ts"
-    ],
-    "insert": [
-     "src/pages/AgentInstalledSkillsPage.tsx"
     ],
     "delete": [
      "src/pages/AgentInstalledSkillsPage.tsx",
@@ -81598,6 +81611,26 @@
    {
     "file": "src/components/evaluations/RAGASMetricsPanel.tsx",
     "msg": "Workspace não encontrado"
+   },
+   {
+    "file": "src/components/integrations/MCPServerManager.tsx",
+    "msg": " className="
+   },
+   {
+    "file": "src/components/integrations/MCPServerManager.tsx",
+    "msg": "Erro ao adicionar MCP server: ${mensagem(err)}"
+   },
+   {
+    "file": "src/components/integrations/MCPServerManager.tsx",
+    "msg": "Erro ao carregar MCP servers: ${mensagem(err)}"
+   },
+   {
+    "file": "src/components/integrations/MCPServerManager.tsx",
+    "msg": "Erro ao reconectar MCP server: ${mensagem(err)}"
+   },
+   {
+    "file": "src/components/integrations/MCPServerManager.tsx",
+    "msg": "Erro ao remover MCP server: ${mensagem(err)}"
    },
    {
     "file": "src/components/integrations/MigracaoCrmLegado.tsx",
@@ -103957,8 +103990,8 @@
    {
     "file": "src/components/integrations/MCPServerManager.tsx",
     "field": "status",
-    "value": "disconnected",
-    "kind": "escreve"
+    "value": "error",
+    "kind": "compara"
    },
    {
     "file": "src/components/integrations/MCPServerManager.tsx",
@@ -118619,6 +118652,22 @@
     "name": "mostra o erro do skillbook em vez de tela vazia"
    },
    {
+    "file": "src/test/agent-installed-skills-page.test.tsx",
+    "name": "AgentInstalledSkillsPage — instalar do catálogo"
+   },
+   {
+    "file": "src/test/agent-installed-skills-page.test.tsx",
+    "name": "instala pelo serviço de skills (que carimba a linha)"
+   },
+   {
+    "file": "src/test/agent-installed-skills-page.test.tsx",
+    "name": "avisa quando a skill já estava instalada"
+   },
+   {
+    "file": "src/test/agent-installed-skills-page.test.tsx",
+    "name": "mostra a recusa do banco"
+   },
+   {
     "file": "src/test/agent-routing.test.ts",
     "name": "summarizeRoutes (pure function)"
    },
@@ -120429,6 +120478,22 @@
    {
     "file": "src/test/cobertura-embedding-sem-cron.test.ts",
     "name": "os três estados de carregamento continuam na tela"
+   },
+   {
+    "file": "src/test/code-interpreter-workspace.test.ts",
+    "name": "codeInterpreterService — workspace_id"
+   },
+   {
+    "file": "src/test/code-interpreter-workspace.test.ts",
+    "name": "execute envia o workspace ativo"
+   },
+   {
+    "file": "src/test/code-interpreter-workspace.test.ts",
+    "name": "execute respeita o workspace informado"
+   },
+   {
+    "file": "src/test/code-interpreter-workspace.test.ts",
+    "name": "streamExecute envia o workspace ativo"
    },
    {
     "file": "src/test/cofre-credencial-com-dono.test.ts",
@@ -125485,6 +125550,30 @@
    {
     "file": "src/test/mcp-reconnect.test.ts",
     "name": "grava error com a mensagem quando o connect rejeita"
+   },
+   {
+    "file": "src/test/mcp-server-manager.test.tsx",
+    "name": "MCPServerManager"
+   },
+   {
+    "file": "src/test/mcp-server-manager.test.tsx",
+    "name": "adiciona pelo registro e limpa o formulário"
+   },
+   {
+    "file": "src/test/mcp-server-manager.test.tsx",
+    "name": "mostra a recusa do banco e mantém o formulário preenchido"
+   },
+   {
+    "file": "src/test/mcp-server-manager.test.tsx",
+    "name": "avisa quando o servidor é salvo mas a conexão falha"
+   },
+   {
+    "file": "src/test/mcp-server-manager.test.tsx",
+    "name": "remove pelo registro e mostra o erro quando a remoção falha"
+   },
+   {
+    "file": "src/test/mcp-server-manager.test.tsx",
+    "name": "falha de leitura não vira lista vazia"
    },
    {
     "file": "src/test/memoria-prob-hit.test.tsx",
@@ -153076,6 +153165,7 @@
       "compara:src/components/agents/detail/ErrorAnalysisPanel.tsx",
       "compara:src/components/chat/ChatComposer.tsx",
       "compara:src/components/datahub/ConnectionCard.tsx",
+      "compara:src/components/integrations/MCPServerManager.tsx",
       "compara:src/components/monitoring/SpanTreeView.tsx",
       "compara:src/components/monitoring/TracingPanel.tsx",
       "compara:src/components/oracle/ResearchHistoryPanel.tsx",
@@ -153457,7 +153547,6 @@
      "disconnected": [
       "compara:src/components/datahub/ConnectionCard.tsx",
       "escreve:src/components/datahub/ConnectionCard.tsx",
-      "escreve:src/components/integrations/MCPServerManager.tsx",
       "escreve:supabase/functions/openclaw-webhook/index.ts"
      ],
      "hibernated": [
@@ -179076,15 +179165,22 @@
   },
   "src/components/integrations/MCPServerManager.tsx": {
    "path": "src/components/integrations/MCPServerManager.tsx",
-   "lines": 179,
+   "lines": 199,
    "exports": [
     "function MCPServerManager"
+   ],
+   "errors": [
+    " className=",
+    "Erro ao adicionar MCP server: ${mensagem(err)}",
+    "Erro ao carregar MCP servers: ${mensagem(err)}",
+    "Erro ao reconectar MCP server: ${mensagem(err)}",
+    "Erro ao remover MCP server: ${mensagem(err)}"
    ],
    "status_values": [
     {
      "field": "status",
-     "value": "disconnected",
-     "kind": "escreve"
+     "value": "error",
+     "kind": "compara"
     },
     {
      "field": "status",
@@ -179092,7 +179188,7 @@
      "kind": "compara"
     }
    ],
-   "doc": "MCP Server Manager — Registrar, conectar e testar MCP servers. Uses fromTable() since mcp_servers is not in generated types."
+   "doc": "MCP Server Manager — Registrar, conectar e testar MCP servers. A listagem usa fromTable(); adicionar, remover e reconectar passam pelo registro MCP."
   },
   "src/components/integrations/MigracaoCrmLegado.tsx": {
    "path": "src/components/integrations/MigracaoCrmLegado.tsx",
@@ -190726,7 +190822,7 @@
   },
   "src/pages/AgentInstalledSkillsPage.tsx": {
    "path": "src/pages/AgentInstalledSkillsPage.tsx",
-   "lines": 696,
+   "lines": 693,
    "exports": [
     "function AgentInstalledSkillsPage"
    ],
@@ -190742,10 +190838,6 @@
     {
      "table": "skill_registry",
      "op": "select"
-    },
-    {
-     "table": "agent_installed_skills",
-     "op": "insert"
     },
     {
      "table": "agent_installed_skills",
@@ -197721,7 +197813,7 @@
   },
   "src/services/codeInterpreterService.ts": {
    "path": "src/services/codeInterpreterService.ts",
-   "lines": 120,
+   "lines": 127,
    "exports": [
     "type CodeRuntime",
     "interface CodeExecution",
@@ -208230,12 +208322,16 @@
   },
   "src/test/agent-installed-skills-page.test.tsx": {
    "path": "src/test/agent-installed-skills-page.test.tsx",
-   "lines": 150,
+   "lines": 214,
    "is_test": true,
    "tests": [
     "AgentInstalledSkillsPage — skills aprendidas",
     "mostra o skillbook do agente escolhido, com confiança e taxa de acerto",
-    "mostra o erro do skillbook em vez de tela vazia"
+    "mostra o erro do skillbook em vez de tela vazia",
+    "AgentInstalledSkillsPage — instalar do catálogo",
+    "instala pelo serviço de skills (que carimba a linha)",
+    "avisa quando a skill já estava instalada",
+    "mostra a recusa do banco"
    ]
   },
   "src/test/agent-routing.test.ts": {
@@ -209245,6 +209341,21 @@
     "os três estados de carregamento continuam na tela"
    ],
    "uses_service_role": true
+  },
+  "src/test/code-interpreter-workspace.test.ts": {
+   "path": "src/test/code-interpreter-workspace.test.ts",
+   "lines": 55,
+   "is_test": true,
+   "doc": "L01-109: a RLS `code_executions_member_insert` recusa linha sem workspace_id. O serviço tem de mandar o workspace ativo quando a tela não informa nenhum.",
+   "tests": [
+    "codeInterpreterService — workspace_id",
+    "execute envia o workspace ativo",
+    "execute respeita o workspace informado",
+    "streamExecute envia o workspace ativo"
+   ],
+   "side_effects": [
+    "invoke("
+   ]
   },
   "src/test/cofre-credencial-com-dono.test.ts": {
    "path": "src/test/cofre-credencial-com-dono.test.ts",
@@ -211835,6 +211946,20 @@
     "reconnectMCPServer",
     "grava connected e as tools quando o connect resolve",
     "grava error com a mensagem quando o connect rejeita"
+   ]
+  },
+  "src/test/mcp-server-manager.test.tsx": {
+   "path": "src/test/mcp-server-manager.test.tsx",
+   "lines": 104,
+   "is_test": true,
+   "doc": "L03-038: adicionar/remover MCP server passa pelo registro (que carimba o inquilino) e toda falha aparece na tela em vez de sumir.",
+   "tests": [
+    "MCPServerManager",
+    "adiciona pelo registro e limpa o formulário",
+    "mostra a recusa do banco e mantém o formulário preenchido",
+    "avisa quando o servidor é salvo mas a conexão falha",
+    "remove pelo registro e mostra o erro quando a remoção falha",
+    "falha de leitura não vira lista vazia"
    ]
   },
   "src/test/memoria-prob-hit.test.tsx": {
@@ -229645,10 +229770,24 @@
   }
  },
  "git": {
-  "sha": "bcdbf2554b84419e61a494a75b32d65eb38bb507",
+  "sha": "b1bafe062b7403574f68e68473befdb38eb583fe",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "b1bafe0",
+    "date": "2026-12-28",
+    "author": "adm01-debug",
+    "subject": "fix(telas): execução de código, servidores MCP e instalação de skill (#679)",
+    "files": [
+     "src/components/integrations/MCPServerManager.tsx",
+     "src/pages/AgentInstalledSkillsPage.tsx",
+     "src/services/codeInterpreterService.ts",
+     "src/test/agent-installed-skills-page.test.tsx",
+     "src/test/code-interpreter-workspace.test.ts",
+     "src/test/mcp-server-manager.test.tsx"
+    ]
+   },
    {
     "sha": "bcdbf25",
     "date": "2026-12-28",
@@ -230688,19 +230827,6 @@
      "supabase/functions/voice-transcribe/index.ts",
      "supabase/functions/widget-proxy/index.ts"
     ]
-   },
-   {
-    "sha": "8e24f84",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "chore: versiona o grafo do Graphify no GitHub (padrão do ecossistema) (#590)",
-    "files": [
-     ".gitignore",
-     "AGENTS.md",
-     "docs/agentes/mapa-repo.md",
-     "graphify-out/GRAPH_REPORT.md",
-     "graphify-out/manifest.json"
-    ]
    }
   ],
   "hot_files": [
@@ -230710,11 +230836,11 @@
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
-    7
+    6
    ],
    [
     "graphify-out/manifest.json",
-    7
+    6
    ],
    [
     "supabase/functions/datahub-query/index.ts",

@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 1320,
- "arestas": 5935,
+ "arestas": 5937,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -14,7 +14,7 @@
   },
   {
    "arquivo": "src/integrations/supabase/externalClient.ts",
-   "importado_por": 232
+   "importado_por": 233
   },
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -50,7 +50,7 @@
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 109
+   "importado_por": 108
   },
   {
    "arquivo": "src/components/shared/PageHeader.tsx",
@@ -94,7 +94,7 @@
   },
   {
    "arquivo": "src/lib/agentService.ts",
-   "importado_por": 51
+   "importado_por": 52
   },
   {
    "arquivo": "src/hooks/use-data.ts",
@@ -137,6 +137,10 @@
    "importado_por": 29
   },
   {
+   "arquivo": "src/services/skillsRegistryService.ts",
+   "importado_por": 28
+  },
+  {
    "arquivo": "supabase/functions/_shared/cors.ts",
    "importado_por": 28
   },
@@ -150,10 +154,6 @@
   },
   {
    "arquivo": "src/hooks/useCurrentWorkspace.ts",
-   "importado_por": 27
-  },
-  {
-   "arquivo": "src/services/skillsRegistryService.ts",
    "importado_por": 27
   },
   {

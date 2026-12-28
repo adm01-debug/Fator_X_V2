@@ -4743,8 +4743,9 @@
    "src/components/ui/select.tsx",
    "src/components/ui/skeleton.tsx",
    "src/components/ui/textarea.tsx",
-   "src/integrations/supabase/client.ts",
-   "src/services/agentEvolutionService.ts"
+   "src/integrations/supabase/externalClient.ts",
+   "src/services/agentEvolutionService.ts",
+   "src/services/skillsRegistryService.ts"
   ],
   "src/pages/AgentMetricsPage.tsx": [
    "src/components/charts/index.ts",
@@ -6742,6 +6743,7 @@
   "src/services/codeInterpreterService.ts": [
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts",
+   "src/lib/agentService.ts",
    "src/lib/logger.ts"
   ],
   "src/services/complianceService.ts": [

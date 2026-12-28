@@ -689,10 +689,12 @@
    "redireciona": null,
    "hooks": [
     "useAgentSLOTargets",
+    "useAuth",
     "useAvisoNotificacao",
     "useCallback",
     "useChartDimensions",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useId",
     "useIsMobile",
@@ -709,8 +711,10 @@
    ],
    "hooks_locais": [
     "useAgentSLOTargets",
+    "useAuth",
     "useAvisoNotificacao",
     "useChartDimensions",
+    "useCurrentWorkspace",
     "useIsMobile",
     "useUnsavedChanges"
    ],
@@ -724,10 +728,17 @@
     "code_executions",
     "model_pricing",
     "restore_field_presets",
-    "user_filter_preferences"
+    "user_filter_preferences",
+    "user_roles",
+    "workspace_members",
+    "workspaces"
    ],
    "rpcs": [
-    "is_user_locked_out"
+    "check_auth_security",
+    "get_my_2fa_status",
+    "is_mfa_valid_for_role",
+    "is_user_locked_out",
+    "record_auth_attempt"
    ],
    "edges": [
     "code-interpreter-execute",
@@ -736,6 +747,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [
+    "admin",
     "alert",
     "button",
     "group",
@@ -748,7 +760,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 99
+   "arquivos_puxados": 104
   },
   {
    "protegida": false,
@@ -1038,6 +1050,7 @@
     "skill_registry"
    ],
    "rpcs": [
+    "increment_skill_installs",
     "learn_agent_skill",
     "record_agent_skill_outcome"
    ],
@@ -1047,7 +1060,7 @@
    "papeis": [
     "alert"
    ],
-   "arquivos_puxados": 26
+   "arquivos_puxados": 27
   },
   {
    "protegida": false,
@@ -2478,30 +2491,50 @@
    "definida_em": "src/App.tsx",
    "redireciona": null,
    "hooks": [
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useIsMobile",
     "useLocation",
+    "useMemo",
     "useNavigate",
     "useState",
     "useUnsavedChanges"
    ],
    "hooks_locais": [
+    "useAuth",
+    "useCurrentWorkspace",
     "useIsMobile",
     "useUnsavedChanges"
    ],
    "tabelas": [
-    "code_executions"
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
+    "agents",
+    "alerts",
+    "code_executions",
+    "user_roles",
+    "workspace_members",
+    "workspaces"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "check_auth_security",
+    "get_my_2fa_status",
+    "is_mfa_valid_for_role",
+    "record_auth_attempt"
+   ],
    "edges": [
     "code-interpreter-execute"
    ],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [],
-   "arquivos_puxados": 22
+   "papeis": [
+    "admin"
+   ],
+   "arquivos_puxados": 28
   },
   {
    "protegida": true,

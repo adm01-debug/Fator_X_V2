@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `bcdbf2554b` · branch `main` · 2026-12-28 19:42 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b1bafe062b` · branch `main` · 2026-12-28 22:28 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1367,13 +1367,13 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `deprecated` | compara | `src/components/agents/AgentCard.tsx`<br>`src/components/shared/NotificationsDrawer.tsx` |
 | `status` | `desconhecido` | escreve | `src/lib/skills/promptEvidenceLedger.ts` |
 | `status` | `discarded` | compara | `src/services/retryEngineService.ts` |
-| `status` | `disconnected` | compara, escreve | `src/components/datahub/ConnectionCard.tsx`<br>`src/components/integrations/MCPServerManager.tsx`<br>`supabase/functions/openclaw-webhook/index.ts` |
+| `status` | `disconnected` | compara, escreve | `src/components/datahub/ConnectionCard.tsx`<br>`supabase/functions/openclaw-webhook/index.ts` |
 | `status` | `done` | compara | `src/pages/PostmortemEditorPage.tsx`<br>`src/pages/PostmortemsPage.tsx`<br>`src/services/dataDeletionRequestsService.ts`<br>`src/services/postmortemService.ts` |
 | `status` | `down` | compara, escreve | `src/components/shared/SystemHealthBanner.tsx`<br>`src/services/healthService.ts`<br>`supabase/functions/health-check/index.ts` |
 | `status` | `draft` | compara, escreve | `src/components/agent-builder/modules/ExperimentsModule.tsx`<br>`src/components/agents/AgentCard.tsx`<br>`src/components/agents/CreateAgentWizard.tsx`<br>`src/components/agents/traces/AgentContextPanel.tsx`<br>`src/components/agents/wizard/QuickCreateWizard.tsx`<br>… +19 |
 | `status` | `ended` | compara, escreve | `src/pages/VoiceAgentsPage.tsx`<br>`supabase/functions/voice-session/index.ts` |
 | `status` | `erro` | compara | `src/lib/skills/observability.ts` |
-| `status` | `error` | compara, escreve | `src/components/agent-builder/modules/DeployModule.tsx`<br>`src/components/agents/detail/ErrorAnalysisPanel.tsx`<br>`src/components/chat/ChatComposer.tsx`<br>`src/components/datahub/ConnectionCard.tsx`<br>`src/components/monitoring/SpanTreeView.tsx`<br>… +22 |
+| `status` | `error` | compara, escreve | `src/components/agent-builder/modules/DeployModule.tsx`<br>`src/components/agents/detail/ErrorAnalysisPanel.tsx`<br>`src/components/chat/ChatComposer.tsx`<br>`src/components/datahub/ConnectionCard.tsx`<br>`src/components/integrations/MCPServerManager.tsx`<br>… +23 |
 | `status` | `executando` | compara | `src/components/skills/SkillDescriptionEnrichPanel.tsx` |
 | `status` | `expired` | compara, escreve | `src/components/automation/CredentialVaultPanel.tsx`<br>`src/lib/vault/formularioCredencial.ts`<br>`src/pages/FreezeWindowsPage.tsx`<br>`src/services/credentialVaultService.ts` |
 | `status` | `fail` | compara, escreve | `src/services/evaluationsService.ts` |
@@ -3976,6 +3976,11 @@ _nenhum item encontrado_
 | Erro ao executar RAGAS. Verifique o edge function eval-engine-v2. | `src/components/evaluations/RAGASMetricsPanel.tsx` |
 | Selecione um agente e insira ao menos uma pergunta | `src/components/evaluations/RAGASMetricsPanel.tsx` |
 | Workspace não encontrado | `src/components/evaluations/RAGASMetricsPanel.tsx` |
+|  className= | `src/components/integrations/MCPServerManager.tsx` |
+| Erro ao adicionar MCP server: ${mensagem(err)} | `src/components/integrations/MCPServerManager.tsx` |
+| Erro ao carregar MCP servers: ${mensagem(err)} | `src/components/integrations/MCPServerManager.tsx` |
+| Erro ao reconectar MCP server: ${mensagem(err)} | `src/components/integrations/MCPServerManager.tsx` |
+| Erro ao remover MCP server: ${mensagem(err)} | `src/components/integrations/MCPServerManager.tsx` |
 | Bitrix24 não conectado | `src/components/integrations/MigracaoCrmLegado.tsx` |
 | Falha na migracao:  | `src/components/integrations/MigracaoCrmLegado.tsx` |
 | Falha no teste:  | `src/components/integrations/MigracaoCrmLegado.tsx` |
@@ -4024,12 +4029,7 @@ _nenhum item encontrado_
 | Falha ao exportar a trilha: ${(e as Error).message} | `src/components/security/AuditLogSection.tsx` |
 | Digite um texto para testar | `src/components/security/GuardrailPolicies.tsx` |
 | Nome é obrigatório | `src/components/security/GuardrailPolicies.tsx` |
-| Violação detectada no simulador | `src/components/security/GuardrailsSimulator.tsx` |
-| , {         alert_id: id,         error: err instanceof Error ? err.message : String(err),       });       toast.error( | `src/components/security/SecurityMonitoringPanel.tsx` |
-| Alerta de Segurança: ${payload.new.message} | `src/components/security/SecurityMonitoringPanel.tsx` |
-| Nome e valor são obrigatórios | `src/components/settings/ApiKeysTab.tsx` |
-| Erro ao carregar MCP servers | `src/components/settings/MCPServersPanel.tsx` |
-| … +678 linhas — lista completa em `context.json` | |
+| … +683 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4071,7 +4071,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4606 testes em 461 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4620 testes em 463 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4271,6 +4271,7 @@ _nenhum item encontrado_
 | `src/test/workflow-tracer.test.ts` | 8 | executeWorkflow — tracer instrumentation · wraps execution in a trace named workflow.<name> · engine path creates exactly one engine_invoke span · engine path returns the steps_executed and cost from the engine … |
 | `src/test/workspace-resolvedor-unico.test.ts` | 8 | resolveWorkspaceId — escolha determinística de workspace · ordena por invited_at e depois por id, antes do limit · consulta a tabela certa, filtrando pelo usuário · devolve null quando o usuário não tem filiação … |
 | `tests/rls/personas.test.ts` | 8 | agents — Bob cannot SELECT Alice agents · agents — Bob cannot UPDATE Alice agent · agents — Bob cannot DELETE Alice agent · workspace_secrets — direct SELECT is blocked for everyone … |
+| `src/test/agent-installed-skills-page.test.tsx` | 7 | AgentInstalledSkillsPage — skills aprendidas · mostra o skillbook do agente escolhido, com confiança e taxa de acerto · mostra o erro do skillbook em vez de tela vazia · AgentInstalledSkillsPage — instalar do catálogo … |
 | `src/test/agente-teste-rapido.test.ts` | 7 | teste real do agente no wizard · só roda com prompt mínimo e mensagem preenchida · monta o corpo no formato da function quick-agent-test · sem modelo escolhido usa o padrão do wizard … |
 | `src/test/app-sidebar.test.tsx` | 7 | AppSidebar · renders all section labels · renders navigation items · expõe o módulo de RBAC no menu (etapa 284) … |
 | `src/test/atalhos-de-teclado-modificadores.test.tsx` | 7 | atalhos globais honram os quatro modificadores (etapa 296) · Backspace NU não navega mais para trás · Alt+Backspace navega (era o que o AppLayout queria dizer) · o atalho sem alt declarado não dispara quando alt está pressionado … |
@@ -4335,6 +4336,7 @@ _nenhum item encontrado_
 | `src/test/limite-corpo-em-bytes.test.ts` | 6 | limite de corpo — bytes, não unidades UTF-16 · o defeito existe: corpo sob o limite em .length e acima em bytes · o atalho de performance é seguro: bytes <= 3x unidades · não barra corpo legítimo pequeno … |
 | `src/test/llm-gateway-erro-provedor.test.ts` | 6 | erro do provedor vira exceção · %s rejeita em HTTP 401 · erro com HTTP 200 e sem choices também rejeita · circuit breaker … |
 | `src/test/local-graph-view.test.tsx` | 6 | LocalGraphView · mostra empty state quando não há links · renderiza nó central e periféricos in/out · clique em nó backlink chama setActiveNote com source_id … |
+| `src/test/mcp-server-manager.test.tsx` | 6 | MCPServerManager · adiciona pelo registro e limpa o formulário · mostra a recusa do banco e mantém o formulário preenchido · avisa quando o servidor é salvo mas a conexão falha … |
 | `src/test/mfa-admin-obrigatorio.test.tsx` | 6 | admin sem segundo fator não entra (etapa 11§1.A L290) · política reprovando mantém a tela de ativação pendente · falha ao consultar a política também bloqueia em vez de liberar · admin com o fator válido entra normalmente … |
 | `src/test/model-router-service.test.ts` | 6 | modelRouterService · routeQuery falls back to local heuristic · routes simple queries to fast tier · routes complex queries to higher tier … |
 | `src/test/monitoring-listagens-paginacao.test.ts` | 6 | etapa 251 — listagens de observabilidade · getAgentsForFilter limita a 50 e devolve o total do workspace · getAgentsForFilter filtra por nome no servidor quando ha busca · getAgentsForFilter sem busca nao aplica ilike … |
@@ -4373,9 +4375,7 @@ _nenhum item encontrado_
 | `e2e/visual.spec.ts` | 5 | Visual regression — public screens · auth page — desktop 1280x720 · auth page — mobile 375x667 · auth page — signup variant … |
 | `src/test/a2a-card-inquilino.test.ts` | 5 | a2a-server — Agent Card por workspace · não lista agente nenhum %s · lista só os agentes do workspace do membro · agent_id de outro workspace não devolve o agente … |
 | `src/test/account-lockout.test.ts` | 5 | accountLockoutService · lista bloqueios pela RPC com guard de administrador · propaga erro em vez de devolver lista vazia · libera o bloqueio pelo id … |
-| `src/test/agent-card-service.test.ts` | 5 | agentCardService · lê de agents, nunca da tabela fantasma · deriva skills de config.tools — sem isso o card não passa em validateAgentCard · lista agentes ativos a partir de agents … |
-| `src/test/architecture-dual-client.test.ts` | 5 | arquitetura dual-client · fromTable() resolve para o banco EXTERNO, não para o de auth · rpcCall() resolve para o banco EXTERNO · isUserLockedOut permanece no client LOCAL (é auth, não dado) … |
-| … +161 linhas — lista completa em `context.json` | | |
+| … +163 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

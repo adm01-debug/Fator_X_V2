@@ -21,7 +21,7 @@
    "src/stores (12)"
   ],
   "testes": [
-   "co-localizado (*.test) (444)",
+   "co-localizado (*.test) (446)",
    "outro (43)",
    "e2e/ (9)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(telas): execução de código, servidores MCP e instalação de skill (#679)",
    "fix(db): ajuste de funções internas de acesso [banco] (#690)",
    "chore: inventario do estado real [auto] (#698)",
    "chore: atualiza o grafo do Graphify [auto] (#697)",
-   "fix(db): rotinas internas e limite de login (#687)",
-   "feat(garimpo): traz para a main o trabalho preso na #607, em 15 branches e na #676 (#673)"
+   "fix(db): rotinas internas e limite de login (#687)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

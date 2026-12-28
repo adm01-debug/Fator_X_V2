@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "bcdbf2554b84419e61a494a75b32d65eb38bb507",
+  "commit": "b1bafe062b7403574f68e68473befdb38eb583fe",
   "branch": "main",
-  "data_commit": "2026-12-28T19:36:39Z",
+  "data_commit": "2026-12-28T22:21:53Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "b1bafe0",
+    "data": "2026-12-28",
+    "assunto": "fix(telas): execução de código, servidores MCP e instalação de skill (#679)"
+   },
    {
     "sha": "bcdbf25",
     "data": "2026-12-28",
@@ -126,14 +131,9 @@
     "sha": "7a249e8",
     "data": "2026-12-22",
     "assunto": "chore(deps)(deps): bump @supabase/supabase-js (#575)"
-   },
-   {
-    "sha": "945f2cb",
-    "data": "2026-12-22",
-    "assunto": "chore(ci)(deps): bump peter-evans/create-pull-request (#572)"
    }
   ],
-  "arquivos_mudados_7d": 598,
+  "arquivos_mudados_7d": 600,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -153,11 +153,11 @@
    },
    {
     "pasta": "src/components/agent-builder",
-    "mudancas": 36
+    "mudancas": 34
    },
    {
     "pasta": "src/components/shared",
-    "mudancas": 30
+    "mudancas": 28
    },
    {
     "pasta": "src/components/security",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 263
+    "commits": 259
    },
    {
     "autor": "dependabot[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2590,
-  "arquivos_codigo": 1828,
-  "linhas_codigo": 392942,
+  "arquivos_total": 2592,
+  "arquivos_codigo": 1830,
+  "linhas_codigo": 393189,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 307,
   "migrations": 452,
   "cron_jobs": 48,
-  "testes": 508,
+  "testes": 510,
   "workflows": 16,
   "scripts": 67,
   "docs_md": 201
@@ -528,7 +528,7 @@
   },
   "src/components": {
    "arquivos": 577,
-   "linhas": 112589
+   "linhas": 112609
   },
   "src/config": {
    "arquivos": 11,
@@ -564,7 +564,7 @@
   },
   "src/pages": {
    "arquivos": 141,
-   "linhas": 59474
+   "linhas": 59471
   },
   "src/security.test.ts": {
    "arquivos": 1,
@@ -572,15 +572,15 @@
   },
   "src/services": {
    "arquivos": 187,
-   "linhas": 38150
+   "linhas": 38157
   },
   "src/stores": {
    "arquivos": 12,
    "linhas": 1948
   },
   "src/test": {
-   "arquivos": 433,
-   "linhas": 52903
+   "arquivos": 435,
+   "linhas": 53126
   },
   "src/tests": {
    "arquivos": 2,

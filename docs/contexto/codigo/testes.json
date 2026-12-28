@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 508,
+ "total": 510,
  "por_tipo": {
   "contrato": 5,
   "e2e": 10,
   "pytest": 2,
-  "unit": 491
+  "unit": 493
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 444
+   "arquivos": 446
   },
   {
    "padrao": "outro",
@@ -717,11 +717,11 @@
   {
    "arquivo": "src/test/agent-installed-skills-page.test.tsx",
    "tipo": "unit",
-   "linhas": 150,
+   "linhas": 214,
    "testa": [
     "src/pages/AgentInstalledSkillsPage.tsx"
    ],
-   "casos": 4
+   "casos": 7
   },
   {
    "arquivo": "src/test/agent-routing.test.ts",
@@ -1203,6 +1203,15 @@
    "linhas": 98,
    "testa": [],
    "casos": 6
+  },
+  {
+   "arquivo": "src/test/code-interpreter-workspace.test.ts",
+   "tipo": "unit",
+   "linhas": 55,
+   "testa": [
+    "src/services/codeInterpreterService.ts"
+   ],
+   "casos": 3
   },
   {
    "arquivo": "src/test/cofre-credencial-com-dono.test.ts",
@@ -2326,6 +2335,15 @@
     "src/lib/mcp/mcpRegistry.ts"
    ],
    "casos": 2
+  },
+  {
+   "arquivo": "src/test/mcp-server-manager.test.tsx",
+   "tipo": "unit",
+   "linhas": 104,
+   "testa": [
+    "src/components/integrations/MCPServerManager.tsx"
+   ],
+   "casos": 5
   },
   {
    "arquivo": "src/test/memoria-prob-hit.test.tsx",
@@ -4652,6 +4670,7 @@
   "src/components/deployments/WhatsAppInboxPanel.tsx": 1,
   "src/components/deployments/WhatsAppSendDialog.tsx": 1,
   "src/components/evaluations/MetricSamplesPanel.tsx": 1,
+  "src/components/integrations/MCPServerManager.tsx": 1,
   "src/components/integrations/SlackDlqItemsPanel.tsx": 1,
   "src/components/integrations/WhatsAppLiveConsole.tsx": 1,
   "src/components/knowledge/IngestionLogsPanel.tsx": 1,
@@ -4859,6 +4878,7 @@
   "src/services/browserAgentService.ts": 1,
   "src/services/cerebroService.ts": 3,
   "src/services/chatThreadService.ts": 1,
+  "src/services/codeInterpreterService.ts": 1,
   "src/services/connectorRegistryService.ts": 3,
   "src/services/consentService.ts": 1,
   "src/services/contextTiersService.ts": 3,
@@ -5246,7 +5266,6 @@
    "src/services/changeManagementService.ts",
    "src/services/chaosService.ts",
    "src/services/citationTelemetryService.ts",
-   "src/services/codeInterpreterService.ts",
    "src/services/complianceService.ts",
    "src/services/creditosIAService.ts",
    "src/services/crmCadenceService.ts",

@@ -760,7 +760,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 108,
+   "usado_por": 107,
    "usado_por_modulos": [
     "components/admin",
     "components/agent-builder",
@@ -813,7 +813,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 227,
+   "usado_por": 228,
    "usado_por_modulos": [
     "components/agent-builder",
     "components/agents",
@@ -1254,7 +1254,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 48,
+   "usado_por": 49,
    "usado_por_modulos": [
     "components/agent-builder",
     "components/agents",
@@ -5950,7 +5950,7 @@
     "codeInterpreterService"
    ],
    "export_default": null,
-   "linhas": 120,
+   "linhas": 127,
    "tabelas": [
     "code_executions"
    ],
@@ -5971,7 +5971,7 @@
     "components/agents",
     "pages"
    ],
-   "coberto_por_testes": 0,
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
@@ -10098,7 +10098,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 18,
+   "usado_por": 19,
    "usado_por_modulos": [
     "components/agent-builder",
     "components/agents",

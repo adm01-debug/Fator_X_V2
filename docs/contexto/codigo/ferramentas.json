@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1730)",
+   "TypeScript (1732)",
    "SQL (457)",
    "Markdown (201)",
    "JavaScript (94)",
@@ -1568,6 +1568,10 @@
     "arquivos": 1
    },
    {
+    "host": "mcp.exemplo.dev",
+    "arquivos": 1
+   },
+   {
     "host": "nexus.fatorx.app",
     "arquivos": 1
    },
@@ -1720,7 +1724,7 @@
    },
    {
     "papel": "alert",
-    "ocorrencias": 23
+    "ocorrencias": 24
    },
    {
     "papel": "assistant",

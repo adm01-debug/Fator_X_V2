@@ -3659,7 +3659,7 @@
     "MCPServerManager"
    ],
    "export_default": null,
-   "linhas": 179,
+   "linhas": 199,
    "dominio": "components/integrations",
    "hooks_locais": [],
    "tabelas": [],
@@ -8567,7 +8567,7 @@
     "AgentInstalledSkillsPage"
    ],
    "export_default": "AgentInstalledSkillsPage",
-   "linhas": 696,
+   "linhas": 693,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [
