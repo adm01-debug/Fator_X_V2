@@ -1,3 +1,4 @@
+import { QueryErrorState } from "@/components/shared/QueryErrorState";
 import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useWorkspaceId } from "@/hooks/use-data";
@@ -5,7 +6,6 @@ import {
   listGameDays,
   createGameDay,
   startGameDay,
-  completeGameDay,
 } from "@/services/gameDayService";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -65,6 +65,7 @@ export default function GameDaysPage() {
   const { data: workspaceId } = useWorkspaceId();
   const [gameDays, setGameDays] = useState<GameDay[]>([]);
   const [loading, setLoading] = useState(true);
+  const [erroCarga, setErroCarga] = useState<unknown>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [form, setForm] = useState({
     title: "",
@@ -77,9 +78,14 @@ export default function GameDaysPage() {
   const load = useCallback(async () => {
     if (!workspaceId) return;
     setLoading(true);
-    const data = await listGameDays(workspaceId);
-    setGameDays(data);
-    setLoading(false);
+    try {
+      setGameDays(await listGameDays(workspaceId));
+      setErroCarga(null);
+    } catch (e) {
+      setErroCarga(e);
+    } finally {
+      setLoading(false);
+    }
   }, [workspaceId]);
 
   useEffect(() => {
@@ -117,18 +123,10 @@ export default function GameDaysPage() {
     void load();
   };
 
-  const transition = async (id: string, next: "running" | "completed" | "aborted") => {
+  const transition = async (id: string, next: "running" | "aborted") => {
     try {
       if (next === "running") {
         await startGameDay(id, false);
-      } else if (next === "completed") {
-        await completeGameDay({
-          game_day_id: id,
-          runbook_followed: false,
-          gaps_found: [],
-          score: 0,
-          retrospective: "",
-        });
       } else {
         // aborted — no dedicated service method, use direct patch
         const { error } = await import("@/integrations/supabase/externalClient").then(
@@ -214,6 +212,8 @@ export default function GameDaysPage() {
         <CardContent className="space-y-3">
           {loading ? (
             <p className="text-body-sm text-muted-foreground">Carregando…</p>
+          ) : erroCarga ? (
+            <QueryErrorState error={erroCarga} onRetry={() => void load()} />
           ) : gameDays.length === 0 ? (
             <p className="text-body-sm text-muted-foreground text-center py-8">
               Nenhum Game Day agendado. Crie um para validar seu runbook.
@@ -260,7 +260,7 @@ export default function GameDaysPage() {
                         >
                           Acompanhar ao vivo
                         </Button>
-                        <Button size="sm" variant="secondary" onClick={() => transition(gd.id, "completed")}>
+                        <Button size="sm" variant="secondary" onClick={() => navigate(`/observability/game-days/${gd.id}/live`)}>
                           <CheckCircle2 className="h-4 w-4 mr-1" />
                           Concluir
                         </Button>

@@ -1,3 +1,4 @@
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -57,7 +58,11 @@ export default function BrowserAgentPage() {
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [replaySession, setReplaySession] = useState<BrowserSession | null>(null);
 
-  const { data: sessions = [] } = useQuery({
+  const {
+    data: sessions = [],
+    error: erroSessoes,
+    refetch: recarregarSessoes,
+  } = useQuery({
     queryKey: ['browser-sessions'],
     queryFn: () => browserAgentService.listSessions(),
     refetchInterval: 3000,
@@ -324,7 +329,9 @@ export default function BrowserAgentPage() {
           <CardDescription>Todas as sessões executadas</CardDescription>
         </CardHeader>
         <CardContent>
-          {sessions.length === 0 ? (
+          {erroSessoes && sessions.length === 0 ? (
+            <QueryErrorState error={erroSessoes} onRetry={() => void recarregarSessoes()} />
+          ) : sessions.length === 0 ? (
             <p className="text-center text-body-sm text-muted-foreground py-8">
               Nenhuma sessão ainda. Execute a primeira acima.
             </p>

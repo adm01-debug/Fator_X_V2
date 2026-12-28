@@ -25,6 +25,7 @@ import { PageHeader } from '@/components/shared/PageHeader';
 import { toast } from 'sonner';
 import {
   definirTrafegoCanary,
+  lerTrafegoCanary,
   listarAgentes,
   metricasPorVersao,
   promoverVersao,
@@ -79,11 +80,15 @@ export default function CanaryDeploymentsPage() {
     if (!agentId) return;
     setCarregando(true);
     try {
-      const { versoes: lidas, semVersao: sem } = await metricasPorVersao(agentId);
+      const [{ versoes: lidas, semVersao: sem }, gravado] = await Promise.all([
+        metricasPorVersao(agentId),
+        lerTrafegoCanary(agentId),
+      ]);
       setVersoes(lidas);
       setSemVersao(sem);
       const { estavel, canary } = separarVersoes(lidas);
-      setCanaryTraffic([percentualInicial(canary, estavel)]);
+      // Vale o que está gravado; a razão observada nas execuções é só sugestão de partida.
+      setCanaryTraffic([gravado ?? percentualInicial(canary, estavel)]);
     } catch (err) {
       toast.error('Falha ao ler metricas das versoes', { description: String(err) });
     } finally {
@@ -183,10 +188,12 @@ export default function CanaryDeploymentsPage() {
   };
 
   const aplicarTrafego = async (valor: number) => {
+    const anterior = canaryTraffic;
     setCanaryTraffic([valor]);
     try {
       await definirTrafegoCanary(agentId, valor);
     } catch (err) {
+      setCanaryTraffic(anterior);
       toast.error('Falha ao gravar o trafego', { description: String(err) });
     }
   };

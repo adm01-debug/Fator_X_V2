@@ -2,6 +2,7 @@
  * Forensic Snapshots — trilha imutável de decisões de agentes com chain-hash
  * para auditoria forense (compliance SOC2/ISO27001).
  */
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { format } from 'date-fns';
@@ -55,7 +56,7 @@ export default function ForensicSnapshotsPage() {
   const [detail, setDetail] = useState<Snapshot | null>(null);
   const [snapLimit, setSnapLimit] = useState(200);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['forensic_snapshots', executionFilter, snapLimit],
     queryFn: async () => {
       let query = supabaseExternal
@@ -193,6 +194,8 @@ export default function ForensicSnapshotsPage() {
                 <Skeleton key={i} className="h-12 w-full" />
               ))}
             </div>
+          ) : error && !data ? (
+            <QueryErrorState error={error} onRetry={() => void refetch()} />
           ) : snapshots.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <Fingerprint className="h-10 w-10 text-muted-foreground mb-3" />

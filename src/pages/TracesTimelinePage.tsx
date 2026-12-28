@@ -463,7 +463,7 @@ export default function TracesTimelinePage() {
                   variant="outline"
                   className="h-7 text-meta"
                   onClick={() => {
-                    window.location.href = `/replay-fork?trace_id=${selected.trace_id}`;
+                    window.location.href = `/replay?trace_id=${selected.trace_id}`;
                   }}
                 >
                   <GitBranch className="h-3 w-3 mr-1" /> Fork

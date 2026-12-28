@@ -1,3 +1,4 @@
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { useEffect, useMemo, useState } from 'react';
 import { useWorkspaceId } from '@/hooks/use-data';
 import {
@@ -57,6 +58,7 @@ export default function ChaosExperimentsPage() {
   const { data: workspaceId } = useWorkspaceId();
   const [experiments, setExperiments] = useState<ChaosExp[]>([]);
   const [loading, setLoading] = useState(true);
+  const [erroCarga, setErroCarga] = useState<unknown>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [form, setForm] = useState({
     name: '',
@@ -70,9 +72,14 @@ export default function ChaosExperimentsPage() {
   const load = async () => {
     if (!workspaceId) return;
     setLoading(true);
-    const data = await listChaosExperiments(workspaceId);
-    setExperiments(data);
-    setLoading(false);
+    try {
+      setExperiments(await listChaosExperiments(workspaceId));
+      setErroCarga(null);
+    } catch (e) {
+      setErroCarga(e);
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -119,13 +126,22 @@ export default function ChaosExperimentsPage() {
 
   const toggle = async (exp: ChaosExp) => {
     if (exp.enabled) {
-      await disableChaosExperiment(exp.id);
+      try {
+        await disableChaosExperiment(exp.id);
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : 'Não foi possível desligar');
+        return;
+      }
     } else {
-      const { error } = await import('@/integrations/supabase/externalClient').then((m) =>
-        m.supabaseExternal.from('chaos_experiments').update({ enabled: true }).eq('id', exp.id),
+      const { data, error } = await import('@/integrations/supabase/externalClient').then((m) =>
+        m.supabaseExternal
+          .from('chaos_experiments')
+          .update({ enabled: true })
+          .eq('id', exp.id)
+          .select('id'),
       );
-      if (error) {
-        toast.error(error.message);
+      if (error || !data?.length) {
+        toast.error(error?.message ?? 'Sem permissão para ligar este experimento');
         return;
       }
     }
@@ -206,6 +222,8 @@ export default function ChaosExperimentsPage() {
         <CardContent>
           {loading ? (
             <p className="text-body-sm text-muted-foreground">Carregando…</p>
+          ) : erroCarga ? (
+            <QueryErrorState error={erroCarga} onRetry={() => void load()} />
           ) : experiments.length === 0 ? (
             <p className="text-body-sm text-muted-foreground">
               Nenhum experimento. Clique em "Novo Experimento".

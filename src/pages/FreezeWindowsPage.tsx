@@ -3,6 +3,7 @@
  * Impede mudanças no workspace durante períodos críticos (Black Friday, fechamento fiscal, etc.),
  * exceto quando marcadas como permissivas a operações emergenciais.
  */
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -83,7 +84,12 @@ export default function FreezeWindowsPage() {
   const [endsAt, setEndsAt] = useState('');
   const [allowEmergency, setAllowEmergency] = useState(true);
 
-  const { data: windows, isLoading } = useQuery({
+  const {
+    data: windows,
+    isLoading,
+    error: erroJanelas,
+    refetch,
+  } = useQuery({
     queryKey: ['freeze_windows', workspaceId],
     enabled: !!workspaceId,
     queryFn: async () => listFreezeWindows(workspaceId!),
@@ -173,7 +179,15 @@ export default function FreezeWindowsPage() {
         </Alert>
       )}
 
-      {stats.total === 0 && !isLoading && (
+      {erroJanelas && !windows && (
+        <QueryErrorState
+          error={erroJanelas}
+          title="Não deu para saber se há congelamento em vigor"
+          onRetry={() => void refetch()}
+        />
+      )}
+
+      {stats.total === 0 && !isLoading && !erroJanelas && (
         <Alert>
           <Info className="size-4" />
           <AlertTitle>Nenhuma janela configurada</AlertTitle>
@@ -300,7 +314,7 @@ export default function FreezeWindowsPage() {
         </CardHeader>
         <CardContent className="space-y-2">
           {isLoading && <Skeleton className="h-24 w-full" />}
-          {!isLoading && (windows?.length ?? 0) === 0 && (
+          {!isLoading && !erroJanelas && (windows?.length ?? 0) === 0 && (
             <p className="text-body-sm text-muted-foreground py-6 text-center">
               Nenhuma janela cadastrada ainda.
             </p>

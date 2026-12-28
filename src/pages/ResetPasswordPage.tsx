@@ -59,6 +59,19 @@ function PasswordStrength({ password }: { password: string }) {
   );
 }
 
+/** Sessão aberta por link de e-mail (`amr` com `recovery` ou `otp`), nunca a de quem entrou com senha. */
+function sessaoVeioDeLink(token: string | undefined): boolean {
+  if (!token) return false;
+  try {
+    const corpo = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const { amr } = JSON.parse(atob(corpo)) as { amr?: Array<{ method?: string }> };
+    const metodos = (amr ?? []).map((a) => a.method);
+    return !metodos.includes('password') && metodos.some((m) => m === 'recovery' || m === 'otp');
+  } catch {
+    return false;
+  }
+}
+
 export default function ResetPasswordPage() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -87,7 +100,17 @@ export default function ResetPasswordPage() {
       setIsRecovery(true);
     }
 
-    return () => subscription.unsubscribe();
+    // O client de auth consome o link antes de esta página (carregada sob demanda) montar: o
+    // evento e o hash já passaram, e o que sobra é a sessão aberta pelo próprio link.
+    let vivo = true;
+    void supabase.auth.getSession().then(({ data }) => {
+      if (vivo && sessaoVeioDeLink(data.session?.access_token)) setIsRecovery(true);
+    });
+
+    return () => {
+      vivo = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const validate = useCallback(() => {
