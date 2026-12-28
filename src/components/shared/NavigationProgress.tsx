@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 
 /**
  * Lightweight CSS-only progress bar — no framer-motion overhead.
@@ -21,7 +21,7 @@ export function NavigationProgress() {
       <div
         className="h-full bg-primary rounded-r-full"
         style={{
-          animation: "nav-progress 0.3s ease-out forwards",
+          animation: 'nav-progress 0.3s ease-out forwards',
         }}
       />
       <style>{`

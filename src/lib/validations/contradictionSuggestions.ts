@@ -74,7 +74,10 @@ function numericSuggestions(c: PromptContradiction): ContradictionSuggestion[] {
   const nums = c.reason.match(/(\d+)/g)?.map((n) => parseInt(n, 10)) ?? [];
   const [v1, v2] = nums;
   const isRangeViolation = c.reason.toLowerCase().includes('mínimo');
-  const unit = c.reason.match(/(palavras?|caracteres?|chars?|linhas?|frases?|paragrafos?|tokens?|minutos?|segundos?)/i)?.[1] ?? 'unidades';
+  const unit =
+    c.reason.match(
+      /(palavras?|caracteres?|chars?|linhas?|frases?|paragrafos?|tokens?|minutos?|segundos?)/i,
+    )?.[1] ?? 'unidades';
 
   if (isRangeViolation && v1 != null && v2 != null) {
     // min > max: swap them OR pick one tight value.
@@ -101,8 +104,7 @@ function numericSuggestions(c: PromptContradiction): ContradictionSuggestion[] {
     return [
       {
         title: `Manter ${v1} ${unit}`,
-        rationale:
-          'Adota o primeiro valor como canônico e remove a segunda regra contraditória.',
+        rationale: 'Adota o primeiro valor como canônico e remove a segunda regra contraditória.',
         rewrite: `- Resposta deve ter exatamente ${v1} ${unit}.`,
       },
       {
@@ -158,10 +160,7 @@ function languageSuggestions(c: PromptContradiction): ContradictionSuggestion[] 
 
 /* -------------------------------- main ------------------------------- */
 
-const DISPATCH: Record<
-  ContradictionKind,
-  (c: PromptContradiction) => ContradictionSuggestion[]
-> = {
+const DISPATCH: Record<ContradictionKind, (c: PromptContradiction) => ContradictionSuggestion[]> = {
   polarity: polaritySuggestions,
   numeric: numericSuggestions,
   language: languageSuggestions,
@@ -171,9 +170,7 @@ const DISPATCH: Record<
  * Produce 2–3 concrete rewrite examples that, if applied, would eliminate the
  * given contradiction. Suggestions are deterministic — same input ⇒ same output.
  */
-export function suggestContradictionRewrites(
-  c: PromptContradiction,
-): ContradictionSuggestion[] {
+export function suggestContradictionRewrites(c: PromptContradiction): ContradictionSuggestion[] {
   return DISPATCH[c.kind](c);
 }
 
@@ -212,7 +209,10 @@ function pickUnifiedRule(c: PromptContradiction): { line: string; rationale: str
  * Picks the first non-comment, non-empty line — same logic used by the default
  * pick, but exposed so the UI can build a fix from any chosen suggestion.
  */
-function extractUnifiedFromSuggestion(s: ContradictionSuggestion): { line: string; rationale: string } {
+function extractUnifiedFromSuggestion(s: ContradictionSuggestion): {
+  line: string;
+  rationale: string;
+} {
   const firstLine = s.rewrite
     .split('\n')
     .map((l) => l.trim())
@@ -262,12 +262,7 @@ export function buildContradictionAutoFixes(prompt: string): ContradictionAutoFi
   const conflicts = detectPromptContradictions(prompt);
   return conflicts.map((c) => {
     const { line: unifiedRule, rationale } = pickUnifiedRule(c);
-    const { fixedPrompt, affectedLines } = spliceUnifiedRule(
-      prompt,
-      c.lineA,
-      c.lineB,
-      unifiedRule,
-    );
+    const { fixedPrompt, affectedLines } = spliceUnifiedRule(prompt, c.lineA, c.lineB, unifiedRule);
     return {
       conflict: c,
       unifiedRule,

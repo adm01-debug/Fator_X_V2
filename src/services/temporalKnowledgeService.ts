@@ -71,7 +71,9 @@ function bucketSizeForWindow(window: TemporalWindow): { sizeMs: number; label: s
  * Builds a temporal snapshot of the knowledge graph for the given time
  * window. Bucketizes creation timestamps and computes velocity.
  */
-export async function getTemporalSnapshot(window: TemporalWindow = '7d'): Promise<TemporalSnapshot> {
+export async function getTemporalSnapshot(
+  window: TemporalWindow = '7d',
+): Promise<TemporalSnapshot> {
   const days = WINDOW_TO_DAYS[window];
   const sinceIso =
     window === 'all'
@@ -94,7 +96,11 @@ export async function getTemporalSnapshot(window: TemporalWindow = '7d'): Promis
     // então a consulta precisa de todo o período. O teto evita puxar a base
     // inteira para a memória do navegador; `count: 'exact'` revela quando ele
     // foi atingido, e a tela avisa que os números são parciais.
-    const { data: memData, error: memErr, count: memCount } = await supabaseExternal
+    const {
+      data: memData,
+      error: memErr,
+      count: memCount,
+    } = await supabaseExternal
       .from('agent_memories')
       .select('id, created_at, relevance_score', { count: 'exact' })
       .gte('created_at', sinceIso)
@@ -106,11 +112,19 @@ export async function getTemporalSnapshot(window: TemporalWindow = '7d'): Promis
       return empty;
     }
 
-    const memories = (memData ?? []) as Array<{ id: string; created_at: string; relevance_score: number | null }>;
+    const memories = (memData ?? []) as Array<{
+      id: string;
+      created_at: string;
+      relevance_score: number | null;
+    }>;
     const memoriesTruncated = (memCount ?? memories.length) > memories.length;
 
     // Fetch chunks within the window
-    const { data: chunkData, error: chunkErr, count: chunkCount } = await supabaseExternal
+    const {
+      data: chunkData,
+      error: chunkErr,
+      count: chunkCount,
+    } = await supabaseExternal
       .from('chunks')
       .select('id, created_at', { count: 'exact' })
       .gte('created_at', sinceIso)
@@ -126,9 +140,10 @@ export async function getTemporalSnapshot(window: TemporalWindow = '7d'): Promis
 
     // Bucketize
     const { sizeMs } = bucketSizeForWindow(window);
-    const startTime = window === 'all' && memories.length > 0
-      ? new Date(memories[0].created_at).getTime()
-      : new Date(sinceIso).getTime();
+    const startTime =
+      window === 'all' && memories.length > 0
+        ? new Date(memories[0].created_at).getTime()
+        : new Date(sinceIso).getTime();
     const endTime = Date.now();
 
     const bucketCount = Math.max(1, Math.min(60, Math.ceil((endTime - startTime) / sizeMs)));
@@ -147,7 +162,10 @@ export async function getTemporalSnapshot(window: TemporalWindow = '7d'): Promis
     const importanceSums = new Map<number, { sum: number; count: number }>();
 
     for (const m of memories) {
-      const idx = Math.min(bucketCount - 1, Math.max(0, Math.floor((new Date(m.created_at).getTime() - startTime) / sizeMs)));
+      const idx = Math.min(
+        bucketCount - 1,
+        Math.max(0, Math.floor((new Date(m.created_at).getTime() - startTime) / sizeMs)),
+      );
       const b = bucketMap.get(idx);
       if (b) {
         b.memories_created++;
@@ -161,7 +179,10 @@ export async function getTemporalSnapshot(window: TemporalWindow = '7d'): Promis
     }
 
     for (const c of chunks) {
-      const idx = Math.min(bucketCount - 1, Math.max(0, Math.floor((new Date(c.created_at).getTime() - startTime) / sizeMs)));
+      const idx = Math.min(
+        bucketCount - 1,
+        Math.max(0, Math.floor((new Date(c.created_at).getTime() - startTime) / sizeMs)),
+      );
       const b = bucketMap.get(idx);
       if (b) b.chunks_created++;
     }
@@ -178,7 +199,12 @@ export async function getTemporalSnapshot(window: TemporalWindow = '7d'): Promis
     const totalChunks = chunks.length;
     const oldestAt = memories[0]?.created_at ?? null;
     const newestAt = memories[memories.length - 1]?.created_at ?? null;
-    const effectiveDays = Math.max(0.0001, days === 9999 && oldestAt ? (Date.now() - new Date(oldestAt).getTime()) / (24 * 60 * 60 * 1000) : days);
+    const effectiveDays = Math.max(
+      0.0001,
+      days === 9999 && oldestAt
+        ? (Date.now() - new Date(oldestAt).getTime()) / (24 * 60 * 60 * 1000)
+        : days,
+    );
     const velocity = totalMemories / effectiveDays;
 
     return {

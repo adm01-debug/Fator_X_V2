@@ -56,7 +56,10 @@ export function riskFromImpact(impact: number): RiskLevel {
 /** Score de impacto para mudança de prompt baseado em delta de chars.
  * Retorna também os critérios discriminados que somaram o score, para
  * exibir na seção "Por que esse risco?". */
-function scorePrompt(beforeLen: number, afterLen: number): { impact: number; reason: string; criteria: RiskCriterion[] } {
+function scorePrompt(
+  beforeLen: number,
+  afterLen: number,
+): { impact: number; reason: string; criteria: RiskCriterion[] } {
   const delta = Math.abs(afterLen - beforeLen);
   const base = Math.max(beforeLen, afterLen, 1);
   const ratio = delta / base; // 0..1+
@@ -67,33 +70,54 @@ function scorePrompt(beforeLen: number, afterLen: number): { impact: number; rea
       impact: 90,
       reason,
       criteria: [
-        { label: afterLen === 0 ? 'Prompt esvaziado completamente' : 'Prompt criado do zero', points: 90, detail: `${beforeLen} → ${afterLen} chars` },
+        {
+          label: afterLen === 0 ? 'Prompt esvaziado completamente' : 'Prompt criado do zero',
+          points: 90,
+          detail: `${beforeLen} → ${afterLen} chars`,
+        },
       ],
     };
   }
-  if (ratio >= 0.5) return {
-    impact: 85, reason: `Reescrita massiva (${Math.round(ratio * 100)}% do prompt)`,
-    criteria: [
-      { label: 'Reescrita massiva (≥50%)', points: 85, detail: `${Math.round(ratio * 100)}% do conteúdo · Δ ${delta} chars` },
-    ],
-  };
-  if (ratio >= 0.25) return {
-    impact: 65, reason: `Mudança grande (${Math.round(ratio * 100)}% do prompt)`,
-    criteria: [
-      { label: 'Mudança grande (25–50%)', points: 65, detail: `${Math.round(ratio * 100)}% do conteúdo · Δ ${delta} chars` },
-    ],
-  };
-  if (ratio >= 0.1) return {
-    impact: 40, reason: `Mudança moderada (${Math.round(ratio * 100)}%)`,
-    criteria: [
-      { label: 'Mudança moderada (10–25%)', points: 40, detail: `${Math.round(ratio * 100)}% do conteúdo · Δ ${delta} chars` },
-    ],
-  };
+  if (ratio >= 0.5)
+    return {
+      impact: 85,
+      reason: `Reescrita massiva (${Math.round(ratio * 100)}% do prompt)`,
+      criteria: [
+        {
+          label: 'Reescrita massiva (≥50%)',
+          points: 85,
+          detail: `${Math.round(ratio * 100)}% do conteúdo · Δ ${delta} chars`,
+        },
+      ],
+    };
+  if (ratio >= 0.25)
+    return {
+      impact: 65,
+      reason: `Mudança grande (${Math.round(ratio * 100)}% do prompt)`,
+      criteria: [
+        {
+          label: 'Mudança grande (25–50%)',
+          points: 65,
+          detail: `${Math.round(ratio * 100)}% do conteúdo · Δ ${delta} chars`,
+        },
+      ],
+    };
+  if (ratio >= 0.1)
+    return {
+      impact: 40,
+      reason: `Mudança moderada (${Math.round(ratio * 100)}%)`,
+      criteria: [
+        {
+          label: 'Mudança moderada (10–25%)',
+          points: 40,
+          detail: `${Math.round(ratio * 100)}% do conteúdo · Δ ${delta} chars`,
+        },
+      ],
+    };
   return {
-    impact: 20, reason: `Pequeno ajuste (${delta} chars)`,
-    criteria: [
-      { label: 'Ajuste pequeno (<10%)', points: 20, detail: `Δ ${delta} chars` },
-    ],
+    impact: 20,
+    reason: `Pequeno ajuste (${delta} chars)`,
+    criteria: [{ label: 'Ajuste pequeno (<10%)', points: 20, detail: `Δ ${delta} chars` }],
   };
 }
 
@@ -102,7 +126,11 @@ function cfg(v?: AgentVersion | null): Record<string, unknown> {
   const c = v.config;
   if (!c) return {};
   if (typeof c === 'string') {
-    try { return JSON.parse(c); } catch { return {}; }
+    try {
+      return JSON.parse(c);
+    } catch {
+      return {};
+    }
   }
   return c as Record<string, unknown>;
 }
@@ -143,7 +171,9 @@ export function computeRestoreDiff(
 
   // criteria é opcional na entrada — preenchido com [] se ausente, para
   // manter compat com call-sites simples (mission/persona/params).
-  const push = (c: Omit<FieldChange, 'risk' | 'criteria'> & { risk?: RiskLevel; criteria?: RiskCriterion[] }) => {
+  const push = (
+    c: Omit<FieldChange, 'risk' | 'criteria'> & { risk?: RiskLevel; criteria?: RiskCriterion[] },
+  ) => {
     changes.push({
       ...c,
       criteria: c.criteria ?? [{ label: c.reason, points: c.impact }],
@@ -170,15 +200,21 @@ export function computeRestoreDiff(
         reason,
         criteria: [
           ...criteria,
-          { label: 'Campo crítico — define comportamento base', points: 0, detail: 'system_prompt afeta toda interação' },
+          {
+            label: 'Campo crítico — define comportamento base',
+            points: 0,
+            detail: 'system_prompt afeta toda interação',
+          },
         ],
       });
       promptDeltaChars = sysAfter.length - sysBefore.length;
       promptHasChange = true;
     }
     if (!eqLoose(cfgCur.prompt, cfgSrc.prompt)) {
-      const beforeStr = typeof cfgCur.prompt === 'string' ? cfgCur.prompt : JSON.stringify(cfgCur.prompt ?? '');
-      const afterStr = typeof cfgSrc.prompt === 'string' ? cfgSrc.prompt : JSON.stringify(cfgSrc.prompt ?? '');
+      const beforeStr =
+        typeof cfgCur.prompt === 'string' ? cfgCur.prompt : JSON.stringify(cfgCur.prompt ?? '');
+      const afterStr =
+        typeof cfgSrc.prompt === 'string' ? cfgSrc.prompt : JSON.stringify(cfgSrc.prompt ?? '');
       const { impact, reason, criteria } = scorePrompt(beforeStr.length, afterStr.length);
       push({
         field: 'prompt',
@@ -191,7 +227,11 @@ export function computeRestoreDiff(
         reason,
         criteria: [
           ...criteria,
-          { label: 'Campo legacy — peso reduzido em −10 pts', points: -10, detail: 'system_prompt é prioritário' },
+          {
+            label: 'Campo legacy — peso reduzido em −10 pts',
+            points: -10,
+            detail: 'system_prompt é prioritário',
+          },
         ],
       });
       promptHasChange = true;
@@ -222,8 +262,12 @@ export function computeRestoreDiff(
     const curMap = new Map(curTools.filter(isEnabled).map((t) => [toolKey(t), t]));
     const srcMap = new Map(srcTools.filter(isEnabled).map((t) => [toolKey(t), t]));
 
-    srcMap.forEach((t, k) => { if (!curMap.has(k)) toolsAdded.push(toolName(t)); });
-    curMap.forEach((t, k) => { if (!srcMap.has(k)) toolsRemoved.push(toolName(t)); });
+    srcMap.forEach((t, k) => {
+      if (!curMap.has(k)) toolsAdded.push(toolName(t));
+    });
+    curMap.forEach((t, k) => {
+      if (!srcMap.has(k)) toolsRemoved.push(toolName(t));
+    });
 
     if (toolsAdded.length || toolsRemoved.length) {
       // Remoções pesam mais que adições — perder capability é mais perigoso.
@@ -264,9 +308,12 @@ export function computeRestoreDiff(
         group: 'tools',
         before: Array.from(curMap.keys()),
         after: Array.from(srcMap.keys()),
-        kind: toolsAdded.length && !toolsRemoved.length ? 'added'
-          : !toolsAdded.length && toolsRemoved.length ? 'removed'
-          : 'modified',
+        kind:
+          toolsAdded.length && !toolsRemoved.length
+            ? 'added'
+            : !toolsAdded.length && toolsRemoved.length
+              ? 'removed'
+              : 'modified',
         impact,
         reason: reasonParts.join(' · '),
         criteria: toolsCriteria,
@@ -280,8 +327,12 @@ export function computeRestoreDiff(
   let modelHasChange = false;
   if (options.copyModel) {
     if (cur.model !== source.model) {
-      const curFam = String(cur.model ?? '').split(/[-/]/)[0].toLowerCase();
-      const srcFam = String(source.model ?? '').split(/[-/]/)[0].toLowerCase();
+      const curFam = String(cur.model ?? '')
+        .split(/[-/]/)[0]
+        .toLowerCase();
+      const srcFam = String(source.model ?? '')
+        .split(/[-/]/)[0]
+        .toLowerCase();
       const crossFamily = curFam && srcFam && curFam !== srcFam;
       push({
         field: 'model',
@@ -296,11 +347,23 @@ export function computeRestoreDiff(
           : 'Mudança de modelo na mesma família',
         criteria: crossFamily
           ? [
-              { label: 'Troca de provider', points: 70, detail: `${curFam} → ${srcFam} (famílias distintas)` },
-              { label: 'Capabilities podem divergir', points: 25, detail: 'tokenização, tool-calling e custo mudam' },
+              {
+                label: 'Troca de provider',
+                points: 70,
+                detail: `${curFam} → ${srcFam} (famílias distintas)`,
+              },
+              {
+                label: 'Capabilities podem divergir',
+                points: 25,
+                detail: 'tokenização, tool-calling e custo mudam',
+              },
             ]
           : [
-              { label: 'Mesma família, modelo diferente', points: 70, detail: `${cur.model} → ${source.model}` },
+              {
+                label: 'Mesma família, modelo diferente',
+                points: 70,
+                detail: `${cur.model} → ${source.model}`,
+              },
             ],
       });
       modelHasChange = true;
@@ -319,7 +382,11 @@ export function computeRestoreDiff(
       modelHasChange = true;
     }
     const paramMeta: Record<string, { label: string; impact: number; reason: string }> = {
-      temperature: { label: 'Temperature', impact: 45, reason: 'Afeta criatividade vs. consistência' },
+      temperature: {
+        label: 'Temperature',
+        impact: 45,
+        reason: 'Afeta criatividade vs. consistência',
+      },
       max_tokens: { label: 'Max tokens', impact: 30, reason: 'Limita tamanho da resposta' },
       reasoning: { label: 'Reasoning', impact: 55, reason: 'Altera profundidade de raciocínio' },
     };
@@ -348,12 +415,16 @@ export function computeRestoreDiff(
   changes.sort((a, b) => b.impact - a.impact);
 
   // Score agregado: enfatiza o maior risco (70%) e considera o volume (30%).
-  const overallImpact = changes.length === 0
-    ? 0
-    : Math.min(100, Math.round(
-        Math.max(...changes.map((c) => c.impact)) * 0.7
-        + (changes.reduce((s, c) => s + c.impact, 0) / changes.length) * 0.3,
-      ));
+  const overallImpact =
+    changes.length === 0
+      ? 0
+      : Math.min(
+          100,
+          Math.round(
+            Math.max(...changes.map((c) => c.impact)) * 0.7 +
+              (changes.reduce((s, c) => s + c.impact, 0) / changes.length) * 0.3,
+          ),
+        );
 
   return {
     changes,

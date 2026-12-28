@@ -12,7 +12,7 @@ describe('Rate Limiter Logic', () => {
       timestamps.push(now + i);
     }
 
-    const fresh = timestamps.filter(t => now - t < windowMs);
+    const fresh = timestamps.filter((t) => now - t < windowMs);
     expect(fresh.length).toBeLessThanOrEqual(maxRequests);
   });
 
@@ -34,11 +34,11 @@ describe('Rate Limiter Logic', () => {
     const timestamps = [
       now - 5000, // expired
       now - 3000, // expired
-      now - 500,  // still valid
-      now,        // still valid
+      now - 500, // still valid
+      now, // still valid
     ];
 
-    const fresh = timestamps.filter(t => now - t < windowMs);
+    const fresh = timestamps.filter((t) => now - t < windowMs);
     expect(fresh.length).toBe(2);
   });
 });

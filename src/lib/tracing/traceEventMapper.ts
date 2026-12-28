@@ -76,9 +76,7 @@ function traduzirStatus(value: unknown): MappedTraceStatus {
 
 function spansDe(data: Record<string, unknown>): SpanData[] {
   if (!Array.isArray(data.spans)) return [];
-  return data.spans.filter(
-    (sp) => typeof sp === 'object' && sp !== null,
-  ) as unknown as SpanData[];
+  return data.spans.filter((sp) => typeof sp === 'object' && sp !== null) as unknown as SpanData[];
 }
 
 export function mapTraceEvent(row: Record<string, unknown>): TraceRecord {

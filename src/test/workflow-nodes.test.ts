@@ -13,7 +13,7 @@ describe('Workflow Node Types', () => {
   });
 
   it('categories cover all nodes', () => {
-    const allCategoryNodes = NODE_CATEGORIES.flatMap(c => c.nodes);
+    const allCategoryNodes = NODE_CATEGORIES.flatMap((c) => c.nodes);
     const allNodeTypes = Object.keys(NODE_TYPES);
     expect(allCategoryNodes.sort()).toEqual(allNodeTypes.sort());
   });

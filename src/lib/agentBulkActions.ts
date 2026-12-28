@@ -4,18 +4,12 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 type AgentStatus = Database['public']['Enums']['agent_status'];
 
 export async function bulkUpdateStatus(ids: string[], status: AgentStatus): Promise<void> {
-  const { error } = await supabaseExternal
-    .from('agents')
-    .update({ status })
-    .in('id', ids);
+  const { error } = await supabaseExternal.from('agents').update({ status }).in('id', ids);
   if (error) throw error;
 }
 
 export async function bulkDelete(ids: string[]): Promise<void> {
-  const { error } = await supabaseExternal
-    .from('agents')
-    .delete()
-    .in('id', ids);
+  const { error } = await supabaseExternal.from('agents').delete().in('id', ids);
   if (error) throw error;
 }
 

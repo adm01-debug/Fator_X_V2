@@ -12,7 +12,6 @@ vi.mock('@/integrations/supabase/externalClient', () => ({
   },
 }));
 
-
 import { browserAgentService } from '@/services/browserAgentService';
 import type { DbRow } from '@/types/dbRow';
 
@@ -24,7 +23,13 @@ beforeEach(() => {
 describe('browserAgentService', () => {
   it('runAgent invokes browser-agent-run with full input', async () => {
     invokeMock.mockResolvedValueOnce({
-      data: { session_id: 's1', status: 'running', steps_count: 0, final_result: null, cost_cents: 0 },
+      data: {
+        session_id: 's1',
+        status: 'running',
+        steps_count: 0,
+        final_result: null,
+        cost_cents: 0,
+      },
       error: null,
     });
     const r = await browserAgentService.runAgent({ goal: 'g', start_url: 'https://x' });
@@ -36,9 +41,9 @@ describe('browserAgentService', () => {
 
   it('runAgent throws on edge function error', async () => {
     invokeMock.mockResolvedValueOnce({ data: null, error: new Error('500') });
-    await expect(
-      browserAgentService.runAgent({ goal: 'g', start_url: 'u' }),
-    ).rejects.toThrow('500');
+    await expect(browserAgentService.runAgent({ goal: 'g', start_url: 'u' })).rejects.toThrow(
+      '500',
+    );
   });
 
   it('cancelSession passes session_id', async () => {

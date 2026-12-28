@@ -5,7 +5,12 @@
 import { z } from 'zod/v3';
 
 export const inviteMemberSchema = z.object({
-  email: z.string().trim().min(1, 'Email é obrigatório').email('Email inválido').max(255, 'Email muito longo'),
+  email: z
+    .string()
+    .trim()
+    .min(1, 'Email é obrigatório')
+    .email('Email inválido')
+    .max(255, 'Email muito longo'),
   name: z.string().trim().max(100, 'Nome muito longo').optional(),
   role: z.enum(['admin', 'editor', 'viewer', 'operator'], { required_error: 'Selecione um papel' }),
 });

@@ -67,8 +67,8 @@ export function AutoFactsTab() {
               <Database className="h-4 w-4 text-primary" /> Fatos institucionais
             </CardTitle>
             <p className="text-meta text-muted-foreground mt-1">
-              Contagens lidas do DataHub e regras lidas de config_regras_negocio, uma consulta
-              cada. Fato sem resposta fica marcado como indisponível com o motivo medido.
+              Contagens lidas do DataHub e regras lidas de config_regras_negocio, uma consulta cada.
+              Fato sem resposta fica marcado como indisponível com o motivo medido.
             </p>
           </div>
           <Button variant="outline" size="sm" onClick={() => void carregar()} disabled={carregando}>

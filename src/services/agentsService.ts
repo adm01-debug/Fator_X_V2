@@ -108,9 +108,12 @@ export async function getAgentUsage(
   fromDate.setDate(fromDate.getDate() - days);
   const { data, error, count } = await supabaseExternal
     .from('agent_usage')
-    .select('agent_id, date, requests, total_cost_usd, tokens_input, tokens_output, avg_latency_ms', {
-      count: 'exact',
-    })
+    .select(
+      'agent_id, date, requests, total_cost_usd, tokens_input, tokens_output, avg_latency_ms',
+      {
+        count: 'exact',
+      },
+    )
     .eq('agent_id', agentId)
     .gte('date', fromDate.toISOString().split('T')[0])
     .order('date')

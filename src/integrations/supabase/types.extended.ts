@@ -1,9 +1,9 @@
 /**
  * Extended Supabase types for tables added by migration 20260401200000.
- * 
+ *
  * After running `supabase gen types typescript --local > src/integrations/supabase/types.ts`
  * this file becomes redundant and can be deleted.
- * 
+ *
  * Usage: import { type AgentMemory, type AlertRule, ... } from '@/integrations/supabase/types.extended';
  */
 
@@ -11,7 +11,8 @@ export interface AgentMemory {
   id: string;
   agent_id: string | null;
   workspace_id: string | null;
-  memory_type: 'short_term' | 'episodic' | 'semantic' | 'procedural' | 'user_profile' | 'team' | 'external';
+  memory_type:
+    'short_term' | 'episodic' | 'semantic' | 'procedural' | 'user_profile' | 'team' | 'external';
   content: string;
   source: string | null;
   metadata: Record<string, unknown>;
@@ -66,7 +67,8 @@ export interface DeployConnection {
   id: string;
   agent_id: string | null;
   workspace_id: string | null;
-  channel: 'api' | 'whatsapp' | 'web_chat' | 'slack' | 'email' | 'bitrix24' | 'telegram' | 'discord';
+  channel:
+    'api' | 'whatsapp' | 'web_chat' | 'slack' | 'email' | 'bitrix24' | 'telegram' | 'discord';
   status: 'active' | 'inactive' | 'error' | 'configuring';
   config: Record<string, unknown>;
   webhook_url: string | null;
@@ -141,7 +143,14 @@ export interface ToolPolicy {
  * All new table names for runtime reference.
  */
 export const EXTENDED_TABLES = [
-  'agent_memories', 'model_pricing', 'workflow_runs', 'workflow_step_runs',
-  'deploy_connections', 'alert_rules', 'prompt_ab_tests', 'environments',
-  'vector_indexes', 'tool_policies',
+  'agent_memories',
+  'model_pricing',
+  'workflow_runs',
+  'workflow_step_runs',
+  'deploy_connections',
+  'alert_rules',
+  'prompt_ab_tests',
+  'environments',
+  'vector_indexes',
+  'tool_policies',
 ] as const;

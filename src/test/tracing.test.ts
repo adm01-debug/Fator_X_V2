@@ -125,13 +125,10 @@ describe('tracing — TraceContext basics', () => {
 
 describe('tracing — withTrace helper', () => {
   it('runs the function and returns its result on success', async () => {
-    const result = await withTrace(
-      'test-op',
-      async (addSpan) => {
-        addSpan({ name: 'inner', type: 'llm', costUsd: 0.001 });
-        return 42;
-      }
-    );
+    const result = await withTrace('test-op', async (addSpan) => {
+      addSpan({ name: 'inner', type: 'llm', costUsd: 0.001 });
+      return 42;
+    });
     expect(result).toBe(42);
   });
 
@@ -140,7 +137,7 @@ describe('tracing — withTrace helper', () => {
     await expect(
       withTrace('bad-op', async () => {
         throw new Error('boom');
-      })
+      }),
     ).rejects.toThrow('boom');
     // Trace should be removed from active registry even after error
     expect(listActiveTraces().length).toBe(before);
@@ -162,7 +159,7 @@ describe('tracing — withTrace helper', () => {
     await expect(
       ctx.withSpan('failing', 'tool', async () => {
         throw new Error('span error');
-      })
+      }),
     ).rejects.toThrow('span error');
     const snap = ctx.snapshot();
     expect(snap.spans.length).toBe(1);
@@ -233,8 +230,8 @@ describe('tracing — RACE CONDITION FIX (the critical T19 test)', () => {
             ctx.endSpan(span);
           }
           return { trace: ctx.traceId, spans: ctx.spanCount };
-        })
-      )
+        }),
+      ),
     );
 
     // All trace IDs unique

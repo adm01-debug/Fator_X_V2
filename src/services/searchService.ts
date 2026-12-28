@@ -4,7 +4,7 @@
  */
 
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
-import { logger } from "@/lib/logger";
+import { logger } from '@/lib/logger';
 
 export interface SemanticSearchResult {
   chunk_id: string;
@@ -13,7 +13,7 @@ export interface SemanticSearchResult {
   source_url: string | null;
   content: string;
   similarity: number;
-  matched_via: "vector" | "trigram" | "ilike";
+  matched_via: 'vector' | 'trigram' | 'ilike';
 }
 
 export interface SemanticSearchResponse {
@@ -32,7 +32,7 @@ export async function semanticSearch(
   query: string,
   options?: { knowledgeBaseId?: string | null; topK?: number },
 ): Promise<SemanticSearchResponse> {
-  const { data, error } = await supabaseExternal.functions.invoke("semantic-search", {
+  const { data, error } = await supabaseExternal.functions.invoke('semantic-search', {
     body: {
       query,
       knowledge_base_id: options?.knowledgeBaseId ?? null,
@@ -40,7 +40,7 @@ export async function semanticSearch(
     },
   });
   if (error) {
-    logger.error("semantic-search failed", { error: error.message });
+    logger.error('semantic-search failed', { error: error.message });
     throw new Error(error.message);
   }
   return (data as SemanticSearchResponse) ?? { results: [], cached: false, total: 0 };
@@ -54,29 +54,27 @@ export async function visualSearch(
     topK?: number;
   },
 ): Promise<VisualSearchResponse> {
-  const { data, error } = await supabaseExternal.functions.invoke("visual-search", {
+  const { data, error } = await supabaseExternal.functions.invoke('visual-search', {
     body: {
       image: imageBase64,
-      hint: options?.hint ?? "",
+      hint: options?.hint ?? '',
       knowledge_base_id: options?.knowledgeBaseId ?? null,
       top_k: options?.topK ?? 10,
     },
   });
   if (error) {
-    logger.error("visual-search failed", { error: error.message });
+    logger.error('visual-search failed', { error: error.message });
     throw new Error(error.message);
   }
-  return (
-    (data as VisualSearchResponse) ?? { description: "", results: [], total: 0 }
-  );
+  return (data as VisualSearchResponse) ?? { description: '', results: [], total: 0 };
 }
 
 /** Reads a File as base64 data URL */
 export function fileToDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result ?? ""));
-    reader.onerror = () => reject(reader.error ?? new Error("FileReader error"));
+    reader.onload = () => resolve(String(reader.result ?? ''));
+    reader.onerror = () => reject(reader.error ?? new Error('FileReader error'));
     reader.readAsDataURL(file);
   });
 }

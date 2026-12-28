@@ -78,7 +78,7 @@ const STATUS_CONFIG: Record<string, { icon: typeof CheckCircle2; color: string; 
   skipped: { icon: ChevronRight, color: 'hsl(var(--muted-foreground))', label: 'Pulado' },
 };
 
-export function formatDuration(ms: number): string {
+function formatDuration(ms: number): string {
   if (ms < 1000) return `${ms}ms`;
   if (ms < 60000) return `${(ms / 1000).toFixed(1)}s`;
   return `${Math.floor(ms / 60000)}m ${Math.round((ms % 60000) / 1000)}s`;
@@ -148,7 +148,7 @@ function classifyKind(nodeType: string): KindFilter {
 
 // ──────── Main Component ────────
 
-export function WorkflowTimeTravelPanel({
+function WorkflowTimeTravelPanel({
   executionId,
   onForkCreated,
   onResumeFrom,

@@ -45,7 +45,9 @@ describe('OpenclawWhatsappSetup', () => {
   });
 
   it('exibe erro quando o pareamento falha', async () => {
-    (pairWhatsapp as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(new Error('offline'));
+    (pairWhatsapp as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+      new Error('offline'),
+    );
 
     render(<OpenclawWhatsappSetup />);
     fireEvent.click(screen.getByRole('button', { name: /Conectar WhatsApp/i }));

@@ -41,10 +41,10 @@ export interface AccessBlockedEntry {
 // ─── IP Whitelist ───────────────────────────────────────────────
 export async function listIpWhitelist(workspaceId: string): Promise<IpWhitelistEntry[]> {
   const { data, error } = await db
-    .from("ip_whitelist")
-    .select("*")
-    .eq("workspace_id", workspaceId)
-    .order("created_at", { ascending: false });
+    .from('ip_whitelist')
+    .select('*')
+    .eq('workspace_id', workspaceId)
+    .order('created_at', { ascending: false });
   if (error) throw error;
   return (data ?? []) as IpWhitelistEntry[];
 }
@@ -55,34 +55,31 @@ export async function addIpWhitelist(
   label?: string,
 ): Promise<IpWhitelistEntry> {
   const { data, error } = await db
-    .from("ip_whitelist")
+    .from('ip_whitelist')
     .insert({ workspace_id: workspaceId, ip_address: ipAddress, label: label ?? null })
-    .select("*")
+    .select('*')
     .single();
   if (error) throw error;
   return data as IpWhitelistEntry;
 }
 
 export async function toggleIpWhitelist(id: string, isActive: boolean) {
-  const { error } = await db
-    .from("ip_whitelist")
-    .update({ is_active: isActive })
-    .eq("id", id);
+  const { error } = await db.from('ip_whitelist').update({ is_active: isActive }).eq('id', id);
   if (error) throw error;
 }
 
 export async function deleteIpWhitelist(id: string) {
-  const { error } = await db.from("ip_whitelist").delete().eq("id", id);
+  const { error } = await db.from('ip_whitelist').delete().eq('id', id);
   if (error) throw error;
 }
 
 // ─── Geo Allowed Countries ──────────────────────────────────────
 export async function listAllowedCountries(workspaceId: string): Promise<GeoCountry[]> {
   const { data, error } = await db
-    .from("geo_allowed_countries")
-    .select("*")
-    .eq("workspace_id", workspaceId)
-    .order("country_code");
+    .from('geo_allowed_countries')
+    .select('*')
+    .eq('workspace_id', workspaceId)
+    .order('country_code');
   if (error) throw error;
   return (data ?? []) as GeoCountry[];
 }
@@ -93,20 +90,20 @@ export async function addAllowedCountry(
   countryName?: string,
 ): Promise<GeoCountry> {
   const { data, error } = await db
-    .from("geo_allowed_countries")
+    .from('geo_allowed_countries')
     .insert({
       workspace_id: workspaceId,
       country_code: countryCode.toUpperCase(),
       country_name: countryName ?? null,
     })
-    .select("*")
+    .select('*')
     .single();
   if (error) throw error;
   return data as GeoCountry;
 }
 
 export async function deleteAllowedCountry(id: string) {
-  const { error } = await db.from("geo_allowed_countries").delete().eq("id", id);
+  const { error } = await db.from('geo_allowed_countries').delete().eq('id', id);
   if (error) throw error;
 }
 
@@ -116,10 +113,10 @@ export async function listAccessBlockedLog(
   limit = 50,
 ): Promise<AccessBlockedEntry[]> {
   const { data, error } = await db
-    .from("access_blocked_log")
-    .select("*")
-    .eq("workspace_id", workspaceId)
-    .order("created_at", { ascending: false })
+    .from('access_blocked_log')
+    .select('*')
+    .eq('workspace_id', workspaceId)
+    .order('created_at', { ascending: false })
     .limit(limit);
   if (error) throw error;
   return (data ?? []) as AccessBlockedEntry[];
@@ -127,7 +124,7 @@ export async function listAccessBlockedLog(
 
 // ─── Validation (server-side check) ─────────────────────────────
 export async function validateAccess(workspaceId: string) {
-  const { data, error } = await supabaseExternal.functions.invoke("validate-access", {
+  const { data, error } = await supabaseExternal.functions.invoke('validate-access', {
     body: { workspace_id: workspaceId },
   });
   if (error) throw error;

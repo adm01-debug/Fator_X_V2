@@ -24,14 +24,21 @@ export interface ContextTier {
 }
 
 // Phase 1: Search L0 abstracts for quick relevance filtering
-export async function searchL0(query: string, collectionId?: string, limit = 20): Promise<ContextTier[]> {
-  const { data, error } = await (supabaseExternal.rpc as (fn: string, params: Record<string, unknown>) => ReturnType<typeof supabaseExternal.rpc>)(
-    'search_context_l0', {
-      p_query: query,
-      p_collection_id: collectionId || null,
-      p_limit: limit,
-    }
-  );
+export async function searchL0(
+  query: string,
+  collectionId?: string,
+  limit = 20,
+): Promise<ContextTier[]> {
+  const { data, error } = await (
+    supabaseExternal.rpc as (
+      fn: string,
+      params: Record<string, unknown>,
+    ) => ReturnType<typeof supabaseExternal.rpc>
+  )('search_context_l0', {
+    p_query: query,
+    p_collection_id: collectionId || null,
+    p_limit: limit,
+  });
   if (error) throw error;
   return (data ?? []) as unknown as ContextTier[];
 }
@@ -48,7 +55,9 @@ async function fetchChunksByIds(
   chunkIds: string[],
   columns: string,
 ): Promise<Array<Record<string, unknown>>> {
-  const unique = Array.from(new Set(chunkIds.filter((id) => typeof id === 'string' && id.length > 0)));
+  const unique = Array.from(
+    new Set(chunkIds.filter((id) => typeof id === 'string' && id.length > 0)),
+  );
   if (unique.length === 0) return [];
 
   const batches: string[][] = [];
@@ -67,10 +76,7 @@ async function fetchChunksByIds(
   return results.flat();
 }
 
-function toTier(
-  c: Record<string, unknown>,
-  incluirConteudo: boolean,
-): ContextTier {
+function toTier(c: Record<string, unknown>, incluirConteudo: boolean): ContextTier {
   const content = (c.content as string) ?? '';
   return {
     chunk_id: String(c.id ?? ''),
@@ -99,26 +105,31 @@ export async function loadL2(chunkIds: string[]): Promise<ContextTier[]> {
 export async function tieredSearch(
   query: string,
   collectionId?: string,
-  options?: { l0Limit?: number; l1Limit?: number; l2Limit?: number }
-): Promise<{ l0Results: number; l1Results: number; l2Results: ContextTier[]; tokensSaved: number }> {
+  options?: { l0Limit?: number; l1Limit?: number; l2Limit?: number },
+): Promise<{
+  l0Results: number;
+  l1Results: number;
+  l2Results: ContextTier[];
+  tokensSaved: number;
+}> {
   const { l0Limit = 20, l1Limit = 10, l2Limit = 5 } = options || {};
 
   const l0 = await searchL0(query, collectionId, l0Limit);
-  const topIds = l0.slice(0, l1Limit).map(c => c.chunk_id);
+  const topIds = l0.slice(0, l1Limit).map((c) => c.chunk_id);
   const l1 = topIds.length > 0 ? await loadL1(topIds) : [];
-  const finalIds = l1.slice(0, l2Limit).map(c => c.chunk_id);
+  const finalIds = l1.slice(0, l2Limit).map((c) => c.chunk_id);
   const l2 = finalIds.length > 0 ? await loadL2(finalIds) : [];
 
   const totalTokensWithoutTiers = l0.reduce((sum, c) => sum + (c.token_count || 500), 0);
-  const totalTokensWithTiers = l2.reduce((sum, c) => sum + c.token_count, 0) +
-    l1.length * 200 + l0.length * 10;
+  const totalTokensWithTiers =
+    l2.reduce((sum, c) => sum + c.token_count, 0) + l1.length * 200 + l0.length * 10;
   const tokensSaved = Math.max(0, totalTokensWithoutTiers - totalTokensWithTiers);
 
   return { l0Results: l0.length, l1Results: l1.length, l2Results: l2, tokensSaved };
 }
 
 export async function generateTiers(content: string): Promise<{ l0: string; l1: string }> {
-  const sentences = content.split(/[.!?]+/).filter(s => s.trim().length > 10);
+  const sentences = content.split(/[.!?]+/).filter((s) => s.trim().length > 10);
   const l0 = sentences[0]?.trim().substring(0, 200) || content.substring(0, 200);
   const l1 = sentences.slice(0, 10).join('. ').substring(0, 2000);
   return { l0, l1 };

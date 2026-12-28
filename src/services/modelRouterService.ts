@@ -6,7 +6,7 @@
  * is unavailable, so the app never breaks when routing fails.
  */
 import { logger } from '@/lib/logger';
-import { supabaseExternal } from '@/integrations/supabase/externalClient';;
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 export interface RouteResult {
   recommended_model: string;

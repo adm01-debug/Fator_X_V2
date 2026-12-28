@@ -53,20 +53,35 @@ export const ENTITY_MAPPINGS: Record<string, EntityMapping> = {
       table: 'companies',
       id_column: 'id',
       display_column: 'razao_social',
-      filter: "is_customer = true AND status = 'ativo' AND razao_social IS NOT NULL AND razao_social != ''",
+      filter:
+        "is_customer = true AND status = 'ativo' AND razao_social IS NOT NULL AND razao_social != ''",
     },
     secondary: [
       { table: 'customers', join: 'company_id = id', fields: ['vendedor_id', 'vendedor_nome'] },
-      { table: 'company_addresses', join: 'company_id = id AND is_primary = true', fields: ['cidade', 'estado', 'cep'] },
+      {
+        table: 'company_addresses',
+        join: 'company_id = id AND is_primary = true',
+        fields: ['cidade', 'estado', 'cep'],
+      },
       { table: 'company_phones', join: 'company_id = id', fields: ['phone'], aggregate: 'array' },
       { table: 'company_emails', join: 'company_id = id', fields: ['email'], aggregate: 'array' },
-      { table: 'contacts', join: 'company_id = id', fields: ['nome', 'cargo'], note: 'Apenas 3% têm contacts' },
+      {
+        table: 'contacts',
+        join: 'company_id = id',
+        fields: ['nome', 'cargo'],
+        note: 'Apenas 3% têm contacts',
+      },
       { table: 'company_social_media', join: 'company_id = id', fields: ['plataforma', 'url'] },
       { table: 'interactions', join: 'company_id = id', fields: ['type', 'created_at'], limit: 10 },
     ],
     group_by: 'grupo_economico_id',
     cross_db: [
-      { connection: 'backupgiftstore', table: 'contacts', match_by: 'phone', match_with: 'company_phones.phone' },
+      {
+        connection: 'backupgiftstore',
+        table: 'contacts',
+        match_by: 'phone',
+        match_with: 'company_phones.phone',
+      },
     ],
     exclude_self: true,
   },
@@ -82,9 +97,17 @@ export const ENTITY_MAPPINGS: Record<string, EntityMapping> = {
       filter: "is_supplier = true AND status = 'ativo'",
     },
     secondary: [
-      { table: 'suppliers', join: 'company_id = id', fields: ['homologado', 'score_geral', 'data_homologacao'] },
+      {
+        table: 'suppliers',
+        join: 'company_id = id',
+        fields: ['homologado', 'score_geral', 'data_homologacao'],
+      },
       { table: 'supplier_scores', join: 'supplier_id = suppliers.id', fields: ['score_geral'] },
-      { table: 'company_addresses', join: 'company_id = id AND is_primary = true', fields: ['cidade', 'estado'] },
+      {
+        table: 'company_addresses',
+        join: 'company_id = id AND is_primary = true',
+        fields: ['cidade', 'estado'],
+      },
     ],
     cross_db: [
       {
@@ -111,7 +134,11 @@ export const ENTITY_MAPPINGS: Record<string, EntityMapping> = {
     },
     secondary: [
       { table: 'carriers', join: 'company_id = id', fields: ['score_geral', 'cobertura_estados'] },
-      { table: 'company_addresses', join: 'company_id = id AND is_primary = true', fields: ['cidade', 'estado'] },
+      {
+        table: 'company_addresses',
+        join: 'company_id = id AND is_primary = true',
+        fields: ['cidade', 'estado'],
+      },
     ],
   },
 
@@ -126,12 +153,24 @@ export const ENTITY_MAPPINGS: Record<string, EntityMapping> = {
     },
     secondary: [
       { table: 'product_variants', join: 'product_id = id', fields: ['sku', 'color_name'] },
-      { table: 'variant_supplier_sources', join: 'variant_id = product_variants.id', fields: ['quantity', 'cost_price', 'is_preferred'] },
+      {
+        table: 'variant_supplier_sources',
+        join: 'variant_id = product_variants.id',
+        fields: ['quantity', 'cost_price', 'is_preferred'],
+      },
       { table: 'product_images', join: 'product_id = id', fields: ['url', 'type'], limit: 5 },
       { table: 'product_category_assignments', join: 'product_id = id' },
       { table: 'categories', join: 'via product_category_assignments', fields: ['name'] },
-      { table: 'print_area_techniques', join: 'product_id = id', fields: ['location_name', 'tabela_preco_id'] },
-      { table: 'tabela_preco_gravacao_oficial', join: 'id = print_area_techniques.tabela_preco_id', fields: ['nome', 'cobra_por_cor', 'custo_setup'] },
+      {
+        table: 'print_area_techniques',
+        join: 'product_id = id',
+        fields: ['location_name', 'tabela_preco_id'],
+      },
+      {
+        table: 'tabela_preco_gravacao_oficial',
+        join: 'id = print_area_techniques.tabela_preco_id',
+        fields: ['nome', 'cobra_por_cor', 'custo_setup'],
+      },
       { table: 'product_tags', join: 'product_id = id' },
       { table: 'tags', join: 'via product_tags', fields: ['name'] },
     ],
@@ -150,7 +189,12 @@ export const ENTITY_MAPPINGS: Record<string, EntityMapping> = {
     secondary: [
       { table: 'departamentos', join: 'id = colaboradores.departamento_id', fields: ['nome'] },
       { table: 'cargos', join: 'id = colaboradores.cargo_id', fields: ['nome', 'nivel'] },
-      { table: 'controle_ponto', join: 'colaborador_id = id', fields: ['data', 'total_horas'], limit: 30 },
+      {
+        table: 'controle_ponto',
+        join: 'colaborador_id = id',
+        fields: ['data', 'total_horas'],
+        limit: 30,
+      },
     ],
     cross_db: [
       {
@@ -174,7 +218,12 @@ export const ENTITY_MAPPINGS: Record<string, EntityMapping> = {
       display_column: 'name',
     },
     secondary: [
-      { table: 'messages', join: 'contact_id = id', fields: ['body', 'type', 'timestamp'], limit: 50 },
+      {
+        table: 'messages',
+        join: 'contact_id = id',
+        fields: ['body', 'type', 'timestamp'],
+        limit: 50,
+      },
     ],
     cross_db: [
       {

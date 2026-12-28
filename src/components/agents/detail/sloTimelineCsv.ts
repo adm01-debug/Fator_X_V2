@@ -56,7 +56,11 @@ export function buildTimelineCsv(
     const startMs = new Date(b.date).getTime();
     const endIso = new Date(startMs + bucketMs).toISOString();
     const classification =
-      b.errors > 0 || b.p99Violations > 0 ? 'critico' : b.p95Violations > 0 ? 'atencao' : 'saudavel';
+      b.errors > 0 || b.p99Violations > 0
+        ? 'critico'
+        : b.p95Violations > 0
+          ? 'atencao'
+          : 'saudavel';
     const matched = b.matchedRules.map((r) => RULE_LABEL[r] ?? r).join(' | ');
     return [
       b.date,
@@ -76,7 +80,9 @@ export function buildTimelineCsv(
       b.matchedRules.includes('p95') ? 1 : 0,
       b.matchedRules.includes('p99') ? 1 : 0,
       b.matchedRules.includes('error') ? 1 : 0,
-    ].map(csvEscape).join(',');
+    ]
+      .map(csvEscape)
+      .join(',');
   });
 
   return [...headerLines, columns.join(','), ...rows].join('\n');

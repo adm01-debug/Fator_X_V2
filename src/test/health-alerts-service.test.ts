@@ -13,7 +13,17 @@ vi.mock('@/services/healthService', () => ({
 vi.mock('@/services/datahubService', () => ({
   getDatahubHealth: vi.fn().mockResolvedValue({
     timestamp: new Date().toISOString(),
-    projects: [{ project: 'test', ref: 'ref1', reachable: true, latency_ms: 50, table_count: 10, total_rows: 100, last_checked: new Date().toISOString() }],
+    projects: [
+      {
+        project: 'test',
+        ref: 'ref1',
+        reachable: true,
+        latency_ms: 50,
+        table_count: 10,
+        total_rows: 100,
+        last_checked: new Date().toISOString(),
+      },
+    ],
     overall_status: 'healthy',
     reachable_count: 1,
     total_count: 1,

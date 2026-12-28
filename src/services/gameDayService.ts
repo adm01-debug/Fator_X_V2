@@ -8,9 +8,11 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
  */
 const GRC_PAGE_SIZE = 50;
 
-export type GameDayScenario = 'provider_outage' | 'cost_spike' | 'db_slowdown' | 'auth_failure' | 'custom';
+export type GameDayScenario =
+  'provider_outage' | 'cost_spike' | 'db_slowdown' | 'auth_failure' | 'custom';
 export type GameDayStatus = 'scheduled' | 'running' | 'completed' | 'aborted';
-export type GameDayEventType = 'fault_injected' | 'detection' | 'mitigation' | 'resolution' | 'note';
+export type GameDayEventType =
+  'fault_injected' | 'detection' | 'mitigation' | 'resolution' | 'note';
 
 export interface GameDay {
   id: string;
@@ -84,7 +86,11 @@ export async function listGameDays(workspaceId: string): Promise<GameDay[]> {
 }
 
 export async function getGameDay(id: string): Promise<GameDay | null> {
-  const { data, error } = await supabaseExternal.from('game_days').select('*').eq('id', id).maybeSingle();
+  const { data, error } = await supabaseExternal
+    .from('game_days')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle();
   if (error) throw error;
   return data as GameDay | null;
 }
@@ -124,7 +130,10 @@ export async function deleteGameDay(id: string): Promise<void> {
 }
 
 export async function startGameDay(id: string, injectChaos: boolean): Promise<void> {
-  const { error } = await supabaseExternal.rpc('start_game_day', { p_game_day_id: id, p_inject_chaos: injectChaos });
+  const { error } = await supabaseExternal.rpc('start_game_day', {
+    p_game_day_id: id,
+    p_inject_chaos: injectChaos,
+  });
   if (error) throw error;
 }
 
@@ -149,7 +158,8 @@ export async function listEvents(gameDayId: string): Promise<GameDayEvent[]> {
     .from('game_day_events')
     .select('*')
     .eq('game_day_id', gameDayId)
-    .order('occurred_at', { ascending: true }).limit(GRC_PAGE_SIZE);
+    .order('occurred_at', { ascending: true })
+    .limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data || []) as GameDayEvent[];
 }

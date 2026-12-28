@@ -31,7 +31,7 @@ export function AudioVisualizer({ stream, connected, color = '#9B59B6' }: AudioV
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     const analyser = audioCtx.createAnalyser();
     const source = audioCtx.createMediaStreamSource(stream);
-    
+
     source.connect(analyser);
     analyser.fftSize = 256;
     const bufferLength = analyser.frequencyBinCount;
@@ -45,7 +45,7 @@ export function AudioVisualizer({ stream, connected, color = '#9B59B6' }: AudioV
       analyser.getByteFrequencyData(dataArray);
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      
+
       const barWidth = (canvas.width / bufferLength) * 2.5;
       let barHeight;
       let x = 0;
@@ -69,10 +69,10 @@ export function AudioVisualizer({ stream, connected, color = '#9B59B6' }: AudioV
   }, [connected, stream, color]);
 
   return (
-    <canvas 
-      ref={canvasRef} 
-      width={300} 
-      height={60} 
+    <canvas
+      ref={canvasRef}
+      width={300}
+      height={60}
       className="w-full h-[60px] opacity-60 pointer-events-none"
     />
   );

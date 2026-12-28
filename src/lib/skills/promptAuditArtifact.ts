@@ -32,7 +32,13 @@ export interface PromptArtifactMeta {
 
 /** Escapa pipes para não quebrar a tabela markdown. */
 function cell(value: string): string {
-  return value.replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/[\r\n]+/g, ' ').trim() || '—';
+  return (
+    value
+      .replace(/\\/g, '\\\\')
+      .replace(/\|/g, '\\|')
+      .replace(/[\r\n]+/g, ' ')
+      .trim() || '—'
+  );
 }
 
 function slug(value: string): string {

@@ -429,10 +429,7 @@ export default function KnowledgePage() {
                           </TableCell>
                           <TableCell className="px-6 py-4 text-meta">
                             <span className="font-bold">{kb.document_count ?? 0}</span> docs •{' '}
-                            <span className="font-bold">
-                              {formatNumber(kb.chunk_count)}
-                            </span>{' '}
-                            chunks
+                            <span className="font-bold">{formatNumber(kb.chunk_count)}</span> chunks
                           </TableCell>
                           <TableCell className="px-6 py-4">
                             <StatusBadge status={kb.status || 'active'} />

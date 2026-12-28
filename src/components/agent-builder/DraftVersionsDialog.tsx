@@ -32,7 +32,7 @@ interface DraftVersionsDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-export function formatRelative(iso: string): string {
+function formatRelative(iso: string): string {
   const diff = Date.now() - new Date(iso).getTime();
   const min = Math.round(diff / 60000);
   if (min < 1) return 'agora';
@@ -49,7 +49,7 @@ function formatSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-export function DraftVersionsDialog({ open, onOpenChange }: DraftVersionsDialogProps) {
+function DraftVersionsDialog({ open, onOpenChange }: DraftVersionsDialogProps) {
   const agent = useAgentBuilderStore((s) => s.agent);
   const loadAgent = useAgentBuilderStore((s) => s.loadAgent);
   const updateAgent = useAgentBuilderStore((s) => s.updateAgent);

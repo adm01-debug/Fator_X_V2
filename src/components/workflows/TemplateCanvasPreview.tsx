@@ -8,7 +8,7 @@
  * fixed viewBox, draws edges as bezier curves and nodes as rounded rects
  * coloured by type.
  */
-import { useMemo } from "react";
+import { useMemo } from 'react';
 
 interface PreviewNode {
   id: string;
@@ -34,18 +34,18 @@ const NODE_H = 26;
 const PADDING = 12;
 
 const TYPE_COLOR: Record<string, string> = {
-  trigger: "hsl(142 71% 45%)",
-  agent: "hsl(217 91% 60%)",
-  tool: "hsl(38 92% 50%)",
-  rag: "hsl(280 65% 60%)",
-  condition: "hsl(0 84% 60%)",
-  action: "hsl(190 80% 50%)",
-  loop: "hsl(48 96% 53%)",
-  parallel: "hsl(262 83% 58%)",
+  trigger: 'hsl(142 71% 45%)',
+  agent: 'hsl(217 91% 60%)',
+  tool: 'hsl(38 92% 50%)',
+  rag: 'hsl(280 65% 60%)',
+  condition: 'hsl(0 84% 60%)',
+  action: 'hsl(190 80% 50%)',
+  loop: 'hsl(48 96% 53%)',
+  parallel: 'hsl(262 83% 58%)',
 };
 
 function colorForType(type: string): string {
-  return TYPE_COLOR[type] ?? "hsl(220 9% 46%)";
+  return TYPE_COLOR[type] ?? 'hsl(220 9% 46%)';
 }
 
 export function TemplateCanvasPreview({ nodes, edges, height = 140 }: Props) {
@@ -123,7 +123,7 @@ export function TemplateCanvasPreview({ nodes, edges, height = 140 }: Props) {
           {layout.positioned.map((n) => {
             const color = colorForType(n.type);
             const label = String(n.data.label ?? n.type);
-            const truncated = label.length > 14 ? label.slice(0, 13) + "…" : label;
+            const truncated = label.length > 14 ? label.slice(0, 13) + '…' : label;
             return (
               <g key={n.id}>
                 <rect
@@ -138,12 +138,7 @@ export function TemplateCanvasPreview({ nodes, edges, height = 140 }: Props) {
                   stroke={color}
                   strokeWidth="1.2"
                 />
-                <circle
-                  cx={n.x + 6}
-                  cy={n.y + NODE_H / 2}
-                  r={2.2}
-                  fill={color}
-                />
+                <circle cx={n.x + 6} cy={n.y + NODE_H / 2} r={2.2} fill={color} />
                 <text
                   x={n.x + 12}
                   y={n.y + NODE_H / 2 + 3}

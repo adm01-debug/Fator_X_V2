@@ -23,13 +23,62 @@ export const METRIC_CATALOG: Array<{
   allowedAggs: AlertAggregation[];
   defaultThreshold: number;
 }> = [
-  { metric: 'latency_ms',         label: 'Latência',                 unit: 'ms',  defaultAgg: 'p95', allowedAggs: ['avg', 'p95', 'p99', 'max'], defaultThreshold: 800 },
-  { metric: 'cost_per_exec',      label: 'Custo por execução',       unit: 'USD', defaultAgg: 'max', allowedAggs: ['avg', 'max', 'sum'],         defaultThreshold: 0.05 },
-  { metric: 'cost_window',        label: 'Custo na janela',          unit: 'USD', defaultAgg: 'sum', allowedAggs: ['sum'],                       defaultThreshold: 1.0 },
-  { metric: 'tool_failure_rate',  label: 'Taxa de falha de tools',   unit: '%',   defaultAgg: 'rate', allowedAggs: ['rate'],                     defaultThreshold: 10 },
-  { metric: 'tool_failures_count',label: 'Falhas de tools (count)',  unit: '',    defaultAgg: 'count', allowedAggs: ['count'],                   defaultThreshold: 3 },
-  { metric: 'memory_mb',          label: 'Memória usada',            unit: 'MB',  defaultAgg: 'max', allowedAggs: ['avg', 'max'],                defaultThreshold: 800 },
-  { metric: 'error_rate',         label: 'Taxa de erro geral',       unit: '%',   defaultAgg: 'rate', allowedAggs: ['rate'],                     defaultThreshold: 5 },
+  {
+    metric: 'latency_ms',
+    label: 'Latência',
+    unit: 'ms',
+    defaultAgg: 'p95',
+    allowedAggs: ['avg', 'p95', 'p99', 'max'],
+    defaultThreshold: 800,
+  },
+  {
+    metric: 'cost_per_exec',
+    label: 'Custo por execução',
+    unit: 'USD',
+    defaultAgg: 'max',
+    allowedAggs: ['avg', 'max', 'sum'],
+    defaultThreshold: 0.05,
+  },
+  {
+    metric: 'cost_window',
+    label: 'Custo na janela',
+    unit: 'USD',
+    defaultAgg: 'sum',
+    allowedAggs: ['sum'],
+    defaultThreshold: 1.0,
+  },
+  {
+    metric: 'tool_failure_rate',
+    label: 'Taxa de falha de tools',
+    unit: '%',
+    defaultAgg: 'rate',
+    allowedAggs: ['rate'],
+    defaultThreshold: 10,
+  },
+  {
+    metric: 'tool_failures_count',
+    label: 'Falhas de tools (count)',
+    unit: '',
+    defaultAgg: 'count',
+    allowedAggs: ['count'],
+    defaultThreshold: 3,
+  },
+  {
+    metric: 'memory_mb',
+    label: 'Memória usada',
+    unit: 'MB',
+    defaultAgg: 'max',
+    allowedAggs: ['avg', 'max'],
+    defaultThreshold: 800,
+  },
+  {
+    metric: 'error_rate',
+    label: 'Taxa de erro geral',
+    unit: '%',
+    defaultAgg: 'rate',
+    allowedAggs: ['rate'],
+    defaultThreshold: 5,
+  },
 ];
 
 function percentile(values: number[], p: number): number {
@@ -105,13 +154,22 @@ export function computeMetric(
   }
 }
 
-export function compare(value: number, op: '>' | '<' | '>=' | '<=' | '==', threshold: number): boolean {
+export function compare(
+  value: number,
+  op: '>' | '<' | '>=' | '<=' | '==',
+  threshold: number,
+): boolean {
   switch (op) {
-    case '>': return value > threshold;
-    case '<': return value < threshold;
-    case '>=': return value >= threshold;
-    case '<=': return value <= threshold;
-    case '==': return Math.abs(value - threshold) < 1e-9;
+    case '>':
+      return value > threshold;
+    case '<':
+      return value < threshold;
+    case '>=':
+      return value >= threshold;
+    case '<=':
+      return value <= threshold;
+    case '==':
+      return Math.abs(value - threshold) < 1e-9;
   }
 }
 

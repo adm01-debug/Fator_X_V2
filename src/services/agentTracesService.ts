@@ -52,10 +52,23 @@ export interface ListTracesResult {
 }
 
 export async function listAgentTraces(params: ListTracesParams = {}): Promise<ListTracesResult> {
-  const { agentId, level, event, search, sinceHours = 24, from, to, limit = 500, offset = 0 } = params;
+  const {
+    agentId,
+    level,
+    event,
+    search,
+    sinceHours = 24,
+    from,
+    to,
+    limit = 500,
+    offset = 0,
+  } = params;
   let q = supabaseExternal
     .from('agent_traces')
-    .select('id, agent_id, session_id, level, event, input, output, metadata, latency_ms, tokens_used, cost_usd, created_at', { count: 'exact' })
+    .select(
+      'id, agent_id, session_id, level, event, input, output, metadata, latency_ms, tokens_used, cost_usd, created_at',
+      { count: 'exact' },
+    )
     .order('created_at', { ascending: false })
     .range(offset, offset + limit - 1);
 
@@ -77,11 +90,16 @@ export async function listAgentTraces(params: ListTracesParams = {}): Promise<Li
   let rows = (data ?? []) as AgentTraceRow[];
   if (search) {
     const s = search.toLowerCase();
-    rows = rows.filter((r) =>
-      r.event.toLowerCase().includes(s) ||
-      (r.session_id ?? '').toLowerCase().includes(s) ||
-      JSON.stringify(r.input ?? '').toLowerCase().includes(s) ||
-      JSON.stringify(r.output ?? '').toLowerCase().includes(s),
+    rows = rows.filter(
+      (r) =>
+        r.event.toLowerCase().includes(s) ||
+        (r.session_id ?? '').toLowerCase().includes(s) ||
+        JSON.stringify(r.input ?? '')
+          .toLowerCase()
+          .includes(s) ||
+        JSON.stringify(r.output ?? '')
+          .toLowerCase()
+          .includes(s),
     );
   }
   return { traces: rows, total: count ?? 0 };

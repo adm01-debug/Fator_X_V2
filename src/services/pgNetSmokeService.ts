@@ -7,7 +7,7 @@
  * serviço, um erro de configuração em `pg_net` (que derruba os webhooks de
  * alerta) só aparecia quando o webhook já tinha falhado em produção.
  */
-import { supabaseExternal } from '@/integrations/supabase/externalClient';;
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 export interface PgNetSmokeResult {
   ok: boolean;

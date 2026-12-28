@@ -3,7 +3,7 @@ interface FatorXLogoProps {
   size?: number;
 }
 
-export function FatorXLogo({ className = "", size = 24 }: FatorXLogoProps) {
+export function FatorXLogo({ className = '', size = 24 }: FatorXLogoProps) {
   return (
     <svg
       viewBox="0 0 32 32"

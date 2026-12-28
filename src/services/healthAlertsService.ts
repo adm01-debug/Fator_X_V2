@@ -67,7 +67,7 @@ interface AlertPayload {
 function buildTransitionAlert(
   previous: OverallStatus | null,
   current: OverallStatus,
-  context: string
+  context: string,
 ): AlertPayload | null {
   // First observation: only emit if not healthy
   if (previous === null) {
@@ -152,9 +152,7 @@ export async function checkOnce(): Promise<void> {
   // System health
   try {
     const sysHealth = await getSystemHealth();
-    const overall = normalizeSystemHealth(
-      Object.values(sysHealth.checks).map((c) => c.status)
-    );
+    const overall = normalizeSystemHealth(Object.values(sysHealth.checks).map((c) => c.status));
     const alert = buildTransitionAlert(STATE.systemStatus, overall, 'Sistema');
     if (alert) emit(alert, '/monitoring');
     STATE.systemStatus = overall;
@@ -185,7 +183,7 @@ export async function checkOnce(): Promise<void> {
               type: 'error',
               priority: 'high',
             },
-            '/datahub'
+            '/datahub',
           );
         }
       } else if (STATE.failedDatabases.has(proj.ref)) {
@@ -197,7 +195,7 @@ export async function checkOnce(): Promise<void> {
             type: 'success',
             priority: 'low',
           },
-          '/datahub'
+          '/datahub',
         );
       }
     }

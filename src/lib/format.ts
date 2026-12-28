@@ -70,7 +70,7 @@ export function formatDateTimeLong(valor: string | number | Date | null | undefi
   }).format(d);
 }
 
-/** Data curta com a hora local, no fuso de Sao Paulo (`25/12/26, 14:30`). */
+/** Data curta com a hora local, no fuso de Sao Paulo (`25/12/2026, 14:30`). */
 export function formatDateTimeCompact(valor: string | number | Date | null | undefined): string {
   const d = paraData(valor);
   if (!d) return '—';

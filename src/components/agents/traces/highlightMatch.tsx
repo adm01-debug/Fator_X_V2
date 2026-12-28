@@ -25,10 +25,7 @@ export function highlightMatch(text: string | null | undefined, query: string): 
     <>
       {parts.map((part, i) =>
         re.test(part) && part.toLowerCase() === q.toLowerCase() ? (
-          <mark
-            key={i}
-            className="bg-nexus-amber/30 text-foreground rounded-sm px-0.5 -mx-0.5"
-          >
+          <mark key={i} className="bg-nexus-amber/30 text-foreground rounded-sm px-0.5 -mx-0.5">
             {part}
           </mark>
         ) : (

@@ -13,13 +13,24 @@ interface SliderFieldProps {
   className?: string;
 }
 
-export function SliderField({ label, value, onChange, min = 0, max = 100, step = 1, unit = '', description, className }: SliderFieldProps) {
+export function SliderField({
+  label,
+  value,
+  onChange,
+  min = 0,
+  max = 100,
+  step = 1,
+  unit = '',
+  description,
+  className,
+}: SliderFieldProps) {
   return (
     <div className={cn('space-y-2', className)}>
       <div className="flex items-center justify-between">
         <label className="text-meta font-medium text-foreground">{label}</label>
         <span className="text-meta font-mono text-primary font-semibold">
-          {value}{unit}
+          {value}
+          {unit}
         </span>
       </div>
       <Slider

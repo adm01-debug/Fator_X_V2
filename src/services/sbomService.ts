@@ -92,7 +92,8 @@ export async function listSnapshots(workspaceId: string): Promise<SBOMSnapshot[]
     .from('sbom_snapshots')
     .select('*')
     .eq('workspace_id', workspaceId)
-    .order('created_at', { ascending: false }).limit(GRC_PAGE_SIZE);
+    .order('created_at', { ascending: false })
+    .limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data || []) as SBOMSnapshot[];
 }
@@ -119,7 +120,8 @@ export async function getSnapshotComponents(snapshotId: string): Promise<SBOMCom
     .from('sbom_components')
     .select('*')
     .eq('snapshot_id', snapshotId)
-    .order('name').limit(GRC_PAGE_SIZE);
+    .order('name')
+    .limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data || []) as unknown as SBOMComponent[];
 }
@@ -132,7 +134,8 @@ export async function getSnapshotVulnerabilities(
     .select('*')
     .eq('snapshot_id', snapshotId)
     .order('severity', { ascending: true })
-    .order('discovered_at', { ascending: false }).limit(GRC_PAGE_SIZE);
+    .order('discovered_at', { ascending: false })
+    .limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data || []) as VulnerabilityFinding[];
 }

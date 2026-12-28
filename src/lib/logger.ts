@@ -10,7 +10,11 @@ interface LogEntry {
 }
 
 const LOG_LEVELS: Record<LogLevel, number> = {
-  debug: 0, info: 1, warn: 2, error: 3, critical: 4,
+  debug: 0,
+  info: 1,
+  warn: 2,
+  error: 3,
+  critical: 4,
 };
 
 const MIN_LEVEL: LogLevel = import.meta.env.PROD ? 'info' : 'debug';
@@ -44,23 +48,40 @@ function log(level: LogLevel, message: string, context?: DbRow) {
   const formatted = formatEntry(entry);
 
   switch (level) {
-    case 'debug': console.debug(formatted); break;
-    case 'info': console.info(formatted); break;
-    case 'warn': console.warn(formatted); break;
-    case 'error': console.error(formatted); break;
-    case 'critical': console.error(`%c${formatted}`, 'color: white; background: red; font-weight: bold; padding: 2px;'); break;
+    case 'debug':
+      console.debug(formatted);
+      break;
+    case 'info':
+      console.info(formatted);
+      break;
+    case 'warn':
+      console.warn(formatted);
+      break;
+    case 'error':
+      console.error(formatted);
+      break;
+    case 'critical':
+      console.error(
+        `%c${formatted}`,
+        'color: white; background: red; font-weight: bold; padding: 2px;',
+      );
+      break;
   }
 
   // Forward errors to Sentry (no-op if not initialized)
   if (level === 'error' || level === 'critical') {
     // Lazy import to avoid circular dep at module init
-    import('./sentry').then(({ captureException, isSentryEnabled }) => {
-      if (!isSentryEnabled()) return;
-      const err = entry.context?.stack
-        ? new Error(`${message} :: ${entry.context.error ?? ''}`)
-        : new Error(message);
-      captureException(err, entry.context);
-    }).catch(() => { /* noop */ });
+    import('./sentry')
+      .then(({ captureException, isSentryEnabled }) => {
+        if (!isSentryEnabled()) return;
+        const err = entry.context?.stack
+          ? new Error(`${message} :: ${entry.context.error ?? ''}`)
+          : new Error(message);
+        captureException(err, entry.context);
+      })
+      .catch(() => {
+        /* noop */
+      });
   }
 }
 

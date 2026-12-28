@@ -43,7 +43,12 @@ describe('WorkflowCanvas — minimapa', () => {
 
   it('renderiza o minimapa quando existe pelo menos um nó', async () => {
     store.nodes = [
-      { id: 'n1', type: 'start', position: { x: 10, y: 10 }, data: { label: 'Início', type: 'start' } },
+      {
+        id: 'n1',
+        type: 'start',
+        position: { x: 10, y: 10 },
+        data: { label: 'Início', type: 'start' },
+      },
     ];
     await act(async () => {
       render(<WorkflowCanvas />);

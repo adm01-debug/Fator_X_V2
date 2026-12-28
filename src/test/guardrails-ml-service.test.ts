@@ -23,7 +23,13 @@ describe('guardrailsMLService', () => {
 
   it('checkOutput returns guardrail response', async () => {
     mockInvoke.mockResolvedValueOnce({
-      data: { allowed: false, direction: 'output', results: [{ passed: false, layer: 'pii', score: 0.9, details: 'PII detected' }], blocked_count: 1, version: '2.2' },
+      data: {
+        allowed: false,
+        direction: 'output',
+        results: [{ passed: false, layer: 'pii', score: 0.9, details: 'PII detected' }],
+        blocked_count: 1,
+        version: '2.2',
+      },
       error: null,
     });
     const { checkOutput } = await import('@/services/guardrailsMLService');

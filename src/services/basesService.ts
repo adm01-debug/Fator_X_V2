@@ -11,26 +11,17 @@
  * A execução é 100% client-side sobre o array já retornado por listNotes,
  * portanto RLS continua garantida no fetch original.
  */
-import { useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { listNotes, type NotebookNote } from "./notesService";
-import { parseFrontmatter, type FrontmatterValue } from "@/lib/frontmatter";
+import { useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { listNotes, type NotebookNote } from './notesService';
+import { parseFrontmatter, type FrontmatterValue } from '@/lib/frontmatter';
 
 // ─── Tipos ──────────────────────────────────────────────────────────────
 export type Scalar = string | number | boolean | null;
 export type CellValue = Scalar | Scalar[];
 
 export type Operator =
-  | "eq"
-  | "ne"
-  | "contains"
-  | "in"
-  | "gt"
-  | "lt"
-  | "gte"
-  | "lte"
-  | "exists"
-  | "not_exists";
+  'eq' | 'ne' | 'contains' | 'in' | 'gt' | 'lt' | 'gte' | 'lte' | 'exists' | 'not_exists';
 
 export interface FilterRule {
   column: string;
@@ -38,7 +29,7 @@ export interface FilterRule {
   value?: string | number | boolean;
 }
 
-export type SortDir = "asc" | "desc";
+export type SortDir = 'asc' | 'desc';
 
 export interface BaseView {
   id: string;
@@ -62,16 +53,16 @@ export interface BaseRow {
 }
 
 export const BUILTIN_COLUMNS = [
-  "title",
-  "updated_at",
-  "created_at",
-  "tags",
-  "wikilinks_out",
+  'title',
+  'updated_at',
+  'created_at',
+  'tags',
+  'wikilinks_out',
 ] as const;
 
 // ─── Helpers ────────────────────────────────────────────────────────────
 function toScalar(v: FrontmatterValue): CellValue {
-  if (v === null || typeof v === "string" || typeof v === "number" || typeof v === "boolean") {
+  if (v === null || typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') {
     return v as Scalar;
   }
   if (Array.isArray(v)) {
@@ -108,7 +99,7 @@ function extractWikilinks(body: string): string[] {
 
 /** Converte uma nota em BaseRow (frontmatter + campos derivados). */
 export function noteToRow(note: NotebookNote): BaseRow {
-  const parsed = parseFrontmatter(note.body_md ?? "");
+  const parsed = parseFrontmatter(note.body_md ?? '');
   const props: Record<string, CellValue> = {};
   for (const [k, v] of Object.entries(parsed.data)) {
     props[k] = toScalar(v);
@@ -132,15 +123,15 @@ export function noteToRow(note: NotebookNote): BaseRow {
 /** Obtém o valor bruto de uma célula, resolvendo colunas built-in. */
 export function getCell(row: BaseRow, column: string): CellValue {
   switch (column) {
-    case "title":
+    case 'title':
       return row.title;
-    case "updated_at":
+    case 'updated_at':
       return row.updated_at;
-    case "created_at":
+    case 'created_at':
       return row.created_at;
-    case "tags":
+    case 'tags':
       return row.tags;
-    case "wikilinks_out":
+    case 'wikilinks_out':
       return row.wikilinks_out;
     default:
       return row.props[column] ?? null;
@@ -149,54 +140,56 @@ export function getCell(row: BaseRow, column: string): CellValue {
 
 // ─── Filtro ─────────────────────────────────────────────────────────────
 function normalize(v: unknown): string {
-  return String(v ?? "").trim().toLowerCase();
+  return String(v ?? '')
+    .trim()
+    .toLowerCase();
 }
 
 function cmp(a: CellValue, b: string | number | boolean | undefined): number {
-  const av = Array.isArray(a) ? a[0] ?? null : a;
+  const av = Array.isArray(a) ? (a[0] ?? null) : a;
   const bv = b ?? null;
   const an = Number(av);
   const bn = Number(bv);
   if (Number.isFinite(an) && Number.isFinite(bn)) return an - bn;
   // datas ISO ordenam corretamente por string
-  return String(av ?? "").localeCompare(String(bv ?? ""));
+  return String(av ?? '').localeCompare(String(bv ?? ''));
 }
 
 export function evalRule(row: BaseRow, rule: FilterRule): boolean {
   const cell = getCell(row, rule.column);
   switch (rule.op) {
-    case "exists":
+    case 'exists':
       return cell !== null && !(Array.isArray(cell) && cell.length === 0);
-    case "not_exists":
+    case 'not_exists':
       return cell === null || (Array.isArray(cell) && cell.length === 0);
-    case "eq":
+    case 'eq':
       if (Array.isArray(cell)) return cell.some((c) => normalize(c) === normalize(rule.value));
       return normalize(cell) === normalize(rule.value);
-    case "ne":
+    case 'ne':
       if (Array.isArray(cell)) return !cell.some((c) => normalize(c) === normalize(rule.value));
       return normalize(cell) !== normalize(rule.value);
-    case "contains": {
+    case 'contains': {
       const needle = normalize(rule.value);
       if (!needle) return true;
       if (Array.isArray(cell)) return cell.some((c) => normalize(c).includes(needle));
       return normalize(cell).includes(needle);
     }
-    case "in": {
-      const list = String(rule.value ?? "")
-        .split(",")
+    case 'in': {
+      const list = String(rule.value ?? '')
+        .split(',')
         .map((s) => normalize(s))
         .filter(Boolean);
       if (list.length === 0) return true;
       if (Array.isArray(cell)) return cell.some((c) => list.includes(normalize(c)));
       return list.includes(normalize(cell));
     }
-    case "gt":
+    case 'gt':
       return cmp(cell, rule.value) > 0;
-    case "gte":
+    case 'gte':
       return cmp(cell, rule.value) >= 0;
-    case "lt":
+    case 'lt':
       return cmp(cell, rule.value) < 0;
-    case "lte":
+    case 'lte':
       return cmp(cell, rule.value) <= 0;
     default:
       return true;
@@ -208,8 +201,10 @@ export function applyView(rows: BaseRow[], view: BaseView): BaseRow[] {
     (r) => !r.is_archived && view.filters.every((rule) => evalRule(r, rule)),
   );
   if (!view.sortBy) return filtered;
-  const dir = view.sortDir === "asc" ? 1 : -1;
-  return [...filtered].sort((a, b) => cmp(getCell(a, view.sortBy!), String(getCell(b, view.sortBy!) ?? "")) * dir);
+  const dir = view.sortDir === 'asc' ? 1 : -1;
+  return [...filtered].sort(
+    (a, b) => cmp(getCell(a, view.sortBy!), String(getCell(b, view.sortBy!) ?? '')) * dir,
+  );
 }
 
 /** Descobre colunas dinâmicas presentes em qualquer nota (frontmatter). */
@@ -222,7 +217,7 @@ export function discoverColumns(rows: BaseRow[]): string[] {
 // ─── Hook ───────────────────────────────────────────────────────────────
 export function useBaseRows(collectionId: string | null) {
   const q = useQuery({
-    queryKey: ["notes", collectionId],
+    queryKey: ['notes', collectionId],
     queryFn: () => listNotes(collectionId as string).then((r) => r.data),
     enabled: !!collectionId,
   });
@@ -232,7 +227,7 @@ export function useBaseRows(collectionId: string | null) {
 }
 
 // ─── Persistência de views (localStorage por notebook) ──────────────────
-const LS_PREFIX = "cerebro.bases.views.";
+const LS_PREFIX = 'cerebro.bases.views.';
 
 export function loadViews(collectionId: string): BaseView[] {
   try {
@@ -257,10 +252,10 @@ export function saveViews(collectionId: string, views: BaseView[]): void {
 export function defaultView(): BaseView {
   return {
     id: crypto.randomUUID(),
-    name: "Nova view",
-    columns: ["title", "tags", "updated_at"],
+    name: 'Nova view',
+    columns: ['title', 'tags', 'updated_at'],
     filters: [],
-    sortBy: "updated_at",
-    sortDir: "desc",
+    sortBy: 'updated_at',
+    sortDir: 'desc',
   };
 }

@@ -1,30 +1,30 @@
 /**
  * StateDiff — line-by-line JSON diff between two states with add/remove/change highlighting.
  */
-import { useMemo } from "react";
-import { Plus, Minus, Equal } from "lucide-react";
+import { useMemo } from 'react';
+import { Plus, Minus, Equal } from 'lucide-react';
 import type { DbRow } from '@/types/dbRow';
 
 interface DiffLine {
-  type: "add" | "remove" | "context";
+  type: 'add' | 'remove' | 'context';
   text: string;
 }
 
 function diff(before: DbRow, after: DbRow): DiffLine[] {
-  const beforeStr = JSON.stringify(before, null, 2) || "";
-  const afterStr = JSON.stringify(after, null, 2) || "";
-  const beforeLines = beforeStr.split("\n");
-  const afterLines = afterStr.split("\n");
+  const beforeStr = JSON.stringify(before, null, 2) || '';
+  const afterStr = JSON.stringify(after, null, 2) || '';
+  const beforeLines = beforeStr.split('\n');
+  const afterLines = afterStr.split('\n');
   const result: DiffLine[] = [];
   const max = Math.max(beforeLines.length, afterLines.length);
   for (let i = 0; i < max; i++) {
     const b = beforeLines[i];
     const a = afterLines[i];
     if (b === a && b !== undefined) {
-      result.push({ type: "context", text: b });
+      result.push({ type: 'context', text: b });
     } else {
-      if (b !== undefined) result.push({ type: "remove", text: b });
-      if (a !== undefined) result.push({ type: "add", text: a });
+      if (b !== undefined) result.push({ type: 'remove', text: b });
+      if (a !== undefined) result.push({ type: 'add', text: a });
     }
   }
   return result;
@@ -32,10 +32,13 @@ function diff(before: DbRow, after: DbRow): DiffLine[] {
 
 export function StateDiff({ before, after }: { before: unknown; after: unknown }) {
   const lines = useMemo(() => diff(before, after), [before, after]);
-  const stats = useMemo(() => ({
-    added: lines.filter(l => l.type === "add").length,
-    removed: lines.filter(l => l.type === "remove").length,
-  }), [lines]);
+  const stats = useMemo(
+    () => ({
+      added: lines.filter((l) => l.type === 'add').length,
+      removed: lines.filter((l) => l.type === 'remove').length,
+    }),
+    [lines],
+  );
 
   if (lines.length === 0) {
     return <div className="text-meta text-muted-foreground p-3">Sem diferenças.</div>;
@@ -57,13 +60,15 @@ export function StateDiff({ before, after }: { before: unknown; after: unknown }
           <div
             key={i}
             className={
-              l.type === "add" ? "bg-nexus-emerald/10 text-nexus-emerald dark:text-nexus-emerald" :
-              l.type === "remove" ? "bg-nexus-rose/10 text-nexus-rose dark:text-nexus-rose" :
-              "text-muted-foreground"
+              l.type === 'add'
+                ? 'bg-nexus-emerald/10 text-nexus-emerald dark:text-nexus-emerald'
+                : l.type === 'remove'
+                  ? 'bg-nexus-rose/10 text-nexus-rose dark:text-nexus-rose'
+                  : 'text-muted-foreground'
             }
           >
             <span className="inline-block w-4 select-none opacity-60">
-              {l.type === "add" ? "+" : l.type === "remove" ? "-" : " "}
+              {l.type === 'add' ? '+' : l.type === 'remove' ? '-' : ' '}
             </span>
             {l.text}
           </div>

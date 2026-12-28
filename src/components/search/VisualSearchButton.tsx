@@ -1,8 +1,8 @@
-import { useRef, useState } from "react";
-import { Camera, Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { toast } from "sonner";
-import { fileToDataUrl, visualSearch, type VisualSearchResponse } from "@/services/searchService";
+import { useRef, useState } from 'react';
+import { Camera, Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { toast } from 'sonner';
+import { fileToDataUrl, visualSearch, type VisualSearchResponse } from '@/services/searchService';
 import { Input } from '@/components/ui/input';
 
 interface VisualSearchButtonProps {
@@ -10,8 +10,8 @@ interface VisualSearchButtonProps {
   topK?: number;
   hint?: string;
   onResults?: (response: VisualSearchResponse) => void;
-  variant?: "default" | "outline" | "ghost" | "secondary";
-  size?: "default" | "sm" | "lg" | "icon";
+  variant?: 'default' | 'outline' | 'ghost' | 'secondary';
+  size?: 'default' | 'sm' | 'lg' | 'icon';
   label?: string;
 }
 
@@ -25,20 +25,20 @@ export function VisualSearchButton({
   topK = 10,
   hint,
   onResults,
-  variant = "outline",
-  size = "default",
-  label = "Buscar por imagem",
+  variant = 'outline',
+  size = 'default',
+  label = 'Buscar por imagem',
 }: VisualSearchButtonProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);
 
   const handleFile = async (file: File) => {
-    if (!file.type.startsWith("image/")) {
-      toast.error("Selecione um arquivo de imagem");
+    if (!file.type.startsWith('image/')) {
+      toast.error('Selecione um arquivo de imagem');
       return;
     }
     if (file.size > 8 * 1024 * 1024) {
-      toast.error("Imagem muito grande", { description: "Limite: 8 MB" });
+      toast.error('Imagem muito grande', { description: 'Limite: 8 MB' });
       return;
     }
 
@@ -55,12 +55,12 @@ export function VisualSearchButton({
       });
       onResults?.(response);
     } catch (e) {
-      toast.error("Falha na busca visual", {
-        description: e instanceof Error ? e.message : "Erro desconhecido",
+      toast.error('Falha na busca visual', {
+        description: e instanceof Error ? e.message : 'Erro desconhecido',
       });
     } finally {
       setLoading(false);
-      if (inputRef.current) inputRef.current.value = "";
+      if (inputRef.current) inputRef.current.value = '';
     }
   };
 
@@ -82,12 +82,8 @@ export function VisualSearchButton({
         disabled={loading}
         onClick={() => inputRef.current?.click()}
       >
-        {loading ? (
-          <Loader2 className="h-4 w-4 animate-spin" />
-        ) : (
-          <Camera className="h-4 w-4" />
-        )}
-        {size !== "icon" && <span className="ml-2">{label}</span>}
+        {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
+        {size !== 'icon' && <span className="ml-2">{label}</span>}
       </Button>
     </>
   );

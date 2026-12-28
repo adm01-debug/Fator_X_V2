@@ -62,12 +62,11 @@ export function FieldValidationHint({ info, id, className = '' }: Props) {
         {/* Frase coesa para SR — o conteúdo visual abaixo é redundante mas
             estilizado. SR lê só esta linha graças ao aria-atomic. */}
         <span className="sr-only">
-          Erro de validação: {label}.{info.errorMessage ? ` ${info.errorMessage}.` : ''} Corrija este campo para continuar.
+          Erro de validação: {label}.{info.errorMessage ? ` ${info.errorMessage}.` : ''} Corrija
+          este campo para continuar.
         </span>
         <div className="flex items-center gap-1.5 flex-wrap" aria-hidden="true">
-          <span className="text-meta font-semibold uppercase tracking-wider">
-            {label}
-          </span>
+          <span className="text-meta font-semibold uppercase tracking-wider">{label}</span>
           <span className="text-meta opacity-70">— motivo da validação</span>
         </div>
         {info.errorMessage && (

@@ -3,17 +3,13 @@
  * expõe hook React Query e mutação de mover card (atualiza frontmatter da nota).
  * RLS-safe: reutiliza notesService.updateNote, que herda policies de notebook_notes.
  */
-import { useMemo } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { listNotes, updateNote, type NotebookNote } from "./notesService";
-import {
-  parseFrontmatter,
-  upsertFrontmatter,
-  type FrontmatterValue,
-} from "@/lib/frontmatter";
+import { useMemo } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { listNotes, updateNote, type NotebookNote } from './notesService';
+import { parseFrontmatter, upsertFrontmatter, type FrontmatterValue } from '@/lib/frontmatter';
 
-export const UNSTATUSED = "__none__";
-export const DEFAULT_COLUMNS = ["backlog", "doing", "review", "done"] as const;
+export const UNSTATUSED = '__none__';
+export const DEFAULT_COLUMNS = ['backlog', 'doing', 'review', 'done'] as const;
 
 export interface KanbanColumn {
   key: string;
@@ -25,16 +21,16 @@ export interface KanbanColumn {
 function firstScalar(v: FrontmatterValue | undefined): string | null {
   if (v == null) return null;
   if (Array.isArray(v)) return v.length ? firstScalar(v[0]) : null;
-  if (typeof v === "object") return null;
+  if (typeof v === 'object') return null;
   return String(v);
 }
 
 /** Extrai o valor da propriedade de agrupamento de uma nota. */
 export function getGroupValue(note: NotebookNote, property: string): string {
-  const { data } = parseFrontmatter(note.body_md ?? "");
+  const { data } = parseFrontmatter(note.body_md ?? '');
   const raw = firstScalar(data[property]);
-  const norm = (raw ?? "").trim().toLowerCase();
-  return norm === "" ? UNSTATUSED : norm;
+  const norm = (raw ?? '').trim().toLowerCase();
+  return norm === '' ? UNSTATUSED : norm;
 }
 
 /** Constrói colunas garantindo ordem + coluna de "sem status". */
@@ -55,9 +51,7 @@ export function buildColumns(
   }
 
   for (const arr of buckets.values()) {
-    arr.sort(
-      (a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime(),
-    );
+    arr.sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime());
   }
 
   const ordered: KanbanColumn[] = [];
@@ -71,14 +65,14 @@ export function buildColumns(
   }
   ordered.push({
     key: UNSTATUSED,
-    label: "Sem status",
+    label: 'Sem status',
     notes: buckets.get(UNSTATUSED) ?? [],
   });
   return ordered;
 }
 
 function labelize(key: string): string {
-  if (key === UNSTATUSED) return "Sem status";
+  if (key === UNSTATUSED) return 'Sem status';
   return key.charAt(0).toUpperCase() + key.slice(1);
 }
 
@@ -89,7 +83,7 @@ export async function moveNoteToColumn(
   targetKey: string,
 ): Promise<NotebookNote> {
   const nextValue: FrontmatterValue = targetKey === UNSTATUSED ? null : targetKey;
-  const nextBody = upsertFrontmatter(note.body_md ?? "", { [property]: nextValue });
+  const nextBody = upsertFrontmatter(note.body_md ?? '', { [property]: nextValue });
   return updateNote(note.id, { body_md: nextBody });
 }
 
@@ -100,7 +94,7 @@ export function useKanbanColumns(
   desiredColumns: readonly string[] = DEFAULT_COLUMNS,
 ) {
   const q = useQuery({
-    queryKey: ["notes", collectionId],
+    queryKey: ['notes', collectionId],
     queryFn: () => listNotes(collectionId as string).then((r) => r.data),
     enabled: !!collectionId,
   });
@@ -124,15 +118,15 @@ export function useMoveNote(collectionId: string | null) {
       targetKey: string;
     }) => moveNoteToColumn(note, property, targetKey),
     onMutate: async ({ note, property, targetKey }) => {
-      await qc.cancelQueries({ queryKey: ["notes", collectionId] });
-      const prev = qc.getQueryData<NotebookNote[]>(["notes", collectionId]);
+      await qc.cancelQueries({ queryKey: ['notes', collectionId] });
+      const prev = qc.getQueryData<NotebookNote[]>(['notes', collectionId]);
       if (prev) {
         const nextValue: FrontmatterValue = targetKey === UNSTATUSED ? null : targetKey;
-        const nextBody = upsertFrontmatter(note.body_md ?? "", {
+        const nextBody = upsertFrontmatter(note.body_md ?? '', {
           [property]: nextValue,
         });
         qc.setQueryData<NotebookNote[]>(
-          ["notes", collectionId],
+          ['notes', collectionId],
           prev.map((n) =>
             n.id === note.id
               ? { ...n, body_md: nextBody, updated_at: new Date().toISOString() }
@@ -143,10 +137,10 @@ export function useMoveNote(collectionId: string | null) {
       return { prev };
     },
     onError: (_err, _vars, ctx) => {
-      if (ctx?.prev) qc.setQueryData(["notes", collectionId], ctx.prev);
+      if (ctx?.prev) qc.setQueryData(['notes', collectionId], ctx.prev);
     },
     onSettled: () => {
-      qc.invalidateQueries({ queryKey: ["notes", collectionId] });
+      qc.invalidateQueries({ queryKey: ['notes', collectionId] });
     },
   });
 }

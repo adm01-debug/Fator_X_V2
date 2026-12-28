@@ -1,15 +1,15 @@
 /**
  * Cost Anomaly Widget — Dashboard summary card
  */
-import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
-import { AlertTriangle, CheckCircle2, ArrowRight } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
-import { countActiveAlerts } from "@/services/costAnomalyService";
+import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
+import { AlertTriangle, CheckCircle2, ArrowRight } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+import { countActiveAlerts } from '@/services/costAnomalyService';
 
 export function CostAnomalyWidget() {
   const { data: count = 0 } = useQuery({
-    queryKey: ["cost-alerts-count"],
+    queryKey: ['cost-alerts-count'],
     queryFn: countActiveAlerts,
     refetchInterval: 60_000,
   });
@@ -27,9 +27,8 @@ export function CostAnomalyWidget() {
             <div>
               <p className="text-body-sm font-medium">Anomalias de Custo (24h)</p>
               <p className="text-meta text-muted-foreground">
-                {count > 0 ? `${count} alerta(s) ativo(s)` : "Sem anomalias"}
+                {count > 0 ? `${count} alerta(s) ativo(s)` : 'Sem anomalias'}
               </p>
-
             </div>
           </div>
           <ArrowRight className="h-4 w-4 text-muted-foreground" />

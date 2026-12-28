@@ -7,16 +7,25 @@ import TaskItem from '@tiptap/extension-task-item';
 import { describe, expect, it, vi } from 'vitest';
 import { RichEditor } from '@/components/knowledge/RichEditor';
 
-const documentWith = (text: string) => ({ type: 'doc', content: [
-  { type: 'paragraph', content: [{ type: 'text', text }] },
-] });
+const documentWith = (text: string) => ({
+  type: 'doc',
+  content: [{ type: 'paragraph', content: [{ type: 'text', text }] }],
+});
 
 describe('contrato do editor com as extensões TipTap instaladas', () => {
   it('renderiza JSON existente e acompanha atualização controlada', async () => {
     const onChange = vi.fn();
-    const { rerender } = render(<RichEditor value={documentWith('Conteúdo inicial')} onChange={onChange} editable={false} />);
+    const { rerender } = render(
+      <RichEditor value={documentWith('Conteúdo inicial')} onChange={onChange} editable={false} />,
+    );
     expect(await screen.findByText('Conteúdo inicial')).toBeInTheDocument();
-    rerender(<RichEditor value={documentWith('Conteúdo atualizado')} onChange={onChange} editable={false} />);
+    rerender(
+      <RichEditor
+        value={documentWith('Conteúdo atualizado')}
+        onChange={onChange}
+        editable={false}
+      />,
+    );
     expect(await screen.findByText('Conteúdo atualizado')).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
@@ -57,6 +66,8 @@ describe('contrato do editor com as extensões TipTap instaladas', () => {
       editor.commands.toggleBlockquote();
       expect(editor.chain().undo().run()).toBe(true);
       expect(editor.chain().redo().run()).toBe(true);
-    } finally { editor.destroy(); }
+    } finally {
+      editor.destroy();
+    }
   });
 });

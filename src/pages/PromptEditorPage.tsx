@@ -314,9 +314,7 @@ export default function PromptEditorPage() {
                   <div className="flex items-center gap-4">
                     <div className="flex flex-col">
                       <span className="text-meta text-muted-foreground">Caracteres</span>
-                      <span className="text-body-sm font-bold">
-                        {formatNumber(content.length)}
-                      </span>
+                      <span className="text-body-sm font-bold">{formatNumber(content.length)}</span>
                     </div>
                     <Separator orientation="vertical" className="h-8 bg-border/40" />
                     <div className="flex flex-col">

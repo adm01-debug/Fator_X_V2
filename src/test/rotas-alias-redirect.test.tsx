@@ -32,7 +32,7 @@ function montar(entrada: string) {
         <Route path="/openclaw" element={<Sonda nome="openclaw" />} />
         <Route path="/crm" element={<Sonda nome="crm" />} />
       </Routes>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 }
 
@@ -52,7 +52,7 @@ describe('paths-alias antigos (etapa 287)', () => {
     'App.tsx não serve mais %s',
     (morto) => {
       expect(APP).not.toContain(`path="${morto}"`);
-    }
+    },
   );
 
   it.each([

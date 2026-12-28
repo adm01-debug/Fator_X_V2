@@ -11,7 +11,10 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  getUserFilters, saveUserFilters, deleteUserFilters, type FilterScope,
+  getUserFilters,
+  saveUserFilters,
+  deleteUserFilters,
+  type FilterScope,
 } from '@/services/userFilterPreferencesService';
 
 export type SyncStatus = 'idle' | 'loading' | 'synced' | 'local' | 'saving';
@@ -29,7 +32,9 @@ type BroadcastMsg<T> =
 const CHANNEL_PREFIX = 'nexus.filters.';
 
 export function useFilterPersistence<T extends Record<string, unknown>>({
-  scope, defaults, storageKey,
+  scope,
+  defaults,
+  storageKey,
 }: Options<T>) {
   const [filters, setFiltersState] = useState<T>(defaults);
   const [isLoading, setIsLoading] = useState(true);
@@ -47,20 +52,37 @@ export function useFilterPersistence<T extends Record<string, unknown>>({
     try {
       const raw = localStorage.getItem(storageKey);
       return raw ? (JSON.parse(raw) as T) : null;
-    } catch { return null; }
+    } catch {
+      return null;
+    }
   }, [storageKey]);
 
-  const writeLocal = useCallback((v: T) => {
-    try { localStorage.setItem(storageKey, JSON.stringify(v)); } catch { /* ignore */ }
-  }, [storageKey]);
+  const writeLocal = useCallback(
+    (v: T) => {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(v));
+      } catch {
+        /* ignore */
+      }
+    },
+    [storageKey],
+  );
 
   const removeLocal = useCallback(() => {
-    try { localStorage.removeItem(storageKey); } catch { /* ignore */ }
+    try {
+      localStorage.removeItem(storageKey);
+    } catch {
+      /* ignore */
+    }
   }, [storageKey]);
 
   /** Broadcast a message to other tabs/instances. Safe no-op if BC unavailable. */
   const broadcast = useCallback((msg: BroadcastMsg<T>) => {
-    try { channelRef.current?.postMessage(msg); } catch { /* ignore */ }
+    try {
+      channelRef.current?.postMessage(msg);
+    } catch {
+      /* ignore */
+    }
   }, []);
 
   // Hydrate on mount: Cloud first, fallback to localStorage.
@@ -85,7 +107,9 @@ export function useFilterPersistence<T extends Record<string, unknown>>({
       hydrated.current = true;
       setIsLoading(false);
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scope]);
 
@@ -109,7 +133,9 @@ export function useFilterPersistence<T extends Record<string, unknown>>({
             setSyncStatus('synced');
           }
         };
-      } catch { /* fallback below */ }
+      } catch {
+        /* fallback below */
+      }
     }
 
     // Storage event fallback (covers older browsers + cross-origin frames).
@@ -124,38 +150,47 @@ export function useFilterPersistence<T extends Record<string, unknown>>({
         const next = JSON.parse(e.newValue) as T;
         setFiltersState({ ...defaults, ...next });
         setSyncStatus('synced');
-      } catch { /* ignore corrupted payload */ }
+      } catch {
+        /* ignore corrupted payload */
+      }
     };
     window.addEventListener('storage', onStorage);
 
     return () => {
       window.removeEventListener('storage', onStorage);
       if (bc) {
-        try { bc.close(); } catch { /* ignore */ }
+        try {
+          bc.close();
+        } catch {
+          /* ignore */
+        }
       }
       channelRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scope, storageKey]);
 
-  const setFilters = useCallback((updater: T | ((prev: T) => T)) => {
-    setFiltersState((prev) => {
-      const next = typeof updater === 'function' ? (updater as (p: T) => T)(prev) : updater;
-      // Persist (debounced) — but only after initial hydration to avoid overwriting Cloud with defaults.
-      if (hydrated.current) {
-        writeLocal(next);
-        // Notify other tabs immediately (don't wait for debounced Cloud save).
-        broadcast({ type: 'set', scope, instanceId: instanceId.current, filters: next });
-        setSyncStatus('saving');
-        if (saveTimer.current) clearTimeout(saveTimer.current);
-        saveTimer.current = setTimeout(async () => {
-          const ok = await saveUserFilters(scope, next);
-          setSyncStatus(ok ? 'synced' : 'local');
-        }, 800);
-      }
-      return next;
-    });
-  }, [scope, writeLocal, broadcast]);
+  const setFilters = useCallback(
+    (updater: T | ((prev: T) => T)) => {
+      setFiltersState((prev) => {
+        const next = typeof updater === 'function' ? (updater as (p: T) => T)(prev) : updater;
+        // Persist (debounced) — but only after initial hydration to avoid overwriting Cloud with defaults.
+        if (hydrated.current) {
+          writeLocal(next);
+          // Notify other tabs immediately (don't wait for debounced Cloud save).
+          broadcast({ type: 'set', scope, instanceId: instanceId.current, filters: next });
+          setSyncStatus('saving');
+          if (saveTimer.current) clearTimeout(saveTimer.current);
+          saveTimer.current = setTimeout(async () => {
+            const ok = await saveUserFilters(scope, next);
+            setSyncStatus(ok ? 'synced' : 'local');
+          }, 800);
+        }
+        return next;
+      });
+    },
+    [scope, writeLocal, broadcast],
+  );
 
   const clearAll = useCallback(async () => {
     removeLocal();
@@ -167,14 +202,17 @@ export function useFilterPersistence<T extends Record<string, unknown>>({
   }, [scope, removeLocal, defaults, broadcast]);
 
   /** Force-restore (e.g. undo) — writes immediately, bypassing debounce. */
-  const restore = useCallback(async (snapshot: T) => {
-    setFiltersState(snapshot);
-    writeLocal(snapshot);
-    broadcast({ type: 'set', scope, instanceId: instanceId.current, filters: snapshot });
-    setSyncStatus('saving');
-    const ok = await saveUserFilters(scope, snapshot);
-    setSyncStatus(ok ? 'synced' : 'local');
-  }, [scope, writeLocal, broadcast]);
+  const restore = useCallback(
+    async (snapshot: T) => {
+      setFiltersState(snapshot);
+      writeLocal(snapshot);
+      broadcast({ type: 'set', scope, instanceId: instanceId.current, filters: snapshot });
+      setSyncStatus('saving');
+      const ok = await saveUserFilters(scope, snapshot);
+      setSyncStatus(ok ? 'synced' : 'local');
+    },
+    [scope, writeLocal, broadcast],
+  );
 
   return { filters, setFilters, isLoading, syncStatus, clearAll, restore };
 }

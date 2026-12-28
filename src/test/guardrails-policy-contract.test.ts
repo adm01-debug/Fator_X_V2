@@ -137,7 +137,9 @@ describe('etapa 175 — o front nao manda campo que o motor descarta', () => {
     expect(inicio, 'GuardrailInput nao encontrado').toBeGreaterThan(-1);
     const fim = src.indexOf('type RailId', inicio);
     const decl = src.slice(inicio, fim === -1 ? inicio + 400 : fim);
-    expect(decl, 'o schema voltou a descartar chave desconhecida em silencio').toContain('.strict()');
+    expect(decl, 'o schema voltou a descartar chave desconhecida em silencio').toContain(
+      '.strict()',
+    );
     expect(decl, 'o schema perdeu o agent_id').toContain('agent_id');
   });
 
@@ -146,12 +148,16 @@ describe('etapa 175 — o front nao manda campo que o motor descarta', () => {
     const chamada = src.slice(src.indexOf('invokeGuardrailsEngine('));
     const corpo = chamada.slice(0, chamada.indexOf('})'));
     expect(corpo, 'o editor voltou a mandar rails, que o motor ignora').not.toMatch(/\brails\s*:/);
-    expect(corpo, 'o editor nao manda agent_id — o teste rodaria com os defaults').toMatch(/agent_id/);
+    expect(corpo, 'o editor nao manda agent_id — o teste rodaria com os defaults').toMatch(
+      /agent_id/,
+    );
   });
 
   it('o console de teste so aceita a policy de um agente real', () => {
     const src = ler('src/components/agent-builder/GuardrailsConfig.tsx');
-    expect(src, 'GuardrailsConfig perdeu a prop agentId').toMatch(/agentId\?:\s*string\s*\|\s*null/);
+    expect(src, 'GuardrailsConfig perdeu a prop agentId').toMatch(
+      /agentId\?:\s*string\s*\|\s*null/,
+    );
     expect(src).toMatch(/agent_id:\s*agentId/);
   });
 });

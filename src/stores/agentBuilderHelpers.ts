@@ -1,4 +1,10 @@
-import type { AgentConfig, AgentPersona, LLMModel, ReasoningPattern, AgentLifecycleStage } from '@/types/agentTypes';
+import type {
+  AgentConfig,
+  AgentPersona,
+  LLMModel,
+  ReasoningPattern,
+  AgentLifecycleStage,
+} from '@/types/agentTypes';
 import { DEFAULT_AGENT } from '@/data/agentBuilderData';
 import type { Json } from '@/integrations/supabase/types';
 
@@ -50,8 +56,8 @@ export function exportAgentMarkdown(a: AgentConfig): string {
     a.memory_profile && 'Perfil',
     a.memory_shared && 'Organizacional',
   ].filter(Boolean);
-  const activeTools = a.tools.filter(t => t.enabled);
-  const activeGuardrails = a.guardrails.filter(g => g.enabled);
+  const activeTools = a.tools.filter((t) => t.enabled);
+  const activeGuardrails = a.guardrails.filter((g) => g.enabled);
 
   return [
     `# ${a.avatar_emoji} ${a.name}`,
@@ -64,7 +70,7 @@ export function exportAgentMarkdown(a: AgentConfig): string {
     `**Versão:** ${a.version}`,
     '',
     '## Memória',
-    memoryTypes.length > 0 ? memoryTypes.map(t => `- ${t}`).join('\n') : '- Nenhuma ativa',
+    memoryTypes.length > 0 ? memoryTypes.map((t) => `- ${t}`).join('\n') : '- Nenhuma ativa',
     '',
     '## RAG',
     `- Arquitetura: ${a.rag_architecture}`,
@@ -72,10 +78,12 @@ export function exportAgentMarkdown(a: AgentConfig): string {
     `- Fontes: ${a.rag_sources.length}`,
     '',
     '## Ferramentas',
-    activeTools.length > 0 ? activeTools.map(t => `- ${t.name}`).join('\n') : '- Nenhuma ativa',
+    activeTools.length > 0 ? activeTools.map((t) => `- ${t.name}`).join('\n') : '- Nenhuma ativa',
     '',
     '## Guardrails',
-    activeGuardrails.length > 0 ? activeGuardrails.map(g => `- ${g.name} (${g.severity})`).join('\n') : '- Nenhum ativo',
+    activeGuardrails.length > 0
+      ? activeGuardrails.map((g) => `- ${g.name} (${g.severity})`).join('\n')
+      : '- Nenhum ativo',
     '',
     '## System Prompt',
     '```',
@@ -84,7 +92,7 @@ export function exportAgentMarkdown(a: AgentConfig): string {
     '',
     '## Deploy',
     `- Ambiente: ${a.deploy_environment}`,
-    `- Canais: ${a.deploy_channels.filter(c => c.enabled).length}`,
+    `- Canais: ${a.deploy_channels.filter((c) => c.enabled).length}`,
     '',
   ].join('\n');
 }
@@ -97,10 +105,10 @@ export function getEstimatedCost(a: AgentConfig): number {
     'gpt-4o': 60,
     'gemini-2.5-pro': 40,
     'llama-4': 20,
-    'custom': 50,
+    custom: 50,
   };
   const base = modelCosts[a.model] || 50;
-  const toolMultiplier = 1 + (a.tools.filter(t => t.enabled).length * 0.05);
+  const toolMultiplier = 1 + a.tools.filter((t) => t.enabled).length * 0.05;
   const ragMultiplier = a.rag_sources.length > 0 ? 1.2 : 1;
   return Math.round(base * toolMultiplier * ragMultiplier);
 }
@@ -121,21 +129,26 @@ export function getCompleteness(a: AgentConfig): number {
 }
 export function generateChangeSummary(oldAgent: AgentConfig, newAgent: AgentConfig): string {
   const changes: string[] = [];
-  
+
   if (oldAgent.name !== newAgent.name) changes.push(`Nome alterado para "${newAgent.name}"`);
   if (oldAgent.mission !== newAgent.mission) changes.push('Missão atualizada');
   if (oldAgent.model !== newAgent.model) changes.push(`Modelo trocado para ${newAgent.model}`);
   if (oldAgent.system_prompt !== newAgent.system_prompt) changes.push('Prompt do sistema alterado');
-  
-  const oldTools = oldAgent.tools.filter(t => t.enabled).length;
-  const newTools = newAgent.tools.filter(t => t.enabled).length;
-  if (oldTools !== newTools) changes.push(`${newTools > oldTools ? 'Adicionadas' : 'Removidas'} ferramentas (${newTools} ativas)`);
 
-  const oldMemory = oldAgent.memory_short_term || oldAgent.memory_episodic || oldAgent.memory_semantic;
-  const newMemory = newAgent.memory_short_term || newAgent.memory_episodic || newAgent.memory_semantic;
+  const oldTools = oldAgent.tools.filter((t) => t.enabled).length;
+  const newTools = newAgent.tools.filter((t) => t.enabled).length;
+  if (oldTools !== newTools)
+    changes.push(
+      `${newTools > oldTools ? 'Adicionadas' : 'Removidas'} ferramentas (${newTools} ativas)`,
+    );
+
+  const oldMemory =
+    oldAgent.memory_short_term || oldAgent.memory_episodic || oldAgent.memory_semantic;
+  const newMemory =
+    newAgent.memory_short_term || newAgent.memory_episodic || newAgent.memory_semantic;
   if (oldMemory !== newMemory) changes.push('Configuração de memória alterada');
 
   if (changes.length === 0) return 'Salvamento manual sem alterações estruturais detectadas';
-  
+
   return changes.join(', ');
 }

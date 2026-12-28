@@ -10,7 +10,15 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
  */
 const GRC_PAGE_SIZE = 50;
 
-export type IRIncidentType = 'data_breach' | 'ddos' | 'ransomware' | 'account_takeover' | 'insider_threat' | 'service_outage' | 'supply_chain' | 'other';
+export type IRIncidentType =
+  | 'data_breach'
+  | 'ddos'
+  | 'ransomware'
+  | 'account_takeover'
+  | 'insider_threat'
+  | 'service_outage'
+  | 'supply_chain'
+  | 'other';
 export type IRSeverity = 'low' | 'medium' | 'high' | 'critical';
 export type IRPlaybookStatus = 'draft' | 'active' | 'archived';
 export type IRPhase = 'detect' | 'contain' | 'eradicate' | 'recover' | 'postmortem';
@@ -109,14 +117,18 @@ export function isReviewOverdue(p: IRPlaybook): boolean {
   return p.status === 'active' && !!p.next_review_due && new Date(p.next_review_due) < new Date();
 }
 
-export function severityVariant(s: IRSeverity): 'default' | 'secondary' | 'destructive' | 'outline' {
+export function severityVariant(
+  s: IRSeverity,
+): 'default' | 'secondary' | 'destructive' | 'outline' {
   if (s === 'critical') return 'destructive';
   if (s === 'high') return 'destructive';
   if (s === 'medium') return 'default';
   return 'secondary';
 }
 
-export function outcomeVariant(o: IRTabletopOutcome): 'default' | 'secondary' | 'destructive' | 'outline' {
+export function outcomeVariant(
+  o: IRTabletopOutcome,
+): 'default' | 'secondary' | 'destructive' | 'outline' {
   if (o === 'pass') return 'default';
   if (o === 'partial') return 'secondary';
   if (o === 'fail') return 'destructive';
@@ -124,7 +136,12 @@ export function outcomeVariant(o: IRTabletopOutcome): 'default' | 'secondary' | 
 }
 
 export async function listPlaybooks(workspaceId: string): Promise<IRPlaybook[]> {
-  const { data, error } = await supabaseExternal.from('ir_playbooks').select('*').eq('workspace_id', workspaceId).order('created_at', { ascending: false }).limit(GRC_PAGE_SIZE);
+  const { data, error } = await supabaseExternal
+    .from('ir_playbooks')
+    .select('*')
+    .eq('workspace_id', workspaceId)
+    .order('created_at', { ascending: false })
+    .limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data ?? []) as unknown as IRPlaybook[];
 }
@@ -138,19 +155,34 @@ export async function createPlaybook(input: {
   owner_id?: string;
   created_by: string;
 }): Promise<string> {
-  const { data, error } = await (supabaseExternal.from('ir_playbooks') as never as { insert: (p: typeof input) => { select: (c: string) => { single: () => Promise<{ data: { id: string } | null; error: unknown }> } } })
-    .insert(input).select('id').single();
+  const { data, error } = await (
+    supabaseExternal.from('ir_playbooks') as never as {
+      insert: (p: typeof input) => {
+        select: (c: string) => {
+          single: () => Promise<{ data: { id: string } | null; error: unknown }>;
+        };
+      };
+    }
+  )
+    .insert(input)
+    .select('id')
+    .single();
   if (error) throw error;
   return data!.id;
 }
 
 export async function activatePlaybook(playbookId: string): Promise<void> {
-  const { error } = await supabaseExternal.rpc('activate_ir_playbook', { p_playbook_id: playbookId });
+  const { error } = await supabaseExternal.rpc('activate_ir_playbook', {
+    p_playbook_id: playbookId,
+  });
   if (error) throw error;
 }
 
 export async function archivePlaybook(playbookId: string): Promise<void> {
-  const { error } = await supabaseExternal.from('ir_playbooks').update({ status: 'archived' }).eq('id', playbookId);
+  const { error } = await supabaseExternal
+    .from('ir_playbooks')
+    .update({ status: 'archived' })
+    .eq('id', playbookId);
   if (error) throw error;
 }
 
@@ -160,14 +192,29 @@ export async function deletePlaybook(playbookId: string): Promise<void> {
 }
 
 export async function listSteps(playbookId: string): Promise<IRPlaybookStep[]> {
-  const { data, error } = await supabaseExternal.from('ir_playbook_steps').select('*').eq('playbook_id', playbookId).order('step_order').limit(GRC_PAGE_SIZE);
+  const { data, error } = await supabaseExternal
+    .from('ir_playbook_steps')
+    .select('*')
+    .eq('playbook_id', playbookId)
+    .order('step_order')
+    .limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data ?? []) as unknown as IRPlaybookStep[];
 }
 
 export async function addStep(input: Omit<IRPlaybookStep, 'id' | 'created_at'>): Promise<string> {
-  const { data, error } = await (supabaseExternal.from('ir_playbook_steps') as never as { insert: (p: typeof input) => { select: (c: string) => { single: () => Promise<{ data: { id: string } | null; error: unknown }> } } })
-    .insert(input).select('id').single();
+  const { data, error } = await (
+    supabaseExternal.from('ir_playbook_steps') as never as {
+      insert: (p: typeof input) => {
+        select: (c: string) => {
+          single: () => Promise<{ data: { id: string } | null; error: unknown }>;
+        };
+      };
+    }
+  )
+    .insert(input)
+    .select('id')
+    .single();
   if (error) throw error;
   return data!.id;
 }
@@ -178,7 +225,12 @@ export async function deleteStep(stepId: string): Promise<void> {
 }
 
 export async function listTabletops(workspaceId: string): Promise<IRTabletopExercise[]> {
-  const { data, error } = await supabaseExternal.from('ir_tabletop_exercises').select('*').eq('workspace_id', workspaceId).order('scheduled_for', { ascending: false }).limit(GRC_PAGE_SIZE);
+  const { data, error } = await supabaseExternal
+    .from('ir_tabletop_exercises')
+    .select('*')
+    .eq('workspace_id', workspaceId)
+    .order('scheduled_for', { ascending: false })
+    .limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data ?? []) as unknown as IRTabletopExercise[];
 }
@@ -198,14 +250,26 @@ export async function recordTabletop(input: {
   notes?: string;
   created_by: string;
 }): Promise<string> {
-  const { data, error } = await (supabaseExternal.from('ir_tabletop_exercises') as never as { insert: (p: typeof input) => { select: (c: string) => { single: () => Promise<{ data: { id: string } | null; error: unknown }> } } })
-    .insert(input).select('id').single();
+  const { data, error } = await (
+    supabaseExternal.from('ir_tabletop_exercises') as never as {
+      insert: (p: typeof input) => {
+        select: (c: string) => {
+          single: () => Promise<{ data: { id: string } | null; error: unknown }>;
+        };
+      };
+    }
+  )
+    .insert(input)
+    .select('id')
+    .single();
   if (error) throw error;
   return data!.id;
 }
 
 export async function getSummary(workspaceId: string): Promise<IRSummary> {
-  const { data, error } = await supabaseExternal.rpc('get_ir_summary', { p_workspace_id: workspaceId });
+  const { data, error } = await supabaseExternal.rpc('get_ir_summary', {
+    p_workspace_id: workspaceId,
+  });
   if (error) throw error;
   return data as unknown as IRSummary;
 }

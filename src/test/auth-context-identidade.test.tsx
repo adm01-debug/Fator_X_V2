@@ -24,7 +24,9 @@ vi.mock('@/integrations/supabase/client', () => ({
       signOut: vi.fn(() => Promise.resolve({ error: null })),
     },
     rpc: vi.fn(() => Promise.resolve({ data: null, error: null })),
-    from: () => ({ select: () => ({ eq: () => ({ maybeSingle: () => Promise.resolve({ data: null }) }) }) }),
+    from: () => ({
+      select: () => ({ eq: () => ({ maybeSingle: () => Promise.resolve({ data: null }) }) }),
+    }),
   },
 }));
 vi.mock('@/integrations/supabase/externalClient', () => ({
@@ -69,7 +71,14 @@ describe('AuthContext — estabilidade de identidade do value', () => {
     const antes = identidades[identidades.length - 1] as Record<string, unknown>;
     rerender();
     const depois = identidades[identidades.length - 1] as Record<string, unknown>;
-    for (const acao of ['signUp', 'signIn', 'signOut', 'resetPassword', 'updatePassword', 'clearPending2fa']) {
+    for (const acao of [
+      'signUp',
+      'signIn',
+      'signOut',
+      'resetPassword',
+      'updatePassword',
+      'clearPending2fa',
+    ]) {
       expect(depois[acao], acao).toBe(antes[acao]);
     }
   });

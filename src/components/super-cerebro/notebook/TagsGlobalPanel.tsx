@@ -3,14 +3,14 @@
  * filtro que lista as notas onde cada tag aparece. Equivalente ao Tags
  * Pane do Obsidian.
  */
-import { useMemo, useState } from "react";
-import { Hash, Loader2, FileText, Search } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { useNotes } from "@/services/notesService";
-import { useCerebroStore } from "@/stores/cerebroStore";
-import { parseTags } from "@/lib/wikilink";
-import { foldForSearch } from "@/lib/normalize";
+import { useMemo, useState } from 'react';
+import { Hash, Loader2, FileText, Search } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { useNotes } from '@/services/notesService';
+import { useCerebroStore } from '@/stores/cerebroStore';
+import { parseTags } from '@/lib/wikilink';
+import { foldForSearch } from '@/lib/normalize';
 
 interface Props {
   collectionId: string;
@@ -19,7 +19,7 @@ interface Props {
 export function TagsGlobalPanel({ collectionId }: Props) {
   const { data: notes = [], isLoading } = useNotes(collectionId);
   const setActiveNote = useCerebroStore((s) => s.setActiveNote);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<string | null>(null);
 
   const { tagCounts, notesByTag } = useMemo(() => {
@@ -27,7 +27,7 @@ export function TagsGlobalPanel({ collectionId }: Props) {
     const byTag = new Map<string, Array<{ id: string; title: string }>>();
     for (const n of notes) {
       if (n.is_archived) continue;
-      const tagsFromBody = parseTags(n.body_md ?? "");
+      const tagsFromBody = parseTags(n.body_md ?? '');
       const merged = new Set<string>([...(n.tags ?? []), ...tagsFromBody]);
       for (const t of merged) {
         counts.set(t, (counts.get(t) ?? 0) + 1);
@@ -87,8 +87,8 @@ export function TagsGlobalPanel({ collectionId }: Props) {
               onClick={() => setSelected(active ? null : tag)}
               className={`rounded-full px-2 py-0.5 text-meta border transition-colors ${
                 active
-                  ? "bg-primary text-primary-foreground border-primary"
-                  : "border-border/60 hover:bg-secondary/60"
+                  ? 'bg-primary text-primary-foreground border-primary'
+                  : 'border-border/60 hover:bg-secondary/60'
               }`}
               aria-pressed={active}
             >
@@ -101,9 +101,11 @@ export function TagsGlobalPanel({ collectionId }: Props) {
       {selected && (
         <div className="border-t border-border/50 pt-2 space-y-1">
           <div className="flex items-center gap-2 px-1">
-            <Badge variant="secondary" className="text-meta">#{selected}</Badge>
+            <Badge variant="secondary" className="text-meta">
+              #{selected}
+            </Badge>
             <span className="text-meta text-muted-foreground">
-              {selectedNotes.length} nota{selectedNotes.length === 1 ? "" : "s"}
+              {selectedNotes.length} nota{selectedNotes.length === 1 ? '' : 's'}
             </span>
           </div>
           {selectedNotes.map((n) => (

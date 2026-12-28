@@ -1,4 +1,4 @@
-import { supabaseExternal } from '@/integrations/supabase/externalClient';;
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 /**
  * Cliente da edge `geo-code` (Mapbox com fallback Google).
@@ -65,7 +65,9 @@ export function reverseGeocode(latitude: number, longitude: number): Promise<Geo
 
 /** `health` responde só `{ ok: true }` — serve para saber se há provedor configurado. */
 export async function isGeoCodeAvailable(): Promise<boolean> {
-  const { data, error } = await supabaseExternal.functions.invoke('geo-code', { body: { action: 'health' } });
+  const { data, error } = await supabaseExternal.functions.invoke('geo-code', {
+    body: { action: 'health' },
+  });
   if (error) return false;
   return (data as { ok?: boolean } | null)?.ok === true;
 }

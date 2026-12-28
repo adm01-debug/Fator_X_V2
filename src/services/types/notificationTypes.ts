@@ -3,22 +3,10 @@
  */
 
 export type NotificationChannel =
-  | 'email'
-  | 'whatsapp'
-  | 'slack'
-  | 'push'
-  | 'sms'
-  | 'in_app'
-  | 'webhook';
+  'email' | 'whatsapp' | 'slack' | 'push' | 'sms' | 'in_app' | 'webhook';
 
 export type NotificationPriority = 'low' | 'normal' | 'high' | 'urgent';
-export type NotificationStatus =
-  | 'pending'
-  | 'sent'
-  | 'delivered'
-  | 'read'
-  | 'failed'
-  | 'cancelled';
+export type NotificationStatus = 'pending' | 'sent' | 'delivered' | 'read' | 'failed' | 'cancelled';
 
 export interface NotificationPayload {
   id: string;

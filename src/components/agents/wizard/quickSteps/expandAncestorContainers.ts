@@ -27,10 +27,7 @@ export function expandAncestorContainers(el: HTMLElement | null): boolean {
       targets.push(cur);
     }
     // TabsContent inativo: data-state="inactive" + role="tabpanel".
-    if (
-      cur.getAttribute('role') === 'tabpanel' &&
-      cur.getAttribute('data-state') === 'inactive'
-    ) {
+    if (cur.getAttribute('role') === 'tabpanel' && cur.getAttribute('data-state') === 'inactive') {
       targets.push(cur);
     }
     cur = cur.parentElement;
@@ -61,8 +58,9 @@ function findTriggerFor(content: HTMLElement): HTMLElement | null {
   if (content.getAttribute('role') === 'tabpanel') {
     const value = content.getAttribute('data-value') ?? content.getAttribute('value');
     // Radix Tabs usa data-state="inactive" no TabsContent e mesma key no trigger.
-    const tabsRoot = content.closest('[role="tablist"]')?.parentElement
-      ?? content.parentElement?.querySelector('[role="tablist"]')?.parentElement;
+    const tabsRoot =
+      content.closest('[role="tablist"]')?.parentElement ??
+      content.parentElement?.querySelector('[role="tablist"]')?.parentElement;
     const list = tabsRoot?.querySelector<HTMLElement>('[role="tablist"]');
     if (list && value) {
       const trigger = list.querySelector<HTMLElement>(

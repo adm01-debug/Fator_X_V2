@@ -15,7 +15,7 @@ const ROOT = path.resolve(__dirname, '../..');
 const APP = fs.readFileSync(path.join(ROOT, 'src/App.tsx'), 'utf8');
 const PAINEL = fs.readFileSync(
   path.join(ROOT, 'src/components/debug/SignedUrlCacheDebugPanel.tsx'),
-  'utf8'
+  'utf8',
 );
 
 describe('painel de debug não vai para produção (etapa 290)', () => {

@@ -25,7 +25,7 @@ interface DrilldownAuditPanelProps {
   onClear: () => void;
 }
 
-export function formatRelative(ts: string): string {
+function formatRelative(ts: string): string {
   const diff = Date.now() - new Date(ts).getTime();
   const sec = Math.round(diff / 1000);
   if (sec < 5) return 'agora';
@@ -42,7 +42,7 @@ export function formatRelative(ts: string): string {
   });
 }
 
-export function DrilldownAuditPanel({ entries, onClear }: DrilldownAuditPanelProps) {
+function DrilldownAuditPanel({ entries, onClear }: DrilldownAuditPanelProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const handleCopy = async (entry: DrilldownAuditEntry) => {

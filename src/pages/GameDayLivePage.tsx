@@ -51,7 +51,7 @@ const EVENT_META: Record<GameDayEventType, { label: string; icon: typeof Eye; co
   note: { label: 'Nota', icon: MessageSquare, color: 'text-muted-foreground' },
 };
 
-export function formatDuration(seconds: number | null): string {
+function formatDuration(seconds: number | null): string {
   if (seconds === null || seconds === undefined) return '—';
   if (seconds < 60) return `${seconds}s`;
   const m = Math.floor(seconds / 60);

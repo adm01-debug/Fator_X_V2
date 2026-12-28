@@ -29,7 +29,7 @@ function discardCopy(name: string) {
   };
 }
 
-export interface DraftSummary {
+interface DraftSummary {
   name: string;
   hasIdentity: boolean;
   hasType: boolean;
@@ -37,7 +37,7 @@ export interface DraftSummary {
   hasPrompt: boolean;
 }
 
-export interface DraftBannerEntry {
+interface DraftBannerEntry {
   id: string;
   savedAt: string;
   summary: DraftSummary;
@@ -46,7 +46,7 @@ export interface DraftBannerEntry {
   restoreBlockedReason?: string;
 }
 
-export type RestoreMode = 'full' | 'partial';
+type RestoreMode = 'full' | 'partial';
 
 interface DraftRecoveryBannerProps {
   drafts: DraftBannerEntry[];
@@ -385,7 +385,7 @@ function RestoreModeSelector({ mode, onChange, summary }: RestoreModeSelectorPro
   );
 }
 
-export function formatRelative(iso: string): string {
+function formatRelative(iso: string): string {
   const then = new Date(iso).getTime();
   if (Number.isNaN(then)) return 'há pouco tempo';
   const diffMs = Date.now() - then;
@@ -516,7 +516,7 @@ function CompletionMeter({
   );
 }
 
-export function DraftRecoveryBanner({
+function DraftRecoveryBanner({
   drafts,
   onRestore,
   onDiscardOne,

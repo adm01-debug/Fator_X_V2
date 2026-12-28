@@ -6,8 +6,8 @@
  * - synthesizeSpeech(): returns a Blob (audio/wav) via direct fetch,
  *   because functions.invoke does not surface binary responses cleanly.
  */
-import { supabase } from '@/integrations/supabase/client'
-import { supabaseExternal } from '@/integrations/supabase/externalClient';;
+import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
 
 // ─────────────────────────────────────────────
@@ -99,14 +99,16 @@ export async function synthesizeSpeech(opts: TTSOptions): Promise<Blob> {
     throw new Error('Supabase env vars não configuradas');
   }
 
-  const { data: { session } } = await supabase.auth.getSession();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
   const authToken = session?.access_token ?? anonKey;
 
   const resp = await fetch(`${supabaseUrl}/functions/v1/text-to-speech`, {
     method: 'POST',
     headers: {
-      'Authorization': `Bearer ${authToken}`,
-      'apikey': anonKey,
+      Authorization: `Bearer ${authToken}`,
+      apikey: anonKey,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({

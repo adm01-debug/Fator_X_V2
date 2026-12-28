@@ -686,4 +686,3 @@ export async function rescoreDeal(
   logger.info('rescoreDeal completed', { dealId, tier: result.tier, previousTier });
   return { dealId, result, previousTier };
 }
-

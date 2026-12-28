@@ -31,7 +31,11 @@ function builder(resultado: { data: unknown; error: unknown; count?: number }) {
   for (const m of ['select', 'eq', 'in', 'order', 'single']) b[m] = vi.fn(devolve);
   b.range = vi.fn(() => Promise.resolve(resultado));
   b.then = (res: (v: unknown) => unknown) => Promise.resolve(resultado).then(res);
-  return b as unknown as { range: ReturnType<typeof vi.fn>; select: ReturnType<typeof vi.fn>; in: ReturnType<typeof vi.fn> };
+  return b as unknown as {
+    range: ReturnType<typeof vi.fn>;
+    select: ReturnType<typeof vi.fn>;
+    in: ReturnType<typeof vi.fn>;
+  };
 }
 
 beforeEach(() => {
@@ -40,7 +44,18 @@ beforeEach(() => {
 
 describe('listWorkflows', () => {
   it('pagina a listagem e pede passos só dos workflows da página', async () => {
-    const wf = { id: 'w1', name: 'A', config: { nodes: [], edges: [] }, status: 'draft', version: 1, workspace_id: 'ws', created_by: 'u', created_at: '', updated_at: '', description: '' };
+    const wf = {
+      id: 'w1',
+      name: 'A',
+      config: { nodes: [], edges: [] },
+      status: 'draft',
+      version: 1,
+      workspace_id: 'ws',
+      created_by: 'u',
+      created_at: '',
+      updated_at: '',
+      description: '',
+    };
     const workflowsBuilder = builder({ data: [wf], error: null, count: 120 });
     const stepsBuilder = builder({ data: [], error: null });
 
@@ -60,7 +75,15 @@ describe('listWorkflows', () => {
 describe('listWorkflowSummaries', () => {
   it('conta passos pelo banco, sem baixar uma linha por passo', async () => {
     const b = builder({
-      data: [{ id: 'w1', name: 'A', status: 'draft', created_at: '2026-01-01', workflow_steps: [{ count: 7 }] }],
+      data: [
+        {
+          id: 'w1',
+          name: 'A',
+          status: 'draft',
+          created_at: '2026-01-01',
+          workflow_steps: [{ count: 7 }],
+        },
+      ],
       error: null,
       count: 1,
     });

@@ -38,7 +38,11 @@ export const CRM_EVENT_TYPES = [
     label: 'Contato atualizado',
     description: 'Dados de um contato existente foram alterados',
   },
-  { id: 'company.created', label: 'Empresa criada', description: 'Uma empresa nova foi cadastrada' },
+  {
+    id: 'company.created',
+    label: 'Empresa criada',
+    description: 'Uma empresa nova foi cadastrada',
+  },
 ] as const;
 
 export type CrmEventType = (typeof CRM_EVENT_TYPES)[number]['id'];
@@ -79,9 +83,7 @@ export interface CrmEventRow {
   processed_at: string | null;
 }
 
-export type CrmEventDispatchResult =
-  | { ok: true }
-  | { ok: false; error: string };
+export type CrmEventDispatchResult = { ok: true } | { ok: false; error: string };
 
 /**
  * Despacha um evento do CRM nativo para a edge `crm-event-dispatch`.

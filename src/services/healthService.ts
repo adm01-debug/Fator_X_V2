@@ -3,7 +3,7 @@
  * Wraps the health-check Edge Function for system observability.
  */
 import { logger } from '@/lib/logger';
-import { supabaseExternal } from '@/integrations/supabase/externalClient';;
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 export type HealthStatus = 'healthy' | 'degraded' | 'down' | 'unknown';
 
@@ -46,7 +46,9 @@ export async function getSystemHealth(): Promise<SystemHealth> {
       consecutiveFailures++;
       // Only log the first failure and then every 10th to avoid console spam
       if (consecutiveFailures === 1) {
-        logger.warn('health-check unavailable (will suppress further logs)', { error: error.message });
+        logger.warn('health-check unavailable (will suppress further logs)', {
+          error: error.message,
+        });
       } else if (consecutiveFailures % 10 === 0) {
         logger.warn(`health-check still unavailable (${consecutiveFailures} consecutive failures)`);
       }

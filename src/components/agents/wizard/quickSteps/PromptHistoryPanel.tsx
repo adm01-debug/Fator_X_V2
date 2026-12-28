@@ -31,7 +31,7 @@ interface Props {
 
 const AUTOSAVE_DELAY_MS = 2500;
 
-export function formatRelative(iso: string): string {
+function formatRelative(iso: string): string {
   const diff = Date.now() - new Date(iso).getTime();
   if (!Number.isFinite(diff)) return iso;
   const sec = Math.round(diff / 1000);
@@ -59,7 +59,7 @@ function formatAbsolute(iso: string): string {
   }
 }
 
-export function PromptHistoryPanel({ prompt, type, onRestore }: Props) {
+function PromptHistoryPanel({ prompt, type, onRestore }: Props) {
   const [snapshots, setSnapshots] = useState<PromptSnapshot[]>(() => loadPromptHistory());
   const [open, setOpen] = useState(false);
   const [confirmId, setConfirmId] = useState<string | null>(null);

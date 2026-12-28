@@ -2,20 +2,9 @@
  * Cron Scheduler — Type Definitions
  */
 
-export type ScheduleFrequency =
-  | 'once'
-  | 'interval'
-  | 'cron'
-  | 'daily'
-  | 'weekly'
-  | 'monthly';
+export type ScheduleFrequency = 'once' | 'interval' | 'cron' | 'daily' | 'weekly' | 'monthly';
 
-export type ScheduleStatus =
-  | 'active'
-  | 'paused'
-  | 'completed'
-  | 'failed'
-  | 'expired';
+export type ScheduleStatus = 'active' | 'paused' | 'completed' | 'failed' | 'expired';
 
 export interface CronSchedule {
   id: string;

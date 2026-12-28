@@ -67,36 +67,32 @@ export const useWorkflowStore = create<WorkflowState>((set) => ({
   setWorkflow: (id, name, nodes, edges) =>
     set({ workflowId: id, workflowName: name, nodes, edges, isDirty: false, executionResults: {} }),
 
-  addNode: (node) =>
-    set((s) => ({ nodes: [...s.nodes, node], isDirty: true })),
+  addNode: (node) => set((s) => ({ nodes: [...s.nodes, node], isDirty: true })),
 
   updateNode: (id, data) =>
     set((s) => ({
-      nodes: s.nodes.map(n => n.id === id ? { ...n, ...data } : n),
+      nodes: s.nodes.map((n) => (n.id === id ? { ...n, ...data } : n)),
       isDirty: true,
     })),
 
   removeNode: (id) =>
     set((s) => ({
-      nodes: s.nodes.filter(n => n.id !== id),
-      edges: s.edges.filter(e => e.source !== id && e.target !== id),
+      nodes: s.nodes.filter((n) => n.id !== id),
+      edges: s.edges.filter((e) => e.source !== id && e.target !== id),
       selectedNodeId: s.selectedNodeId === id ? null : s.selectedNodeId,
       isDirty: true,
     })),
 
-  addEdge: (edge) =>
-    set((s) => ({ edges: [...s.edges, edge], isDirty: true })),
+  addEdge: (edge) => set((s) => ({ edges: [...s.edges, edge], isDirty: true })),
 
-  removeEdge: (id) =>
-    set((s) => ({ edges: s.edges.filter(e => e.id !== id), isDirty: true })),
+  removeEdge: (id) => set((s) => ({ edges: s.edges.filter((e) => e.id !== id), isDirty: true })),
 
   setNodes: (nodes) => set({ nodes, isDirty: true }),
   setEdges: (edges) => set({ edges, isDirty: true }),
 
   selectNode: (id) => set({ selectedNodeId: id }),
 
-  setExecuting: (nodeId) =>
-    set({ isExecuting: !!nodeId, executingNodeId: nodeId }),
+  setExecuting: (nodeId) => set({ isExecuting: !!nodeId, executingNodeId: nodeId }),
 
   setExecutionResult: (nodeId, result) =>
     set((s) => ({
@@ -105,15 +101,16 @@ export const useWorkflowStore = create<WorkflowState>((set) => ({
 
   markClean: () => set({ isDirty: false }),
 
-  reset: () => set({
-    workflowId: null,
-    workflowName: 'Novo Workflow',
-    isDirty: false,
-    nodes: [],
-    edges: [],
-    selectedNodeId: null,
-    isExecuting: false,
-    executingNodeId: null,
-    executionResults: {},
-  }),
+  reset: () =>
+    set({
+      workflowId: null,
+      workflowName: 'Novo Workflow',
+      isDirty: false,
+      nodes: [],
+      edges: [],
+      selectedNodeId: null,
+      isExecuting: false,
+      executingNodeId: null,
+      executionResults: {},
+    }),
 }));

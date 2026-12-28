@@ -52,10 +52,10 @@ describe('architecture — export de service sem consumidor não cresce', () => 
       mortos.length,
       mortos.length > BASELINE.categoriaI
         ? `Exports sem consumidor subiram de ${BASELINE.categoriaI} para ${mortos.length}. ` +
-          `Novos: ${nomes.slice(BASELINE.categoriaI).join(', ')}. Use o export onde foi criado, ` +
-          `ou remova-o. Baixar o baseline é o caminho; subir não.`
+            `Novos: ${nomes.slice(BASELINE.categoriaI).join(', ')}. Use o export onde foi criado, ` +
+            `ou remova-o. Baixar o baseline é o caminho; subir não.`
         : `Baseline diz ${BASELINE.categoriaI}, a medição viu ${mortos.length}. ` +
-          `Aperte scripts/services-dead-exports-baseline.json.`,
+            `Aperte scripts/services-dead-exports-baseline.json.`,
     ).toBeLessThanOrEqual(BASELINE.categoriaI);
   });
 

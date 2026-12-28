@@ -46,22 +46,16 @@ describe('família Sandbox: cada tipo de rótulo com a correção certa (etapa 2
     },
   );
 
-  it.each([PAINEL])(
-    '%s: "Limites de Recursos" rotula o grupo, não um controle',
-    (f) => {
-      const fonte = ler(f);
-      expect(fonte).toMatch(/role="group"[\s\S]{0,60}aria-labelledby=\{limitesLabelId\}/);
-      expect(fonte).not.toMatch(/<label[^>]*>\s*Limites de Recursos/);
-    },
-  );
+  it.each([PAINEL])('%s: "Limites de Recursos" rotula o grupo, não um controle', (f) => {
+    const fonte = ler(f);
+    expect(fonte).toMatch(/role="group"[\s\S]{0,60}aria-labelledby=\{limitesLabelId\}/);
+    expect(fonte).not.toMatch(/<label[^>]*>\s*Limites de Recursos/);
+  });
 
-  it.each([PAINEL])(
-    '%s: "Linguagem:" virou rótulo de radiogroup de badges clicáveis',
-    (f) => {
-      const fonte = ler(f);
-      expect(fonte).toMatch(/role="radiogroup"[\s\S]{0,80}aria-labelledby=\{linguagemLabelId\}/);
-      expect(fonte).toMatch(/role="radio"\s+aria-checked=\{language === lang\}/);
-      expect(fonte).not.toMatch(/<label[^>]*>Linguagem:/);
-    },
-  );
+  it.each([PAINEL])('%s: "Linguagem:" virou rótulo de radiogroup de badges clicáveis', (f) => {
+    const fonte = ler(f);
+    expect(fonte).toMatch(/role="radiogroup"[\s\S]{0,80}aria-labelledby=\{linguagemLabelId\}/);
+    expect(fonte).toMatch(/role="radio"\s+aria-checked=\{language === lang\}/);
+    expect(fonte).not.toMatch(/<label[^>]*>Linguagem:/);
+  });
 });

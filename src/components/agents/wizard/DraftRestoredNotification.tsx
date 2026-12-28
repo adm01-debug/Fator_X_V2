@@ -67,7 +67,9 @@ export function DraftRestoredNotification({
           {stepLabel && (
             <>
               <span className="opacity-50">·</span>
-              <span className="truncate">passo: <span className="text-foreground">{stepLabel}</span></span>
+              <span className="truncate">
+                passo: <span className="text-foreground">{stepLabel}</span>
+              </span>
             </>
           )}
         </div>

@@ -2,13 +2,13 @@
  * BookmarksPanel — lista favoritos do notebook ativo, com abrir / remover.
  * Paridade com Obsidian Bookmarks (subset: notas apenas, sem grupos).
  */
-import { useEffect, useMemo, useState } from "react";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Bookmark, BookmarkX, FileText, Inbox } from "lucide-react";
-import { useNotes } from "@/services/notesService";
-import { useCerebroStore } from "@/stores/cerebroStore";
-import { pruneBookmarks, removeBookmark, BOOKMARKS_EVENT } from "@/services/bookmarksService";
+import { useEffect, useMemo, useState } from 'react';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Bookmark, BookmarkX, FileText, Inbox } from 'lucide-react';
+import { useNotes } from '@/services/notesService';
+import { useCerebroStore } from '@/stores/cerebroStore';
+import { pruneBookmarks, removeBookmark, BOOKMARKS_EVENT } from '@/services/bookmarksService';
 
 interface Props {
   onOpenNote?: () => void;
@@ -23,10 +23,10 @@ export function BookmarksPanel({ onOpenNote }: Props) {
   useEffect(() => {
     const handler = () => setTick((n) => n + 1);
     window.addEventListener(BOOKMARKS_EVENT, handler);
-    window.addEventListener("storage", handler);
+    window.addEventListener('storage', handler);
     return () => {
       window.removeEventListener(BOOKMARKS_EVENT, handler);
-      window.removeEventListener("storage", handler);
+      window.removeEventListener('storage', handler);
     };
   }, []);
 
@@ -54,7 +54,8 @@ export function BookmarksPanel({ onOpenNote }: Props) {
         <Inbox className="h-8 w-8 text-muted-foreground" aria-hidden />
         <div className="text-body-sm font-medium">Nenhum favorito ainda</div>
         <p className="text-meta text-muted-foreground max-w-sm">
-          Abra uma nota e clique no ícone <Bookmark className="inline h-3 w-3" /> para adicioná-la aos favoritos.
+          Abra uma nota e clique no ícone <Bookmark className="inline h-3 w-3" /> para adicioná-la
+          aos favoritos.
         </p>
       </Card>
     );
@@ -63,7 +64,10 @@ export function BookmarksPanel({ onOpenNote }: Props) {
   return (
     <div className="space-y-2">
       {items.map((n) => (
-        <Card key={n.id} className="p-3 flex items-center gap-3 hover:bg-accent/40 transition-colors">
+        <Card
+          key={n.id}
+          className="p-3 flex items-center gap-3 hover:bg-accent/40 transition-colors"
+        >
           <FileText className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden />
           <button
             type="button"
@@ -73,7 +77,7 @@ export function BookmarksPanel({ onOpenNote }: Props) {
               onOpenNote?.();
             }}
           >
-            {n.title || "Sem título"}
+            {n.title || 'Sem título'}
           </button>
           <Button
             type="button"

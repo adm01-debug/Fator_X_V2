@@ -120,7 +120,13 @@ export async function getAgentDayDetails(agentId: string, date: string): Promise
       // by tool (only when applicable)
       const tool = pickTool(t);
       if (tool) {
-        const tb = toolMap.get(tool) ?? { tool, count: 0, totalLatencyMs: 0, avgLatencyMs: 0, errors: 0 };
+        const tb = toolMap.get(tool) ?? {
+          tool,
+          count: 0,
+          totalLatencyMs: 0,
+          avgLatencyMs: 0,
+          errors: 0,
+        };
         tb.count++;
         tb.totalLatencyMs += Number(t.latency_ms ?? 0);
         if (t.level === 'error') tb.errors++;
@@ -128,10 +134,14 @@ export async function getAgentDayDetails(agentId: string, date: string): Promise
       }
     }
 
-    const byModel = Array.from(modelMap.values())
-      .sort((a, b) => b.costUsd - a.costUsd || b.count - a.count);
+    const byModel = Array.from(modelMap.values()).sort(
+      (a, b) => b.costUsd - a.costUsd || b.count - a.count,
+    );
     const byTool = Array.from(toolMap.values())
-      .map((t) => ({ ...t, avgLatencyMs: t.count > 0 ? Math.round(t.totalLatencyMs / t.count) : 0 }))
+      .map((t) => ({
+        ...t,
+        avgLatencyMs: t.count > 0 ? Math.round(t.totalLatencyMs / t.count) : 0,
+      }))
       .sort((a, b) => b.count - a.count);
 
     return {

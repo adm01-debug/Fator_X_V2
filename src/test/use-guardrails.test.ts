@@ -21,7 +21,12 @@ vi.mock('@/services/guardrailsMLService', () => ({
 }));
 
 vi.mock('@/lib/logger', () => ({
-  logger: { error: (...a: unknown[]) => loggerError(...a), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
+  logger: {
+    error: (...a: unknown[]) => loggerError(...a),
+    warn: vi.fn(),
+    info: vi.fn(),
+    debug: vi.fn(),
+  },
 }));
 
 import { useGuardrails } from '@/hooks/useGuardrails';

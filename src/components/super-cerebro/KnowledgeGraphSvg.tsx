@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo } from 'react';
 
 interface GraphNode {
   id: string;
@@ -109,14 +109,7 @@ export function KnowledgeGraphSvg({
         className="rounded-lg bg-background/40"
       >
         <defs>
-          <marker
-            id="arrowhead"
-            markerWidth="8"
-            markerHeight="8"
-            refX="7"
-            refY="4"
-            orient="auto"
-          >
+          <marker id="arrowhead" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
             <polygon points="0 0, 8 4, 0 8" fill="#4D96FF" opacity="0.5" />
           </marker>
         </defs>
@@ -157,13 +150,7 @@ export function KnowledgeGraphSvg({
                 stroke={color}
                 strokeWidth="2"
               />
-              <text
-                x={n.x}
-                y={n.y + 5}
-                textAnchor="middle"
-                fontSize="14"
-                fill={color}
-              >
+              <text x={n.x} y={n.y + 5} textAnchor="middle" fontSize="14" fill={color}>
                 {n.emoji ?? '•'}
               </text>
               <text

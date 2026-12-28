@@ -36,7 +36,7 @@ interface StreamEvent {
 
 const MAX_EVENTS = 50;
 
-export function formatRelative(ts: number): string {
+function formatRelative(ts: number): string {
   const diff = Math.max(0, Date.now() - ts);
   if (diff < 1000) return 'agora';
   if (diff < 60_000) return `${Math.floor(diff / 1000)}s atrás`;
@@ -44,7 +44,7 @@ export function formatRelative(ts: number): string {
   return `${Math.floor(diff / 3_600_000)}h atrás`;
 }
 
-export function RealTimeCostStream() {
+function RealTimeCostStream() {
   const [events, setEvents] = useState<StreamEvent[]>([]);
   const [paused, setPaused] = useState(false);
   const [connected, setConnected] = useState(false);

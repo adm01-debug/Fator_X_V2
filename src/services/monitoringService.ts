@@ -120,10 +120,7 @@ export async function resolveAlert(alertId: string): Promise<void> {
 // ═══ Agents list (for filter dropdown) ═══
 
 export async function getAgentsForFilter(search?: string, limit = 50, offset = 0) {
-  let query = supabaseExternal
-    .from('agents')
-    .select('id, name', { count: 'exact' })
-    .order('name');
+  let query = supabaseExternal.from('agents').select('id, name', { count: 'exact' }).order('name');
   if (search) query = query.ilike('name', `%${search}%`);
   const { data, error, count } = await query.range(offset, offset + limit - 1);
   if (error) throw error;

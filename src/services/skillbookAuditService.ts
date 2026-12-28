@@ -52,15 +52,16 @@ export interface SkillbookImpact {
  * Timeline unificada — eventos de aquisição (learned + installed) ordenados por data.
  */
 export type SkillbookTimelineEvent =
-  | ({ kind: 'learned' } & LearnedSkillEntry)
-  | ({ kind: 'installed' } & InstalledSkillEntry);
+  ({ kind: 'learned' } & LearnedSkillEntry) | ({ kind: 'installed' } & InstalledSkillEntry);
 
 const clamp = (n: number, min = 0, max = 1) => Math.max(min, Math.min(max, n));
 
 export async function fetchLearnedSkills(limit = 200): Promise<LearnedSkillEntry[]> {
   const { data, error } = await supabaseExternal
     .from('agent_skills')
-    .select('id, agent_id, skill_name, description, confidence, success_count, failure_count, source_trace_id, version, created_at, updated_at, agents(name)')
+    .select(
+      'id, agent_id, skill_name, description, confidence, success_count, failure_count, source_trace_id, version, created_at, updated_at, agents(name)',
+    )
     .order('created_at', { ascending: false })
     .limit(limit);
 
@@ -93,7 +94,9 @@ export async function fetchLearnedSkills(limit = 200): Promise<LearnedSkillEntry
 export async function fetchInstalledSkills(limit = 200): Promise<InstalledSkillEntry[]> {
   const { data, error } = await supabaseExternal
     .from('agent_installed_skills')
-    .select('id, agent_id, skill_id, installed_at, version, agents(name), skill_registry(name, category, version, is_verified)')
+    .select(
+      'id, agent_id, skill_id, installed_at, version, agents(name), skill_registry(name, category, version, is_verified)',
+    )
     .order('installed_at', { ascending: false })
     .limit(limit);
 
@@ -101,7 +104,12 @@ export async function fetchInstalledSkills(limit = 200): Promise<InstalledSkillE
 
   return (data ?? []).map((row: Record<string, unknown>) => {
     const agentRel = row.agents as { name?: string } | null;
-    const skillRel = row.skill_registry as { name?: string; category?: string; version?: string; is_verified?: boolean } | null;
+    const skillRel = row.skill_registry as {
+      name?: string;
+      category?: string;
+      version?: string;
+      is_verified?: boolean;
+    } | null;
     return {
       id: String(row.id),
       agent_id: String(row.agent_id),
@@ -185,7 +193,8 @@ export async function fetchSkillbookImpact(): Promise<SkillbookImpact[]> {
       latencyAccum.set(target.agent_id, acc);
     }
     if (requests > 0) {
-      target.errorRate = (target.errorRate * target.totalExecutions + errors) / (target.totalExecutions + requests);
+      target.errorRate =
+        (target.errorRate * target.totalExecutions + errors) / (target.totalExecutions + requests);
     }
     const date = String(row.date);
     if (!target.lastActivity || date > target.lastActivity) target.lastActivity = date;
@@ -202,7 +211,10 @@ export async function fetchSkillbookImpact(): Promise<SkillbookImpact[]> {
 }
 
 export async function fetchSkillbookTimeline(limit = 100): Promise<SkillbookTimelineEvent[]> {
-  const [learned, installed] = await Promise.all([fetchLearnedSkills(limit), fetchInstalledSkills(limit)]);
+  const [learned, installed] = await Promise.all([
+    fetchLearnedSkills(limit),
+    fetchInstalledSkills(limit),
+  ]);
   const events: SkillbookTimelineEvent[] = [
     ...learned.map((l) => ({ kind: 'learned' as const, ...l })),
     ...installed.map((i) => ({ kind: 'installed' as const, ...i })),
@@ -305,4 +317,3 @@ export function downloadCsv(filename: string, csv: string): void {
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
 }
-

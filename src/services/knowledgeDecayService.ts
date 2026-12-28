@@ -51,7 +51,10 @@ const RECOMMENDATIONS: Record<DecayLevel, string> = {
  *  - Importance component: 1 - importance   → 0..1 (low importance hurts)
  *  - Final: weighted avg (60% age + 40% low-importance)
  */
-export function computeDecayScore(ageDays: number, importance: number | null): {
+export function computeDecayScore(
+  ageDays: number,
+  importance: number | null,
+): {
   score: number;
   level: DecayLevel;
 } {
@@ -141,10 +144,7 @@ export async function detectKnowledgeDecay(limit = 200): Promise<DecayReport> {
 export async function archiveDecayedItems(itemIds: string[]): Promise<number> {
   if (itemIds.length === 0) return 0;
 
-  const { error } = await supabaseExternal
-    .from('agent_memories')
-    .delete()
-    .in('id', itemIds);
+  const { error } = await supabaseExternal.from('agent_memories').delete().in('id', itemIds);
 
   if (error) {
     logger.error('archiveDecayedItems failed', { error: error.message });

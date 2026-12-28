@@ -44,7 +44,7 @@ export const AGUI_EVENT_TYPES = {
   RAW: 'RAW',
 } as const;
 
-export type AGUIEventType = typeof AGUI_EVENT_TYPES[keyof typeof AGUI_EVENT_TYPES];
+export type AGUIEventType = (typeof AGUI_EVENT_TYPES)[keyof typeof AGUI_EVENT_TYPES];
 
 export interface AGUIEvent {
   type: AGUIEventType;
@@ -62,7 +62,9 @@ export function createSSEEmitter() {
   let controller: ReadableStreamDefaultController<Uint8Array> | null = null;
 
   const stream = new ReadableStream<Uint8Array>({
-    start(c) { controller = c; },
+    start(c) {
+      controller = c;
+    },
   });
 
   function emit(event: AGUIEvent) {
@@ -115,7 +117,7 @@ export function getSSEHeaders(origin?: string): HeadersInit {
   return {
     'Content-Type': 'text/event-stream',
     'Cache-Control': 'no-cache',
-    'Connection': 'keep-alive',
+    Connection: 'keep-alive',
     'Access-Control-Allow-Origin': origin || '*',
     'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
     'X-Protocol': 'ag-ui/1.0',

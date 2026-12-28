@@ -19,15 +19,20 @@ interface ClearChatDialogProps {
   onConfirm: () => void;
 }
 
-export function ClearChatDialog({ open, agentName, onOpenChange, onConfirm }: ClearChatDialogProps) {
+export function ClearChatDialog({
+  open,
+  agentName,
+  onOpenChange,
+  onConfirm,
+}: ClearChatDialogProps) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Limpar conversa?</AlertDialogTitle>
           <AlertDialogDescription>
-            Toda a conversa com <strong>{agentName}</strong> será apagada permanentemente deste dispositivo.
-            Esta ação não pode ser desfeita.
+            Toda a conversa com <strong>{agentName}</strong> será apagada permanentemente deste
+            dispositivo. Esta ação não pode ser desfeita.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

@@ -51,9 +51,7 @@ export function buildWidgetEmbedSnippet(agentId: string): WidgetEmbedSnippet {
  * Used by the DeploymentsPage "Test Widget" panel so operators can
  * confirm the agent is responding before publishing the snippet.
  */
-export async function sendWidgetChatMessage(
-  input: WidgetChatInput
-): Promise<WidgetChatResult> {
+export async function sendWidgetChatMessage(input: WidgetChatInput): Promise<WidgetChatResult> {
   if (!input.agent_id || !input.message) {
     throw new Error('agent_id and message are required');
   }
@@ -75,7 +73,8 @@ export async function sendWidgetChatMessage(
       session_id: input.session_id ?? `widget-test-${Date.now()}`,
     }),
   });
-  const data = (await res.json().catch(() => null)) as (WidgetChatResult & { response?: string }) | null;
+  const data = (await res.json().catch(() => null)) as
+    (WidgetChatResult & { response?: string }) | null;
 
   if (!res.ok) {
     const message = data?.error ?? `HTTP ${res.status}`;

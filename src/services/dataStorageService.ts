@@ -16,8 +16,7 @@ export interface DataStorageStats {
 }
 
 async function countTable(tableName: string): Promise<number> {
-  const { count, error } = await fromTable(tableName)
-    .select('id', { count: 'exact', head: true });
+  const { count, error } = await fromTable(tableName).select('id', { count: 'exact', head: true });
   if (error) {
     logger.error(`Failed to count ${tableName}`, { error: error.message });
     return 0;

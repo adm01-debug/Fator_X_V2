@@ -72,7 +72,7 @@ const KNOWLEDGE_AREAS: AreaMeta[] = [
   },
 ];
 
-export function formatRelative(iso: string | null): string {
+function formatRelative(iso: string | null): string {
   if (!iso) return 'sem dados';
   const diffMs = Date.now() - new Date(iso).getTime();
   const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
@@ -84,7 +84,7 @@ export function formatRelative(iso: string | null): string {
   return `${Math.floor(days / 365)}a atrás`;
 }
 
-export function KnowledgeAreasTab() {
+function KnowledgeAreasTab() {
   const {
     data: stats,
     isLoading,

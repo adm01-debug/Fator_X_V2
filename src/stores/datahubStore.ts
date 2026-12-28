@@ -50,14 +50,15 @@ export const useDatahubStore = create<DatahubState>((set) => ({
   setQueryError: (error) => set({ queryError: error, isQuerying: false }),
   selectEntity: (entity) => set({ selectedEntity: entity, selectedRecordId: null }),
   selectRecord: (id) => set({ selectedRecordId: id }),
-  reset: () => set({
-    connections: [],
-    activeConnectionId: null,
-    currentQuery: '',
-    queryResults: [],
-    isQuerying: false,
-    queryError: null,
-    selectedEntity: null,
-    selectedRecordId: null,
-  }),
+  reset: () =>
+    set({
+      connections: [],
+      activeConnectionId: null,
+      currentQuery: '',
+      queryResults: [],
+      isQuerying: false,
+      queryError: null,
+      selectedEntity: null,
+      selectedRecordId: null,
+    }),
 }));

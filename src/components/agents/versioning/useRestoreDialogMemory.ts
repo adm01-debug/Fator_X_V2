@@ -32,7 +32,9 @@ const DEFAULTS: Omit<RestoreDialogMemory, 'savedAt'> = {
 
 const storageKey = (agentId: string) => `nexus:restore-dialog:${agentId}`;
 
-export function readRestoreDialogMemory(agentId: string | undefined | null): RestoreDialogMemory | null {
+export function readRestoreDialogMemory(
+  agentId: string | undefined | null,
+): RestoreDialogMemory | null {
   if (!agentId || typeof window === 'undefined') return null;
   try {
     const raw = window.localStorage.getItem(storageKey(agentId));
@@ -52,7 +54,10 @@ export function readRestoreDialogMemory(agentId: string | undefined | null): Res
   }
 }
 
-export function writeRestoreDialogMemory(agentId: string | undefined | null, value: Omit<RestoreDialogMemory, 'savedAt'>) {
+export function writeRestoreDialogMemory(
+  agentId: string | undefined | null,
+  value: Omit<RestoreDialogMemory, 'savedAt'>,
+) {
   if (!agentId || typeof window === 'undefined') return;
   try {
     const payload: RestoreDialogMemory = { ...value, savedAt: new Date().toISOString() };
@@ -77,7 +82,9 @@ export function clearRestoreDialogMemory(agentId: string | undefined | null) {
  * evitar gravar estados intermediários — quem chama decide o momento.
  */
 export function useRestoreDialogMemory(agentId: string | undefined | null) {
-  const [memory, setMemory] = useState<RestoreDialogMemory | null>(() => readRestoreDialogMemory(agentId));
+  const [memory, setMemory] = useState<RestoreDialogMemory | null>(() =>
+    readRestoreDialogMemory(agentId),
+  );
 
   useEffect(() => {
     setMemory(readRestoreDialogMemory(agentId));

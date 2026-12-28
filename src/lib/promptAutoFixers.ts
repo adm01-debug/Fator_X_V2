@@ -76,9 +76,7 @@ export function fixInvisibleChars(prompt: string): FixResult {
   const semControle = prompt.replace(CONTROL_CHARS_RE, '').replace(ZERO_WIDTH_RE, '');
   // `/<[^>]*>/g` consome tudo até o próximo `>`, então não sobra tag parcial.
   // O esquema de URL é neutralizado (nunca removido) para não ser remontado.
-  const fixed = semControle
-    .replace(STRIP_ALL_TAGS_RE, ' ')
-    .replace(JS_URI_RE, 'bloqueado:');
+  const fixed = semControle.replace(STRIP_ALL_TAGS_RE, ' ').replace(JS_URI_RE, 'bloqueado:');
 
   const removedChars = prompt.length - fixed.length;
   const parts: string[] = [];

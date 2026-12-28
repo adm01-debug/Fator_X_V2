@@ -70,10 +70,30 @@ export const RUNTIME_OPTIONS: Array<{
   description: string;
   securityLevel: 'high' | 'medium' | 'low' | 'none';
 }> = [
-  { id: 'docker', name: 'Docker Container', description: 'Execução isolada em container Docker com filesystem e rede próprios', securityLevel: 'high' },
-  { id: 'wasm', name: 'WebAssembly (WASM)', description: 'Execução no browser via Pyodide/QuickJS, sem acesso ao sistema', securityLevel: 'high' },
-  { id: 'local', name: 'Local (Desenvolvimento)', description: 'Execução local sem isolamento — APENAS para desenvolvimento', securityLevel: 'low' },
-  { id: 'none', name: 'Desabilitado', description: 'Execução de código desabilitada para este agente', securityLevel: 'none' },
+  {
+    id: 'docker',
+    name: 'Docker Container',
+    description: 'Execução isolada em container Docker com filesystem e rede próprios',
+    securityLevel: 'high',
+  },
+  {
+    id: 'wasm',
+    name: 'WebAssembly (WASM)',
+    description: 'Execução no browser via Pyodide/QuickJS, sem acesso ao sistema',
+    securityLevel: 'high',
+  },
+  {
+    id: 'local',
+    name: 'Local (Desenvolvimento)',
+    description: 'Execução local sem isolamento — APENAS para desenvolvimento',
+    securityLevel: 'low',
+  },
+  {
+    id: 'none',
+    name: 'Desabilitado',
+    description: 'Execução de código desabilitada para este agente',
+    securityLevel: 'none',
+  },
 ];
 
 export const SECURITY_LEVEL_COLORS: Record<string, string> = {

@@ -16,12 +16,7 @@
  * actually matters, instead of mounting the 950-line `QuickCreateWizard`.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import {
-  loadDrafts,
-  saveDrafts,
-  upsertDraft,
-  DRAFTS_KEY,
-} from '../draftStore';
+import { loadDrafts, saveDrafts, upsertDraft, DRAFTS_KEY } from '../draftStore';
 import {
   QUICK_AGENT_TEMPLATES,
   detectPromptVariant,
@@ -190,7 +185,10 @@ describe('wizard / prompt variant state', () => {
 
       // Now simulate the wizard's `updatePromptManual` side-effect: prompt
       // mutates, selectedVariant -> null, promptCustomLocked -> true.
-      const editedForm = { ...initial, prompt: initial.prompt + '\n\nRegra extra adicionada manualmente.' };
+      const editedForm = {
+        ...initial,
+        prompt: initial.prompt + '\n\nRegra extra adicionada manualmente.',
+      };
       const second = upsertDraft(loadDrafts(), {
         id: first.id,
         form: editedForm,
@@ -255,14 +253,16 @@ describe('wizard / prompt variant state', () => {
         JSON.stringify({
           version: 2,
           activeId: id,
-          drafts: [{
-            id,
-            form: makeForm({ type: 'chatbot' }),
-            savedAt: new Date().toISOString(),
-            createdAt: new Date().toISOString(),
-            promptCustomLocked: false,
-            selectedVariant: 'super-detailed', // not a real variant
-          }],
+          drafts: [
+            {
+              id,
+              form: makeForm({ type: 'chatbot' }),
+              savedAt: new Date().toISOString(),
+              createdAt: new Date().toISOString(),
+              promptCustomLocked: false,
+              selectedVariant: 'super-detailed', // not a real variant
+            },
+          ],
         }),
       );
 

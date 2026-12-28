@@ -39,7 +39,8 @@ export function ChaosBanner() {
     <div className="sticky top-0 z-50 border-b border-nexus-amber/40 bg-nexus-amber/15 backdrop-blur-md px-4 py-2 text-body-sm flex items-center justify-center gap-2 text-nexus-amber">
       <AlertTriangle className="h-4 w-4" aria-hidden="true" />
       <span className="font-medium">
-        {activeCount} experimento{activeCount > 1 ? 's' : ''} de Chaos Engineering ativo{activeCount > 1 ? 's' : ''}
+        {activeCount} experimento{activeCount > 1 ? 's' : ''} de Chaos Engineering ativo
+        {activeCount > 1 ? 's' : ''}
       </span>
       <Link to="/observability/chaos" className="underline font-semibold ml-2 hover:opacity-80">
         Gerenciar

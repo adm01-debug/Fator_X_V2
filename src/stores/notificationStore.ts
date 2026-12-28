@@ -42,26 +42,26 @@ export const useNotificationStore = create<NotificationState>((set) => ({
       const updated = [newNotification, ...s.notifications].slice(0, 100);
       return {
         notifications: updated,
-        unreadCount: updated.filter(n => !n.read).length,
+        unreadCount: updated.filter((n) => !n.read).length,
       };
     }),
 
   markRead: (id) =>
     set((s) => {
-      const updated = s.notifications.map(n => n.id === id ? { ...n, read: true } : n);
-      return { notifications: updated, unreadCount: updated.filter(n => !n.read).length };
+      const updated = s.notifications.map((n) => (n.id === id ? { ...n, read: true } : n));
+      return { notifications: updated, unreadCount: updated.filter((n) => !n.read).length };
     }),
 
   markAllRead: () =>
     set((s) => ({
-      notifications: s.notifications.map(n => ({ ...n, read: true })),
+      notifications: s.notifications.map((n) => ({ ...n, read: true })),
       unreadCount: 0,
     })),
 
   remove: (id) =>
     set((s) => {
-      const updated = s.notifications.filter(n => n.id !== id);
-      return { notifications: updated, unreadCount: updated.filter(n => !n.read).length };
+      const updated = s.notifications.filter((n) => n.id !== id);
+      return { notifications: updated, unreadCount: updated.filter((n) => !n.read).length };
     }),
 
   clear: () => set({ notifications: [], unreadCount: 0 }),

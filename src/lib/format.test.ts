@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
+
+const NBSP = String.fromCharCode(160);
 import {
   formatDate,
-  formatDateShort,
   formatDateTime,
-  formatDateTimeCompact,
   formatDateTimeLong,
   formatDateTimeShort,
+  formatDateShort,
+  formatDateTimeCompact,
   formatDuration,
   formatMoney,
   formatNumber,
@@ -13,9 +15,6 @@ import {
   formatRelative,
   formatTime,
 } from '@/lib/format';
-
-// O Intl separa simbolo e numero com espaco nao separavel.
-const NBSP = String.fromCharCode(160);
 
 describe('formatos unicos do sistema', () => {
   it('mostra dinheiro em real com virgula decimal', () => {
@@ -70,5 +69,13 @@ describe('formatos unicos do sistema', () => {
   it('numero com casas fixas', () => {
     expect(formatNumber(1234.5, 2)).toBe('1.234,50');
     expect(formatNumber(1234.56)).toBe('1.235');
+  });
+
+  it('hora sai no fuso de Sao Paulo e so com hora e minuto', () => {
+    expect(formatTime('2026-12-25T17:00:00Z')).toBe('14:00');
+  });
+
+  it('data e hora compactas usam a mesma fonte', () => {
+    expect(formatDateTimeCompact('2026-12-25T17:00:00Z')).toBe('25/12/2026, 14:00');
   });
 });

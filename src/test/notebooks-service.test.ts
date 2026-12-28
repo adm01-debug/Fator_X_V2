@@ -20,7 +20,6 @@ vi.mock('@/integrations/supabase/externalClient', async () => {
   return { supabaseExternal: m.getSharedSupabaseMock('notebooks-service').client };
 });
 
-
 const logger = { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() };
 vi.mock('@/lib/logger', () => ({ logger }));
 
@@ -106,7 +105,10 @@ describe('família notebook', () => {
         error: null,
       });
       db.setTableResult('knowledge_links', { data: null, error: null });
-      db.setRpcResult('log_audit_entry', { data: null, error: { message: 'function does not exist' } });
+      db.setRpcResult('log_audit_entry', {
+        data: null,
+        error: { message: 'function does not exist' },
+      });
       const { restoreVersion } = await import('@/services/noteVersionsService');
 
       await expect(restoreVersion('v1')).resolves.toBeUndefined();

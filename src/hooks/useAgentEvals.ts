@@ -60,7 +60,10 @@ export function useEvalDatasets(agentId?: string) {
   return useQuery({
     queryKey: ['eval-datasets', agentId],
     queryFn: async () => {
-      let q = supabaseExternal.from('agent_eval_datasets').select('*').order('created_at', { ascending: false });
+      let q = supabaseExternal
+        .from('agent_eval_datasets')
+        .select('*')
+        .order('created_at', { ascending: false });
       if (agentId) q = q.or(`agent_id.eq.${agentId},agent_id.is.null`);
       const { data, error } = await q;
       if (error) throw error;
@@ -73,7 +76,10 @@ export function useEvalRuns(agentId?: string) {
   return useQuery({
     queryKey: ['eval-runs', agentId],
     queryFn: async () => {
-      let q = supabaseExternal.from('agent_eval_runs').select('*').order('created_at', { ascending: false });
+      let q = supabaseExternal
+        .from('agent_eval_runs')
+        .select('*')
+        .order('created_at', { ascending: false });
       if (agentId) q = q.eq('agent_id', agentId);
       const { data, error } = await q.limit(50);
       if (error) throw error;
@@ -102,7 +108,13 @@ export function useEvalResults(runId: string | null) {
 export function useCreateEvalDataset() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { workspace_id: string; agent_id?: string; name: string; description?: string; items: EvalItem[] }) => {
+    mutationFn: async (input: {
+      workspace_id: string;
+      agent_id?: string;
+      name: string;
+      description?: string;
+      items: EvalItem[];
+    }) => {
       const user = (await supabaseExternal.auth.getUser()).data.user;
       if (!user) throw new Error('Não autenticado');
       const { data, error } = await supabaseExternal

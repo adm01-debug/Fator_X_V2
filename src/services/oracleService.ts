@@ -26,7 +26,9 @@ export async function queryOracle(params: {
   models?: string[];
 }): Promise<Record<string, unknown>> {
   const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-  const { data: { session } } = await supabase.auth.getSession();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
 
   if (!session?.access_token) throw new Error('Not authenticated');
 
@@ -34,8 +36,8 @@ export async function queryOracle(params: {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'Authorization': `Bearer ${session.access_token}`,
-      'apikey': import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+      Authorization: `Bearer ${session.access_token}`,
+      apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
     },
     body: JSON.stringify(params),
   });
@@ -71,8 +73,9 @@ export async function getOracleStats() {
     totalQueries: records.length,
     totalCost: records.reduce((s, r) => s + Number(r.total_cost_usd || 0), 0),
     totalTokens: records.reduce((s, r) => s + Number(r.total_tokens || 0), 0),
-    avgLatency: records.length > 0
-      ? records.reduce((s, r) => s + Number(r.total_latency_ms || 0), 0) / records.length
-      : 0,
+    avgLatency:
+      records.length > 0
+        ? records.reduce((s, r) => s + Number(r.total_latency_ms || 0), 0) / records.length
+        : 0,
   };
 }

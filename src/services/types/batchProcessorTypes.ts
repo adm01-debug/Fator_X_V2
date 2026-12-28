@@ -3,13 +3,7 @@
  */
 
 export type BatchStatus =
-  | 'pending'
-  | 'running'
-  | 'paused'
-  | 'completed'
-  | 'failed'
-  | 'cancelled'
-  | 'partial';
+  'pending' | 'running' | 'paused' | 'completed' | 'failed' | 'cancelled' | 'partial';
 
 export type BatchErrorPolicy = 'stop_on_first' | 'continue_all' | 'threshold';
 

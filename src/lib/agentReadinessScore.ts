@@ -276,4 +276,3 @@ export function computeReadiness(agent: AgentConfig): DetailedReadinessScore {
 
   return { total: pct, categories, blockers, recommendations, maturity_level };
 }
-

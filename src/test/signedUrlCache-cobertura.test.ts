@@ -6,8 +6,15 @@ const loggerError = vi.fn();
 
 vi.mock('@/integrations/supabase/externalClient', () => ({
   supabaseExternal: {
-    storage: { from: (...a: unknown[]) => { from(...a); return { createSignedUrl }; } },
-    from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }) }),
+    storage: {
+      from: (...a: unknown[]) => {
+        from(...a);
+        return { createSignedUrl };
+      },
+    },
+    from: () => ({
+      select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }),
+    }),
   },
 }));
 vi.mock('@/lib/logger', () => ({
@@ -58,7 +65,11 @@ describe('getCachedSignedUrl', () => {
 
   it('coalesce chamadas concorrentes ao mesmo par bucket/path numa unica requisicao', async () => {
     let resolveFetch: (v: unknown) => void = () => {};
-    createSignedUrl.mockReturnValue(new Promise((r) => { resolveFetch = r; }));
+    createSignedUrl.mockReturnValue(
+      new Promise((r) => {
+        resolveFetch = r;
+      }),
+    );
 
     const p1 = getCachedSignedUrl('bucket', 'b.pdf');
     const p2 = getCachedSignedUrl('bucket', 'b.pdf');

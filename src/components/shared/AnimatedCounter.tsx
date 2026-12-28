@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef } from 'react';
 
 interface AnimatedCounterProps {
   value: number;
@@ -15,8 +15,8 @@ interface AnimatedCounterProps {
 export function AnimatedCounter({
   value,
   duration = 0.6,
-  prefix = "",
-  suffix = "",
+  prefix = '',
+  suffix = '',
   decimals = 0,
   className,
 }: AnimatedCounterProps) {
@@ -39,9 +39,8 @@ export function AnimatedCounter({
       const eased = 1 - Math.pow(1 - progress, 3);
       const current = start + (end - start) * eased;
 
-      const formatted = decimals > 0
-        ? current.toFixed(decimals)
-        : Math.round(current).toLocaleString("pt-BR");
+      const formatted =
+        decimals > 0 ? current.toFixed(decimals) : Math.round(current).toLocaleString('pt-BR');
 
       el.textContent = `${prefix}${formatted}${suffix}`;
 
@@ -56,11 +55,14 @@ export function AnimatedCounter({
     return () => cancelAnimationFrame(frame);
   }, [value, duration, prefix, suffix, decimals]);
 
-  const initial = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toLocaleString("pt-BR");
+  const initial =
+    decimals > 0 ? value.toFixed(decimals) : Math.round(value).toLocaleString('pt-BR');
 
   return (
     <span ref={spanRef} className={className}>
-      {prefix}{initial}{suffix}
+      {prefix}
+      {initial}
+      {suffix}
     </span>
   );
 }

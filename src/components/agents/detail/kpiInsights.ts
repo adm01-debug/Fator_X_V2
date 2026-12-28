@@ -130,10 +130,7 @@ function spikeDays(daily: DailyPoint[], pick: (d: DailyPoint) => number): DailyP
     .slice(0, 2);
 }
 
-function buildSuccessInsight(
-  cmp: KPIComparison,
-  split: WindowSplit<AgentTrace>,
-): KPIInsight {
+function buildSuccessInsight(cmp: KPIComparison, split: WindowSplit<AgentTrace>): KPIInsight {
   const curErr = split.current.filter(isError);
   const prevErr = split.previous.filter(isError);
   const curRate = split.current.length > 0 ? (curErr.length / split.current.length) * 100 : 0;
@@ -161,9 +158,7 @@ function buildSuccessInsight(
   const prevErrEvt = eventCounts(split.previous, true);
   const growing = topGrowingEvents(curErrEvt, prevErrEvt, 2);
   if (worsened && growing.length > 0) {
-    const list = growing
-      .map((g) => `${g.event} (+${g.delta})`)
-      .join(', ');
+    const list = growing.map((g) => `${g.event} (+${g.delta})`).join(', ');
     causes.push({
       headline: 'Concentrado em eventos específicos',
       detail: `Os erros novos vieram principalmente de: ${list}.`,
@@ -209,9 +204,7 @@ function buildLatencyInsight(
   splitTracesData: WindowSplit<AgentTrace>,
   splitDailyData: WindowSplit<DailyPoint>,
 ): KPIInsight {
-  const curLat = splitTracesData.current
-    .map((t) => Number(t.latency_ms ?? 0))
-    .filter((n) => n > 0);
+  const curLat = splitTracesData.current.map((t) => Number(t.latency_ms ?? 0)).filter((n) => n > 0);
   const prevLat = splitTracesData.previous
     .map((t) => Number(t.latency_ms ?? 0))
     .filter((n) => n > 0);
@@ -408,10 +401,7 @@ function buildCostInsight(
   };
 }
 
-function buildRequestsInsight(
-  cmp: KPIComparison,
-  split: WindowSplit<DailyPoint>,
-): KPIInsight {
+function buildRequestsInsight(cmp: KPIComparison, split: WindowSplit<DailyPoint>): KPIInsight {
   const causes: InsightCause[] = [];
   const grew = cmp.deltaPct > 1;
 
@@ -438,14 +428,16 @@ function buildRequestsInsight(
     const dow = dt.getDay();
     return dow === 0 || dow === 6 ? s + d.requests : s;
   }, 0);
-  const weekdayDays = split.current.filter((d) => {
-    const dow = new Date(`${d.date}T12:00:00`).getDay();
-    return dow >= 1 && dow <= 5;
-  }).length || 1;
-  const weekendDays = split.current.filter((d) => {
-    const dow = new Date(`${d.date}T12:00:00`).getDay();
-    return dow === 0 || dow === 6;
-  }).length || 1;
+  const weekdayDays =
+    split.current.filter((d) => {
+      const dow = new Date(`${d.date}T12:00:00`).getDay();
+      return dow >= 1 && dow <= 5;
+    }).length || 1;
+  const weekendDays =
+    split.current.filter((d) => {
+      const dow = new Date(`${d.date}T12:00:00`).getDay();
+      return dow === 0 || dow === 6;
+    }).length || 1;
   const wdAvg = weekdaySum / weekdayDays;
   const weAvg = weekendSum / weekendDays;
   if (wdAvg > 0 && weAvg > 0 && Math.abs(wdAvg - weAvg) / Math.max(wdAvg, weAvg) > 0.3) {

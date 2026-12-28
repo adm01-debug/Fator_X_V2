@@ -14,12 +14,7 @@ export type HandoffReason =
   | 'custom';
 
 export type HandoffStatus =
-  | 'pending'
-  | 'accepted'
-  | 'rejected'
-  | 'completed'
-  | 'failed'
-  | 'cancelled';
+  'pending' | 'accepted' | 'rejected' | 'completed' | 'failed' | 'cancelled';
 
 export interface HandoffContext {
   messages: Array<{

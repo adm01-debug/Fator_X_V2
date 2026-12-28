@@ -4,13 +4,7 @@
  * variações de system prompt (Equilibrado / Conciso / Detalhado).
  */
 export type QuickAgentType =
-  | 'chatbot'
-  | 'copilot'
-  | 'analyst'
-  | 'sdr'
-  | 'support'
-  | 'researcher'
-  | 'orchestrator';
+  'chatbot' | 'copilot' | 'analyst' | 'sdr' | 'support' | 'researcher' | 'orchestrator';
 
 export type PromptVariantId = 'balanced' | 'concise' | 'detailed';
 
@@ -51,9 +45,24 @@ function makeVariants(
   detailed: string,
 ): Record<PromptVariantId, PromptVariant> {
   return {
-    balanced: { id: 'balanced', label: 'Equilibrado', description: 'Sweet spot — claro e completo', prompt: balanced },
-    concise: { id: 'concise', label: 'Conciso', description: 'Enxuto e direto ao ponto', prompt: concise },
-    detailed: { id: 'detailed', label: 'Detalhado', description: 'Estendido com exemplos e métricas', prompt: detailed },
+    balanced: {
+      id: 'balanced',
+      label: 'Equilibrado',
+      description: 'Sweet spot — claro e completo',
+      prompt: balanced,
+    },
+    concise: {
+      id: 'concise',
+      label: 'Conciso',
+      description: 'Enxuto e direto ao ponto',
+      prompt: concise,
+    },
+    detailed: {
+      id: 'detailed',
+      label: 'Detalhado',
+      description: 'Estendido com exemplos e métricas',
+      prompt: detailed,
+    },
   };
 }
 
@@ -573,7 +582,8 @@ export const QUICK_AGENT_TEMPLATES: Record<QuickAgentType, QuickAgentTemplate> =
     type: 'copilot',
     suggestedName: 'Nova',
     emoji: '✨',
-    mission: 'Acelerar o trabalho de times internos com sugestões contextuais e respostas precisas.',
+    mission:
+      'Acelerar o trabalho de times internos com sugestões contextuais e respostas precisas.',
     description: 'Copiloto interno para equipes — produtividade e contexto.',
     recommendedModel: 'openai/gpt-5-mini',
 
@@ -630,7 +640,11 @@ export const QUICK_AGENT_TEMPLATES: Record<QuickAgentType, QuickAgentTemplate> =
     description: 'Orquestrador hierárquico que delega para squads especializados.',
     recommendedModel: 'google/gemini-3.1-pro-preview',
     systemPrompt: ORCHESTRATOR_BALANCED,
-    promptVariants: makeVariants(ORCHESTRATOR_BALANCED, ORCHESTRATOR_CONCISE, ORCHESTRATOR_DETAILED),
+    promptVariants: makeVariants(
+      ORCHESTRATOR_BALANCED,
+      ORCHESTRATOR_CONCISE,
+      ORCHESTRATOR_DETAILED,
+    ),
   },
 };
 
@@ -662,10 +676,7 @@ export const PERSONA_FROM_TYPE: Record<QuickAgentType, string> = {
  * Detecta qual variação de prompt corresponde ao texto atual para um dado tipo.
  * Retorna null se nenhuma bater (= prompt customizado pelo usuário).
  */
-export function detectPromptVariant(
-  type: QuickAgentType,
-  prompt: string,
-): PromptVariantId | null {
+export function detectPromptVariant(type: QuickAgentType, prompt: string): PromptVariantId | null {
   const normalized = prompt.trim();
   const variants = QUICK_AGENT_TEMPLATES[type].promptVariants;
   for (const id of ['balanced', 'concise', 'detailed'] as PromptVariantId[]) {
@@ -678,33 +689,78 @@ export function detectPromptVariant(
  * Mensagens mockadas por tipo de agente para o painel de teste rápido no wizard.
  * Cada tipo tem 2 mocks: o default já preenche o textarea; o segundo aparece no dropdown.
  */
-export const QUICK_AGENT_MOCK_INPUTS: Record<QuickAgentType, Array<{ label: string; input: string }>> = {
+export const QUICK_AGENT_MOCK_INPUTS: Record<
+  QuickAgentType,
+  Array<{ label: string; input: string }>
+> = {
   chatbot: [
     { label: 'Saudação inicial', input: 'Olá! Como você pode me ajudar hoje?' },
     { label: 'Dúvida frequente', input: 'Como faço para alterar meu plano?' },
   ],
   copilot: [
-    { label: 'Resumo de thread', input: 'Resuma essa thread em 3 bullets:\n- João: precisamos definir o escopo do MVP\n- Maria: sugiro foco em onboarding e billing\n- João: concordo, mas billing pode ficar pra v2\n- Maria: ok, vou abrir um RFC ainda hoje' },
-    { label: 'Sugestão de próximos passos', input: 'Acabei de receber feedback negativo sobre nosso onboarding. Quais 3 próximos passos você sugere?' },
+    {
+      label: 'Resumo de thread',
+      input:
+        'Resuma essa thread em 3 bullets:\n- João: precisamos definir o escopo do MVP\n- Maria: sugiro foco em onboarding e billing\n- João: concordo, mas billing pode ficar pra v2\n- Maria: ok, vou abrir um RFC ainda hoje',
+    },
+    {
+      label: 'Sugestão de próximos passos',
+      input:
+        'Acabei de receber feedback negativo sobre nosso onboarding. Quais 3 próximos passos você sugere?',
+    },
   ],
   analyst: [
-    { label: 'Análise de vendas', input: 'Vendas: Jan R$120k (+8%), Fev R$98k (-18%), Mar R$145k (+47%). O que aconteceu e o que recomendar?' },
-    { label: 'Anomalia em métrica', input: 'Nossa taxa de conversão caiu de 4,2% para 2,8% nas últimas 2 semanas. Como investigar?' },
+    {
+      label: 'Análise de vendas',
+      input:
+        'Vendas: Jan R$120k (+8%), Fev R$98k (-18%), Mar R$145k (+47%). O que aconteceu e o que recomendar?',
+    },
+    {
+      label: 'Anomalia em métrica',
+      input:
+        'Nossa taxa de conversão caiu de 4,2% para 2,8% nas últimas 2 semanas. Como investigar?',
+    },
   ],
   sdr: [
-    { label: 'Lead inbound', input: 'Oi! Vi vocês no LinkedIn. Somos uma logtech com 80 funcionários e queremos automatizar nosso atendimento.' },
+    {
+      label: 'Lead inbound',
+      input:
+        'Oi! Vi vocês no LinkedIn. Somos uma logtech com 80 funcionários e queremos automatizar nosso atendimento.',
+    },
     { label: 'Lead pedindo preço', input: 'Quanto custa? Preciso de uma proposta hoje.' },
   ],
   support: [
-    { label: 'Erro de login', input: 'Não consigo logar há 2 dias. Já troquei a senha 3 vezes mas continua dando "credenciais inválidas".' },
-    { label: 'Bug em funcionalidade', input: 'O botão de exportar relatório não funciona no Chrome. Aparece um erro vermelho mas não consigo ler.' },
+    {
+      label: 'Erro de login',
+      input:
+        'Não consigo logar há 2 dias. Já troquei a senha 3 vezes mas continua dando "credenciais inválidas".',
+    },
+    {
+      label: 'Bug em funcionalidade',
+      input:
+        'O botão de exportar relatório não funciona no Chrome. Aparece um erro vermelho mas não consigo ler.',
+    },
   ],
   researcher: [
-    { label: 'Pesquisa técnica', input: 'Quais os principais frameworks de orquestração de agentes em 2025? Compare por adoção e maturidade.' },
-    { label: 'Fact-checking', input: 'É verdade que o Brasil é o 3º maior mercado de IA generativa do mundo? Cite fontes.' },
+    {
+      label: 'Pesquisa técnica',
+      input:
+        'Quais os principais frameworks de orquestração de agentes em 2025? Compare por adoção e maturidade.',
+    },
+    {
+      label: 'Fact-checking',
+      input: 'É verdade que o Brasil é o 3º maior mercado de IA generativa do mundo? Cite fontes.',
+    },
   ],
   orchestrator: [
-    { label: 'Pedido multi-domínio', input: 'Preciso de uma análise de churn dos últimos 90 dias com recomendações acionáveis e um draft de e-mail para os clientes em risco.' },
-    { label: 'Triagem de tarefa', input: 'Cliente acabou de reclamar no Twitter sobre cobrança duplicada. Como proceder?' },
+    {
+      label: 'Pedido multi-domínio',
+      input:
+        'Preciso de uma análise de churn dos últimos 90 dias com recomendações acionáveis e um draft de e-mail para os clientes em risco.',
+    },
+    {
+      label: 'Triagem de tarefa',
+      input: 'Cliente acabou de reclamar no Twitter sobre cobrança duplicada. Como proceder?',
+    },
   ],
 };

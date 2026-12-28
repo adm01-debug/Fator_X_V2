@@ -2,10 +2,10 @@
  * CanvasWorkspace — layout 2 colunas (lista | editor) para os canvases
  * de um notebook. Persistência via `notebook_canvases`.
  */
-import { useEffect, useState } from "react";
-import { CanvasesPanel } from "./CanvasesPanel";
-import { CanvasEditor, CanvasEmpty } from "./CanvasEditor";
-import { useCanvases } from "@/services/canvasesService";
+import { useEffect, useState } from 'react';
+import { CanvasesPanel } from './CanvasesPanel';
+import { CanvasEditor, CanvasEmpty } from './CanvasEditor';
+import { useCanvases } from '@/services/canvasesService';
 
 interface Props {
   notebookId: string;
@@ -25,7 +25,7 @@ export function CanvasWorkspace({ notebookId, workspaceId }: Props) {
   }, [activeId, canvases]);
 
   return (
-    <div className="grid h-full min-h-0" style={{ gridTemplateColumns: "220px 1fr" }}>
+    <div className="grid h-full min-h-0" style={{ gridTemplateColumns: '220px 1fr' }}>
       <CanvasesPanel
         notebookId={notebookId}
         workspaceId={workspaceId}
@@ -33,11 +33,7 @@ export function CanvasWorkspace({ notebookId, workspaceId }: Props) {
         onSelect={(id) => setActiveId(id || null)}
       />
       <div className="min-w-0 min-h-0 relative">
-        {activeId ? (
-          <CanvasEditor canvasId={activeId} notebookId={notebookId} />
-        ) : (
-          <CanvasEmpty />
-        )}
+        {activeId ? <CanvasEditor canvasId={activeId} notebookId={notebookId} /> : <CanvasEmpty />}
       </div>
     </div>
   );

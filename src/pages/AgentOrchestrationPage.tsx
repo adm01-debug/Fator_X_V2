@@ -28,7 +28,7 @@ import { getWorkspaceId } from '@/lib/agentService';
 import { handleKeyboardClick } from '@/lib/a11y';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
-import { formatDateTimeCompact, formatNumber } from '@/lib/format';
+import { formatDateTimeCompact } from '@/lib/format';
 
 interface AgentLite {
   id: string;

@@ -12,7 +12,16 @@ interface InputFieldProps {
   hint?: string;
 }
 
-export function InputField({ label, value, onChange, placeholder, type = 'text', className, disabled, hint }: InputFieldProps) {
+export function InputField({
+  label,
+  value,
+  onChange,
+  placeholder,
+  type = 'text',
+  className,
+  disabled,
+  hint,
+}: InputFieldProps) {
   return (
     <div className={cn('space-y-1.5', className)}>
       <label className="text-meta font-medium text-foreground">{label}</label>

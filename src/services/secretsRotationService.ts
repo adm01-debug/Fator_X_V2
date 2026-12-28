@@ -102,7 +102,8 @@ export async function listManagedSecrets(workspaceId: string): Promise<ManagedSe
     .from('managed_secrets')
     .select('*')
     .eq('workspace_id', workspaceId)
-    .order('next_rotation_due', { ascending: true, nullsFirst: false }).limit(GRC_PAGE_SIZE);
+    .order('next_rotation_due', { ascending: true, nullsFirst: false })
+    .limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data ?? []) as ManagedSecret[];
 }
@@ -159,7 +160,8 @@ export async function listRotationEvents(secretId: string): Promise<SecretRotati
     .from('secret_rotation_events')
     .select('*')
     .eq('secret_id', secretId)
-    .order('rotated_at', { ascending: false }).limit(GRC_PAGE_SIZE);
+    .order('rotated_at', { ascending: false })
+    .limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data ?? []) as SecretRotationEvent[];
 }

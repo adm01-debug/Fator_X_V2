@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef } from 'react';
 
 interface Props {
   stream: MediaStream | null;
@@ -13,7 +13,7 @@ export function VoiceWaveform({ stream, active }: Props) {
   useEffect(() => {
     if (!stream || !canvasRef.current || !active) return;
     const canvas = canvasRef.current;
-    const ctx = canvas.getContext("2d")!;
+    const ctx = canvas.getContext('2d')!;
     const audioCtx = new AudioContext();
     audioCtxRef.current = audioCtx;
     const source = audioCtx.createMediaStreamSource(stream);

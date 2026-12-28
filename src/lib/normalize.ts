@@ -8,8 +8,8 @@
  * Ex.: "Ação" → "Acao", "Reunião" → "Reuniao".
  */
 export function stripDiacritics(input: string | null | undefined): string {
-  if (!input) return "";
-  return input.normalize("NFD").replace(/\p{Diacritic}/gu, "");
+  if (!input) return '';
+  return input.normalize('NFD').replace(/\p{Diacritic}/gu, '');
 }
 
 /**

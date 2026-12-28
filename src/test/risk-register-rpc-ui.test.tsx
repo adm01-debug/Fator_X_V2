@@ -193,9 +193,7 @@ describe('RiskRegisterPage — RPCs do registro de riscos', () => {
     await userEvent.click(screen.getByRole('combobox'));
     await userEvent.click(await screen.findByRole('option', { name: /treated/i }));
 
-    await waitFor(() =>
-      expect(db.calls.update).toHaveBeenCalledWith({ status: 'treated' }),
-    );
+    await waitFor(() => expect(db.calls.update).toHaveBeenCalledWith({ status: 'treated' }));
     expect(db.calls.rpc).not.toHaveBeenCalledWith('close_risk', expect.anything());
   });
 });

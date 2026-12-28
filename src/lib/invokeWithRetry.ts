@@ -31,7 +31,10 @@ export async function invokeWithRetry<T = unknown>(
 ): Promise<{ data: T | null; error: Error | null }> {
   let lastResp: { data: T | null; error: Error | null } = { data: null, error: null };
   for (let attempt = 0; attempt <= retries; attempt++) {
-    const resp = (await client.functions.invoke<T>(fn, options)) as { data: T | null; error: Error | null };
+    const resp = (await client.functions.invoke<T>(fn, options)) as {
+      data: T | null;
+      error: Error | null;
+    };
     lastResp = resp;
     if (!resp.error || !isTransient(resp.error)) return resp;
     if (attempt < retries) {

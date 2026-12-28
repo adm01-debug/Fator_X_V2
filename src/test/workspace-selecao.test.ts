@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-let memberRows: Array<{ workspace_id: string; workspaces: { id: string; name: string } | null }> = [];
+let memberRows: Array<{ workspace_id: string; workspaces: { id: string; name: string } | null }> =
+  [];
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {

@@ -198,7 +198,11 @@ export async function getAuditLog(options?: { userId?: string; limit?: number })
  * A consulta antiga cortava em `limit` e escondia o resto: quem investigava via
  * só o recorte mais recente sem saber que havia mais eventos atrás.
  */
-export async function getAuditLogPage(options?: { userId?: string; limit?: number; offset?: number }) {
+export async function getAuditLogPage(options?: {
+  userId?: string;
+  limit?: number;
+  offset?: number;
+}) {
   const limit = options?.limit || 25;
   const offset = options?.offset || 0;
   let query = supabaseExternal

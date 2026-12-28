@@ -95,9 +95,7 @@ function baseAgent(overrides: Partial<AgentConfig> = {}): AgentConfig {
     test_cases: [],
     eval_metrics: [],
     deploy_environment: 'production' as never,
-    deploy_channels: [
-      { id: 'wa', channel: 'whatsapp', enabled: true, config: {} } as never,
-    ],
+    deploy_channels: [{ id: 'wa', channel: 'whatsapp', enabled: true, config: {} } as never],
     monitoring_kpis: [],
     logging_enabled: true,
     alerting_enabled: true,

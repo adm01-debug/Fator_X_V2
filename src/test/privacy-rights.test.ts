@@ -25,7 +25,9 @@ describe('lgpdService - direitos do titular', () => {
   });
 
   it('deleteMyData executa a exclusao de verdade', async () => {
-    invoke.mockResolvedValue({ data: { request_id: null, deleted: { memories: 3 }, items_deleted: 3 } });
+    invoke.mockResolvedValue({
+      data: { request_id: null, deleted: { memories: 3 }, items_deleted: 3 },
+    });
     const result = await deleteMyData('memories');
     expect(lastAction()).toBe('delete_data');
     expect(result.items_deleted).toBe(3);

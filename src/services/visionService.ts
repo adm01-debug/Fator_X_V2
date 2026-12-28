@@ -10,7 +10,7 @@
  *   - ibm-granite/granite-vision-3.3-2b (analyze, default)
  */
 import { logger } from '@/lib/logger';
-import { supabaseExternal } from '@/integrations/supabase/externalClient';;
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 export type VisionAction = 'analyze' | 'classify' | 'nsfw_check' | 'mockup' | 'compare';
 

@@ -19,7 +19,9 @@ import {
 /* ------------------------------ helpers ------------------------------ */
 
 const kindsOf = (prompt: string) =>
-  detectPromptContradictions(prompt).map((c) => c.kind).sort();
+  detectPromptContradictions(prompt)
+    .map((c) => c.kind)
+    .sort();
 
 /* ------------------------------ polarity ------------------------------ */
 
@@ -72,11 +74,7 @@ describe('polarity contradictions', () => {
   });
 
   it('does NOT flag markdown headings as rules', () => {
-    const prompt = [
-      '## Sempre',
-      '## Nunca',
-      'Texto livre sem polaridade explícita.',
-    ].join('\n');
+    const prompt = ['## Sempre', '## Nunca', 'Texto livre sem polaridade explícita.'].join('\n');
     expect(countContradictions(prompt)).toBe(0);
   });
 });
@@ -139,10 +137,7 @@ describe('numeric contradictions', () => {
 
 describe('language contradictions', () => {
   it('detects português vs inglês mandates', () => {
-    const prompt = [
-      '- Sempre responder em português.',
-      '- Always respond in english.',
-    ].join('\n');
+    const prompt = ['- Sempre responder em português.', '- Always respond in english.'].join('\n');
     const conflicts = detectPromptContradictions(prompt);
     expect(conflicts.some((c) => c.kind === 'language')).toBe(true);
   });

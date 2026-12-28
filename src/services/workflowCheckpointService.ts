@@ -74,7 +74,8 @@ export async function startExecution(
   workflowId: string,
   input: Record<string, unknown> = {},
 ): Promise<WorkflowExecution> {
-  const { data, error } = await supabaseExternal.from('workflow_executions')
+  const { data, error } = await supabaseExternal
+    .from('workflow_executions')
     .insert({
       workflow_id: workflowId,
       input: asJson(input),
@@ -104,7 +105,8 @@ export async function updateExecution(
     >
   >,
 ): Promise<WorkflowExecution> {
-  const { data, error } = await supabaseExternal.from('workflow_executions')
+  const { data, error } = await supabaseExternal
+    .from('workflow_executions')
     .update(updates as never)
     .eq(asColumn('id'), executionId)
     .select()
@@ -120,7 +122,8 @@ export async function completeExecution(
   output: Record<string, unknown>,
 ): Promise<WorkflowExecution> {
   // Aggregate totals from all checkpoints
-  const { data: checkpoints } = await supabaseExternal.from('workflow_checkpoints')
+  const { data: checkpoints } = await supabaseExternal
+    .from('workflow_checkpoints')
     .select('cost_usd, tokens_used, duration_ms')
     .eq(asColumn('execution_id'), executionId);
 
@@ -170,7 +173,8 @@ export async function resumeExecution(executionId: string): Promise<WorkflowExec
 
 /** List executions for a workflow */
 export async function listExecutions(workflowId: string, limit = 20): Promise<WorkflowExecution[]> {
-  const { data, error } = await supabaseExternal.from('workflow_executions')
+  const { data, error } = await supabaseExternal
+    .from('workflow_executions')
     .select('*')
     .eq(asColumn('workflow_id'), workflowId)
     .order(asColumn('created_at'), { ascending: false })
@@ -182,7 +186,8 @@ export async function listExecutions(workflowId: string, limit = 20): Promise<Wo
 
 /** Get a single execution with its checkpoints */
 export async function getExecution(executionId: string): Promise<WorkflowExecution> {
-  const { data, error } = await supabaseExternal.from('workflow_executions')
+  const { data, error } = await supabaseExternal
+    .from('workflow_executions')
     .select('*')
     .eq(asColumn('id'), executionId)
     .single();
@@ -195,7 +200,8 @@ export async function getExecution(executionId: string): Promise<WorkflowExecuti
 
 /** Save a checkpoint after node execution */
 export async function saveCheckpoint(input: CheckpointCreateInput): Promise<WorkflowCheckpoint> {
-  const { data, error } = await supabaseExternal.from('workflow_checkpoints')
+  const { data, error } = await supabaseExternal
+    .from('workflow_checkpoints')
     .insert({
       execution_id: input.execution_id,
       node_id: input.node_id,
@@ -219,7 +225,8 @@ export async function saveCheckpoint(input: CheckpointCreateInput): Promise<Work
 
 /** Get all checkpoints for an execution (ordered by step) */
 export async function getCheckpoints(executionId: string): Promise<WorkflowCheckpoint[]> {
-  const { data, error } = await supabaseExternal.from('workflow_checkpoints')
+  const { data, error } = await supabaseExternal
+    .from('workflow_checkpoints')
     .select('*')
     .eq(asColumn('execution_id'), executionId)
     .order(asColumn('step_index'), { ascending: true });
@@ -230,7 +237,8 @@ export async function getCheckpoints(executionId: string): Promise<WorkflowCheck
 
 /** Get the last checkpoint for an execution (for crash recovery) */
 export async function getLastCheckpoint(executionId: string): Promise<WorkflowCheckpoint | null> {
-  const { data, error } = await supabaseExternal.from('workflow_checkpoints')
+  const { data, error } = await supabaseExternal
+    .from('workflow_checkpoints')
     .select('*')
     .eq(asColumn('execution_id'), executionId)
     .eq(asColumn('status'), 'completed')
@@ -244,7 +252,8 @@ export async function getLastCheckpoint(executionId: string): Promise<WorkflowCh
 
 /** Get a specific checkpoint by ID */
 export async function getCheckpoint(checkpointId: string): Promise<WorkflowCheckpoint> {
-  const { data, error } = await supabaseExternal.from('workflow_checkpoints')
+  const { data, error } = await supabaseExternal
+    .from('workflow_checkpoints')
     .select('*')
     .eq(asColumn('id'), checkpointId)
     .single();
@@ -359,7 +368,8 @@ export async function findRecoverableExecutions(
 ): Promise<WorkflowExecution[]> {
   const staleThreshold = new Date(Date.now() - staleAfterMinutes * 60 * 1000).toISOString();
 
-  const { data, error } = await supabaseExternal.from('workflow_executions')
+  const { data, error } = await supabaseExternal
+    .from('workflow_executions')
     .select('*')
     .eq(asColumn('workflow_id'), workflowId)
     .eq(asColumn('status'), 'running')

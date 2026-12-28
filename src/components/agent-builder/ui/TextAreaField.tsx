@@ -13,7 +13,17 @@ interface TextAreaFieldProps {
   maxLength?: number;
 }
 
-export function TextAreaField({ label, value, onChange, placeholder, rows = 4, mono, hint, className, maxLength }: TextAreaFieldProps) {
+export function TextAreaField({
+  label,
+  value,
+  onChange,
+  placeholder,
+  rows = 4,
+  mono,
+  hint,
+  className,
+  maxLength,
+}: TextAreaFieldProps) {
   return (
     <div className={cn('space-y-1.5', className)}>
       <div className="flex items-center justify-between">
@@ -32,7 +42,7 @@ export function TextAreaField({ label, value, onChange, placeholder, rows = 4, m
         maxLength={maxLength}
         className={cn(
           'bg-muted/30 border-border text-body-sm resize-none',
-          mono && 'font-mono text-meta'
+          mono && 'font-mono text-meta',
         )}
       />
       {hint && (

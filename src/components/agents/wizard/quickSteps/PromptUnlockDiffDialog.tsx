@@ -97,15 +97,18 @@ export function PromptUnlockDiffDialog({
             Sair do modo customizado
           </DialogTitle>
           <DialogDescription>
-            Escolha como sair: mantenha o texto atual e apenas libere a detecção
-            automática, ou substitua pelo conteúdo de uma variação. A prévia
-            mostra exatamente o que será removido (vermelho) e adicionado
-            (verde).
+            Escolha como sair: mantenha o texto atual e apenas libere a detecção automática, ou
+            substitua pelo conteúdo de uma variação. A prévia mostra exatamente o que será removido
+            (vermelho) e adicionado (verde).
           </DialogDescription>
         </DialogHeader>
 
         {/* Variant picker — each card shows the per-variant diff stats */}
-        <div role="radiogroup" aria-label="Variação alvo" className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <div
+          role="radiogroup"
+          aria-label="Variação alvo"
+          className="grid grid-cols-1 sm:grid-cols-3 gap-2"
+        >
           {ORDER.map((id) => {
             const meta = PROMPT_VARIANT_META[id];
             const s = stats[id];
@@ -126,7 +129,12 @@ export function PromptUnlockDiffDialog({
                 )}
               >
                 <div className="flex items-center gap-1.5 mb-1">
-                  <span className={cn('text-meta font-semibold', isActive ? 'text-primary' : 'text-foreground')}>
+                  <span
+                    className={cn(
+                      'text-meta font-semibold',
+                      isActive ? 'text-primary' : 'text-foreground',
+                    )}
+                  >
                     {meta.label}
                   </span>
                   {s.identical && (
@@ -136,7 +144,9 @@ export function PromptUnlockDiffDialog({
                     </span>
                   )}
                 </div>
-                <p className="text-meta text-muted-foreground leading-snug mb-1.5">{meta.description}</p>
+                <p className="text-meta text-muted-foreground leading-snug mb-1.5">
+                  {meta.description}
+                </p>
                 {!s.identical && (
                   <div className="flex items-center gap-2 text-meta font-mono">
                     <span className="text-nexus-emerald">+{s.added}</span>

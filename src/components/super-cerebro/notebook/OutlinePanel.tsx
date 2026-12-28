@@ -2,10 +2,10 @@
  * OutlinePanel — sumário (TOC) da nota ativa. Clique rola o editor até o
  * heading correspondente. Estilo Obsidian Outline pane.
  */
-import { useMemo } from "react";
-import { useNote } from "@/services/notesService";
-import { parseOutline } from "@/lib/outline";
-import { List } from "lucide-react";
+import { useMemo } from 'react';
+import { useNote } from '@/services/notesService';
+import { parseOutline } from '@/lib/outline';
+import { List } from 'lucide-react';
 
 interface Props {
   noteId: string;
@@ -15,7 +15,7 @@ interface Props {
 
 export function OutlinePanel({ noteId, onJump }: Props) {
   const { data: note } = useNote(noteId);
-  const outline = useMemo(() => parseOutline(note?.body_md ?? ""), [note?.body_md]);
+  const outline = useMemo(() => parseOutline(note?.body_md ?? ''), [note?.body_md]);
 
   if (!note) {
     return <p className="p-3 text-meta text-muted-foreground">Carregando…</p>;
@@ -24,7 +24,9 @@ export function OutlinePanel({ noteId, onJump }: Props) {
     return (
       <div className="p-3 text-meta text-muted-foreground flex flex-col items-center text-center gap-2">
         <List className="h-5 w-5 opacity-50" />
-        <span>Adicione headings <code>#</code>, <code>##</code>, <code>###</code> para gerar um sumário.</span>
+        <span>
+          Adicione headings <code>#</code>, <code>##</code>, <code>###</code> para gerar um sumário.
+        </span>
       </div>
     );
   }

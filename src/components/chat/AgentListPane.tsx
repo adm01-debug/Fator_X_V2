@@ -39,7 +39,13 @@ interface AgentListPaneProps {
 }
 
 function initials(name: string): string {
-  return name.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  return name
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join('')
+    .toUpperCase();
 }
 
 function highlight(text: string, term: string): React.ReactNode {
@@ -49,13 +55,21 @@ function highlight(text: string, term: string): React.ReactNode {
   return (
     <>
       {text.slice(0, idx)}
-      <mark className="bg-primary/25 text-foreground rounded px-0.5">{text.slice(idx, idx + term.length)}</mark>
+      <mark className="bg-primary/25 text-foreground rounded px-0.5">
+        {text.slice(idx, idx + term.length)}
+      </mark>
       {text.slice(idx + term.length)}
     </>
   );
 }
 
-export function AgentListPane({ agents, loading, activeId, onSelect, previews }: AgentListPaneProps) {
+export function AgentListPane({
+  agents,
+  loading,
+  activeId,
+  onSelect,
+  previews,
+}: AgentListPaneProps) {
   const [q, setQ] = useState('');
   const debouncedQ = useDebounce(q, 200);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -76,7 +90,10 @@ export function AgentListPane({ agents, loading, activeId, onSelect, previews }:
 
   const filtered = useMemo(() => {
     const list = term
-      ? agents.filter((a) => a.name.toLowerCase().includes(term) || (a.mission ?? '').toLowerCase().includes(term))
+      ? agents.filter(
+          (a) =>
+            a.name.toLowerCase().includes(term) || (a.mission ?? '').toLowerCase().includes(term),
+        )
       : agents;
     return [...list].sort((a, b) => {
       const pa = previews[a.id]?.lastAt ?? new Date(a.updated_at ?? 0).getTime();
@@ -126,7 +143,9 @@ export function AgentListPane({ agents, loading, activeId, onSelect, previews }:
             {filtered.map((a) => {
               const preview = previews[a.id];
               const active = a.id === activeId;
-              const online = (a.status ?? '').toLowerCase() === 'active' || (a.status ?? '').toLowerCase() === 'published';
+              const online =
+                (a.status ?? '').toLowerCase() === 'active' ||
+                (a.status ?? '').toLowerCase() === 'published';
               return (
                 <li key={a.id}>
                   <button
@@ -137,25 +156,43 @@ export function AgentListPane({ agents, loading, activeId, onSelect, previews }:
                     className={cn(
                       'w-full flex items-start gap-3 px-3 py-2.5 text-left',
                       'transition-colors border-l-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
-                      active ? 'bg-primary/10 border-l-primary' : 'border-l-transparent hover:bg-muted/50',
+                      active
+                        ? 'bg-primary/10 border-l-primary'
+                        : 'border-l-transparent hover:bg-muted/50',
                     )}
                   >
                     <div className="relative shrink-0">
                       <div className="h-10 w-10 rounded-full bg-gradient-to-br from-primary to-nexus-purple flex items-center justify-center text-primary-foreground text-body-sm font-semibold shadow-nexus-sm">
-                        {a.avatar_emoji ? <span className="text-title-sm">{a.avatar_emoji}</span> : initials(a.name)}
+                        {a.avatar_emoji ? (
+                          <span className="text-title-sm">{a.avatar_emoji}</span>
+                        ) : (
+                          initials(a.name)
+                        )}
                       </div>
                       {online && (
-                        <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-nexus-green border-2 border-card" aria-label="Online" />
+                        <span
+                          className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-nexus-green border-2 border-card"
+                          aria-label="Online"
+                        />
                       )}
                     </div>
 
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-2">
-                        <span title={a.name} className={cn('min-w-0 font-medium text-body-sm truncate', active && 'text-primary')}>
+                        <span
+                          title={a.name}
+                          className={cn(
+                            'min-w-0 font-medium text-body-sm truncate',
+                            active && 'text-primary',
+                          )}
+                        >
                           {highlight(a.name, term)}
                         </span>
                         <span className="text-meta text-muted-foreground shrink-0 tabular-nums">
-                          {relTime(preview?.lastAt ?? (a.updated_at ? new Date(a.updated_at).getTime() : null))}
+                          {relTime(
+                            preview?.lastAt ??
+                              (a.updated_at ? new Date(a.updated_at).getTime() : null),
+                          )}
                         </span>
                       </div>
                       <div className="flex items-center justify-between gap-2 mt-0.5">
@@ -163,7 +200,9 @@ export function AgentListPane({ agents, loading, activeId, onSelect, previews }:
                           {preview?.lastMessage ?? a.mission ?? 'Toque para conversar'}
                         </p>
                         {preview?.unread ? (
-                          <Badge className="h-4 min-w-4 rounded-full bg-nexus-green text-meta px-1.5 text-background">{preview.unread}</Badge>
+                          <Badge className="h-4 min-w-4 rounded-full bg-nexus-green text-meta px-1.5 text-background">
+                            {preview.unread}
+                          </Badge>
                         ) : null}
                       </div>
                     </div>

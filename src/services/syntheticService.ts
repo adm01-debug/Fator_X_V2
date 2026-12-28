@@ -1,8 +1,8 @@
 /**
  * syntheticService — synthetic monitoring CRUD + summary.
  */
-import { supabase } from "@/integrations/supabase/client";
-import { supabaseExternal } from "@/integrations/supabase/externalClient";
+import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 /**
  * Página padrão das listagens de GRC/resiliência. São tabelas de registro
@@ -11,8 +11,7 @@ import { supabaseExternal } from "@/integrations/supabase/externalClient";
  */
 const GRC_PAGE_SIZE = 50;
 
-
-export type SyntheticTarget = "llm-gateway" | "agent-workflow-runner" | "health";
+export type SyntheticTarget = 'llm-gateway' | 'agent-workflow-runner' | 'health';
 
 export interface SyntheticCheck {
   id: string;
@@ -51,10 +50,10 @@ export interface SyntheticSummary {
 
 export async function listSyntheticChecks(workspaceId: string): Promise<SyntheticCheck[]> {
   const { data, error } = await supabaseExternal
-    .from("synthetic_checks")
-    .select("*")
-    .eq("workspace_id", workspaceId)
-    .order("created_at", { ascending: false })
+    .from('synthetic_checks')
+    .select('*')
+    .eq('workspace_id', workspaceId)
+    .order('created_at', { ascending: false })
     .limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data ?? []) as SyntheticCheck[];
@@ -69,17 +68,17 @@ export async function createSyntheticCheck(input: {
 }): Promise<SyntheticCheck> {
   const { data: userRes } = await supabase.auth.getUser();
   const uid = userRes.user?.id;
-  if (!uid) throw new Error("not authenticated");
+  if (!uid) throw new Error('not authenticated');
 
   if (input.interval_minutes < 1 || input.interval_minutes > 60) {
-    throw new Error("interval must be between 1 and 60 minutes");
+    throw new Error('interval must be between 1 and 60 minutes');
   }
   if (input.expected_status_max_ms < 100 || input.expected_status_max_ms > 30000) {
-    throw new Error("threshold must be between 100ms and 30000ms");
+    throw new Error('threshold must be between 100ms and 30000ms');
   }
 
   const { data, error } = await supabaseExternal
-    .from("synthetic_checks")
+    .from('synthetic_checks')
     .insert({ ...input, created_by: uid })
     .select()
     .single();
@@ -88,17 +87,23 @@ export async function createSyntheticCheck(input: {
 }
 
 export async function toggleSyntheticCheck(id: string, enabled: boolean): Promise<void> {
-  const { error } = await supabaseExternal.from("synthetic_checks").update({ enabled }).eq("id", id);
+  const { error } = await supabaseExternal
+    .from('synthetic_checks')
+    .update({ enabled })
+    .eq('id', id);
   if (error) throw error;
 }
 
 export async function deleteSyntheticCheck(id: string): Promise<void> {
-  const { error } = await supabaseExternal.from("synthetic_checks").delete().eq("id", id);
+  const { error } = await supabaseExternal.from('synthetic_checks').delete().eq('id', id);
   if (error) throw error;
 }
 
-export async function getSyntheticSummary(checkId: string, windowHours = 24): Promise<SyntheticSummary> {
-  const { data, error } = await supabaseExternal.rpc("get_synthetic_summary", {
+export async function getSyntheticSummary(
+  checkId: string,
+  windowHours = 24,
+): Promise<SyntheticSummary> {
+  const { data, error } = await supabaseExternal.rpc('get_synthetic_summary', {
     p_check_id: checkId,
     p_window_hours: windowHours,
   });
@@ -107,7 +112,7 @@ export async function getSyntheticSummary(checkId: string, windowHours = 24): Pr
 }
 
 export async function runSyntheticCheckNow(checkId: string): Promise<void> {
-  const { error } = await supabaseExternal.functions.invoke("synthetic-runner", {
+  const { error } = await supabaseExternal.functions.invoke('synthetic-runner', {
     body: { check_id: checkId },
   });
   if (error) throw error;

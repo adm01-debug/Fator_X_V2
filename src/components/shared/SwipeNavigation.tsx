@@ -1,5 +1,5 @@
-import { type ReactNode, useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { type ReactNode, useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 interface SwipeNavigationProps {
   children: ReactNode;
@@ -34,7 +34,7 @@ export function SwipeNavigation({ children }: SwipeNavigationProps) {
 
     const onTouchEnd = () => {
       if (!touchStart || !touchEnd) return;
-      
+
       const distance = touchEnd - touchStart;
       const isRightSwipe = distance > minSwipeDistance;
 
@@ -44,7 +44,7 @@ export function SwipeNavigation({ children }: SwipeNavigationProps) {
           navigate(-1);
         }
       }
-      
+
       setTouchStart(null);
       setTouchEnd(null);
     };

@@ -4,7 +4,8 @@
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
-export type MemoryType = 'episodic' | 'semantic' | 'procedural' | 'short_term' | 'user_profile' | 'team' | 'external';
+export type MemoryType =
+  'episodic' | 'semantic' | 'procedural' | 'short_term' | 'user_profile' | 'team' | 'external';
 export type MemoryScope = 'session' | 'user' | 'agent' | 'org';
 
 export interface MemoryEntry {
@@ -27,7 +28,11 @@ async function invokeMemoryTool(tool: string, params: Record<string, unknown>) {
 }
 
 /** Add a memory via memory-tools edge function */
-export async function addMemory(content: string, type: string = 'semantic', source: string = 'Manual') {
+export async function addMemory(
+  content: string,
+  type: string = 'semantic',
+  source: string = 'Manual',
+) {
   return invokeMemoryTool('memory_save', {
     content,
     memory_type: type,
@@ -36,7 +41,11 @@ export async function addMemory(content: string, type: string = 'semantic', sour
 }
 
 /** Search memories via memory-tools edge function */
-export async function searchMemory(query: string, type?: string, limit = 50): Promise<MemoryEntry[]> {
+export async function searchMemory(
+  query: string,
+  type?: string,
+  limit = 50,
+): Promise<MemoryEntry[]> {
   const result = await invokeMemoryTool('memory_search', {
     query,
     memory_type: type,
@@ -56,18 +65,22 @@ export async function compactMemories(memoryType: string) {
 }
 
 /** List memories directly from the database (fallback) */
-export async function listMemories(type: string, limit = 100, offset = 0): Promise<{ memories: MemoryEntry[], total: number }> {
+export async function listMemories(
+  type: string,
+  limit = 100,
+  offset = 0,
+): Promise<{ memories: MemoryEntry[]; total: number }> {
   const { data, error, count } = await supabaseExternal
     .from('agent_memories')
     .select('*', { count: 'exact' })
     .eq('memory_type', type)
     .order('created_at', { ascending: false })
     .range(offset, offset + limit - 1);
-  
+
   if (error) throw error;
   return {
     memories: (data ?? []) as MemoryEntry[],
-    total: count ?? 0
+    total: count ?? 0,
   };
 }
 
@@ -76,12 +89,7 @@ export async function listMemories(type: string, limit = 100, offset = 0): Promi
 // ============================================================================
 
 export type MemoryManagerAction =
-  | 'add'
-  | 'search'
-  | 'list'
-  | 'forget'
-  | 'forget_all'
-  | 'promote_to_fact';
+  'add' | 'search' | 'list' | 'forget' | 'forget_all' | 'promote_to_fact';
 
 export interface MemoryManagerInvokeInput {
   action: MemoryManagerAction;
@@ -110,7 +118,7 @@ export interface MemoryManagerInvokeResult {
  * forget-all, and scoped operations.
  */
 export async function invokeMemoryManager(
-  input: MemoryManagerInvokeInput
+  input: MemoryManagerInvokeInput,
 ): Promise<MemoryManagerInvokeResult> {
   const { data, error } = await supabaseExternal.functions.invoke('memory-manager', {
     body: {
@@ -137,7 +145,7 @@ export async function invokeMemoryManager(
 /** Promotes an episodic memory to a long-lived fact via memory-manager. */
 export async function promoteMemoryToFact(
   memoryId: string,
-  importance = 0.9
+  importance = 0.9,
 ): Promise<MemoryManagerInvokeResult> {
   return invokeMemoryManager({
     action: 'promote_to_fact',

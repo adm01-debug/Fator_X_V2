@@ -10,7 +10,14 @@ interface ToggleFieldProps {
   className?: string;
 }
 
-export function ToggleField({ label, description, checked, onCheckedChange, disabled, className }: ToggleFieldProps) {
+export function ToggleField({
+  label,
+  description,
+  checked,
+  onCheckedChange,
+  disabled,
+  className,
+}: ToggleFieldProps) {
   return (
     <div className={cn('flex items-center justify-between gap-3 py-1', className)}>
       <div className="min-w-0">

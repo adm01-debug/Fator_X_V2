@@ -8,12 +8,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import {
-  LLM_MODELS,
-  costFromTokens,
-  getModelPrice,
-  listModelPrices,
-} from '@/lib/llmPricing';
+import { LLM_MODELS, costFromTokens, getModelPrice, listModelPrices } from '@/lib/llmPricing';
 
 describe('etapa 125 — preco da IA tem fonte unica', () => {
   it('nao exporta mais a tabela de precos local', async () => {
@@ -34,20 +29,14 @@ describe('etapa 125 — preco da IA tem fonte unica', () => {
     expect(getModelPrice(undefined)).toBeNull();
     expect(getModelPrice(null)).toBeNull();
     // o fallback antigo era exatamente este modelo
-    expect(getModelPrice('modelo/que-nao-existe')?.model).not.toBe(
-      'google/gemini-2.5-flash',
-    );
+    expect(getModelPrice('modelo/que-nao-existe')?.model).not.toBe('google/gemini-2.5-flash');
   });
 
   it('custo sem preco e desconhecido (NaN), nunca zero', () => {
     expect(Number.isNaN(costFromTokens(null, 1000, 500))).toBe(true);
     expect(
       Number.isNaN(
-        costFromTokens(
-          { input_per_million: null, output_per_million: null },
-          1000,
-          500,
-        ),
+        costFromTokens({ input_per_million: null, output_per_million: null }, 1000, 500),
       ),
     ).toBe(true);
   });
@@ -76,9 +65,7 @@ describe('etapa 125 — preco da IA tem fonte unica', () => {
     for (const rel of arquivos) {
       const conteudo = readFileSync(resolve(raiz, rel), 'utf8');
       const declaracao = conteudo.match(/(?:const|let)\s+\w*(?:PRICE|PRICING)\w*\s*[:=]/gi) ?? [];
-      const comNumero = declaracao.filter((d) =>
-        /PRICES_PER_1M|LLM_PRICING|PRICE_TABLE/i.test(d),
-      );
+      const comNumero = declaracao.filter((d) => /PRICES_PER_1M|LLM_PRICING|PRICE_TABLE/i.test(d));
       expect(comNumero, `${rel} voltou a declarar tabela de preco`).toEqual([]);
     }
   });

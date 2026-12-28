@@ -17,13 +17,13 @@
  * reutilização no client sem round-trip ao servidor.
  */
 
-import { foldForSearch } from "./normalize";
-import { parseFrontmatter } from "./frontmatter";
+import { foldForSearch } from './normalize';
+import { parseFrontmatter } from './frontmatter';
 
-export type Comparator = "=" | "!=" | ">" | ">=" | "<" | "<=";
+export type Comparator = '=' | '!=' | '>' | '>=' | '<' | '<=';
 
 export interface QueryFilter {
-  key: string;                // tag | title | body | prop | created | updated | is
+  key: string; // tag | title | body | prop | created | updated | is
   op: Comparator;
   value: string;
   negated: boolean;
@@ -32,8 +32,8 @@ export interface QueryFilter {
 }
 
 export interface ParsedQuery {
-  text: string[];             // termos livres (folded)
-  phrases: string[];          // frases exatas (folded)
+  text: string[]; // termos livres (folded)
+  phrases: string[]; // frases exatas (folded)
   filters: QueryFilter[];
   raw: string;
 }
@@ -48,21 +48,19 @@ export function parseQuery(input: string): ParsedQuery {
     const [, keyRaw, valRaw, phrase, bare] = m;
 
     if (keyRaw) {
-      const negated = keyRaw.startsWith("-");
+      const negated = keyRaw.startsWith('-');
       const key = (negated ? keyRaw.slice(1) : keyRaw).toLowerCase();
-      const value = valRaw.startsWith('"') && valRaw.endsWith('"')
-        ? valRaw.slice(1, -1)
-        : valRaw;
+      const value = valRaw.startsWith('"') && valRaw.endsWith('"') ? valRaw.slice(1, -1) : valRaw;
 
       // `prop:key=value` — split
-      if (key === "prop") {
+      if (key === 'prop') {
         const [pk, ...rest] = value.split(/([=!<>]=?)/);
-        const opMatch = rest.join("").match(/^([=!<>]=?)(.*)$/);
+        const opMatch = rest.join('').match(/^([=!<>]=?)(.*)$/);
         q.filters.push({
           key,
           propKey: pk.trim().toLowerCase(),
-          op: (opMatch?.[1] as Comparator) ?? "=",
-          value: (opMatch?.[2] ?? "").trim(),
+          op: (opMatch?.[1] as Comparator) ?? '=',
+          value: (opMatch?.[2] ?? '').trim(),
           negated,
         });
         continue;
@@ -72,7 +70,7 @@ export function parseQuery(input: string): ParsedQuery {
       const cmpMatch = value.match(/^(>=|<=|>|<|!=|=)?(.+)$/);
       q.filters.push({
         key,
-        op: (cmpMatch?.[1] as Comparator) ?? "=",
+        op: (cmpMatch?.[1] as Comparator) ?? '=',
         value: (cmpMatch?.[2] ?? value).trim(),
         negated,
       });
@@ -111,12 +109,18 @@ function cmp(a: string, op: Comparator, b: string): boolean {
   const va = bothNumeric ? na : bothDate ? Date.parse(a) : a;
   const vb = bothNumeric ? nb : bothDate ? Date.parse(b) : b;
   switch (op) {
-    case "=":  return va === vb;
-    case "!=": return va !== vb;
-    case ">":  return va > vb;
-    case ">=": return va >= vb;
-    case "<":  return va < vb;
-    case "<=": return va <= vb;
+    case '=':
+      return va === vb;
+    case '!=':
+      return va !== vb;
+    case '>':
+      return va > vb;
+    case '>=':
+      return va >= vb;
+    case '<':
+      return va < vb;
+    case '<=':
+      return va <= vb;
   }
 }
 
@@ -140,24 +144,24 @@ export function matchNote(note: EvaluatableNote, q: ParsedQuery): boolean {
 function evalFilter(note: EvaluatableNote, f: QueryFilter, fTitle: string, fBody: string): boolean {
   const v = foldForSearch(f.value);
   switch (f.key) {
-    case "tag":
+    case 'tag':
       return note.tags.some((t) => foldForSearch(t).includes(v));
-    case "title":
+    case 'title':
       return fTitle.includes(v);
-    case "body":
+    case 'body':
       return fBody.includes(v);
-    case "created":
+    case 'created':
       return cmp(note.created_at, f.op, f.value);
-    case "updated":
+    case 'updated':
       return cmp(note.updated_at, f.op, f.value);
-    case "is": {
+    case 'is': {
       const flag = f.value.toLowerCase();
-      if (flag === "archived") return note.is_archived === true;
-      if (flag === "active") return note.is_archived === false;
-      if (flag === "daily") return /^\d{4}-\d{2}-\d{2}/.test(note.title);
+      if (flag === 'archived') return note.is_archived === true;
+      if (flag === 'active') return note.is_archived === false;
+      if (flag === 'daily') return /^\d{4}-\d{2}-\d{2}/.test(note.title);
       return false;
     }
-    case "prop": {
+    case 'prop': {
       if (!f.propKey) return false;
       const { data } = parseFrontmatter(note.body_md);
       const raw = data[f.propKey];

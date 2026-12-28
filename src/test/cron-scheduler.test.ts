@@ -20,11 +20,11 @@ describe('cronSchedulerService — parseCronExpression', () => {
 
   it('parses "* * * * *" as every minute / every hour / every day / etc', () => {
     const cron = parseCronExpression('* * * * *');
-    expect(cron.minute.length).toBe(60);    // 0..59
-    expect(cron.hour.length).toBe(24);      // 0..23
+    expect(cron.minute.length).toBe(60); // 0..59
+    expect(cron.hour.length).toBe(24); // 0..23
     expect(cron.dayOfMonth.length).toBe(31); // 1..31
-    expect(cron.month.length).toBe(12);     // 1..12
-    expect(cron.dayOfWeek.length).toBe(7);  // 0..6
+    expect(cron.month.length).toBe(12); // 1..12
+    expect(cron.dayOfWeek.length).toBe(7); // 0..6
   });
 
   it('parses single literal values', () => {

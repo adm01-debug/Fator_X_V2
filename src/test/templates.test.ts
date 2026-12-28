@@ -18,7 +18,7 @@ describe('Agent Templates', () => {
   });
 
   it('all template IDs are unique', () => {
-    const ids = AGENT_TEMPLATES.map(t => t.id);
+    const ids = AGENT_TEMPLATES.map((t) => t.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
 

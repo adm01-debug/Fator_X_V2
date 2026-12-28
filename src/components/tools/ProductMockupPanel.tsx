@@ -1,9 +1,9 @@
-import { Sparkles, Maximize2, Eraser, Scissors, Image as ImageIcon } from "lucide-react";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { MockupTab } from "./mockup/MockupTab";
-import { UpscaleTab } from "./mockup/UpscaleTab";
-import { InpaintTab } from "./mockup/InpaintTab";
-import { SegmentTab } from "./mockup/SegmentTab";
+import { Sparkles, Maximize2, Eraser, Scissors, Image as ImageIcon } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { MockupTab } from './mockup/MockupTab';
+import { UpscaleTab } from './mockup/UpscaleTab';
+import { InpaintTab } from './mockup/InpaintTab';
+import { SegmentTab } from './mockup/SegmentTab';
 
 export function ProductMockupPanel() {
   return (
@@ -13,7 +13,9 @@ export function ProductMockupPanel() {
           <ImageIcon className="h-5 w-5 text-nexus-orange" />
         </div>
         <div>
-          <h3 className="text-body-sm font-semibold text-foreground">Promo Brindes — Estúdio de Imagens</h3>
+          <h3 className="text-body-sm font-semibold text-foreground">
+            Promo Brindes — Estúdio de Imagens
+          </h3>
           <p className="text-meta text-muted-foreground">
             Pipeline AI para fotografia de produto: mockup, upscale, inpaint e segmentação
           </p>
@@ -38,10 +40,18 @@ export function ProductMockupPanel() {
             Segment
           </TabsTrigger>
         </TabsList>
-        <TabsContent value="mockup"><MockupTab /></TabsContent>
-        <TabsContent value="upscale"><UpscaleTab /></TabsContent>
-        <TabsContent value="inpaint"><InpaintTab /></TabsContent>
-        <TabsContent value="segment"><SegmentTab /></TabsContent>
+        <TabsContent value="mockup">
+          <MockupTab />
+        </TabsContent>
+        <TabsContent value="upscale">
+          <UpscaleTab />
+        </TabsContent>
+        <TabsContent value="inpaint">
+          <InpaintTab />
+        </TabsContent>
+        <TabsContent value="segment">
+          <SegmentTab />
+        </TabsContent>
       </Tabs>
     </div>
   );

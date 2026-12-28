@@ -257,7 +257,9 @@ describe('edição e exclusão de contatos e empresas', () => {
     await softDeleteContact('c1');
     await softDeleteCompany('k1');
 
-    const payloads = db.calls.update.mock.calls.map(([payload]) => payload as Record<string, unknown>);
+    const payloads = db.calls.update.mock.calls.map(
+      ([payload]) => payload as Record<string, unknown>,
+    );
     expect(payloads).toHaveLength(2);
     for (const payload of payloads) {
       expect(Object.keys(payload)).toEqual(['deleted_at']);

@@ -30,7 +30,12 @@ function downloadBlob(blob: Blob, filename: string) {
 }
 
 function fileSafe(name: string): string {
-  return name.replace(/[^a-z0-9_-]+/gi, '_').replace(/^_+|_+$/g, '').slice(0, 60) || 'agente';
+  return (
+    name
+      .replace(/[^a-z0-9_-]+/gi, '_')
+      .replace(/^_+|_+$/g, '')
+      .slice(0, 60) || 'agente'
+  );
 }
 
 function fmtDeltaPct(i: KPIInsight): string {
@@ -49,7 +54,8 @@ function trendLabel(i: KPIInsight): string {
 
 function judgmentLabel(i: KPIInsight, threshold: number): string {
   if (!i.cmp.hasPrev) return 'sem janela anterior';
-  if (i.cmp.trend === 'flat' || Math.abs(i.cmp.deltaPct) < threshold) return 'sem mudança relevante';
+  if (i.cmp.trend === 'flat' || Math.abs(i.cmp.deltaPct) < threshold)
+    return 'sem mudança relevante';
   return i.cmp.isPositive ? 'positivo' : 'precisa atenção';
 }
 
@@ -81,16 +87,11 @@ export function exportKPIInsightsCSV(insights: KPIInsight[], ctx: ExportContext)
     i.causes.map((c) => `${c.headline}: ${c.detail}`).join(' | '),
     i.recommendation ?? '',
   ]);
-  const csv = [
-    ...headerLines,
-    cols.join(','),
-    ...rows.map((r) => r.map(escapeCsv).join(',')),
-  ].join('\n');
-  const blob = new Blob([`\ufeff${csv}`], { type: 'text/csv;charset=utf-8' });
-  downloadBlob(
-    blob,
-    `kpi-comparativo-${fileSafe(ctx.agentName)}-${ctx.windowDays}d.csv`,
+  const csv = [...headerLines, cols.join(','), ...rows.map((r) => r.map(escapeCsv).join(','))].join(
+    '\n',
   );
+  const blob = new Blob([`\ufeff${csv}`], { type: 'text/csv;charset=utf-8' });
+  downloadBlob(blob, `kpi-comparativo-${fileSafe(ctx.agentName)}-${ctx.windowDays}d.csv`);
 }
 
 export function exportKPIInsightsPDF(insights: KPIInsight[], ctx: ExportContext) {
@@ -108,7 +109,11 @@ export function exportKPIInsightsPDF(insights: KPIInsight[], ctx: ExportContext)
     }
   };
 
-  const writeWrapped = (text: string, fontSize: number, opts: { bold?: boolean; color?: [number, number, number] } = {}) => {
+  const writeWrapped = (
+    text: string,
+    fontSize: number,
+    opts: { bold?: boolean; color?: [number, number, number] } = {},
+  ) => {
     doc.setFontSize(fontSize);
     doc.setFont('helvetica', opts.bold ? 'bold' : 'normal');
     doc.setTextColor(...(opts.color ?? [30, 30, 30]));
@@ -129,7 +134,9 @@ export function exportKPIInsightsPDF(insights: KPIInsight[], ctx: ExportContext)
     10,
     { color: [110, 110, 110] },
   );
-  writeWrapped(`Gerado em: ${ctx.generatedAt.toLocaleString('pt-BR')}`, 9, { color: [140, 140, 140] });
+  writeWrapped(`Gerado em: ${ctx.generatedAt.toLocaleString('pt-BR')}`, 9, {
+    color: [140, 140, 140],
+  });
   y += 8;
 
   // Summary table (manual, no autotable dep)
@@ -184,17 +191,21 @@ export function exportKPIInsightsPDF(insights: KPIInsight[], ctx: ExportContext)
       color: [25, 25, 25],
     });
     if (!i.cmp.hasPrev) {
-      writeWrapped('Sem janela anterior suficiente para diagnóstico.', 9, { color: [110, 110, 110] });
+      writeWrapped('Sem janela anterior suficiente para diagnóstico.', 9, {
+        color: [110, 110, 110],
+      });
     } else if (i.cmp.trend === 'flat' || Math.abs(i.cmp.deltaPct) < ctx.threshold) {
-      writeWrapped(
-        `Sem mudança relevante (variação abaixo do limiar de ≥${ctx.threshold}%).`,
-        9,
-        { color: [110, 110, 110] },
-      );
+      writeWrapped(`Sem mudança relevante (variação abaixo do limiar de ≥${ctx.threshold}%).`, 9, {
+        color: [110, 110, 110],
+      });
     } else {
       i.causes.forEach((c) => {
         const tone: [number, number, number] =
-          c.tone === 'negative' ? [180, 40, 50] : c.tone === 'positive' ? [30, 130, 80] : [90, 90, 90];
+          c.tone === 'negative'
+            ? [180, 40, 50]
+            : c.tone === 'positive'
+              ? [30, 130, 80]
+              : [90, 90, 90];
         writeWrapped(`• ${c.headline}`, 9.5, { bold: true, color: tone });
         writeWrapped(`  ${c.detail}`, 9, { color: [70, 70, 70] });
       });
@@ -211,12 +222,9 @@ export function exportKPIInsightsPDF(insights: KPIInsight[], ctx: ExportContext)
     doc.setPage(p);
     doc.setFontSize(8);
     doc.setTextColor(150, 150, 150);
-    doc.text(
-      `Superagent Lab · Página ${p} de ${pageCount}`,
-      pageWidth / 2,
-      pageHeight - 18,
-      { align: 'center' },
-    );
+    doc.text(`Superagent Lab · Página ${p} de ${pageCount}`, pageWidth / 2, pageHeight - 18, {
+      align: 'center',
+    });
   }
 
   doc.save(`kpi-comparativo-${fileSafe(ctx.agentName)}-${ctx.windowDays}d.pdf`);

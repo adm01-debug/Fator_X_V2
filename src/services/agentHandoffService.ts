@@ -76,7 +76,11 @@ export async function initiateHandoff(request: HandoffRequest): Promise<HandoffR
   };
 
   // Store in workflow_handoffs table
-  const { data, error } = await supabaseExternal.from('workflow_handoffs').insert(record as never).select().single();
+  const { data, error } = await supabaseExternal
+    .from('workflow_handoffs')
+    .insert(record as never)
+    .select()
+    .single();
 
   if (error) throw new Error(`Failed to initiate handoff: ${error.message}`);
   return data as unknown as HandoffRecord;
@@ -86,7 +90,8 @@ export async function initiateHandoff(request: HandoffRequest): Promise<HandoffR
  * Accept a pending handoff
  */
 export async function acceptHandoff(handoffId: string): Promise<HandoffRecord> {
-  const { data, error } = await supabaseExternal.from('workflow_handoffs')
+  const { data, error } = await supabaseExternal
+    .from('workflow_handoffs')
     .update({
       status: 'accepted' as const,
     })
@@ -105,7 +110,8 @@ export async function completeHandoff(
   handoffId: string,
   response: Record<string, unknown>,
 ): Promise<HandoffRecord> {
-  const { data, error } = await supabaseExternal.from('workflow_handoffs')
+  const { data, error } = await supabaseExternal
+    .from('workflow_handoffs')
     .update({
       status: 'completed' as const,
       context: asJson(response),
@@ -122,7 +128,8 @@ export async function completeHandoff(
  * Reject a handoff (target agent cannot handle it)
  */
 export async function rejectHandoff(handoffId: string, reason: string): Promise<HandoffRecord> {
-  const { data, error } = await supabaseExternal.from('workflow_handoffs')
+  const { data, error } = await supabaseExternal
+    .from('workflow_handoffs')
     .update({
       status: 'rejected' as const,
       reason: reason,
@@ -139,7 +146,8 @@ export async function rejectHandoff(handoffId: string, reason: string): Promise<
  * Fail a handoff due to error
  */
 export async function failHandoff(handoffId: string, errorMsg: string): Promise<HandoffRecord> {
-  const { data, error } = await supabaseExternal.from('workflow_handoffs')
+  const { data, error } = await supabaseExternal
+    .from('workflow_handoffs')
     .update({
       status: 'failed' as const,
       reason: errorMsg,

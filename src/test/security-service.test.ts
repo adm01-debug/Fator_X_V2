@@ -133,16 +133,18 @@ describe('securityService', () => {
   describe('getSecurityEvents', () => {
     it('lê a tabela security_events com a severidade real, sem inventar "info"', async () => {
       ext.setTableResult('security_events', {
-        data: [{
-          id: 'e1',
-          event_type: 'lgpd_delete_data',
-          severity: 'critical',
-          user_id: 'u-1',
-          workspace_id: 'w-1',
-          ip_address: '203.0.113.7',
-          details: { scope: 'memories' },
-          created_at: '2026-07-25T00:00:00Z',
-        }],
+        data: [
+          {
+            id: 'e1',
+            event_type: 'lgpd_delete_data',
+            severity: 'critical',
+            user_id: 'u-1',
+            workspace_id: 'w-1',
+            ip_address: '203.0.113.7',
+            details: { scope: 'memories' },
+            created_at: '2026-07-25T00:00:00Z',
+          },
+        ],
         error: null,
       });
       const { getSecurityEvents } = await import('@/services/securityService');

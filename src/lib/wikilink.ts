@@ -13,7 +13,7 @@
  * de backlinks (padrão Obsidian "linked mentions").
  */
 
-export type WikilinkTargetType = "note" | "document" | "entity" | "tag";
+export type WikilinkTargetType = 'note' | 'document' | 'entity' | 'tag';
 
 export interface ParsedWikilink {
   raw: string;
@@ -36,9 +36,9 @@ const TAG_RE = /(^|[\s(])(#[a-zA-Z0-9][\w-]{0,63})(?=$|[\s.,;:!?)])/g;
 function contextAround(text: string, index: number, length: number, radius = 60): string {
   const start = Math.max(0, index - radius);
   const end = Math.min(text.length, index + length + radius);
-  const before = start > 0 ? "…" : "";
-  const after = end < text.length ? "…" : "";
-  return (before + text.slice(start, end) + after).replace(/\s+/g, " ").trim();
+  const before = start > 0 ? '…' : '';
+  const after = end < text.length ? '…' : '';
+  return (before + text.slice(start, end) + after).replace(/\s+/g, ' ').trim();
 }
 
 export function parseWikilinks(text: string): ParsedWikilink[] {
@@ -53,26 +53,26 @@ export function parseWikilinks(text: string): ParsedWikilink[] {
     if (!inner) continue;
 
     let alias: string | null = null;
-    const pipeIdx = inner.indexOf("|");
+    const pipeIdx = inner.indexOf('|');
     if (pipeIdx !== -1) {
       alias = inner.slice(pipeIdx + 1).trim() || null;
       inner = inner.slice(0, pipeIdx).trim();
     }
 
     let section: string | null = null;
-    const hashIdx = inner.indexOf("#");
+    const hashIdx = inner.indexOf('#');
     if (hashIdx !== -1) {
       section = inner.slice(hashIdx + 1).trim() || null;
       inner = inner.slice(0, hashIdx).trim();
     }
 
-    let targetType: WikilinkTargetType = "note";
+    let targetType: WikilinkTargetType = 'note';
     let label = inner;
     if (/^doc:/i.test(inner)) {
-      targetType = "document";
+      targetType = 'document';
       label = inner.slice(4).trim();
-    } else if (inner.startsWith("@")) {
-      targetType = "entity";
+    } else if (inner.startsWith('@')) {
+      targetType = 'entity';
       label = inner.slice(1).trim();
     }
     if (!label) continue;
@@ -121,11 +121,11 @@ export function renderWikilinksToMarkdown(
 ): string {
   const links = parseWikilinks(text);
   if (links.length === 0) return text;
-  let out = "";
+  let out = '';
   let cursor = 0;
   for (const l of links) {
     out += text.slice(cursor, l.index);
-    const display = l.alias ?? l.label + (l.section ? ` › ${l.section}` : "");
+    const display = l.alias ?? l.label + (l.section ? ` › ${l.section}` : '');
     const href = resolve(l.label, l.targetType);
     if (href) {
       out += `[${display}](${href})`;

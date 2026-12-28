@@ -113,7 +113,10 @@ export const codeInterpreterService = {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) return;
-    const { error } = await supabaseExternal.from('code_executions').delete().eq('user_id', user.id);
+    const { error } = await supabaseExternal
+      .from('code_executions')
+      .delete()
+      .eq('user_id', user.id);
     if (error) throw error;
   },
 };

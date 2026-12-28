@@ -10,25 +10,25 @@ import {
   decryptBundle,
   planReconciliation,
   type BundlePayload,
-} from "@/services/e2eeService";
+} from '@/services/e2eeService';
 
-export type ExpectedOutcome = "insert" | "update" | "keep" | "conflict";
+export type ExpectedOutcome = 'insert' | 'update' | 'keep' | 'conflict';
 
 export interface ScenarioSpec {
   id: string;
   name: string;
   expected: ExpectedOutcome;
   /** Nota local (undefined = ainda não existe). */
-  local?: BundlePayload["notes"][number];
+  local?: BundlePayload['notes'][number];
   /** Nota recebida (undefined = não veio no bundle). */
-  incoming: BundlePayload["notes"][number];
+  incoming: BundlePayload['notes'][number];
 }
 
 export interface ScenarioResult {
   id: string;
   name: string;
   expected: ExpectedOutcome;
-  actual: ExpectedOutcome | "missing" | "error";
+  actual: ExpectedOutcome | 'missing' | 'error';
   pass: boolean;
   detail?: string;
 }
@@ -50,7 +50,7 @@ function makeNote(
   title: string,
   body: string,
   updatedAt: string,
-): BundlePayload["notes"][number] {
+): BundlePayload['notes'][number] {
   return { id, title, body_md: body, tags: [], updated_at: updatedAt, is_archived: false };
 }
 
@@ -91,7 +91,7 @@ export function generateScenarios(opts: GenerateOptions): ScenarioSpec[] {
     out.push({
       id,
       name: `Insert #${i + 1}`,
-      expected: "insert",
+      expected: 'insert',
       incoming: makeNote(id, `Nova nota ${i}`, `corpo ${i}`, iso(0, base)),
     });
   }
@@ -100,7 +100,7 @@ export function generateScenarios(opts: GenerateOptions): ScenarioSpec[] {
     out.push({
       id,
       name: `Update #${i + 1}`,
-      expected: "update",
+      expected: 'update',
       local: makeNote(id, `Título antigo ${i}`, `corpo antigo ${i}`, iso(-bigOffset, base)),
       incoming: makeNote(id, `Título novo ${i}`, `corpo novo ${i}`, iso(0, base)),
     });
@@ -110,7 +110,7 @@ export function generateScenarios(opts: GenerateOptions): ScenarioSpec[] {
     out.push({
       id,
       name: `Keep #${i + 1}`,
-      expected: "keep",
+      expected: 'keep',
       local: makeNote(id, `Local ${i}`, `local ${i}`, iso(0, base)),
       incoming: makeNote(id, `Recebida ${i}`, `recebida ${i}`, iso(-bigOffset, base)),
     });
@@ -120,7 +120,7 @@ export function generateScenarios(opts: GenerateOptions): ScenarioSpec[] {
     out.push({
       id,
       name: `Conflict #${i + 1}`,
-      expected: "conflict",
+      expected: 'conflict',
       local: makeNote(id, `Local ${i}`, `local ${i}`, iso(0, base)),
       incoming: makeNote(id, `Recebida ${i}`, `recebida ${i}`, iso(tinyOffset, base)),
     });
@@ -140,12 +140,12 @@ export interface RunOptions {
 function classify(
   id: string,
   plan: ReturnType<typeof planReconciliation>,
-): ExpectedOutcome | "missing" {
-  if (plan.toInsert.find((n) => n.id === id)) return "insert";
-  if (plan.toUpdate.find((n) => n.id === id)) return "update";
-  if (plan.toKeep.includes(id)) return "keep";
-  if (plan.conflicts.find((c) => c.id === id)) return "conflict";
-  return "missing";
+): ExpectedOutcome | 'missing' {
+  if (plan.toInsert.find((n) => n.id === id)) return 'insert';
+  if (plan.toUpdate.find((n) => n.id === id)) return 'update';
+  if (plan.toKeep.includes(id)) return 'keep';
+  if (plan.conflicts.find((c) => c.id === id)) return 'conflict';
+  return 'missing';
 }
 
 export async function runSimulation(
@@ -153,7 +153,7 @@ export async function runSimulation(
   opts: RunOptions,
 ): Promise<SimulationSummary> {
   const started = performance.now();
-  const notebookId = opts.notebookId ?? "sim-notebook";
+  const notebookId = opts.notebookId ?? 'sim-notebook';
   const incoming: BundlePayload = {
     notebook_id: notebookId,
     exported_at: new Date().toISOString(),
@@ -166,7 +166,7 @@ export async function runSimulation(
   let cryptoDetail: string | undefined;
   if (opts.cryptoRoundTrip) {
     try {
-      const pass = opts.passphrase ?? "simulacao-passphrase-123";
+      const pass = opts.passphrase ?? 'simulacao-passphrase-123';
       const bundle = await encryptBundle(incoming, pass);
       const back = await decryptBundle(bundle, pass);
       if (back.notes.length !== incoming.notes.length) {
@@ -178,7 +178,7 @@ export async function runSimulation(
         const okLast = back.notes.at(-1)?.id === incoming.notes.at(-1)?.id;
         if (!okFirst || !okLast) {
           cryptoRoundTripOk = false;
-          cryptoDetail = "Ordem/ids das notas mudou após round-trip";
+          cryptoDetail = 'Ordem/ids das notas mudou após round-trip';
         }
       }
     } catch (e) {
@@ -189,7 +189,7 @@ export async function runSimulation(
 
   const plan = planReconciliation(incoming, local, opts.conflictWindowMs);
 
-  const byOutcome: SimulationSummary["byOutcome"] = {
+  const byOutcome: SimulationSummary['byOutcome'] = {
     insert: { total: 0, passed: 0 },
     update: { total: 0, passed: 0 },
     keep: { total: 0, passed: 0 },
@@ -209,9 +209,9 @@ export async function runSimulation(
       pass,
       detail: pass
         ? undefined
-        : actual === "missing"
-        ? "Nota não apareceu em nenhum bucket do plano."
-        : `Esperava ${s.expected}, obteve ${actual}.`,
+        : actual === 'missing'
+          ? 'Nota não apareceu em nenhum bucket do plano.'
+          : `Esperava ${s.expected}, obteve ${actual}.`,
     };
   });
 

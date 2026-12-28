@@ -84,9 +84,7 @@ export function classifyBucket(
  * detalhamento mostrar sempre todos lado a lado. Um bucket pode contar em mais
  * de um modo (ex.: bucket com erro que também está lento).
  */
-export function countByMode(
-  series: SLOTimeseriesPoint[] | undefined,
-): Record<FailureMode, number> {
+export function countByMode(series: SLOTimeseriesPoint[] | undefined): Record<FailureMode, number> {
   const acc: Record<FailureMode, number> = { error: 0, critical: 0, latency: 0, tool: 0 };
   for (const p of series ?? []) {
     if (p.errors > 0) acc.error += 1;

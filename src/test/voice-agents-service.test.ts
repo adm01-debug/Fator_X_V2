@@ -12,7 +12,6 @@ vi.mock('@/integrations/supabase/externalClient', () => ({
   },
 }));
 
-
 import * as svc from '@/services/voiceAgentService';
 import type { DbRow } from '@/types/dbRow';
 
@@ -43,9 +42,12 @@ describe('voiceAgentService', () => {
       arrayBuffer: async () => new TextEncoder().encode('hello').buffer,
     } as unknown as Blob;
     const r = await svc.transcribeAudio(blob, 'sess');
-    expect(invokeMock).toHaveBeenCalledWith('voice-transcribe', expect.objectContaining({
-      body: expect.objectContaining({ session_id: 'sess', mime_type: 'audio/webm' }),
-    }));
+    expect(invokeMock).toHaveBeenCalledWith(
+      'voice-transcribe',
+      expect.objectContaining({
+        body: expect.objectContaining({ session_id: 'sess', mime_type: 'audio/webm' }),
+      }),
+    );
     expect(r.text).toBe('hi');
   });
 

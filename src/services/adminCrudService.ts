@@ -14,7 +14,7 @@ export const ALLOWED_ADMIN_TABLES = [
   'oracle_history',
 ] as const;
 
-export type AdminTable = typeof ALLOWED_ADMIN_TABLES[number];
+export type AdminTable = (typeof ALLOWED_ADMIN_TABLES)[number];
 
 function assertAllowed(table: string): asserts table is AdminTable {
   if (!ALLOWED_ADMIN_TABLES.includes(table as AdminTable)) {
@@ -24,7 +24,10 @@ function assertAllowed(table: string): asserts table is AdminTable {
   }
 }
 
-export async function listAdminRows(table: string, limit = 200): Promise<Record<string, unknown>[]> {
+export async function listAdminRows(
+  table: string,
+  limit = 200,
+): Promise<Record<string, unknown>[]> {
   assertAllowed(table);
   const { data, error } = await supabaseExternal
     .from(table)
@@ -40,10 +43,7 @@ export async function listAdminRows(table: string, limit = 200): Promise<Record<
 
 export async function deleteAdminRow(table: string, id: string): Promise<void> {
   assertAllowed(table);
-  const { error } = await supabaseExternal
-    .from(table)
-    .delete()
-    .eq('id', id);
+  const { error } = await supabaseExternal.from(table).delete().eq('id', id);
   if (error) {
     logger.error('Failed to delete admin row', { table, id, error: error.message });
     throw error;

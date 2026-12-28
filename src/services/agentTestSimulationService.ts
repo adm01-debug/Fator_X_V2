@@ -30,9 +30,9 @@ export interface SimulationSummary {
   total: number;
   passed: number;
   failed: number;
-  successRate: number;     // %
-  avgLatency: number;      // ms
-  p95Latency: number;      // ms
+  successRate: number; // %
+  avgLatency: number; // ms
+  p95Latency: number; // ms
   totalCost: number | null; // USD — null quando o modelo não tem preço cadastrado
 
   totalTokens: number;
@@ -74,23 +74,18 @@ export function simulateAgentRun(
   const pricing = getModelPrice(agent.model ?? undefined);
 
   // Base estatística: usa traces reais se houver, senão defaults pelo modelo
-  const realLatencies = baseTraces
-    .map((t) => Number(t.latency_ms ?? 0))
-    .filter((n) => n > 0);
-  const realTokens = baseTraces
-    .map((t) => Number(t.tokens_used ?? 0))
-    .filter((n) => n > 0);
+  const realLatencies = baseTraces.map((t) => Number(t.latency_ms ?? 0)).filter((n) => n > 0);
+  const realTokens = baseTraces.map((t) => Number(t.tokens_used ?? 0)).filter((n) => n > 0);
   const realErrors = baseTraces.filter((t) => t.level === 'error' || t.level === 'critical').length;
 
-  const avgLatencyBase = realLatencies.length > 0
-    ? realLatencies.reduce((a, b) => a + b, 0) / realLatencies.length
-    : (pricing?.avg_latency_ms ?? 1200);
-  const avgTokensBase = realTokens.length > 0
-    ? realTokens.reduce((a, b) => a + b, 0) / realTokens.length
-    : 1100;
-  const errorRate = baseTraces.length > 0
-    ? Math.min(0.25, Math.max(0.05, realErrors / baseTraces.length))
-    : 0.08;
+  const avgLatencyBase =
+    realLatencies.length > 0
+      ? realLatencies.reduce((a, b) => a + b, 0) / realLatencies.length
+      : (pricing?.avg_latency_ms ?? 1200);
+  const avgTokensBase =
+    realTokens.length > 0 ? realTokens.reduce((a, b) => a + b, 0) / realTokens.length : 1100;
+  const errorRate =
+    baseTraces.length > 0 ? Math.min(0.25, Math.max(0.05, realErrors / baseTraces.length)) : 0.08;
 
   // Distribuição plausível de tipos de erro (somam 1.0). Latência alta tende a timeout.
   const ERROR_WEIGHTS: Array<{ type: SimulatedErrorType; weight: number }> = [
@@ -98,7 +93,7 @@ export function simulateAgentRun(
     { type: 'timeout', weight: 0.22 },
     { type: 'hallucination', weight: 0.18 },
     { type: 'rate_limit', weight: 0.12 },
-    { type: 'context_overflow', weight: 0.10 },
+    { type: 'context_overflow', weight: 0.1 },
     { type: 'parsing_error', weight: 0.06 },
     { type: 'unsafe_output', weight: 0.04 },
   ];
@@ -116,9 +111,8 @@ export function simulateAgentRun(
 
   const runs: SimulatedRun[] = [];
   for (let i = 0; i < count; i++) {
-    const input = customInput && customInput.length > 0
-      ? customInput
-      : MOCK_INPUTS[i % MOCK_INPUTS.length];
+    const input =
+      customInput && customInput.length > 0 ? customInput : MOCK_INPUTS[i % MOCK_INPUTS.length];
     const isError = Math.random() < errorRate;
     const latency = Math.round(jitter(avgLatencyBase, 0.3));
     const tokens = isError ? 0 : Math.round(jitter(avgTokensBase, 0.2));
@@ -143,9 +137,8 @@ export function simulateAgentRun(
   const failed = runs.length - passed;
   const successRate = runs.length > 0 ? (passed / runs.length) * 100 : 0;
   const latencies = runs.map((r) => r.latency_ms).filter((n) => n > 0);
-  const avgLatency = latencies.length > 0
-    ? Math.round(latencies.reduce((a, b) => a + b, 0) / latencies.length)
-    : 0;
+  const avgLatency =
+    latencies.length > 0 ? Math.round(latencies.reduce((a, b) => a + b, 0) / latencies.length) : 0;
   const totalCost = runs.some((r) => r.cost_usd === null)
     ? null
     : runs.reduce((s, r) => s + (r.cost_usd ?? 0), 0);
