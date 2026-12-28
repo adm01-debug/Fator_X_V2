@@ -115,7 +115,7 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
             key: 'success',
             label: 'Taxa de sucesso',
             cmp: totals.successCmp,
-            format: (v) => `${formatPercent(v, 1, 'cem')}%`,
+            format: (v) => formatPercent(v, 1, 'cem'),
             priority: 1,
           },
           {
@@ -154,7 +154,7 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
           trend={
             totals.reqCmp.hasPrev && totals.reqCmp.trend !== 'flat'
               ? {
-                  value: `${totals.reqCmp.deltaPct >= 0 ? '+' : ''}${formatPercent(totals.reqCmp.deltaPct, 1, 'cem')}% vs 7d ant.`,
+                  value: `${totals.reqCmp.deltaPct >= 0 ? '+' : ''}${formatPercent(totals.reqCmp.deltaPct, 1, 'cem')} vs 7d ant.`,
                   positive: totals.reqCmp.isPositive,
                 }
               : undefined
@@ -169,7 +169,7 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
           trend={
             totals.costCmp.hasPrev && totals.costCmp.trend !== 'flat'
               ? {
-                  value: `${totals.costCmp.deltaPct >= 0 ? '+' : ''}${formatPercent(totals.costCmp.deltaPct, 1, 'cem')}% vs 7d ant.`,
+                  value: `${totals.costCmp.deltaPct >= 0 ? '+' : ''}${formatPercent(totals.costCmp.deltaPct, 1, 'cem')} vs 7d ant.`,
                   positive: totals.costCmp.isPositive,
                 }
               : undefined
@@ -185,7 +185,7 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
           trend={
             totals.latCmp.hasPrev && totals.latCmp.trend !== 'flat'
               ? {
-                  value: `${totals.latCmp.deltaPct >= 0 ? '+' : ''}${formatPercent(totals.latCmp.deltaPct, 1, 'cem')}% vs 7d ant.`,
+                  value: `${totals.latCmp.deltaPct >= 0 ? '+' : ''}${formatPercent(totals.latCmp.deltaPct, 1, 'cem')} vs 7d ant.`,
                   positive: totals.latCmp.isPositive,
                 }
               : undefined
@@ -194,7 +194,7 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
         />
         <MetricCard
           title="Taxa de sucesso"
-          value={`${formatPercent(slo.successRate, 1, 'cem')}%`}
+          value={`${formatPercent(slo.successRate, 1, 'cem')}`}
           subtitle={`${slo.successCount}/${slo.totalTraces} traces`}
           icon={ShieldCheck}
           trend={
@@ -467,7 +467,7 @@ function StatusBar({
       <div className="flex items-center justify-between text-meta mb-1">
         <span className="text-muted-foreground">{label}</span>
         <span className="font-mono text-foreground">
-          {count} <span className="text-muted-foreground">({formatPercent(pct, 1, 'cem')}%)</span>
+          {count} <span className="text-muted-foreground">({formatPercent(pct, 1, 'cem')})</span>
         </span>
       </div>
       <div className="h-1.5 bg-secondary/60 rounded-full overflow-hidden">

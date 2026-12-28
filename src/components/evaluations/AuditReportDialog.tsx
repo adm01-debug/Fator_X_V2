@@ -123,7 +123,7 @@ export function AuditReportDialog({ run, results }: AuditReportProps) {
                   <TableCell className="p-3 font-medium max-w-[300px] truncate">
                     {r.input}
                   </TableCell>
-                  <TableCell className="p-3 font-mono">{formatPercent(r.score, 0, 'cem')}%</TableCell>
+                  <TableCell className="p-3 font-mono">{formatPercent(r.score, 0)}</TableCell>
                   <TableCell className="p-3 text-muted-foreground">{r.latency_ms}ms</TableCell>
                 </TableRow>
               ))}

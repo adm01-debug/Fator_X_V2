@@ -369,7 +369,7 @@ export default function BillingPage() {
                         <div className="flex items-center gap-1 mt-2 text-nexus-amber">
                           <AlertTriangle className="h-3 w-3" />
                           <span className="text-meta">
-                            Alerta: {formatPercent(pct, 0, 'cem')}% do limite
+                            Alerta: {formatPercent(pct, 0, 'cem')} do limite
                           </span>
                         </div>
                       )}

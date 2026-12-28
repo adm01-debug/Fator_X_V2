@@ -38,7 +38,7 @@ function hora(iso: string): string {
 }
 
 function pct(v: number | null): string {
-  return v === null ? '—' : `${formatPercent(v * 100, 1, 'cem')}%`;
+  return v === null ? '—' : formatPercent(v, 1);
 }
 
 export function SloHourlySeriesPanel() {

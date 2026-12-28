@@ -358,7 +358,7 @@ export function SandboxExecutionPanel({
                             </div>
                             <div className="flex items-center gap-2 text-meta text-muted-foreground">
                               <Cpu className="w-3 h-3" />
-                              <span>{formatPercent(exec.resourceUsage.cpuPercent, 1, 'cem')}%</span>
+                              <span>{formatPercent(exec.resourceUsage.cpuPercent, 1, 'cem')}</span>
                               <HardDrive className="w-3 h-3 ml-1" />
                               <span>{formatNumber(exec.resourceUsage.memoryMb, 0)}MB</span>
                             </div>

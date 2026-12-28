@@ -140,7 +140,7 @@ export function RagRerankTestDialog() {
                         <div className="flex items-center gap-1 shrink-0">
                           {i === 0 && <Trophy className="h-3.5 w-3.5 text-nexus-amber" />}
                           <span className="text-meta font-mono text-primary">
-                            {formatPercent(r.relevance_score, 1, 'cem')}%
+                            {formatPercent(r.relevance_score, 1)}
                           </span>
                         </div>
                       </div>

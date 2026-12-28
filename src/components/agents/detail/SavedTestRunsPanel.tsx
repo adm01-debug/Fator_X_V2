@@ -200,7 +200,7 @@ export function SavedTestRunsPanel({ agentId, agentName }: Props) {
                         <TableCell
                           className={`py-1.5 px-2 text-right tabular-nums font-semibold ${successColor(run.summary.successRate)}`}
                         >
-                          {formatPercent(run.summary.successRate, 0, 'cem')}%
+                          {formatPercent(run.summary.successRate, 0, 'cem')}
                         </TableCell>
                         <TableCell className="py-1.5 px-2 text-right tabular-nums text-muted-foreground">
                           {run.summary.avgLatency}ms

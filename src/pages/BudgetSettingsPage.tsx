@@ -145,7 +145,7 @@ export default function BudgetSettingsPage() {
               </div>
               <Progress value={Math.min(monthlyPct, 100)} className="h-2" />
               <p className="text-meta text-muted-foreground">
-                {formatPercent(monthlyPct, 1, 'cem')}% utilizado
+                {formatPercent(monthlyPct, 1, 'cem')} utilizado
               </p>
             </CardContent>
           </Card>
@@ -164,7 +164,7 @@ export default function BudgetSettingsPage() {
               </div>
               <Progress value={Math.min(dailyPct, 100)} className="h-2" />
               <p className="text-meta text-muted-foreground">
-                {formatPercent(dailyPct, 1, 'cem')}% utilizado
+                {formatPercent(dailyPct, 1, 'cem')} utilizado
               </p>
             </CardContent>
           </Card>

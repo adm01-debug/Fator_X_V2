@@ -257,7 +257,7 @@ export function DecayDetectionTab() {
                       </span>
                       {item.importance != null && (
                         <span className="text-meta text-muted-foreground">
-                          imp: {formatPercent(item.importance, 0, 'cem')}%
+                          imp: {formatPercent(item.importance, 0)}
                         </span>
                       )}
                     </div>
@@ -268,7 +268,7 @@ export function DecayDetectionTab() {
                       Decay
                     </p>
                     <p className="text-body-sm font-bold font-mono" style={{ color: cfg.color }}>
-                      {formatPercent(item.decay_score, 0, 'cem')}%
+                      {formatPercent(item.decay_score, 0)}
                     </p>
                   </div>
                 </div>

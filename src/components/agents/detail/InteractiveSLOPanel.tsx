@@ -385,7 +385,7 @@ export function InteractiveSLOPanel({
           </div>
           <div className="flex items-baseline gap-2 mb-2">
             <span className="text-xl font-heading font-bold text-foreground tabular-nums">
-              {formatPercent(burn.consumedPct, 0, 'cem')}%
+              {formatPercent(burn.consumedPct, 0, 'cem')}
             </span>
             <span className="text-meta text-muted-foreground">do budget consumido</span>
             <span className="text-meta text-muted-foreground ml-auto font-mono">

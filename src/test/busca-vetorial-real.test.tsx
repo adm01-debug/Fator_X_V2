@@ -64,7 +64,7 @@ describe('VectorSearchResults — busca de verdade, não maquete', () => {
     expect(await screen.findByText(/Contrato de fornecimento 2026/)).toBeTruthy();
     expect(screen.getByText(/A vigência é de 12 meses/)).toBeTruthy();
     // score vem de similarity, não de número literal
-    expect(screen.getByText(/Score: 93\.0%/)).toBeTruthy();
+    expect(screen.getByText(/Score: 93,0%/)).toBeTruthy();
     // o badge de contagem vem do total do serviço
     expect(screen.getByText(/^1 resultado$/)).toBeTruthy();
     // e o badge de consulta repete o que a pessoa pesquisou

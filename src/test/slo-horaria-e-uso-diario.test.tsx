@@ -200,7 +200,7 @@ describe('telas', () => {
 
     renderizar(<DailyUsagePanel />);
 
-    expect(await screen.findByText(/US\$ 1\.500,00 no período/)).toBeInTheDocument();
+    expect(await screen.findByText(/US\$ 1,5000 no período/)).toBeInTheDocument();
     expect(screen.getByText(/pico: 16\/12\/2026/)).toBeInTheDocument();
   });
 });
