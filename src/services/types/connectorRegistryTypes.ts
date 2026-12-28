@@ -77,5 +77,6 @@ export interface ConnectorHealth {
   response_time_ms: number | null;
   last_check: string;
   error: string | null;
-  uptime_pct: number;
+  /** `null` = sem série histórica para calcular. */
+  uptime_pct: number | null;
 }

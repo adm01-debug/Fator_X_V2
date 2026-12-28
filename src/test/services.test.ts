@@ -223,6 +223,7 @@ describe('Service Layer', () => {
 
     it('revokeApiKey desativa a chave pedida (não apaga) e deixa rastro', async () => {
       const { revokeApiKey } = await import('@/services/securityService');
+      h.respostas.api_keys = [{ data: [{ id: 'k1' }] }];
       await revokeApiKey('k1');
       expect(consulta('api_keys').slice(0, 2)).toEqual([
         ['update', { is_active: false }],

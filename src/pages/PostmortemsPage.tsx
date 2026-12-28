@@ -4,6 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { supabaseExternal } from "@/integrations/supabase/externalClient";
 import { useWorkspaceId } from "@/hooks/use-data";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { QueryErrorState } from "@/components/shared/QueryErrorState";
+import { publishPostmortem } from "@/services/postmortemService";
 import { GerarPostmortemDialog } from "@/components/postmortems/GerarPostmortemDialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -96,10 +98,13 @@ function FiltroSelect({ rotulo, valor, vazio, opcoes, onChange }: {
 
 export default function PostmortemsPage() {
   const navigate = useNavigate();
-  const { data: workspaceId } = useWorkspaceId();
+  const workspace = useWorkspaceId();
+  const workspaceId = workspace.data;
   const [items, setItems] = useState<Postmortem[]>([]);
   const [actions, setActions] = useState<ActionItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<unknown>(null);
+  const [actionsError, setActionsError] = useState<unknown>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selected, setSelected] = useState<Postmortem | null>(null);
   const [form, setForm] = useState({
@@ -119,17 +124,19 @@ export default function PostmortemsPage() {
       .select("id,title,incident_source,severity,status,summary,root_cause,lessons_learned,published_at,created_at")
       .eq("workspace_id", workspaceId)
       .order("created_at", { ascending: false });
-    if (error) toast.error("Erro ao carregar post-mortems");
-    else {
+    setLoadError(error);
+    if (!error) {
       setItems((pm ?? []) as Postmortem[]);
       const ids = (pm ?? []).map((p) => p.id);
       if (ids.length > 0) {
-        const { data: ai } = await supabaseExternal
+        const { data: ai, error: erroAcoes } = await supabaseExternal
           .from("postmortem_action_items")
           .select("id,postmortem_id,description,owner_name,due_date,priority,status")
           .in("postmortem_id", ids);
+        setActionsError(erroAcoes);
         setActions((ai ?? []) as ActionItem[]);
       } else {
+        setActionsError(null);
         setActions([]);
       }
     }
@@ -141,7 +148,10 @@ export default function PostmortemsPage() {
   }, [load]);
 
   const handleCreate = async () => {
-    if (!workspaceId) return;
+    if (!workspaceId) {
+      toast.error("Workspace não carregado. Recarregue a página.");
+      return;
+    }
     if (!form.title.trim()) {
       toast.error("Título obrigatório");
       return;
@@ -171,14 +181,13 @@ export default function PostmortemsPage() {
   };
 
   const publish = async (id: string) => {
-    const { error } = await supabaseExternal
-      .from("postmortems")
-      .update({ status: "published", published_at: new Date().toISOString() })
-      .eq("id", id);
-    if (error) toast.error(`Falha: ${error.message}`);
-    else {
+    // A RPC confere resumo, causa raiz e ação antes de publicar.
+    try {
+      await publishPostmortem(id);
       toast.success("Publicado");
       void load();
+    } catch (e) {
+      toast.error("Não foi possível publicar", { description: (e as Error).message });
     }
   };
 
@@ -204,6 +213,9 @@ export default function PostmortemsPage() {
     sev1_sev2: items.filter((i) => i.severity === "SEV1" || i.severity === "SEV2").length,
   };
 
+  const falhou = workspace.isError || loadError !== null;
+  const medido = (valor: number) => (falhou ? "—" : valor);
+
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
@@ -217,7 +229,7 @@ export default function PostmortemsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Total</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-semibold">{stats.total}</p>
+            <p className="text-2xl font-semibold">{medido(stats.total)}</p>
           </CardContent>
         </Card>
         <Card>
@@ -225,7 +237,7 @@ export default function PostmortemsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Publicados</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-semibold text-primary">{stats.published}</p>
+            <p className="text-2xl font-semibold text-primary">{medido(stats.published)}</p>
           </CardContent>
         </Card>
         <Card>
@@ -233,7 +245,7 @@ export default function PostmortemsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Ações Abertas</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-semibold">{stats.open_actions}</p>
+            <p className="text-2xl font-semibold">{actionsError !== null ? "—" : medido(stats.open_actions)}</p>
           </CardContent>
         </Card>
         <Card>
@@ -241,7 +253,7 @@ export default function PostmortemsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">SEV1/SEV2</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-semibold text-destructive">{stats.sev1_sev2}</p>
+            <p className="text-2xl font-semibold text-destructive">{medido(stats.sev1_sev2)}</p>
           </CardContent>
         </Card>
       </div>
@@ -280,7 +292,21 @@ export default function PostmortemsPage() {
                 onChange={(v) => setFiltros({ ...filtros, origem: v as Filtros["origem"] })} />
             </div>
           )}
-          {loading ? (
+          {actionsError !== null && (
+            <QueryErrorState
+              variant="inline"
+              error={actionsError}
+              onRetry={() => void load()}
+              title="Não foi possível carregar as ações dos post-mortems"
+            />
+          )}
+          {falhou ? (
+            <QueryErrorState
+              error={workspace.error ?? loadError}
+              onRetry={() => void (workspace.isError ? workspace.refetch() : load())}
+              title="Não foi possível carregar os post-mortems"
+            />
+          ) : loading ? (
             <p className="text-body-sm text-muted-foreground">Carregando…</p>
           ) : items.length === 0 ? (
             <p className="text-body-sm text-muted-foreground text-center py-8">
@@ -440,7 +466,9 @@ export default function PostmortemsPage() {
                 )}
                 <section>
                   <h4 className="font-medium mb-2 flex items-center gap-2"><Clock className="h-4 w-4" /> Action Items</h4>
-                  {actionsFor(selected.id).length === 0 ? (
+                  {actionsError !== null ? (
+                    <p className="text-muted-foreground text-meta">Ações indisponíveis agora.</p>
+                  ) : actionsFor(selected.id).length === 0 ? (
                     <p className="text-muted-foreground text-meta">Nenhuma ação registrada.</p>
                   ) : (
                     <ul className="space-y-2">

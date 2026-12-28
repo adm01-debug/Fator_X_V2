@@ -20,13 +20,18 @@ import {
   type SyntheticSummary,
 } from "@/services/syntheticService";
 import { useCurrentWorkspace } from "@/hooks/useCurrentWorkspace";
+import { QueryErrorState } from "@/components/shared/QueryErrorState";
+import { logger } from "@/lib/logger";
 
 const TARGETS: SyntheticTarget[] = ["llm-gateway", "agent-workflow-runner", "health"];
 
 export default function SyntheticDataPage() {
-  const { workspaceId } = useCurrentWorkspace();
+  const { workspaceId, loading: carregandoWorkspace } = useCurrentWorkspace();
   const [checks, setChecks] = useState<SyntheticCheck[]>([]);
   const [summaries, setSummaries] = useState<Record<string, SyntheticSummary>>({});
+  /** Checks cujo resumo não pôde ser lido: não é o mesmo que não ter histórico. */
+  const [semResumo, setSemResumo] = useState<Set<string>>(new Set());
+  const [loadError, setLoadError] = useState<unknown>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   const [name, setName] = useState("");
@@ -34,29 +39,39 @@ export default function SyntheticDataPage() {
 
   const load = useCallback(async () => {
     if (!workspaceId) {
+      if (carregandoWorkspace) return;
+      setLoadError(new Error("Não foi possível identificar o seu workspace."));
       setLoading(false);
       return;
     }
     setLoading(true);
+    setLoadError(null);
     try {
       const list = await listSyntheticChecks(workspaceId);
       setChecks(list);
+      const falhas = new Set<string>();
       const entries = await Promise.all(
         list.map(async (c) => {
           try {
             return [c.id, await getSyntheticSummary(c.id)] as const;
-          } catch {
+          } catch (e) {
+            logger.warn("Falha ao ler o resumo do check sintético", {
+              check_id: c.id,
+              error: e instanceof Error ? e.message : String(e),
+            });
+            falhas.add(c.id);
             return null;
           }
         }),
       );
+      setSemResumo(falhas);
       setSummaries(Object.fromEntries(entries.filter((e): e is readonly [string, SyntheticSummary] => e !== null)));
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Falha ao carregar os checks");
+      setLoadError(e);
     } finally {
       setLoading(false);
     }
-  }, [workspaceId]);
+  }, [workspaceId, carregandoWorkspace]);
 
   useEffect(() => {
     void load();
@@ -89,9 +104,10 @@ export default function SyntheticDataPage() {
   const handleRun = async (id: string) => {
     setBusy(id);
     try {
-      await runSyntheticCheckNow(id);
+      const r = await runSyntheticCheckNow(id);
       await load();
-      toast.success("Check executado");
+      if (r.success) toast.success(`O alvo respondeu em ${r.latency_ms} ms`);
+      else toast.error(`O check rodou e o alvo falhou (${r.latency_ms} ms)`);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Falha ao executar o check");
     } finally {
@@ -181,6 +197,12 @@ export default function SyntheticDataPage() {
         <CardContent>
           {loading ? (
             <div className="text-center text-body-sm text-muted-foreground py-12">Carregando...</div>
+          ) : loadError !== null ? (
+            <QueryErrorState
+              error={loadError}
+              title="Não foi possível carregar os checks"
+              onRetry={() => void load()}
+            />
           ) : checks.length === 0 ? (
             <div className="text-center text-body-sm text-muted-foreground py-12">
               <Database className="h-10 w-10 mx-auto mb-2 opacity-30" />
@@ -204,7 +226,13 @@ export default function SyntheticDataPage() {
                         </Badge>
                       )}
                       <div className="ml-auto flex gap-1.5">
-                        <Button size="sm" variant="outline" onClick={() => handleRun(c.id)} disabled={busy === c.id}>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleRun(c.id)}
+                          disabled={busy === c.id || !c.enabled}
+                          title={c.enabled ? undefined : "Ative o check para executar"}
+                        >
                           <Play className="h-3.5 w-3.5 mr-1" />
                           Executar
                         </Button>
@@ -219,7 +247,9 @@ export default function SyntheticDataPage() {
                     <div className="text-meta text-muted-foreground">
                       {s
                         ? `${s.uptime_pct.toFixed(1)}% uptime · ${s.total_runs} execuções · p50 ${s.p50_latency_ms ?? "-"}ms · p95 ${s.p95_latency_ms ?? "-"}ms (${s.window_hours}h)`
-                        : "Sem histórico na janela"}
+                        : semResumo.has(c.id)
+                          ? "Não foi possível ler o histórico"
+                          : "Sem histórico na janela"}
                       {c.last_run_at && ` · última execução ${new Date(c.last_run_at).toLocaleString("pt-BR")}`}
                     </div>
                   </div>

@@ -1,5 +1,8 @@
 # 🧪 Simulação — Super Cérebro NotebookLM + Obsidian (2026-07-22)
 
+> **Documento histórico.** Esta "simulação" é uma revisão de cenários escrita à mão em 22/07/2026: não há teste
+> executável por trás dela, e o "10/10" que cita não é resultado de execução. Estado atual: `ESTADO-ATUAL.md`.
+
 > 300 cenários testados antes da declaração 10/10. Cada linha: entrada → esperado → risco → mitigação. Somente falhas/gaps notáveis; sucessos silenciosos omitidos.
 
 ## Bloco A — Grafo Local `LocalGraphView` (80 cenários)

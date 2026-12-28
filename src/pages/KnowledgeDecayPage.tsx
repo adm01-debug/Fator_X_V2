@@ -101,7 +101,7 @@ export default function KnowledgeDecayPage() {
   };
 
   const toggleAll = () => {
-    if (selected.size === filtered.length) {
+    if (marcados.length === filtered.length) {
       setSelected(new Set());
     } else {
       setSelected(new Set(filtered.map((i) => i.id)));
@@ -109,8 +109,13 @@ export default function KnowledgeDecayPage() {
   };
 
   const selectAllArchivable = () => {
+    // Mostra os itens que vão ser marcados: arquivar age só sobre o que está na tela.
+    if (levelFilter !== "all") setLevelFilter("archive");
     setSelected(new Set(items.filter((i) => i.level === "archive").map((i) => i.id)));
   };
+
+  // Só o que está na lista visível é arquivado.
+  const marcados = filtered.filter((i) => selected.has(i.id)).map((i) => i.id);
 
   const totals = {
     fresh: report?.fresh_count ?? 0,
@@ -181,7 +186,13 @@ export default function KnowledgeDecayPage() {
         <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <CardTitle>Itens detectados</CardTitle>
           <div className="flex flex-wrap items-center gap-2">
-            <Select value={levelFilter} onValueChange={(v) => setLevelFilter(v as DecayLevel | "all")}>
+            <Select
+              value={levelFilter}
+              onValueChange={(v) => {
+                setLevelFilter(v as DecayLevel | "all");
+                setSelected(new Set());
+              }}
+            >
               <SelectTrigger className="w-[160px]">
                 <SelectValue placeholder="Filtrar por nível" />
               </SelectTrigger>
@@ -193,7 +204,13 @@ export default function KnowledgeDecayPage() {
                 <SelectItem value="archive">Arquivar</SelectItem>
               </SelectContent>
             </Select>
-            <Select value={String(limit)} onValueChange={(v) => setLimit(Number(v))}>
+            <Select
+              value={String(limit)}
+              onValueChange={(v) => {
+                setLimit(Number(v));
+                setSelected(new Set());
+              }}
+            >
               <SelectTrigger className="w-[140px]">
                 <SelectValue placeholder="Limite" />
               </SelectTrigger>
@@ -226,11 +243,11 @@ export default function KnowledgeDecayPage() {
             <Button
               variant="destructive"
               size="sm"
-              onClick={() => archiveMutation.mutate([...selected])}
-              disabled={selected.size === 0 || archiveMutation.isPending}
+              onClick={() => archiveMutation.mutate(marcados)}
+              disabled={marcados.length === 0 || archiveMutation.isPending}
             >
               <Archive className="h-4 w-4 mr-2" />
-              Arquivar ({selected.size})
+              Arquivar ({marcados.length})
             </Button>
           </div>
         </CardHeader>
@@ -257,8 +274,9 @@ export default function KnowledgeDecayPage() {
             <ScrollArea className="h-[520px] pr-4">
               <div className="flex items-center gap-2 pb-3 border-b mb-3">
                 <Checkbox
-                  checked={selected.size === filtered.length && filtered.length > 0}
+                  checked={marcados.length === filtered.length && filtered.length > 0}
                   onCheckedChange={toggleAll}
+                  aria-label={`Selecionar todos os ${filtered.length} itens visíveis`}
                 />
                 <span className="text-body-sm text-muted-foreground">
                   Selecionar todos os {filtered.length} itens visíveis
@@ -276,6 +294,7 @@ export default function KnowledgeDecayPage() {
                       <Checkbox
                         checked={selected.has(item.id)}
                         onCheckedChange={() => toggle(item.id)}
+                        aria-label={`Selecionar ${item.name || "item sem título"}`}
                         className="mt-1"
                       />
                       <div className="flex-1 min-w-0 space-y-1">

@@ -40,6 +40,8 @@ export function GraphCanvas({
         position: n.position ?? { x: 0, y: 0 },
         data: { label: n.label || n.role || 'Nó' },
         type: 'default',
+        // Nó só sai pelo botão do painel, que também acerta o nó de entrada.
+        deletable: false,
         style: {
           background: n.id === activeNodeId ? 'hsl(var(--primary) / 0.3)' : 'hsl(var(--card))',
           color: 'hsl(var(--foreground))',
@@ -87,6 +89,18 @@ export function GraphCanvas({
       setReactEdges((eds) => addEdge(c, eds));
     },
     [edges, nodes, onChange, setReactEdges],
+  );
+
+  /** Seta apagada pelo teclado: grava o grafo sem ela. */
+  const handleEdgesDelete = useCallback(
+    (apagadas: Edge[]) => {
+      const ids = new Set(apagadas.map((e) => e.id));
+      onChange(
+        nodes,
+        edges.filter((_, i) => !ids.has(rfEdges[i].id)),
+      );
+    },
+    [edges, nodes, onChange, rfEdges],
   );
 
   /** Grava uma vez as posições que chegaram, preservando o resto do grafo. */
@@ -164,6 +178,7 @@ export function GraphCanvas({
         onNodesChange={handleNodesChange}
         onNodeDragStop={handleNodeDragStop}
         onEdgesChange={onEdgesChange}
+        onEdgesDelete={handleEdgesDelete}
         onConnect={onConnect}
         onNodeClick={(_, n) => onSelect(n.id)}
         onPaneClick={() => onSelect(null)}

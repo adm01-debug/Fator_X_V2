@@ -23,6 +23,9 @@ import { useAutomationRules, type TriggerType, type ActionType } from '@/hooks/u
 import { useWorkspaceId } from '@/hooks/use-data';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { toast } from 'sonner';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 const TRIGGERS: { value: TriggerType; label: string }[] = [
   { value: 'interaction_created', label: 'Interação criada' },
@@ -43,7 +46,7 @@ const ACTIONS: { value: ActionType; label: string }[] = [
 export function AutomationRulesPanel() {
   const { data: workspaceId } = useWorkspaceId();
   const wsId = workspaceId ?? null;
-  const { rules, logs, loading, createRule, toggleRule, deleteRule, runRule } = useAutomationRules(wsId);
+  const { rules, logs, loading, error, refresh, createRule, toggleRule, deleteRule, runRule } = useAutomationRules(wsId);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({
     name: '', description: '',
@@ -53,9 +56,22 @@ export function AutomationRulesPanel() {
     webhook_url: '',
   });
 
+  /** O hook lança quando o banco recusa; sem isto a recusa não chegava à tela. */
+  const tentar = async (acao: string, fazer: () => Promise<void>): Promise<boolean> => {
+    try {
+      await fazer();
+      return true;
+    } catch (e) {
+      toast.error(`Não foi possível ${acao} a regra`, {
+        description: e instanceof Error ? e.message : 'Erro desconhecido',
+      });
+      return false;
+    }
+  };
+
   const submit = async () => {
     if (!wsId || !form.name.trim()) return;
-    await createRule({
+    const criou = await tentar('criar', () => createRule({
       workspace_id: wsId,
       name: form.name.trim(),
       description: form.description || null,
@@ -64,7 +80,8 @@ export function AutomationRulesPanel() {
       action_type: form.action_type,
       action_config: form.action_type === 'webhook' ? { url: form.webhook_url } : {},
       is_active: true,
-    });
+    }));
+    if (!criou) return;
     setOpen(false);
     setForm({ name: '', description: '', trigger_type: 'manual', action_type: 'full_pipeline', min_length: 100, webhook_url: '' });
   };
@@ -138,7 +155,8 @@ export function AutomationRulesPanel() {
 
         <TabsContent value="rules" className="space-y-3 mt-4">
           {loading && <p className="text-muted-foreground text-body-sm">Carregando…</p>}
-          {!loading && rules.length === 0 && (
+          {!loading && error != null && <QueryErrorState error={error} onRetry={() => void refresh()} />}
+          {!loading && error == null && rules.length === 0 && (
             <Card><CardContent className="py-12 text-center text-muted-foreground">
               <Zap className="h-10 w-10 mx-auto mb-3 opacity-40" />
               Nenhuma regra criada ainda. Clique em "Nova Regra" para começar.
@@ -160,9 +178,15 @@ export function AutomationRulesPanel() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Switch checked={r.is_active} onCheckedChange={(v) => toggleRule(r.id, v)} />
-                  <Button size="icon" variant="ghost" onClick={() => runRule(r.id)} title="Executar agora"><Play className="h-4 w-4" /></Button>
-                  <Button size="icon" variant="ghost" onClick={() => deleteRule(r.id)} title="Excluir"><Trash2 className="h-4 w-4" /></Button>
+                  <Switch checked={r.is_active} onCheckedChange={(v) => void tentar(v ? 'ligar' : 'desligar', () => toggleRule(r.id, v))} />
+                  <Button size="icon" variant="ghost" onClick={() => void tentar('executar', () => runRule(r.id))} title="Executar agora"><Play className="h-4 w-4" /></Button>
+                  <ConfirmDialog
+                    trigger={<Button size="icon" variant="ghost" title="Excluir"><Trash2 className="h-4 w-4" /></Button>}
+                    title={`Excluir a regra de automação “${r.name}”?`}
+                    description="Ela deixa de aparecer na lista e não pode mais ser executada."
+                    confirmLabel="Excluir"
+                    onConfirm={() => void tentar('excluir', () => deleteRule(r.id))}
+                  />
                 </div>
               </CardHeader>
               <CardContent className="pt-0 text-meta text-muted-foreground">
@@ -174,7 +198,7 @@ export function AutomationRulesPanel() {
         </TabsContent>
 
         <TabsContent value="logs" className="space-y-2 mt-4">
-          {logs.length === 0 && <p className="text-muted-foreground text-body-sm">Sem execuções ainda.</p>}
+          {error == null && logs.length === 0 && <p className="text-muted-foreground text-body-sm">Sem execuções ainda.</p>}
           {logs.map((l) => (
             <Card key={l.id}>
               <CardContent className="py-3 flex items-center justify-between">

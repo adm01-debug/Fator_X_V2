@@ -2,6 +2,7 @@ import { logger } from '@/lib/logger';
 import { useState } from 'react';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { InfoHint } from '@/components/shared/InfoHint';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -122,7 +123,13 @@ export default function MemoryPage() {
   const [tierFilter, setTierFilter] = useState<MemoryTier | 'all'>('all');
   const queryClient = useQueryClient();
 
-  const { data: memoryData = { memories: [], total: 0 }, isLoading } = useQuery({
+  const {
+    data: memoryData = { memories: [], total: 0 },
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['agent_memories', activeType, search, tierFilter === 'archive'],
     queryFn: async () => {
       // "Arquivo" mostra as arquivadas do banco; as outras visões só trazem as ativas.
@@ -135,12 +142,9 @@ export default function MemoryPage() {
         };
       }
       if (search.trim()) {
-        try {
-          const results = await searchMemory(search.trim(), activeType, 50);
-          return { memories: results, total: results.length };
-        } catch (err) {
-          logger.error('Search fallback:', err);
-        }
+        // Busca que falha vira erro na tela: a lista inteira no lugar parecia o resultado dela.
+        const results = await searchMemory(search.trim(), activeType, 50);
+        return { memories: results, total: results.length };
       }
       return listMemories(activeType, 100);
     },
@@ -311,6 +315,24 @@ export default function MemoryPage() {
       {isLoading ? (
         <div className="flex items-center justify-center py-16">
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        </div>
+      ) : isError ? (
+        <QueryErrorState
+          error={error}
+          onRetry={() => void refetch()}
+          title={
+            search.trim() ? 'A busca não foi concluída' : 'Não foi possível carregar as memórias'
+          }
+        />
+      ) : memories.length === 0 && memoryData.memories.length > 0 && tierFilter !== 'all' ? (
+        <div className="flex flex-col items-center gap-3 py-16 text-center">
+          <p className="text-body-sm text-muted-foreground">
+            Nenhuma memória no nível {TIER_LABEL_PT[tierFilter]}. Há {memoryData.memories.length} em
+            outros níveis.
+          </p>
+          <Button size="sm" variant="outline" onClick={() => setTierFilter('all')}>
+            Limpar filtro
+          </Button>
         </div>
       ) : memories.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-center">

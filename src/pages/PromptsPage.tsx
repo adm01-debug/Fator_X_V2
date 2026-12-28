@@ -225,6 +225,22 @@ export default function PromptsPage() {
             </div>
           ) : isError ? (
             <QueryErrorState error={error} onRetry={() => void refetch()} />
+          ) : filteredPrompts.length === 0 && grouped.size > 0 ? (
+            <div className="flex flex-col items-center gap-3 py-20 text-center">
+              <p className="text-body-sm text-muted-foreground">
+                Nenhum prompt para essa busca ou filtro. Há {grouped.size} na biblioteca.
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setSearchTerm('');
+                  setFilterAgentId(null);
+                }}
+              >
+                Limpar busca e filtro
+              </Button>
+            </div>
           ) : filteredPrompts.length === 0 ? (
             <div className="nexus-card flex flex-col items-center justify-center py-32 text-center bg-card/30 border border-dashed border-border/60 rounded-[3rem]">
               <div className="h-24 w-24 rounded-[2.5rem] bg-gradient-to-br from-primary/10 to-accent/5 flex items-center justify-center mb-6 border border-primary/10">

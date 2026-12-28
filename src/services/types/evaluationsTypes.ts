@@ -49,7 +49,8 @@ export interface EvalResult {
   scores: {
     deterministic: number;
     statistical: number;
-    llm_judge: number;
+    /** `null` quando o juiz não deu nota (falha ou caso sem resposta esperada). */
+    llm_judge: number | null;
     combined: number;
   };
   latency_ms: number;
@@ -62,7 +63,8 @@ export interface CLEARScore {
   cost: number;
   latency: number;
   efficiency: number;
-  assurance: number;
+  /** `null` quando nenhum caso foi julgado. */
+  assurance: number | null;
   reliability: number;
   overall: number;
 }

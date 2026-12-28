@@ -201,7 +201,7 @@ export function generateSLOReportPdf(input: SLOReportInput): jsPDF {
   doc.setFontSize(10);
   setColor(COLORS.muted);
   doc.text(
-    `Consumido: ${input.burn.consumedPct.toFixed(0)}% do budget · taxa de erro ${input.slo.errorRate.toFixed(2)}% / meta ${input.targets.errorBudget.toFixed(1)}%`,
+    `Projeção do mês: ${input.burn.consumedPct.toFixed(0)}% do budget · taxa de erro ${input.slo.errorRate.toFixed(2)}% / meta ${input.targets.errorBudget.toFixed(1)}%`,
     M,
     y,
   );
@@ -222,10 +222,12 @@ export function generateSLOReportPdf(input: SLOReportInput): jsPDF {
   const exhaust = input.burn.daysToExhaustion;
   const exhaustText =
     exhaust === null
-      ? 'Sem dados suficientes para previsão de exaustão.'
+      ? 'No ritmo da janela, o budget não se esgota no mês.'
       : exhaust <= 0
         ? 'Budget já esgotado neste período.'
-        : `Em ritmo atual, exaustão em ~${exhaust} dia${exhaust !== 1 ? 's' : ''}.`;
+        : exhaust < 1
+          ? 'Em ritmo atual, exaustão em menos de 1 dia.'
+          : `Em ritmo atual, exaustão em ~${Math.round(exhaust)} dia${Math.round(exhaust) !== 1 ? 's' : ''}.`;
   doc.text(exhaustText, M, y);
   y += 18;
 
@@ -312,11 +314,13 @@ export function generateSLOReportPdf(input: SLOReportInput): jsPDF {
   doc.setFontSize(10);
   setColor(COLORS.muted);
   const total = input.slo.totalTraces || 0;
-  const successPct = total > 0 ? (input.slo.successCount / total) * 100 : 0;
+  // `successCount` inclui avisos; aqui cada trace conta uma vez.
+  const semAviso = input.slo.successCount - input.slo.warningCount;
+  const successPct = total > 0 ? (semAviso / total) * 100 : 0;
   const warnPct = total > 0 ? (input.slo.warningCount / total) * 100 : 0;
   const errPct = total > 0 ? (input.slo.errorCount / total) * 100 : 0;
   doc.text(
-    `Total: ${fmtNum(total)} traces · sucesso ${fmtNum(input.slo.successCount)} (${successPct.toFixed(1)}%) · avisos ${fmtNum(input.slo.warningCount)} (${warnPct.toFixed(1)}%) · erros ${fmtNum(input.slo.errorCount)} (${errPct.toFixed(1)}%)`,
+    `Total: ${fmtNum(total)} traces · sucesso ${fmtNum(semAviso)} (${successPct.toFixed(1)}%) · avisos ${fmtNum(input.slo.warningCount)} (${warnPct.toFixed(1)}%) · erros ${fmtNum(input.slo.errorCount)} (${errPct.toFixed(1)}%)`,
     M,
     y,
     { maxWidth: pageW - M * 2 },

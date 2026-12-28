@@ -104,8 +104,14 @@ export function GuardrailsPolicyEditor({ agentId }: Props) {
         is_enabled: isEnabled,
       };
       if (policyId) {
-        const { error } = await supabase.from('guardrail_policies').update(payload).eq('id', policyId);
+        const { data, error } = await supabase
+          .from('guardrail_policies')
+          .update(payload)
+          .eq('id', policyId)
+          .select('id');
         if (error) throw error;
+        // A RLS filtra a linha sem devolver erro: zero linhas = nada gravado.
+        if (!data?.length) throw new Error('Você não tem permissão para alterar esta policy');
       } else {
         const { data, error } = await supabase
           .from('guardrail_policies')

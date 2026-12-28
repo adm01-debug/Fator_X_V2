@@ -2,7 +2,7 @@
  * Sprint 33 — Incident Playbooks page
  * /observability/playbooks
  */
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
@@ -29,7 +29,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
 import { Plus, Play, Trash2, BookOpen, Activity, Sparkles } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { getWorkspaceId } from '@/lib/agentService';
+import { getWorkspaceId, listAgents } from '@/lib/agentService';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import {
   listPlaybooks,
   createPlaybook,
@@ -64,6 +65,15 @@ const ACTION_LABELS: Record<ActionType, string> = {
   page_oncall: 'Acionar on-call',
 };
 
+/** Sem agente escolhido, a ação tira do ar todos os agentes do workspace: o rótulo precisa dizer. */
+function rotuloDaAcao(a: PlaybookAction): string {
+  if (a.type !== 'pause_agent') return ACTION_LABELS[a.type];
+  return a.config?.agent_id ? 'Pausar um agente' : 'Pausar TODOS os agentes no ar';
+}
+
+const TODOS_OS_AGENTES = 'todos';
+const RUNS_POR_VEZ = 30;
+
 export default function IncidentPlaybooksPage() {
   const { user } = useAuth();
   // Identidade, nao o objeto: o refresh de token entrega um `user` novo com o
@@ -72,7 +82,10 @@ export default function IncidentPlaybooksPage() {
   const [workspaceId, setWorkspaceId] = useState<string | null>(null);
   const [playbooks, setPlaybooks] = useState<IncidentPlaybook[]>([]);
   const [runs, setRuns] = useState<IncidentRun[]>([]);
+  const [agentes, setAgentes] = useState<Array<{ id: string; name: string }>>([]);
+  const [runsPedidos, setRunsPedidos] = useState(RUNS_POR_VEZ);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<unknown>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [form, setForm] = useState({
     name: '',
@@ -84,35 +97,50 @@ export default function IncidentPlaybooksPage() {
     ] as PlaybookAction[],
   });
 
+  // Trata o próprio erro: quem recarrega depois de gravar não pode confundir falha de leitura
+  // com falha da gravação.
+  const load = useCallback(async (quantosRuns: number) => {
+    try {
+      const wid = await getWorkspaceId();
+      setWorkspaceId(wid);
+      const [pb, rn] = await Promise.all([listPlaybooks(wid), listRuns(wid, quantosRuns)]);
+      setPlaybooks(pb);
+      setRuns(rn);
+      setRunsPedidos(quantosRuns);
+      setLoadError(null);
+    } catch (e) {
+      logger.error('load playbooks failed', e);
+      setLoadError(e);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     if (!userId) return;
-    (async () => {
-      try {
-        const wid = await getWorkspaceId();
-        if (!wid) return;
-        setWorkspaceId(wid);
-        const [pb, rn] = await Promise.all([listPlaybooks(wid), listRuns(wid, 30)]);
-        setPlaybooks(pb);
-        setRuns(rn);
-      } catch (e) {
-        logger.error('load playbooks failed', e);
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, [userId]);
+    void load(RUNS_POR_VEZ);
+  }, [userId, load]);
 
-  const refresh = async () => {
+  useEffect(() => {
     if (!workspaceId) return;
-    const [pb, rn] = await Promise.all([listPlaybooks(workspaceId), listRuns(workspaceId, 30)]);
-    setPlaybooks(pb);
-    setRuns(rn);
-  };
+    listAgents()
+      .then((lista) => setAgentes(lista.filter((a) => a.workspace_id === workspaceId)))
+      .catch((e) => logger.error('load agents for playbook failed', e));
+  }, [workspaceId]);
+
+  const refresh = () => load(runsPedidos);
 
   const handleCreate = async () => {
-    if (!workspaceId || !user) return;
+    if (!workspaceId || !user) {
+      toast.error('Workspace não carregado. Recarregue a página.');
+      return;
+    }
     if (!form.name.trim()) {
       toast.error('Nome obrigatório');
+      return;
+    }
+    if (form.actions.some((a) => a.type === 'pause_agent' && !a.config?.escopo)) {
+      toast.error('Escolha qual agente a ação "Pausar agente" deve pausar');
       return;
     }
     try {
@@ -143,7 +171,10 @@ export default function IncidentPlaybooksPage() {
   };
 
   const installTemplate = async (idx: number) => {
-    if (!workspaceId || !user) return;
+    if (!workspaceId || !user) {
+      toast.error('Workspace não carregado. Recarregue a página.');
+      return;
+    }
     const t = PLAYBOOK_TEMPLATES[idx];
     try {
       await createPlaybook({ ...t, workspace_id: workspaceId, created_by: user.id });
@@ -166,8 +197,22 @@ export default function IncidentPlaybooksPage() {
   const handleTrigger = async (id: string) => {
     try {
       const res = await triggerPlaybookManually(id);
-      if (res?.skipped) toast.info('Playbook em cooldown');
-      else toast.success(`Playbook executado: ${res?.status}`);
+      if (res?.skipped) {
+        const ligado = playbooks.find((p) => p.id === id)?.enabled ?? true;
+        toast.info(
+          ligado
+            ? 'Playbook em cooldown. Aguarde o intervalo para disparar de novo.'
+            : 'Playbook desligado. Ligue-o antes de disparar.',
+        );
+      } else if (res?.status === 'succeeded') toast.success('Playbook executado');
+      else if (res?.status === 'partial')
+        toast.warning('Playbook executado em parte', {
+          description: 'Alguma ação falhou. Veja o Histórico.',
+        });
+      else
+        toast.error('O playbook falhou', {
+          description: 'Nenhuma ação foi concluída. Veja o Histórico.',
+        });
       await refresh();
     } catch (e) {
       toast.error('Falha ao disparar', { description: String(e) });
@@ -194,6 +239,21 @@ export default function IncidentPlaybooksPage() {
       ...f,
       actions: f.actions.map((a, idx) => (idx === i ? { type, config: {} } : a)),
     }));
+  const updateAgente = (i: number, valor: string) =>
+    setForm((f) => ({
+      ...f,
+      actions: f.actions.map((a, idx) =>
+        idx === i
+          ? {
+              ...a,
+              config:
+                valor === TODOS_OS_AGENTES
+                  ? { escopo: 'todos' }
+                  : { escopo: 'um', agent_id: valor },
+            }
+          : a,
+      ),
+    }));
 
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
@@ -219,16 +279,18 @@ export default function IncidentPlaybooksPage() {
             </DialogHeader>
             <div className="space-y-4">
               <div>
-                <Label>Nome</Label>
+                <Label htmlFor="playbook-nome">Nome</Label>
                 <Input
+                  id="playbook-nome"
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   placeholder="Ex: Provider down → switch"
                 />
               </div>
               <div>
-                <Label>Descrição</Label>
+                <Label htmlFor="playbook-descricao">Descrição</Label>
                 <Textarea
+                  id="playbook-descricao"
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                   rows={2}
@@ -236,12 +298,12 @@ export default function IncidentPlaybooksPage() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>Trigger</Label>
+                  <Label htmlFor="playbook-trigger">Trigger</Label>
                   <Select
                     value={form.trigger_type}
                     onValueChange={(v: TriggerType) => setForm({ ...form, trigger_type: v })}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="playbook-trigger">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -254,8 +316,9 @@ export default function IncidentPlaybooksPage() {
                   </Select>
                 </div>
                 <div>
-                  <Label>Cooldown (minutos)</Label>
+                  <Label htmlFor="playbook-cooldown">Cooldown (minutos)</Label>
                   <Input
+                    id="playbook-cooldown"
                     type="number"
                     min={1}
                     value={form.cooldown_minutes}
@@ -275,7 +338,7 @@ export default function IncidentPlaybooksPage() {
                   {form.actions.map((a, i) => (
                     <div key={i} className="flex items-center gap-2">
                       <Select value={a.type} onValueChange={(v: ActionType) => updateAction(i, v)}>
-                        <SelectTrigger className="flex-1">
+                        <SelectTrigger className="flex-1" aria-label={`Tipo da ação ${i + 1}`}>
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -286,10 +349,38 @@ export default function IncidentPlaybooksPage() {
                           ))}
                         </SelectContent>
                       </Select>
+                      {a.type === 'pause_agent' && (
+                        <Select
+                          value={
+                            a.config?.escopo === 'todos'
+                              ? TODOS_OS_AGENTES
+                              : ((a.config?.agent_id as string | undefined) ?? '')
+                          }
+                          onValueChange={(v) => updateAgente(i, v)}
+                        >
+                          <SelectTrigger
+                            className="flex-1"
+                            aria-label={`Agente a pausar na ação ${i + 1}`}
+                          >
+                            <SelectValue placeholder="Qual agente?" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value={TODOS_OS_AGENTES}>
+                              TODOS os agentes no ar
+                            </SelectItem>
+                            {agentes.map((ag) => (
+                              <SelectItem key={ag.id} value={ag.id}>
+                                {ag.name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
                       <Button
                         type="button"
                         size="icon"
                         variant="ghost"
+                        aria-label={`Remover ação ${i + 1}`}
                         onClick={() => removeAction(i)}
                       >
                         <Trash2 className="h-4 w-4" />
@@ -314,6 +405,14 @@ export default function IncidentPlaybooksPage() {
         apenas pelo botão Disparar.
       </p>
 
+      {loadError !== null && (
+        <QueryErrorState
+          error={loadError}
+          title="Não foi possível carregar os playbooks"
+          onRetry={() => void refresh()}
+        />
+      )}
+
       <Tabs defaultValue="playbooks">
         <TabsList>
           <TabsTrigger value="playbooks">
@@ -322,7 +421,7 @@ export default function IncidentPlaybooksPage() {
           </TabsTrigger>
           <TabsTrigger value="runs">
             <Activity className="h-4 w-4 mr-2" />
-            Histórico ({runs.length})
+            Histórico ({runs.length >= runsPedidos ? `últimas ${runs.length}` : runs.length})
           </TabsTrigger>
           <TabsTrigger value="templates">
             <Sparkles className="h-4 w-4 mr-2" />
@@ -333,7 +432,7 @@ export default function IncidentPlaybooksPage() {
         <TabsContent value="playbooks" className="space-y-3">
           {loading ? (
             <p className="text-muted-foreground">Carregando…</p>
-          ) : playbooks.length === 0 ? (
+          ) : playbooks.length === 0 && loadError !== null ? null : playbooks.length === 0 ? (
             <Card>
               <CardContent className="py-12 text-center text-muted-foreground">
                 Nenhum playbook ainda. Crie um do zero ou instale um template.
@@ -361,7 +460,7 @@ export default function IncidentPlaybooksPage() {
                       <div className="flex flex-wrap gap-1 mt-2">
                         {pb.actions.map((a, i) => (
                           <Badge key={i} variant="outline" className="text-meta">
-                            {ACTION_LABELS[a.type]}
+                            {rotuloDaAcao(a)}
                           </Badge>
                         ))}
                       </div>
@@ -369,13 +468,19 @@ export default function IncidentPlaybooksPage() {
                     <div className="flex items-center gap-2">
                       <Switch
                         checked={pb.enabled}
+                        aria-label={`${pb.enabled ? 'Desligar' : 'Ligar'} o playbook ${pb.name}`}
                         onCheckedChange={(v) => handleToggle(pb.id, v)}
                       />
                       <Button size="sm" variant="outline" onClick={() => handleTrigger(pb.id)}>
                         <Play className="h-3 w-3 mr-1" />
                         Disparar
                       </Button>
-                      <Button size="icon" variant="ghost" onClick={() => handleDelete(pb.id)}>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        aria-label={`Excluir o playbook ${pb.name}`}
+                        onClick={() => handleDelete(pb.id)}
+                      >
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
@@ -387,7 +492,9 @@ export default function IncidentPlaybooksPage() {
         </TabsContent>
 
         <TabsContent value="runs" className="space-y-2">
-          {runs.length === 0 ? (
+          {loading ? (
+            <p className="text-muted-foreground">Carregando…</p>
+          ) : runs.length === 0 && loadError !== null ? null : runs.length === 0 ? (
             <Card>
               <CardContent className="py-12 text-center text-muted-foreground">
                 Nenhuma execução ainda.
@@ -433,6 +540,15 @@ export default function IncidentPlaybooksPage() {
               );
             })
           )}
+          {runs.length > 0 && runs.length >= runsPedidos && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void load(runsPedidos + RUNS_POR_VEZ)}
+            >
+              Carregar mais
+            </Button>
+          )}
         </TabsContent>
 
         <TabsContent value="templates" className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -447,7 +563,7 @@ export default function IncidentPlaybooksPage() {
                   <Badge variant="outline">{TRIGGER_LABELS[t.trigger_type]}</Badge>
                   {t.actions.map((a, j) => (
                     <Badge key={j} variant="secondary" className="text-meta">
-                      {ACTION_LABELS[a.type]}
+                      {rotuloDaAcao(a)}
                     </Badge>
                   ))}
                 </div>

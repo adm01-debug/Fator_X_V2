@@ -31,6 +31,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Plus, Trash2, Send, CheckCircle2, RefreshCw } from 'lucide-react';
 import {
   useSlackConfig,
@@ -89,6 +91,9 @@ export default function SlackSettingsPage() {
     config,
     routes,
     loading,
+    configError,
+    routesError,
+    refetch,
     upsertRoute,
     deleteRoute,
     testRoute,
@@ -133,7 +138,15 @@ export default function SlackSettingsPage() {
         description="Envie alertas, notificações de agentes e habilite o bot Nexus dentro do seu workspace Slack."
       />
 
-      {!isConfigured && <SlackOnboardingWizard />}
+      {configError && (
+        <QueryErrorState
+          error={configError}
+          title="Não foi possível ler a conexão com o Slack"
+          onRetry={refetch}
+        />
+      )}
+
+      {!loading && !configError && !isConfigured && <SlackOnboardingWizard />}
 
       {isConfigured && config && (
         <Card>
@@ -201,6 +214,12 @@ export default function SlackSettingsPage() {
             <CardContent>
               {loading ? (
                 <div className="text-body-sm text-muted-foreground">Carregando…</div>
+              ) : routesError ? (
+                <QueryErrorState
+                  error={routesError}
+                  title="Não foi possível ler as rotas"
+                  onRetry={refetch}
+                />
               ) : routes.length === 0 ? (
                 <div className="text-body-sm text-muted-foreground py-8 text-center">
                   Nenhuma rota configurada. Clique em <strong>Nova rota</strong> para começar.
@@ -240,14 +259,22 @@ export default function SlackSettingsPage() {
                         <Button size="sm" variant="ghost" onClick={() => openEdit(route)}>
                           Editar
                         </Button>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => deleteRoute.mutate(route.id)}
-                          disabled={deleteRoute.isPending}
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
+                        <ConfirmDialog
+                          trigger={
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              aria-label="Remover rota"
+                              disabled={deleteRoute.isPending}
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </Button>
+                          }
+                          title="Remover rota?"
+                          description={`Os alertas de "${CATEGORY_LABELS[route.category] ?? route.category}" deixam de ir para ${route.channel_name ? `#${route.channel_name}` : route.channel_id}. Para parar só por um tempo, edite a rota e desligue "Rota ativa".`}
+                          confirmLabel="Remover"
+                          onConfirm={() => deleteRoute.mutate(route.id)}
+                        />
                       </div>
                     </div>
                   ))}

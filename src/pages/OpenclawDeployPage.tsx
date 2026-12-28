@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { QueryErrorState } from "@/components/shared/QueryErrorState";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -56,6 +57,7 @@ export default function OpenclawDeployPage() {
   const {
     data: agents = [],
     isLoading: agentsLoading,
+    error: agentsError,
     refetch: refetchAgents,
   } = useQuery({
     queryKey: ["openclaw-agents"],
@@ -66,6 +68,7 @@ export default function OpenclawDeployPage() {
   const {
     data: skills = [],
     isLoading: skillsLoading,
+    error: skillsError,
     refetch: refetchSkills,
   } = useQuery({
     queryKey: ["openclaw-skills"],
@@ -147,10 +150,10 @@ export default function OpenclawDeployPage() {
             <Activity className="h-3.5 w-3.5" /> Visão Geral
           </TabsTrigger>
           <TabsTrigger value="agents" className="gap-1.5">
-            <Bot className="h-3.5 w-3.5" /> Agents ({agents.length})
+            <Bot className="h-3.5 w-3.5" /> Agents ({agentsError ? "—" : agents.length})
           </TabsTrigger>
           <TabsTrigger value="skills" className="gap-1.5">
-            <Package className="h-3.5 w-3.5" /> Skills ({skills.length})
+            <Package className="h-3.5 w-3.5" /> Skills ({skillsError ? "—" : skills.length})
           </TabsTrigger>
           <TabsTrigger value="console" className="gap-1.5">
             <MessageSquare className="h-3.5 w-3.5" /> Console
@@ -206,6 +209,12 @@ export default function OpenclawDeployPage() {
             <div className="text-center py-12 text-muted-foreground">
               <Loader2 className="h-5 w-5 animate-spin mx-auto mb-2" /> Carregando agents...
             </div>
+          ) : agentsError ? (
+            <QueryErrorState
+              error={agentsError}
+              onRetry={() => void refetchAgents()}
+              title="Não foi possível listar os agents do OpenClaw"
+            />
           ) : agents.length === 0 ? (
             <Card className="bg-card border-border">
               <CardContent className="py-12 text-center text-muted-foreground">
@@ -240,6 +249,12 @@ export default function OpenclawDeployPage() {
             <div className="text-center py-12 text-muted-foreground">
               <Loader2 className="h-5 w-5 animate-spin mx-auto mb-2" /> Carregando skills...
             </div>
+          ) : skillsError ? (
+            <QueryErrorState
+              error={skillsError}
+              onRetry={() => void refetchSkills()}
+              title="Não foi possível listar as skills do OpenClaw"
+            />
           ) : skills.length === 0 ? (
             <Card className="bg-card border-border">
               <CardContent className="py-12 text-center text-muted-foreground">

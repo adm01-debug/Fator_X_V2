@@ -31,7 +31,9 @@ import {
   type AgentSkill,
   type EvolutionReport,
 } from '@/services/agentEvolutionService';
+import { getSkillsByIds } from '@/services/skillsRegistryService';
 import { carimboDoPai } from '@/lib/carimboDoPai';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -84,7 +86,8 @@ type Installed = {
   installed_at: string;
   config_overrides: Record<string, unknown> | null;
   version: number;
-  skill: Skill;
+  /** Nulo quando a skill saiu do catálogo. */
+  skill: Skill | null;
 };
 
 export default function AgentInstalledSkillsPage() {
@@ -109,17 +112,30 @@ export default function AgentInstalledSkillsPage() {
     },
   });
 
-  const { data: installed, isLoading: installedLoading } = useQuery({
+  const {
+    data: installed,
+    isLoading: installedLoading,
+    isError: installedFalhou,
+    error: installedErro,
+    refetch: recarregarInstaladas,
+  } = useQuery({
     queryKey: ['agent_installed_skills', agentId],
     enabled: !!agentId,
     queryFn: async () => {
       const { data, error } = await supabaseExternal
         .from('agent_installed_skills')
-        .select('*, skill:skill_registry(*)')
+        .select('*')
         .eq('agent_id', agentId)
         .order('installed_at', { ascending: false });
       if (error) throw error;
-      return (data ?? []) as unknown as Installed[];
+      // Duas leituras em vez do embed `skill_registry(*)`: não há FK entre as duas tabelas e o
+      // PostgREST recusa a consulta inteira (PGRST200).
+      const ids = (data ?? []).map((d) => d.skill_id).filter((id): id is string => !!id);
+      const porId = new Map((await getSkillsByIds(ids)).map((s) => [s.id, s]));
+      return (data ?? []).map((d) => ({
+        ...d,
+        skill: porId.get(d.skill_id ?? '') ?? null,
+      })) as Installed[];
     },
   });
 
@@ -322,7 +338,7 @@ export default function AgentInstalledSkillsPage() {
           <CardHeader>
             <div className="flex items-center gap-2">
               <Puzzle className="size-5 text-primary" />
-              <CardTitle>Skills instaladas ({installed?.length ?? 0})</CardTitle>
+              <CardTitle>Skills instaladas ({installed?.length ?? '—'})</CardTitle>
             </div>
             <Button size="sm" onClick={() => setBrowseOpen(true)}>
               <Plus className="size-4 mr-2" /> Instalar skill
@@ -330,7 +346,14 @@ export default function AgentInstalledSkillsPage() {
           </CardHeader>
           <CardContent className="space-y-2">
             {installedLoading && <Skeleton className="h-24 w-full" />}
-            {!installedLoading && (installed?.length ?? 0) === 0 && (
+            {installedFalhou && (
+              <QueryErrorState
+                error={installedErro}
+                onRetry={() => void recarregarInstaladas()}
+                title="Não foi possível carregar as skills instaladas"
+              />
+            )}
+            {!installedLoading && !installedFalhou && (installed?.length ?? 0) === 0 && (
               <Alert>
                 <Package className="size-4" />
                 <AlertTitle>Nenhuma skill instalada</AlertTitle>
@@ -346,7 +369,7 @@ export default function AgentInstalledSkillsPage() {
               >
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-semibold">{row.skill?.name ?? '—'}</span>
+                    <span className="font-semibold">{row.skill?.name ?? 'Skill fora do catálogo'}</span>
                     <Badge variant="outline" className="text-meta">
                       v{row.skill?.version}
                     </Badge>

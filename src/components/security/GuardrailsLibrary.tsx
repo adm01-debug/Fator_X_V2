@@ -30,7 +30,7 @@ export function GuardrailsLibrary() {
     refetch,
   } = useQuery({
     queryKey: ['guardrail_policies'],
-    queryFn: listGuardrailPolicies,
+    queryFn: async () => listGuardrailPolicies(await getWorkspaceId()),
   });
   const erroConsulta = error;
   const recarregar = refetch;
@@ -85,10 +85,11 @@ export function GuardrailsLibrary() {
       const wsId = await getWorkspaceId();
       await Promise.all(presets.map((p) => installGuardrailPreset(p, wsId)));
       toast.success(`${presets.length} guardrails instalados`);
-      qc.invalidateQueries({ queryKey: ['guardrail_policies'] });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Erro ao instalar pacote');
     }
+    // Também na falha: parte do pacote pode ter entrado.
+    qc.invalidateQueries({ queryKey: ['guardrail_policies'] });
   };
 
   const totalInstalled = installedPresetIds.size;

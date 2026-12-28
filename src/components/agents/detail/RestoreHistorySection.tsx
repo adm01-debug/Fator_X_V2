@@ -192,16 +192,11 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
 
   // versions vem ordenado do mais recente para o mais antigo. A versão
   // imediatamente posterior na lista (índice maior) é a "pré-rollback".
-  const entries = useMemo<RestoreEntry[]>(() => {
+  const todasEntradas = useMemo<RestoreEntry[]>(() => {
     const result: RestoreEntry[] = [];
     versions.forEach((v, idx) => {
       const meta = extractRestoreMeta(v);
       if (!meta) return;
-
-      // Aplicar filtro
-      if (filter === 'prompt' && !meta.options.copyPrompt) return;
-      if (filter === 'tools' && !meta.options.copyTools) return;
-      if (filter === 'model' && !meta.options.copyModel) return;
 
       result.push({
         versionId: v.id,
@@ -214,7 +209,18 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
     return result.sort(
       (a, b) => new Date(b.meta.restored_at).getTime() - new Date(a.meta.restored_at).getTime(),
     );
-  }, [versions, filter]);
+  }, [versions]);
+
+  const entries = useMemo(
+    () =>
+      todasEntradas.filter(({ meta }) => {
+        if (filter === 'prompt') return meta.options.copyPrompt;
+        if (filter === 'tools') return meta.options.copyTools;
+        if (filter === 'model') return meta.options.copyModel;
+        return true;
+      }),
+    [todasEntradas, filter],
+  );
 
   // A "versão atual" é sempre a primeira (mais recente) — usada como base do
   // merge ao desfazer, garantindo que campos não restaurados sejam preservados.
@@ -340,7 +346,8 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
     },
   });
 
-  if (entries.length === 0) return null;
+  // Sem rollback nenhum o card não aparece; filtro sem resultado mantém o cabeçalho e os filtros.
+  if (todasEntradas.length === 0) return null;
 
   const nextVersionNumber = (currentVersion?.version ?? 0) + 1;
 

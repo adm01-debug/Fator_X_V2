@@ -43,6 +43,7 @@ import { GuardrailsSimulator } from '@/components/security/GuardrailsSimulator';
 import { OpenclawEventsPanel } from '@/components/security/OpenclawEventsPanel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 interface ApiKey {
   id: string;
@@ -58,6 +59,7 @@ function ApiKeysPanel() {
   const [newKeyName, setNewKeyName] = useState('');
   const [creating, setCreating] = useState(false);
   const [newRawKey, setNewRawKey] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<unknown>(null);
 
   useEffect(() => {
     loadKeys();
@@ -66,8 +68,9 @@ function ApiKeysPanel() {
   async function loadKeys() {
     try {
       setKeys((await listApiKeys()) as ApiKey[]);
-    } catch {
-      /* table might not exist */
+      setLoadError(null);
+    } catch (e) {
+      setLoadError(e);
     }
     setLoading(false);
   }
@@ -87,14 +90,11 @@ function ApiKeysPanel() {
     setCreating(false);
   }
 
+  // Sem catch de propósito: o DangerousActionDialog avisa o usuário e grava a auditoria com o
+  // resultado real (sucesso só quando a revogação resolve).
   async function handleRevoke(id: string) {
-    try {
-      await revokeApiKey(id);
-      await loadKeys();
-      toast.success('API Key revogada');
-    } catch {
-      toast.error('Falha ao revogar');
-    }
+    await revokeApiKey(id);
+    await loadKeys();
   }
 
   return (
@@ -112,7 +112,7 @@ function ApiKeysPanel() {
           </div>
         </div>
         <Badge variant="secondary" className="bg-primary/5 text-primary border-none px-3 font-bold">
-          {keys.length} Ativas
+          {loadError !== null ? 'Sem leitura' : `${keys.filter((k) => k.is_active).length} Ativas`}
         </Badge>
       </div>
 
@@ -171,6 +171,15 @@ function ApiKeysPanel() {
         <div className="flex justify-center py-10">
           <Loader2 className="w-8 h-8 animate-spin text-primary/20" />
         </div>
+      ) : loadError !== null ? (
+        <QueryErrorState
+          error={loadError}
+          title="Não foi possível carregar as chaves"
+          onRetry={() => {
+            setLoading(true);
+            void loadKeys();
+          }}
+        />
       ) : keys.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-12 bg-secondary/10 border border-dashed border-border/40 rounded-2xl text-center">
           <Terminal className="w-10 h-10 text-muted-foreground/30 mb-3" />

@@ -8,6 +8,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { listEnvironments, createEnvironment, deleteEnvironment } from "@/services/settingsService";
 import { getWorkspaceId } from "@/lib/agentService";
 import { environmentSchema } from "@/lib/validations/agentSchema";
+import { mensagemErro } from '@/lib/postgrestAvailability';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export function EnvironmentsManager() {
@@ -29,12 +30,17 @@ export function EnvironmentsManager() {
     const result = environmentSchema.safeParse({ name: newEnvName });
     if (!result.success) { toast.error(result.error.errors[0]?.message || 'Nome inválido'); return; }
     setCreating(true);
-    const wsId = await getWorkspaceId();
-    await createEnvironment(wsId, newEnvName);
-    setNewEnvName('');
-    setCreating(false);
-    queryClient.invalidateQueries({ queryKey: ['environments'] });
-    toast.success('Ambiente criado');
+    try {
+      const wsId = await getWorkspaceId();
+      await createEnvironment(wsId, newEnvName);
+      setNewEnvName('');
+      queryClient.invalidateQueries({ queryKey: ['environments'] });
+      toast.success('Ambiente criado');
+    } catch (e) {
+      toast.error(`Não foi possível criar o ambiente: ${mensagemErro(e)}`);
+    } finally {
+      setCreating(false);
+    }
   };
 
   const handleDelete = async (id: string) => {

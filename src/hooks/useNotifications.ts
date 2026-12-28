@@ -13,6 +13,7 @@ import {
   type NotificationPayload,
 } from '@/services/notificationEngineService';
 import { useAuth } from '@/contexts/AuthContext';
+import { toast } from 'sonner';
 
 export function useNotifications(pollIntervalMs: number = 30000) {
   const [notifications, setNotifications] = useState<NotificationPayload[]>([]);
@@ -54,7 +55,12 @@ export function useNotifications(pollIntervalMs: number = 30000) {
   }, [refresh, pollIntervalMs]);
 
   const markOneRead = useCallback(async (id: string) => {
-    await markRead(id);
+    try {
+      await markRead(id);
+    } catch {
+      toast.error('Não foi possível marcar a notificação como lida');
+      return;
+    }
     setNotifications((prev) =>
       prev.map((n) =>
         n.id === id ? { ...n, status: 'read' as const, read_at: new Date().toISOString() } : n,

@@ -66,6 +66,21 @@ import { toast } from 'sonner';
 import { useAvisoNotificacao } from '@/hooks/useAvisoNotificacao';
 import type { DbRow } from '@/types/dbRow';
 
+/** Taxa de sucesso e latência das execuções lidas; nulo quando não há o que medir. */
+function resumirSaude(traces: AgentTrace[]): {
+  taxaDeSucesso: number | null;
+  latenciaMedia: number | null;
+} {
+  const latencias = traces.flatMap((t) => (t.latency_ms === null ? [] : [t.latency_ms]));
+  const falhas = traces.filter((t) => t.level === 'error').length;
+  return {
+    taxaDeSucesso: traces.length ? ((traces.length - falhas) / traces.length) * 100 : null,
+    latenciaMedia: latencias.length
+      ? latencias.reduce((soma, ms) => soma + ms, 0) / latencias.length
+      : null,
+  };
+}
+
 export default function AgentDetailPage() {
   const aviso = useAvisoNotificacao();
   const { id } = useParams();
@@ -85,6 +100,15 @@ export default function AgentDetailPage() {
     queryFn: () => getAgentById(id!),
     enabled: !!id,
   });
+
+  // Mesma consulta de `AgentRichMetrics`: os números do topo e os do painel saem da mesma amostra.
+  const { data: amostra, isError: amostraFalhou } = useQuery({
+    queryKey: ['agent_traces_rich', id],
+    queryFn: () => getAgentDetailTraces(id!, 200),
+    enabled: !!id,
+  });
+  const saude = useMemo(() => resumirSaude(amostra ?? []), [amostra]);
+  const semDado = amostraFalhou ? 'Falha na leitura' : amostra ? 'Sem medição' : '…';
 
   // Abre o diálogo sem rodar — o usuário decide o prompt e dispara dentro do modal.
   const handleOpenSimulator = () => {
@@ -224,21 +248,25 @@ export default function AgentDetailPage() {
         <div className="flex items-center gap-6 border-l border-border/50 pl-6 hidden md:flex">
           <div className="text-center">
             <p className="text-meta text-muted-foreground uppercase font-bold tracking-wider mb-1">
-              Health Score
+              Taxa de sucesso
             </p>
-            <p className="text-xl font-bold text-nexus-emerald">98%</p>
+            <p className="text-xl font-bold text-nexus-emerald">
+              {saude.taxaDeSucesso === null ? semDado : `${saude.taxaDeSucesso.toFixed(1)}%`}
+            </p>
           </div>
           <div className="text-center">
             <p className="text-meta text-muted-foreground uppercase font-bold tracking-wider mb-1">
-              Uptime
+              Execuções lidas
             </p>
-            <p className="text-xl font-bold text-nexus-blue">99.9%</p>
+            <p className="text-xl font-bold text-nexus-blue">{amostra ? amostra.length : semDado}</p>
           </div>
           <div className="text-center">
             <p className="text-meta text-muted-foreground uppercase font-bold tracking-wider mb-1">
-              Avg Latency
+              Latência média
             </p>
-            <p className="text-xl font-bold text-foreground">145ms</p>
+            <p className="text-xl font-bold text-foreground">
+              {saude.latenciaMedia === null ? semDado : `${Math.round(saude.latenciaMedia)}ms`}
+            </p>
           </div>
         </div>
       </div>

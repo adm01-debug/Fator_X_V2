@@ -134,10 +134,10 @@ export default function ObservabilityOTelPage() {
           color="text-nexus-emerald"
         />
         <MetricCard
-          label="Active Traces"
+          label="Traces recentes"
           value={tracesFailed || tracesLoading ? '—' : traces.length.toString()}
           icon={Activity}
-          subLabel="Buffer Live"
+          subLabel="Últimos lidos, até 30"
           color="text-primary"
         />
         <MetricCard

@@ -12,6 +12,7 @@ import { Bot, Copy, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { AgentKnowledgePanel } from '@/components/agent-builder/AgentKnowledgePanel';
 import { AssistenteAgent } from '@/components/assistant/AssistenteAgent';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -34,6 +35,8 @@ export default function PortalAgentePage() {
   const {
     data: agentes,
     isLoading,
+    isError,
+    error,
     refetch,
     isFetching,
   } = useQuery({
@@ -109,7 +112,14 @@ export default function PortalAgentePage() {
           </CardHeader>
           <CardContent className="space-y-2">
             {isLoading && <p className="text-body-sm text-muted-foreground">Carregando…</p>}
-            {!isLoading && publicados.length === 0 && (
+            {isError && (
+              <QueryErrorState
+                error={error}
+                onRetry={() => refetch()}
+                title="Não foi possível carregar os agentes"
+              />
+            )}
+            {!isLoading && !isError && publicados.length === 0 && (
               <p className="text-body-sm text-muted-foreground">
                 Nenhum agente publicado neste workspace. Publique um agente para ele aparecer aqui.
               </p>
@@ -135,6 +145,8 @@ export default function PortalAgentePage() {
         <div className="space-y-3">
           {agenteAtual ? (
             <AssistenteAgent
+              // Outra instância por agente e sistema: a conversa e o custo são de cada um.
+              key={`${agenteAtual.id}-${sistema}`}
               agente={agenteAtual.id}
               sistemaOrigem={sistema}
               contexto={{ tela: 'portal/agente', agente: agenteAtual.name }}

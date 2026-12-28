@@ -22,6 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { useToast } from '@/hooks/use-toast';
 import { CadenceStepsEditor } from '@/components/crm/CadenceStepsEditor';
 import { Play, PlayCircle, Plus, StopCircle } from 'lucide-react';
@@ -182,6 +183,12 @@ export function CadencesPanel() {
 
       {cadencesQuery.isLoading ? (
         <Skeleton className="h-48 w-full" />
+      ) : cadencesQuery.isError ? (
+        <QueryErrorState
+          error={cadencesQuery.error}
+          title="Não foi possível carregar as cadências"
+          onRetry={() => void cadencesQuery.refetch()}
+        />
       ) : cadences.length === 0 ? (
         <Card>
           <CardContent className="p-6 text-body-sm text-muted-foreground">
@@ -262,6 +269,14 @@ export function CadencesPanel() {
                   </CardHeader>
                   <CardContent className="space-y-2">
                     {enrollmentsQuery.isLoading && <Skeleton className="h-24 w-full" />}
+                    {enrollmentsQuery.isError && (
+                      <QueryErrorState
+                        variant="inline"
+                        error={enrollmentsQuery.error}
+                        title="Não foi possível carregar as inscrições"
+                        onRetry={() => void enrollmentsQuery.refetch()}
+                      />
+                    )}
                     {(enrollmentsQuery.data ?? []).map((enrollment) => (
                       <div
                         key={enrollment.id}
@@ -299,7 +314,7 @@ export function CadencesPanel() {
                         )}
                       </div>
                     ))}
-                    {!enrollmentsQuery.isLoading && (enrollmentsQuery.data ?? []).length === 0 && (
+                    {enrollmentsQuery.data?.length === 0 && (
                       <p className="text-body-sm text-muted-foreground">
                         Nenhuma inscrição nesta cadência.
                       </p>

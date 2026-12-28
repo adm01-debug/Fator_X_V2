@@ -62,6 +62,11 @@ export default function SuperCerebroPage() {
 
   const commands = useMemo<CommandItem[]>(() => {
     const go = (tab: string): CommandItem["run"] => () => setActiveTab(tab);
+    // O painel Studio só existe na aba Workspace.
+    const studio = (aba: Parameters<typeof setStudioTab>[0]): CommandItem["run"] => () => {
+      setActiveTab("workspace");
+      setStudioTab(aba);
+    };
     const list: CommandItem[] = [
       { id: "goto.workspace", label: "Ir para Workspace", group: "Navegação", icon: NotebookPen, run: go("workspace"), shortcut: "1" },
       { id: "goto.canvas", label: "Ir para Canvas (whiteboard)", group: "Navegação", icon: LayoutDashboard, run: go("canvas") },
@@ -88,18 +93,18 @@ export default function SuperCerebroPage() {
           toast.error(e instanceof Error ? e.message : "Falha ao criar nota");
         }
       } },
-      { id: "studio.properties", label: "Studio: Properties (frontmatter)", group: "IA", icon: Settings2, run: () => setStudioTab("properties") },
-      { id: "studio.backlinks", label: "Studio: Backlinks", group: "IA", icon: FileText, run: () => setStudioTab("backlinks") },
-      { id: "studio.unlinked", label: "Studio: Menções não linkadas", group: "IA", icon: Link2Off, run: () => setStudioTab("unlinked") },
-      { id: "studio.outline", label: "Studio: Outline (sumário)", group: "IA", icon: FileText, run: () => setStudioTab("outline") },
-      { id: "studio.graph", label: "Studio: Grafo local", group: "IA", icon: Network, run: () => setStudioTab("graph") },
-      { id: "studio.tagsGlobal", label: "Studio: Tags do notebook", group: "IA", icon: Hash, run: () => setStudioTab("tagsGlobal") },
-      { id: "studio.ai", label: "Studio: IA (resumo, Q&A)", group: "IA", icon: Sparkles, run: () => setStudioTab("studio") },
-      { id: "studio.podcast", label: "Studio: Podcast", group: "IA", icon: Mic, run: () => setStudioTab("podcast") },
-      { id: "studio.versions", label: "Studio: Histórico de versões", group: "IA", icon: History, run: () => setStudioTab("versions") },
-      { id: "studio.templates", label: "Studio: Templates de nota", group: "IA", icon: FileStack, run: () => setStudioTab("templates") },
-      { id: "studio.related", label: "Studio: Notas similares", group: "IA", icon: Zap, run: () => setStudioTab("related") },
-      { id: "studio.sketch", label: "Studio: Sketch (desenho livre)", group: "IA", icon: FileText, keywords: "excalidraw draw canvas rabisco", run: () => setStudioTab("sketch") },
+      { id: "studio.properties", label: "Studio: Properties (frontmatter)", group: "IA", icon: Settings2, run: studio("properties") },
+      { id: "studio.backlinks", label: "Studio: Backlinks", group: "IA", icon: FileText, run: studio("backlinks") },
+      { id: "studio.unlinked", label: "Studio: Menções não linkadas", group: "IA", icon: Link2Off, run: studio("unlinked") },
+      { id: "studio.outline", label: "Studio: Outline (sumário)", group: "IA", icon: FileText, run: studio("outline") },
+      { id: "studio.graph", label: "Studio: Grafo local", group: "IA", icon: Network, run: studio("graph") },
+      { id: "studio.tagsGlobal", label: "Studio: Tags do notebook", group: "IA", icon: Hash, run: studio("tagsGlobal") },
+      { id: "studio.ai", label: "Studio: IA (resumo, Q&A)", group: "IA", icon: Sparkles, run: studio("studio") },
+      { id: "studio.podcast", label: "Studio: Podcast", group: "IA", icon: Mic, run: studio("podcast") },
+      { id: "studio.versions", label: "Studio: Histórico de versões", group: "IA", icon: History, run: studio("versions") },
+      { id: "studio.templates", label: "Studio: Templates de nota", group: "IA", icon: FileStack, run: studio("templates") },
+      { id: "studio.related", label: "Studio: Notas similares", group: "IA", icon: Zap, run: studio("related") },
+      { id: "studio.sketch", label: "Studio: Sketch (desenho livre)", group: "IA", icon: FileText, keywords: "excalidraw draw canvas rabisco", run: studio("sketch") },
       {
         id: "note.daily",
         label: "Abrir Daily Note (hoje)",

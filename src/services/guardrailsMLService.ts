@@ -21,6 +21,8 @@ export interface GuardrailResponse {
   request_id?: string;
   latency_ms?: number;
   score_average?: number;
+  /** Camadas que rodaram só com regras, sem o modelo. */
+  degraded?: string[];
 }
 
 export async function checkInput(text: string): Promise<GuardrailResponse> {

@@ -4,6 +4,7 @@
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
+import { buscarEmPaginas } from '@/services/buscarEmPaginas';
 
 export interface AgentSummary {
   id: string;
@@ -48,15 +49,36 @@ export async function listAgentsForDashboard(): Promise<AgentSummary[]> {
 export async function getUsageInRange(days: number): Promise<UsageRecord[]> {
   const fromDate = new Date();
   fromDate.setDate(fromDate.getDate() - days);
-  const { data, error } = await supabaseExternal
-    .from('agent_usage')
-    .select('*')
-    .gte('date', fromDate.toISOString().split('T')[0]);
-  if (error) {
-    logger.error('Failed to fetch usage range', { days, error: error.message });
+  try {
+    const { linhas } = await buscarEmPaginas((inicio, fim) =>
+      supabaseExternal
+        .from('agent_usage')
+        .select('*')
+        .gte('date', fromDate.toISOString().split('T')[0])
+        .order('id', { ascending: true })
+        .range(inicio, fim),
+    );
+    return linhas as UsageRecord[];
+  } catch (error) {
+    logger.error('Failed to fetch usage range', { days, error: (error as { message?: string })?.message });
     throw error;
   }
-  return (data ?? []) as UsageRecord[];
+}
+
+/**
+ * Uso entre duas datas (`yyyy-MM-dd`, inclusive). Serve ao "vs anterior" dos gráficos.
+ */
+export async function getUsageBetween(de: string, ate: string): Promise<UsageRecord[]> {
+  const { linhas } = await buscarEmPaginas((inicio, fim) =>
+    supabaseExternal
+      .from('agent_usage')
+      .select('date, total_cost_usd, requests, avg_latency_ms, tokens_input, tokens_output')
+      .gte('date', de)
+      .lte('date', ate)
+      .order('id', { ascending: true })
+      .range(inicio, fim),
+  );
+  return linhas;
 }
 
 /**
@@ -89,6 +111,36 @@ export async function getUnresolvedAlerts(limit = 5) {
     throw error;
   }
   return data ?? [];
+}
+
+/** Total de alertas em aberto: a lista do banner traz só os mais recentes. */
+export async function countUnresolvedAlerts(): Promise<number> {
+  const { count, error } = await supabaseExternal
+    .from('alerts')
+    .select('id', { count: 'exact', head: true })
+    .eq('is_resolved', false);
+  if (error) {
+    logger.error('Failed to count unresolved alerts', { error: error.message });
+    throw error;
+  }
+  return count ?? 0;
+}
+
+/** Quantos traces houve no período e quantos deles são erro. */
+export async function countTraceErrors(horas = 24): Promise<{ total: number; erros: number }> {
+  const desde = new Date(Date.now() - horas * 3_600_000).toISOString();
+  const contar = () =>
+    supabaseExternal
+      .from('agent_traces')
+      .select('id', { count: 'exact', head: true })
+      .gte('created_at', desde);
+  const [total, erros] = await Promise.all([contar(), contar().in('level', ['error', 'critical'])]);
+  const falha = total.error ?? erros.error;
+  if (falha) {
+    logger.error('Failed to count traces', { error: falha.message });
+    throw falha;
+  }
+  return { total: total.count ?? 0, erros: erros.count ?? 0 };
 }
 
 /**

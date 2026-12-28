@@ -13,6 +13,7 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { useWorkspaceId } from '@/hooks/use-data';
 import { carimboDoInquilino } from '@/lib/inquilino';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -53,13 +54,20 @@ function isValidIp(input: string): boolean {
 }
 
 export default function IPWhitelistPage() {
-  const { data: workspaceId } = useWorkspaceId();
+  const workspace = useWorkspaceId();
+  const workspaceId = workspace.data;
   const qc = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [ip, setIp] = useState('');
   const [label, setLabel] = useState('');
 
-  const { data: entries, isLoading } = useQuery({
+  const {
+    data: entries,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['ip_whitelist', workspaceId],
     enabled: !!workspaceId,
     queryFn: async () => {
@@ -98,11 +106,13 @@ export default function IPWhitelistPage() {
 
   const toggle = useMutation({
     mutationFn: async ({ id, active }: { id: string; active: boolean }) => {
-      const { error } = await supabaseExternal
+      const { data, error } = await supabaseExternal
         .from('ip_whitelist')
         .update({ is_active: active })
-        .eq('id', id);
+        .eq('id', id)
+        .select('id');
       if (error) throw error;
+      if (!data?.length) throw new Error('Você não tem permissão para alterar este IP');
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['ip_whitelist'] }),
     onError: (e: Error) => toast.error(e.message),
@@ -132,6 +142,8 @@ export default function IPWhitelistPage() {
     const cidrs = entries?.filter((e) => e.ip_address.includes('/')).length ?? 0;
     return { total, active, cidrs };
   }, [entries]);
+  const falhou = isError || workspace.isError;
+  const medido = (valor: number) => (entries && !falhou ? valor : '—');
 
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
@@ -140,13 +152,22 @@ export default function IPWhitelistPage() {
         description="Restrinja o acesso administrativo do workspace a endereços IP e blocos CIDR confiáveis."
       />
 
-      {stats.total === 0 && !isLoading && (
+      {falhou && (
+        <QueryErrorState
+          error={error ?? workspace.error}
+          onRetry={() => void (workspace.isError ? workspace.refetch() : refetch())}
+          title="Não foi possível carregar a whitelist"
+        />
+      )}
+
+      {entries && !falhou && stats.active === 0 && (
         <Alert>
           <Info className="size-4" />
           <AlertTitle>Whitelist desativada</AlertTitle>
           <AlertDescription>
-            Nenhum IP cadastrado — o acesso está aberto a qualquer origem. Adicione pelo menos um IP
-            confiável para ativar a proteção.
+            {stats.total === 0
+              ? 'Nenhum IP cadastrado — o acesso está aberto a qualquer origem. Adicione pelo menos um IP confiável para ativar a proteção.'
+              : 'Todos os IPs cadastrados estão inativos — o acesso está aberto a qualquer origem. Ative pelo menos um para a proteção voltar a valer.'}
           </AlertDescription>
         </Alert>
       )}
@@ -156,21 +177,21 @@ export default function IPWhitelistPage() {
           <CardHeader className="pb-2">
             <CardTitle className="text-body-sm text-muted-foreground">Entradas totais</CardTitle>
           </CardHeader>
-          <CardContent className="text-3xl font-bold">{stats.total}</CardContent>
+          <CardContent className="text-3xl font-bold">{medido(stats.total)}</CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-body-sm text-muted-foreground">Ativas</CardTitle>
           </CardHeader>
           <CardContent className="text-3xl font-bold text-nexus-emerald">
-            {stats.active}
+            {medido(stats.active)}
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-body-sm text-muted-foreground">Blocos CIDR</CardTitle>
           </CardHeader>
-          <CardContent className="text-3xl font-bold">{stats.cidrs}</CardContent>
+          <CardContent className="text-3xl font-bold">{medido(stats.cidrs)}</CardContent>
         </Card>
       </div>
 

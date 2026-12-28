@@ -1,6 +1,7 @@
 import { logger } from '@/lib/logger';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Input } from '@/components/ui/input';
 import {
   Bot,
@@ -21,7 +22,7 @@ import {
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { useState, useCallback, useRef, useMemo } from 'react';
+import { useState, useCallback, useEffect, useRef, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { listAgents, cloneAgent, autoTagAgent } from '@/lib/agentService';
 import { useAgents } from '@/hooks/use-data';
@@ -86,11 +87,22 @@ export default function AgentsPage() {
   // useAgents available for cross-component data sharing
   const { data: _allAgentsCache } = useAgents();
 
-  const { data: agents = [], isLoading } = useQuery({
+  const {
+    data: agents = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['agents', statusFilter],
     queryFn: () => listAgents(statusFilter),
     enabled: !!user,
   });
+
+  // Ação em lote só vale para o que está na tela: outro filtro, outra seleção.
+  useEffect(() => {
+    setSelectedIds(new Set());
+  }, [statusFilter, search]);
 
   const filtered = useMemo(
     () =>
@@ -480,6 +492,12 @@ export default function AgentsPage() {
             Entrar
           </Button>
         </div>
+      ) : isError && agents.length === 0 ? (
+        <QueryErrorState
+          error={error}
+          onRetry={() => void refetch()}
+          title="Não foi possível carregar os agentes"
+        />
       ) : sorted.length === 0 ? (
         <SharedEmptyState
           icon={search || statusFilter !== 'all' ? Search : Bot}

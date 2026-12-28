@@ -127,12 +127,19 @@ describe('securityService', () => {
 
   describe('revokeApiKey', () => {
     it('faz soft-revoke via is_active=false, nunca DELETE (preserva auditoria)', async () => {
+      ext.setTableResult('api_keys', { data: [{ id: 'key-1' }], error: null });
       const { revokeApiKey } = await import('@/services/securityService');
       await revokeApiKey('key-1');
 
       expect(ext.calls.update).toHaveBeenCalledWith({ is_active: false });
       expect(ext.calls.eq).toHaveBeenCalledWith('id', 'key-1');
       expect(ext.calls.delete).not.toHaveBeenCalled();
+    });
+
+    it('nenhuma linha alterada é falha, não revogação', async () => {
+      ext.setTableResult('api_keys', { data: [], error: null });
+      const { revokeApiKey } = await import('@/services/securityService');
+      await expect(revokeApiKey('key-1')).rejects.toThrow('não foi revogada');
     });
   });
 

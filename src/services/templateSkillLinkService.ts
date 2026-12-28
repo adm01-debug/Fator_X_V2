@@ -1399,7 +1399,7 @@ export async function fetchRecentCurationsPage(
 
   if (error) {
     logger.error('fetchRecentCurations failed', { error: error.message, filtro });
-    return { days: [], nextCursor: null };
+    throw new Error(error.message);
   }
 
   const rows = (data ?? []) as unknown as RecentCurationRow[];

@@ -141,7 +141,7 @@ export function VersionDiffDialog({ open, onOpenChange, versions, agentId }: Pro
     if (!agentId) return;
     setRestoring(true);
     try {
-      const { error } = await supabaseExternal
+      const { data, error } = await supabaseExternal
         .from('agents')
         .update({
           model: version.model,
@@ -149,8 +149,11 @@ export function VersionDiffDialog({ open, onOpenChange, versions, agentId }: Pro
           mission: version.mission,
           config: version.config as unknown as Json,
         })
-        .eq('id', agentId);
+        .eq('id', agentId)
+        .select('id');
       if (error) throw error;
+      // A RLS filtra a linha sem devolver erro: zero linhas = nada restaurado.
+      if (!data?.length) throw new Error('Você não tem permissão para alterar este agente');
       toast.success(`Restaurado para v${version.version}`);
       queryClient.invalidateQueries({ queryKey: ['agent', agentId] });
       queryClient.invalidateQueries({ queryKey: ['agents'] });

@@ -16,6 +16,7 @@ import {
   type DocumentIngestion,
 } from '@/services/documentIngestionService';
 import { NotebookSelector } from './NotebookSelector';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { useCerebroStore } from '@/stores/cerebroStore';
 import { DocumentChunkingDialog } from './DocumentChunkingDialog';
 import { IngestionHistoryDialog } from './IngestionHistoryDialog';
@@ -45,19 +46,39 @@ export function DocumentUploadTab() {
   const [ingestions, setIngestions] = useState<DocumentIngestion[]>([]);
   const [loading, setLoading] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
+  const [carregandoLista, setCarregandoLista] = useState(true);
+  const [erroLista, setErroLista] = useState<unknown>(null);
+  const [tentativa, setTentativa] = useState(0);
 
   useEffect(() => {
+    let vivo = true;
+    setCarregandoLista(true);
     (async () => {
       const { data } = await supabase.auth.getUser();
-      setUserId(data.user?.id ?? null);
-      const rows = await listIngestions(activeNotebookId ?? undefined).catch(() => []);
-      setIngestions(rows);
+      if (vivo) setUserId(data.user?.id ?? null);
+      try {
+        const rows = await listIngestions(activeNotebookId ?? undefined);
+        if (!vivo) return;
+        setIngestions(rows);
+        setErroLista(null);
+      } catch (e) {
+        if (!vivo) return;
+        setIngestions([]);
+        setErroLista(e);
+      } finally {
+        if (vivo) setCarregandoLista(false);
+      }
     })();
-  }, [activeNotebookId]);
+    return () => {
+      vivo = false;
+    };
+  }, [activeNotebookId, tentativa]);
 
   useEffect(() => {
     if (!userId) return;
     const unsub = subscribeIngestions(userId, (row) => {
+      // O canal é do usuário; a lista é do notebook aberto.
+      if (!row.id || (activeNotebookId && row.collection_id !== activeNotebookId)) return;
       setIngestions((prev) => {
         const idx = prev.findIndex((r) => r.id === row.id);
         if (idx === -1) return [row, ...prev];
@@ -67,7 +88,7 @@ export function DocumentUploadTab() {
       });
     });
     return unsub;
-  }, [userId]);
+  }, [userId, activeNotebookId]);
 
   const handleFiles = useCallback(async (files: File[]) => {
     if (!activeNotebookId) {
@@ -157,7 +178,11 @@ export function DocumentUploadTab() {
           <CardTitle className="text-title-sm">Histórico de ingestões</CardTitle>
         </CardHeader>
         <CardContent>
-          {empty ? (
+          {erroLista ? (
+            <QueryErrorState error={erroLista} onRetry={() => setTentativa((n) => n + 1)} />
+          ) : empty && carregandoLista ? (
+            <div className="py-10 text-center text-muted-foreground text-meta">Carregando…</div>
+          ) : empty ? (
             <div className="py-10 text-center text-muted-foreground text-meta">
               Nenhum documento ingerido ainda.
             </div>

@@ -11,7 +11,8 @@ import {
 import { EmptyState } from '@/components/shared/EmptyState';
 import { Button } from '@/components/ui/button';
 import { Users, Plus } from 'lucide-react';
-import type { CrmContact, CrmCompany } from '@/services/crmService';
+import { useQuery } from '@tanstack/react-query';
+import { listCompanyNames, type CrmContact, type CrmCompany } from '@/services/crmService';
 
 interface ContactsTableProps {
   contacts: CrmContact[];
@@ -29,6 +30,20 @@ export function ContactsTable({
   onCreate,
 }: ContactsTableProps) {
   const companyName = new Map(companies.map((c) => [c.id, c.name]));
+  // `companies` chega filtrada pela busca da tela: o nome que faltar é buscado pelo id.
+  const faltando = [
+    ...new Set(contacts.flatMap((c) => (c.company_id ? [c.company_id] : []))),
+  ]
+    .filter((id) => !companyName.has(id))
+    .sort();
+  const nomes = useQuery({
+    queryKey: ['crm', 'company-names', faltando],
+    queryFn: () => listCompanyNames(faltando),
+    enabled: faltando.length > 0,
+    staleTime: 60_000,
+  });
+  for (const c of nomes.data ?? []) companyName.set(c.id, c.name);
+  const semNome = nomes.isLoading ? 'Carregando…' : nomes.isError ? 'Não carregou' : 'Sem acesso';
 
   if (isLoading) {
     return (
@@ -45,7 +60,7 @@ export function ContactsTable({
       <EmptyState
         icon={Users}
         title="Nenhum contato cadastrado"
-        description="Cadastre manualmente ou crie pela automação de CRM (gatilho crm_event) para popular a base."
+        description="O cadastro de contato vem do Singu, e essa sincronização ainda não está ligada. A automação de CRM (gatilho crm_event) também traz registros."
         actionLabel={onCreate ? 'Novo contato' : undefined}
         onAction={onCreate}
       />
@@ -87,7 +102,7 @@ export function ContactsTable({
               >
                 <TableCell className="font-medium">{contact.full_name}</TableCell>
                 <TableCell className="text-muted-foreground">
-                  {contact.company_id ? (companyName.get(contact.company_id) ?? '—') : '—'}
+                  {contact.company_id ? (companyName.get(contact.company_id) ?? semNome) : '—'}
                 </TableCell>
                 <TableCell className="text-muted-foreground">{contact.job_title ?? '—'}</TableCell>
                 <TableCell className="text-muted-foreground">{contact.email ?? '—'}</TableCell>

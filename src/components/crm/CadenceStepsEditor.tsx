@@ -92,6 +92,12 @@ export function CadenceStepsEditor({ cadenceId }: CadenceStepsEditorProps) {
       invalidate();
       toast({ title: 'Passo removido' });
     },
+    onError: (error: unknown) =>
+      toast({
+        title: 'Falha ao remover passo',
+        description: error instanceof Error ? error.message : String(error),
+        variant: 'destructive',
+      }),
   });
 
   if (stepsQuery.isLoading) {

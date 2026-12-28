@@ -55,10 +55,12 @@ export function TwoFactorChallenge({ open, onCancel, onVerified }: Props) {
         setError('Código inválido ou expirado.');
         return;
       }
-      if (row.used_backup) {
-        setLowBackup(Number(row.remaining_backup ?? 0) <= 2);
-      }
       setCode('');
+      // `onVerified` sai desta tela: com poucos códigos, espera a pessoa ler o aviso.
+      if (row.used_backup && Number(row.remaining_backup ?? 0) <= 2) {
+        setLowBackup(true);
+        return;
+      }
       onVerified();
     } finally {
       busyRef.current = false;
@@ -90,7 +92,7 @@ export function TwoFactorChallenge({ open, onCancel, onVerified }: Props) {
             value={code}
             onChange={(e) => setCode(e.target.value.toUpperCase())}
             onKeyDown={(e) => {
-              if (e.key === 'Enter') void submit();
+              if (e.key === 'Enter' && !lowBackup) void submit();
             }}
             placeholder="000000 ou código de recuperação"
             className="text-center font-mono tracking-widest"
@@ -110,13 +112,19 @@ export function TwoFactorChallenge({ open, onCancel, onVerified }: Props) {
             <Button variant="ghost" onClick={onCancel} className="flex-1">
               Sair
             </Button>
-            <Button
-              onClick={() => void submit()}
-              disabled={busy || code.trim().length < 6}
-              className="flex-1"
-            >
-              {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Verificar'}
-            </Button>
+            {lowBackup ? (
+              <Button onClick={onVerified} className="flex-1">
+                Continuar
+              </Button>
+            ) : (
+              <Button
+                onClick={() => void submit()}
+                disabled={busy || code.trim().length < 6}
+                className="flex-1"
+              >
+                {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Verificar'}
+              </Button>
+            )}
           </div>
         </div>
       </DialogContent>

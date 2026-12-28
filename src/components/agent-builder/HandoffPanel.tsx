@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ArrowRightLeft, Loader2, Plus, CheckCircle2, XCircle, Clock, AlertTriangle } from 'lucide-react';
 import { getHandoffHistory, initiateHandoff, acceptHandoff, rejectHandoff, type HandoffRecord, type HandoffReason } from '@/services/agentHandoffService';
-import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { toast } from 'sonner';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
@@ -39,10 +39,18 @@ export function HandoffPanel({ agentId }: Props) {
   const erroConsulta = error;
   const recarregar = refetch;
 
-  const { data: agents = [] } = useQuery({
-    queryKey: ['agents_for_handoff'],
+  const {
+    data: agents = [],
+    error: erroAgentes,
+    refetch: recarregarAgentes,
+  } = useQuery({
+    queryKey: ['agents_for_handoff', agentId],
     queryFn: async () => {
-      const { data } = await supabase.from('agents').select('id, name, avatar_emoji').order('name');
+      const { data, error } = await supabaseExternal
+        .from('agents')
+        .select('id, name, avatar_emoji')
+        .order('name');
+      if (error) throw error;
       return (data ?? []).filter(a => a.id !== agentId);
     },
   });
@@ -116,6 +124,14 @@ export function HandoffPanel({ agentId }: Props) {
             </SelectContent>
           </Select>
         </div>
+        {erroAgentes && (
+          <QueryErrorState
+            variant="inline"
+            title="Não foi possível listar os agentes"
+            error={erroAgentes}
+            onRetry={recarregarAgentes}
+          />
+        )}
         <Button size="sm" className="w-full gap-1.5 text-meta" onClick={handleInitiate} disabled={initiating || !targetAgentId}>
           {initiating ? <Loader2 className="h-3 w-3 animate-spin" /> : <Plus className="h-3 w-3" />}
           Iniciar Handoff

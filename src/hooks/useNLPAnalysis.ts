@@ -9,12 +9,14 @@ export function useNLPAnalysis() {
   const analyze = useCallback(async (text: string, pipeline?: ('ner' | 'sentiment')[]) => {
     setLoading(true);
     setError(null);
+    // O resultado anterior é de outro texto.
+    setResult(null);
     try {
       const data = await analyzeText(text, pipeline);
       setResult(data);
       return data;
     } catch (e) {
-      const msg = e instanceof Error ? e.message : 'Analysis failed';
+      const msg = e instanceof Error ? e.message : 'Não foi possível analisar o texto';
       setError(msg);
       return null;
     } finally {

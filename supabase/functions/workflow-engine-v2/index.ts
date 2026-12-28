@@ -10,9 +10,11 @@ import {
   createRateLimitResponse,
   authenticateRequest,
   parseBody,
+  redactPIIFromObject,
 } from '../_shared/mod.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 import { WorkflowEngineV2Contracts } from '../_shared/contracts.ts';
+import { abrirRetrato } from '../_shared/forensicSnapshot.ts';
 import { grafoDasEtapas, montarGrafo, proximoNo, visitarLaco, type Grafo } from './grafo.ts';
 import { executarNo, type Dependencias, type Estado } from './nos.ts';
 
@@ -87,6 +89,17 @@ async function carregarWorkflow(
   if (grafo.nodes.length === 0) throw new Recusa('No nodes in workflow', 400);
   return { grafo, workspaceId };
 }
+
+/** Trilha de `/security/forensic-snapshots`: uma linha encadeada por decisão da execução. */
+const retratoDe = (s: Sessao, x: Pick<Execucao, 'runId' | 'workspaceId'>) =>
+  abrirRetrato({
+    banco: s.admin,
+    executionId: x.runId,
+    workspaceId: x.workspaceId,
+    limpar: redactPIIFromObject,
+  });
+
+const NOS_DE_IA = ['llm_call', 'agent', 'smolagent_runtime', 'knowledge', 'oracle'];
 
 async function abrirExecucao(s: Sessao, workflowId: string, input: string): Promise<Execucao> {
   const { grafo, workspaceId } = await carregarWorkflow(s, s.supabase, workflowId);
@@ -187,6 +200,13 @@ async function retomarExecucao(
     .select('id');
   if (error) throw error;
   if (!assumida?.length) throw new Recusa('Esta execução já foi retomada', 409);
+  await retratoDe(s, { runId, workspaceId })({
+    tipo: 'approval_request',
+    motivo: `"${portao.label}" aprovado`,
+    antes: gravado.pending_approval,
+    depois: state[`${portao.id}_approval`],
+    metadata: { node_id: portao.id, node_type: portao.type },
+  });
   return {
     runId,
     workspaceId,
@@ -218,6 +238,7 @@ async function percorrer(s: Sessao, x: Execucao, send: Envio, profundidade: numb
     },
   };
 
+  const registrar = retratoDe(s, x);
   const gravar = async (campos: Json): Promise<string | null> => {
     // Quem aprova pode não ser o dono da linha, e a policy só deixa o dono ou o admin atualizar.
     const { error } = await s.admin
@@ -279,10 +300,18 @@ async function percorrer(s: Sessao, x: Execucao, send: Envio, profundidade: numb
         });
         // Sem a pausa gravada ninguém encontraria a execução para aprovar.
         if (falha) throw new Error('a pausa para aprovação não foi gravada');
+        await registrar({
+          tipo: 'approval_request',
+          motivo: `"${node.label}" parou para aprovação`,
+          antes: { entrada: state._output },
+          depois: { situacao: 'awaiting_approval', aprovadores: node.config.approvers ?? [] },
+          metadata: { node_id: node.id, node_type: node.type },
+        });
         send({ event: 'hitl_paused', run_id: runId, node_id: node.id });
         return { status: 'awaiting_approval', ...resumo() };
       }
 
+      const entrada = state._output || state.input;
       if (node.type !== 'conditional') {
         const r = await executarNo(node, state, deps);
         state._output = r.saida;
@@ -296,14 +325,39 @@ async function percorrer(s: Sessao, x: Execucao, send: Envio, profundidade: numb
       send({ event: 'node_end', node_id: node.id, output: state._output });
       x.passos++;
       state._current_node = proximoNo(node, grafo, state);
+      const seguinte = grafo.nodes.find((n) => n.id === state._current_node);
+      await registrar({
+        tipo:
+          node.type === 'conditional'
+            ? 'workflow_step'
+            : NOS_DE_IA.includes(node.type)
+              ? 'llm_inference'
+              : 'tool_call',
+        motivo: `"${node.label}" concluído; segue para ${seguinte ? `"${seguinte.label}"` : 'o fim'}`,
+        antes: { entrada },
+        depois: { saida: state._output, proximo: state._current_node || null },
+        agentId: typeof node.config.agent_id === 'string' ? node.config.agent_id : null,
+        metadata: { node_id: node.id, node_type: node.type, custo_usd_acumulado: x.custo },
+      });
       await gravar({});
     }
 
-    await gravar({ status: 'completed', completed_at: new Date().toISOString() });
+    atual = '';
+    const semFecho = await gravar({ status: 'completed', completed_at: new Date().toISOString() });
+    // Sem o fecho gravado, o histórico mostraria a execução em andamento para sempre.
+    if (semFecho) {
+      throw new Error('as etapas rodaram, mas a conclusão não foi gravada no histórico');
+    }
     send({ event: 'run_completed', run_id: runId, output: state._output, cost: x.custo });
     return { status: 'completed', output: state._output, ...resumo() };
   } catch (e) {
     const motivo = `${atual ? `"${atual}": ` : ''}${e instanceof Error ? e.message : String(e)}`;
+    await registrar({
+      tipo: 'state_mutation',
+      motivo: `Execução falhou: ${motivo}`,
+      antes: { entrada: state._output || state.input },
+      depois: { situacao: 'failed' },
+    });
     await gravar({ status: 'failed', error: motivo, completed_at: new Date().toISOString() });
     send({ event: 'error', run_id: runId, message: motivo });
     return { status: 'failed', error: motivo, ...resumo() };

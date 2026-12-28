@@ -32,6 +32,7 @@ import type {
   ExecutionTimeline,
 } from './types/executionHistoryTypes';
 import { asJson } from '@/lib/supabaseExtended';
+import { buscarEmPaginas } from '@/services/buscarEmPaginas';
 
 /* ------------------------------------------------------------------ */
 /*  Recording                                                          */
@@ -263,18 +264,21 @@ export async function getExecutionTimeline(hours: number = 24): Promise<Executio
   const since = new Date();
   since.setHours(since.getHours() - hours);
 
-  const { data, error } = await supabaseExternal
-    .from('execution_history')
-    .select('started_at, status, duration_ms')
-    .gte('started_at', since.toISOString());
-  if (error) throw error;
+  const { linhas } = await buscarEmPaginas((de, ate) =>
+    supabaseExternal
+      .from('execution_history')
+      .select('started_at, status, duration_ms')
+      .gte('started_at', since.toISOString())
+      .order('id', { ascending: true })
+      .range(de, ate),
+  );
 
   const buckets = new Map<
     string,
     { total: number; success: number; failed: number; durations: number[] }
   >();
 
-  for (const item of data ?? []) {
+  for (const item of linhas) {
     const hour = new Date(item.started_at ?? 0).toISOString().substring(0, 13) + ':00';
     const bucket = buckets.get(hour) ?? { total: 0, success: 0, failed: 0, durations: [] };
 
@@ -312,11 +316,14 @@ export async function getExecutionStats(timeframeHours: number = 24): Promise<{
   const since = new Date();
   since.setHours(since.getHours() - timeframeHours);
 
-  const { data, error } = await supabaseExternal
-    .from('execution_history')
-    .select('status, execution_type, duration_ms, tokens_used, cost_brl')
-    .gte('started_at', since.toISOString());
-  if (error) throw error;
+  const { linhas } = await buscarEmPaginas((de, ate) =>
+    supabaseExternal
+      .from('execution_history')
+      .select('status, execution_type, duration_ms, tokens_used, cost_brl')
+      .gte('started_at', since.toISOString())
+      .order('id', { ascending: true })
+      .range(de, ate),
+  );
 
   type StatRow = {
     status: string;
@@ -325,7 +332,7 @@ export async function getExecutionStats(timeframeHours: number = 24): Promise<{
     tokens_used: number | null;
     cost_brl: number | null;
   };
-  const items = (data ?? []) as StatRow[];
+  const items = linhas as StatRow[];
   const success = items.filter((i) => i.status === 'success');
   const failed = items.filter((i) => i.status === 'failed');
   const running = items.filter((i) => i.status === 'running');

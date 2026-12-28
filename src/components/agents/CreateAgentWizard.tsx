@@ -13,8 +13,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import {
-  Check,
-  Loader2,
   Brain,
   Wrench,
   ShieldAlert,
@@ -29,6 +27,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { useModelosDeAgente } from '@/hooks/useModelosDeAgente';
 import { useAuth } from '@/contexts/AuthContext';
 import { saveDraftVersion } from '@/services/agentDraftVersionsService';
@@ -63,11 +62,14 @@ const TYPE_LABEL: Record<string, string> = {
 export function CreateAgentWizard() {
   const { user } = useAuth();
   const [mode, setMode] = useState<WizardMode>('choose');
-  const { modelos: AGENT_TEMPLATES_LIST } = useModelosDeAgente();
+  const {
+    modelos: AGENT_TEMPLATES_LIST,
+    erro: templatesError,
+    recarregar: carregarTemplates,
+  } = useModelosDeAgente();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [magicIdea, setMagicIdea] = useState('');
-  const [isGeneratingMagic, setIsGeneratingMagic] = useState(false);
   const [magicPreview, setMagicPreview] = useState<MagicPreview | null>(null);
   const [viewingTemplate, setViewingTemplate] = useState<AgentTemplate | null>(null);
   const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false);
@@ -147,15 +149,13 @@ export function CreateAgentWizard() {
     setViewingTemplate(null);
   };
 
-  const handleMagicCreate = async () => {
-    if (!magicIdea.trim()) return;
-    setIsGeneratingMagic(true);
+  // Monta o rascunho a partir das palavras da ideia. Não chama IA: quem conversa com a IA
+  // para montar o agente é o Builder Conversacional.
+  const handleMagicCreate = () => {
+    const ideia = magicIdea.trim();
+    if (!ideia) return;
 
-    // In a real app, this would call an AI endpoint.
-    // For now, we simulate with a more robust logic.
-    await new Promise((r) => setTimeout(r, 2000));
-
-    const idea = magicIdea.toLowerCase();
+    const idea = ideia.toLowerCase();
 
     // Improved heuristics for better magic generation
     let type: string = 'chatbot';
@@ -202,15 +202,15 @@ export function CreateAgentWizard() {
     }
 
     const name =
-      magicIdea
-        .split(' ')
+      ideia
+        .split(/\s+/)
         .slice(0, 3)
         .map((w) => w[0].toUpperCase() + w.slice(1))
         .join(' ') || 'Agente Especialista';
 
     const result = {
       name,
-      mission: magicIdea,
+      mission: ideia,
       type,
       model,
       emoji,
@@ -220,10 +220,10 @@ export function CreateAgentWizard() {
         { name: 'pii', enabled: true },
       ],
       system_prompt: `## Persona
-Você é um ${TYPE_LABEL[type] || type} altamente qualificado especializado em: ${magicIdea}.
+Você é um ${TYPE_LABEL[type] || type} altamente qualificado especializado em: ${ideia}.
 
 ## Escopo
-Sua missão principal é: ${magicIdea}.
+Sua missão principal é: ${ideia}.
 Sempre priorize a precisão e a utilidade das informações fornecidas.
 
 ## Formato
@@ -238,8 +238,7 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
     };
 
     setMagicPreview(result);
-    setIsGeneratingMagic(false);
-    toast.success('Agente projetado com sucesso!');
+    toast.success('Rascunho montado a partir da sua ideia. Revise antes de criar.');
   };
 
   const readiness = useMemo(() => {
@@ -308,14 +307,21 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
               <Sparkles className="text-primary" />
               <h3 className="font-bold">Geração Mágica</h3>
             </div>
+            <p className="mb-3 text-meta text-muted-foreground">
+              Monta um rascunho a partir das palavras da sua ideia, sem usar IA.
+            </p>
             <div className="flex gap-2">
               <Input
                 value={magicIdea}
                 onChange={(e) => setMagicIdea(e.target.value)}
                 placeholder="Descreva seu agente..."
               />
-              <Button onClick={handleMagicCreate} disabled={isGeneratingMagic}>
-                {isGeneratingMagic ? <Loader2 className="animate-spin" /> : <Wand2 />}
+              <Button
+                onClick={handleMagicCreate}
+                disabled={!magicIdea.trim()}
+                aria-label="Montar rascunho"
+              >
+                <Wand2 />
               </Button>
             </div>
             {magicPreview && readiness && (
@@ -449,6 +455,14 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
               />
             </div>
           </div>
+          {templatesError && (
+            <QueryErrorState
+              variant="inline"
+              title="Não foi possível ler os blueprints do servidor; esta é a lista padrão"
+              error={templatesError}
+              onRetry={carregarTemplates}
+            />
+          )}
           <div className="flex flex-wrap gap-2">
             {categories.map((c) => (
               <Badge
@@ -534,14 +548,10 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
                   <h5 className="text-meta font-bold uppercase text-primary tracking-widest">
                     Impacto Esperado
                   </h5>
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2 text-body-sm font-medium">
-                      <Zap className="h-3.5 w-3.5 text-nexus-amber" /> Eficiência +45%
-                    </div>
-                    <div className="flex items-center gap-2 text-body-sm font-medium text-nexus-emerald">
-                      <Check className="h-3.5 w-3.5" /> ROI em &lt; 2 semanas
-                    </div>
-                  </div>
+                  <p className="text-body-sm text-muted-foreground">
+                    Sem medição: o ganho aparece nas métricas do agente depois que ele começar a
+                    atender.
+                  </p>
                 </div>
               </div>
 
@@ -552,7 +562,9 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
                 <ul className="grid grid-cols-1 gap-2">
                   <li className="flex items-start gap-2 text-body-sm text-muted-foreground">
                     <div className="h-1.5 w-1.5 rounded-full bg-primary mt-1.5 shrink-0" />
-                    Ideal para fluxos de {viewingTemplate?.category.toLowerCase()} com alto volume.
+                    Ideal para fluxos de {viewingTemplate?.category?.toLowerCase() ??
+                      'uso geral'}{' '}
+                    com alto volume.
                   </li>
                   <li className="flex items-start gap-2 text-body-sm text-muted-foreground">
                     <div className="h-1.5 w-1.5 rounded-full bg-primary mt-1.5 shrink-0" />

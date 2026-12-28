@@ -13,6 +13,8 @@ import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { listAccountLockouts, releaseAccountLockout } from '@/services/accountLockoutService';
+import { classificarErro, mensagemErro } from '@/lib/postgrestAvailability';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { cn } from '@/lib/utils';
 
 function formatWhen(iso: string | null): string {
@@ -72,6 +74,8 @@ export function AccountLockoutsPanel({ workspaceId }: { workspaceId: string | nu
         <div className="flex items-center gap-2 text-body-sm text-muted-foreground">
           <Loader2 className="h-4 w-4 animate-spin" /> Carregando?
         </div>
+      ) : error && classificarErro(error) !== 'sem_permissao' ? (
+        <QueryErrorState error={new Error(mensagemErro(error))} onRetry={() => refetch()} />
       ) : error ? (
         <p className="text-body-sm text-muted-foreground">
           Sem permissão para ver os bloqueios: requer administrador do workspace.

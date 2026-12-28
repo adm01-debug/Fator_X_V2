@@ -98,6 +98,9 @@ export async function invokeLLMGateway(body: {
   agentId?: string;
   sessionId?: string;
 }) {
+  // O contrato da edge usa snake_case e descarta chave desconhecida: em camelCase o agente não
+  // chegava, e guardrail, orçamento e consumo ficavam sem dono.
+  const { agentId, sessionId, ...pedido } = body;
   const retryLimit = 2;
   const fallbacks = ['gpt-4o-mini', 'claude-haiku-4-5-20251001', 'gemini-2.5-flash'];
   let attempt = 0;
@@ -105,7 +108,12 @@ export async function invokeLLMGateway(body: {
 
   while (attempt <= retryLimit) {
     const currentModel = attempt === 0 ? body.model : fallbacks[attempt - 1] || body.model;
-    const currentBody = { ...body, model: currentModel };
+    const currentBody = {
+      ...pedido,
+      model: currentModel,
+      ...(agentId ? { agent_id: agentId } : {}),
+      ...(sessionId ? { session_id: sessionId } : {}),
+    };
 
     try {
       if (attempt > 0) {
@@ -118,8 +126,8 @@ export async function invokeLLMGateway(body: {
 
       const resposta = await tracedInvoke('llm-gateway', currentBody, {
         spanKind: 'llm',
-        agentId: body.agentId,
-        sessionId: body.sessionId,
+        agentId,
+        sessionId,
         extractModel: (b) => (b as { model: string }).model,
         extractCostUsd: (d) => (d as { cost_usd?: number })?.cost_usd,
         extractTokens: (d) => {
@@ -198,12 +206,15 @@ export async function saveWorkspaceSecret(
       // Int-001: `key_value` foi removida do banco; o valor mora em
       // `encrypted_value`. Girar por `key_name` continua possível — o workspace
       // e o nome identificam a linha.
-      const { error } = await supabaseExternal
+      const { data, error } = await supabaseExternal
         .from('workspace_secrets')
         .update({ encrypted_value: value, updated_at: new Date().toISOString() } as never)
         .eq('workspace_id', wsId)
-        .eq('key_name', keyName);
+        .eq('key_name', keyName)
+        .select('id');
       if (error) throw error;
+      // A RLS filtra a linha sem devolver erro: zero linhas = a chave antiga continua valendo.
+      if (!data?.length) throw new Error('Só o dono do workspace pode trocar esta chave');
     } else {
       const { error } = await supabaseExternal
         .from('workspace_secrets')

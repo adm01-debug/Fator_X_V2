@@ -129,7 +129,16 @@ export default function OraclePage() {
             </TabsContent>
 
             <TabsContent value="research" className="mt-0 space-y-6">
-              <AccessControl permission="oracle.write">
+              <AccessControl
+                permission="oracle.write"
+                showLoading
+                fallback={
+                  <Card className="p-4 text-body-sm text-muted-foreground">
+                    Seu perfil não tem a permissão de pesquisa profunda (oracle.write). Peça ao
+                    administrador do workspace.
+                  </Card>
+                }
+              >
                 <DeepResearchPanel onReportChange={setReport} />
               </AccessControl>
               <ResearchHistoryPanel />

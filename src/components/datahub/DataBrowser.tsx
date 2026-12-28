@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -41,7 +41,8 @@ import {
   exportToCSV,
   exportToJSON,
 } from '@/config/datahub-columns';
-import { RecordDetail } from './RecordDetail';
+import { RecordDetail, type SentimentoDaConversa } from './RecordDetail';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { BulkEditDialog } from './BulkEditDialog';
 import { CreateRecordDialog } from './CreateRecordDialog';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
@@ -80,10 +81,12 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearch = useDebounce(searchTerm, 350);
   const [loading, setLoading] = useState(false);
+  const [erroBusca, setErroBusca] = useState<unknown>(null);
   const [selectedRecord, setSelectedRecord] = useState<Record<string, unknown> | null>(null);
   const [enrichedData, setEnrichedData] = useState<{
     enriched: Record<string, unknown[]>;
     cross_db: Record<string, unknown[]>;
+    sentiment?: SentimentoDaConversa;
   } | null>(null);
   const [sortColumn, setSortColumn] = useState<string | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
@@ -98,7 +101,10 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
   const [createOpen, setCreateOpen] = useState(false);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
+  // Só a consulta mais nova escreve na tela.
+  const consultaAtual = useRef(0);
   const fetchData = useCallback(async () => {
+    const esta = ++consultaAtual.current;
     setLoading(true);
     try {
       const body: Record<string, unknown> = {
@@ -123,12 +129,19 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
         body,
       });
       if (error) throw error;
+      if (result?.error) throw new Error(result.error);
+      if (esta !== consultaAtual.current) return;
       setData(result.data ?? []);
       setTotal(result.total ?? 0);
+      setErroBusca(null);
     } catch (e) {
-      toast.error(`Erro ao buscar dados: ${e instanceof Error ? e.message : String(e)}`);
+      if (esta !== consultaAtual.current) return;
+      // Resultado da consulta anterior não pode aparecer sob o filtro novo.
+      setData([]);
+      setTotal(0);
+      setErroBusca(e);
     } finally {
-      setLoading(false);
+      if (esta === consultaAtual.current) setLoading(false);
     }
   }, [entityId, debouncedSearch, page, pageSize, sortColumn, sortDirection, filters]);
 
@@ -179,7 +192,11 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
       });
       if (error) throw error;
       setSelectedRecord(result.record);
-      setEnrichedData({ enriched: result.enriched, cross_db: result.cross_db });
+      setEnrichedData({
+        enriched: result.enriched,
+        cross_db: result.cross_db,
+        sentiment: result.sentiment,
+      });
     } catch (e) {
       toast.error(`Erro: ${e instanceof Error ? e.message : String(e)}`);
     }
@@ -436,6 +453,12 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
         <div className="flex items-center justify-center py-12">
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
+      ) : erroBusca ? (
+        <QueryErrorState
+          error={erroBusca}
+          title="Não foi possível buscar os registros"
+          onRetry={() => void fetchData()}
+        />
       ) : (
         <>
           <DataBrowserTable

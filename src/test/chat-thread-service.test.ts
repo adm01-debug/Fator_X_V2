@@ -156,10 +156,10 @@ describe('chatThreadService — ordenação do histórico', () => {
     expect(msg.role).toBe('assistant');
   });
 
-  it('degrada para lista vazia em erro de rede, sem propagar exceção', async () => {
+  it('erro de rede é lançado: lista vazia significa conversa nova', async () => {
     db.setTableResult('chat_messages', { data: null, error: { message: 'network down' } });
 
-    await expect(fetchMessages('t-1')).resolves.toEqual([]);
+    await expect(fetchMessages('t-1')).rejects.toThrow('network down');
   });
 });
 

@@ -1,5 +1,8 @@
 # Simulação — Super Cérebro v1.5.0
 
+> **Documento histórico.** Esta "simulação" é uma revisão de cenários escrita à mão em 22/07/2026: não há teste
+> executável por trás dela, e o "10/10" que cita não é resultado de execução. Estado atual: `ESTADO-ATUAL.md`.
+
 **Data:** 2026-07-22
 **Escopo:** 400 novos cenários pós v1.4.0
 **Meta:** 10/10 em todas as dimensões

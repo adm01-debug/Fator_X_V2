@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
@@ -21,7 +22,13 @@ export default function ApprovalQueuePage() {
   const [processing, setProcessing] = useState(false);
 
   // Load pending approval runs
-  const { data: pendingRuns = [], isLoading } = useQuery({
+  const {
+    data: pendingRuns = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['hitl_pending'],
     queryFn: listPendingApprovals,
     refetchInterval: 10000,
@@ -69,6 +76,12 @@ export default function ApprovalQueuePage() {
         <div className="flex justify-center py-12">
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
+      ) : isError ? (
+        <QueryErrorState
+          error={error}
+          onRetry={() => void refetch()}
+          title="Não foi possível carregar as aprovações"
+        />
       ) : pendingRuns.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <CheckCircle className="h-12 w-12 text-nexus-emerald mb-4" />

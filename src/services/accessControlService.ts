@@ -4,6 +4,7 @@
  * plus reads the access_blocked_log audit trail.
  */
 
+import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { carimboDoInquilino } from '@/lib/inquilino';
 
@@ -37,6 +38,23 @@ export interface AccessBlockedEntry {
   reason: string;
   user_agent: string | null;
   created_at: string;
+}
+
+/**
+ * O usuário logado administra este workspace? É a mesma regra da RLS das tabelas daqui: para quem
+ * não administra, elas voltam vazias sem erro, e vazio não quer dizer "sem restrição".
+ */
+export async function isWorkspaceAdmin(workspaceId: string): Promise<boolean> {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session) return false;
+  const { data, error } = await db.rpc('is_workspace_admin', {
+    _user_id: session.user.id,
+    _workspace_id: workspaceId,
+  });
+  if (error) throw error;
+  return data === true;
 }
 
 // ─── IP Whitelist ───────────────────────────────────────────────

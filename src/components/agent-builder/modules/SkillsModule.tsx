@@ -52,7 +52,11 @@ export function SkillsModule() {
   const recarregar = refetch;
 
   // Registry amplo para alimentar o recomendador (sem chamada LLM).
-  const { data: registry } = useQuery({
+  const {
+    data: registry,
+    error: erroRegistry,
+    refetch: recarregarRegistry,
+  } = useQuery({
     queryKey: ['skills_registry_for_recommender'],
     queryFn: () => listSkills({ limit: 200 }),
     staleTime: 60_000,
@@ -200,6 +204,15 @@ export function SkillsModule() {
         subtitle="O sistema recomenda as principais skills para a missão deste agente — você adiciona ou exclui livremente."
         badge={`${installedIds.length} instalada${installedIds.length === 1 ? '' : 's'}`}
       />
+
+      {erroRegistry && (
+        <QueryErrorState
+          variant="inline"
+          title="Não foi possível calcular as recomendações"
+          error={erroRegistry}
+          onRetry={recarregarRegistry}
+        />
+      )}
 
       {recommendations.length > 0 && (
         <SkillRecommendationsCard

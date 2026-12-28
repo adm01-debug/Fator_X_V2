@@ -1,5 +1,8 @@
 # Auditoria de Estado — Lote B (`src/components/*` + `openclaw/`)
 
+> **Retrato histórico de 16/08/2026.** Os achados não foram reconferidos um a um depois disso; confirme no código e em
+> produção antes de agir. Estado atual: `ESTADO-ATUAL.md`.
+
 > **Regra aplicada:** medir, não confiar. Toda classificação abaixo tem arquivo:linha.
 > **Contexto de banco (fato verificado externamente):** 215 tabelas, apenas 5 com dado.
 > Vazias: `crm_deals`, `crm_contacts`, `crm_companies`, `crm_activities`, `crm_cadences`,

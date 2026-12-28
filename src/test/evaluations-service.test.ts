@@ -69,4 +69,28 @@ describe('evaluationsService types', () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it('recusa do gateway é ERROR, e falha do juiz não derruba a nota do agente', async () => {
+    const { runEvaluation } = await import('@/services/evaluationsService');
+    const rede = vi
+      .fn()
+      // Caso 1: o agente acerta e o juiz é recusado.
+      .mockResolvedValueOnce(Response.json({ content: 'Prazo de 5 dias', usage: { total_tokens: 100 } }))
+      .mockResolvedValueOnce(Response.json({ error: 'cota' }, { status: 429 }))
+      // Caso 2: o próprio agente é recusado, com corpo JSON válido.
+      .mockResolvedValueOnce(Response.json({ error: 'orçamento' }, { status: 402 }));
+    vi.stubGlobal('fetch', rede);
+    try {
+      const caso = { id: 'c1', input: 'prazo?', expected_output: 'Prazo de 5 dias' };
+      const { results, clear } = await runEvaluation('ag-1', [caso, { ...caso, id: 'c2' }] as Parameters<
+        typeof runEvaluation
+      >[1]);
+
+      expect(results[0]).toMatchObject({ status: 'pass', scores: { llm_judge: null, combined: 1 } });
+      expect(results[1]).toMatchObject({ actual: 'ERROR', status: 'fail' });
+      expect(clear.assurance).toBe(0);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

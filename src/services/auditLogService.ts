@@ -12,6 +12,7 @@ import { logger } from '@/lib/logger';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { resolveWorkspaceId } from '@/hooks/useCurrentWorkspace';
 import { asJson } from '@/lib/supabaseExtended';
+import type { Database } from '@/integrations/supabase/types';
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
@@ -116,6 +117,33 @@ export async function logAudit(input: LogAuditInput): Promise<void> {
   }
 }
 
+type LinhaDaTrilha = Database['public']['Tables']['audit_log_v2']['Row'];
+
+const STATUS_CONHECIDOS: readonly AuditStatus[] = ['success', 'failed', 'denied'];
+
+const texto = (v: unknown): string | null => (typeof v === 'string' && v !== '' ? v : null);
+
+/**
+ * A RPC `log_audit_entry` só preenche a coluna `status` com o default do banco; o resultado
+ * real, o motivo e o nome do recurso chegam em `metadata`. O que está em `metadata` manda.
+ */
+export function paraEntradaDaTrilha(linha: LinhaDaTrilha): AuditLogEntry {
+  const meta =
+    linha.metadata && typeof linha.metadata === 'object' && !Array.isArray(linha.metadata)
+      ? linha.metadata
+      : {};
+  const declarado = texto(meta.status) ?? linha.status;
+  return {
+    ...linha,
+    action: linha.action as AuditAction,
+    status: STATUS_CONHECIDOS.find((s) => s === declarado),
+    reason: linha.reason ?? texto(meta.reason),
+    resource_id: linha.resource_id ?? linha.entity_id ?? texto(meta.resource_id),
+    resource_name: linha.resource_name ?? texto(meta.resource_name),
+    metadata: meta,
+  };
+}
+
 /**
  * Lists recent audit entries for the current workspace. Used by the
  * AdminPage Audit Trail tab.
@@ -131,7 +159,7 @@ export async function listAuditEntries(limit = 100): Promise<AuditLogEntry[]> {
     logger.error('list audit entries failed', { error: error.message });
     throw error;
   }
-  return (data ?? []) as unknown as AuditLogEntry[];
+  return (data ?? []).map(paraEntradaDaTrilha);
 }
 
 /**
@@ -153,5 +181,5 @@ export async function listAuditEntriesByAction(
     logger.error('list audit entries by action failed', { error: error.message });
     throw error;
   }
-  return (data ?? []) as unknown as AuditLogEntry[];
+  return (data ?? []).map(paraEntradaDaTrilha);
 }

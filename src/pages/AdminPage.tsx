@@ -36,6 +36,11 @@ import { AuditTrailPanel } from '@/components/admin/AuditTrailPanel';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import type { DbRow } from '@/types/dbRow';
+import { useDebounce } from '@/hooks/use-debounce';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
+
+/** Linhas trazidas por vez em cada tabela. */
+const RECORTE = 200;
 
 type TableName =
   | 'agents'
@@ -49,12 +54,15 @@ const TABLE_CONFIG: {
   key: TableName;
   label: string;
   icon: React.ElementType;
+  /** Colunas de texto em que a busca procura, no banco. */
+  busca: string[];
   columns: { key: string; label: string }[];
 }[] = [
   {
     key: 'agents',
     label: 'Agentes',
     icon: Bot,
+    busca: ['name', 'model', 'status'],
     columns: [
       { key: 'name', label: 'Nome' },
       { key: 'model', label: 'Modelo' },
@@ -67,6 +75,7 @@ const TABLE_CONFIG: {
     key: 'agent_traces',
     label: 'Traces',
     icon: Activity,
+    busca: ['event', 'level'],
     columns: [
       { key: 'event', label: 'Evento' },
       { key: 'level', label: 'Nível' },
@@ -79,6 +88,7 @@ const TABLE_CONFIG: {
     key: 'knowledge_bases',
     label: 'Bases de Conhecimento',
     icon: BookOpen,
+    busca: ['name', 'vector_db', 'status'],
     columns: [
       { key: 'name', label: 'Nome' },
       { key: 'vector_db', label: 'Vector DB' },
@@ -91,6 +101,7 @@ const TABLE_CONFIG: {
     key: 'prompt_versions',
     label: 'Prompt Versions',
     icon: FileText,
+    busca: ['change_summary'],
     columns: [
       { key: 'version', label: 'Versão' },
       { key: 'change_summary', label: 'Resumo' },
@@ -102,6 +113,7 @@ const TABLE_CONFIG: {
     key: 'evaluation_runs',
     label: 'Avaliações',
     icon: Eye,
+    busca: ['name', 'status'],
     columns: [
       { key: 'name', label: 'Nome' },
       { key: 'status', label: 'Status' },
@@ -114,6 +126,7 @@ const TABLE_CONFIG: {
     key: 'oracle_history',
     label: 'Oracle History',
     icon: History,
+    busca: ['query', 'mode'],
     columns: [
       { key: 'query', label: 'Query' },
       { key: 'mode', label: 'Modo' },
@@ -143,22 +156,18 @@ function formatCell(value: DbRow, key: string): string {
 function AdminTable({ config }: { config: (typeof TABLE_CONFIG)[0] }) {
   const [search, setSearch] = useState('');
   const queryClient = useQueryClient();
+  const termo = useDebounce(search.trim(), 300);
 
   const {
-    data: rows = [],
+    data: filtered = [],
     isLoading,
+    isError,
+    error,
     refetch,
   } = useQuery({
-    queryKey: ['admin', config.key],
-    queryFn: () => listAdminRows(config.key, 200),
+    queryKey: ['admin', config.key, termo],
+    queryFn: () => listAdminRows(config.key, RECORTE, { termo, colunas: config.busca }),
   });
-
-  const filtered = rows.filter((row: Record<string, unknown>) =>
-    config.columns.some((col) => {
-      const val = row[col.key];
-      return val && String(val).toLowerCase().includes(search.toLowerCase());
-    }),
-  );
 
   const handleDelete = async (id: string) => {
     try {
@@ -188,7 +197,11 @@ function AdminTable({ config }: { config: (typeof TABLE_CONFIG)[0] }) {
           <RefreshCw className="h-3.5 w-3.5" /> Atualizar
         </Button>
         <Badge variant="secondary" className="text-meta">
-          {filtered.length} registro{filtered.length !== 1 ? 's' : ''}
+          {isError
+            ? 'Sem leitura'
+            : filtered.length >= RECORTE
+              ? `${RECORTE} mais recentes${termo ? ' da busca' : ''}`
+              : `${filtered.length} registro${filtered.length !== 1 ? 's' : ''}`}
         </Badge>
       </div>
 
@@ -196,6 +209,12 @@ function AdminTable({ config }: { config: (typeof TABLE_CONFIG)[0] }) {
         <div className="flex items-center justify-center py-16">
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
+      ) : isError ? (
+        <QueryErrorState
+          error={error}
+          onRetry={() => void refetch()}
+          title="Não foi possível carregar os registros"
+        />
       ) : filtered.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-center">
           <Database className="h-10 w-10 text-muted-foreground mb-3" />
@@ -292,7 +311,7 @@ export default function AdminPage() {
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Administração do Banco"
-        description="Visualize e gerencie todos os dados do sistema — CRUD completo"
+        description="Visualize e gerencie todos os dados do sistema: consulta, busca e exclusão de registros"
       />
 
       <div>

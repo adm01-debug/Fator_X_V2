@@ -54,8 +54,7 @@ const cache = new Map<string, { ts: number; data: SearchResult[] }>();
 let vectorSearchAvailable = true;
 
 /**
- * GUARD: o usuário faz parte da chave. O resultado guardado já passou pela RLS de quem buscou; sem
- * o dono na chave, a mesma busca feita por outro cliente recebia trechos da base alheia.
+ * GUARD: o usuário faz parte da chave, porque o resultado guardado já passou pela RLS de quem buscou.
  */
 function cacheKey(userId: string, q: string, kb: string | null, k: number) {
   return `${userId}::${kb ?? '*'}::${k}::${q.toLowerCase().trim()}`;

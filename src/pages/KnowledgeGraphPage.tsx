@@ -3,11 +3,19 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Network, Loader2, RefreshCw, AlertCircle } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { SemanticRelationsPanel } from '@/components/knowledge/SemanticRelationsPanel';
 import { invokeCerebroBrain } from '@/services/cerebroService';
 import { KnowledgeGraphSvg } from '@/components/super-cerebro/KnowledgeGraphSvg';
+import { caminhoMaisCurto, vizinhos } from '@/lib/grafo-vizinhanca';
 
 interface GraphNode {
   id: string;
@@ -45,6 +53,8 @@ const TYPE_LABELS: Record<string, string> = {
  */
 export default function KnowledgeGraphPage() {
   const [filter, setFilter] = useState('');
+  const [origem, setOrigem] = useState('');
+  const [destino, setDestino] = useState('');
 
   const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
     queryKey: ['knowledge_graph_page'],
@@ -79,6 +89,15 @@ export default function KnowledgeGraphPage() {
   }, [edges]);
 
   const density = nodes.length > 0 ? (edges.length / nodes.length).toFixed(2) : '0';
+  const medido = (valor: number | string) => (data ? valor : '—');
+
+  const nomePorId = useMemo(() => new Map(nodes.map((n) => [n.id, n.label])), [nodes]);
+  const nome = (id: string) => nomePorId.get(id) ?? 'Entidade fora do grafo';
+  const ligadas = useMemo(() => (origem ? vizinhos(edges, origem) : []), [edges, origem]);
+  const caminho = useMemo(
+    () => (origem && destino ? caminhoMaisCurto(edges, origem, destino) : null),
+    [edges, origem, destino],
+  );
 
   return (
     <div className="container mx-auto p-6 space-y-6 animate-fade-in">
@@ -122,6 +141,9 @@ export default function KnowledgeGraphPage() {
               <p className="text-body-sm text-muted-foreground">
                 {(error as Error)?.message || 'Falha ao chamar cerebro-brain.'}
               </p>
+              <Button variant="outline" size="sm" className="mt-2" onClick={() => refetch()}>
+                Tentar de novo
+              </Button>
             </div>
           </CardContent>
         </Card>
@@ -131,25 +153,25 @@ export default function KnowledgeGraphPage() {
         <Card>
           <CardContent className="pt-6">
             <p className="text-body-sm text-muted-foreground">Entidades</p>
-            <p className="text-2xl font-bold">{nodes.length}</p>
+            <p className="text-2xl font-bold">{medido(nodes.length)}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-6">
             <p className="text-body-sm text-muted-foreground">Relações</p>
-            <p className="text-2xl font-bold">{edges.length}</p>
+            <p className="text-2xl font-bold">{medido(edges.length)}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-6">
             <p className="text-body-sm text-muted-foreground">Tipos</p>
-            <p className="text-2xl font-bold">{Object.keys(counts).length}</p>
+            <p className="text-2xl font-bold">{medido(Object.keys(counts).length)}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-6">
             <p className="text-body-sm text-muted-foreground">Relações por entidade</p>
-            <p className="text-2xl font-bold">{density}</p>
+            <p className="text-2xl font-bold">{medido(density)}</p>
           </CardContent>
         </Card>
       </div>
@@ -166,6 +188,10 @@ export default function KnowledgeGraphPage() {
             <div className="flex justify-center py-16">
               <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
             </div>
+          ) : !data ? (
+            <p className="text-body-sm text-muted-foreground text-center py-12">
+              Sem leitura do grafo.
+            </p>
           ) : nodes.length === 0 ? (
             <p className="text-body-sm text-muted-foreground text-center py-12">
               Nenhuma entidade no grafo deste workspace ainda. Agentes, bases e ferramentas aparecem
@@ -196,7 +222,9 @@ export default function KnowledgeGraphPage() {
             <div className="space-y-2 max-h-[320px] overflow-y-auto">
               {visibleNodes.length === 0 ? (
                 <p className="text-body-sm text-muted-foreground py-6 text-center">
-                  {nodes.length === 0
+                  {!data
+                    ? 'Sem leitura do grafo.'
+                    : nodes.length === 0
                     ? 'Sem entidades.'
                     : 'Nenhuma entidade corresponde ao filtro.'}
                 </p>
@@ -230,7 +258,7 @@ export default function KnowledgeGraphPage() {
           <CardContent className="space-y-2">
             {relationsByType.length === 0 ? (
               <p className="text-body-sm text-muted-foreground py-6 text-center">
-                Sem relações registradas.
+                {data ? 'Sem relações registradas.' : 'Sem leitura do grafo.'}
               </p>
             ) : (
               relationsByType.map(([label, count]) => (
@@ -248,6 +276,71 @@ export default function KnowledgeGraphPage() {
           </CardContent>
         </Card>
       </div>
+
+      {nodes.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Vizinhança e caminho</CardTitle>
+            <CardDescription>
+              Escolha uma entidade para ver a que ela está ligada e, se quiser, outra para achar o
+              caminho mais curto entre as duas.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid gap-3 md:grid-cols-2">
+              <Select value={origem} onValueChange={setOrigem}>
+                <SelectTrigger aria-label="Entidade">
+                  <SelectValue placeholder="Entidade" />
+                </SelectTrigger>
+                <SelectContent>
+                  {nodes.map((n) => (
+                    <SelectItem key={n.id} value={n.id}>
+                      {n.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select value={destino} onValueChange={setDestino}>
+                <SelectTrigger aria-label="Caminho até">
+                  <SelectValue placeholder="Caminho até…" />
+                </SelectTrigger>
+                <SelectContent>
+                  {nodes
+                    .filter((n) => n.id !== origem)
+                    .map((n) => (
+                      <SelectItem key={n.id} value={n.id}>
+                        {n.label}
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
+            </div>
+            {origem && destino && destino !== origem && (
+              <p className="text-body-sm">
+                {caminho
+                  ? [nome(origem), ...caminho.map((p) => `(${p.label}) ${nome(p.id)}`)].join(' → ')
+                  : 'Não há caminho entre as duas entidades.'}
+              </p>
+            )}
+            {origem && (
+              <ul className="space-y-1 text-body-sm">
+                {ligadas.length === 0 ? (
+                  <li className="text-muted-foreground">Esta entidade não tem relações.</li>
+                ) : (
+                  ligadas.map((v, i) => (
+                    <li key={`${v.id}-${i}`}>
+                      <Badge variant="outline" className="text-meta mr-2">
+                        {v.label}
+                      </Badge>
+                      {nome(v.id)}
+                    </li>
+                  ))
+                )}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

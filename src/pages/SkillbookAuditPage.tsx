@@ -79,7 +79,10 @@ export default function SkillbookAuditPage() {
     queryKey: ['skillbook-installed'],
     queryFn: () => fetchInstalledSkills(500),
   });
-  const impactQuery = useQuery({ queryKey: ['skillbook-impact'], queryFn: fetchSkillbookImpact });
+  const impactQuery = useQuery({
+    queryKey: ['skillbook-impact', period],
+    queryFn: () => fetchSkillbookImpact(period),
+  });
   const timelineQuery = useQuery({
     queryKey: ['skillbook-timeline'],
     queryFn: () => fetchSkillbookTimeline(200),
@@ -292,7 +295,7 @@ export default function SkillbookAuditPage() {
         />
         <KpiCard
           icon={DollarSign}
-          label="Custo total (USD)"
+          label="Custo no período (USD)"
           value={`$${stats.totalCost.toFixed(2)}`}
           accent="text-nexus-amber"
           loading={isLoading}

@@ -141,65 +141,95 @@ export function CommandPalette() {
     data: globalHits = [],
     isFetching: isSearching,
     mode: searchMode,
+    error: erroBusca,
+    refetch: refazerBusca,
   } = useGlobalSearch(search, open);
 
   // ═══ Fetch agents ═══
-  const { data: agents = [], error, refetch} = useQuery({
+  const {
+    data: agents = [],
+    error: erroAgentes,
+    refetch: relerAgentes,
+  } = useQuery({
     queryKey: ['agents_palette'],
     queryFn: async () => {
-      const { data } = await supabaseExternal
+      const { data, error } = await supabaseExternal
         .from('agents')
         .select('id, name, model, persona, avatar_emoji, status')
         .order('updated_at', { ascending: false })
         .limit(10);
+      if (error) throw error;
       return data ?? [];
     },
     enabled: open,
   });
-  const erroConsulta = error;
-  const recarregar = refetch;
 
   // ═══ Fetch knowledge bases ═══
-  const { data: knowledgeBases = [] } = useQuery({
+  const {
+    data: knowledgeBases = [],
+    error: erroBases,
+    refetch: relerBases,
+  } = useQuery({
     queryKey: ['kb_palette'],
     queryFn: async () => {
-      const { data } = await supabaseExternal
+      const { data, error } = await supabaseExternal
         .from('knowledge_bases')
         .select('id, name, document_count, status')
         .order('updated_at', { ascending: false })
         .limit(8);
+      if (error) throw error;
       return data ?? [];
     },
     enabled: open,
   });
 
   // ═══ Fetch workflows ═══
-  const { data: workflows = [] } = useQuery({
+  const {
+    data: workflows = [],
+    error: erroFluxos,
+    refetch: relerFluxos,
+  } = useQuery({
     queryKey: ['workflows_palette'],
     queryFn: async () => {
-      const { data } = await supabaseExternal
+      const { data, error } = await supabaseExternal
         .from('workflows')
         .select('id, name, status')
         .order('updated_at', { ascending: false })
         .limit(8);
+      if (error) throw error;
       return data ?? [];
     },
     enabled: open,
   });
 
   // ═══ Fetch tools ═══
-  const { data: tools = [] } = useQuery({
+  const {
+    data: tools = [],
+    error: erroFerramentas,
+    refetch: relerFerramentas,
+  } = useQuery({
     queryKey: ['tools_palette'],
     queryFn: async () => {
-      const { data } = await supabaseExternal
+      const { data, error } = await supabaseExternal
         .from('tool_integrations')
         .select('id, name, type, is_enabled')
         .order('name')
         .limit(8);
+      if (error) throw error;
       return data ?? [];
     },
     enabled: open,
   });
+
+  const falhas = [
+    { erro: erroAgentes, reler: relerAgentes },
+    { erro: erroBases, reler: relerBases },
+    { erro: erroFluxos, reler: relerFluxos },
+    { erro: erroFerramentas, reler: relerFerramentas },
+    { erro: erroBusca, reler: refazerBusca },
+  ].filter((f) => f.erro);
+  const erroConsulta = falhas[0]?.erro;
+  const recarregar = () => falhas.forEach((f) => void f.reler());
 
   useEffect(() => {
     if (open) setRecent(getRecent());
@@ -255,9 +285,20 @@ export function CommandPalette() {
         onValueChange={setSearch}
       />
       <CommandList>
+        {/* Fora do `CommandEmpty`: as páginas fixas sempre aparecem e esconderiam a falha. */}
+        {erroConsulta && (
+          <div className="p-2">
+            <QueryErrorState
+              error={erroConsulta}
+              title="Parte da busca não carregou"
+              onRetry={recarregar}
+              variant="inline"
+            />
+          </div>
+        )}
         <CommandEmpty>
           {erroConsulta ? (
-            <QueryErrorState error={erroConsulta} onRetry={recarregar} variant="inline" />
+            'Nada encontrado no que carregou.'
           ) : isSearching ? (
             <div className="flex items-center justify-center gap-2 text-muted-foreground">
               <Loader2 className="h-3.5 w-3.5 animate-spin" /> Buscando…

@@ -10,6 +10,7 @@ import {
   computeSLO,
   compareWindows,
   compareSuccessRateWindows,
+  pesoDaLatencia,
   formatCost,
   formatNumber,
   type DailyPoint,
@@ -21,6 +22,9 @@ import { TrendInsightsBanner } from './TrendInsightsBanner';
 import { KPIDeepInsightsPanel } from './KPIDeepInsightsPanel';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
+
+/** Quantas execuções a tela lê para percentis, taxa de sucesso, custo médio e distribuição. */
+const TRACES_LIDOS = 200;
 
 interface Props {
   agentId: string;
@@ -35,23 +39,34 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
   });
   const usage = useMemo(() => usageResult?.data ?? [], [usageResult]);
   const usoTruncado = (usageResult?.total ?? 0) > usage.length;
-  const erroConsulta = error;
-  const recarregar = refetch;
 
   // Extra-long history just for the deep insights panel so the user can
   // compare windows up to 30d vs 30d (needs at least 60 days of daily history).
-  const { data: usageExtendedResult } = useQuery({
+  const {
+    data: usageExtendedResult,
+    error: erroHistorico,
+    refetch: recarregarHistorico,
+  } = useQuery({
     queryKey: ['agent_usage_rich_extended', agentId],
     queryFn: () => getAgentUsage(agentId, 60),
   });
   const usageExtended = useMemo(() => usageExtendedResult?.data ?? [], [usageExtendedResult]);
 
-  const { data: traces = [], isLoading: tracesLoading } = useQuery({
+  const {
+    data: traces = [],
+    isLoading: tracesLoading,
+    error: erroTraces,
+    refetch: recarregarTraces,
+  } = useQuery({
     queryKey: ['agent_traces_rich', agentId],
-    queryFn: () => getAgentDetailTraces(agentId, 200),
+    queryFn: () => getAgentDetailTraces(agentId, TRACES_LIDOS),
   });
 
-  const { data: alerts = [] } = useQuery({
+  const {
+    data: alerts = [],
+    error: erroAlertas,
+    refetch: recarregarAlertas,
+  } = useQuery({
     queryKey: ['agent_alerts_rich', agentId],
     queryFn: () => getAgentRecentAlerts(agentId, 10),
   });
@@ -66,8 +81,11 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
     const totalTokens = daily.reduce((s, d) => s + d.tokens, 0);
     const reqCmp = compareWindows(daily, (d) => d.requests);
     const costCmp = compareWindows(daily, (d) => d.cost, { inverted: true });
-    // latency p95 proxy: média da janela de avgLatency (menor = melhor)
-    const latCmp = compareWindows(daily, (d) => d.avgLatency, { inverted: true });
+    // Latência média da janela, ponderada pelas requisições de cada dia (menor = melhor)
+    const latCmp = compareWindows(daily, (d) => d.avgLatency, {
+      inverted: true,
+      weight: pesoDaLatencia,
+    });
     const successCmp = compareSuccessRateWindows(traces);
     return { totalRequests, totalCost, totalTokens, reqCmp, costCmp, latCmp, successCmp };
   }, [daily, traces]);
@@ -75,6 +93,14 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
   const activeAlerts = alerts.filter((a) => !a.is_resolved).length;
 
   const [selectedDay, setSelectedDay] = useState<DailyPoint | null>(null);
+
+  const erroConsulta = error ?? erroHistorico ?? erroTraces ?? erroAlertas;
+  const recarregar = () => {
+    void refetch();
+    void recarregarHistorico();
+    void recarregarTraces();
+    void recarregarAlertas();
+  };
 
   if (usageLoading || tracesLoading) {
     return (
@@ -93,6 +119,11 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
       {usoTruncado && (
         <p className="text-meta text-muted-foreground">
           Uso acima de {usage.length} registros no período — as métricas consideram só os primeiros.
+        </p>
+      )}
+      {traces.length >= TRACES_LIDOS && (
+        <p className="text-meta text-muted-foreground">
+          Latência p95, taxa de sucesso, SLO e distribuição usam as últimas {TRACES_LIDOS} execuções.
         </p>
       )}
       <TrendInsightsBanner
@@ -133,7 +164,7 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
         />
         <MetricCard
           title="Latência p95"
-          value={`${formatNumber(slo.p95)}ms`}
+          value={slo.p95 > 0 ? `${formatNumber(slo.p95)}ms` : '—'}
           subtitle={`p50 ${slo.p50}ms · p99 ${slo.p99}ms`}
           icon={Zap}
           trend={totals.latCmp.hasPrev && totals.latCmp.trend !== 'flat' ? {
@@ -144,13 +175,15 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
         />
         <MetricCard
           title="Taxa de sucesso"
-          value={`${slo.successRate.toFixed(1)}%`}
+          value={slo.totalTraces > 0 ? `${slo.successRate.toFixed(1)}%` : '—'}
           subtitle={`${slo.successCount}/${slo.totalTraces} traces`}
           icon={ShieldCheck}
           trend={totals.successCmp.hasPrev && totals.successCmp.trend !== 'flat' ? {
             value: `${totals.successCmp.deltaAbs >= 0 ? '+' : ''}${totals.successCmp.deltaAbs.toFixed(2)}pp vs 7d ant.`,
             positive: totals.successCmp.isPositive,
-          } : { value: `${slo.errorCount} erros`, positive: slo.errorCount === 0 }}
+          } : slo.totalTraces > 0
+            ? { value: `${slo.errorCount} erros`, positive: slo.errorCount === 0 }
+            : undefined}
         />
       </div>
 
@@ -225,7 +258,6 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
           <InteractiveSLOPanel
             agentId={agentId}
             agentName={agentName}
-            slo={slo}
             traces={traces}
             daily={daily}
             onDayClick={setSelectedDay}
@@ -235,8 +267,12 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
 
         <div className="nexus-card">
           <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3">Distribuição de traces</h3>
+          <p className="text-meta text-muted-foreground mb-3">
+            Últimas {formatNumber(slo.totalTraces)} execuções registradas
+          </p>
           <div className="space-y-3">
-            <StatusBar label="Sucesso" count={slo.successCount} total={slo.totalTraces} color="bg-nexus-emerald" />
+            {/* `successCount` inclui avisos (a taxa de sucesso só desconta erro); aqui cada trace conta uma vez. */}
+            <StatusBar label="Sucesso" count={slo.successCount - slo.warningCount} total={slo.totalTraces} color="bg-nexus-emerald" />
             <StatusBar label="Avisos" count={slo.warningCount} total={slo.totalTraces} color="bg-nexus-amber" />
             <StatusBar label="Erros" count={slo.errorCount} total={slo.totalTraces} color="bg-destructive" />
           </div>
@@ -246,7 +282,7 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
               <p className="font-mono font-semibold text-foreground mt-0.5">{formatCost(slo.avgCost)}</p>
             </div>
             <div>
-              <p className="text-muted-foreground">Tokens totais</p>
+              <p className="text-muted-foreground">Tokens dessas execuções</p>
               <p className="font-mono font-semibold text-foreground mt-0.5">{formatNumber(slo.totalTokens)}</p>
             </div>
           </div>

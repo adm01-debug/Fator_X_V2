@@ -43,6 +43,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { toast } from '@/hooks/use-toast';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { PageHeader } from '@/components/shared/PageHeader';
 import {
   type Asset,
@@ -98,6 +99,8 @@ export default function AssetInventoryPage() {
   const [assets, setAssets] = useState<Asset[]>([]);
   const [summary, setSummary] = useState<AssetSummary | null>(null);
   const [loading, setLoading] = useState(true);
+  const [erroDeCarga, setErroDeCarga] = useState<unknown>(null);
+  const [tentativa, setTentativa] = useState(0);
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState<string>('all');
   const [envFilter, setEnvFilter] = useState<string>('all');
@@ -139,9 +142,10 @@ export default function AssetInventoryPage() {
       const [list, sum] = await Promise.all([listAssets(wsId), getAssetSummary(wsId)]);
       setAssets(list);
       setSummary(sum);
+      setErroDeCarga(null);
     } catch (err) {
       logger.error('load assets failed:', err);
-      toast({ title: 'Erro ao carregar', description: String(err), variant: 'destructive' });
+      setErroDeCarga(err);
     } finally {
       setLoading(false);
     }
@@ -150,16 +154,25 @@ export default function AssetInventoryPage() {
   useEffect(() => {
     (async () => {
       if (!userId) return;
-      const info = await getWorkspaceInfo();
-      const wsId =
-        (info as { workspaceId?: string } | null)?.workspaceId ??
-        (await getWorkspaceIdForUser(userId));
-      if (!wsId) return;
-      setWorkspaceId(wsId);
-      setIsAdmin(await isWorkspaceOwner(wsId, userId));
-      await load(wsId);
+      setLoading(true);
+      setErroDeCarga(null);
+      try {
+        const info = await getWorkspaceInfo();
+        const wsId =
+          (info as { workspaceId?: string } | null)?.workspaceId ??
+          (await getWorkspaceIdForUser(userId));
+        if (!wsId) throw new Error('Sua conta não está em nenhum workspace.');
+        setWorkspaceId(wsId);
+        setIsAdmin(await isWorkspaceOwner(wsId, userId));
+        await load(wsId);
+      } catch (err) {
+        logger.error('asset inventory boot failed:', err);
+        setErroDeCarga(err);
+      } finally {
+        setLoading(false);
+      }
     })();
-  }, [userId]);
+  }, [userId, tentativa]);
 
   const filtered = useMemo(() => {
     return assets.filter((a) => {
@@ -560,6 +573,12 @@ export default function AssetInventoryPage() {
         <CardContent>
           {loading ? (
             <p className="text-body-sm text-muted-foreground">Carregando...</p>
+          ) : erroDeCarga ? (
+            <QueryErrorState
+              error={erroDeCarga}
+              onRetry={() => setTentativa((n) => n + 1)}
+              title="Não foi possível carregar os ativos"
+            />
           ) : filtered.length === 0 ? (
             <div className="text-center py-12">
               <Boxes className="h-10 w-10 mx-auto text-muted-foreground/50 mb-3" />

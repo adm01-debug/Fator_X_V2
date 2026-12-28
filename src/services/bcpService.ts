@@ -7,6 +7,9 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
  */
 const GRC_PAGE_SIZE = 50;
 
+/** A RLS filtra a linha e não devolve erro: zero linhas é recusa, não sucesso. */
+const SEM_PERMISSAO = 'Só o responsável pelo sistema ou um administrador pode alterá-lo.';
+
 export type BcpCategory = 'core' | 'supporting' | 'analytical' | 'external';
 export type BcpCriticality = 'tier_1' | 'tier_2' | 'tier_3' | 'tier_4';
 export type BcpSystemStatus = 'operational' | 'degraded' | 'down' | 'retired';
@@ -97,6 +100,19 @@ export async function listSystemTests(systemId: string): Promise<BcpTestRun[]> {
   return (data ?? []) as BcpTestRun[];
 }
 
+/** Testes de vários sistemas, do mais recente para o mais antigo. */
+export async function listTestsOfSystems(systemIds: string[]): Promise<BcpTestRun[]> {
+  if (systemIds.length === 0) return [];
+  const { data, error } = await supabaseExternal
+    .from('bcp_test_runs')
+    .select('*')
+    .in('system_id', systemIds)
+    .order('executed_at', { ascending: false })
+    .limit(GRC_PAGE_SIZE);
+  if (error) throw error;
+  return (data ?? []) as BcpTestRun[];
+}
+
 export async function getBcpSummary(workspaceId: string): Promise<BcpSummary> {
   const { data, error } = await supabaseExternal.rpc('get_bcp_summary', {
     p_workspace_id: workspaceId,
@@ -170,11 +186,54 @@ export async function recordBcpTest(input: {
 }
 
 export async function updateSystemStatus(systemId: string, status: BcpSystemStatus): Promise<void> {
-  const { error } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('business_systems')
     .update({ status })
-    .eq('id', systemId);
+    .eq('id', systemId)
+    .select('id');
   if (error) throw error;
+  if (!data?.length) throw new Error(SEM_PERMISSAO);
+}
+
+/** Lista como literal do Postgres: a coluna é `text` em produção e `text[]` na migration. */
+function literalDeLista(itens: string[]): string {
+  return `{${itens.map((i) => `"${i.replace(/(["\\])/g, '\\$1')}"`).join(',')}}`;
+}
+
+export type EdicaoDoSistema = Pick<
+  BusinessSystem,
+  | 'name'
+  | 'description'
+  | 'category'
+  | 'criticality'
+  | 'rto_minutes'
+  | 'rpo_minutes'
+  | 'mtpd_hours'
+  | 'dependencies'
+  | 'recovery_strategy'
+>;
+
+/** Corrige o cadastro. Mudar a criticidade muda a cadência e, com ela, a data do próximo teste. */
+export async function updateBusinessSystem(
+  atual: BusinessSystem,
+  edicao: EdicaoDoSistema,
+): Promise<void> {
+  const { dependencies, ...campos } = edicao;
+  const proximoTeste = new Date(atual.last_tested_at ?? atual.created_at);
+  proximoTeste.setDate(proximoTeste.getDate() + TIER_CADENCE_DAYS[edicao.criticality]);
+  const { data, error } = await supabaseExternal
+    .from('business_systems')
+    .update({
+      ...campos,
+      dependencies: literalDeLista(dependencies),
+      ...(edicao.criticality !== atual.criticality
+        ? { next_test_due: proximoTeste.toISOString() }
+        : {}),
+    })
+    .eq('id', atual.id)
+    .select('id');
+  if (error) throw error;
+  if (!data?.length) throw new Error(SEM_PERMISSAO);
 }
 
 // ============ Helpers ============

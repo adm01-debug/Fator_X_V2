@@ -11,6 +11,7 @@ const estado = vi.hoisted(() => ({
   handler: null as null | ((req: Request) => Promise<Response>),
   chunks: [] as Array<{ id: string; document_id: string; content: string }>,
   documentos: [] as Array<{ id: string; title: string; source_url: string | null }>,
+  usuario: 'u1',
 }));
 
 vi.mock('https://deno.land/std@0.168.0/http/server.ts', () => ({
@@ -21,7 +22,7 @@ vi.mock('https://deno.land/std@0.168.0/http/server.ts', () => ({
 
 vi.mock('https://esm.sh/@supabase/supabase-js@2.49.4', () => ({
   createClient: () => ({
-    auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) },
+    auth: { getUser: async () => ({ data: { user: { id: estado.usuario } } }) },
     from: (tabela: string) => {
       const consulta = {
         select: () => consulta,
@@ -112,5 +113,18 @@ describe('semantic-search — score e origem', () => {
       b: 'https://exemplo.com/pagina',
       c: null,
     });
+  });
+});
+
+describe('semantic-search — cache', () => {
+  it('é por usuário: cada um recebe o resultado da própria busca', async () => {
+    estado.documentos = [];
+    estado.usuario = 'u1';
+    estado.chunks = [{ id: 'do-u1', document_id: 'd1', content: 'rescisão' }];
+    expect((await buscar('rescisão')).map((r) => r.chunk_id)).toEqual(['do-u1']);
+
+    estado.usuario = 'u2';
+    estado.chunks = [];
+    expect(await buscar('rescisão')).toEqual([]);
   });
 });

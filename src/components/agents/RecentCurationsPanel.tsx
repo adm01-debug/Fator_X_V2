@@ -114,18 +114,20 @@ export interface RecentCurationsPanelProps {
 }
 
 export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsPanelProps) {
-  const { data: currentUserId = null, error, refetch} = useQuery({
+  const {
+    data: currentUserId = null,
+    error: erroUsuario,
+    refetch: recarregarUsuario,
+  } = useQuery({
     queryKey: ['current_user_id'],
     queryFn: async () => {
-      const { data } = await supabase.auth.getUser();
+      const { data, error } = await supabase.auth.getUser();
+      if (error) throw error;
       return data.user?.id ?? null;
     },
     staleTime: 5 * 60_000,
     retry: false,
   });
-  const erroConsulta = error;
-  const recarregar = refetch;
-
   const queryClient = useQueryClient();
   const [filtro, setFiltro] = useState<CurationFeedFilter>('all');
   const [escopo, setEscopo] = useState<CurationActorScope>('everyone');
@@ -290,7 +292,15 @@ export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsP
   // treina o curador a clicar "Sim" sem ler, e o diálogo perde a função.
   const [confirmarAberto, setConfirmarAberto] = useState(false);
 
-  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
+  const {
+    data,
+    isLoading,
+    error: erroFeed,
+    refetch: recarregarFeed,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteQuery({
     queryKey: ['recent_curations', limit, currentUserId, filtro, escopo, templateId],
     queryFn: ({ pageParam }) =>
       fetchRecentCurationsPage(
@@ -307,6 +317,13 @@ export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsP
     staleTime: 30_000,
     retry: false,
   });
+
+  // Sem o usuário, só o recorte "Minhas" fica sem resposta; os demais não dependem dele.
+  const erroConsulta = erroFeed ?? (escopo === 'me' ? erroUsuario : null);
+  const recarregar = () => {
+    if (erroUsuario) void recarregarUsuario();
+    void recarregarFeed();
+  };
 
   // As páginas são mescladas fora do render loop: a dedup por (template, skill)
   // é O(n) e não deve rodar a cada re-render por hover/estado local.

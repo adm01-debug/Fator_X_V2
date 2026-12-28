@@ -62,6 +62,8 @@ import {
   PUBLIC_STATUSES,
 } from './contrato.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { configDoAgente } from '../_shared/agentConfig.ts';
+import { mascararDadoPessoal } from '../_shared/guardrailPatterns.ts';
 import { percentualDoCanario, versaoDoUsuario, type VersaoDoAgente } from './canario.ts';
 import { guardarConversa, lembrar, tiposDeMemoria } from './memoria.ts';
 
@@ -243,7 +245,7 @@ serve(
             : 'sem_material_recuperado',
       };
 
-      const cadastro = (agent.config ?? {}) as Record<string, unknown>;
+      const cadastro = configDoAgente(agent.config);
       let config = cadastro;
       let modeloDaVersao: string | null = null;
       let versaoAtendida: { numero: number | null; faixa: 'estavel' | 'canary' | null } = {
@@ -269,7 +271,7 @@ serve(
           const v = escolhida.versao;
           config = {
             ...cadastro,
-            ...(v.config ?? {}),
+            ...configDoAgente(v.config),
             ...(v.system_prompt ? { system_prompt: v.system_prompt } : {}),
           };
           modeloDaVersao = v.model;
@@ -374,8 +376,12 @@ serve(
         latency_ms: latenciaMs,
         tokens_used: typeof tokens.total === 'number' ? tokens.total : null,
         cost_usd: custoUsd,
-        input: { mensagem, contexto_chaves: contexto ? Object.keys(contexto) : [] },
-        output: { resposta },
+        // O registro guarda o texto como o gateway o manda ao provedor: sem dado pessoal.
+        input: {
+          mensagem: mascararDadoPessoal(mensagem),
+          contexto_chaves: contexto ? Object.keys(contexto) : [],
+        },
+        output: { resposta: mascararDadoPessoal(resposta) },
         // `agent_traces` não tem coluna de modelo nem de provedor: fora daqui o insert falhava.
         metadata: {
           model: typeof gw.model === 'string' ? gw.model : null,

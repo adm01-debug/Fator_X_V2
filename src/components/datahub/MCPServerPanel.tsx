@@ -9,7 +9,6 @@ const mcpTools = [
   { name: 'search_entities', desc: 'Busca entidades por nome, tipo ou filtro' },
   { name: 'get_entity_detail', desc: 'Detalhe completo de uma entidade' },
   { name: 'run_query', desc: 'Executa query SQL no DataHub' },
-  { name: 'get_schema', desc: 'Schema de uma tabela' },
   { name: 'get_stats', desc: 'Estatisticas gerais do DataHub' },
   { name: 'cross_reference', desc: 'Referencia cruzada entre bancos' },
 ];

@@ -12,6 +12,7 @@
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { getWorkspaceId } from '@/lib/agentService';
 import { logger } from '@/lib/logger';
+import { buscarEmPaginas } from '@/services/buscarEmPaginas';
 import { carimboDoInquilino } from '@/lib/inquilino';
 import { exigirLinhaGravada } from '@/services/crmService';
 import type { LeadTier } from '@/services/crmScoringService';
@@ -218,34 +219,31 @@ export interface EnrollOutcome {
 export async function enrollDealsByTier(cadenceId: string, tier: LeadTier): Promise<EnrollOutcome> {
   const wsId = await getWorkspaceId();
 
-  const [dealsRes, activeRes] = await Promise.all([
-    supabaseExternal
-      .from('crm_deals')
-      .select('id, contact_id, score_reason')
-      .eq('workspace_id', wsId)
-      .eq('status', 'open')
-      .is('deleted_at', null)
-      .limit(2000),
-    supabaseExternal
-      .from('crm_cadence_enrollments')
-      .select('deal_id')
-      .eq('workspace_id', wsId)
-      .eq('cadence_id', cadenceId)
-      .eq('status', 'active')
-      .limit(5000),
+  // Página por página: a API corta cada resposta, e o recorte deixaria negócio elegível de fora.
+  const [{ linhas: deals }, { linhas: ativas }] = await Promise.all([
+    buscarEmPaginas((de, ate) =>
+      supabaseExternal
+        .from('crm_deals')
+        .select('id, contact_id, score_reason')
+        .eq('workspace_id', wsId)
+        .eq('status', 'open')
+        .is('deleted_at', null)
+        .order('id', { ascending: true })
+        .range(de, ate),
+    ),
+    buscarEmPaginas((de, ate) =>
+      supabaseExternal
+        .from('crm_cadence_enrollments')
+        .select('deal_id')
+        .eq('workspace_id', wsId)
+        .eq('cadence_id', cadenceId)
+        .eq('status', 'active')
+        .order('id', { ascending: true })
+        .range(de, ate),
+    ),
   ]);
-  if (dealsRes.error) throw dealsRes.error;
-  if (activeRes.error) throw activeRes.error;
 
-  const alreadyActive = new Set(
-    ((activeRes.data ?? []) as unknown as Array<{ deal_id: string }>).map((row) => row.deal_id),
-  );
-
-  const deals = (dealsRes.data ?? []) as unknown as Array<{
-    id: string;
-    contact_id: string | null;
-    score_reason: unknown;
-  }>;
+  const alreadyActive = new Set(ativas.map((row) => row.deal_id));
 
   const eligible = deals.filter((deal) => {
     const reason = deal.score_reason;
@@ -256,11 +254,12 @@ export async function enrollDealsByTier(cadenceId: string, tier: LeadTier): Prom
     new Set(eligible.map((d) => d.contact_id).filter((id): id is string => !!id)),
   );
   const optedOut = new Set<string>();
-  if (contactIds.length > 0) {
+  // Em blocos: a lista de ids vai na URL, que tem limite de tamanho.
+  for (let i = 0; i < contactIds.length; i += 200) {
     const { data: contacts, error } = await supabaseExternal
       .from('crm_contacts')
       .select('id, opted_out')
-      .in('id', contactIds);
+      .in('id', contactIds.slice(i, i + 200));
     if (error) throw error;
     for (const contact of (contacts ?? []) as unknown as Array<{
       id: string;

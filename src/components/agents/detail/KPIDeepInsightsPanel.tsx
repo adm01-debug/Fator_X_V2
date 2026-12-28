@@ -26,6 +26,8 @@ import { toast } from 'sonner';
 import type { AgentTrace } from '@/services/agentsService';
 import {
   compareWindows,
+  magnitudeRelativa,
+  pesoDaLatencia,
   compareSuccessRateWindows,
   type DailyPoint,
 } from './agentMetricsHelpers';
@@ -76,7 +78,11 @@ export function KPIDeepInsightsPanel({ daily, traces, agentName }: Props) {
   const insights = useMemo<KPIInsight[]>(() => {
     const reqCmp = compareWindows(daily, (d) => d.requests, { window: effectiveWindow });
     const costCmp = compareWindows(daily, (d) => d.cost, { inverted: true, window: effectiveWindow });
-    const latCmp = compareWindows(daily, (d) => d.avgLatency, { inverted: true, window: effectiveWindow });
+    const latCmp = compareWindows(daily, (d) => d.avgLatency, {
+      inverted: true,
+      window: effectiveWindow,
+      weight: pesoDaLatencia,
+    });
     const successCmp = compareSuccessRateWindows(traces, effectiveWindow);
     return buildKPIInsights({
       daily,
@@ -90,7 +96,7 @@ export function KPIDeepInsightsPanel({ daily, traces, agentName }: Props) {
   const defaultKey =
     [...insights]
       .filter((i) => i.cmp.hasPrev)
-      .sort((a, b) => Math.abs(b.cmp.deltaPct) - Math.abs(a.cmp.deltaPct))[0]?.key ?? insights[0]?.key;
+      .sort((a, b) => magnitudeRelativa(b.cmp) - magnitudeRelativa(a.cmp))[0]?.key ?? insights[0]?.key;
 
   const [activeKey, setActiveKey] = useState<KPIInsight['key']>(defaultKey);
   const active = insights.find((i) => i.key === activeKey) ?? insights[0];

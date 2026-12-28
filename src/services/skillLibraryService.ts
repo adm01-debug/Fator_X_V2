@@ -60,6 +60,26 @@ function baseCountQuery() {
     .eq('is_public', true);
 }
 
+/** Soma `install_count` de todo o catálogo público, página a página (cada resposta traz até 1000). */
+async function somarInstalacoes(): Promise<number> {
+  let soma = 0;
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabaseExternal
+      .from('skill_registry')
+      .select('install_count')
+      .eq('is_public', true)
+      .gt('install_count', 0)
+      .order('id')
+      .range(from, from + 999);
+    if (error) throw error;
+    const linhas = (data ?? []) as Array<{ install_count: number | null }>;
+    for (const { install_count: valor } of linhas) {
+      if (typeof valor === 'number' && Number.isFinite(valor)) soma += valor;
+    }
+    if (linhas.length < 1000) return soma;
+  }
+}
+
 /**
  * Monta o panorama do pipeline. As contagens rodam em paralelo porque são
  * independentes; uma falha isolada derruba a query inteira de propósito — um
@@ -76,7 +96,7 @@ export async function fetchSkillLibraryOverview(): Promise<SkillLibraryOverview>
     human,
     unclassified,
     needsReview,
-    installsRows,
+    installs,
   ] = await Promise.all([
     countSkills((q) => q),
     countSkills((q) => q.not('source_repo', 'is', null)),
@@ -99,19 +119,8 @@ export async function fetchSkillLibraryOverview(): Promise<SkillLibraryOverview>
         .lt('department_confidence', REVIEW_CONFIDENCE_THRESHOLD)
         .neq('department_source', 'human'),
     ),
-    supabaseExternal
-      .from('skill_registry')
-      .select('install_count')
-      .eq('is_public', true)
-      .gt('install_count', 0)
-      .limit(1000),
+    somarInstalacoes(),
   ]);
-
-  if (installsRows.error) throw installsRows.error;
-  const installs = (installsRows.data ?? []).reduce<number>((acc, row) => {
-    const value = (row as { install_count: number | null }).install_count;
-    return acc + (typeof value === 'number' && Number.isFinite(value) ? value : 0);
-  }, 0);
 
   return {
     total,

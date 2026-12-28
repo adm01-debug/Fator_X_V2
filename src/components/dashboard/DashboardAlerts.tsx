@@ -2,7 +2,11 @@ import { onActivateKey } from '@/lib/a11y';
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { getUnresolvedAlerts, subscribeToAlerts } from '@/services/dashboardService';
+import {
+  countUnresolvedAlerts,
+  getUnresolvedAlerts,
+  subscribeToAlerts,
+} from '@/services/dashboardService';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export function DashboardAlerts() {
@@ -11,6 +15,11 @@ export function DashboardAlerts() {
   const { data: alerts = [], error, refetch} = useQuery({
     queryKey: ['dashboard_alerts'],
     queryFn: () => getUnresolvedAlerts(5),
+    retry: 1,
+  });
+  const { data: total } = useQuery({
+    queryKey: ['dashboard_alerts', 'total'],
+    queryFn: countUnresolvedAlerts,
     retry: 1,
   });
   const erroConsulta = error;
@@ -37,7 +46,12 @@ export function DashboardAlerts() {
       <div className="flex items-center justify-between mb-3 relative">
         <h3 className="text-title-sm text-foreground flex items-center gap-2">
           <div className="h-2 w-2 rounded-full bg-destructive animate-ping" />
-          Alertas Críticos ({alerts.length})
+          Alertas em aberto
+          {total === undefined
+            ? ` (${alerts.length} mais recentes)`
+            : total > alerts.length
+              ? ` (${alerts.length} de ${total})`
+              : ` (${alerts.length})`}
         </h3>
         <button
           onClick={() => navigate('/monitoring')}

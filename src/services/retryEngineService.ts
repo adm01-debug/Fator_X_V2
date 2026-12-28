@@ -26,6 +26,7 @@ import type {
 } from './types/retryEngineTypes';
 import { asJson } from '@/lib/supabaseExtended';
 import { carimboDoInquilino } from '@/lib/inquilino';
+import { buscarEmPaginas } from '@/services/buscarEmPaginas';
 
 /* ── Default Policies ── */
 
@@ -390,9 +391,14 @@ export async function getDeadLetterStats(): Promise<{
   retried: number;
   discarded: number;
 }> {
-  const { data, error } = await supabaseExternal.from('dead_letter_queue').select('status');
-  if (error) throw error;
-  const items = (data ?? []) as Array<{ status: string }>;
+  const { linhas } = await buscarEmPaginas((de, ate) =>
+    supabaseExternal
+      .from('dead_letter_queue')
+      .select('status')
+      .order('id', { ascending: true })
+      .range(de, ate),
+  );
+  const items = linhas as Array<{ status: string }>;
   return {
     total: items.length,
     pending: items.filter((i) => i.status === 'pending').length,

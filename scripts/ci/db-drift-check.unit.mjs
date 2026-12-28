@@ -16,6 +16,7 @@ const BANCO_OK = {
   relrowsecurity: [{ total: 10, com_rls: 10 }],
   role_table_grants: [{ n: 0 }],
   pg_policy: [],
+  pg_publication_tables: [{ k: 'crons', n: 'rotina-declarada' }],
 };
 
 /** Roda o script numa raiz sintética. `respostas`: pedaço da consulta → linhas (ou texto cru). */
@@ -24,8 +25,9 @@ function rodar({ respostas = BANCO_OK, falha = null, secret = SENHA, ref = 'refd
   mkdirSync(join(raiz, 'supabase', 'migrations'), { recursive: true });
   mkdirSync(join(raiz, 'scripts', 'ci'), { recursive: true });
   mkdirSync(join(raiz, 'bin'));
-  writeFileSync(join(raiz, 'supabase', 'migrations', '20260101000000_a.sql'), 'SELECT 1;');
+  writeFileSync(join(raiz, 'supabase', 'migrations', '20260101000000_a.sql'), "SELECT cron.schedule('rotina-declarada', '0 3 * * *', 'SELECT 1');");
   writeFileSync(join(raiz, 'scripts', 'ci', 'policy-tenant-baseline.json'), '{"legado":[],"public":{},"deny":[]}');
+  writeFileSync(join(raiz, 'scripts', 'ci', 'db-objetos-baseline.json'), '{"faltando":{},"cronsSemMigration":[]}');
   writeFileSync(join(raiz, 'respostas.json'), JSON.stringify({ respostas, falha }));
   writeFileSync(
     join(raiz, 'bin', 'psql'),
@@ -77,6 +79,12 @@ test('invariante violada: 1', () => {
   const r = rodar({ respostas: { ...BANCO_OK, relrowsecurity: [{ total: 10, com_rls: 8 }] } });
   assert.equal(r.status, 1, r.saida);
   assert.match(r.saida, /RLS incompleto: 2/);
+});
+
+test('cron declarado em migration e ausente do banco: 1, com o nome dele', () => {
+  const r = rodar({ respostas: { ...BANCO_OK, pg_publication_tables: [] } });
+  assert.equal(r.status, 1, r.saida);
+  assert.match(r.saida, /crons declarado\(s\) em migration e INEXISTENTE\(S\) no banco: rotina-declarada/);
 });
 
 test('falha de conexão: 3, sem a senha no log, mesmo que o psql a repita', () => {

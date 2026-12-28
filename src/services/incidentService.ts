@@ -171,8 +171,13 @@ export async function addOncallEntry(input: Omit<OncallEntry, 'id'> & { created_
 }
 
 export async function deleteOncallEntry(id: string): Promise<void> {
-  const { error } = await supabaseExternal.from('oncall_schedule').delete().eq('id', id);
+  const { data, error } = await supabaseExternal
+    .from('oncall_schedule')
+    .delete()
+    .eq('id', id)
+    .select('id');
   if (error) throw error;
+  if (!data?.length) throw new Error('Você não tem permissão para remover este plantão');
 }
 
 export const PLAYBOOK_TEMPLATES: Array<Omit<IncidentPlaybook, 'id' | 'workspace_id' | 'created_at' | 'updated_at' | 'run_count' | 'last_triggered_at'>> = [

@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { QueryErrorState } from "@/components/shared/QueryErrorState";
 import { supabaseExternal } from "@/integrations/supabase/externalClient";
+import { useCurrentWorkspace } from "@/hooks/useCurrentWorkspace";
 import { Activity, CheckCircle2, AlertCircle } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -19,14 +20,17 @@ interface HealthRow {
 }
 
 export function SlackHealthCard() {
+  const { workspaceId } = useCurrentWorkspace();
   const { data, isLoading, error, isError, refetch } = useQuery({
-    queryKey: ["slack-dispatch-health"],
+    queryKey: ["slack-dispatch-health", workspaceId],
+    enabled: !!workspaceId,
     queryFn: async () => {
       const { data, error } = await supabaseExternal
         .from("slack_dispatch_health" as never)
         .select("*")
+        .eq("workspace_id", workspaceId!)
         .maybeSingle();
-      if (error && error.code !== "PGRST116") throw error;
+      if (error) throw error;
       return (data ?? null) as HealthRow | null;
     },
     refetchInterval: 60_000,

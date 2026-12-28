@@ -29,6 +29,12 @@ export function OracleResultsPanel() {
 
   if (!results) return null;
 
+  // Durante o stream e o replay o store publica o que já chegou, ainda sem a síntese.
+  const sintese: string | undefined = results.final_response;
+  const semSintese = store.isRunning
+    ? 'A síntese aparece aqui quando o conselho terminar.'
+    : 'O conselho não chegou a fechar uma síntese desta consulta.';
+
   const currentPreset = ORACLE_PRESETS.find((p) => p.id === store.selectedPreset);
   const modeConfig = ORACLE_MODES[store.mode];
 
@@ -82,8 +88,8 @@ export function OracleResultsPanel() {
             c: results.consensus_degree == null ? 'text-muted-foreground' : results.consensus_degree >= 80 ? 'text-nexus-emerald' : results.consensus_degree >= 50 ? 'text-nexus-amber' : 'text-nexus-rose',
             icon: <Activity className="h-4 w-4" />
           },
-          { v: emReais(results.metrics.total_cost_usd), l: 'Investimento', c: 'text-foreground', icon: <DollarSign className="h-4 w-4" /> },
-          { v: `${(results.metrics.total_latency_ms / 1000).toFixed(1)}s`, l: 'Tempo Global', c: 'text-foreground', icon: <Zap className="h-4 w-4" /> },
+          { v: sintese ? emReais(results.metrics.total_cost_usd) : '—', l: 'Investimento', c: 'text-foreground', icon: <DollarSign className="h-4 w-4" /> },
+          { v: sintese ? `${(results.metrics.total_latency_ms / 1000).toFixed(1)}s` : '—', l: 'Tempo Global', c: 'text-foreground', icon: <Zap className="h-4 w-4" /> },
         ].map((m) => (
           <Card key={m.l} className="p-4 flex flex-col items-center justify-center text-center bg-card/60 backdrop-blur-sm border-border/60 shadow-nexus-sm group hover:border-primary/30 transition-all">
             <div className="p-2 rounded-lg bg-secondary/50 text-muted-foreground mb-2 group-hover:text-primary transition-colors">
@@ -134,24 +140,24 @@ export function OracleResultsPanel() {
                 </Badge>
               </div>
               <div className="flex gap-2">
-                <Button size="sm" variant="outline" className="h-9 rounded-xl gap-2" onClick={() => { navigator.clipboard.writeText(results.final_response); toast.success('Copiado!'); }}>
+                <Button size="sm" variant="outline" className="h-9 rounded-xl gap-2" disabled={!sintese} onClick={() => { navigator.clipboard.writeText(results.final_response); toast.success('Copiado!'); }}>
                   <Copy className="h-3.5 w-3.5" /> Copiar Resposta
                 </Button>
-                <Button size="sm" variant="outline" className="h-9 rounded-xl gap-2" onClick={handleExportPdf}>
+                <Button size="sm" variant="outline" className="h-9 rounded-xl gap-2" disabled={!sintese} onClick={handleExportPdf}>
                   <Download className="h-3.5 w-3.5" /> PDF
                 </Button>
-                <Button size="sm" variant="outline" className="h-9 rounded-xl gap-2" onClick={handleExportMd}>
+                <Button size="sm" variant="outline" className="h-9 rounded-xl gap-2" disabled={!sintese} onClick={handleExportMd}>
 
                   <Download className="h-3.5 w-3.5" /> MD
                 </Button>
-                <Button size="sm" variant="outline" className="h-9 rounded-xl gap-2" onClick={handleExportJson}>
+                <Button size="sm" variant="outline" className="h-9 rounded-xl gap-2" disabled={!sintese} onClick={handleExportJson}>
                   <Code className="h-3.5 w-3.5" /> JSON
                 </Button>
               </div>
             </div>
 
             <div className="text-foreground whitespace-pre-wrap text-title-sm leading-relaxed prose prose-neutral max-w-none dark:prose-invert relative">
-              {(results.final_response ?? '').split(/(\[Membro \d+\])/).map((trecho, i) => {
+              {(sintese ?? semSintese).split(/(\[Membro \d+\])/).map((trecho, i) => {
                 const membro = /^\[Membro (\d+)\]$/.exec(trecho)?.[1];
                 if (!membro || !results.stage1_results.some((r) => r.index === Number(membro) - 1)) {
                   return trecho;
@@ -202,7 +208,7 @@ export function OracleResultsPanel() {
                   <CheckCircle2 className="h-4 w-4" /> Pontos de Consenso
                 </p>
                 <div className="text-body-sm text-foreground whitespace-pre-wrap leading-relaxed opacity-80">
-                  {results.final_response.match(/## Pontos de Consenso[\s\S]*?(?=##|$)/)?.[0] || 'Análise de consenso disponível na síntese principal.'}
+                  {sintese ? sintese.match(/## Pontos de Consenso[\s\S]*?(?=##|$)/)?.[0] || 'Análise de consenso disponível na síntese principal.' : semSintese}
                 </div>
               </Card>
               <Card className="p-6 rounded-2xl border-nexus-amber/20 bg-nexus-amber/5">
@@ -210,7 +216,7 @@ export function OracleResultsPanel() {
                   <AlertTriangle className="h-4 w-4" /> Divergências Identificadas
                 </p>
                 <div className="text-body-sm text-foreground whitespace-pre-wrap leading-relaxed opacity-80">
-                  {results.final_response.match(/## Divergências[\s\S]*?(?=##|$)/)?.[0] || 'Nenhuma divergência crítica encontrada pelo conselho.'}
+                  {sintese ? sintese.match(/## Divergências[\s\S]*?(?=##|$)/)?.[0] || 'A síntese não listou divergências.' : semSintese}
                 </div>
               </Card>
             </div>
@@ -222,6 +228,7 @@ export function OracleResultsPanel() {
             <h4 className="text-meta font-extrabold text-muted-foreground uppercase tracking-widest mb-6 flex items-center gap-2">
               <Activity className="h-4 w-4" /> Relatório de Auditoria da Sessão
             </h4>
+            {!sintese && <p className="mb-4 text-body-sm text-muted-foreground">{semSintese} Os totais abaixo são parciais.</p>}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-4">
               {[
                 ['Modo Operacional', `${modeConfig.icon} ${modeConfig.label}`],

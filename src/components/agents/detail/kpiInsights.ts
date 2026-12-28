@@ -308,8 +308,9 @@ function buildLatencyInsight(
     key: 'latency',
     label: 'Latência média',
     cmp,
-    currentLabel: fmtMs(cmp.current / Math.max(1, splitDailyData.current.length)),
-    previousLabel: fmtMs(cmp.previous / Math.max(1, splitDailyData.previous.length)),
+    // `compareWindows` já entrega a média ponderada pelas requisições de cada dia.
+    currentLabel: cmp.current > 0 ? fmtMs(cmp.current) : 'sem medição',
+    previousLabel: cmp.previous > 0 ? fmtMs(cmp.previous) : 'sem medição',
     causes,
     recommendation: worsened
       ? 'Use o drill-down de “Latência > p95/p99” no timeline para ver os traces lentos.'

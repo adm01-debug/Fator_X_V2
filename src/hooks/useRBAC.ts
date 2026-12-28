@@ -41,6 +41,11 @@ export function useRBAC() {
   // Trocar de workspace no seletor recarrega as permissoes.
   const userId = user?.id;
   const escolhido = useSyncExternalStore(subscribeActiveWorkspace, readStoredWorkspaceId);
+  const [tentativa, setTentativa] = useState(0);
+  const reload = useCallback(() => {
+    setState((prev) => ({ ...prev, loading: true, error: null }));
+    setTentativa((n) => n + 1);
+  }, []);
 
   useEffect(() => {
     if (!userId) {
@@ -93,7 +98,7 @@ export function useRBAC() {
     return () => {
       cancelled = true;
     };
-  }, [userId, escolhido]);
+  }, [userId, escolhido, tentativa]);
 
   /**
    * Check if user has permission(s).
@@ -146,5 +151,7 @@ export function useRBAC() {
     loading: state.loading && !!user?.id,
     /** Error message */
     error: state.error,
+    /** Refaz a leitura das permissões (depois de uma falha) */
+    reload,
   };
 }

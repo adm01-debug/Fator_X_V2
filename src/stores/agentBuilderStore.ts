@@ -8,6 +8,7 @@ import { agentToDbRow, dbRowToAgent, generateChangeSummary } from './agentBuilde
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
 import { getWorkspaceId } from '@/lib/agentService';
+import { carimboDoPai } from '@/lib/carimboDoPai';
 import type { DbRow } from '@/types/dbRow';
 
 export interface PlaygroundSeed {
@@ -21,6 +22,8 @@ interface AgentBuilderStore {
   isDirty: boolean;
   isSaving: boolean;
   isLoading: boolean;
+  /** Carga que não trouxe o agente pedido. Enquanto existir, não há agente aberto para editar. */
+  loadError: { id: string; naoEncontrado: boolean; mensagem?: string } | null;
   lastSaved?: string;
   savedAgents: AgentConfig[];
   promptVersions: PromptVersion[];
@@ -65,6 +68,49 @@ interface AgentBuilderStore {
 }
 
 let autoSaveTimer: number | undefined;
+/** Só a última carga pedida pode preencher a tela: a resposta de uma anterior chega atrasada. */
+let cargaAtual = 0;
+
+const proximaVersao = (versoes: PromptVersion[]) =>
+  Math.max(0, ...versoes.map((v) => v.version)) + 1;
+
+async function desativarOutras(agentId: string, versaoAtiva: string) {
+  const { error } = await supabaseExternal
+    .from('prompt_versions')
+    .update({ is_active: false })
+    .eq('agent_id', agentId)
+    .neq('id', versaoAtiva);
+  if (error) throw error;
+}
+
+/**
+ * Grava a versão nova já ativa e só depois desativa as outras: se a gravação falhar, a versão
+ * que estava ativa continua ativa.
+ */
+async function criarVersaoAtiva(
+  agentId: string,
+  versao: { version: number; content: string; change_summary: string },
+): Promise<PromptVersion> {
+  const { data, error } = await supabaseExternal
+    .from('prompt_versions')
+    .insert({
+      ...(await carimboDoPai('agents', agentId)),
+      agent_id: agentId,
+      ...versao,
+      is_active: true,
+    })
+    .select()
+    .single();
+  if (error) throw error;
+  await desativarOutras(agentId, data.id);
+  return {
+    ...versao,
+    id: data.id,
+    author: 'user',
+    is_active: true,
+    created_at: data.created_at ?? new Date().toISOString(),
+  };
+}
 
 export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
   agent: { ...DEFAULT_AGENT },
@@ -72,6 +118,7 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
   isDirty: false,
   isSaving: false,
   isLoading: false,
+  loadError: null,
   lastSaved: undefined,
   savedAgents: [],
   promptVersions: [],
@@ -127,29 +174,44 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
 
   resetAgent: () => {
     if (autoSaveTimer) clearTimeout(autoSaveTimer);
-    set({ agent: { ...DEFAULT_AGENT }, isDirty: false, activeTab: TABS[0].id });
+    cargaAtual++;
+    set({
+      agent: { ...DEFAULT_AGENT },
+      isDirty: false,
+      isLoading: false,
+      loadError: null,
+      activeTab: TABS[0].id,
+    });
   },
 
   loadAgent: (agent) => {
     if (autoSaveTimer) clearTimeout(autoSaveTimer);
-    set({ agent, isDirty: false, activeTab: TABS[0].id });
+    set({ agent, isDirty: false, loadError: null, activeTab: TABS[0].id });
   },
 
   loadAgentFromDB: async (id: string) => {
     // Etapa 241: sair do builder nao pode deixar um autosave armado contra o agente que acabou de sair.
     if (autoSaveTimer) clearTimeout(autoSaveTimer);
-    set({ isLoading: true });
+    const carga = ++cargaAtual;
+    set({ isLoading: true, loadError: null });
     const { data, error } = await supabaseExternal
       .from('agents')
       .select('*')
       .eq('id', id)
       .maybeSingle();
+    if (carga !== cargaAtual) return;
 
     if (!error && data) {
       const agent = dbRowToAgent(data);
       set({ agent, isDirty: false, isLoading: false });
     } else {
-      set({ isLoading: false });
+      // O agente anterior sai da memória: `saveAgent` grava pelo id que está aqui, não pelo da URL.
+      set({
+        agent: { ...DEFAULT_AGENT },
+        isDirty: false,
+        isLoading: false,
+        loadError: { id, naoEncontrado: !error, mensagem: error?.message },
+      });
     }
   },
 
@@ -493,148 +555,85 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
 
   savePromptVersion: async (summary: string) => {
     const { agent, promptVersions } = get();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user || !agent.id) return;
-
-    const newVersion =
-      (promptVersions.length > 0 ? Math.max(...promptVersions.map((v) => v.version)) : 0) + 1;
-
-    // Deactivate old versions
-    if (promptVersions.length > 0) {
-      await supabaseExternal
-        .from('prompt_versions')
-        .update({ is_active: false })
-        .eq('agent_id', agent.id);
-    }
-
-    const { data, error } = await supabaseExternal
-      .from('prompt_versions')
-      .insert({
-        agent_id: agent.id,
-        workspace_id: agent.workspace_id,
-        user_id: user.id,
-        version: newVersion,
-        content: agent.system_prompt,
-        change_summary: summary,
-        is_active: true,
-      })
-      .select()
-      .single();
-
-    if (!error && data) {
-      const pv: PromptVersion = {
-        id: data.id,
-        version: data.version ?? 1,
-        content: data.content ?? '',
-        change_summary: data.change_summary || '',
-        author: 'user',
-        is_active: true,
-        created_at: data.created_at ?? new Date().toISOString(),
-      };
-      set({
-        promptVersions: [...promptVersions.map((v) => ({ ...v, is_active: false })), pv],
-        agent: { ...agent, system_prompt_version: newVersion },
-      });
-    }
+    if (!agent.id) throw new Error('Salve o agente antes de versionar o prompt.');
+    const pv = await criarVersaoAtiva(agent.id, {
+      version: proximaVersao(promptVersions),
+      content: agent.system_prompt,
+      change_summary: summary,
+    });
+    set((s) => ({
+      promptVersions: [...s.promptVersions.map((v) => ({ ...v, is_active: false })), pv],
+      agent: { ...s.agent, system_prompt_version: pv.version },
+    }));
   },
 
   loadPromptVersions: async () => {
-    const agent = get().agent;
-    if (!agent.id) return;
-    const { data } = await supabaseExternal
+    const agentId = get().agent.id;
+    if (!agentId) {
+      set({ promptVersions: [] });
+      return;
+    }
+    const { data, error } = await supabaseExternal
       .from('prompt_versions')
       .select('*')
-      .eq('agent_id', agent.id)
-      .order('version', { ascending: false });
-    if (data) {
-      set({
-        promptVersions: data.map((d) => ({
-          id: d.id,
-          version: d.version ?? 1,
-          content: d.content ?? '',
-          change_summary: d.change_summary || '',
-          author: 'user',
-          is_active: d.is_active ?? false,
-          created_at: d.created_at ?? new Date().toISOString(),
-        })),
-      });
-    }
+      .eq('agent_id', agentId)
+      .order('version', { ascending: true });
+    if (error) throw error;
+    // Trocou de agente durante a leitura: a lista que chegou é do anterior.
+    if (get().agent.id !== agentId) return;
+    set({
+      promptVersions: data.map((d) => ({
+        id: d.id,
+        version: d.version ?? 1,
+        content: d.content ?? '',
+        change_summary: d.change_summary || '',
+        author: 'user',
+        is_active: d.is_active ?? false,
+        created_at: d.created_at ?? new Date().toISOString(),
+      })),
+    });
   },
 
   activatePromptVersion: async (versionId: string) => {
     const { promptVersions, agent } = get();
     const target = promptVersions.find((v) => v.id === versionId);
-    if (!target || !agent.id) return;
+    if (!target || !agent.id) throw new Error('Versão de prompt não encontrada.');
 
-    await supabaseExternal
+    const { data, error } = await supabaseExternal
       .from('prompt_versions')
-      .update({ is_active: false })
-      .eq('agent_id', agent.id);
-    await supabaseExternal.from('prompt_versions').update({ is_active: true }).eq('id', versionId);
+      .update({ is_active: true })
+      .eq('id', versionId)
+      .select('id');
+    if (error) throw error;
+    if (!data?.length) throw new Error('Você não tem permissão para ativar esta versão.');
+    await desativarOutras(agent.id, versionId);
 
-    set({
-      promptVersions: promptVersions.map((v) => ({ ...v, is_active: v.id === versionId })),
-      agent: { ...agent, system_prompt: target.content, system_prompt_version: target.version },
+    set((s) => ({
+      promptVersions: s.promptVersions.map((v) => ({ ...v, is_active: v.id === versionId })),
+      agent: { ...s.agent, system_prompt: target.content, system_prompt_version: target.version },
       isDirty: true,
-    });
+    }));
   },
 
   rollbackToVersion: async (versionId: string) => {
     const { promptVersions, agent } = get();
     const target = promptVersions.find((v) => v.id === versionId);
-    if (!target || !agent.id) return;
+    if (!target || !agent.id) throw new Error('Versão de prompt não encontrada.');
 
     // A rollback in prompt versioning creates a NEW version with the old content
     // to maintain a clean linear audit trail.
-    const newVersion =
-      (promptVersions.length > 0 ? Math.max(...promptVersions.map((v) => v.version)) : 0) + 1;
-    const summary = `Rollback para v${target.version} (${target.change_summary.slice(0, 30)}...)`;
-
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) return;
-
-    // Deactivate current
-    await supabaseExternal
-      .from('prompt_versions')
-      .update({ is_active: false })
-      .eq('agent_id', agent.id);
-
-    // Create new version with target content
-    const { data, error } = await supabaseExternal
-      .from('prompt_versions')
-      .insert({
-        agent_id: agent.id,
-        workspace_id: agent.workspace_id,
-        user_id: user.id,
-        version: newVersion,
-        content: target.content,
-        change_summary: summary,
-        is_active: true,
-      })
-      .select()
-      .single();
-
-    if (!error && data) {
-      const pv: PromptVersion = {
-        id: data.id,
-        version: data.version ?? 1,
-        content: data.content ?? '',
-        change_summary: data.change_summary || '',
-        author: 'user',
-        is_active: true,
-        created_at: data.created_at ?? new Date().toISOString(),
-      };
-      set({
-        promptVersions: [...promptVersions.map((v) => ({ ...v, is_active: false })), pv],
-        agent: { ...agent, system_prompt: target.content, system_prompt_version: newVersion },
-        isDirty: false,
-      });
-      audit.agentUpdated(agent.id, ['prompt_rollback']);
-    }
+    const pv = await criarVersaoAtiva(agent.id, {
+      version: proximaVersao(promptVersions),
+      content: target.content,
+      change_summary: `Rollback para v${target.version} (${target.change_summary.slice(0, 30)}...)`,
+    });
+    set((s) => ({
+      promptVersions: [...s.promptVersions.map((v) => ({ ...v, is_active: false })), pv],
+      agent: { ...s.agent, system_prompt: target.content, system_prompt_version: pv.version },
+      // O prompt antigo voltou para o editor, mas a linha do agente só muda no "Salvar".
+      isDirty: true,
+    }));
+    audit.agentUpdated(agent.id, ['prompt_rollback']);
   },
 
   exportJSON: () => JSON.stringify(get().agent, null, 2),

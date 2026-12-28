@@ -181,19 +181,20 @@ export interface EvalMetric {
   is_blocker: boolean;
 }
 
+/** Métrica ausente = a bateria não mediu; a tela mostra "sem medição", nunca zero. */
 export interface TestResults {
-  accuracy: number;
-  latency_p95: number;
-  safety_score: number;
-  relevance: number;
-  consistency: number;
-  hallucination_rate: number;
-  tool_success_rate: number;
-  groundedness: number;
-  policy_compliance: number;
-  citation_quality: number;
+  accuracy?: number;
+  latency_p95?: number;
+  safety_score?: number;
+  relevance?: number;
+  consistency?: number;
+  hallucination_rate?: number;
+  tool_success_rate?: number;
+  groundedness?: number;
+  policy_compliance?: number;
+  citation_quality?: number;
   user_satisfaction?: number;
-  cost_per_interaction: number;
+  cost_per_interaction?: number;
   timestamp: string;
   prompt_version: number;
   model_used: string;

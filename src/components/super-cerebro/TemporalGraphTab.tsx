@@ -117,8 +117,7 @@ export function TemporalGraphTab() {
               content: `${e.type}: ${JSON.stringify(e.info)}`,
               memory_type: e.type,
               source: e.agent ?? '',
-              created_at: e.time ?? new Date().toISOString(),
-              relevance_score: 1.0,
+              created_at: e.time ?? null,
             }),
           );
         }

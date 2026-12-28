@@ -33,6 +33,7 @@ import {
   mascararDadoPessoal,
 } from '../_shared/guardrailPatterns.ts';
 import { workspaceSecrets } from '../_shared/workspaceSecrets.ts';
+import { configDoAgente } from '../_shared/agentConfig.ts';
 import { injectAgentContext } from './agent-context.ts';
 import {
   criarAcumuladorDeChamadas,
@@ -255,7 +256,7 @@ async function checkGuardrails(
       .eq('id', agentId)
       .single();
     if (!agent?.config) return { passed: true, triggered: [] };
-    const config = agent.config as Record<string, unknown>;
+    const config = configDoAgente(agent.config);
     const guardrails = (config.guardrails || []) as Array<{
       enabled: boolean;
       name: string;
@@ -580,8 +581,7 @@ async function checkBudget(
               .select('config')
               .eq('id', agentId)
               .single();
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-            if ((agent?.config as any)?.budget_kill_switch) {
+            if (configDoAgente(agent?.config).budget_kill_switch) {
               return {
                 allowed: false,
                 reason: `Budget "${b.name}" exceeded: $${Number(b.current_usd).toFixed(4)} / $${b.limit_usd}`,
@@ -1253,6 +1253,12 @@ serveComTelemetria('llm-gateway', async (req) => {
       });
     }
 
+    /**
+     * `redacted` é o que vai ao provedor e o que fica no registro. Começa pela regex; adiante o
+     * detector por modelo acrescenta o que achar.
+     */
+    const pii = redactPII(userMessage);
+
     /** Trace de chamada barrada antes do provedor: sem token e sem custo. */
     const registrarBloqueio = (b: {
       saida: string;
@@ -1266,7 +1272,7 @@ serveComTelemetria('llm-gateway', async (req) => {
           agentId: agenteDoRegistro,
           sessionId: session_id,
           userId,
-          userInput: userMessage,
+          userInput: pii.redacted,
           assistantOutput: b.saida,
           model,
           provider: 'none',
@@ -1423,8 +1429,6 @@ serveComTelemetria('llm-gateway', async (req) => {
     }
 
     // ═══ PII REDACTION (input) ═══
-    const pii = redactPII(userMessage);
-
     // #46 — PII Detection ML (Piiranha, 98.27% recall, 17 PII types)
     const hfPiiToken = Deno.env.get('HF_API_TOKEN');
     if (!hfPiiToken && Deno.env.get('ENABLE_PII_ML') !== 'false') {
@@ -1646,7 +1650,7 @@ serveComTelemetria('llm-gateway', async (req) => {
                   Authorization: `Bearer ${hfTokenClassify}`,
                 },
                 body: JSON.stringify({
-                  inputs: userMessage.substring(0, 500),
+                  inputs: pii.redacted.substring(0, 500),
                   parameters: {
                     candidate_labels: [
                       'comercial',
@@ -1686,7 +1690,7 @@ serveComTelemetria('llm-gateway', async (req) => {
                   'Content-Type': 'application/json',
                   Authorization: `Bearer ${hfTokenClassify}`,
                 },
-                body: JSON.stringify({ inputs: userMessage.substring(0, 512) }),
+                body: JSON.stringify({ inputs: pii.redacted.substring(0, 512) }),
                 signal: AbortSignal.timeout(5000),
               },
             )
@@ -1717,7 +1721,7 @@ serveComTelemetria('llm-gateway', async (req) => {
                   'Content-Type': 'application/json',
                   Authorization: `Bearer ${hfTokenClassify}`,
                 },
-                body: JSON.stringify({ inputs: userMessage.substring(0, 500) }),
+                body: JSON.stringify({ inputs: pii.redacted.substring(0, 500) }),
                 signal: AbortSignal.timeout(5000),
               },
             )
@@ -1782,8 +1786,8 @@ serveComTelemetria('llm-gateway', async (req) => {
       const traceGravada = recordTrace(registro, {
         ...consumo,
         sessionId: session_id,
-        userInput: userMessage,
-        assistantOutput: c.resposta,
+        userInput: pii.redacted,
+        assistantOutput: redactPII(c.resposta).redacted,
         guardrailsTriggered: c.regras,
         event: c.evento,
         level: c.nivel,

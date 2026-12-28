@@ -12,6 +12,7 @@ import { useCerebroStore } from "@/stores/cerebroStore";
 import { NotebookFormDialog } from "./NotebookFormDialog";
 import { Plus, Pencil, Archive, ArchiveRestore, CheckCircle2, Sparkles } from "lucide-react";
 import * as Icons from "lucide-react";
+import { QueryErrorState } from "@/components/shared/QueryErrorState";
 import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -19,7 +20,7 @@ import { useQueryClient } from "@tanstack/react-query";
 
 export function NotebooksTab() {
   const { workspaceId } = useCurrentWorkspace();
-  const { data: notebooks = [], isLoading } = useNotebooks(workspaceId);
+  const { data: notebooks = [], isLoading, error, refetch } = useNotebooks(workspaceId);
   const create = useCreateNotebook(workspaceId);
   const update = useUpdateNotebook(workspaceId);
   const qc = useQueryClient();
@@ -31,7 +32,7 @@ export function NotebooksTab() {
   const [showArchived, setShowArchived] = useState(false);
 
   const visible = notebooks.filter((n) => showArchived || !n.is_archived);
-  const isEmpty = notebooks.length === 0 && !isLoading;
+  const isEmpty = notebooks.length === 0 && !isLoading && !error;
 
   const handleSubmit = async (input: NotebookInput) => {
     try {
@@ -92,7 +93,9 @@ export function NotebooksTab() {
         </CardHeader>
 
         <CardContent>
-          {isEmpty ? (
+          {error ? (
+            <QueryErrorState error={error} title="Não foi possível carregar os notebooks" onRetry={() => void refetch()} />
+          ) : isEmpty ? (
             <div className="rounded-xl border border-dashed border-border/60 bg-secondary/20 p-8 space-y-4">
               <div className="flex items-center gap-3">
                 <Sparkles className="h-6 w-6 text-primary" />

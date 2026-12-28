@@ -70,6 +70,7 @@ import { WhatsAppLiveConsole } from '@/components/integrations/WhatsAppLiveConso
 import { ProductMockupPanel } from '@/components/tools/ProductMockupPanel';
 import { ImageAnalysisDialog } from '@/components/tools/ImageAnalysisDialog';
 import { SKILL_CATEGORIES } from '@/services/skillsRegistryService';
+import { fetchEdgeSloSummary } from '@/lib/slo/sloService';
 import { Progress } from '@/components/ui/progress';
 
 const builtInTools = [
@@ -109,7 +110,7 @@ const builtInTools = [
     name: 'Code Sandbox',
     category: 'Código',
     icon: Code,
-    desc: 'Execução isolada de Python e Node.js em containers',
+    desc: 'Deno roda de verdade; Python e Node.js têm a saída simulada por IA',
     color: 'text-nexus-cyan',
     bg: 'bg-nexus-cyan/10',
   },
@@ -235,15 +236,26 @@ export default function ToolsPage() {
     }
   };
 
+  // Sem catch de propósito: o DangerousActionDialog avisa o usuário e grava a auditoria com o
+  // resultado real.
   const handleDeleteTool = async (id: string) => {
-    try {
-      await deleteToolIntegration(id);
-      toast.success('Integração descontinuada');
-      queryClient.invalidateQueries({ queryKey: ['tool_integrations'] });
-    } catch {
-      toast.error('Erro ao remover integração');
-    }
+    await deleteToolIntegration(id);
+    void queryClient.invalidateQueries({ queryKey: ['tool_integrations'] });
   };
+
+  // Chamadas às funções do sistema feitas por este usuário, medidas em `edge_invocations`.
+  const saude = useQuery({
+    queryKey: ['tools_saude_24h'],
+    queryFn: () => fetchEdgeSloSummary(24),
+    staleTime: 60_000,
+  });
+  const medicao = saude.data?.disponivel ? saude.data : null;
+  const semMedicao = saude.isLoading
+    ? 'Carregando…'
+    : saude.isError
+      ? 'Não foi possível ler'
+      : 'Sem medição';
+  const taxaDeSucesso = medicao ? 100 - Number(medicao.taxa_erro_pct) : null;
 
   const allItems = [
     ...builtInTools.map((t) => ({ ...t, built_in: true, id: t.name, is_enabled: true })),
@@ -357,13 +369,16 @@ export default function ToolsPage() {
             variant="outline"
             className="bg-primary/5 text-primary border-primary/20 gap-1.5 py-1 px-3"
           >
-            <Cpu className="h-3 w-3" /> Runtime: Active
+            <Cpu className="h-3 w-3" /> {allItems.filter((t) => t.is_enabled).length} ativas
           </Badge>
           <Badge
             variant="outline"
             className="bg-nexus-emerald/5 text-nexus-emerald border-nexus-emerald/20 gap-1.5 py-1 px-3"
           >
-            <Activity className="h-3 w-3" /> 1.2k req/min
+            <Activity className="h-3 w-3" />{' '}
+            {medicao
+              ? `${medicao.invocacoes.toLocaleString('pt-BR')} chamadas suas em 24h`
+              : `Chamadas em 24h: ${semMedicao.toLowerCase()}`}
           </Badge>
         </div>
       </div>
@@ -499,9 +514,13 @@ export default function ToolsPage() {
 
                     <div className="flex items-center justify-end pt-4 border-t border-border/20">
                       <div className="flex items-center gap-1">
-                        <div className="h-1 w-1 rounded-full bg-nexus-emerald" />
-                        <span className="text-meta text-nexus-emerald uppercase font-bold">
-                          Stable
+                        <div
+                          className={`h-1 w-1 rounded-full ${tool.is_enabled ? 'bg-nexus-emerald' : 'bg-muted-foreground'}`}
+                        />
+                        <span
+                          className={`text-meta uppercase font-bold ${tool.is_enabled ? 'text-nexus-emerald' : 'text-muted-foreground'}`}
+                        >
+                          {tool.built_in ? 'Nativa' : tool.is_enabled ? 'Ativada' : 'Desativada'}
                         </span>
                       </div>
                     </div>
@@ -580,8 +599,12 @@ export default function ToolsPage() {
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-2">
-                          <div className="h-1.5 w-1.5 rounded-full bg-nexus-emerald shadow-[0_0_4px_rgba(16,185,129,0.5)]" />
-                          <span className="text-meta text-foreground font-medium">Nominal</span>
+                          <div
+                            className={`h-1.5 w-1.5 rounded-full ${tool.is_enabled ? 'bg-nexus-emerald' : 'bg-muted-foreground'}`}
+                          />
+                          <span className="text-meta text-foreground font-medium">
+                            {tool.built_in ? 'Nativa' : tool.is_enabled ? 'Ativada' : 'Desativada'}
+                          </span>
                         </div>
                       </td>
                       <td className="px-6 py-4 text-right">
@@ -611,30 +634,30 @@ export default function ToolsPage() {
           <div className="nexus-card bg-primary/5 border-primary/20 p-5 space-y-4">
             <div className="flex items-center justify-between">
               <h4 className="text-meta font-bold uppercase tracking-widest text-primary flex items-center gap-2">
-                <Network className="h-4 w-4" /> Mesh Health
+                <Network className="h-4 w-4" /> Saúde das chamadas
               </h4>
-              <Badge className="bg-nexus-emerald/10 text-nexus-emerald border-none text-[9px]">
-                Optimal
-              </Badge>
             </div>
             <div className="space-y-4">
               <div className="space-y-1.5">
                 <div className="flex justify-between text-meta font-bold uppercase tracking-tight">
-                  <span>Throughput Global</span>
-                  <span className="text-primary">98.4%</span>
+                  <span>Taxa de sucesso</span>
+                  <span className="text-primary">
+                    {taxaDeSucesso === null
+                      ? semMedicao
+                      : `${taxaDeSucesso.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`}
+                  </span>
                 </div>
-                <Progress value={98} className="h-1 bg-primary/10" />
+                {taxaDeSucesso !== null && (
+                  <Progress value={taxaDeSucesso} className="h-1 bg-primary/10" />
+                )}
               </div>
-              <div className="space-y-1.5">
-                <div className="flex justify-between text-meta font-bold uppercase tracking-tight">
-                  <span>Segurança das Chamadas</span>
-                  <span className="text-nexus-emerald">100% AES-256</span>
-                </div>
-                <Progress value={100} className="h-1 bg-nexus-emerald/10" />
+              <div className="flex justify-between text-meta font-bold uppercase tracking-tight">
+                <span>Falhas</span>
+                <span>{medicao ? medicao.falhas.toLocaleString('pt-BR') : semMedicao}</span>
               </div>
             </div>
             <p className="text-meta text-muted-foreground leading-relaxed">
-              Monitoramento granular de latência e payloads ativos em 128 endpoints.
+              Suas chamadas às funções do sistema nas últimas 24 horas.
             </p>
           </div>
 
@@ -647,8 +670,10 @@ export default function ToolsPage() {
             </p>
             <div className="grid grid-cols-2 gap-2">
               {SKILL_CATEGORIES.slice(0, 4).map((cat) => (
-                <div
+                <button
+                  type="button"
                   key={cat.id}
+                  onClick={() => navigate(`/skills?categoria=${cat.id}`)}
                   className="bg-secondary/20 rounded-xl p-3 text-center cursor-pointer hover:border-primary/40 border border-border/10 transition-all hover:bg-secondary/40 group"
                 >
                   <div className="text-xl mb-1 group-hover:scale-110 transition-transform">
@@ -657,7 +682,7 @@ export default function ToolsPage() {
                   <div className="text-[9px] font-bold text-foreground uppercase tracking-tighter truncate">
                     {cat.name}
                   </div>
-                </div>
+                </button>
               ))}
             </div>
             <Button

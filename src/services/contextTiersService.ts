@@ -95,12 +95,12 @@ export async function loadL2(chunkIds: string[]): Promise<ContextTier[]> {
   return rows.map((c) => toTier(c, true));
 }
 
-// Tiered search: L0 filter → L1 plan → L2 detail (saves ~80% tokens)
+// Tiered search: L0 filter → L1 plan → L2 detail
 export async function tieredSearch(
   query: string,
   collectionId?: string,
   options?: { l0Limit?: number; l1Limit?: number; l2Limit?: number }
-): Promise<{ l0Results: number; l1Results: number; l2Results: ContextTier[]; tokensSaved: number }> {
+): Promise<{ l0Results: number; l1Results: number; l2Results: ContextTier[]; tokensSaved: number | null }> {
   const { l0Limit = 20, l1Limit = 10, l2Limit = 5 } = options || {};
 
   const l0 = await searchL0(query, collectionId, l0Limit);
@@ -109,10 +109,11 @@ export async function tieredSearch(
   const finalIds = l1.slice(0, l2Limit).map(c => c.chunk_id);
   const l2 = finalIds.length > 0 ? await loadL2(finalIds) : [];
 
-  const totalTokensWithoutTiers = l0.reduce((sum, c) => sum + (c.token_count || 500), 0);
-  const totalTokensWithTiers = l2.reduce((sum, c) => sum + c.token_count, 0) +
-    l1.length * 200 + l0.length * 10;
-  const tokensSaved = Math.max(0, totalTokensWithoutTiers - totalTokensWithTiers);
+  // Tokens dos candidatos que ficaram de fora do contexto final, pela contagem gravada no chunk.
+  // Falta a contagem de algum candidato: `null` (sem medição), nunca um palpite.
+  const soma = (tiers: ContextTier[]) => tiers.reduce((total, c) => total + c.token_count, 0);
+  const medido = [...l0, ...l2].every((c) => c.token_count > 0);
+  const tokensSaved = medido ? Math.max(0, soma(l0) - soma(l2)) : null;
 
   return { l0Results: l0.length, l1Results: l1.length, l2Results: l2, tokensSaved };
 }

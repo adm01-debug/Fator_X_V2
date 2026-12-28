@@ -22,6 +22,7 @@ import type {
   ConnectorInstance,
   ConnectorHealth,
 } from './types/connectorRegistryTypes';
+import { BUILTIN_CONNECTORS } from './presets/connectorPresets';
 import { asJson } from '@/lib/supabaseExtended';
 import { carimboDoInquilino } from '@/lib/inquilino';
 
@@ -94,12 +95,34 @@ export async function connectService(
   return data as unknown as ConnectorInstance;
 }
 
+/** Desliga sem apagar: a instância fica guardada com o histórico de uso. */
 export async function disconnectService(instanceId: string): Promise<void> {
-  const { error } = await supabaseExternal
-    .from('connector_instances')
-    .delete()
-    .eq('id', instanceId);
+  await updateInstanceStatus(instanceId, 'available');
+}
+
+/**
+ * `connector_instances.connector_id` aponta para `connector_registry`, que nasce vazio: o modelo
+ * do catálogo precisa virar um conector cadastrado antes de receber uma conexão.
+ */
+export async function registrarConectorDoCatalogo(slug: string): Promise<ConnectorDefinition> {
+  const existente = await getConnectorBySlug(slug);
+  if (existente) return existente;
+  const modelo = BUILTIN_CONNECTORS.find((c) => c.slug === slug);
+  if (!modelo) throw new Error(`Conector "${slug}" não existe no catálogo`);
+  const { version, ...campos } = modelo;
+  const { data, error } = await supabaseExternal
+    .from('connector_registry')
+    .insert({
+      ...(await carimboDoInquilino()),
+      ...campos,
+      auth_config_schema: asJson(modelo.auth_config_schema),
+      operations: asJson(modelo.operations),
+      version: Number.parseInt(version, 10) || 1,
+    })
+    .select()
+    .single();
   if (error) throw error;
+  return data as unknown as ConnectorDefinition;
 }
 
 export async function listInstances(connectorId?: string): Promise<ConnectorInstance[]> {
@@ -118,18 +141,22 @@ export async function updateInstanceStatus(
   status: ConnectorStatus,
   healthResult?: Record<string, unknown>,
 ): Promise<void> {
-  const { error } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('connector_instances')
     .update(
       asJson({
         status,
-        last_health_check: new Date().toISOString(),
-        health_check_result: healthResult ?? null,
+        // Só uma medição feita agora mexe na última medição.
+        ...(healthResult
+          ? { last_health_check: new Date().toISOString(), health_check_result: healthResult }
+          : {}),
         updated_at: new Date().toISOString(),
       }),
     )
-    .eq('id', instanceId);
+    .eq('id', instanceId)
+    .select('id');
   if (error) throw error;
+  if (!data?.length) throw new Error('Conexão não encontrada ou sem permissão para alterar');
 }
 
 export async function recordUsage(instanceId: string): Promise<void> {
@@ -153,7 +180,9 @@ export async function recordUsage(instanceId: string): Promise<void> {
 /* ── Health Checks ── */
 
 export async function checkAllHealth(): Promise<ConnectorHealth[]> {
-  const instances = await listInstances();
+  const instances = (await listInstances()).filter(
+    (i) => i.status === 'connected' || i.status === 'error',
+  );
   const results: ConnectorHealth[] = [];
   for (const instance of instances) {
     const connector = await getConnector(instance.connector_id);
@@ -165,12 +194,14 @@ export async function checkAllHealth(): Promise<ConnectorHealth[]> {
       response_time_ms: null,
       last_check: new Date().toISOString(),
       error: null,
-      uptime_pct: 100,
+      uptime_pct: null,
     };
-    if (connector.health_check_endpoint) {
+    const endereco = connector.base_url + (connector.health_check_endpoint ?? '');
+    // `{domain}`, `{server_url}`: endereço de modelo, sem servidor real para medir.
+    if (connector.health_check_endpoint && !endereco.includes('{')) {
       const start = Date.now();
       try {
-        const resp = await fetch(connector.base_url + connector.health_check_endpoint, {
+        const resp = await fetch(endereco, {
           method: 'GET',
           signal: AbortSignal.timeout(5000),
         });
@@ -182,12 +213,15 @@ export async function checkAllHealth(): Promise<ConnectorHealth[]> {
         health.error = e instanceof Error ? e.message : String(e);
       }
     } else {
-      health.status = instance.status === 'connected' ? 'healthy' : 'unknown';
+      health.error = 'Este conector não tem endereço de verificação';
     }
-    await updateInstanceStatus(instance.id, health.status === 'healthy' ? 'connected' : 'error', {
-      response_time_ms: health.response_time_ms,
-      status: health.status,
-    });
+    // Sem medição não há motivo para mudar o estado da conexão.
+    if (health.status !== 'unknown') {
+      await updateInstanceStatus(instance.id, health.status === 'healthy' ? 'connected' : 'error', {
+        response_time_ms: health.response_time_ms,
+        status: health.status,
+      });
+    }
     results.push(health);
   }
   return results;
@@ -195,7 +229,7 @@ export async function checkAllHealth(): Promise<ConnectorHealth[]> {
 
 /* ── Presets & Stats ── */
 
-export { BUILTIN_CONNECTORS } from './presets/connectorPresets';
+export { BUILTIN_CONNECTORS };
 
 export async function getConnectorStats(): Promise<{
   total_connectors: number;

@@ -55,7 +55,9 @@ export interface RuleSimulationBucket {
   hour: string;
   value: number;
   triggered: boolean;
+  /** Amostra para inspeção; a contagem do bucket é `trace_count`. */
   trace_ids: string[];
+  trace_count: number;
 }
 
 export interface RuleSimulation {
@@ -346,6 +348,7 @@ export function simulateRule24h(
       value,
       triggered,
       trace_ids: inBucket.slice(0, 5).map((t) => t.id),
+      trace_count: inBucket.length,
     });
   }
 

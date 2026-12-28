@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -256,7 +257,13 @@ function TranslationsTab({
   sourceLanguage: string;
 }) {
   const qc = useQueryClient();
-  const { data: translations = [] } = useQuery({
+  const {
+    data: translations = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['translations', articleId],
     queryFn: () => listTranslations(articleId),
   });
@@ -302,7 +309,15 @@ function TranslationsTab({
         </Button>
       </div>
       <div className="space-y-2">
-        {translations.length === 0 ? (
+        {isError ? (
+          <QueryErrorState
+            error={error}
+            onRetry={() => void refetch()}
+            title="Não foi possível carregar as traduções"
+          />
+        ) : isLoading ? (
+          <p className="text-center text-body-sm text-muted-foreground py-12">Carregando…</p>
+        ) : translations.length === 0 ? (
           <div className="text-center text-body-sm text-muted-foreground py-12">
             Nenhuma tradução. Use a IA para traduzir.
           </div>

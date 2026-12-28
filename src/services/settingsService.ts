@@ -178,11 +178,17 @@ export async function createEnvironment(workspaceId: string, name: string): Prom
  * Deletes an environment by id.
  */
 export async function deleteEnvironment(id: string): Promise<void> {
-  const { error } = await supabaseExternal.from('environments').delete().eq('id', id);
+  const { data, error } = await supabaseExternal
+    .from('environments')
+    .delete()
+    .eq('id', id)
+    .select('id');
   if (error) {
     logger.error('Failed to delete environment', { id, error: error.message });
     throw error;
   }
+  // A RLS filtra a linha sem devolver erro: zero linhas = nada foi removido.
+  if (!data?.length) throw new Error('Sem permissão para remover este ambiente');
 }
 
 export interface WorkspaceComMembros {

@@ -69,8 +69,17 @@ export function useEvalDatasets(agentId?: string) {
   });
 }
 
+/** Quem foi disparada há mais tempo que isto e segue "executando" parou no caminho: não adianta reler. */
+const ESPERA_MAXIMA_MS = 30 * 60_000;
+
+export function execucaoEmAndamento(run: Pick<EvalRun, 'status' | 'created_at'> | undefined): boolean {
+  if (!run || (run.status !== 'queued' && run.status !== 'running')) return false;
+  return Date.now() - new Date(run.created_at).getTime() < ESPERA_MAXIMA_MS;
+}
+
 export function useEvalRuns(agentId?: string) {
   return useQuery({
+    refetchInterval: (query) => (query.state.data?.some(execucaoEmAndamento) ? 5_000 : false),
     queryKey: ['eval-runs', agentId],
     queryFn: async () => {
       let q = supabaseExternal.from('agent_eval_runs').select('*').order('created_at', { ascending: false });
@@ -82,9 +91,11 @@ export function useEvalRuns(agentId?: string) {
   });
 }
 
-export function useEvalResults(runId: string | null) {
+export function useEvalResults(runId: string | null, emAndamento = false) {
   return useQuery({
-    queryKey: ['eval-results', runId],
+    // A chave muda quando a execução termina: a última leitura pega os itens que faltavam.
+    queryKey: ['eval-results', runId, emAndamento],
+    refetchInterval: emAndamento ? 5_000 : false,
     queryFn: async () => {
       if (!runId) return [];
       const { data, error } = await supabaseExternal
@@ -146,6 +157,7 @@ export function useDeleteEvalDataset() {
       qc.invalidateQueries({ queryKey: ['eval-datasets'] });
       toast.success('Dataset removido');
     },
+    onError: (e: Error) => toast.error(e.message),
   });
 }
 

@@ -18,6 +18,7 @@ interface SandboxResult {
   response: string;
   context_size: number;
   cost: number;
+  falhou?: boolean;
 }
 
 const modeLabels: Record<string, string> = {
@@ -93,12 +94,16 @@ export function BrainSandboxTab() {
           response: `[ERRO] ${e instanceof Error ? e.message : 'falhou'}`,
           context_size: 0,
           cost: 0,
+          falhou: true,
         });
         setResults([...collected]);
       }
     }
     setIsRunningAll(false);
-    toast.success('Comparação completa em todos os modos');
+    const falhas = collected.filter((r) => r.falhou).length;
+    if (falhas === 0) toast.success('Comparação completa em todos os modos');
+    else if (falhas === modes.length) toast.error('Nenhum modo respondeu');
+    else toast.warning(`${modes.length - falhas} de ${modes.length} modos responderam`);
   };
 
   return (
