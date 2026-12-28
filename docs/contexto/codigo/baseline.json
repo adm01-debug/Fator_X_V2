@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "004d8568fc940f24e8eff594287c6d1c955b3658",
+  "commit": "bcdbf2554b84419e61a494a75b32d65eb38bb507",
   "branch": "main",
-  "data_commit": "2026-12-28T07:52:55-03:00",
+  "data_commit": "2026-12-28T19:36:39Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "bcdbf25",
+    "data": "2026-12-28",
+    "assunto": "fix(db): ajuste de funções internas de acesso [banco] (#690)"
+   },
    {
     "sha": "004d856",
     "data": "2026-12-28",
@@ -126,14 +131,9 @@
     "sha": "945f2cb",
     "data": "2026-12-22",
     "assunto": "chore(ci)(deps): bump peter-evans/create-pull-request (#572)"
-   },
-   {
-    "sha": "3774ec2",
-    "data": "2026-12-22",
-    "assunto": "fix(slo): disponibilidade usa uma unica faixa em toda a tela (#604)"
    }
   ],
-  "arquivos_mudados_7d": 605,
+  "arquivos_mudados_7d": 598,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 268
+    "commits": 263
    },
    {
     "autor": "dependabot[bot]",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2588,
+  "arquivos_total": 2590,
   "arquivos_codigo": 1828,
   "linhas_codigo": 392942,
   "rotas": 153,
@@ -326,7 +326,7 @@
   "hooks": 77,
   "edge_functions": 89,
   "tabelas": 307,
-  "migrations": 450,
+  "migrations": 452,
   "cron_jobs": 48,
   "testes": 508,
   "workflows": 16,

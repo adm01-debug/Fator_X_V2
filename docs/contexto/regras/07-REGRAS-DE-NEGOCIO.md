@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `004d8568fc` · branch `main` · 2026-12-28 11:11 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `bcdbf2554b` · branch `main` · 2026-12-28 19:42 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -347,6 +347,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `user_roles` | `workspace_id` | obrigatório; FK → workspaces.id ON DELETE CASCADE |
 | `user_roles` | `created_at` | default now() |
 | `user_roles` | `(tabela)` | UNIQUE(user_id, workspace_id) |
+| `user_roles` | `(tabela)` | constraint user_roles_papel_de_area CHECK (role_key <> 'platform_admin') |
 | `auth_attempts` | `id` | PK; default gen_random_uuid() |
 | `auth_attempts` | `email` | obrigatório |
 | `auth_attempts` | `success` | obrigatório |
@@ -616,8 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `deploy_connections` | `agent_id` | obrigatório; FK → agents.id ON DELETE CASCADE |
 | `deploy_connections` | `workspace_id` | FK → workspaces.id ON DELETE CASCADE |
 | `deploy_connections` | `channel` | obrigatório |
-| `deploy_connections` | `status` | default 'inactive' |
-| … +2198 linhas — lista completa em `context.json` | | |
+| … +2199 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -814,9 +814,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `get_pending_invites_for_email` | forbidden: can only query own invites | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 | `validate_oncall_workspace_consistency` | User % is not a member of workspace % | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 | `validate_oncall_workspace_consistency` | Creator % is not a member of workspace % | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
-| `explain_query_plan` | forbidden: admin required | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
-| `explain_query_plan` | only SELECT/WITH queries are allowed | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
-| `explain_query_plan` | mutating keywords are not allowed | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 | `get_detector_slo_status` | admin only | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 | `start_dr_drill` | drill not found | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 | `start_dr_drill` | forbidden: workspace admin required | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
@@ -951,6 +948,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `compute_experiment_stats` | experimento fora do alcance do usuario | `supabase/migrations/20261226160700_estatistica_de_experimento_para_membro.sql` |
 | `check_auth_security` | email is required | `supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql` |
 | `check_auth_security` | unsupported authentication action | `supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql` |
+| `explain_query_plan` | forbidden: admin required | `supabase/migrations/20261227155955_plano_de_consulta_com_a_permissao_de_quem_pede.sql` |
+| `explain_query_plan` | only SELECT/WITH queries are allowed | `supabase/migrations/20261227155955_plano_de_consulta_com_a_permissao_de_quem_pede.sql` |
+| `explain_query_plan` | mutating keywords are not allowed | `supabase/migrations/20261227155955_plano_de_consulta_com_a_permissao_de_quem_pede.sql` |
 
 ## E. Estados, máquinas de estado e transições
 

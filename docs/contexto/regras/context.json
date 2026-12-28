@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "004d8568fc940f24e8eff594287c6d1c955b3658",
+  "sha": "bcdbf2554b84419e61a494a75b32d65eb38bb507",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-28 11:11 UTC",
-  "files_total": 2596,
-  "code_files": 2282,
-  "code_lines": 446053
+  "generated_at": "2026-12-28 19:42 UTC",
+  "files_total": 2598,
+  "code_files": 2284,
+  "code_lines": 446125
  },
  "version": "1.3.2",
- "facts_hash": "d9b8560c3c610a58",
+ "facts_hash": "184bd22bdff2448f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -288,7 +288,7 @@
   "languages": {
    ".ts": 928,
    ".tsx": 800,
-   ".sql": 455,
+   ".sql": 457,
    ".mjs": 87,
    ".js": 5,
    ".py": 5,
@@ -929,7 +929,8 @@
      }
     ],
     "constraints": [
-     "UNIQUE(user_id, workspace_id)"
+     "UNIQUE(user_id, workspace_id)",
+     "constraint user_roles_papel_de_area CHECK (role_key <> 'platform_admin')"
     ],
     "src": "supabase/migrations/20260416180547_5555d03a-f522-4dc7-b8d1-dd9e75dd07c8.sql",
     "comment": "",
@@ -45111,21 +45112,19 @@
     ]
    },
    "explain_query_plan": {
-    "args": "_query TEXT",
-    "returns": "JSONB",
+    "args": "_query text",
+    "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql",
-    "security_definer": true,
+    "src": "supabase/migrations/20261227155955_plano_de_consulta_com_a_permissao_de_quem_pede.sql",
+    "security_definer": false,
     "search_path": true,
-    "body": "DECLARE v_plan JSONB; v_normalized TEXT; v_seq_scans INT := 0; v_suggestions TEXT[] := ARRAY[]::TEXT[]; v_node JSONB; BEGIN IF NOT public.is_workspace_admin(auth.uid()) THEN RAISE EXCEPTION 'forbidden: admin required'; END IF; v_normalized := lower(btrim(_query)); IF v_normalized !~ '^(select|with)\\s' THEN RAISE EXCEPTION 'only SELECT/WITH queries are allowed'; END IF; IF v_normalized ~ '\\y(insert|update|delete|drop|alter|truncate|grant|revoke|create)\\y' THEN RAISE EXCEPTION 'mutating keywords are not allowed'; END IF; EXECUTE 'EXPLAIN (FORMAT JSON) ' || _query INTO v_plan; FOR v_node IN SELECT jsonb_path_query(v_plan, '$.**.\"Node Type\"') LOOP IF v_node #>> '{}' = 'Seq Scan' THEN v_seq_scans …",
+    "body": "DECLARE v_plan JSONB; v_linha record; v_normalized TEXT; v_seq_scans INT := 0; v_suggestions TEXT[] := ARRAY[]::TEXT[]; v_node JSONB; BEGIN IF NOT public.is_workspace_admin(auth.uid()) THEN RAISE EXCEPTION 'forbidden: admin required'; END IF; v_normalized := lower(btrim(_query)); IF v_normalized !~ '^(select|with)\\s' THEN RAISE EXCEPTION 'only SELECT/WITH queries are allowed'; END IF; IF v_normalized ~ '\\y(insert|update|delete|drop|alter|truncate|grant|revoke|create)\\y' THEN RAISE EXCEPTION 'mutating keywords are not allowed'; END IF; FOR v_linha IN EXECUTE 'EXPLAIN (FORMAT JSON) ' || _query LOOP v_plan := to_jsonb(v_linha) -> 'QUERY PLAN'; END LOOP; FOR v_node IN SELECT jsonb_path_query(v_p …",
     "raises": [
      "forbidden: admin required",
      "only SELECT/WITH queries are allowed",
      "mutating keywords are not allowed"
     ],
-    "tables": [
-     "v_plan"
-    ]
+    "tables": []
    },
    "capture_db_health_sample": {
     "args": "",
@@ -46257,14 +46256,13 @@
     "args": "_user_id uuid",
     "returns": "boolean",
     "lang": "sql",
-    "src": "supabase/migrations/20261202200000_guard_plataforma_catalogo_global.sql",
+    "src": "supabase/migrations/20261227155950_administrador_da_plataforma.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "SELECT _user_id IS NOT NULL AND ( EXISTS (SELECT 1 FROM public.platform_admins AS pa WHERE pa.user_id = _user_id) OR EXISTS ( SELECT 1 FROM public.user_roles AS ur WHERE ur.user_id = _user_id AND ur.role_key = 'platform_admin' ) );",
+    "body": "SELECT EXISTS (SELECT 1 FROM public.platform_admins AS pa WHERE pa.user_id = _user_id);",
     "raises": [],
     "tables": [
-     "platform_admins",
-     "user_roles"
+     "platform_admins"
     ]
    },
    "suspend_vendor": {
@@ -53637,6 +53635,8 @@
    "supabase/migrations/20261226160600_webhook_events_sem_endpoint.sql",
    "supabase/migrations/20261226160700_estatistica_de_experimento_para_membro.sql",
    "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql",
+   "supabase/migrations/20261227155950_administrador_da_plataforma.sql",
+   "supabase/migrations/20261227155955_plano_de_consulta_com_a_permissao_de_quem_pede.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -60606,21 +60606,6 @@
     "src": "supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql"
    },
    {
-    "function": "explain_query_plan",
-    "msg": "forbidden: admin required",
-    "src": "supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql"
-   },
-   {
-    "function": "explain_query_plan",
-    "msg": "only SELECT/WITH queries are allowed",
-    "src": "supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql"
-   },
-   {
-    "function": "explain_query_plan",
-    "msg": "mutating keywords are not allowed",
-    "src": "supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql"
-   },
-   {
     "function": "get_detector_slo_status",
     "msg": "admin only",
     "src": "supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql"
@@ -61289,6 +61274,21 @@
     "function": "check_auth_security",
     "msg": "unsupported authentication action",
     "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+   },
+   {
+    "function": "explain_query_plan",
+    "msg": "forbidden: admin required",
+    "src": "supabase/migrations/20261227155955_plano_de_consulta_com_a_permissao_de_quem_pede.sql"
+   },
+   {
+    "function": "explain_query_plan",
+    "msg": "only SELECT/WITH queries are allowed",
+    "src": "supabase/migrations/20261227155955_plano_de_consulta_com_a_permissao_de_quem_pede.sql"
+   },
+   {
+    "function": "explain_query_plan",
+    "msg": "mutating keywords are not allowed",
+    "src": "supabase/migrations/20261227155955_plano_de_consulta_com_a_permissao_de_quem_pede.sql"
    }
   ],
   "seed": [],
@@ -71602,8 +71602,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 450,
-   "lines": 52526,
+   "files": 452,
+   "lines": 52598,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -87682,6 +87682,11 @@
     "table": "user_roles",
     "column": "(tabela)",
     "rule": "UNIQUE(user_id, workspace_id)"
+   },
+   {
+    "table": "user_roles",
+    "column": "(tabela)",
+    "rule": "constraint user_roles_papel_de_area CHECK (role_key <> 'platform_admin')"
    },
    {
     "table": "auth_attempts",
@@ -146927,21 +146932,19 @@
     ]
    },
    "explain_query_plan": {
-    "args": "_query TEXT",
-    "returns": "JSONB",
+    "args": "_query text",
+    "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql",
-    "security_definer": true,
+    "src": "supabase/migrations/20261227155955_plano_de_consulta_com_a_permissao_de_quem_pede.sql",
+    "security_definer": false,
     "search_path": true,
-    "body": "DECLARE v_plan JSONB; v_normalized TEXT; v_seq_scans INT := 0; v_suggestions TEXT[] := ARRAY[]::TEXT[]; v_node JSONB; BEGIN IF NOT public.is_workspace_admin(auth.uid()) THEN RAISE EXCEPTION 'forbidden: admin required'; END IF; v_normalized := lower(btrim(_query)); IF v_normalized !~ '^(select|with)\\s' THEN RAISE EXCEPTION 'only SELECT/WITH queries are allowed'; END IF; IF v_normalized ~ '\\y(insert|update|delete|drop|alter|truncate|grant|revoke|create)\\y' THEN RAISE EXCEPTION 'mutating keywords are not allowed'; END IF; EXECUTE 'EXPLAIN (FORMAT JSON) ' || _query INTO v_plan; FOR v_node IN SELECT jsonb_path_query(v_plan, '$.**.\"Node Type\"') LOOP IF v_node #>> '{}' = 'Seq Scan' THEN v_seq_scans …",
+    "body": "DECLARE v_plan JSONB; v_linha record; v_normalized TEXT; v_seq_scans INT := 0; v_suggestions TEXT[] := ARRAY[]::TEXT[]; v_node JSONB; BEGIN IF NOT public.is_workspace_admin(auth.uid()) THEN RAISE EXCEPTION 'forbidden: admin required'; END IF; v_normalized := lower(btrim(_query)); IF v_normalized !~ '^(select|with)\\s' THEN RAISE EXCEPTION 'only SELECT/WITH queries are allowed'; END IF; IF v_normalized ~ '\\y(insert|update|delete|drop|alter|truncate|grant|revoke|create)\\y' THEN RAISE EXCEPTION 'mutating keywords are not allowed'; END IF; FOR v_linha IN EXECUTE 'EXPLAIN (FORMAT JSON) ' || _query LOOP v_plan := to_jsonb(v_linha) -> 'QUERY PLAN'; END LOOP; FOR v_node IN SELECT jsonb_path_query(v_p …",
     "raises": [
      "forbidden: admin required",
      "only SELECT/WITH queries are allowed",
      "mutating keywords are not allowed"
     ],
-    "tables": [
-     "v_plan"
-    ]
+    "tables": []
    },
    "capture_db_health_sample": {
     "args": "",
@@ -148073,14 +148076,13 @@
     "args": "_user_id uuid",
     "returns": "boolean",
     "lang": "sql",
-    "src": "supabase/migrations/20261202200000_guard_plataforma_catalogo_global.sql",
+    "src": "supabase/migrations/20261227155950_administrador_da_plataforma.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "SELECT _user_id IS NOT NULL AND ( EXISTS (SELECT 1 FROM public.platform_admins AS pa WHERE pa.user_id = _user_id) OR EXISTS ( SELECT 1 FROM public.user_roles AS ur WHERE ur.user_id = _user_id AND ur.role_key = 'platform_admin' ) );",
+    "body": "SELECT EXISTS (SELECT 1 FROM public.platform_admins AS pa WHERE pa.user_id = _user_id);",
     "raises": [],
     "tables": [
-     "platform_admins",
-     "user_roles"
+     "platform_admins"
     ]
    },
    "suspend_vendor": {
@@ -149285,21 +149287,6 @@
     "src": "supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql"
    },
    {
-    "function": "explain_query_plan",
-    "msg": "forbidden: admin required",
-    "src": "supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql"
-   },
-   {
-    "function": "explain_query_plan",
-    "msg": "only SELECT/WITH queries are allowed",
-    "src": "supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql"
-   },
-   {
-    "function": "explain_query_plan",
-    "msg": "mutating keywords are not allowed",
-    "src": "supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql"
-   },
-   {
     "function": "get_detector_slo_status",
     "msg": "admin only",
     "src": "supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql"
@@ -149968,6 +149955,21 @@
     "function": "check_auth_security",
     "msg": "unsupported authentication action",
     "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+   },
+   {
+    "function": "explain_query_plan",
+    "msg": "forbidden: admin required",
+    "src": "supabase/migrations/20261227155955_plano_de_consulta_com_a_permissao_de_quem_pede.sql"
+   },
+   {
+    "function": "explain_query_plan",
+    "msg": "only SELECT/WITH queries are allowed",
+    "src": "supabase/migrations/20261227155955_plano_de_consulta_com_a_permissao_de_quem_pede.sql"
+   },
+   {
+    "function": "explain_query_plan",
+    "msg": "mutating keywords are not allowed",
+    "src": "supabase/migrations/20261227155955_plano_de_consulta_com_a_permissao_de_quem_pede.sql"
    }
   ],
   "db_generated": [
@@ -159108,7 +159110,6 @@
    "eventos_reenfileirar",
    "eventos_reservar_lote",
    "execute_change",
-   "explain_query_plan",
    "forum_update_thread_stats",
    "generate_compliance_report",
    "generate_postmortem_from_gameday",
@@ -229452,6 +229453,14 @@
    ],
    "uses_service_role": true
   },
+  "supabase/migrations/20261227155950_administrador_da_plataforma.sql": {
+   "path": "supabase/migrations/20261227155950_administrador_da_plataforma.sql",
+   "lines": 15
+  },
+  "supabase/migrations/20261227155955_plano_de_consulta_com_a_permissao_de_quem_pede.sql": {
+   "path": "supabase/migrations/20261227155955_plano_de_consulta_com_a_permissao_de_quem_pede.sql",
+   "lines": 57
+  },
   "tests/e2e/security-audits.spec.ts": {
    "path": "tests/e2e/security-audits.spec.ts",
    "lines": 34,
@@ -229636,10 +229645,20 @@
   }
  },
  "git": {
-  "sha": "004d8568fc940f24e8eff594287c6d1c955b3658",
+  "sha": "bcdbf2554b84419e61a494a75b32d65eb38bb507",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "bcdbf25",
+    "date": "2026-12-28",
+    "author": "adm01-debug",
+    "subject": "fix(db): ajuste de funções internas de acesso [banco] (#690)",
+    "files": [
+     "supabase/migrations/20261227155950_administrador_da_plataforma.sql",
+     "supabase/migrations/20261227155955_plano_de_consulta_com_a_permissao_de_quem_pede.sql"
+    ]
+   },
    {
     "sha": "004d856",
     "date": "2026-12-28",
@@ -230681,16 +230700,6 @@
      "docs/agentes/mapa-repo.md",
      "graphify-out/GRAPH_REPORT.md",
      "graphify-out/manifest.json"
-    ]
-   },
-   {
-    "sha": "dd0d49e",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "infra(ci): conserta o job Lighthouse (script shell invalido) e o gatilho do release-drafter (#583)",
-    "files": [
-     ".github/workflows/ci.yml",
-     ".github/workflows/release-drafter.yml"
     ]
    }
   ],

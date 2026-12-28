@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `004d8568fc` · branch `main` · 2026-12-28 11:11 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `bcdbf2554b` · branch `main` · 2026-12-28 19:42 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -541,7 +541,6 @@
 - `eventos_reenfileirar`
 - `eventos_reservar_lote`
 - `execute_change`
-- `explain_query_plan`
 - `forum_update_thread_stats`
 - `generate_compliance_report`
 - `generate_postmortem_from_gameday`
