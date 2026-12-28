@@ -53,7 +53,7 @@ describe('widgets do dashboard que estavam sem montagem', () => {
     renderizar(<BudgetWidget />);
     expect(await screen.findByText('$123.45')).toBeInTheDocument();
     expect(screen.getByText('de $500.00')).toBeInTheDocument();
-    expect(screen.getByText('24.7% utilizado')).toBeInTheDocument();
+    expect(screen.getByText('24,7% utilizado')).toBeInTheDocument();
   });
 
   it('anomalia de custo mostra a contagem de alertas ativos e não "Sem anomalias"', async () => {

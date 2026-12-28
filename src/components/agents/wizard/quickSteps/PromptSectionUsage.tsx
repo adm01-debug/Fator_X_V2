@@ -412,7 +412,7 @@ function PromptSectionUsageImpl({ prompt, onJumpToSection }: Props) {
             {totalChars.toLocaleString('pt-BR')} / {limit.toLocaleString('pt-BR')}
           </div>
           <div className="text-meta font-mono text-muted-foreground">
-            {formatPercent(totalPct, 0)} do limite
+            {formatPercent(totalPct, 0, 'cem')} do limite
           </div>
         </div>
       </div>
@@ -592,7 +592,7 @@ function PromptSectionUsageImpl({ prompt, onJumpToSection }: Props) {
           <span className={cn('font-semibold', totalTone.text)}>
             {totalChars.toLocaleString('pt-BR')}
           </span>{' '}
-          / {limit.toLocaleString('pt-BR')} chars ({formatPercent(totalPct, 0)})
+          / {limit.toLocaleString('pt-BR')} chars ({formatPercent(totalPct, 0, 'cem')})
         </span>
         {totalChars > 0 && (
           <span>

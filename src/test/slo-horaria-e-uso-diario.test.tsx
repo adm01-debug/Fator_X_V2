@@ -177,7 +177,7 @@ describe('telas', () => {
 
     expect(await screen.findByText(/pior hora:/)).toBeInTheDocument();
     expect(screen.getAllByText(/p95 4200 ms/).length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText('80.0%')).toBeInTheDocument();
+    expect(screen.getByText('80,0%')).toBeInTheDocument();
   });
 
   it('SloHourlySeriesPanel diz quando a view não existe', async () => {
@@ -200,7 +200,7 @@ describe('telas', () => {
 
     renderizar(<DailyUsagePanel />);
 
-    expect(await screen.findByText(/US\$ 1\.5000 no período/)).toBeInTheDocument();
+    expect(await screen.findByText(/US\$ 1\.500,00 no período/)).toBeInTheDocument();
     expect(screen.getByText(/pico: 16\/12\/2026/)).toBeInTheDocument();
   });
 });

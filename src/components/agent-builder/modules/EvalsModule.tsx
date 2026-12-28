@@ -287,7 +287,7 @@ export function EvalsModule() {
                               <div
                                 className={`font-semibold text-title-sm ${passRate >= 70 ? 'text-nexus-emerald' : passRate >= 40 ? 'text-nexus-amber' : 'text-destructive'}`}
                               >
-                                {formatPercent(passRate, 0)}
+                                {formatPercent(passRate, 0, 'cem')}%
                               </div>
                             </div>
                             <div>
