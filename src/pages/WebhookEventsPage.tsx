@@ -379,7 +379,7 @@ export default function WebhookEventsPage() {
           </DialogHeader>
           {selectedEvent && (
             <div className="space-y-4 text-body-sm">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <div className="text-muted-foreground text-meta">Método</div>
                   <div className="font-mono">{selectedEvent.method}</div>

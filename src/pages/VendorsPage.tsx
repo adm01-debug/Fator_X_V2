@@ -913,7 +913,7 @@ function AssessmentsTab({ vendor, onChanged }: { vendor: Vendor; onChanged: () =
                       Risco {a.risk_score}
                     </Badge>
                   </div>
-                  <div className="grid grid-cols-3 gap-2 text-meta">
+                  <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 text-meta">
                     <span>
                       Segurança: <strong>{a.security_score}/5</strong>
                     </span>
@@ -1025,7 +1025,7 @@ function DocumentsTab({ vendor, onChanged }: { vendor: Vendor; onChanged: () => 
           <CardTitle className="text-body-sm">Novo documento</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
               <Label>Tipo</Label>
               <Select value={docType} onValueChange={(v) => setDocType(v as DocType)}>

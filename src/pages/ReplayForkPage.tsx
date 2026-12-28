@@ -334,7 +334,7 @@ export default function ReplayForkPage() {
                           })}
                         </span>
                       </div>
-                      <span className="mt-1 block font-mono text-caption text-muted-foreground/60">
+                      <span className="mt-1 block font-mono text-caption text-muted-foreground">
                         {e.id.slice(0, 14)}…
                       </span>
                     </button>
@@ -436,7 +436,7 @@ export default function ReplayForkPage() {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 text-meta">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-meta">
                   <div className="p-2 bg-muted/30 rounded">
                     <div className="flex items-center gap-1 text-muted-foreground">
                       <Hash className="h-3 w-3" />
@@ -518,7 +518,7 @@ export default function ReplayForkPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2 text-meta">
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div className="p-2 bg-muted/30 rounded">
                     <div className="text-meta text-muted-foreground">Status</div>
                     <div className="font-medium">{selectedFork.status}</div>

@@ -136,7 +136,7 @@ export function DeepResearchPanel({
           rows={3}
           className="w-full bg-secondary/40 border border-border/60 rounded-xl p-4 text-title-sm text-foreground placeholder-muted-foreground/60 resize-none focus:ring-primary focus:border-primary transition-all shadow-nexus-inner"
         />
-        <div className="absolute bottom-3 right-3 text-meta font-mono text-muted-foreground/50 uppercase tracking-widest">
+        <div className="absolute bottom-3 right-3 text-meta font-mono text-muted-foreground uppercase tracking-widest">
           Protocolo Web-Browsing Ativo
         </div>
       </div>
@@ -200,7 +200,7 @@ export function DeepResearchPanel({
 
       {result && (
         <div className="space-y-6 mt-8 animate-in fade-in slide-in-from-top-4 duration-200">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
             {[
               { label: 'Ciclos IA', value: result.iterations, cls: 'text-primary' },
               { label: 'Fontes Web', value: result.sources.length, cls: 'text-nexus-cyan' },

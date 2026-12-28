@@ -194,7 +194,7 @@ export default function GraphExecutionsPage() {
           {selected && (
             <ScrollArea className="max-h-[70vh]">
               <div className="space-y-4 pr-3">
-                <div className="grid grid-cols-2 gap-3 text-body-sm">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-body-sm">
                   <div>
                     <span className="text-muted-foreground">Status:</span> {selected.status}
                   </div>

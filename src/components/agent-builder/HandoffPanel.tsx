@@ -126,7 +126,7 @@ export function HandoffPanel({ agentId }: Props) {
         <p className="text-meta font-semibold text-muted-foreground uppercase tracking-wider">
           Novo Handoff
         </p>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <Select value={targetAgentId} onValueChange={setTargetAgentId}>
             <SelectTrigger className="h-8 text-meta" aria-label="Agente destino">
               <SelectValue placeholder="Agente destino" />

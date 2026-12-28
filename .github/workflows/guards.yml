@@ -155,6 +155,14 @@ jobs:
         run: node scripts/ci/acoes-no-hover-ratchet.mjs
       - name: Linhas clicaveis ratchet
         run: node scripts/ci/linhas-clicaveis-ratchet.mjs
+      - name: Hierarquia de titulos ratchet
+        run: node scripts/ci/titulos-ratchet.mjs
+      - name: Contraste do texto de apoio ratchet
+        run: node scripts/ci/contraste-texto-ratchet.mjs
+      - name: Campo 16px ratchet
+        run: node scripts/ci/campo-16px-ratchet.mjs
+      - name: Grade responsiva ratchet
+        run: node scripts/ci/grade-responsiva-ratchet.mjs
       - name: Math.random ratchet
         run: node scripts/ci/math-random-ratchet.mjs
       - name: ADR-006 dual-client ratchet

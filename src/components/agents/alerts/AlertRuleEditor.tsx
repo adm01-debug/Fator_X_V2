@@ -192,7 +192,7 @@ export function AlertRuleEditor({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <Label className="text-meta">Métrica</Label>
               <Select
@@ -267,7 +267,7 @@ export function AlertRuleEditor({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <Label className="text-meta">Janela</Label>
               <Select

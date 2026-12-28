@@ -54,9 +54,7 @@ export function AutomationOverviewWidget() {
       icon: Shield,
       label: 'Credenciais',
       value: data.vault?.active ?? 0,
-      sub: data.vault?.rotation_due
-        ? `${data.vault.rotation_due} rotação pendente`
-        : 'Tudo em dia',
+      sub: data.vault?.rotation_due ? `${data.vault.rotation_due} rotação pendente` : 'Tudo em dia',
       color: data.vault?.rotation_due ? 'hsl(var(--nexus-yellow))' : 'hsl(var(--nexus-emerald))',
     },
   ];
@@ -86,7 +84,7 @@ export function AutomationOverviewWidget() {
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {metrics.map((m, i) => (
             <div key={i} className="flex items-center gap-2">
               <m.icon size={14} style={{ color: m.color }} />

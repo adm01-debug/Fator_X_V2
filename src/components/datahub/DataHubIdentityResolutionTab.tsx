@@ -210,7 +210,7 @@ export function DataHubIdentityResolutionTab() {
 
       {/* Stats */}
       {result && submittedQuery && (
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
           <div className="text-center py-3">
             <p className="text-meta text-muted-foreground uppercase tracking-wider">Matches</p>
             <p className="text-xl font-bold text-primary mt-1">{result.total_matches}</p>
@@ -235,7 +235,7 @@ export function DataHubIdentityResolutionTab() {
         </div>
       ) : result && result.total_matches === 0 && submittedQuery ? (
         <div className="text-center py-12">
-          <AlertTriangle className="h-12 w-12 mx-auto text-muted-foreground/30 mb-3" />
+          <AlertTriangle className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
           <p className="text-body-sm text-muted-foreground">
             Nenhum match encontrado para "<span className="font-mono">{submittedQuery}</span>"
           </p>
@@ -297,7 +297,7 @@ export function DataHubIdentityResolutionTab() {
                         <code>{m.source_id}</code>
                       </div>
                       {Object.keys(m.fields).length > 0 && (
-                        <div className="grid grid-cols-2 gap-1 mt-2 pt-2 border-t border-border/20">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 mt-2 pt-2 border-t border-border/20">
                           {Object.entries(m.fields)
                             .slice(0, 4)
                             .map(([k, v]) => (

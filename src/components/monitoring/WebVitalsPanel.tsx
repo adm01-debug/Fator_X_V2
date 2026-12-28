@@ -218,7 +218,7 @@ export function WebVitalsPanel() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
         {Object.entries(VITAL_CONFIG).map(([key, config]) => {
           const metric = metrics[key];
           return (
@@ -256,9 +256,7 @@ export function WebVitalsPanel() {
               <span className="text-meta font-bold text-foreground">HEAP</span>
               {RATING_ICONS[metrics.HEAP.rating]}
             </div>
-            <p className="text-xl font-bold text-foreground tabular-nums">
-              {metrics.HEAP.value}MB
-            </p>
+            <p className="text-xl font-bold text-foreground tabular-nums">{metrics.HEAP.value}MB</p>
             <p className="text-meta text-muted-foreground mt-0.5">Memória JS heap usada</p>
           </div>
         )}

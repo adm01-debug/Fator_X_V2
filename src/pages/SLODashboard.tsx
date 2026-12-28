@@ -1000,7 +1000,7 @@ export default function SLODashboard() {
       ) : isEmpty ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-16 text-center">
-            <Activity className="h-12 w-12 text-muted-foreground/40 mb-4" />
+            <Activity className="h-12 w-12 text-muted-foreground mb-4" />
             <h3 className="text-title-sm font-semibold mb-2">Sem dados ainda</h3>
             <p className="text-body-sm text-muted-foreground max-w-md">
               Execute um agente ou workflow para gerar traces — as métricas de SLO aparecerão aqui

@@ -174,7 +174,7 @@ function ApiKeysPanel() {
         </div>
       ) : keys.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-12 bg-secondary/10 border border-dashed border-border/40 rounded-xl text-center">
-          <Terminal className="w-10 h-10 text-muted-foreground/30 mb-3" />
+          <Terminal className="w-10 h-10 text-muted-foreground mb-3" />
           <p className="text-body-sm text-muted-foreground font-medium">
             Nenhuma chave de integração ativa no momento.
           </p>
@@ -188,7 +188,7 @@ function ApiKeysPanel() {
             >
               <div className="flex items-center gap-4">
                 <div className="h-10 w-10 rounded-xl bg-background flex items-center justify-center shadow-nexus-sm">
-                  <Fingerprint className="w-5 h-5 text-muted-foreground/60 group-hover:text-primary transition-colors" />
+                  <Fingerprint className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
                 </div>
                 <div>
                   <span className="text-body-sm font-bold text-foreground">{k.name}</span>

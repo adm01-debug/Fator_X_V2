@@ -135,7 +135,7 @@ function EvalCard({ ev }: { ev: Record<string, unknown> }) {
 
       {evStatus === 'completed' && (
         <>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mt-4">
             <div className="text-center rounded-lg bg-secondary/30 p-3">
               <p
                 className={`text-title-sm font-heading font-bold ${passRate >= 80 ? 'text-nexus-emerald' : passRate >= 50 ? 'text-nexus-amber' : 'text-destructive'}`}

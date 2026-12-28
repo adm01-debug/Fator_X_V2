@@ -199,7 +199,7 @@ export default function BillingPage() {
                   Uso acima de {usage.length} registros no período — os totais abaixo são parciais.
                 </p>
               )}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                 <MetricCard
                   title="Custo total (30d)"
                   value={formatMoney(totals.cost)}

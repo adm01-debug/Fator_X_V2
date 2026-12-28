@@ -275,7 +275,7 @@ export default function TracesTimelinePage() {
       />
 
       {/* KPI cards */}
-      <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-3">
         <MetricCard compact title="Traces" value={totals.traces.toString()} icon={Activity} />
         <MetricCard compact title="Spans" value={totals.spans.toString()} icon={Zap} />
         <MetricCard
@@ -314,7 +314,7 @@ export default function TracesTimelinePage() {
             </CardTitle>
           </CardHeader>
           <CardContent className="pt-2">
-            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-2">
               {kindStats.map((k) => (
                 <button
                   type="button"
@@ -374,7 +374,7 @@ export default function TracesTimelinePage() {
                   className="h-8 pl-7 text-meta"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <Select value={statusFilter} onValueChange={setStatusFilter}>
                   <SelectTrigger className="h-8 text-meta" aria-label="Filtro de status">
                     <SelectValue />
@@ -570,7 +570,7 @@ export default function TracesTimelinePage() {
                 </TabsContent>
 
                 <TabsContent value="metrics">
-                  <div className="grid grid-cols-2 gap-3 text-meta">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-meta">
                     <DetailMetric label="Duration" value={`${selected.duration_ms}ms`} />
                     <DetailMetric label="Spans" value={selected.span_count.toString()} />
                     <DetailMetric label="Total cost" value={`$${selected.cost_usd.toFixed(6)}`} />

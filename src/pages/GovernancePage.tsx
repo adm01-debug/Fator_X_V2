@@ -438,7 +438,7 @@ export default function GovernancePage() {
                       placeholder="Alta demanda comercial; bloquear alterações não-críticas."
                     />
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <Label htmlFor="fstart">Início</Label>
                       <Input
@@ -552,7 +552,7 @@ export default function GovernancePage() {
             <CardHeader>
               <CardTitle className="text-body">Países comuns</CardTitle>
             </CardHeader>
-            <CardContent className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
+            <CardContent className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
               {COMMON_COUNTRIES.map((c) => {
                 const enabled = enabledCodes.has(c.code);
                 return (

@@ -78,7 +78,7 @@ export function KnowledgeGraphTab() {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2">
             {Object.entries(typeConfig).map(([type, cfg]) => (
               <div key={type} className="text-center py-2 border ${cfg.color}">
                 <p className="text-title-sm mb-0.5">{cfg.emoji}</p>

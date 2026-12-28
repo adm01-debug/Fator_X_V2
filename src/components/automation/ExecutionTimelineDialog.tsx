@@ -142,7 +142,7 @@ export function ExecutionTimelineDialog({ executionId, open, onOpenChange, onRep
           </div>
         ) : (
           <Tabs defaultValue="timeline">
-            <TabsList className="grid w-full grid-cols-4">
+            <TabsList className="grid w-full grid-cols-2 lg:grid-cols-4">
               <TabsTrigger value="timeline">Timeline ({execution.steps.length})</TabsTrigger>
               <TabsTrigger value="input">Input</TabsTrigger>
               <TabsTrigger value="output">Output</TabsTrigger>
@@ -281,7 +281,7 @@ export function ExecutionTimelineDialog({ executionId, open, onOpenChange, onRep
 
             <TabsContent value="meta">
               <div className="space-y-2 text-body-sm">
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <MetaRow label="Tipo" value={execution.execution_type} />
                   <MetaRow label="Source ID" value={execution.source_id} mono />
                   <MetaRow label="Tokens" value={String(execution.tokens_used)} />

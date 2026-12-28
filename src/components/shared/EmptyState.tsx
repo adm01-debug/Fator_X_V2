@@ -52,7 +52,7 @@ export function EmptyState({
         <Icon className="h-6 w-6" />
       </div>
 
-      <h3 className="text-title-sm font-semibold text-foreground">{title}</h3>
+      <h2 className="text-title-sm font-semibold text-foreground">{title}</h2>
       {description && (
         <p className="mt-1 max-w-md text-body text-muted-foreground">{description}</p>
       )}

@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
-import { Activity, AlertTriangle, CheckCircle2 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { supabaseExternal } from "@/integrations/supabase/externalClient";
+import { useEffect, useState } from 'react';
+import { Activity, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 interface RollbackStats {
   commits: number;
@@ -30,8 +30,8 @@ export function RollbackRateCard() {
     let cancelled = false;
     const load = async () => {
       const [cumul, perMin] = await Promise.all([
-        supabaseExternal.rpc("get_db_rollback_rate"),
-        supabaseExternal.rpc("get_rollback_rate_per_min", { window_minutes: 60 }),
+        supabaseExternal.rpc('get_db_rollback_rate'),
+        supabaseExternal.rpc('get_rollback_rate_per_min', { window_minutes: 60 }),
       ]);
       if (!cancelled) {
         if (!cumul.error && Array.isArray(cumul.data) && cumul.data.length > 0) {
@@ -109,10 +109,10 @@ export function RollbackRateCard() {
             <span
               className={`text-body-sm font-bold tabular-nums ${
                 ratePerMin.rate_per_min > 10
-                  ? "text-destructive"
+                  ? 'text-destructive'
                   : ratePerMin.rate_per_min > 1
-                    ? "text-nexus-yellow"
-                    : "text-nexus-emerald"
+                    ? 'text-nexus-yellow'
+                    : 'text-nexus-emerald'
               }`}
             >
               {ratePerMin.rate_per_min.toFixed(2)}
@@ -120,18 +120,24 @@ export function RollbackRateCard() {
           </div>
         )}
         {stats && (
-          <div className="grid grid-cols-3 gap-3 mt-4 pt-3 border-t border-border/30">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 mt-4 pt-3 border-t border-border/30">
             <div>
               <p className="text-meta text-muted-foreground uppercase tracking-widest">Commits</p>
-              <p className="text-body-sm font-bold tabular-nums">{stats.commits.toLocaleString("pt-BR")}</p>
+              <p className="text-body-sm font-bold tabular-nums">
+                {stats.commits.toLocaleString('pt-BR')}
+              </p>
             </div>
             <div>
               <p className="text-meta text-muted-foreground uppercase tracking-widest">Rollbacks</p>
-              <p className="text-body-sm font-bold tabular-nums">{stats.rollbacks.toLocaleString("pt-BR")}</p>
+              <p className="text-body-sm font-bold tabular-nums">
+                {stats.rollbacks.toLocaleString('pt-BR')}
+              </p>
             </div>
             <div>
               <p className="text-meta text-muted-foreground uppercase tracking-widest">Deadlocks</p>
-              <p className="text-body-sm font-bold tabular-nums">{stats.deadlocks.toLocaleString("pt-BR")}</p>
+              <p className="text-body-sm font-bold tabular-nums">
+                {stats.deadlocks.toLocaleString('pt-BR')}
+              </p>
             </div>
           </div>
         )}

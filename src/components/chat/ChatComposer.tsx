@@ -130,23 +130,23 @@ export function ChatComposer({
         <div className="order-2 flex items-center gap-1 sm:order-none sm:contents">
           <EmojiPicker onPick={insertEmoji} disabled={isDisabled} />
 
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="shrink-0"
-              aria-label="Anexar arquivo"
-              disabled={isDisabled}
-              onClick={() => fileRef.current?.click()}
-            >
-              <Paperclip className="h-4 w-4" />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>
-            {attachments.length > 0 ? 'Adicionar mais anexos' : 'Anexar arquivo'}
-          </TooltipContent>
-        </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="shrink-0"
+                aria-label="Anexar arquivo"
+                disabled={isDisabled}
+                onClick={() => fileRef.current?.click()}
+              >
+                <Paperclip className="h-4 w-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              {attachments.length > 0 ? 'Adicionar mais anexos' : 'Anexar arquivo'}
+            </TooltipContent>
+          </Tooltip>
         </div>
         <Input
           ref={fileRef}
@@ -207,7 +207,7 @@ export function ChatComposer({
             aria-invalid={overLimit || undefined}
             className={cn(
               'w-full resize-none rounded-xl bg-muted/50 border border-border/50',
-              'px-3.5 py-2.5 text-body-sm text-foreground placeholder:text-muted-foreground',
+              'px-3.5 py-2.5 text-body-lg md:text-body-sm text-foreground placeholder:text-muted-foreground',
               'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus:border-primary/60',
               'transition-colors disabled:opacity-60 disabled:cursor-not-allowed',
               overLimit && 'border-destructive/70 focus:border-destructive',

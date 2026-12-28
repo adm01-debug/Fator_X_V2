@@ -180,7 +180,7 @@ export function SkillReclassificationReviewPanel({
 
       <CardContent className="space-y-4">
         <Tabs value={aba} onValueChange={(v) => setAba(v as Aba)}>
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-2 lg:grid-cols-4">
             {ABAS.map((item) => (
               <TabsTrigger key={item.value} value={item.value} className="text-meta">
                 {item.label}

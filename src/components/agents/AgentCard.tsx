@@ -137,7 +137,7 @@ export function AgentCard({
               >
                 {agent.model?.split('-').slice(0, 2).join('-') || 'unknown'}
               </Badge>
-              <span className="text-meta text-muted-foreground/60 font-medium uppercase tracking-wider">
+              <span className="text-meta text-muted-foreground font-medium uppercase tracking-wider">
                 {(config.type as string) || agent.persona || 'Generalist'}
               </span>
             </div>
@@ -160,7 +160,7 @@ export function AgentCard({
                 type="button"
                 aria-label="Mais ações"
                 onClick={(e) => e.stopPropagation()}
-                className="h-8 w-8 rounded-lg flex items-center justify-center text-muted-foreground/60 hover:text-foreground hover:bg-secondary/50 transition-all"
+                className="h-8 w-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary/50 transition-all"
               >
                 <MoreHorizontal className="h-4 w-4" aria-hidden />
               </button>
@@ -215,16 +215,16 @@ export function AgentCard({
       </p>
 
       {/* Metrics Grid */}
-      <div className="grid grid-cols-3 gap-2 mb-4 bg-muted/30 p-2.5 rounded-xl border border-border/30">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 mb-4 bg-muted/30 p-2.5 rounded-xl border border-border/30">
         <div className="flex flex-col items-center justify-center gap-1">
-          <div className="flex items-center gap-1 text-muted-foreground/60">
+          <div className="flex items-center gap-1 text-muted-foreground">
             <MessageSquare className="h-3 w-3" />
             <span className="text-[9px] font-semibold uppercase tracking-tighter">Calls</span>
           </div>
           <span className="text-meta font-bold font-mono">{metrics.calls || '1.2k'}</span>
         </div>
         <div className="flex flex-col items-center justify-center gap-1 border-x border-border/30">
-          <div className="flex items-center gap-1 text-muted-foreground/60">
+          <div className="flex items-center gap-1 text-muted-foreground">
             <Activity className="h-3 w-3" />
             <span className="text-[9px] font-semibold uppercase tracking-tighter">Health</span>
           </div>
@@ -233,7 +233,7 @@ export function AgentCard({
           </span>
         </div>
         <div className="flex flex-col items-center justify-center gap-1">
-          <div className="flex items-center gap-1 text-muted-foreground/60">
+          <div className="flex items-center gap-1 text-muted-foreground">
             <Zap className="h-3 w-3" />
             <span className="text-[9px] font-semibold uppercase tracking-tighter">Lat</span>
           </div>

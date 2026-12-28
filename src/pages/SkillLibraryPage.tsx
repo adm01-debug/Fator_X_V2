@@ -78,7 +78,7 @@ export default function SkillLibraryPage() {
         />
       )}
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:grid-cols-4">
         {stats.map((stat, index) => {
           const Icon = STAT_ICONS[index];
           return (

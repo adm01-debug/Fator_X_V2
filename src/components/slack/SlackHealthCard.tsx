@@ -55,7 +55,7 @@ export function SlackHealthCard() {
             Nenhum despacho registrado nas últimas 24h.
           </div>
         ) : (
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
             <MetricCard
               compact
               title="Sucessos"

@@ -182,7 +182,7 @@ export function CredentialVaultPanel() {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
         {[
           {
             label: 'Total',
@@ -230,7 +230,7 @@ export function CredentialVaultPanel() {
       <Card className="bg-card border-border">
         <CardContent className="p-4">
           <p className="text-body-sm text-muted-foreground mb-3">Templates de Credencial</p>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
             {Object.entries(CREDENTIAL_TEMPLATES).map(([key, tpl]) => (
               <button
                 key={key}

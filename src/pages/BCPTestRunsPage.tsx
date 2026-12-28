@@ -155,7 +155,7 @@ export default function BCPTestRunsPage() {
         description="Registro auditável de testes de plano de continuidade de negócio — tabletop, walkthrough, simulação e failover"
       />
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-body-sm text-muted-foreground">Total de Testes</CardTitle>
@@ -331,7 +331,7 @@ export default function BCPTestRunsPage() {
                 placeholder="Ex: Perda total da região us-east-1"
               />
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <Label htmlFor="bcptestrunspage-rto-real-min">RTO Real (min)</Label>
                 <Input

@@ -14,7 +14,7 @@ function Shimmer({ className = '' }: SkeletonBlockProps) {
 /** Grid of metric cards skeleton */
 export function MetricsSkeleton({ count = 4 }: { count?: number }) {
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-4" aria-busy="true">
+    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4" aria-busy="true">
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="space-y-3 p-5" style={{ animationDelay: `${i * 80}ms` }}>
           <div className="flex items-start justify-between">

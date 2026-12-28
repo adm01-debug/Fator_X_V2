@@ -258,7 +258,7 @@ export default function ForensicSnapshotsPage() {
           </DialogHeader>
           {detail && (
             <div className="space-y-4 text-body-sm">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <p className="text-meta text-muted-foreground">Execução</p>
                   <p className="font-mono text-meta break-all">{detail.execution_id}</p>

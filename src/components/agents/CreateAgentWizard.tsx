@@ -326,7 +326,7 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
           <Card className="p-6 bg-gradient-to-br from-primary/5 to-background border-primary/20">
             <div className="flex items-center gap-2 mb-4">
               <Sparkles className="text-primary" />
-              <h3 className="font-bold">Geração Mágica</h3>
+              <h2 className="font-bold">Geração Mágica</h2>
             </div>
             <div className="flex gap-2">
               <Input
@@ -368,7 +368,7 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
                   </Badge>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4 py-2 border-y border-border/50">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 py-2 border-y border-border/50">
                   <div className="space-y-1">
                     <span className="text-meta text-muted-foreground font-bold uppercase">
                       Modelo
@@ -496,7 +496,7 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
               </Badge>
             ))}
           </div>
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredTemplates.map((t) => (
               <Card
                 key={t.id}
@@ -547,7 +547,7 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="p-4 rounded-xl border bg-secondary/20 space-y-2">
                   <h5 className="text-meta font-bold uppercase text-muted-foreground tracking-widest">
                     Configuração

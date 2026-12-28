@@ -98,7 +98,7 @@ export default function MarketplaceMonetizedPage() {
         Connect na próxima iteração.
       </InfoHint>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
         <MetricCard
           compact
           icon={DollarSign}

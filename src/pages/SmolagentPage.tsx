@@ -208,7 +208,7 @@ export default function SmolagentPage() {
                 <Label className="text-meta text-primary mb-1 block">Resposta Final</Label>
                 <p className="text-body-sm whitespace-pre-wrap">{result.answer}</p>
               </div>
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
                 <div className="rounded-lg border border-border p-3 text-center">
                   <p className="text-title-sm font-bold">{result.total_steps}</p>
                   <p className="text-meta text-muted-foreground">Passos</p>

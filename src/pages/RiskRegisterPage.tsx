@@ -223,7 +223,7 @@ export default function RiskRegisterPage() {
         }
       />
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
         <MetricCard
           compact
           icon={ShieldAlert}
@@ -497,7 +497,7 @@ function NewRiskDialog({ onSubmit, isPending }: NewRiskDialogProps) {
             rows={2}
           />
         </div>
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
           <div className="grid gap-2">
             <Label>Categoria</Label>
             <Select value={category} onValueChange={(v) => setCategory(v as RiskCategory)}>
@@ -616,7 +616,7 @@ function ReviewRiskDialog({ risk, onSubmit, isPending }: ReviewRiskDialogProps) 
         <DialogDescription>{risk.title}</DialogDescription>
       </DialogHeader>
       <div className="grid gap-4 py-2">
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="rounded-md bg-muted p-3">
             <p className="text-meta text-muted-foreground">Score inerente</p>
             <p className="font-bold">{risk.inherent_score}</p>

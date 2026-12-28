@@ -338,7 +338,7 @@ export default function MonitoringPage() {
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 mb-8">
                 <div className="bg-card border border-border/40 p-6 rounded-xl flex flex-col items-center justify-center gap-1 group hover:border-primary/20 transition-all">
                   <p className="text-3xl font-heading font-bold text-foreground group-hover:scale-110 transition-transform duration-200">
                     {stats.total}
@@ -491,7 +491,7 @@ export default function MonitoringPage() {
                         </div>
                       )}
                     </div>
-                    <div className="mt-4 pt-4 border-t border-border/50 grid grid-cols-3 gap-4 text-center">
+                    <div className="mt-4 pt-4 border-t border-border/50 grid grid-cols-2 lg:grid-cols-3 gap-4 text-center">
                       <div>
                         <p className="text-title-sm font-heading font-bold text-foreground">
                           {selected.latency_ms

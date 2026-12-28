@@ -297,7 +297,7 @@ export default function AssetInventoryPage() {
                   <DialogTitle>Cadastrar ativo</DialogTitle>
                   <DialogDescription>Registre um novo ativo no inventário.</DialogDescription>
                 </DialogHeader>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="col-span-2 space-y-2">
                     <Label htmlFor="assetinventorypage-nome">Nome *</Label>
                     <Input
@@ -476,7 +476,7 @@ export default function AssetInventoryPage() {
       />
 
       {/* Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard compact title="Total de ativos" value={summary?.total ?? 0} icon={Boxes} />
         <MetricCard
           compact
@@ -580,7 +580,7 @@ export default function AssetInventoryPage() {
             <p className="text-body-sm text-muted-foreground">Carregando...</p>
           ) : filtered.length === 0 ? (
             <div className="text-center py-12">
-              <Boxes className="h-10 w-10 mx-auto text-muted-foreground/50 mb-3" />
+              <Boxes className="h-10 w-10 mx-auto text-muted-foreground mb-3" />
               <p className="text-body-sm text-muted-foreground">Nenhum ativo encontrado.</p>
             </div>
           ) : (
@@ -694,7 +694,7 @@ export default function AssetInventoryPage() {
                   <TabsTrigger value="audits">Auditorias ({audits.length})</TabsTrigger>
                 </TabsList>
                 <TabsContent value="details" className="space-y-4">
-                  <div className="grid grid-cols-2 gap-3 text-body-sm">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-body-sm">
                     <Field
                       label="Status"
                       value={

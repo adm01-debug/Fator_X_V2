@@ -113,6 +113,7 @@ export default function ArticleEditorPage() {
           <ArrowLeft className="h-4 w-4 mr-2" />
           Voltar
         </Button>
+        <h1 className="sr-only">Editar artigo: {title || 'sem título'}</h1>
         <div className="flex items-center gap-2">
           <Badge variant="outline">v{article.current_version}</Badge>
           <Badge variant={status === 'published' ? 'default' : 'secondary'}>{status}</Badge>
@@ -190,7 +191,7 @@ export default function ArticleEditorPage() {
               </SelectContent>
             </Select>
           </div>
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
             <div className="text-center p-5">
               <p className="text-2xl font-bold">{article.view_count}</p>
               <p className="text-meta text-muted-foreground">Visualizações</p>

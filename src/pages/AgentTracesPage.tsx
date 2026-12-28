@@ -646,7 +646,7 @@ export default function AgentTracesPage() {
         <SyncBadge status={syncStatus} />
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
         <MetricCard compact icon={Activity} title="Execuções" value={totals.execs.toString()} />
         <MetricCard compact icon={Zap} title="Traces" value={totals.traces.toString()} />
         <MetricCard

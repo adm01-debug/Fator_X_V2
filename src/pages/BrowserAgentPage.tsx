@@ -124,7 +124,7 @@ export default function BrowserAgentPage() {
         />
       )}
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
@@ -313,7 +313,7 @@ export default function BrowserAgentPage() {
                     />
                   ) : (
                     <div className="text-center space-y-3">
-                      <Globe2 className="h-12 w-12 mx-auto text-muted-foreground/30 animate-pulse" />
+                      <Globe2 className="h-12 w-12 mx-auto text-muted-foreground animate-pulse" />
                       <p className="text-meta text-muted-foreground">Aguardando sinal visual...</p>
                     </div>
                   )}

@@ -281,7 +281,7 @@ export default function AgentTemplatesPage() {
                 "{t.description}"
               </p>
 
-              <div className="grid grid-cols-2 gap-3 mb-6 p-3 bg-secondary/30 rounded-xl border border-border/40">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6 p-3 bg-secondary/30 rounded-xl border border-border/40">
                 <div className="space-y-1">
                   <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">
                     Modelo de IA
@@ -389,7 +389,7 @@ export default function AgentTemplatesPage() {
                           {selectedTemplateForDetail.config.system_prompt}
                         </p>
                       </div>
-                      <div className="grid grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                           <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest mb-1">
                             Temperatura

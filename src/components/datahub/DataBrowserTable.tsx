@@ -78,7 +78,7 @@ export function DataBrowserTable({
                           <ArrowDown className="h-3 w-3 text-primary" />
                         )
                       ) : (
-                        <ArrowUpDown className="h-3 w-3 text-muted-foreground/40" />
+                        <ArrowUpDown className="h-3 w-3 text-muted-foreground" />
                       ))}
                   </div>
                 </TableHead>

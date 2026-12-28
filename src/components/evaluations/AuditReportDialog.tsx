@@ -80,7 +80,7 @@ export function AuditReportDialog({ run, results }: AuditReportProps) {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
         <MetricCard
           compact
           title="Pass Rate"

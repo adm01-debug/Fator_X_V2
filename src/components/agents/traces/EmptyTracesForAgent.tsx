@@ -167,7 +167,7 @@ export function EmptyTracesForAgent({
                     </p>
                   </div>
                   <ArrowRight
-                    className="h-3.5 w-3.5 text-muted-foreground/50 group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0 mt-1"
+                    className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0 mt-1"
                     aria-hidden
                   />
                 </button>

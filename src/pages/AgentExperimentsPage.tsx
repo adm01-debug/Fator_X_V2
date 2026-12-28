@@ -205,7 +205,7 @@ export default function AgentExperimentsPage() {
                     <Label htmlFor="agentexperimentspage-variante-a-json">Variante A (JSON)</Label>
                     <Textarea
                       id="agentexperimentspage-variante-a-json"
-                      className="font-mono text-meta"
+                      className="font-mono "
                       rows={6}
                       value={form.variant_a}
                       onChange={(e) => setForm({ ...form, variant_a: e.target.value })}
@@ -215,7 +215,7 @@ export default function AgentExperimentsPage() {
                     <Label htmlFor="agentexperimentspage-variante-b-json">Variante B (JSON)</Label>
                     <Textarea
                       id="agentexperimentspage-variante-b-json"
-                      className="font-mono text-meta"
+                      className="font-mono "
                       rows={6}
                       value={form.variant_b}
                       onChange={(e) => setForm({ ...form, variant_b: e.target.value })}

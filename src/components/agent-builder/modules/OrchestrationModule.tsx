@@ -188,7 +188,7 @@ export function OrchestrationModule() {
                 <div key={idx} className="flex items-center gap-2">
                   <Input
                     aria-label={`Gatilho de aprovação ${idx + 1}`}
-                    className="flex-1 rounded-lg border border-border bg-muted/30 px-3 py-2 text-body-sm text-foreground placeholder:text-muted-foreground"
+                    className="flex-1 rounded-lg border border-border bg-muted/30 px-3 py-2 text-foreground placeholder:text-muted-foreground"
                     value={trigger}
                     onChange={(e) => updateTrigger(idx, e.target.value)}
                     placeholder="Ex: Enviar email, deletar dados, valor > R$1000"
@@ -253,7 +253,7 @@ export function OrchestrationModule() {
           title="Resumo da Orquestração"
           subtitle="Visão geral da configuração atual."
         />
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="rounded-xl border border-border bg-card p-4 text-center">
             <p className="text-2xl mb-1">
               {ORCHESTRATION_PATTERNS.find((p) => p.id === agent.orchestration_pattern)?.icon}

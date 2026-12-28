@@ -1215,7 +1215,7 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
                 </div>
                 <span className="hidden sm:inline">{s.label}</span>
                 {i < STEPS.length - 1 && (
-                  <ChevronRight className="h-3 w-3 text-muted-foreground/40 ml-1" />
+                  <ChevronRight className="h-3 w-3 text-muted-foreground ml-1" />
                 )}
               </TabsTrigger>
             );

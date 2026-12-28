@@ -545,7 +545,7 @@ function EmptyTimelineState({
         role="status"
         className="rounded-lg border border-dashed border-border/60 bg-secondary/20 px-4 py-8 text-center"
       >
-        <Activity className="h-5 w-5 mx-auto text-muted-foreground/60 mb-2" aria-hidden />
+        <Activity className="h-5 w-5 mx-auto text-muted-foreground mb-2" aria-hidden />
         <p className="text-meta font-medium text-foreground">
           Sem traces na janela de {windowLabel}
         </p>

@@ -300,7 +300,7 @@ export function OracleComparisonPanel() {
             </Button>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
             {[
               {
                 icon: <DollarSign className="h-4 w-4" />,
@@ -400,7 +400,7 @@ export function OracleComparisonPanel() {
 
                   {run.status === 'success' && run.result && (
                     <div className="space-y-4">
-                      <div className="grid grid-cols-3 gap-1">
+                      <div className="grid grid-cols-2 lg:grid-cols-3 gap-1">
                         <div className="text-center p-1.5 rounded-lg bg-secondary/40 border border-border/30">
                           <p className="text-[9px] font-bold text-muted-foreground uppercase mb-0.5">
                             Conf.

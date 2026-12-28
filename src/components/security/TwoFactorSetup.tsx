@@ -146,7 +146,7 @@ export function TwoFactorSetup({ onEnabled }: TwoFactorSetupProps = {}) {
           <p className="text-meta font-bold text-nexus-amber">
             ⚠️ Códigos de backup — copie e guarde em local seguro:
           </p>
-          <div className="grid grid-cols-2 gap-1.5 font-mono text-meta">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 font-mono text-meta">
             {backupCodes.map((c) => (
               <code key={c} className="bg-secondary px-2 py-1 rounded">
                 {c}

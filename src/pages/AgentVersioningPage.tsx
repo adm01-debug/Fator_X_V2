@@ -527,7 +527,7 @@ export default function AgentVersioningPage() {
         </div>
       ) : versions.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-center">
-          <GitBranch className="h-10 w-10 text-muted-foreground/30 mb-3" aria-hidden />
+          <GitBranch className="h-10 w-10 text-muted-foreground mb-3" aria-hidden />
           <h3 className="text-body-sm font-semibold text-foreground mb-1">
             Nenhuma versão registrada
           </h3>
@@ -703,7 +703,7 @@ export default function AgentVersioningPage() {
 
             {mode === 'compare' && !canCompare && (
               <div className="text-center py-10">
-                <GitCompare className="h-8 w-8 text-muted-foreground/30 mx-auto mb-2" aria-hidden />
+                <GitCompare className="h-8 w-8 text-muted-foreground mx-auto mb-2" aria-hidden />
                 <p className="text-meta text-muted-foreground">
                   Selecione duas versões diferentes (botões A e B na timeline) para comparar.
                 </p>

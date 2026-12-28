@@ -89,7 +89,7 @@ export function BlueprintModule() {
       />
 
       {/* Summary Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
         {summaryCards.map((card) => (
           <div key={card.label} className="rounded-xl border border-border bg-card p-4">
             <p className="text-meta text-muted-foreground mb-1">{card.label}</p>

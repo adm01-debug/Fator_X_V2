@@ -176,7 +176,7 @@ export function CreateExperimentDialog({ open, onOpenChange, workspaceId }: Prop
             </Select>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <Label>Versão A (controle)</Label>
               <Select value={versionA} onValueChange={setVersionA} disabled={!agentId}>
@@ -257,7 +257,7 @@ export function CreateExperimentDialog({ open, onOpenChange, workspaceId }: Prop
 
           <div className="space-y-2 p-3 bg-muted/30 rounded">
             <div className="text-meta font-semibold">Guardrails</div>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
               <div>
                 <Label htmlFor="createexperimentdialog-custo-max">Custo máx +%</Label>
                 <Input

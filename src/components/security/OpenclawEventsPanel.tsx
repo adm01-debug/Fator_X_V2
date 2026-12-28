@@ -100,7 +100,7 @@ export function OpenclawEventsPanel() {
       <CardContent>
         {loading ? (
           <div className="flex justify-center py-10">
-            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground/40" />
+            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
           </div>
         ) : events.length === 0 ? (
           <p className="text-body-sm text-muted-foreground text-center py-8">

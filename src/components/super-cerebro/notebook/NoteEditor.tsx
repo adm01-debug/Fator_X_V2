@@ -320,7 +320,7 @@ export function NoteEditor({ noteId, collectionId }: Props) {
         </TabsContent>
 
         <TabsContent value="split" className="flex-1 min-h-0 m-0 p-3">
-          <div className="grid grid-cols-2 gap-3 h-full">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 h-full">
             <Textarea
               ref={splitRef}
               value={body}

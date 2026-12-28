@@ -164,7 +164,7 @@ export function KPIDeepInsightsPanel({ daily, traces, agentName }: Props) {
                       ? 'bg-primary text-primary-foreground'
                       : supported
                         ? 'text-muted-foreground hover:text-foreground hover:bg-secondary/60'
-                        : 'text-muted-foreground/40 cursor-not-allowed'
+                        : 'text-muted-foreground cursor-not-allowed'
                   }`}
                 >
                   {w.label}
@@ -266,7 +266,7 @@ export function KPIDeepInsightsPanel({ daily, traces, agentName }: Props) {
         <Tabs value={activeKey} onValueChange={(v) => setActiveKey(v as typeof activeKey)}>
           <TabsList
             aria-label="KPIs"
-            className="mb-6 grid h-auto w-full grid-cols-2 gap-3 rounded-none bg-transparent p-0 lg:grid-cols-4"
+            className="mb-6 grid h-auto w-full grid-cols-1 sm:grid-cols-2 gap-3 rounded-none bg-transparent p-0 lg:grid-cols-4"
           >
             {insights.map((i) => {
               const Icon = KPI_ICON[i.key];

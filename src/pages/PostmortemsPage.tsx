@@ -209,7 +209,7 @@ export default function PostmortemsPage() {
         description="Documentação estruturada de incidentes com timeline, root cause e action items rastreáveis"
       />
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-body-sm text-muted-foreground">Total</CardTitle>
@@ -361,7 +361,7 @@ export default function PostmortemsPage() {
               <Label>Título</Label>
               <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <Label>Origem</Label>
                 <Select value={form.incident_source} onValueChange={(v) => setForm({ ...form, incident_source: v as Source })}>

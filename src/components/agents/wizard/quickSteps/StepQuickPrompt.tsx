@@ -469,7 +469,7 @@ export function StepQuickPrompt({
               zIndex: 2,
               background: 'transparent',
             }}
-            className={`bg-secondary/50 border-border/50 font-mono text-meta leading-relaxed resize-none ${
+            className={`bg-secondary/50 border-border/50 font-mono leading-relaxed resize-none ${
               errors.prompt ? 'border-destructive' : ''
             } ${promptPulsing ? FIELD_HIGHLIGHT_CLS : ''} ${
               pulsedSection ? 'border-nexus-amber/50' : ''

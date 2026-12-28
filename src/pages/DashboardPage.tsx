@@ -164,7 +164,7 @@ export default function DashboardPage() {
         />
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:grid-cols-4">
             <MetricCard
               compact
               icon={Bot}
@@ -202,7 +202,7 @@ export default function DashboardPage() {
           </div>
 
           {/* Industrial Quick Actions Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
             {[
               {
                 label: 'Conhecimento',
@@ -278,9 +278,9 @@ export default function DashboardPage() {
                       <TrendingUp className="h-6 w-6 text-primary" />
                     </div>
                     <div>
-                      <h3 className="text-2xl font-heading font-bold text-foreground tracking-tight">
+                      <h2 className="text-2xl font-heading font-bold text-foreground tracking-tight">
                         Utilização da Infraestrutura
-                      </h3>
+                      </h2>
                       <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest mt-1">
                         Sincronização em Tempo Real
                       </p>
@@ -298,9 +298,9 @@ export default function DashboardPage() {
                       <div className="h-12 w-12 rounded-xl bg-nexus-blue/10 flex items-center justify-center">
                         <Layers className="h-6 w-6 text-nexus-blue" />
                       </div>
-                      <h3 className="text-xl font-heading font-bold text-foreground tracking-tight">
+                      <h2 className="text-xl font-heading font-bold text-foreground tracking-tight">
                         Top Agentes
-                      </h3>
+                      </h2>
                     </div>
                     <Button
                       variant="ghost"
@@ -343,7 +343,7 @@ export default function DashboardPage() {
                             </div>
                           </div>
                         </div>
-                        <div className="h-10 w-10 rounded-xl flex items-center justify-center text-muted-foreground/30 group-hover:text-primary group-hover:bg-primary/10 transition-all duration-200">
+                        <div className="h-10 w-10 rounded-xl flex items-center justify-center text-muted-foreground group-hover:text-primary group-hover:bg-primary/10 transition-all duration-200">
                           <ChevronRight className="h-5 w-5" />
                         </div>
                       </div>
@@ -358,9 +358,9 @@ export default function DashboardPage() {
                       <div className="h-12 w-12 rounded-xl bg-nexus-emerald/10 flex items-center justify-center">
                         <Radio className="h-6 w-6 text-nexus-emerald animate-pulse" />
                       </div>
-                      <h3 className="text-xl font-heading font-bold text-foreground tracking-tight">
+                      <h2 className="text-xl font-heading font-bold text-foreground tracking-tight">
                         Live Telemetria
-                      </h3>
+                      </h2>
                     </div>
                     <Button
                       variant="ghost"
@@ -406,7 +406,7 @@ export default function DashboardPage() {
                           </div>
                         </div>
                         {trace.latency_ms && (
-                          <span className="text-meta font-bold text-muted-foreground/60 bg-muted px-2.5 py-1 rounded-lg border border-border/40">
+                          <span className="text-meta font-bold text-muted-foreground bg-muted px-2.5 py-1 rounded-lg border border-border/40">
                             {trace.latency_ms}ms
                           </span>
                         )}
@@ -423,9 +423,9 @@ export default function DashboardPage() {
                   <div className="h-12 w-12 rounded-xl bg-nexus-purple/10 flex items-center justify-center">
                     <Activity className="h-6 w-6 text-nexus-purple" />
                   </div>
-                  <h3 className="text-2xl font-heading font-bold text-foreground tracking-tight">
+                  <h2 className="text-2xl font-heading font-bold text-foreground tracking-tight">
                     Fluxo de Eventos
-                  </h3>
+                  </h2>
                 </div>
                 <ActivityFeed />
               </div>
@@ -435,9 +435,9 @@ export default function DashboardPage() {
                   <div className="h-12 w-12 rounded-xl bg-nexus-cyan/10 flex items-center justify-center">
                     <Target className="h-6 w-6 text-nexus-cyan" />
                   </div>
-                  <h3 className="text-2xl font-heading font-bold text-foreground tracking-tight">
+                  <h2 className="text-2xl font-heading font-bold text-foreground tracking-tight">
                     Cognitive Insights
-                  </h3>
+                  </h2>
                 </div>
                 <DashboardInsight
                   agents={agents}

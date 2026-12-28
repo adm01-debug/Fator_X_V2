@@ -314,7 +314,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
         </div>
 
         <div className="flex flex-col items-center">
-          <span className="text-meta font-bold uppercase tracking-[0.2em] text-muted-foreground/60 mb-0.5">
+          <span className="text-meta font-bold uppercase tracking-[0.2em] text-muted-foreground mb-0.5">
             Módulo
           </span>
           <span className="text-body-sm font-bold text-foreground font-mono">

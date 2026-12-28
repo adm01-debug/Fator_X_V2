@@ -280,7 +280,7 @@ export function EvalsModule() {
                               {new Date(run.created_at).toLocaleString('pt-BR')}
                             </span>
                           </div>
-                          <div className="grid grid-cols-4 gap-3 mt-3 text-meta">
+                          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-3 text-meta">
                             <div>
                               <div className="text-muted-foreground">Pass rate</div>
                               <div

@@ -194,7 +194,7 @@ export default function AgentSimulationPage() {
                   <p className="text-body-sm text-destructive">{r.error}</p>
                 ) : (
                   <>
-                    <div className="grid grid-cols-3 gap-3 text-body-sm">
+                    <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 text-body-sm">
                       <div>
                         <span className="text-muted-foreground">Satisfação:</span>{' '}
                         <span className="font-bold">{r.satisfaction}%</span>

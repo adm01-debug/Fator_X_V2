@@ -129,7 +129,7 @@ export function EntityResolutionTab() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
         <div className="text-center py-3">
           <p className="text-meta text-muted-foreground uppercase tracking-wider">Escaneadas</p>
           <p className="text-xl font-bold text-primary mt-1">{report?.total_scanned ?? 0}</p>
@@ -153,7 +153,7 @@ export function EntityResolutionTab() {
         </div>
       ) : (report?.clusters ?? []).length === 0 ? (
         <div className="text-center py-12">
-          <Layers className="h-12 w-12 mx-auto text-muted-foreground/30 mb-3" />
+          <Layers className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
           <p className="text-body-sm text-muted-foreground">
             Nenhuma duplicata detectada com este limite
           </p>

@@ -147,7 +147,7 @@ export function WhatsAppLiveConsole() {
           ) : filteredEvents.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center space-y-4">
               <div className="h-16 w-16 rounded-xl bg-secondary/30 flex items-center justify-center border border-border/40">
-                <MessageSquare className="h-8 w-8 text-muted-foreground/30" />
+                <MessageSquare className="h-8 w-8 text-muted-foreground" />
               </div>
               <div>
                 <p className="text-body-sm font-bold text-foreground">Nenhum evento capturado</p>
@@ -165,7 +165,7 @@ export function WhatsAppLiveConsole() {
                   className="group relative flex items-start gap-4 p-5 rounded-xl bg-secondary/20 border border-border/30 hover:border-primary/30 hover:bg-secondary/30 transition-all animate-in fade-in slide-in-from-left-2"
                 >
                   <div className="h-12 w-12 rounded-xl bg-background flex items-center justify-center border border-border/40 shrink-0 group-hover:scale-105 transition-transform">
-                    <User className="h-6 w-6 text-muted-foreground/60" />
+                    <User className="h-6 w-6 text-muted-foreground" />
                   </div>
 
                   <div className="flex-1 min-w-0 space-y-2">
@@ -193,7 +193,7 @@ export function WhatsAppLiveConsole() {
                     <div className="p-3 rounded-xl bg-background/40 border border-border/20">
                       <p className="text-meta text-foreground leading-relaxed">
                         {event.body_preview || (
-                          <span className="italic text-muted-foreground/60">
+                          <span className="italic text-muted-foreground">
                             [Mídia ou evento de sistema]
                           </span>
                         )}
