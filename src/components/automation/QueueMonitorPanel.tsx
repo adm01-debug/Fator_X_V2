@@ -128,7 +128,7 @@ export function QueueMonitorPanel() {
                       ) : (
                         <Play className="h-3 w-3" />
                       )}
-                      Run Worker
+                      Executar processamento
                     </Button>
                   </div>
                 </div>

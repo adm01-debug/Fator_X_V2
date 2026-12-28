@@ -543,8 +543,8 @@ export default function SettingsPage() {
               </h4>
               <div className="space-y-3">
                 {[
-                  { label: 'Inference Engine', status: 'Nominal', time: '14ms' },
-                  { label: 'Vector Database', status: 'Nominal', time: '8ms' },
+                  { label: 'Motor de inferência', status: 'Nominal', time: '14ms' },
+                  { label: 'Banco vetorial', status: 'Nominal', time: '8ms' },
                   { label: 'MCP Mesh', status: 'Aviso', time: '210ms' },
                 ].map((s) => (
                   <div key={s.label} className="flex items-center justify-between">

@@ -113,7 +113,7 @@ export default function AgentArenaPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
       <PageHeader
-        title="Agent Battle Arena"
+        title="Comparar agentes"
         description="Duelo de inteligências. Coloque dois agentes frente a frente e deixe o Oráculo julgar a performance."
         gradient={true}
       />

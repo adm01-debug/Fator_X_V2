@@ -301,7 +301,7 @@ export default function SecurityPage() {
             value="audit"
             className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
           >
-            Audit Trail
+            Trilha de auditoria
           </TabsTrigger>
           <TabsTrigger
             value="openclaw"

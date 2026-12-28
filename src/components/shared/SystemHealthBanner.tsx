@@ -1,5 +1,5 @@
 /**
- * Nexus Agents Studio — System Health Banner
+ * Nexus Agents Studio — faixa de saude do sistema
  * Compact health snapshot for the top of MonitoringPage and other dashboards.
  * Polls the health-check Edge Function every 30s via React Query.
  */

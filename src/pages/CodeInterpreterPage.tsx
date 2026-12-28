@@ -129,7 +129,7 @@ export default function CodeInterpreterPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
-        title="Code Interpreter"
+        title="Executor de código"
         description="Sandbox para execução de código. Deno roda nativo isolado; Python/Node são simulados via análise estática (LLM)."
       />
 

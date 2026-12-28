@@ -77,7 +77,7 @@ export default function AgentSimulationPage() {
   return (
     <div className="container mx-auto p-6 space-y-6 animate-fade-in">
       <PageHeader
-        title="Agent Simulation Lab"
+        title="Simulação de agentes"
         description="Teste agentes contra usuários sintéticos antes do deploy. Cada persona é uma chamada real ao modelo, usando o system prompt configurado no agente."
         leading={<FlaskRound className="h-8 w-8 text-primary" />}
       />

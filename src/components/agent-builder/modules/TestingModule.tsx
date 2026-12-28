@@ -226,7 +226,7 @@ export function TestingModule() {
                 </div>
                 <div>
                   <p className="text-meta font-bold">
-                    Health Score:{' '}
+                    Saúde:{' '}
                     {((statusCounts.passed / (agent.test_cases.length || 1)) * 100).toFixed(0)}%
                   </p>
                   <p className="text-meta text-muted-foreground">
@@ -239,7 +239,7 @@ export function TestingModule() {
                   <Target className="h-5 w-5 text-nexus-amber" />
                 </div>
                 <div>
-                  <p className="text-meta font-bold">Ready for Production?</p>
+                  <p className="text-meta font-bold">Pronto para produção?</p>
                   <p className="text-meta text-muted-foreground">
                     {statusCounts.failed > 0
                       ? '⛔ Bloqueado por falhas críticas.'

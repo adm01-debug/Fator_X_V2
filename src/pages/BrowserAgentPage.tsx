@@ -297,7 +297,7 @@ export default function BrowserAgentPage() {
               <div className="h-full border rounded-lg bg-muted flex flex-col">
                 <div className="p-2 border-b bg-background flex items-center justify-between">
                   <span className="text-meta font-mono text-muted-foreground uppercase tracking-widest">
-                    Live Agent Viewport
+                    Visão ao vivo do agente
                   </span>
                   <div className="flex gap-1">
                     <div className="w-2 h-2 rounded-full bg-nexus-red" />
@@ -310,7 +310,7 @@ export default function BrowserAgentPage() {
                     <img
                       src={`data:image/jpeg;base64,${activeSession.steps[activeSession.steps.length - 1].screenshot}`}
                       className="max-h-full max-w-full rounded shadow-nexus-sm border-4 border-background"
-                      alt="Live View"
+                      alt="Visão ao vivo"
                     />
                   ) : (
                     <div className="text-center space-y-3">
