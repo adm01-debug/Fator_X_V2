@@ -32,6 +32,7 @@ import {
 } from '@/services/notificationEngineService';
 import { toast } from 'sonner';
 import { MultiChannelComposer } from './MultiChannelComposer';
+import { formatDateTimeCompact } from '@/lib/format';
 
 const CHANNEL_ICONS: Record<string, typeof Bell> = {
   email: Mail,

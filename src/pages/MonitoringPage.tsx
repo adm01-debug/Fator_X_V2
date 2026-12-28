@@ -62,7 +62,7 @@ import { GenAIProtocolPanel } from '@/components/monitoring/GenAIProtocolPanel';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { toastError } from '@/lib/feedback';
-import { formatNumber } from '@/lib/format';
+import { formatDateTimeCompact, formatNumber } from '@/lib/format';
 
 const PIE_COLORS = [
   'hsl(var(--primary))',

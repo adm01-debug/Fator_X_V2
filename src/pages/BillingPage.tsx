@@ -32,7 +32,6 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { DailyUsagePanel } from '@/components/billing/DailyUsagePanel';
-import { formatMoney, formatNumber, formatPercent } from '@/lib/format';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getWorkspaceId } from '@/lib/agentService';
 import {
@@ -60,6 +59,7 @@ import { toast } from 'sonner';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { toastError } from '@/lib/feedback';
+import { formatDateTimeCompact, formatMoney, formatNumber, formatPercent } from '@/lib/format';
 
 export default function BillingPage() {
   const queryClient = useQueryClient();

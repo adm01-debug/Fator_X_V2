@@ -28,6 +28,7 @@ import {
 
 import { toast } from 'sonner';
 import { toastError } from '@/lib/feedback';
+import { formatDateTimeCompact } from '@/lib/format';
 
 export default function LGPDCompliancePage() {
   const queryClient = useQueryClient();

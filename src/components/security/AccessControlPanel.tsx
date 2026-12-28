@@ -22,6 +22,7 @@ import {
   validateAccess,
 } from '@/services/accessControlService';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { formatDateTimeCompact } from '@/lib/format';
 
 const COMMON_COUNTRIES: Array<{ code: string; name: string }> = [
   { code: 'BR', name: 'Brasil' },

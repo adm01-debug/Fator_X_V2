@@ -28,6 +28,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import type { DbRow } from '@/types/dbRow';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { toastError } from '@/lib/feedback';
+import { formatDateTimeCompact } from '@/lib/format';
 
 export default function PublicForumPage() {
   const { slug, threadId } = useParams<{ slug: string; threadId?: string }>();

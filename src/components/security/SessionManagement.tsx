@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { getActiveSessions, signOutOtherSessions, getAuthUser } from '@/services/securityService';
+import { formatDateTimeCompact } from '@/lib/format';
 
 function parseDevice(ua: string) {
   if (ua.includes('iPhone') || ua.includes('Android'))

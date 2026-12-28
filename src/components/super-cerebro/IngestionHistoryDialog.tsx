@@ -15,6 +15,7 @@ import {
   listIngestionEvents, subscribeIngestionEvents, statusLabel,
   type IngestionEvent, type IngestionStatus,
 } from '@/services/documentIngestionService';
+import { formatTime } from '@/lib/format';
 
 interface Props {
   open: boolean;

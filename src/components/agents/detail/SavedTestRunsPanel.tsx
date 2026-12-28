@@ -36,6 +36,7 @@ import { SimulationResultDialog } from './SimulationResultDialog';
 import { toast } from 'sonner';
 import { Input } from '@/components/ui/input';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { formatDateTimeCompact } from '@/lib/format';
 
 interface Props {
   agentId: string;

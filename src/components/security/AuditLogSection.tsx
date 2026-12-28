@@ -9,6 +9,7 @@ import type { DbRow } from '@/types/dbRow';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { PaginationControls } from '@/components/shared/PaginationControls';
 import type { PaginationState } from '@/hooks/use-paginated-query';
+import { formatDateTimeCompact } from '@/lib/format';
 
 const PAGE_SIZE = 25;
 // O export não pode continuar herdando o recorte da tela: a trilha de auditoria

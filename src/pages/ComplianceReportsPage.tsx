@@ -14,7 +14,6 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/shared/StatusBadge';
-import { formatDate } from '@/lib/format';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -45,6 +44,7 @@ import {
   type ComplianceControl,
   type ComplianceEvidence,
 } from '@/services/complianceService';
+import { formatDate } from '@/lib/format';
 
 function statusColor(status: string) {
   if (status === 'passed') return 'text-nexus-green';

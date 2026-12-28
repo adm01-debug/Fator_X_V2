@@ -1,6 +1,6 @@
 import type { OracleResult } from '@/stores/oracleStore';
 import type { jsPDF as JsPDFType } from 'jspdf';
-import { formatNumber } from '@/lib/format';
+import { formatDateTimeCompact, formatNumber } from '@/lib/format';
 
 export { downloadText } from './downloadText';
 

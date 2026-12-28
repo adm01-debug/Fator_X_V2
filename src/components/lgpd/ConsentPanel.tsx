@@ -3,7 +3,6 @@ import { AlertCircle, Check, Loader2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { formatDate } from '@/lib/format';
 import {
   CONSENT_LABELS,
   REQUIRED_CONSENTS,
@@ -11,6 +10,7 @@ import {
   setMyConsent,
   type ConsentType,
 } from '@/services/consentService';
+import { formatDate } from '@/lib/format';
 
 interface ConsentPanelProps {
   workspaceId: string | null;

@@ -32,6 +32,7 @@ import { toast } from 'sonner';
 import { SectionTitle } from '../ui';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { toastError } from '@/lib/feedback';
+import { formatDateTimeCompact } from '@/lib/format';
 
 export function OrchestratorModule() {
   const agent = useAgentBuilderStore((s) => s.agent);

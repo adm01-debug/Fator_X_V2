@@ -216,15 +216,14 @@ export function formatPhone(value: string | null): string {
   return value;
 }
 
-import { formatDateShort } from '@/lib/format';
 
-export const formatDate = formatDateShort;
+ = formatDateShort;
 
 export function formatCellValue(value: unknown, format?: ColumnDef['format']): string {
   if (value === null || value === undefined) return '—';
   if (format === 'cnpj') return formatCNPJ(String(value));
   if (format === 'phone') return formatPhone(String(value));
-  if (format === 'date') return formatDate(String(value));
+  if (format === 'date') return legacyFormatDate(String(value));
   if (format === 'boolean') return value === true ? '✅' : value === false ? '❌' : '—';
   if (format === 'currency')
     return `R$ ${Number(value).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
@@ -284,7 +283,7 @@ export function exportToJSON(
       const val = row[col.key];
       if (
         col.format === 'sensitive' &&
-        (String(val).includes('REDACTED') || String(val) === '***')
+        export function formatDate(String(val).includes('REDACTED') || String(val) === '***')
       ) {
         obj[col.key] = '[REDACTED]';
       } else {

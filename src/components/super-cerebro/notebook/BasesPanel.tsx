@@ -40,6 +40,7 @@ import {
 } from '@/components/ui/table';
 import { Plus, Trash2, Save, Table as TableIcon, Filter, ArrowUpDown } from 'lucide-react';
 import { toast } from 'sonner';
+import { formatDateTimeCompact } from '@/lib/format';
 
 const OPERATORS: { value: Operator; label: string; needsValue: boolean }[] = [
   { value: 'eq', label: 'igual a', needsValue: true },

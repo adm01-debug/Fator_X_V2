@@ -19,6 +19,7 @@ import { DbHealthCard } from '@/components/admin/DbHealthCard';
 import { DbHealthTimeseriesCard } from '@/components/admin/DbHealthTimeseriesCard';
 import { DetectorSloCard } from '@/components/admin/DetectorSloCard';
 import { toast } from 'sonner';
+import { formatDateTimeCompact } from '@/lib/format';
 
 interface SlowAlert {
   id: string;

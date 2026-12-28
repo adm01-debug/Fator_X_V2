@@ -78,7 +78,7 @@ const STATUS_CONFIG: Record<string, { icon: typeof CheckCircle2; color: string; 
   skipped: { icon: ChevronRight, color: 'hsl(var(--muted-foreground))', label: 'Pulado' },
 };
 
-function formatDuration(ms: number): string {
+export function formatDuration(ms: number): string {
   if (ms < 1000) return `${ms}ms`;
   if (ms < 60000) return `${(ms / 1000).toFixed(1)}s`;
   return `${Math.floor(ms / 60000)}m ${Math.round((ms % 60000) / 1000)}s`;
@@ -467,7 +467,7 @@ export function WorkflowTimeTravelPanel({
               <div>
                 <p className="text-meta text-muted-foreground">Duração</p>
                 <p className="text-body-sm font-medium text-foreground">
-                  {formatDuration(totalDuration)}
+                  {legacyFormatDuration(totalDuration)}
                 </p>
               </div>
             </div>
@@ -644,7 +644,7 @@ export function WorkflowTimeTravelPanel({
                         <span>·</span>
                         <span>{formatTokens(entry.tokens_used)} tokens</span>
                         <span>·</span>
-                        <span>{formatDuration(entry.duration_ms)}</span>
+                        <span>{legacyFormatDuration(entry.duration_ms)}</span>
                       </div>
 
                       {/* Error message */}

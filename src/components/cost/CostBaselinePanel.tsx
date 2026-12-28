@@ -35,6 +35,7 @@ import {
   recomputeBaselines,
   type CostBaselineRow,
 } from '@/services/costAnomalyService';
+import { formatDateTimeCompact } from '@/lib/format';
 
 const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 

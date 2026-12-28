@@ -7,6 +7,7 @@ import { AlertCircle, Check, CheckCheck, Copy, FileText, RotateCw } from 'lucide
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { formatTime } from '@/lib/format';
 
 export interface ChatAttachment {
   /** Nome original do arquivo, para exibição no balão. */

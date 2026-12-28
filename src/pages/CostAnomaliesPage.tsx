@@ -7,7 +7,6 @@ import { toast } from 'sonner';
 import { AlertTriangle, CheckCircle2, RefreshCw, Eye } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { formatMoney } from '@/lib/format';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -27,6 +26,7 @@ import {
 import { CostBaselinePanel } from '@/components/cost/CostBaselinePanel';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { formatDateTimeCompact, formatMoney } from '@/lib/format';
 
 const severityVariant: Record<string, 'destructive' | 'warning' | 'secondary'> = {
   critical: 'destructive',

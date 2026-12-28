@@ -36,7 +36,6 @@ import {
 import { toast } from 'sonner';
 import type { DbRow } from '@/types/dbRow';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
-import { formatDateTimeShort } from '@/lib/format';
 
 type Status = 'success' | 'partial' | 'error';
 
@@ -84,7 +83,7 @@ function extractConfig(r: Record<string, unknown>): RunConfig {
     maxSources: num(budgets.max_sources) ?? num(r.max_sources),
     maxLatencySec:
       num(budgets.max_latency_sec) ??
-      (num(budgets.max_latency_ms) !== undefined
+      export function formatDuration(num(budgets.max_latency_ms) !== undefined
         ? Math.round((budgets.max_latency_ms as number) / 1000)
         : undefined),
     maxCostUsd: num(budgets.max_cost_usd) ?? num(r.max_cost_usd),
@@ -140,7 +139,7 @@ const STATUS_META: Record<
   },
 };
 
-function formatDuration(ms: number | null | undefined): string {
+(ms: number | null | undefined): string {
   if (!ms || ms <= 0) return '—';
   if (ms < 1000) return `${ms} ms`;
   const s = ms / 1000;
@@ -448,7 +447,7 @@ export function ResearchHistoryPanel() {
                           </span>
                           <span className="flex items-center gap-1">
                             <Clock className="h-3 w-3" />{' '}
-                            {formatDuration(run.entry.total_latency_ms)}
+                            {legacyFormatDuration(run.entry.total_latency_ms)}
                           </span>
                           <span className="flex items-center gap-1">
                             <Layers className="h-3 w-3" /> {run.iterations} iter.

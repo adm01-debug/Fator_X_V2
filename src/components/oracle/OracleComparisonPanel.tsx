@@ -26,6 +26,7 @@ import {
   type OracleMode,
   type OracleResult,
 } from '@/stores/oracleStore';
+import { formatNumber } from '@/lib/format';
 
 interface ComparisonRun {
   mode: OracleMode;

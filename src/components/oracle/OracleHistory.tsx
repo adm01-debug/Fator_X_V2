@@ -25,7 +25,7 @@ import {
 } from '@/stores/oracleStore';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
-import { formatNumber } from '@/lib/format';
+import { formatDateTimeCompact, formatNumber } from '@/lib/format';
 
 interface OracleHistoryProps {
   onClose?: () => void;

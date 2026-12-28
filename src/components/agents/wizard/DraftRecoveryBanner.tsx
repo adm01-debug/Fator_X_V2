@@ -385,7 +385,7 @@ function RestoreModeSelector({ mode, onChange, summary }: RestoreModeSelectorPro
   );
 }
 
-function formatRelative(iso: string): string {
+export function formatRelative(iso: string): string {
   const then = new Date(iso).getTime();
   if (Number.isNaN(then)) return 'há pouco tempo';
   const diffMs = Date.now() - then;
@@ -578,7 +578,7 @@ export function DraftRecoveryBanner({
               Rascunho encontrado
             </h3>
             <p className="text-meta text-muted-foreground mt-0.5">
-              Você começou um agente {formatRelative(only.savedAt)}. Renomeie ou continue de onde
+              Você começou um agente {legacyFormatRelative(only.savedAt)}. Renomeie ou continue de onde
               parou.
             </p>
             <div className="mt-2">
@@ -739,7 +739,7 @@ export function DraftRecoveryBanner({
                   )}
                   <span className="text-meta text-muted-foreground">·</span>
                   <span className="text-meta text-muted-foreground">
-                    {formatRelative(d.savedAt)}
+                    {legacyFormatRelative(d.savedAt)}
                   </span>
                   {d.restorable === false && (
                     <span

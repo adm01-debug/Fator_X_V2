@@ -16,6 +16,7 @@ import {
   Zap,
   type LucideIcon,
 } from 'lucide-react';
+import { formatDateTimeCompact } from '@/lib/format';
 
 export function RoutingEventsMonitor() {
   const {

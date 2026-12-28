@@ -38,6 +38,7 @@ import { toast } from 'sonner';
 import { StateDiff } from '@/components/replay/StateDiff';
 import { ForkHistoryPanel } from '@/components/replay/ForkHistoryPanel';
 import { replayForkService, type ReplayFork } from '@/services/replayForkService';
+import { formatDateTimeCompact } from '@/lib/format';
 
 type Snapshot = {
   id: string;

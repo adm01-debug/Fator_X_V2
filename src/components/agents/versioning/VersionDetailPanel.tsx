@@ -11,6 +11,7 @@ import {
   getVersionScalar,
 } from '@/lib/agentChangelog';
 import { RestoreVersionDialog } from './RestoreVersionDialog';
+import { formatDateTimeCompact } from '@/lib/format';
 
 interface Props {
   version: AgentVersion;

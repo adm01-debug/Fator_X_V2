@@ -29,6 +29,7 @@ import {
   type AuditLogEntry,
   type AuditStatus,
 } from '@/services/auditLogService';
+import { formatDateTimeCompact } from '@/lib/format';
 
 const ACTION_LABELS: Record<string, string> = {
   delete: 'Excluir',

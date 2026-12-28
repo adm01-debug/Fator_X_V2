@@ -3,6 +3,7 @@
  * Sem rede. Inclui subscribe simples para refletir mudanças na UI.
  */
 import type { SimulationSummary } from './agentTestSimulationService';
+import { formatDateTimeCompact } from '@/lib/format';
 
 export interface SavedTestRun {
   id: string;

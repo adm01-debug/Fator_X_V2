@@ -10,6 +10,7 @@ import {
   FieldValue, NON_EDITABLE, GenericSecondaryCard, CrossDbResults, GroupMembers,
   SECONDARY_RENDERERS, SECONDARY_LABELS,
 } from "./RecordSubComponents";
+import { formatDate } from '@/lib/format';
 
 interface RecordDetailProps {
   record: Record<string, unknown>;

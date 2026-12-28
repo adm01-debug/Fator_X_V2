@@ -43,6 +43,7 @@ import {
   type IngestionEvent,
   type IngestionStatus,
 } from '@/services/documentIngestionService';
+import { formatDateTimeCompact } from '@/lib/format';
 
 const CONCLUIDO: IngestionStatus[] = ['ready'];
 const FALHOU: IngestionStatus[] = ['error', 'cancelled'];

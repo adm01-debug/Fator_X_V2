@@ -45,6 +45,7 @@ import { BookmarkButton } from './BookmarkButton';
 import { TraceCompareDialog } from './TraceCompareDialog';
 import { cn } from '@/lib/utils';
 import { MetricCard } from '@/components/shared/MetricCard';
+import { formatDateTimeCompact } from '@/lib/format';
 
 interface Props {
   open: boolean;

@@ -41,6 +41,7 @@ import { cn } from '@/lib/utils';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { toastError } from '@/lib/feedback';
+import { formatDateTimeCompact } from '@/lib/format';
 
 type State = 'idle' | 'listening' | 'processing' | 'speaking';
 

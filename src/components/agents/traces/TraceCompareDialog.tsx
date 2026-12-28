@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import type { AgentTraceRow, TraceLevel } from '@/services/agentTracesService';
 import type { DbRow } from '@/types/dbRow';
+import { formatDateTimeCompact } from '@/lib/format';
 
 interface Props {
   open: boolean;

@@ -15,6 +15,7 @@ import { getSecurityEvents, type SecurityEventRow } from '@/services/securitySer
 import { useRBAC } from '@/hooks/useRBAC';
 import { cn } from '@/lib/utils';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { formatDateTimeCompact } from '@/lib/format';
 
 const SEVERITY_FILTERS = [
   { value: '', label: 'Todos' },

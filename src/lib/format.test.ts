@@ -1,18 +1,21 @@
 import { describe, expect, it } from 'vitest';
-
-const NBSP = String.fromCharCode(160);
 import {
   formatDate,
+  formatDateShort,
   formatDateTime,
+  formatDateTimeCompact,
   formatDateTimeLong,
   formatDateTimeShort,
-  formatDateShort,
   formatDuration,
   formatMoney,
   formatNumber,
   formatPercent,
   formatRelative,
+  formatTime,
 } from '@/lib/format';
+
+// O Intl separa simbolo e numero com espaco nao separavel.
+const NBSP = String.fromCharCode(160);
 
 describe('formatos unicos do sistema', () => {
   it('mostra dinheiro em real com virgula decimal', () => {

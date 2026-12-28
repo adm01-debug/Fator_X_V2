@@ -38,6 +38,7 @@ import {
 // scoring assim que uma faixa nova entrar.
 import { TIER_LABELS as TIER_LABEL, type LeadTier } from '@/services/crmScoringService';
 import { toast } from 'sonner';
+import { formatDateTimeCompact } from '@/lib/format';
 
 const STATUS_LABEL: Record<string, string> = {
   active: 'Ativa',

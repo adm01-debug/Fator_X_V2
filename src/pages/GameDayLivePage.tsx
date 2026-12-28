@@ -51,7 +51,7 @@ const EVENT_META: Record<GameDayEventType, { label: string; icon: typeof Eye; co
   note: { label: 'Nota', icon: MessageSquare, color: 'text-muted-foreground' },
 };
 
-function formatDuration(seconds: number | null): string {
+export function formatDuration(seconds: number | null): string {
   if (seconds === null || seconds === undefined) return '—';
   if (seconds < 60) return `${seconds}s`;
   const m = Math.floor(seconds / 60);
@@ -168,7 +168,7 @@ export default function GameDayLivePage() {
         score: score[0],
         retrospective,
       });
-      toast.success(`Scorecard gerado — MTTR: ${formatDuration(result.mttr_seconds)}`);
+      toast.success(`Scorecard gerado — MTTR: ${legacyFormatDuration(result.mttr_seconds)}`);
       setCompleteOpen(false);
       loadAll();
     } catch (e) {
@@ -246,7 +246,7 @@ export default function GameDayLivePage() {
                   Tempo decorrido
                 </p>
                 <p className="text-3xl font-bold tabular-nums font-mono">
-                  {formatDuration(elapsedSeconds)}
+                  {legacyFormatDuration(elapsedSeconds)}
                 </p>
               </div>
             </div>
@@ -267,13 +267,13 @@ export default function GameDayLivePage() {
             <div>
               <p className="text-meta text-muted-foreground uppercase">MTTR</p>
               <p className="text-2xl font-bold tabular-nums">
-                {formatDuration(scorecard.mttr_seconds)}
+                {legacyFormatDuration(scorecard.mttr_seconds)}
               </p>
             </div>
             <div>
               <p className="text-meta text-muted-foreground uppercase">MTTD</p>
               <p className="text-2xl font-bold tabular-nums">
-                {formatDuration(scorecard.mttd_seconds)}
+                {legacyFormatDuration(scorecard.mttd_seconds)}
               </p>
             </div>
             <div>

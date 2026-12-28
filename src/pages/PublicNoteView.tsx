@@ -11,6 +11,7 @@ import { Card } from '@/components/ui/card';
 import { FileText, Clock, ShieldAlert } from 'lucide-react';
 import { decodeSnapshot, type NoteSnapshot } from '@/services/shareService';
 import { renderWikilinksToMarkdown } from '@/lib/wikilink';
+import { formatDateTimeCompact } from '@/lib/format';
 
 export default function PublicNoteView() {
   const [snap, setSnap] = useState<NoteSnapshot | null>(null);

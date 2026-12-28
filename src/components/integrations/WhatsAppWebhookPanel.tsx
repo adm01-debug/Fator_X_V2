@@ -50,6 +50,7 @@ import {
 import { listAgents } from '@/lib/agentService';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { formatDateTimeCompact } from '@/lib/format';
 
 export function WhatsAppWebhookPanel() {
   const queryClient = useQueryClient();

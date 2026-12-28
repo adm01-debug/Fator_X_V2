@@ -28,6 +28,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { formatDateTimeCompact } from '@/lib/format';
 
 const PROMPT_TECHNIQUES: {
   id: string;

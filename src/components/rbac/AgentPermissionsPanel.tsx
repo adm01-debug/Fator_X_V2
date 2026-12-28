@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { EstadoObjetoBanco } from '@/components/shared/EstadoObjetoBanco';
 import { useWorkspaceId } from '@/hooks/use-data';
 import { listarPermissoesDeAgente } from '@/services/backendGapsService';
+import { formatDateTimeCompact } from '@/lib/format';
 
 function quando(iso: string | null): string {
   if (!iso) return '—';

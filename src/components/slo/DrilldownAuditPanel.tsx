@@ -24,7 +24,7 @@ interface DrilldownAuditPanelProps {
   onClear: () => void;
 }
 
-function formatRelative(ts: string): string {
+export function formatRelative(ts: string): string {
   const diff = Date.now() - new Date(ts).getTime();
   const sec = Math.round(diff / 1000);
   if (sec < 5) return 'agora';
@@ -145,7 +145,7 @@ export function DrilldownAuditPanel({ entries, onClear }: DrilldownAuditPanelPro
                         dateTime={entry.ts}
                         title={formatDateTimeCompact(new Date(entry.ts))}
                       >
-                        {formatRelative(entry.ts)}
+                        {legacyFormatRelative(entry.ts)}
                       </time>
                       <span className="text-meta text-muted-foreground/70 font-mono">
                         {new Date(entry.ts).toLocaleTimeString('pt-BR', {

@@ -53,6 +53,7 @@ import {
 import { logger } from '@/lib/logger';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { formatDateTimeCompact } from '@/lib/format';
 
 const STATUS_VARIANTS: Record<DRDrill['status'], { label: string; cls: string }> = {
   scheduled: { label: 'Agendado', cls: 'bg-secondary text-secondary-foreground' },

@@ -28,6 +28,7 @@ import {
   translateArticle,
   markTranslationReviewed,
 } from '@/services/knowledgeManagementService';
+import { formatDateTimeCompact } from '@/lib/format';
 
 const LANGUAGES = [
   { code: 'en', label: 'English' },

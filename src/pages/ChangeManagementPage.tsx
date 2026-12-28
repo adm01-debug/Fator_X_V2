@@ -75,6 +75,7 @@ import {
 } from '@/services/changeManagementService';
 import { MetricCard } from '@/components/shared/MetricCard';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { formatDateTimeCompact } from '@/lib/format';
 
 const TYPES: ChangeType[] = ['standard', 'normal', 'emergency'];
 const RISKS: ChangeRiskLevel[] = ['low', 'medium', 'high', 'critical'];

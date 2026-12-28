@@ -29,7 +29,7 @@ import {
 } from '@/services/costAnomalyService';
 import { fetchAgentDailyMetrics } from '@/services/agentDailyMetricsService';
 import { PageHeader } from '@/components/shared/PageHeader';
-import { formatMoney } from '@/lib/format';
+import { formatDateTimeCompact, formatMoney } from '@/lib/format';
 
 const fmtUsd = (v: number) => formatMoney(v, 'USD');
 

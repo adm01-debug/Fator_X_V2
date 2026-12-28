@@ -28,6 +28,7 @@ import {
 import { useCurrentWorkspace } from '@/hooks/useCurrentWorkspace';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { toastError } from '@/lib/feedback';
+import { formatDateTimeCompact } from '@/lib/format';
 
 const TARGETS: SyntheticTarget[] = ['llm-gateway', 'agent-workflow-runner', 'health'];
 

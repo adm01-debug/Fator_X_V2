@@ -21,6 +21,7 @@ import {
   type SituacaoEntrega,
 } from '@/services/deliveryFailuresService';
 import { cn } from '@/lib/utils';
+import { formatDateTimeCompact } from '@/lib/format';
 
 const ROTULO: Record<SituacaoEntrega, string> = {
   entregue: 'entregue',

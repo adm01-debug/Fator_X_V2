@@ -9,6 +9,7 @@
 import { useState } from 'react';
 import { ChevronDown, Lock, Unlock, History } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { formatTime } from '@/lib/format';
 
 export type PromptLockEventKind =
   | 'locked-manual-edit'

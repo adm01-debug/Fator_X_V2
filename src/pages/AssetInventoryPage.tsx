@@ -62,6 +62,7 @@ import {
 } from '@/services/assetInventoryService';
 import { MetricCard } from '@/components/shared/MetricCard';
 import { toast } from 'sonner';
+import { formatDateTimeCompact } from '@/lib/format';
 
 const TYPE_LABELS: Record<string, string> = {
   hardware: 'Hardware',

@@ -32,7 +32,7 @@ interface DraftVersionsDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-function formatRelative(iso: string): string {
+export function formatRelative(iso: string): string {
   const diff = Date.now() - new Date(iso).getTime();
   const min = Math.round(diff / 60000);
   if (min < 1) return 'agora';
@@ -279,7 +279,7 @@ export function DraftVersionsDialog({ open, onOpenChange }: DraftVersionsDialogP
                         </Badge>
                       </div>
                       <p className="text-meta text-muted-foreground mt-0.5">
-                        {d.agentName} · {formatRelative(d.createdAt)}
+                        {d.agentName} · {legacyFormatRelative(d.createdAt)}
                       </p>
                       {d.note && (
                         <p className="text-meta text-muted-foreground mt-1 line-clamp-2">

@@ -37,7 +37,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAgents } from '@/hooks/use-data';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { EmptyState } from '@/components/shared/EmptyState';
-import { formatMoney, formatNumber } from '@/lib/format';
 import {
   useExperiments,
   useExperimentRuns,
@@ -49,6 +48,7 @@ import {
   type AgentExperiment,
   type ExperimentStatus,
 } from '@/hooks/useAgentExperiments';
+import { formatMoney, formatNumber } from '@/lib/format';
 
 function statusBadge(status: ExperimentStatus) {
   const map: Record<ExperimentStatus, { label: string; className: string }> = {

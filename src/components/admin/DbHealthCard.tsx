@@ -11,6 +11,7 @@ import { Activity, Database, Clock, AlertTriangle, Sparkles } from 'lucide-react
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
 import { MetricCard } from '@/components/shared/MetricCard';
+import { formatDateTimeCompact } from '@/lib/format';
 
 interface LongQuery {
   pid: number;

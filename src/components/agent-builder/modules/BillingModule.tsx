@@ -26,6 +26,7 @@ import {
 } from '@/lib/llmPricing';
 import type { AgentConfig } from '@/types/agentTypes';
 import { Calculator, TrendingDown, Zap, Check } from 'lucide-react';
+import { formatNumber } from '@/lib/format';
 
 // Real data from Supabase via useBillingData hook — no more mocks!
 

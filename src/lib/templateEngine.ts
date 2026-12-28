@@ -39,8 +39,8 @@ export function formatDate(d: Date): string {
 export function applyTemplate(input: string, ctx: TemplateContext = {}): string {
   const now = ctx.now ?? new Date();
   const map: Record<string, string> = {
-    date: formatDate(now),
-    datetime: `${formatDate(now)} ${pad(now.getHours())}:${pad(now.getMinutes())}`,
+    date: legacyFormatDate(now),
+    datetime: `${legacyFormatDate(now)} ${pad(now.getHours())}:${pad(now.getMinutes())}`,
     time: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
     year: String(now.getFullYear()),
     month: pad(now.getMonth() + 1),
@@ -57,5 +57,5 @@ export function applyTemplate(input: string, ctx: TemplateContext = {}): string 
 
 /** Data ISO (YYYY-MM-DD) atual em fuso local. */
 export function todayIso(): string {
-  return formatDate(new Date());
+  return legacyFormatDate(new Date());
 }

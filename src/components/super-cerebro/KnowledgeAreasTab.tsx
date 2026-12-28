@@ -72,7 +72,7 @@ const KNOWLEDGE_AREAS: AreaMeta[] = [
   },
 ];
 
-function formatRelative(iso: string | null): string {
+export function formatRelative(iso: string | null): string {
   if (!iso) return 'sem dados';
   const diffMs = Date.now() - new Date(iso).getTime();
   const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
@@ -199,7 +199,7 @@ export function KnowledgeAreasTab() {
                   </Badge>
                   <div className="flex items-center gap-1 text-meta text-muted-foreground">
                     <Clock className="h-2.5 w-2.5" />
-                    {formatRelative(s?.last_updated_at ?? null)}
+                    {legacyFormatRelative(s?.last_updated_at ?? null)}
                   </div>
                 </div>
                 {!populated && (

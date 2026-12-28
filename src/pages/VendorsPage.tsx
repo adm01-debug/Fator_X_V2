@@ -51,7 +51,6 @@ import { EmptyState } from '@/components/shared/EmptyState';
 import { useAuth } from '@/contexts/AuthContext';
 import { getWorkspaceId } from '@/lib/agentService';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
-import { formatDate } from '@/lib/format';
 import {
   listVendors,
   getVendor,
@@ -78,6 +77,7 @@ import {
   type DataClassification,
   type DocType,
 } from '@/services/vendorRiskService';
+import { formatDate, formatDateTimeCompact } from '@/lib/format';
 
 const VENDOR_TYPES: { v: VendorType; l: string }[] = [
   { v: 'saas', l: 'SaaS' },

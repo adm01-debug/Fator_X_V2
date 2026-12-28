@@ -17,6 +17,7 @@ import { useWorkspaceId } from '@/hooks/use-data';
 import { budgetService, type BudgetEvent } from '@/services/budgetService';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { formatDateTimeCompact } from '@/lib/format';
 
 const EVENT_LABEL: Record<
   BudgetEvent['event_type'],

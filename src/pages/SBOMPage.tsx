@@ -40,6 +40,7 @@ import {
   type SBOMComponent,
   type VulnerabilityFinding,
 } from '@/services/sbomService';
+import { formatDateTimeCompact } from '@/lib/format';
 
 const sevColor = (s: string) =>
   s === 'critical'

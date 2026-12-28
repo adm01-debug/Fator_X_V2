@@ -21,7 +21,6 @@ import {
   TableCell,
 } from '@/components/ui/table';
 import { logger } from '@/lib/logger';
-import { formatNumber } from '@/lib/format';
 
 interface StreamEvent {
   id: string;
@@ -36,7 +35,7 @@ interface StreamEvent {
 
 const MAX_EVENTS = 50;
 
-function formatRelative(ts: number): string {
+export function formatRelative(ts: number): string {
   const diff = Math.max(0, Date.now() - ts);
   if (diff < 1000) return 'agora';
   if (diff < 60_000) return `${Math.floor(diff / 1000)}s atrás`;
@@ -278,7 +277,7 @@ export function RealTimeCostStream() {
                       ${e.cost_usd.toFixed(6)}
                     </TableCell>
                     <TableCell className="px-4 py-2 text-right text-meta text-muted-foreground">
-                      {formatRelative(e.receivedAt)}
+                      {legacyFormatRelative(e.receivedAt)}
                     </TableCell>
                   </TableRow>
                 ))}

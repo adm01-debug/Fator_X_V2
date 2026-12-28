@@ -5,7 +5,7 @@ import { Loader2, Zap, ChevronDown, ChevronRight } from 'lucide-react';
 import { SpanTreeView, type SpanLike } from '@/components/monitoring/SpanTreeView';
 import { LangfuseExporterDialog } from '@/components/monitoring/LangfuseExporterDialog';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
-import { formatNumber } from '@/lib/format';
+import { formatDateTimeCompact, formatNumber } from '@/lib/format';
 
 function TraceCard({
   trace,

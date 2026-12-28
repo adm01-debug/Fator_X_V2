@@ -63,6 +63,7 @@ import {
 import { cn } from '@/lib/utils';
 import type { DbRow } from '@/types/dbRow';
 import { MetricCard } from '@/components/shared/MetricCard';
+import { formatDateTimeCompact } from '@/lib/format';
 
 const CATEGORIES: RiskCategory[] = [
   'strategic',

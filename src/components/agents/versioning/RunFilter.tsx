@@ -39,7 +39,6 @@ import {
 } from '@/components/ui/command';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import type { TimelineRange } from './TimelineRangeFilter';
-import { formatDateTimeShort } from '@/lib/format';
 
 interface RunSummary {
   session_id: string;
@@ -140,7 +139,7 @@ function useAgentRuns(agentId: string) {
   });
 }
 
-function formatDuration(ms: number): string {
+export function formatDuration(ms: number): string {
   if (ms < 1000) return `${ms}ms`;
   if (ms < 60_000) return `${(ms / 1000).toFixed(1)}s`;
   if (ms < 3_600_000) return `${Math.round(ms / 60_000)}min`;
@@ -182,14 +181,14 @@ function RunRow({ run, isActive, onPick, highlight = 'time' }: RunRowProps) {
         <span className="text-meta text-muted-foreground shrink-0 flex items-center gap-1.5">
           {highlight === 'slow' && (
             <span className="text-nexus-amber font-semibold">
-              {formatDuration(run.duration_ms)}
+              {legacyFormatDuration(run.duration_ms)}
             </span>
           )}
           {highlight === 'errors' && run.error_count > 0 && (
             <span className="text-destructive font-semibold">{run.error_count} erros</span>
           )}
           <span>{run.event_count} ev</span>
-          {highlight !== 'slow' && <span>· {formatDuration(run.duration_ms)}</span>}
+          {highlight !== 'slow' && <span>· {legacyFormatDuration(run.duration_ms)}</span>}
         </span>
       </div>
       <div className="text-meta text-muted-foreground truncate">

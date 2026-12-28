@@ -17,6 +17,7 @@ import {
   situacaoExclusao,
   type SituacaoExclusao,
 } from '@/services/dataDeletionRequestsService';
+import { formatDateTimeCompact } from '@/lib/format';
 
 const ROTULO: Record<SituacaoExclusao, string> = {
   concluida: 'concluída',

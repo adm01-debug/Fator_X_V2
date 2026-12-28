@@ -24,6 +24,7 @@ import {
 } from '@/services/cronSchedulerService';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { toastError } from '@/lib/feedback';
+import { formatDateTimeCompact } from '@/lib/format';
 
 interface WorkflowSchedulerTabProps {
   workflows: Array<{ id: string; name: string }>;

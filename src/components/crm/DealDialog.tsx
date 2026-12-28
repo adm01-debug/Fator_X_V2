@@ -55,6 +55,7 @@ import {
   type CrmCompany,
   type DealStatus,
 } from '@/services/crmService';
+import { formatDateTimeCompact } from '@/lib/format';
 
 interface DealDialogProps {
   open: boolean;

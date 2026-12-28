@@ -49,7 +49,7 @@ function formatRatio(value: number | null): string {
   return value === null ? '' : value.toFixed(2);
 }
 
-function formatDate(iso: string | null): string {
+export function formatDate(iso: string | null): string {
   if (iso === null) return '';
   const ts = Date.parse(iso);
   return Number.isNaN(ts) ? '' : new Date(ts).toISOString();
@@ -62,7 +62,7 @@ export function buildCalibrationCsv(items: readonly ThresholdCalibration[]): str
   for (const item of items) {
     linhas.push(
       [
-        escapeCell(formatDate(item.at)),
+        escapeCell(legacyFormatDate(item.at)),
         escapeCell(CALIBRATION_SCALE_LABEL[item.scale]),
         escapeCell(formatRatio(item.from)),
         escapeCell(formatRatio(item.to)),

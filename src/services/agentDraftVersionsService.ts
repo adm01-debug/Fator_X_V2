@@ -5,6 +5,7 @@
  */
 import type { AgentConfig } from '@/types/agentTypes';
 import { logger } from '@/lib/logger';
+import { formatDateTimeCompact } from '@/lib/format';
 
 const STORAGE_KEY = 'nexus.agent.draft-versions.v1';
 const MAX_DRAFTS_PER_AGENT = 20;

@@ -47,6 +47,7 @@ import {
 } from '@/services/fineTuningService';
 import { logger } from '@/lib/logger';
 import { toastError } from '@/lib/feedback';
+import { formatDateTimeCompact } from '@/lib/format';
 
 const BASE_MODELS: Record<string, string> = {
   llama: 'meta-llama/Llama-3.1-8B-Instruct',

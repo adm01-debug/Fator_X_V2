@@ -8,6 +8,7 @@ import { evaluateRule, simulateRule24h, type AlertRule } from '@/services/alertR
 import { formatMetricValue } from '@/lib/alertMetrics';
 import type { AgentTraceRow } from '@/services/agentTracesService';
 import { MetricCard } from '@/components/shared/MetricCard';
+import { formatDateTimeCompact } from '@/lib/format';
 
 interface Props {
   rule: AlertRule | null;

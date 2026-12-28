@@ -32,6 +32,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { formatDateTimeCompact } from '@/lib/format';
 
 const STATUS_LABEL: Record<string, string> = {
   active: 'Ativo',
