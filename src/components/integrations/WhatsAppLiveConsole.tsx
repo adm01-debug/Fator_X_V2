@@ -141,7 +141,7 @@ export function WhatsAppLiveConsole() {
             <div className="flex flex-col items-center justify-center py-20 gap-4">
               <Loader2 className="h-8 w-8 animate-spin text-primary/40" />
               <p className="text-meta text-muted-foreground font-mono uppercase tracking-widest">
-                Interceptando fluxo neural...
+                Aguardando mensagens...
               </p>
             </div>
           ) : filteredEvents.length === 0 ? (

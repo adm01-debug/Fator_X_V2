@@ -146,7 +146,7 @@ export default function SettingsPage() {
       {/* Header Elevated 10/10 */}
       <PageHeader
         title="Configurações"
-        description="Orquestração global do seu ecossistema neural. Gerencie o workspace, infraestrutura"
+        description="Configuração global do seu ambiente. Gerencie o workspace, infraestrutura"
       />
 
       {workspaceError && (

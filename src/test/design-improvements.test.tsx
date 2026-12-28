@@ -443,7 +443,7 @@ describe('Round 2: UX & Interaction', () => {
         </Wrapper>,
       );
       await waitFor(() => {
-        expect(screen.getByText('Inicie sua Frota Neural')).toBeInTheDocument();
+        expect(screen.getByText('Crie seu primeiro agente')).toBeInTheDocument();
       });
     });
   });
@@ -717,7 +717,7 @@ describe('Round 3: Visual & Token Polish', () => {
         </Wrapper>,
       );
       await waitFor(() => {
-        expect(screen.getByText('Inicie sua Frota Neural')).toBeInTheDocument();
+        expect(screen.getByText('Crie seu primeiro agente')).toBeInTheDocument();
       });
       expect(screen.getByText(/Sua infraestrutura Nexus está pronta/)).toBeInTheDocument();
     });

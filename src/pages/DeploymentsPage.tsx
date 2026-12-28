@@ -100,7 +100,7 @@ export default function DeploymentsPage() {
                 <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
                   <Cpu className="h-5 w-5 text-primary" />
                 </div>
-                <h3 className="text-xl font-heading font-bold text-foreground">Frota Ativa</h3>
+                <h3 className="text-xl font-heading font-bold text-foreground">Agentes ativos</h3>
               </div>
               <Badge
                 variant="outline"
@@ -243,7 +243,7 @@ export default function DeploymentsPage() {
             <div className="space-y-3">
               {[
                 {
-                  label: 'Gateway Neural',
+                  label: 'Porta de entrada',
                   status: health?.status || 'Online',
                   val: '99.99%',
                   color: health?.status === 'healthy' ? 'text-nexus-emerald' : 'text-nexus-amber',
@@ -408,7 +408,7 @@ function EndpointGeneratorButton() {
 
   const endpoints = [
     {
-      name: 'Neural Gateway',
+      name: 'Porta de entrada',
       path: 'llm-gateway',
       method: 'POST',
       desc: 'Interface unificada para múltiplos modelos',

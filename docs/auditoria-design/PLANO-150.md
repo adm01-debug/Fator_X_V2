@@ -2210,7 +2210,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rniE '>[^<{]*(sinápti|frota|neural)' src --include=*.tsx | wc -l` retorna 0.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Situação:** [x] concluída em 26/12/2026
+- **Status:** [x]
+- **Nota:** as 15 linhas da tabela 5.4.5 foram aplicadas e o vocabulário de vitrine saiu de mais 36 pontos que a tabela não listava (Gateway Neural, Frota Ativa, Neural Search, Monitoramento Neural, Trajetória Sináptica, habilidades cognitivas, Transcrição Neural, Voz Neural, Poder Cognitivo, Telemetria Neural, impulsos sinápticos, Comando Central, Fortaleza de Segurança, etc.), em 23 arquivos. Excluir base agora se chama "Excluir base". Aceite recontado: 0 ocorrências visíveis de `sinápti`/`frota` e nenhum `Neural` em texto de tela. `design-improvements.test.tsx` atualizado para o novo texto do vazio. `tsc` 0 erros, 52 testes do `design-improvements` verdes, guardas verdes.
 
 ### E143 — Usar um nome só para cada conceito
 

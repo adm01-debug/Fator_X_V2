@@ -206,7 +206,7 @@ export default function VoiceAgentsPage() {
   const stateLabel: Record<State, string> = {
     idle: 'Nominal',
     listening: 'Live Listening',
-    processing: 'Neural Processing',
+    processing: 'Processando',
     speaking: 'Voice Synthesizing',
   };
   const stateColor: Record<State, string> = {
@@ -221,7 +221,7 @@ export default function VoiceAgentsPage() {
       {/* Header Elevated 10/10 */}
       <PageHeader
         title="Interface de Voz"
-        description="Orquestração neural de áudio. Converse por voz com seus agentes através de STT, LLM"
+        description="Orquestração de voz. Converse por voz com seus agentes através de STT, LLM"
         actions={
           <div className="flex items-center gap-3">
             <div className="flex flex-col items-end gap-1">

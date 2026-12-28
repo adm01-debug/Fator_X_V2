@@ -377,7 +377,7 @@ export default function SuperCerebroPage() {
       />
 
       <InfoHint title="O que é o Super Cérebro?">
-        O Super Cérebro é a malha de memória neural da organização. Organize o conhecimento em{' '}
+        O Super Cérebro é a memória da organização. Organize o conhecimento em{' '}
         <strong>notebooks temáticos</strong> (Comercial, Jurídico, RH…) para que buscas e agentes
         fiquem restritos ao contexto correto.
       </InfoHint>

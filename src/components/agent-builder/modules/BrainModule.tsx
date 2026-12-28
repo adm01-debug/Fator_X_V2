@@ -259,7 +259,7 @@ export function BrainModule() {
           <div className="rounded-xl border border-border bg-card p-4 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-meta font-bold text-muted-foreground uppercase flex items-center gap-1.5">
-                <Brain className="h-3 w-3" /> Poder Cognitivo
+                <Brain className="h-3 w-3" /> Capacidade do modelo
               </span>
               <span className="text-meta font-bold text-primary">{modelStats.intelligence}%</span>
             </div>
