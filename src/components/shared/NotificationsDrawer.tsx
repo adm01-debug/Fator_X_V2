@@ -327,7 +327,7 @@ export function NotificationsDrawer() {
             <div className="flex flex-col items-center justify-center py-20 text-center">
               <Bell className="h-10 w-10 text-muted-foreground mb-3" />
               <p className="text-body-sm text-muted-foreground">Nenhuma notificação</p>
-              <p className="text-meta text-muted-foreground/60 mt-1">
+              <p className="text-meta text-muted-foreground mt-1">
                 Alertas de agentes e avaliações aparecerão aqui em tempo real
               </p>
             </div>

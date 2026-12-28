@@ -877,7 +877,7 @@ export function ReplayDialog({
                 </Badge>
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <Pane title="Input" data={current.input} />
                 <Pane title="Output" data={current.output} />
               </div>
@@ -886,7 +886,7 @@ export function ReplayDialog({
                 <Pane title="Metadata" data={current.metadata} />
               )}
 
-              <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 text-center">
                 <MetricCard
                   compact
                   title="Acumulado (ms)"

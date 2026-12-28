@@ -146,7 +146,7 @@ export function BillingModule() {
       />
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
         {[
           { label: 'Custo Semanal', value: `$${totalWeek.toFixed(2)}`, color: 'nexus-blue' },
           { label: 'Média Diária', value: `$${avgDaily.toFixed(2)}`, color: 'nexus-green' },
@@ -217,7 +217,7 @@ export function BillingModule() {
       </div>
 
       {/* Category Breakdown */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
         {COST_CATEGORIES.map((cat) => {
           const total = billing.dailyUsage.reduce(
             (s: number, d) => s + (d[cat.key as keyof typeof d] as number),

@@ -268,7 +268,7 @@ export function SearchTab() {
             permite que os agentes consultem bases massivas mantendo a precisão e economizando até{' '}
             <span className="text-nexus-emerald font-bold">80% de tokens</span>.
           </p>
-          <div className="grid grid-cols-3 gap-2 py-2">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 py-2">
             <div className="text-center space-y-1">
               <div className="text-meta font-bold uppercase text-muted-foreground">L0 Abstract</div>
               <div className="text-meta font-mono text-primary">Relevance</div>
@@ -379,7 +379,7 @@ export function SearchTab() {
 
         {tieredResults && (
           <div className="space-y-4 animate-in fade-in slide-in-from-top-4 duration-200">
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
               <div className="bg-background/40 backdrop-blur-sm rounded-xl p-3 text-center border border-border/20 shadow-nexus-sm">
                 <p className="text-xl font-bold text-primary">{tieredResults.l0Results}</p>
                 <p className="text-[9px] text-muted-foreground uppercase tracking-widest font-bold">

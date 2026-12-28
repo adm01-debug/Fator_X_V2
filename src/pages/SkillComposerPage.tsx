@@ -200,7 +200,7 @@ export default function SkillComposerPage() {
         <Card>
           <CardContent className="pt-6">
             <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}>
-              <TabsList className="grid grid-cols-3 sm:grid-cols-6 h-auto w-full mb-6">
+              <TabsList className="grid grid-cols-2 lg:grid-cols-3 sm:grid-cols-6 h-auto w-full mb-6">
                 {(Object.keys(TAB_ICONS) as Array<keyof typeof TAB_ICONS>).map((k) => {
                   const Icon = TAB_ICONS[k];
                   const label = {

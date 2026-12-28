@@ -231,7 +231,7 @@ export default function ComplianceReportsPage() {
                     placeholder="Ex: SOC 2 Q2 2026"
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-2">
                     <Label htmlFor="compliancereportspage-inicio">Início</Label>
                     <Input
@@ -265,7 +265,7 @@ export default function ComplianceReportsPage() {
         }
       />
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
         <Card>
           <CardContent className="p-4">
             <div className="text-meta text-muted-foreground">Frameworks disponíveis</div>
@@ -343,7 +343,7 @@ export default function ComplianceReportsPage() {
                         </div>
                         <Progress value={score} />
                       </div>
-                      <div className="grid grid-cols-2 gap-2 text-meta">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-meta">
                         <div className="p-2 bg-nexus-green/10 rounded">
                           <div className="text-muted-foreground">Passando</div>
                           <div className="font-bold text-nexus-green">
@@ -403,7 +403,7 @@ export default function ComplianceReportsPage() {
           </SheetHeader>
           {activeReport && (
             <div className="space-y-4 mt-4">
-              <div className="grid grid-cols-3 gap-2 text-meta">
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 text-meta">
                 <Card>
                   <CardContent className="p-3">
                     <div className="text-muted-foreground">Score</div>

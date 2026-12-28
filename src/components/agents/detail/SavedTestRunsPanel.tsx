@@ -97,7 +97,7 @@ export function SavedTestRunsPanel({ agentId, agentName }: Props) {
           </h3>
         </div>
         <div className="flex flex-col items-center justify-center py-8 text-center">
-          <FlaskConical className="h-8 w-8 text-muted-foreground/50 mb-2" aria-hidden="true" />
+          <FlaskConical className="h-8 w-8 text-muted-foreground mb-2" aria-hidden="true" />
           <p className="text-meta text-muted-foreground">
             Nenhum run salvo ainda. Use{' '}
             <span className="font-medium text-foreground">Simular run</span> e salve o resultado
@@ -363,7 +363,7 @@ function CompareDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <RunMiniCard run={base} label="Base" />
           <RunMiniCard run={current} label="Atual" />
         </div>

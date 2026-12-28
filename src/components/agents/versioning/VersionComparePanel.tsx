@@ -180,14 +180,14 @@ function DiffTable({
                       {r.inA ? (
                         <Check className="h-3 w-3 text-nexus-emerald inline" aria-hidden />
                       ) : (
-                        <X className="h-3 w-3 text-muted-foreground/40 inline" aria-hidden />
+                        <X className="h-3 w-3 text-muted-foreground inline" aria-hidden />
                       )}
                     </TableCell>
                     <TableCell className="py-1.5 text-center">
                       {r.inB ? (
                         <Check className="h-3 w-3 text-nexus-emerald inline" aria-hidden />
                       ) : (
-                        <X className="h-3 w-3 text-muted-foreground/40 inline" aria-hidden />
+                        <X className="h-3 w-3 text-muted-foreground inline" aria-hidden />
                       )}
                     </TableCell>
                     <TableCell className="py-1.5 pl-2">

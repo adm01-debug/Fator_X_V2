@@ -235,7 +235,7 @@ export default function AgentSessionsPage() {
         </TabsList>
 
         <TabsContent value="voice" className="space-y-4">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-body-sm text-muted-foreground">Total</CardTitle>
@@ -323,7 +323,7 @@ export default function AgentSessionsPage() {
         </TabsContent>
 
         <TabsContent value="browser" className="space-y-4">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-body-sm text-muted-foreground">Total</CardTitle>

@@ -179,7 +179,7 @@ export function AuditTrailPanel() {
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
           <div className="p-3 rounded-lg bg-background border border-border">
             <p className="text-meta text-muted-foreground uppercase tracking-wider">Total</p>
             <p className="text-xl font-bold text-primary mt-1">{stats.total}</p>

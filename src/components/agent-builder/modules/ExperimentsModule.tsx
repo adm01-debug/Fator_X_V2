@@ -376,7 +376,7 @@ function VariantPanel({
 
       <Progress value={sharePct} className="h-1.5" />
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         <MetricCard
           compact
           iconNode={<Activity className="h-3.5 w-3.5" />}
@@ -543,7 +543,7 @@ function CreateExperimentDialog({
             </Select>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="experimentsmodule-variante-a-controle">Variante A (controle)</Label>
               {variantField === 'system_prompt' ? (

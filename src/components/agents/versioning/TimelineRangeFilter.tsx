@@ -157,7 +157,7 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
             <p className="text-meta uppercase tracking-wider text-muted-foreground font-semibold">
               Entre dois checkpoints (v{minVersion}–v{maxVersion})
             </p>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <label htmlFor="range-vmin" className="text-meta text-muted-foreground space-y-1">
                 <span>De (vMin)</span>
                 <Input
@@ -167,7 +167,7 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
                   min={minVersion}
                   max={maxVersion}
                   value={range.vMin ?? minVersion}
-                  className="h-7 text-meta font-mono"
+                  className="h-7 font-mono"
                   onChange={(e) =>
                     onChange({
                       ...range,
@@ -186,7 +186,7 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
                   min={minVersion}
                   max={maxVersion}
                   value={range.vMax ?? maxVersion}
-                  className="h-7 text-meta font-mono"
+                  className="h-7 font-mono"
                   onChange={(e) =>
                     onChange({
                       ...range,
@@ -233,13 +233,13 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
             <p className="text-meta uppercase tracking-wider text-muted-foreground font-semibold pt-1">
               Janela absoluta
             </p>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <label htmlFor="range-from" className="text-meta text-muted-foreground space-y-1">
                 <span>De</span>
                 <Input
                   id="range-from"
                   type="datetime-local"
-                  className="h-7 text-meta"
+                  className="h-7 "
                   value={range.fromIso ? toLocalInput(range.fromIso) : ''}
                   onChange={(e) =>
                     onChange({
@@ -256,7 +256,7 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
                 <Input
                   id="range-to"
                   type="datetime-local"
-                  className="h-7 text-meta"
+                  className="h-7 "
                   value={range.toIso ? toLocalInput(range.toIso) : ''}
                   onChange={(e) =>
                     onChange({

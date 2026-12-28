@@ -443,7 +443,7 @@ function ControlDialog({
         <DialogTitle>Novo Controle</DialogTitle>
       </DialogHeader>
       <div className="space-y-3">
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <Label htmlFor="complianceframeworkspage-codigo">Código *</Label>
             <Input

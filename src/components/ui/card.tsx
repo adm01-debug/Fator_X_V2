@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/heading-has-content -- a11y: forwardRef primitive renders content via children; tracked for dedicated a11y pass */
 import * as React from 'react';
 
 import { cn } from '@/lib/utils';
@@ -27,9 +26,14 @@ const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDiv
 );
 CardHeader.displayName = 'CardHeader';
 
-const CardTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLHeadingElement>>(
-  ({ className, ...props }, ref) => (
-    <h3
+type CardTitleProps = React.HTMLAttributes<HTMLHeadingElement> & {
+  /** Nivel do titulo. Padrao `h2`: o `h1` e da pagina (PageHeader ou titulo da tela). */
+  as?: 'h2' | 'h3' | 'h4';
+};
+
+const CardTitle = React.forwardRef<HTMLHeadingElement, CardTitleProps>(
+  ({ className, as: Tag = 'h2', ...props }, ref) => (
+    <Tag
       ref={ref}
       className={cn('text-title-sm font-semibold leading-tight tracking-tight', className)}
       {...props}

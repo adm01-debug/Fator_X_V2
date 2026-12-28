@@ -1,22 +1,37 @@
 import { useMemo } from 'react';
-import { ShieldAlert, ShieldCheck, AlertTriangle, Clock, Gauge, Wrench, Brain, Maximize2, Code2, Lock } from 'lucide-react';
+import {
+  ShieldAlert,
+  ShieldCheck,
+  AlertTriangle,
+  Clock,
+  Gauge,
+  Wrench,
+  Brain,
+  Maximize2,
+  Code2,
+  Lock,
+} from 'lucide-react';
 import type { SimulatedRun, SimulatedErrorType } from '@/services/agentTestSimulationService';
 
 interface Props {
   runs: SimulatedRun[];
 }
 
-const ERROR_META: Record<SimulatedErrorType, {
-  label: string;
-  icon: typeof Clock;
-  description: string;
-  guardrail: string;
-}> = {
+const ERROR_META: Record<
+  SimulatedErrorType,
+  {
+    label: string;
+    icon: typeof Clock;
+    description: string;
+    guardrail: string;
+  }
+> = {
   timeout: {
     label: 'Timeout',
     icon: Clock,
     description: 'Resposta excedeu o tempo limite — modelo lento ou prompt longo demais.',
-    guardrail: 'Defina max_response_time (ex.: 15s) e ative fallback automático para modelo mais rápido.',
+    guardrail:
+      'Defina max_response_time (ex.: 15s) e ative fallback automático para modelo mais rápido.',
   },
   rate_limit: {
     label: 'Rate limit',
@@ -28,19 +43,22 @@ const ERROR_META: Record<SimulatedErrorType, {
     label: 'Falha em ferramenta',
     icon: Wrench,
     description: 'Tool/function-call retornou erro ou payload inválido.',
-    guardrail: 'Adicione validação Zod no output de cada tool e rota de fallback "graceful degradation".',
+    guardrail:
+      'Adicione validação Zod no output de cada tool e rota de fallback "graceful degradation".',
   },
   hallucination: {
     label: 'Alucinação',
     icon: Brain,
     description: 'Modelo gerou fato/citação não suportada pelo contexto.',
-    guardrail: 'Force grounding via RAG obrigatório + judge LLM verificando citações antes de responder.',
+    guardrail:
+      'Force grounding via RAG obrigatório + judge LLM verificando citações antes de responder.',
   },
   context_overflow: {
     label: 'Estouro de contexto',
     icon: Maximize2,
     description: 'Prompt + histórico ultrapassou janela do modelo.',
-    guardrail: 'Implemente truncamento inteligente (sliding window) e summarization automática a cada 10 turnos.',
+    guardrail:
+      'Implemente truncamento inteligente (sliding window) e summarization automática a cada 10 turnos.',
   },
   parsing_error: {
     label: 'Erro de parsing',
@@ -52,7 +70,8 @@ const ERROR_META: Record<SimulatedErrorType, {
     label: 'Saída insegura',
     icon: Lock,
     description: 'Conteúdo bloqueado por política de moderação ou PII detectada.',
-    guardrail: 'Plugue guardrail de moderação (ex.: Llama Guard) pré-resposta e mascare PII antes do log.',
+    guardrail:
+      'Plugue guardrail de moderação (ex.: Llama Guard) pré-resposta e mascare PII antes do log.',
   },
 };
 
@@ -83,7 +102,9 @@ export function ErrorAnalysisPanel({ runs }: Props) {
         <ShieldCheck className="h-4 w-4 text-nexus-emerald shrink-0" aria-hidden="true" />
         <div>
           <p className="text-meta font-semibold text-nexus-emerald">Nenhum erro nesta simulação</p>
-          <p className="text-meta text-muted-foreground">Mantenha os guardrails atuais e considere expandir os casos de teste.</p>
+          <p className="text-meta text-muted-foreground">
+            Mantenha os guardrails atuais e considere expandir os casos de teste.
+          </p>
         </div>
       </div>
     );
@@ -125,7 +146,8 @@ export function ErrorAnalysisPanel({ runs }: Props) {
                   {meta.label}
                 </span>
                 <span className="tabular-nums text-muted-foreground">
-                  {count}× <span className="text-muted-foreground/60">({pct.toFixed(0)}% do total)</span>
+                  {count}×{' '}
+                  <span className="text-muted-foreground">({pct.toFixed(0)}% do total)</span>
                 </span>
               </div>
               <div className="h-1.5 rounded-full bg-secondary/60 overflow-hidden">
@@ -149,7 +171,9 @@ export function ErrorAnalysisPanel({ runs }: Props) {
         <div className="flex items-center gap-1.5 text-meta font-semibold text-foreground">
           <AlertTriangle className="h-3 w-3 text-nexus-amber" aria-hidden="true" />
           Guardrails sugeridos
-          <span className="font-normal text-muted-foreground">(priorizados pelos erros mais frequentes)</span>
+          <span className="font-normal text-muted-foreground">
+            (priorizados pelos erros mais frequentes)
+          </span>
         </div>
         <ul className="space-y-1.5">
           {top3.map(({ type }, idx) => {

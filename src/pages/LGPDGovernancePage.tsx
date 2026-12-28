@@ -358,7 +358,7 @@ export default function LGPDGovernancePage() {
                     {r.description && (
                       <p className="text-meta text-muted-foreground">{r.description}</p>
                     )}
-                    <p className="text-meta text-muted-foreground/60">
+                    <p className="text-meta text-muted-foreground">
                       Aberta em {formatDate(r.created_at)} · prazo {formatDate(r.deadline_at)}
                     </p>
                   </div>
@@ -650,7 +650,7 @@ export default function LGPDGovernancePage() {
                   <div className="flex-1 min-w-[220px]">
                     <p className="text-meta font-medium text-foreground">{b.breach_type}</p>
                     <p className="text-meta text-muted-foreground">{b.description}</p>
-                    <p className="text-meta text-muted-foreground/60">
+                    <p className="text-meta text-muted-foreground">
                       Detectado em {formatDate(b.detection_at)}
                       {b.affected_users_count ? ` · ${b.affected_users_count} usuário(s)` : ''}
                       {b.notification_to_authority_at

@@ -190,7 +190,7 @@ export function GuardrailsLibrary() {
                             {Array.from({ length: 5 }).map((_, i) => (
                               <Star
                                 key={i}
-                                className={`h-2.5 w-2.5 ${i < preset.popularity ? 'fill-nexus-amber text-nexus-amber' : 'text-muted-foreground/30'}`}
+                                className={`h-2.5 w-2.5 ${i < preset.popularity ? 'fill-nexus-amber text-nexus-amber' : 'text-muted-foreground'}`}
                               />
                             ))}
                           </div>

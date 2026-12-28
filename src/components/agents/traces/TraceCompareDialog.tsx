@@ -177,7 +177,7 @@ export function TraceCompareDialog({
         </DialogHeader>
 
         {/* A/B header strip */}
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <div className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-1.5">
             <p className="text-meta uppercase tracking-wide text-destructive font-semibold flex items-center gap-1.5">
               A {LEVEL_ICON[traceA.level]}
@@ -221,7 +221,7 @@ export function TraceCompareDialog({
               </div>
               <div className="rounded-md border border-border overflow-hidden">
                 <ScrollArea className="h-[220px]">
-                  <div className="grid grid-cols-2 divide-x divide-border">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 divide-x divide-border">
                     <DiffColumn rows={s.left} side="left" />
                     <DiffColumn rows={s.right} side="right" />
                   </div>

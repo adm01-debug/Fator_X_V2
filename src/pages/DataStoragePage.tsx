@@ -92,7 +92,7 @@ export default function DataStoragePage() {
 
       {/* Real usage stats */}
       {stats && (
-        <div className="grid grid-cols-3 md:grid-cols-6 gap-3">
+        <div className="grid grid-cols-2 lg:grid-cols-3 md:grid-cols-6 gap-3">
           {[
             { label: 'Agentes', value: stats.agents },
             { label: 'Knowledge Bases', value: stats.knowledgeBases },

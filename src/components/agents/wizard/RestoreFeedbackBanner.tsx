@@ -120,7 +120,7 @@ export function RestoreFeedbackBanner({
           </span>
           {info.stepLabel && (
             <>
-              <span className="text-meta text-muted-foreground/60">·</span>
+              <span className="text-meta text-muted-foreground">·</span>
               <span className="text-meta text-muted-foreground">passo {info.stepLabel}</span>
             </>
           )}

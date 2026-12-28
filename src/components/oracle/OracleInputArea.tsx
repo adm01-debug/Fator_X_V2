@@ -271,7 +271,7 @@ export function OracleInputArea() {
             <div key={stage} className="flex items-center gap-2">
               <span className="text-meta font-bold text-muted-foreground">{stage}</span>
               {idx < modeConfig.stages.length - 1 && (
-                <ChevronRight className="h-3 w-3 text-muted-foreground/30" />
+                <ChevronRight className="h-3 w-3 text-muted-foreground" />
               )}
             </div>
           ))}

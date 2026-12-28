@@ -289,9 +289,9 @@ function ThreadView({
             </Badge>
           )}
         </div>
-        <h1 className="break-words text-2xl font-heading font-bold text-foreground mb-2">
+        <h2 className="break-words text-2xl font-heading font-bold text-foreground mb-2">
           {thread.title}
-        </h1>
+        </h2>
         <div className="text-meta text-muted-foreground mb-4">
           por {thread.author_name} • {new Date(thread.created_at).toLocaleString('pt-BR')}
         </div>

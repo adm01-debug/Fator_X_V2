@@ -122,7 +122,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
       {/* Filters */}
       {showFilters && (
         <div className="overflow-hidden">
-          <div className="p-3 rounded-lg bg-secondary/30 border border-border/30 grid grid-cols-3 gap-3">
+          <div className="p-3 rounded-lg bg-secondary/30 border border-border/30 grid grid-cols-2 lg:grid-cols-3 gap-3">
             <Select
               value={filters.mode || '__all'}
               onValueChange={(v) =>
@@ -165,7 +165,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
             </Select>
             <Input
               type="date"
-              className="h-8 text-meta"
+              className="h-8 "
               value={filters.dateFrom || ''}
               onChange={(e) => setFilters((f) => ({ ...f, dateFrom: e.target.value || undefined }))}
             />

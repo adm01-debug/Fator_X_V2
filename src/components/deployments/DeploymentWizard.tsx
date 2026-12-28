@@ -124,7 +124,7 @@ export function DeploymentWizard({
               <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground mb-4">
                 Selecione o Ambiente de Destino
               </p>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <button
                   type="button"
                   onClick={() => setTargetEnv('staging')}

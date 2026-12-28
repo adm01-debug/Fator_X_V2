@@ -390,7 +390,7 @@ export function DeployModule() {
                         </label>
                         <Input
                           aria-label={`${meta.label} — ${key.replace(/_/g, ' ')}`}
-                          className="w-full rounded-lg border border-border bg-muted/30 px-3 py-1.5 text-meta text-foreground"
+                          className="w-full rounded-lg border border-border bg-muted/30 px-3 py-1.5 text-foreground"
                           value={value}
                           onChange={(e) =>
                             updateChannel(ch.id, {
@@ -451,7 +451,7 @@ export function DeployModule() {
               {kpi.enabled && (
                 <Input
                   aria-label={`Meta KPI ${kpi.name}`}
-                  className="w-24 rounded-lg border border-border bg-muted/30 px-2 py-1 text-meta text-foreground text-right"
+                  className="w-24 rounded-lg border border-border bg-muted/30 px-2 py-1 text-foreground text-right"
                   value={kpi.target}
                   onChange={(e) => updateKPI(kpi.id, { target: e.target.value })}
                 />
@@ -485,7 +485,7 @@ export function DeployModule() {
             <Input
               id="deploy-budget"
               type="number"
-              className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-body-sm text-foreground"
+              className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-foreground"
               value={agent.monthly_budget ?? ''}
               onChange={(e) =>
                 updateAgent({ monthly_budget: e.target.value ? Number(e.target.value) : undefined })
@@ -503,7 +503,7 @@ export function DeployModule() {
             <Input
               id="deploy-alert-pct"
               type="number"
-              className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-body-sm text-foreground"
+              className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-foreground"
               value={agent.budget_alert_threshold}
               onChange={(e) => updateAgent({ budget_alert_threshold: Number(e.target.value) })}
               min={0}

@@ -377,7 +377,7 @@ export default function FineTuningPage() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <Label htmlFor="ft-name" className="text-meta">
                   Nome
@@ -441,7 +441,7 @@ export default function FineTuningPage() {
             </div>
             <div>
               <Label className="text-meta mb-2 block">Metodo</Label>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-2">
                 {[
                   { id: 'lora', name: 'LoRA', desc: 'Rapido' },
                   { id: 'qlora', name: 'QLoRA', desc: '4-bit' },

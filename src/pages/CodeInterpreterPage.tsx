@@ -256,7 +256,7 @@ export default function CodeInterpreterPage() {
               </TabsContent>
               <TabsContent value="meta">
                 <div className="space-y-4">
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2">
                     <div className="p-3 bg-muted/20 rounded-lg border border-border/40">
                       <p className="text-meta text-muted-foreground uppercase font-bold tracking-wider">
                         Status

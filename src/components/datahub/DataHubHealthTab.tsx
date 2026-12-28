@@ -145,7 +145,7 @@ export function DataHubHealthTab() {
                 {p.ref}
               </code>
 
-              <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 text-center">
                 <div className="p-1.5 rounded bg-secondary/30">
                   <p className="text-[9px] text-muted-foreground uppercase">Latência</p>
                   <p

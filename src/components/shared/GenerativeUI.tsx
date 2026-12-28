@@ -93,7 +93,7 @@ function CardWidget({
       )}
       {description && <p className="text-meta text-muted-foreground">{description}</p>}
       {metrics && (
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2">
           {metrics.map((m, i) => (
             <div
               key={i}
@@ -134,7 +134,7 @@ function ProgressWidget({ widget }: { widget: UIWidget }) {
       {steps.map((step, i) => (
         <div
           key={i}
-          className={`flex items-center gap-2 text-meta ${i < current ? 'text-nexus-emerald' : i === current ? 'text-primary' : 'text-muted-foreground/50'}`}
+          className={`flex items-center gap-2 text-meta ${i < current ? 'text-nexus-emerald' : i === current ? 'text-primary' : 'text-muted-foreground'}`}
         >
           <span>{i < current ? '✅' : i === current ? '⏳' : '○'}</span>
           <span>{step}</span>

@@ -244,7 +244,11 @@ function RestoreModeSelector({ mode, onChange, summary }: RestoreModeSelectorPro
 
   return (
     <div className="rounded-lg border border-border/40 bg-background/30 p-2 space-y-2">
-      <div role="radiogroup" aria-label="Modo de restauração" className="grid grid-cols-2 gap-1.5">
+      <div
+        role="radiogroup"
+        aria-label="Modo de restauração"
+        className="grid grid-cols-1 sm:grid-cols-2 gap-1.5"
+      >
         <button
           type="button"
           role="radio"
@@ -433,7 +437,7 @@ function DraftPreviewLine({ entry }: { entry: DraftBannerEntry }) {
         <span className="text-foreground font-medium truncate max-w-[220px]" title={name}>
           {name}
         </span>
-        <span className="text-muted-foreground/50">·</span>
+        <span className="text-muted-foreground">·</span>
         <span className="font-mono tabular-nums" title="Salvo em">
           {absolute}
         </span>
@@ -441,7 +445,7 @@ function DraftPreviewLine({ entry }: { entry: DraftBannerEntry }) {
       <div className="flex items-center gap-1 flex-wrap">
         <span className="text-muted-foreground/70">Preenchidos:</span>
         {filled.length === 0 ? (
-          <span className="italic text-muted-foreground/60">nenhum campo ainda</span>
+          <span className="italic text-muted-foreground">nenhum campo ainda</span>
         ) : (
           filled.map((f, i) => (
             <span key={f} className="inline-flex items-center">

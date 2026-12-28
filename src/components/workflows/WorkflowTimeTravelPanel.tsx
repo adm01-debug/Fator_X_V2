@@ -445,7 +445,7 @@ export function WorkflowTimeTravelPanel({
           )}
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
             <div className="flex items-center gap-2">
               <DollarSign className="w-4 h-4 text-nexus-emerald" />
               <div>

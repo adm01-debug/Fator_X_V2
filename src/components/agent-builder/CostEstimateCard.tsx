@@ -55,7 +55,7 @@ export function CostEstimateCard({ estimate, compact = false, className }: CostE
           {estimate.pricing?.label ?? 'preço não cadastrado'}
         </Badge>
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <MetricCard
           compact
           iconNode={<Hash className="h-3 w-3" />}

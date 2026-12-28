@@ -118,7 +118,7 @@ export function CostCalculatorPanel() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5">
         <div className="space-y-1">
           <label
             htmlFor="cost-calc-provider"
@@ -174,7 +174,7 @@ export function CostCalculatorPanel() {
           </label>
           <Input
             id="cost-calc-input-tokens"
-            className="h-8 text-meta"
+            className="h-8 "
             type="number"
             value={inputTokens}
             onChange={(e) => setInputTokens(e.target.value)}
@@ -189,7 +189,7 @@ export function CostCalculatorPanel() {
           </label>
           <Input
             id="cost-calc-output-tokens"
-            className="h-8 text-meta"
+            className="h-8 "
             type="number"
             value={outputTokens}
             onChange={(e) => setOutputTokens(e.target.value)}
@@ -228,7 +228,7 @@ export function CostCalculatorPanel() {
       </div>
 
       {result && (
-        <div className="grid grid-cols-3 gap-2.5 animate-fade-in">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 animate-fade-in">
           <div className="rounded-lg border border-border bg-muted/20 p-3 text-center">
             <p className="text-title-sm font-bold text-foreground">
               {formatCostUsd(result.totalCostUsd)}

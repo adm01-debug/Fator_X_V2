@@ -192,7 +192,7 @@ export function OverviewTab() {
           </div>
 
           {/* Metrics grid */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
             {metrics.map((m) => (
               <div key={m.label} className="text-center py-4">
                 <p className="text-2xl mb-1">{m.icon}</p>

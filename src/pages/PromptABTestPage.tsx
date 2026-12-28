@@ -81,7 +81,7 @@ export default function PromptABTestPage() {
         description="Experimente variações de prompts em produção com split traffic, métricas de qualidade e promoção automática do vencedor."
       />
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
         <Card>
           <CardContent className="p-4">
             <div className="text-meta text-muted-foreground">Status</div>
@@ -179,7 +179,7 @@ export default function PromptABTestPage() {
                   id="promptabtestpage-prompt"
                   value={v.prompt}
                   readOnly
-                  className="mt-1 text-meta h-20"
+                  className="mt-1 h-20"
                 />
               </div>
 
@@ -199,7 +199,7 @@ export default function PromptABTestPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3 text-meta">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-meta">
                 <div className="p-2.5 bg-muted/30 rounded">
                   <div className="text-muted-foreground">Runs</div>
                   <div className="text-title-sm font-bold mt-0.5">

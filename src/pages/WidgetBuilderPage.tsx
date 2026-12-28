@@ -151,7 +151,7 @@ export default function WidgetBuilderPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-2">
                   <Label>Posição</Label>
                   <Select value={position} onValueChange={setPosition}>
@@ -187,7 +187,7 @@ export default function WidgetBuilderPage() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
                 {PRESETS.map((p) => (
                   <button
                     key={p.key}
@@ -200,7 +200,7 @@ export default function WidgetBuilderPage() {
                   />
                 ))}
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-2">
                   <Label htmlFor="widgetbuilderpage-cor-inicial">Cor inicial</Label>
                   <div className="flex gap-2">

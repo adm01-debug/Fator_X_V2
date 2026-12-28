@@ -134,7 +134,7 @@ export function MCPServersPanel() {
       {/* Server list */}
       {servers.length === 0 ? (
         <div className="text-center py-6">
-          <Server className="h-8 w-8 text-muted-foreground/30 mx-auto mb-2" />
+          <Server className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
           <p className="text-meta text-muted-foreground">Nenhum MCP server conectado</p>
           <p className="text-meta text-muted-foreground mt-1">
             Clique em "Atualizar" para descobrir servers existentes

@@ -71,7 +71,7 @@ export function SkillInstallCapLedgerCard() {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:grid-cols-4">
               {[
                 { label: 'Eventos', value: resumo.total },
                 { label: 'Agentes degradados', value: resumo.degradedAgents.length },

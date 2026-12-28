@@ -240,7 +240,7 @@ export default function AgentMetricsPage() {
       />
 
       {/* KPIs */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
         <MetricCard compact title="Execuções" value={totals.executions.toLocaleString('pt-BR')} />
         <MetricCard compact title="Tokens" value={totals.totalTokens.toLocaleString('pt-BR')} />
         <MetricCard compact title="Custo total" value={`$${totals.totalCost.toFixed(4)}`} />

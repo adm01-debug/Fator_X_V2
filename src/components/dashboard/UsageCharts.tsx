@@ -146,7 +146,7 @@ export function UsageCharts({ data }: UsageChartsProps) {
                 </span>
               </div>
               <p className="text-body-sm text-muted-foreground">Sem dados neste período</p>
-              <p className="text-meta text-muted-foreground/60 mt-1">
+              <p className="text-meta text-muted-foreground mt-1">
                 Os dados aparecerão quando seus agentes processarem requisições
               </p>
             </div>
@@ -240,10 +240,7 @@ export function UsageCharts({ data }: UsageChartsProps) {
               <span className="h-2 w-2 rounded-full bg-primary shadow-[0_0_8px_rgba(var(--primary),0.5)]" />
               Pico: {chartData[peakRequestIdx]?.label}
             </p>
-            <Badge
-              variant="outline"
-              className="text-meta font-bold border-primary/20 text-primary"
-            >
+            <Badge variant="outline" className="text-meta font-bold border-primary/20 text-primary">
               {chartData[peakRequestIdx]?.requests} Req
             </Badge>
           </div>

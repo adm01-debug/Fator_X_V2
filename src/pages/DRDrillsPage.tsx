@@ -281,7 +281,7 @@ export default function DRDrillsPage() {
                   </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4">
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-2 lg:grid-cols-3 gap-2">
                     {DR_TEMPLATES.map((tpl) => (
                       <Button
                         key={tpl.id}
@@ -315,7 +315,7 @@ export default function DRDrillsPage() {
                       rows={2}
                     />
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-2">
                       <Label>Escopo</Label>
                       <Select
@@ -346,7 +346,7 @@ export default function DRDrillsPage() {
                       />
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-2">
                       <Label htmlFor="drdrillspage-rto-target-segundos">
                         RTO target (segundos)
@@ -402,7 +402,7 @@ export default function DRDrillsPage() {
           {loading && <p className="text-body-sm text-muted-foreground">Carregando…</p>}
           {!loading && drills.length === 0 && (
             <div className="text-center py-10 space-y-2">
-              <Archive className="h-10 w-10 mx-auto text-muted-foreground/50" />
+              <Archive className="h-10 w-10 mx-auto text-muted-foreground" />
               <p className="text-body-sm text-muted-foreground">Nenhum drill agendado ainda.</p>
               <Button size="sm" onClick={() => setOpenDialog(true)}>
                 Criar o primeiro

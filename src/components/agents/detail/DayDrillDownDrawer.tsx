@@ -57,7 +57,7 @@ function formatLongDate(iso: string): string {
 export function DayDrillDownDrawer({ open, onOpenChange, agentId, day }: Props) {
   const navigate = useNavigate();
 
-  const { data, isLoading, error, refetch} = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['agent_day_drill', agentId, day?.date],
     queryFn: () => getAgentDayDetails(agentId, day!.date),
     enabled: open && !!day,
@@ -88,23 +88,15 @@ export function DayDrillDownDrawer({ open, onOpenChange, agentId, day }: Props) 
           </DrawerDescription>
 
           {/* Header metrics */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
-            <HeaderMetric
-              icon={Activity}
-              label="Requests"
-              value={formatNumber(day.requests)}
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
+            <HeaderMetric icon={Activity} label="Requests" value={formatNumber(day.requests)} />
             <HeaderMetric
               icon={DollarSign}
               label="Custo"
               value={formatCost(day.cost)}
               accent="amber"
             />
-            <HeaderMetric
-              icon={Cpu}
-              label="Tokens"
-              value={formatNumber(day.tokens)}
-            />
+            <HeaderMetric icon={Cpu} label="Tokens" value={formatNumber(day.tokens)} />
             <HeaderMetric
               icon={Zap}
               label="Latência média"
@@ -133,9 +125,8 @@ export function DayDrillDownDrawer({ open, onOpenChange, agentId, day }: Props) 
                     <div className="space-y-2">
                       {data.byModel.map((m) => {
                         const pct = maxModelCost > 0 ? (m.costUsd / maxModelCost) * 100 : 0;
-                        const totalPct = data.totals.totalCost > 0
-                          ? (m.costUsd / data.totals.totalCost) * 100
-                          : 0;
+                        const totalPct =
+                          data.totals.totalCost > 0 ? (m.costUsd / data.totals.totalCost) * 100 : 0;
                         return (
                           <div key={m.model} className="space-y-1">
                             <div className="flex items-center justify-between gap-2 text-meta">
@@ -165,11 +156,7 @@ export function DayDrillDownDrawer({ open, onOpenChange, agentId, day }: Props) 
                 </Section>
 
                 {/* Top tool calls */}
-                <Section
-                  icon={Wrench}
-                  title="Top tool calls"
-                  count={data?.byTool.length ?? 0}
-                >
+                <Section icon={Wrench} title="Top tool calls" count={data?.byTool.length ?? 0}>
                   {data && data.byTool.length > 0 ? (
                     <div className="space-y-2">
                       {data.byTool.slice(0, 8).map((t) => {
@@ -182,7 +169,9 @@ export function DayDrillDownDrawer({ open, onOpenChange, agentId, day }: Props) 
                                 <span className="font-semibold text-foreground">{t.count}×</span>
                                 <span>avg {t.avgLatencyMs}ms</span>
                                 {t.errors > 0 && (
-                                  <span className="text-destructive">{t.errors} erro{t.errors !== 1 ? 's' : ''}</span>
+                                  <span className="text-destructive">
+                                    {t.errors} erro{t.errors !== 1 ? 's' : ''}
+                                  </span>
                                 )}
                               </div>
                             </div>
@@ -209,7 +198,8 @@ export function DayDrillDownDrawer({ open, onOpenChange, agentId, day }: Props) 
                   trailing={
                     data && data.totals.errorCount > 0 ? (
                       <span className="inline-flex items-center gap-1 text-meta font-semibold text-destructive bg-destructive/10 border border-destructive/20 px-2 py-0.5 rounded-full">
-                        <AlertCircle className="h-3 w-3" /> {data.totals.errorCount} erro{data.totals.errorCount !== 1 ? 's' : ''}
+                        <AlertCircle className="h-3 w-3" /> {data.totals.errorCount} erro
+                        {data.totals.errorCount !== 1 ? 's' : ''}
                       </span>
                     ) : null
                   }
@@ -226,15 +216,17 @@ export function DayDrillDownDrawer({ open, onOpenChange, agentId, day }: Props) 
                           t.level === 'error'
                             ? 'text-destructive'
                             : t.level === 'warning'
-                            ? 'text-nexus-amber'
-                            : 'text-nexus-emerald';
+                              ? 'text-nexus-amber'
+                              : 'text-nexus-emerald';
                         return (
                           <div
                             key={t.id}
                             className="flex items-center justify-between gap-2 py-1.5 px-2 rounded-md text-meta hover:bg-secondary/40 transition-colors"
                           >
                             <div className="flex items-center gap-2 min-w-0">
-                              <span className="font-mono text-muted-foreground tabular-nums">{time}</span>
+                              <span className="font-mono text-muted-foreground tabular-nums">
+                                {time}
+                              </span>
                               <span className={`font-medium ${levelColor}`}>●</span>
                               <span className="text-foreground truncate">{t.event}</span>
                             </div>
@@ -301,7 +293,9 @@ function HeaderMetric({
         <Icon className="h-3 w-3" />
         {label}
       </div>
-      <p className={`mt-0.5 font-mono font-semibold text-body-sm ${accent === 'amber' ? 'text-nexus-amber' : 'text-foreground'}`}>
+      <p
+        className={`mt-0.5 font-mono font-semibold text-body-sm ${accent === 'amber' ? 'text-nexus-amber' : 'text-foreground'}`}
+      >
         {value}
       </p>
     </div>

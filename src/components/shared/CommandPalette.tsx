@@ -138,7 +138,11 @@ export function CommandPalette() {
   } = useGlobalSearch(search, open);
 
   // ═══ Fetch agents ═══
-  const { data: agents = [], error, refetch} = useQuery({
+  const {
+    data: agents = [],
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['agents_palette'],
     queryFn: async () => {
       const { data } = await supabaseExternal
@@ -315,10 +319,10 @@ export function CommandPalette() {
             <CommandGroup heading="Recentes">
               {recentItems.map((item) => (
                 <CommandItem key={item.href} onSelect={() => go(item.href)} className="gap-2">
-                  <Clock className="h-3.5 w-3.5 text-muted-foreground/50" />
+                  <Clock className="h-3.5 w-3.5 text-muted-foreground" />
                   <item.icon className="h-4 w-4 text-muted-foreground" />
                   <span>{item.name}</span>
-                  <ArrowRight className="ml-auto h-3 w-3 text-muted-foreground/30" />
+                  <ArrowRight className="ml-auto h-3 w-3 text-muted-foreground" />
                 </CommandItem>
               ))}
             </CommandGroup>

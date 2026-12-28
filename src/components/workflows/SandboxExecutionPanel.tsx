@@ -166,7 +166,7 @@ export function SandboxExecutionPanel({
                 <div
                   role="radiogroup"
                   aria-labelledby={runtimeLabelId}
-                  className="grid grid-cols-2 gap-2"
+                  className="grid grid-cols-1 sm:grid-cols-2 gap-2"
                 >
                   {RUNTIME_OPTIONS.map((rt) => (
                     <div

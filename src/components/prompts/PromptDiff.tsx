@@ -89,7 +89,7 @@ export function PromptDiff({ textA, textB, labelA, labelB }: Props) {
   };
 
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <div className="rounded-lg border border-border overflow-hidden bg-muted/10">
         <div className="px-3 py-2 border-b border-border bg-destructive/5">
           <p className="text-meta font-semibold text-muted-foreground">{labelA}</p>

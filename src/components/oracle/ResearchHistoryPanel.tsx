@@ -298,7 +298,9 @@ function ConfigSummary({ config }: { config: RunConfig }) {
           </Badge>
         )}
       </div>
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2.5">{items}</div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2.5">
+        {items}
+      </div>
       {(config.includeInternal !== undefined || config.stopOnNoGaps !== undefined) && (
         <div className="flex flex-wrap gap-2 pt-1">
           {config.includeInternal !== undefined && (

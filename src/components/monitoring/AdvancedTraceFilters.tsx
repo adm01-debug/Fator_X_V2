@@ -81,7 +81,7 @@ export function AdvancedTraceFilters({ filters, onChange }: Props) {
       </div>
 
       {expanded && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 p-3 rounded-lg bg-secondary/30 border border-border/30 animate-fade-in">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 p-3 rounded-lg bg-secondary/30 border border-border/30 animate-fade-in">
           <div className="space-y-1">
             <label htmlFor="tf-date-from" className="text-meta font-medium text-muted-foreground">
               Data início

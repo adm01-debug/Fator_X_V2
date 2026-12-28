@@ -136,7 +136,7 @@ export function ToolsModule() {
                           onCheckedChange={(v) => updateTool(tool.id, { enabled: v })}
                         />
                         <Input
-                          className="flex-1 bg-transparent border-none text-body-sm font-medium text-foreground outline-none placeholder:text-muted-foreground"
+                          className="flex-1 bg-transparent border-none font-medium text-foreground outline-none placeholder:text-muted-foreground"
                           value={tool.name}
                           onChange={(e) => updateTool(tool.id, { name: e.target.value })}
                           placeholder="Nome da ferramenta"
@@ -154,7 +154,7 @@ export function ToolsModule() {
                     {tool.enabled && (
                       <div className="space-y-3 pt-2 border-t border-border">
                         <Input
-                          className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-meta text-foreground placeholder:text-muted-foreground"
+                          className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-foreground placeholder:text-muted-foreground"
                           value={tool.description}
                           onChange={(e) => updateTool(tool.id, { description: e.target.value })}
                           placeholder="Descrição da ferramenta"
@@ -285,7 +285,7 @@ export function ToolsModule() {
                   </label>
                   <Input
                     id={`mcp-name-${server.id}`}
-                    className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-body-sm text-foreground"
+                    className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-foreground"
                     value={server.name}
                     onChange={(e) => updateMCP(server.id, { name: e.target.value })}
                     placeholder="Ex: Notion MCP"
@@ -300,7 +300,7 @@ export function ToolsModule() {
                   </label>
                   <Input
                     id={`mcp-url-${server.id}`}
-                    className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-body-sm text-foreground"
+                    className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-foreground"
                     value={server.url}
                     onChange={(e) => updateMCP(server.id, { url: e.target.value })}
                     placeholder="https://mcp-server.example.com"
@@ -342,7 +342,7 @@ export function ToolsModule() {
                     </label>
                     <Input
                       id={`api-name-${api.id}`}
-                      className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-body-sm text-foreground"
+                      className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-foreground"
                       value={api.name}
                       onChange={(e) => updateAPI(api.id, { name: e.target.value })}
                       placeholder="Nome da API"
@@ -369,7 +369,7 @@ export function ToolsModule() {
                   </label>
                   <Input
                     id={`api-url-${api.id}`}
-                    className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-body-sm text-foreground"
+                    className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-foreground"
                     value={api.url}
                     onChange={(e) => updateAPI(api.id, { url: e.target.value })}
                     placeholder="https://api.example.com/endpoint"
@@ -397,7 +397,7 @@ export function ToolsModule() {
                     </label>
                     <Input
                       id={`api-desc-${api.id}`}
-                      className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-body-sm text-foreground"
+                      className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-foreground"
                       value={api.description}
                       onChange={(e) => updateAPI(api.id, { description: e.target.value })}
                       placeholder="O que este endpoint faz"

@@ -364,7 +364,7 @@ function ModelImpactCard({ data, diff }: { data: AgentBehaviorImpact; diff: Rest
         )}
       </header>
 
-      <div className="grid grid-cols-2 gap-2 text-meta">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-meta">
         <MetricCard compact title="Latência p50" value={`${data.model.p50LatencyMs} ms`} />
         <MetricCard compact title="Latência p95" value={`${data.model.p95LatencyMs} ms`} />
         <MetricCard compact title="Custo médio" value={`$${data.model.avgCostUsd.toFixed(4)}`} />

@@ -30,7 +30,7 @@ export function PresetSelector({ selectedPreset, onSelect }: PresetSelectorProps
                 {modeConfig.label}
               </span>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
               {presets.map((preset) => (
                 <button
                   type="button"

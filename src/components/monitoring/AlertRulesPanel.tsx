@@ -96,7 +96,7 @@ export function AlertRulesPanel() {
         Crie regras que disparam alertas quando métricas ultrapassam limites.
       </p>
 
-      <div className="grid grid-cols-2 md:grid-cols-6 gap-2 mb-4 items-end">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-2 mb-4 items-end">
         <div>
           <label htmlFor="alerta-regra-nome" className="text-meta text-muted-foreground">
             Nome

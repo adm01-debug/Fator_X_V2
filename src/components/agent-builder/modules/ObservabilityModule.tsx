@@ -131,7 +131,7 @@ export function ObservabilityModule() {
           title="Métricas de Performance"
           subtitle="Resumo das execuções recentes."
         />
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 sm:grid-cols-4 gap-3">
           <MetricCard
             compact
             iconNode={<Activity className="h-4 w-4 text-primary" />}

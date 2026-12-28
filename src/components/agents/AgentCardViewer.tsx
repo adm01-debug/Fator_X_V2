@@ -132,7 +132,7 @@ export function AgentCardViewer({ agentId, agentName }: Props) {
             </div>
 
             {/* Summary cards */}
-            <div className="grid grid-cols-3 gap-2 mb-3">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 mb-3">
               <div className="rounded-lg border border-border bg-muted/20 p-2.5 text-center">
                 <p className="text-meta font-semibold">{card.skills.length}</p>
                 <p className="text-meta text-muted-foreground">Skills</p>

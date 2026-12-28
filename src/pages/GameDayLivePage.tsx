@@ -263,7 +263,7 @@ export default function GameDayLivePage() {
             <Trophy className="h-6 w-6 text-primary" />
             <h2 className="text-title-sm font-semibold">Scorecard</h2>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
             <div>
               <p className="text-meta text-muted-foreground uppercase">MTTR</p>
               <p className="text-2xl font-bold tabular-nums">
@@ -307,7 +307,7 @@ export default function GameDayLivePage() {
       {isRunning && (
         <Card className="p-5">
           <h3 className="font-semibold mb-3">Registrar evento</h3>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mb-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 mb-4">
             <Button
               size="lg"
               variant="outline"

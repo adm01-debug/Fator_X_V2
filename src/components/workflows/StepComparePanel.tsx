@@ -189,7 +189,7 @@ export function StepComparePanel({ checkpointA, checkpointB, onClose, onSwap }: 
         </CardTitle>
 
         {/* Header row identifying A and B */}
-        <div className="grid grid-cols-2 gap-2 mt-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
           <div className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-1.5">
             <p className="text-meta uppercase tracking-wide text-destructive font-semibold">A</p>
             <p className="text-meta text-foreground font-medium">
@@ -226,7 +226,7 @@ export function StepComparePanel({ checkpointA, checkpointB, onClose, onSwap }: 
             </div>
             <div className="rounded-md border border-border overflow-hidden">
               <ScrollArea className="h-[220px]">
-                <div className="grid grid-cols-2 divide-x divide-border">
+                <div className="grid grid-cols-1 sm:grid-cols-2 divide-x divide-border">
                   <DiffColumn rows={d.left} side="left" />
                   <DiffColumn rows={d.right} side="right" />
                 </div>

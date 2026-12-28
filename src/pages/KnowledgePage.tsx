@@ -268,7 +268,7 @@ export default function KnowledgePage() {
               ) : filtered.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-20 text-center bg-card/30 border-dashed">
                   <div className="h-20 w-20 rounded-full bg-secondary/30 flex items-center justify-center mb-6 border border-border/20">
-                    <Database className="h-10 w-10 text-muted-foreground/50" />
+                    <Database className="h-10 w-10 text-muted-foreground" />
                   </div>
                   <h2 className="text-title-sm font-bold text-foreground mb-2">
                     Vácuo de Informação Detectado
@@ -320,7 +320,7 @@ export default function KnowledgePage() {
                           {kb.description || 'Base de conhecimento ativa em produção'}
                         </p>
 
-                        <div className="grid grid-cols-2 gap-4 bg-secondary/20 rounded-xl p-3 border border-border/10">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-secondary/20 rounded-xl p-3 border border-border/10">
                           <div>
                             <p className="text-body-sm font-bold text-foreground">
                               {kb.document_count ?? 0}
@@ -475,7 +475,7 @@ export default function KnowledgePage() {
                 <h4 className="text-meta font-bold uppercase tracking-widest text-muted-foreground text-center">
                   Neural Ecosystem Status
                 </h4>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-2">
                   {[
                     { icon: Globe, color: 'text-nexus-cyan' },
                     { icon: Database, color: 'text-primary' },
@@ -590,7 +590,7 @@ function VectorIndexesStatus() {
         </div>
       ) : (
         <div className="h-20 flex items-center justify-center">
-          <RefreshCcw className="h-5 w-5 animate-spin text-muted-foreground/30" />
+          <RefreshCcw className="h-5 w-5 animate-spin text-muted-foreground" />
         </div>
       )}
 

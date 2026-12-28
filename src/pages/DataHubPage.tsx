@@ -314,7 +314,7 @@ export default function DataHubPage() {
               Atualizar Contagens
             </Button>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
             {ENTITY_LIST.map((entity) => {
               const Icon = ENTITY_ICONS[entity.id] ?? Database;
               const count = entityCounts[entity.id];
@@ -410,7 +410,7 @@ export default function DataHubPage() {
                 />
               ) : (
                 <div className="flex flex-col items-center justify-center py-16 text-center">
-                  <Eye className="h-10 w-10 text-muted-foreground/30 mb-3" />
+                  <Eye className="h-10 w-10 text-muted-foreground mb-3" />
                   <p className="text-body-sm text-muted-foreground">
                     Selecione uma entidade para ver o mapeamento completo
                   </p>
@@ -474,7 +474,7 @@ export default function DataHubPage() {
                       <span className="font-mono text-nexus-emerald">
                         {getConnectionLabel(cross.connection)}
                       </span>
-                      <span className="text-muted-foreground/60">via {cross.match_by}</span>
+                      <span className="text-muted-foreground">via {cross.match_by}</span>
                     </div>
                   ))}
                 </div>

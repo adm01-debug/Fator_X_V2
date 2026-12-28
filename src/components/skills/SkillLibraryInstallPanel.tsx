@@ -243,7 +243,7 @@ export function SkillLibraryInstallPanel() {
                           onConfirm={() => uninstall.mutate(skill.id)}
                         />
                       ) : (
-                        <PackageCheck className="h-4 w-4 shrink-0 text-muted-foreground/40" />
+                        <PackageCheck className="h-4 w-4 shrink-0 text-muted-foreground" />
                       )}
                     </div>
                   );

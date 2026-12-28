@@ -304,7 +304,7 @@ export default function ChaosExperimentsPage() {
                 placeholder="Ex: Teste de resiliência LLM"
               />
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <Label>Alvo</Label>
                 <Select value={form.target} onValueChange={(v) => setForm({ ...form, target: v })}>
@@ -339,7 +339,7 @@ export default function ChaosExperimentsPage() {
                 </Select>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <Label htmlFor="chaosexperimentspage-probabilidade-00-5">
                   Probabilidade (0–0.5)

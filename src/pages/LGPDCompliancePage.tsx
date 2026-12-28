@@ -246,7 +246,7 @@ export default function LGPDCompliancePage() {
               Conforme Art. 18 da LGPD, você tem direito à eliminação dos seus dados pessoais. Esta
               ação é irreversível.
             </p>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
               {['traces', 'sessions', 'memories', 'all'].map((scope) => (
                 <Button
                   key={scope}
