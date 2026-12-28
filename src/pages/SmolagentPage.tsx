@@ -20,6 +20,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { StreamingChat } from '@/components/shared/StreamingChat';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { formatNumber } from '@/lib/format';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyData = Record<string, any>;
@@ -214,7 +215,7 @@ export default function SmolagentPage() {
                   <p className="text-meta text-muted-foreground">Passos</p>
                 </div>
                 <div className="rounded-lg border border-border p-3 text-center">
-                  <p className="text-title-sm font-bold">{result.total_tokens?.toLocaleString()}</p>
+                  <p className="text-title-sm font-bold">{result.total_tokens? formatNumber(}</p>
                   <p className="text-meta text-muted-foreground">Tokens</p>
                 </div>
                 <div className="rounded-lg border border-border p-3 text-center">

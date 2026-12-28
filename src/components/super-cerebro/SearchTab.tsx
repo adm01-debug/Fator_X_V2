@@ -515,9 +515,15 @@ export function SearchTab() {
             </div>
           </div>
           <div className="w-48 space-y-1">
-            <label htmlFor="kb-filtro" className="text-meta text-muted-foreground">Knowledge Base</label>
+            <label htmlFor="kb-filtro" className="text-meta text-muted-foreground">
+              Knowledge Base
+            </label>
             <Select value={selectedKbId} onValueChange={setSelectedKbId}>
-              <SelectTrigger id="kb-filtro" className="bg-secondary/50 text-body-sm" aria-label="Knowledge Base">
+              <SelectTrigger
+                id="kb-filtro"
+                className="bg-secondary/50 text-body-sm"
+                aria-label="Knowledge Base"
+              >
                 <SelectValue placeholder="Todas" />
               </SelectTrigger>
               <SelectContent>

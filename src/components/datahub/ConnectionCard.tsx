@@ -2,6 +2,7 @@ import { Badge } from '@/components/ui/badge';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { Link2, Clock, Snowflake, XCircle, AlertTriangle } from 'lucide-react';
 import { ENTITY_LIST } from '@/config/datahub-entities';
+import { formatNumber } from '@/lib/format';
 
 export interface ConnectionDef {
   id: string;
@@ -70,7 +71,7 @@ export function ConnectionCard({ conn }: { conn: ConnectionDef }) {
         {conn.status === 'connected' && conn.count !== undefined && (
           <div className="flex justify-between text-meta">
             <span className="text-muted-foreground">Registros (tabela principal)</span>
-            <span className="text-foreground font-mono">{conn.count.toLocaleString()}</span>
+            <span className="text-foreground font-mono">{conn.count formatNumber(}</span>
           </div>
         )}
         {!isHibernated && (

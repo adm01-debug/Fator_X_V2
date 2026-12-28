@@ -1,5 +1,6 @@
 import type { OracleResult } from '@/stores/oracleStore';
 import type { jsPDF as JsPDFType } from 'jspdf';
+import { formatNumber } from '@/lib/format';
 
 export { downloadText } from './downloadText';
 
@@ -54,7 +55,7 @@ export function exportToMarkdown(
       }
       lines.push(`${r.content}\n`);
       lines.push(
-        `- Tokens: ${r.tokens.total.toLocaleString()} | Custo: $${r.cost_usd.toFixed(4)} | Latência: ${(r.latency_ms / 1000).toFixed(1)}s\n`,
+        `- Tokens: ${r.tokens.total formatNumber(} | Custo: $${r.cost_usd.toFixed(4)} | Latência: ${(r.latency_ms / 1000).toFixed(1)}s\n`,
       );
     });
   }
@@ -102,7 +103,7 @@ export function exportToMarkdown(
   lines.push(`## Métricas`);
   lines.push(`| Métrica | Valor |`);
   lines.push(`|---|---|`);
-  lines.push(`| Tokens totais | ${results.metrics.total_tokens.toLocaleString()} |`);
+  lines.push(`| Tokens totais | ${results.metrics.total_tokens formatNumber(} |`);
   lines.push(`| Custo total | $${results.metrics.total_cost_usd.toFixed(4)} |`);
   lines.push(`| Tempo total | ${(results.metrics.total_latency_ms / 1000).toFixed(1)}s |`);
 
@@ -166,7 +167,7 @@ export async function exportToPdf(
       ['Chairman', chairmanModel],
       ['Custo Total', `$${results.metrics.total_cost_usd.toFixed(4)}`],
       ['Tempo Total', `${(results.metrics.total_latency_ms / 1000).toFixed(1)}s`],
-      ['Tokens', results.metrics.total_tokens.toLocaleString()],
+      ['Tokens', results.metrics.total_tokens formatNumber(],
     ],
     theme: 'striped',
     headStyles: { fillColor: [79, 70, 229] },
@@ -211,7 +212,7 @@ export async function exportToPdf(
         startY: 35,
         head: [['Atributo', 'Valor']],
         body: [
-          ['Tokens', r.tokens.total.toLocaleString()],
+          ['Tokens', r.tokens.total formatNumber(],
           ['Custo', `$${r.cost_usd.toFixed(4)}`],
           ['Latência', `${(r.latency_ms / 1000).toFixed(1)}s`],
         ],

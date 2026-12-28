@@ -39,6 +39,7 @@ import { ApprovalQueuePanel } from '@/components/deployments/ApprovalQueuePanel'
 import { DeploymentWizard } from '@/components/deployments/DeploymentWizard';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { formatNumber } from '@/lib/format';
 
 export default function DeploymentsPage() {
   const [wizardOpen, setWizardOpen] = useState(false);
@@ -256,7 +257,7 @@ export default function DeploymentsPage() {
                 {
                   label: 'Consultas 24h',
                   status: 'Throughput',
-                  val: metrics?.executions24h?.toLocaleString() || '0',
+                  val: metrics?.executions24h? formatNumber( || '0',
                   color: 'text-primary',
                 },
                 {

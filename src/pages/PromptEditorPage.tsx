@@ -35,6 +35,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import {
+import { formatNumber } from '@/lib/format';
   getAgentBasic,
   listPromptVersions,
   createPromptVersion,
@@ -314,7 +315,7 @@ export default function PromptEditorPage() {
                     <div className="flex flex-col">
                       <span className="text-meta text-muted-foreground">Caracteres</span>
                       <span className="text-body-sm font-bold">
-                        {content.length.toLocaleString()}
+                        {content.length formatNumber(}
                       </span>
                     </div>
                     <Separator orientation="vertical" className="h-8 bg-border/40" />
@@ -323,7 +324,7 @@ export default function PromptEditorPage() {
                         Palavras
                       </span>
                       <span className="text-body-sm font-bold">
-                        {content.split(/\s+/).filter(Boolean).length.toLocaleString()}
+                        {content.split(/\s+/).filter(Boolean).length formatNumber(}
                       </span>
                     </div>
                   </div>

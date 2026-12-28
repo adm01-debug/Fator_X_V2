@@ -62,6 +62,7 @@ import { GenAIProtocolPanel } from '@/components/monitoring/GenAIProtocolPanel';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { toastError } from '@/lib/feedback';
+import { formatNumber } from '@/lib/format';
 
 const PIE_COLORS = [
   'hsl(var(--primary))',
@@ -502,7 +503,7 @@ export default function MonitoringPage() {
                       </div>
                       <div>
                         <p className="text-title-sm font-heading font-bold text-foreground">
-                          {selected.tokens_used?.toLocaleString() || '—'}
+                          {selected.tokens_used? formatNumber( || '—'}
                         </p>
                         <p className="text-meta text-muted-foreground">Tokens</p>
                       </div>

@@ -21,6 +21,7 @@ import { ResearchProgress } from './ResearchProgress';
 import { ResearchSettingsDialog } from './ResearchSettingsDialog';
 import { useResearchConfig } from '@/lib/researchConfig';
 import { downloadText } from '@/lib/oracleExport';
+import { formatNumber } from '@/lib/format';
 
 interface ResearchResult {
   report: string;
@@ -206,7 +207,7 @@ export function DeepResearchPanel({
               { label: 'Fontes Web', value: result.sources.length, cls: 'text-nexus-cyan' },
               {
                 label: 'Quorum Tokens',
-                value: result.total_tokens.toLocaleString(),
+                value: result.total_tokens formatNumber(,
                 cls: 'text-nexus-emerald',
               },
               {

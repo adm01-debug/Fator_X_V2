@@ -26,6 +26,7 @@ import {
 } from '@/lib/llmPricing';
 import type { AgentConfig } from '@/types/agentTypes';
 import { Calculator, TrendingDown, Zap, Check } from 'lucide-react';
+import { formatNumber } from '@/lib/format';
 
 // Real data from Supabase via useBillingData hook — no more mocks!
 
@@ -471,7 +472,7 @@ export function BillingModule() {
                     </Badge>
                   </div>
                   <p className="text-body-sm text-muted-foreground">
-                    Baseado no volume de {dailyInteractions.toLocaleString()} requisições diárias,
+                    Baseado no volume de {dailyInteractions formatNumber(} requisições diárias,
                     este modelo economizaria aprox.
                     <span className="font-bold text-foreground">
                       {' '}
@@ -500,7 +501,7 @@ export function BillingModule() {
                       <p className="text-meta text-muted-foreground">Custo estimado</p>
                     </div>
                     <div className="text-right">
-                      <p className="text-body-sm font-semibold">{p.traffic.toLocaleString()} req</p>
+                      <p className="text-body-sm font-semibold">{p.traffic formatNumber(} req</p>
                       <p className="text-meta text-muted-foreground">Volume mensal</p>
                     </div>
                   </div>

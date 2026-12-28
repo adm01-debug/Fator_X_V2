@@ -699,7 +699,10 @@ export default function LGPDGovernancePage() {
                   className="bg-secondary/50 text-meta"
                 />
               </div>
-              <label htmlFor="lgpdgovernancepage-anonimizar" className="flex items-center gap-2 text-meta text-muted-foreground h-9">
+              <label
+                htmlFor="lgpdgovernancepage-anonimizar"
+                className="flex items-center gap-2 text-meta text-muted-foreground h-9"
+              >
                 <Input
                   type="checkbox"
                   id="lgpdgovernancepage-anonimizar"

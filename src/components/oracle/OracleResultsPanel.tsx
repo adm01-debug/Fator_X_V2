@@ -21,6 +21,7 @@ import { ConsensusMatrix } from './ConsensusMatrix';
 import { ModelCard } from './ModelCard';
 import { exportToMarkdown, exportToJson, exportToPdf, downloadText } from '@/lib/oracleExport';
 import { toast } from 'sonner';
+import { formatNumber } from '@/lib/format';
 
 export function OracleResultsPanel() {
   const store = useOracleStore();
@@ -277,7 +278,7 @@ export function OracleResultsPanel() {
                 ['Preset de Conselho', currentPreset?.name || store.selectedPreset],
                 ['Presidente da Sessão', store.chairmanModel.split('/').pop()],
                 ['Quorum Utilizado', `${results.metrics.models_used} especialistas`],
-                ['Volume de Dados', `${results.metrics.total_tokens.toLocaleString()} tokens`],
+                ['Volume de Dados', `${results.metrics.total_tokens formatNumber(} tokens`],
                 ['Custo Operacional', `$${results.metrics.total_cost_usd.toFixed(4)}`],
                 ...ORACLE_MODES[store.mode].stages.map((s, i) => {
                   const latencies = [

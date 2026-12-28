@@ -28,6 +28,7 @@ import { getWorkspaceId } from '@/lib/agentService';
 import { handleKeyboardClick } from '@/lib/a11y';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { formatNumber } from '@/lib/format';
 
 interface AgentLite {
   id: string;
@@ -351,7 +352,7 @@ export default function AgentOrchestrationPage() {
         <Card>
           <CardHeader>
             <CardTitle className="text-body-sm">
-              Trace · {new Date(activeExec.started_at).toLocaleString()}
+              Trace · {new Date(activeExec.started_at) formatNumber(}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">

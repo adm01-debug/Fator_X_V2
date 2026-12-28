@@ -85,7 +85,7 @@ export function ReplayDialog({
   const [speed, setSpeed] = useState(1);
   const timerRef = useRef<number | null>(null);
 
-    const traces = useMemo(() => execution?.traces ?? [], [execution]);
+  const traces = useMemo(() => execution?.traces ?? [], [execution]);
   const total = traces.length;
   const current = traces[step];
 

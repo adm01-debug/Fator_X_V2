@@ -5,6 +5,7 @@ import { Layers, Play, Pause, XCircle, CheckCircle } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { listBatchJobs, getBatchStats, type BatchJob } from '@/services/batchProcessorService';
 import { toast } from 'sonner';
+import { formatNumber } from '@/lib/format';
 
 const STATUS_CONFIG: Record<string, { color: string; icon: typeof Play }> = {
   pending: { color: 'bg-muted text-muted-foreground', icon: Layers },
@@ -39,7 +40,7 @@ export function BatchProcessorPanel() {
           { label: 'Concluídos', value: stats?.completed ?? 0, color: 'hsl(var(--nexus-emerald))' },
           {
             label: 'Itens Processados',
-            value: (stats?.total_items_processed ?? 0).toLocaleString(),
+            value: (stats?.total_items_processed ?? 0) formatNumber(,
             color: 'hsl(var(--nexus-purple))',
           },
           {
@@ -89,7 +90,7 @@ export function BatchProcessorPanel() {
                   <Progress value={job.progress_pct} className="h-2 mb-2" />
                   <div className="flex items-center justify-between text-meta text-muted-foreground">
                     <span>
-                      {job.processed_items.toLocaleString()} / {job.total_items.toLocaleString()}{' '}
+                      {job.processed_items formatNumber(} / {job.total_items formatNumber(}{' '}
                       itens ({job.progress_pct}%)
                     </span>
                     <span>

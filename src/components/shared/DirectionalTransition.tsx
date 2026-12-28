@@ -70,7 +70,7 @@ export function DirectionalTransition({ children }: { children: React.ReactNode 
     if (main) main.focus({ preventScroll: true });
 
     return () => cancelAnimationFrame(frame);
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- intencional: dependencias estaveis/derivadas; incluir as instaveis criaria laco
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- intencional: dependencias estaveis/derivadas; incluir as instaveis criaria laco
   }, [location.pathname]);
 
   return (
