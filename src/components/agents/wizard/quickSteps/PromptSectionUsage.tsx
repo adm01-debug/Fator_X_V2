@@ -503,7 +503,7 @@ function PromptSectionUsageImpl({ prompt, onJumpToSection }: Props) {
                     aria-valuenow={Math.round(r.pctOfLimit)}
                     aria-valuemin={0}
                     aria-valuemax={100}
-                    aria-label={`${r.label}: ${formatPercent(r.pctOfLimit, 1)} do limite`}
+                    aria-label={`${r.label}: ${formatPercent(r.pctOfLimit, 1, 'cem')} do limite`}
                   >
                     <div
                       className={cn(
@@ -516,7 +516,7 @@ function PromptSectionUsageImpl({ prompt, onJumpToSection }: Props) {
                 )}
                 {!isMissing && (
                   <div className="text-[9px] font-mono text-muted-foreground/70">
-                    {formatPercent(r.pctOfLimit, 1)} do limite
+                    {formatPercent(r.pctOfLimit, 1, 'cem')} do limite
                   </div>
                 )}
               </Wrapper>

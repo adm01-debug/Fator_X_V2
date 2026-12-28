@@ -171,7 +171,7 @@ export function OracleAnalyticsPanel() {
               {
                 icon: <TrendingUp className="h-4 w-4" />,
                 label: 'Confiança',
-                value: `${formatPercent(totals.avgConfidence, 0)}%`,
+                value: `${formatPercent(totals.avgConfidence, 0, 'cem')}%`,
                 cls: 'text-nexus-purple',
               },
               {
@@ -210,7 +210,7 @@ export function OracleAnalyticsPanel() {
                     {ORACLE_MODES[totals.bestMode.mode as OracleMode]?.label ??
                       totals.bestMode.mode}
                     <span className="text-meta text-primary font-mono ml-3 px-2 py-0.5 rounded bg-primary/10">
-                      {formatPercent(totals.bestMode.avg_confidence, 0)}% AVG Confiança
+                      {formatPercent(totals.bestMode.avg_confidence, 0, 'cem')}% AVG Confiança
                     </span>
                   </p>
                 </div>
@@ -284,7 +284,7 @@ export function OracleAnalyticsPanel() {
                                     : 'hsl(var(--nexus-red))',
                             }}
                           >
-                            {formatPercent(m.avg_confidence, 0)}%
+                            {formatPercent(m.avg_confidence, 0, 'cem')}%
                           </Badge>
                         </TableCell>
                         <TableCell className="text-right py-3 px-2 font-mono font-bold text-foreground/80">

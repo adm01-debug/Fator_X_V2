@@ -489,7 +489,7 @@ export default function AgentInstalledSkillsPage() {
                         variant={skill.confidence >= 0.6 ? 'default' : 'secondary'}
                         className="text-meta"
                       >
-                        confiança {formatPercent(skill.confidence * 100, 0)}
+                        confiança {formatPercent(skill.confidence, 0, 'cem')}%
                       </Badge>
                       {taxa !== null && (
                         <Badge variant="outline" className="text-meta">
@@ -662,7 +662,7 @@ function EvolutionReportCard({ report }: { report: EvolutionReport }) {
               Confianca media
             </p>
             <p className="mt-1 text-xl font-semibold tabular-nums">
-              {formatPercent(report.avg_confidence * 100, 0)}
+              {formatPercent(report.avg_confidence, 0, 'cem')}%
             </p>
             <p className="mt-0.5 text-meta text-muted-foreground">
               em {report.total_skills} skill(s)

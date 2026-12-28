@@ -200,7 +200,7 @@ export function SavedTestRunsPanel({ agentId, agentName }: Props) {
                         <TableCell
                           className={`py-1.5 px-2 text-right tabular-nums font-semibold ${successColor(run.summary.successRate)}`}
                         >
-                          {formatPercent(run.summary.successRate, 0)}
+                          {formatPercent(run.summary.successRate, 0, 'cem')}%
                         </TableCell>
                         <TableCell className="py-1.5 px-2 text-right tabular-nums text-muted-foreground">
                           {run.summary.avgLatency}ms
@@ -310,7 +310,7 @@ function CompareDialog({
       label: 'Taxa de sucesso',
       baseVal: base.summary.successRate,
       currVal: current.summary.successRate,
-      format: (v) => (v === null ? '—' : `${formatPercent(v, 1)}`),
+      format: (v) => (v === null ? '—' : `${formatPercent(v, 1, 'cem')}`),
       higherIsBetter: true,
       suffix: 'pp',
       precision: 2,

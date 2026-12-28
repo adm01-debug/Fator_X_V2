@@ -112,7 +112,7 @@ export function SimulationResultDialog({
 
   const handleSave = () => {
     if (!summary || !agentId) return;
-    const defaultName = `Run ${new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })} · ${formatPercent(summary.successRate, 0)} · ${summary.total} runs`;
+    const defaultName = `Run ${new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })} · ${formatPercent(summary.successRate, 0, 'cem')}% · ${summary.total} runs`;
     const saved = saveRun({
       agentId,
       name: saveName.trim() || defaultName,
@@ -249,7 +249,7 @@ export function SimulationResultDialog({
                 <p
                   className={`text-2xl font-heading font-bold tabular-nums ${successColor(summary.successRate)}`}
                 >
-                  {formatPercent(summary.successRate, 0)}
+                  {formatPercent(summary.successRate, 0, 'cem')}%
                 </p>
               </div>
             </div>

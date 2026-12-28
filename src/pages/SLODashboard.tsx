@@ -1113,14 +1113,14 @@ export default function SLODashboard() {
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
               <SloMetricCard
                 title="Taxa de Sucesso"
-                value={`${formatPercent(summary.success_rate, 2)}%`}
+                value={`${formatPercent(summary.success_rate, 2, 'cem')}%`}
                 target={`≥ ${SLO_TARGETS.successRatePct}%`}
                 status={successStatus}
                 icon={Check}
                 current={summary.success_rate}
                 previous={compareSummary?.success_rate}
                 lowerIsBetter={false}
-                formatPrev={(n) => `${formatPercent(n, 2)}%`}
+                formatPrev={(n) => `${formatPercent(n, 2, 'cem')}%`}
                 compareLabel={compareSummary ? `vs ${windowLabel(compareHours)}` : undefined}
               />
               <SloMetricCard
@@ -1149,7 +1149,7 @@ export default function SLODashboard() {
               />
               <SloMetricCard
                 title="Margem de erro usada"
-                value={`${formatPercent(errorBudgetConsumed, 1)}%`}
+                value={`${formatPercent(errorBudgetConsumed, 1, 'cem')}%`}
                 target={`≤ 100%`}
                 status={budgetStatus}
                 icon={AlertTriangle}
@@ -1165,7 +1165,7 @@ export default function SLODashboard() {
                     : undefined
                 }
                 lowerIsBetter
-                formatPrev={(n) => `${formatPercent(n, 1)}%`}
+                formatPrev={(n) => `${formatPercent(n, 1, 'cem')}%`}
                 compareLabel={compareSummary ? `vs ${windowLabel(compareHours)}` : undefined}
               />
             </div>
@@ -1836,7 +1836,7 @@ export default function SLODashboard() {
                         <p
                           className={`text-2xl font-bold tabular-nums mt-1 ${statusColor[coverageStatus]}`}
                         >
-                          {formatPercent(coveragePct, 1)}%
+                          {formatPercent(coveragePct, 1, 'cem')}%
                         </p>
                         <p className="text-meta text-muted-foreground mt-0.5">
                           {bucketsWithData}/{expectedBuckets} janelas horárias com dados
@@ -2098,13 +2098,13 @@ export default function SLODashboard() {
                               <TableCell numeric className="font-semibold">
                                 {formatNumber(curr)}
                                 <span className="ml-1 text-meta font-normal text-muted-foreground">
-                                  ({formatPercent(currPct, 1)}%)
+                                  ({formatPercent(currPct, 1, 'cem')}%)
                                 </span>
                               </TableCell>
                               <TableCell numeric className="text-muted-foreground">
                                 {formatNumber(prev)}
                                 <span className="ml-1 text-meta">
-                                  ({formatPercent(prevPct, 1)}%)
+                                  ({formatPercent(prevPct, 1, 'cem')}%)
                                 </span>
                               </TableCell>
                               <TableCell
@@ -2189,9 +2189,9 @@ export default function SLODashboard() {
                 },
                 {
                   label: 'Taxa de erro (level=error)',
-                  value: `${formatPercent(errorRate, 2)}%`,
+                  value: `${formatPercent(errorRate, 2, 'cem')}%`,
                   prevValue:
-                    cmpErrorRate !== undefined ? `${formatPercent(cmpErrorRate, 2)}%` : undefined,
+                    cmpErrorRate !== undefined ? `${formatPercent(cmpErrorRate, 2, 'cem')}%` : undefined,
                   prevLabel: cmp ? `vs ${windowLabel(compareHours)}` : undefined,
                   trend: trend(errorRate, cmpErrorRate, true),
                   hint: `${summary.error_count} de ${formatNumber(summary.total_traces)} traces. Granularidade por nível (warn/critical/tool) requer extensão do RPC.`,
@@ -2216,8 +2216,8 @@ export default function SLODashboard() {
                 },
                 {
                   label: 'Taxa de sucesso',
-                  value: `${formatPercent(summary.success_rate, 2)}%`,
-                  prevValue: cmp ? `${formatPercent(cmp.success_rate, 2)}%` : undefined,
+                  value: `${formatPercent(summary.success_rate, 2, 'cem')}%`,
+                  prevValue: cmp ? `${formatPercent(cmp.success_rate, 2, 'cem')}%` : undefined,
                   prevLabel: cmp ? `vs ${windowLabel(compareHours)}` : undefined,
                   trend: trend(summary.success_rate, cmp?.success_rate, false),
                   hint: `Alvo SLO ≥ ${SLO_TARGETS.successRatePct}%. Inverte a taxa de erro: 100 − error_rate.`,

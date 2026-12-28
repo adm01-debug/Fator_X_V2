@@ -15,7 +15,7 @@ describe("Partitioning docs route", () => {
       "utf8"
     );
     expect(sidebar).toContain("/docs/partitioning");
-    expect(sidebar).toContain("Playbook Particionamento");
+    expect(sidebar).toContain("Playbook de Particionamento");
   });
 
   it("página de docs existe e tem conteúdo esperado", () => {

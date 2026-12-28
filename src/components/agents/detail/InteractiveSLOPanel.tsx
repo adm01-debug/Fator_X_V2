@@ -194,8 +194,8 @@ export function InteractiveSLOPanel({
       max: 100,
       step: 0.1,
       status: availabilityStatus(effectiveSlo.successRate, targets.availability),
-      valueFmt: (v) => `${formatPercent(v, 2)}`,
-      targetFmt: (v) => `${formatPercent(v, 1)}`,
+      valueFmt: (v) => `${formatPercent(v, 2, 'cem')}`,
+      targetFmt: (v) => `${formatPercent(v, 1, 'cem')}`,
     },
   ];
   const burnStyle = STATUS[burn.status];
@@ -385,11 +385,11 @@ export function InteractiveSLOPanel({
           </div>
           <div className="flex items-baseline gap-2 mb-2">
             <span className="text-xl font-heading font-bold text-foreground tabular-nums">
-              {formatPercent(burn.consumedPct, 0)}
+              {formatPercent(burn.consumedPct, 0, 'cem')}%
             </span>
             <span className="text-meta text-muted-foreground">do budget consumido</span>
             <span className="text-meta text-muted-foreground ml-auto font-mono">
-              {formatPercent(effectiveSlo.errorRate, 2)} / {formatPercent(targets.errorBudget, 1)}
+              {formatPercent(effectiveSlo.errorRate, 2, 'cem')} / {formatPercent(targets.errorBudget, 1, 'cem')}
             </span>
           </div>
           <div className="h-2 bg-secondary/60 rounded-full overflow-hidden mb-3">
@@ -410,7 +410,7 @@ export function InteractiveSLOPanel({
           <div className="pt-2 border-t border-border/50">
             <div className="flex items-center justify-between text-meta text-muted-foreground mb-1.5">
               <span>Meta de erro permitida</span>
-              <span className="font-mono">{formatPercent(targets.errorBudget, 1)}</span>
+              <span className="font-mono">{formatPercent(targets.errorBudget, 1, 'cem')}</span>
             </div>
             <Slider
               value={[targets.errorBudget]}

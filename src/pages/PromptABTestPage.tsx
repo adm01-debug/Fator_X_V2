@@ -115,7 +115,7 @@ export default function PromptABTestPage() {
         <Card>
           <CardContent className="p-4">
             <div className="text-meta text-muted-foreground">Lift do vencedor</div>
-            <div className="text-2xl font-bold">+{formatPercent(lift, 1)}</div>
+            <div className="text-2xl font-bold">+{formatPercent(lift, 1, 'cem')}</div>
           </CardContent>
         </Card>
       </div>
@@ -129,7 +129,7 @@ export default function PromptABTestPage() {
                 Vencedor estatístico: Variante {winner.id}
               </div>
               <div className="text-meta text-muted-foreground mt-0.5">
-                +{formatPercent(lift, 1)} conversão · {confidence}% confiança · p-value &lt; 0.05
+                +{formatPercent(lift, 1, 'cem')} conversão · {confidence}% confiança · p-value &lt; 0.05
               </div>
             </div>
           </div>

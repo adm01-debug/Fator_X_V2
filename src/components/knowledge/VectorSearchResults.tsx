@@ -155,7 +155,7 @@ export function VectorSearchResults({ knowledgeBaseId = null }: Props) {
                             : 'bg-muted text-muted-foreground border border-border/40',
                       )}
                     >
-                      Score: {formatPercent(resultado.similarity * 100, 1)}
+                      Score: {formatPercent(resultado.similarity, 1, 'cem')}%
                     </div>
                     <div className="flex items-center gap-1.5 text-meta font-bold text-muted-foreground uppercase tracking-widest">
                       <FileText className="h-3 w-3" />
