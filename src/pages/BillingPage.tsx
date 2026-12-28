@@ -329,7 +329,7 @@ export default function BillingPage() {
                             <Button
                               variant="ghost"
 
-                              className="w-6 p-0 opacity-0 group-hover:opacity-100"
+                              className="w-6 p-0 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100"
                               size="icon-sm"
                             >
                               <Trash2 className="h-3 w-3 text-destructive" />

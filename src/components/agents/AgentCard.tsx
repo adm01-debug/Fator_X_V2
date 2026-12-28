@@ -149,7 +149,7 @@ export function AgentCard({
             role="button"
             tabIndex={0}
             onKeyDown={handleKeyboardClick}
-            className="opacity-0 group-hover:opacity-100 transition-all"
+            className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 transition-all"
             onClick={(e) => e.stopPropagation()}
           >
             <AgentCardViewer agentId={agent.id} agentName={agent.name} />

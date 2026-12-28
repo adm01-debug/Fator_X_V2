@@ -57,7 +57,7 @@ export function BackButton({ className, to }: BackButtonProps) {
       <ChevronLeft className="h-5 w-5 transition-transform group-hover:-translate-x-0.5" />
       {/* Visual indicator of "Parent" navigation if no history */}
       {window.history.length <= 1 && (
-        <CornerUpLeft className="absolute -top-1 -right-1 h-3 w-3 text-primary opacity-0 group-hover:opacity-100 transition-opacity" />
+        <CornerUpLeft aria-hidden="true" className="absolute -top-1 -right-1 h-3 w-3 text-primary opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity" />
       )}
     </Button>
   );

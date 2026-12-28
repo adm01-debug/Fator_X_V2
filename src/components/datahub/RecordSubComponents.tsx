@@ -142,7 +142,7 @@ export function FieldValue({
                 setEditValue(String(value ?? ''));
                 setEditing(true);
               }}
-              className="opacity-0 group-hover:opacity-100 transition-opacity p-0.5 rounded hover:bg-primary/10 text-muted-foreground hover:text-primary"
+              className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 transition-opacity p-0.5 rounded hover:bg-primary/10 text-muted-foreground hover:text-primary"
             >
               <Pencil className="h-3 w-3" />
             </button>

@@ -94,7 +94,7 @@ export function CanvasesPanel({ notebookId, workspaceId, activeCanvasId, onSelec
                       <button
                         type="button"
                         onClick={(e) => e.stopPropagation()}
-                        className="opacity-0 group-hover:opacity-100 transition text-muted-foreground hover:text-destructive"
+                        className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 transition text-muted-foreground hover:text-destructive"
                         aria-label={`Excluir o canvas ${c.name}`}
                       >
                         <Trash2 className="h-3 w-3" />
