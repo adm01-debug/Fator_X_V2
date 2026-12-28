@@ -23,21 +23,23 @@ import {
   type ModelPricing,
 } from '@/services/costCalculatorService';
 import { Button } from '@/components/ui/button';
+import { toast } from 'sonner';
 
 export function CostCalculatorPanel() {
   const [allPricing, setAllPricing] = useState<ModelPricing[]>([]);
   const [loading, setLoading] = useState(true);
+  const [erro, setErro] = useState<string | null>(null);
 
   useEffect(() => {
-    getAllPricing().then((data) => {
-      setAllPricing(data);
-      setLoading(false);
-    });
+    getAllPricing()
+      .then(setAllPricing)
+      .catch((e: unknown) => setErro(e instanceof Error ? e.message : 'Erro ao ler os preços'))
+      .finally(() => setLoading(false));
   }, []);
 
   const providers = useMemo(() => [...new Set(allPricing.map((p) => p.provider))], [allPricing]);
 
-  const [provider, setProvider] = useState('openai');
+  const [provider, setProvider] = useState('');
   const [model, setModel] = useState('');
   const [inputTokens, setInputTokens] = useState('1000');
   const [outputTokens, setOutputTokens] = useState('500');
@@ -56,7 +58,7 @@ export function CostCalculatorPanel() {
 
   // Sync provider/model when data loads
   useEffect(() => {
-    if (providers.length > 0 && !provider) {
+    if (providers.length > 0 && !providers.includes(provider)) {
       setProvider(providers[0]);
     }
   }, [providers, provider]);
@@ -71,8 +73,10 @@ export function CostCalculatorPanel() {
     try {
       const cost = await calculateCost(provider, m, inp, out);
       setResult(cost);
-    } catch {
-      /* ignore */
+    } catch (e) {
+      toast.error('O custo não foi calculado', {
+        description: e instanceof Error ? e.message : undefined,
+      });
     }
     setCalculating(false);
   };
@@ -86,8 +90,10 @@ export function CostCalculatorPanel() {
         const results = await compareCosts(inp, out);
         setComparison(results);
         setShowComparison(true);
-      } catch {
-        /* ignore */
+      } catch (e) {
+        toast.error('A comparação falhou', {
+          description: e instanceof Error ? e.message : undefined,
+        });
       }
       setComparing(false);
     } else {
@@ -99,6 +105,19 @@ export function CostCalculatorPanel() {
     return (
       <div className="nexus-card h-40 flex items-center justify-center">
         <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  if (erro || allPricing.length === 0) {
+    return (
+      <div
+        className="nexus-card p-6 text-body-sm text-muted-foreground"
+        role={erro ? 'alert' : undefined}
+      >
+        {erro
+          ? `Não foi possível ler a tabela de preços: ${erro}`
+          : 'Nenhum preço de modelo cadastrado; sem ele não há o que calcular.'}
       </div>
     );
   }

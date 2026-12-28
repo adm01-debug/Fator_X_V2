@@ -31,24 +31,20 @@ export function EditKnowledgeBaseDialog({ kb, open, onOpenChange, onUpdated }: E
   const [loading, setLoading] = useState(false);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [vectorDb, setVectorDb] = useState('pgvector');
   const [embeddingModel, setEmbeddingModel] = useState<'text-embedding-3-large' | 'text-embedding-3-small'>('text-embedding-3-large');
-  const [status, setStatus] = useState<'active' | 'inactive' | 'indexing'>('active');
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
     if (kb) {
       setName(kb.name);
       setDescription(kb.description || '');
-      setVectorDb(kb.vector_db || 'pgvector');
       setEmbeddingModel((kb.embedding_model as typeof embeddingModel) || 'text-embedding-3-large');
-      setStatus((kb.status as typeof status) || 'active');
     }
   }, [kb]);
 
   const handleSave = async () => {
     if (!kb) return;
-    const result = editKnowledgeBaseSchema.safeParse({ name, description: description || undefined, embeddingModel, status });
+    const result = editKnowledgeBaseSchema.safeParse({ name, description: description || undefined, embeddingModel, status: 'active' });
     if (!result.success) {
       const fieldErrors: Record<string, string> = {};
       result.error.issues.forEach(i => { fieldErrors[String(i.path[0])] = i.message; });
@@ -90,17 +86,6 @@ export function EditKnowledgeBaseDialog({ kb, open, onOpenChange, onUpdated }: E
             <Label className="text-meta">Descrição</Label>
             <Textarea value={description} onChange={e => setDescription(e.target.value)} className="bg-secondary/50" rows={3} />
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label className="text-meta">Vector DB</Label>
-              <Select value={vectorDb} onValueChange={setVectorDb}>
-                <SelectTrigger className="bg-secondary/50"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="pgvector">pgvector</SelectItem>
-                  <SelectItem value="pinecone">Pinecone</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
             <div className="space-y-1.5">
               <Label className="text-meta">Embedding Model</Label>
               <Select value={embeddingModel} onValueChange={(v) => setEmbeddingModel(v as typeof embeddingModel)}>
@@ -111,18 +96,6 @@ export function EditKnowledgeBaseDialog({ kb, open, onOpenChange, onUpdated }: E
                 </SelectContent>
               </Select>
             </div>
-          </div>
-          <div className="space-y-1.5">
-            <Label className="text-meta">Status</Label>
-            <Select value={status} onValueChange={(v) => setStatus(v as typeof status)}>
-              <SelectTrigger className="bg-secondary/50"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="active">Ativo</SelectItem>
-                <SelectItem value="inactive">Inativo</SelectItem>
-                <SelectItem value="indexing">Indexando</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
           <Button onClick={handleSave} disabled={loading} className="w-full nexus-gradient-bg text-primary-foreground">
             {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
             Salvar Alterações

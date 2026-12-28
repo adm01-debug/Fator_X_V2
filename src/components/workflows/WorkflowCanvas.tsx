@@ -269,7 +269,7 @@ function WorkflowToolbar({
 }
 
 // ═══ Main Canvas ═══
-export function WorkflowCanvas() {
+export function WorkflowCanvas({ onSave }: { onSave: () => void }) {
   const store = useWorkflowStore();
   const canvasRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
@@ -389,10 +389,6 @@ export function WorkflowCanvas() {
     return () => window.removeEventListener('keydown', aoTeclar);
   }, [pendente]);
 
-  const handleSave = useCallback(async () => {
-    store.markClean();
-  }, [store]);
-
   const handleExecute = useCallback(async () => {
     if (store.nodes.length === 0) return;
     const workflowId = store.workflowId;
@@ -431,7 +427,7 @@ export function WorkflowCanvas() {
         name={store.workflowName}
         isDirty={store.isDirty}
         isExecuting={store.isExecuting}
-        onSave={handleSave}
+        onSave={onSave}
         onExecute={handleExecute}
         onClear={handleClear}
       />

@@ -9,7 +9,7 @@ import { toast } from 'sonner';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import {
-  createSchedule, listSchedules, deleteSchedule, updateSchedule, type ScheduleFrequency, type CronSchedule,
+  createSchedule, listSchedules, deleteSchedule, updateSchedule, type CronSchedule,
 } from '@/services/cronSchedulerService';
 
 interface WorkflowSchedulerTabProps {
@@ -53,7 +53,8 @@ export function WorkflowSchedulerTab({ workflows }: WorkflowSchedulerTabProps) {
     try {
       await createSchedule({
         name: `Agendamento: ${wf?.name || 'Workflow'}`,
-        frequency: selCron as ScheduleFrequency,
+        // O banco só aceita as frequências do tipo; as demais vão como expressão cron.
+        frequency: selCron === 'daily' || selCron === 'weekly' ? selCron : 'cron',
         cron_expression: cronInfo.cron,
         timezone: 'America/Sao_Paulo',
         target_type: 'workflow',

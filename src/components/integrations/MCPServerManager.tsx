@@ -2,6 +2,8 @@
  * MCP Server Manager — Registrar, conectar e testar MCP servers.
  * Uses fromTable() since mcp_servers is not in generated types.
  */
+import { carimboDoInquilino } from '@/lib/inquilino';
+import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
 import { fromTable } from '@/lib/supabaseExtended';
@@ -20,6 +22,11 @@ interface MCPServer {
   created_at: string;
 }
 
+function avisar(titulo: string, err: unknown) {
+  logger.error(titulo, err);
+  toast.error(titulo, { description: (err as { message?: string })?.message });
+}
+
 export function MCPServerManager() {
   const [servers, setServers] = useState<MCPServer[]>([]);
   const [loading, setLoading] = useState(true);
@@ -34,12 +41,13 @@ export function MCPServerManager() {
 
   async function loadServers() {
     try {
-      const { data } = await fromTable('mcp_servers')
+      const { data, error } = await fromTable('mcp_servers')
         .select('*')
         .order('created_at', { ascending: false });
+      if (error) throw error;
       setServers((data || []) as unknown as MCPServer[]);
-    } catch {
-      /* table might not exist yet */
+    } catch (err) {
+      avisar('Os servidores MCP não foram lidos', err);
     }
     setLoading(false);
   }
@@ -48,23 +56,28 @@ export function MCPServerManager() {
     if (!newName || !newUrl) return;
     setAdding(true);
     try {
-      await fromTable('mcp_servers').insert({
+      const { error } = await fromTable('mcp_servers').insert({
+        ...(await carimboDoInquilino()),
         name: newName,
         url: newUrl,
         status: 'disconnected',
         tools_discovered: [],
       });
+      if (error) throw error;
       setNewName('');
       setNewUrl('');
       await loadServers();
     } catch (err) {
-      logger.error('Failed to add MCP server:', err);
+      avisar('O servidor MCP não foi cadastrado', err);
     }
     setAdding(false);
   }
 
   async function removeServer(id: string) {
-    await fromTable('mcp_servers').delete().eq('id', id);
+    const { data, error } = await fromTable('mcp_servers').delete().eq('id', id).select('id');
+    if (error || !data?.length) {
+      avisar('O servidor MCP não foi removido', error ?? new Error('Sem permissão'));
+    }
     await loadServers();
   }
 
@@ -74,7 +87,7 @@ export function MCPServerManager() {
       await reconnectMCPServer(id);
       await loadServers();
     } catch (err) {
-      logger.error('Failed to reconnect MCP server:', err);
+      avisar('A reconexão falhou', err);
       await loadServers();
     }
     setReconnectingId(null);

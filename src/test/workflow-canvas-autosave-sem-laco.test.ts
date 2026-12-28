@@ -24,7 +24,7 @@ describe('canvas de workflow — o autosave não pode rearmar sozinho', () => {
   it('o watchValue é serializado por valor, não um literal de objeto', () => {
     expect(FONTE).toMatch(/const watchValue\s*=\s*useMemo\(/);
     expect(FONTE).toMatch(
-      /JSON\.stringify\(\{\s*nodes: canvasNodes, edges: canvasEdges, name: canvasName\s*\}\)/,
+      /JSON\.stringify\(\{\s*nodes, edges, name: workflowName\s*\}\)/,
     );
     // A forma antiga: objeto literal inline passado direto ao hook.
     expect(FONTE).not.toMatch(/useWorkflowAutosave\(\{\s*watchValue: \{/s);

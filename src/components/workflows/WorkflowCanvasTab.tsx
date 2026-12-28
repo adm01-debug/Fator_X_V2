@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -21,52 +21,41 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { InfoHint } from '@/components/shared/InfoHint';
-import {
-  WorkflowCanvas,
-  type CanvasNode,
-  type CanvasEdge,
-} from '@/components/workflows/WorkflowCanvas';
+import { WorkflowCanvas } from '@/components/workflows/WorkflowCanvas';
 import { WorkflowTemplatesGallery } from '@/components/workflows/WorkflowTemplatesGallery';
 import { useWorkflowPersistence } from '@/hooks/use-workflow-persistence';
 import { useWorkflowKeyboard } from '@/hooks/useWorkflowKeyboard';
 import { useWorkflowAutosave } from '@/hooks/useWorkflowAutosave';
+import { useWorkflowStore } from '@/stores/workflowStore';
 import { Save, FolderOpen, Loader2, CheckCircle, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
-const defaultCanvasNodes: CanvasNode[] = [
-  { id: 'n1', type: 'planner', position: { x: 60, y: 80 }, data: { label: 'Planner' } },
-  { id: 'n2', type: 'researcher', position: { x: 300, y: 40 }, data: { label: 'Researcher' } },
-  { id: 'n3', type: 'retriever', position: { x: 300, y: 180 }, data: { label: 'Retriever' } },
-  { id: 'n4', type: 'critic', position: { x: 540, y: 110 }, data: { label: 'Critic' } },
-  { id: 'n5', type: 'executor', position: { x: 760, y: 110 }, data: { label: 'Executor' } },
-];
-
-const defaultCanvasEdges: CanvasEdge[] = [
-  { id: 'e1', source: 'n1', target: 'n2' },
-  { id: 'e2', source: 'n1', target: 'n3' },
-  { id: 'e3', source: 'n2', target: 'n4' },
-  { id: 'e4', source: 'n3', target: 'n4' },
-  { id: 'e5', source: 'n4', target: 'n5' },
-];
-
 export function WorkflowCanvasTab() {
-  const [canvasNodes, setCanvasNodes] = useState<CanvasNode[]>(defaultCanvasNodes);
-  const [canvasEdges, setCanvasEdges] = useState<CanvasEdge[]>(defaultCanvasEdges);
-  const [canvasName, setCanvasName] = useState('Meu Pipeline');
+  // O desenho mora no store do canvas. Esta aba guardava uma cópia própria, com um pipeline de
+  // exemplo, e era ela que o "Salvar" gravava.
+  const { nodes, edges, workflowId, workflowName } = useWorkflowStore();
   const persistence = useWorkflowPersistence();
-
-  const { saveCanvas, setSelectedId, selectedId } = persistence;
+  const { saveCanvas, setSelectedId } = persistence;
 
   const handleSave = useCallback(
     async (opcoes?: { silencioso?: boolean }) => {
-      if (!canvasName.trim()) {
+      if (!workflowName.trim()) {
         toast.error('Nome é obrigatório');
         return;
       }
-      const id = await saveCanvas(canvasName, canvasNodes, canvasEdges, selectedId, opcoes);
-      if (id) setSelectedId(id);
+      const id = await saveCanvas(workflowName, nodes, edges, workflowId, opcoes);
+      if (!id) return;
+      setSelectedId(id);
+      // Quem editou ou limpou enquanto gravava continua com alteração pendente.
+      useWorkflowStore.setState((s) =>
+        s.nodes === nodes && s.edges === edges && s.workflowName === workflowName
+          ? { workflowId: id, isDirty: false }
+          : s.nodes.length > 0
+            ? { workflowId: id }
+            : {},
+      );
     },
-    [canvasName, canvasNodes, canvasEdges, selectedId, saveCanvas, setSelectedId],
+    [workflowName, nodes, edges, workflowId, saveCanvas, setSelectedId],
   );
 
   useWorkflowKeyboard({ onSave: handleSave });
@@ -79,51 +68,45 @@ export function WorkflowCanvasTab() {
   // entao `useMemo` com eles nas deps nao estabilizaria nada — a string compara por
   // valor e corta o laco na raiz.
   const watchValue = useMemo(
-    () => JSON.stringify({ nodes: canvasNodes, edges: canvasEdges, name: canvasName }),
-    [canvasNodes, canvasEdges, canvasName],
+    () => JSON.stringify({ nodes, edges, name: workflowName }),
+    [nodes, edges, workflowName],
   );
 
   const { lastSavedAt: autosavedAt, isSaving: autoSaving } = useWorkflowAutosave({
     watchValue,
-    enabled: !!persistence.selectedId,
+    enabled: !!workflowId,
     delay: 3000,
     onSave: useCallback(() => handleSave({ silencioso: true }), [handleSave]),
   });
 
-  const handleLoad = async (workflowId: string) => {
-    const data = await persistence.loadCanvas(workflowId);
-    if (data) {
-      setCanvasNodes(data.nodes);
-      setCanvasEdges(data.edges);
-      const wf = persistence.workflows.find((w) => w.id === workflowId);
-      if (wf) setCanvasName(wf.name);
-      persistence.setSelectedId(workflowId);
-      toast.success('Canvas carregado!');
-    }
+  const handleLoad = async (id: string) => {
+    const data = await persistence.loadCanvas(id);
+    if (!data) return;
+    const nome = persistence.workflows.find((w) => w.id === id)?.name ?? workflowName;
+    useWorkflowStore.getState().setWorkflow(id, nome, data.nodes, data.edges);
+    setSelectedId(id);
+    toast.success('Canvas carregado!');
   };
 
   const handleDeleteWorkflow = async () => {
-    if (!persistence.selectedId) return;
-    const ok = await persistence.deleteCanvas(persistence.selectedId);
-    if (ok) {
-      setCanvasNodes(defaultCanvasNodes);
-      setCanvasEdges(defaultCanvasEdges);
-      setCanvasName('Meu Pipeline');
-    }
+    if (!workflowId) return;
+    if (await persistence.deleteCanvas(workflowId)) useWorkflowStore.getState().reset();
   };
 
   return (
     <div className="space-y-4">
       <InfoHint title="Canvas de Orquestração">
         Para ligar dois blocos, clique no ponto de baixo do bloco de origem e depois no ponto de
-        cima do bloco de destino (Esc cancela). Clique numa linha para removê-la. Salve seu
-        pipeline no banco de dados para reutilizá-lo.
+        cima do bloco de destino (Esc cancela). Clique numa linha para removê-la. Salve seu pipeline
+        no banco de dados para reutilizá-lo.
       </InfoHint>
 
       <div className="flex items-center gap-3 flex-wrap">
         <Input
-          value={canvasName}
-          onChange={(e) => setCanvasName(e.target.value)}
+          value={workflowName}
+          onChange={(e) =>
+            useWorkflowStore.setState({ workflowName: e.target.value, isDirty: true })
+          }
           placeholder="Nome do pipeline"
           className="max-w-[220px] bg-secondary/50 text-body-sm"
         />
@@ -139,9 +122,9 @@ export function WorkflowCanvasTab() {
           ) : (
             <Save className="h-3.5 w-3.5" />
           )}
-          {persistence.selectedId ? 'Atualizar' : 'Salvar'}
+          {workflowId ? 'Atualizar' : 'Salvar'}
         </Button>
-        {persistence.selectedId && (
+        {workflowId && (
           <span className="text-meta text-muted-foreground flex items-center gap-1">
             {autoSaving ? (
               <>
@@ -171,7 +154,7 @@ export function WorkflowCanvasTab() {
         )}
 
         {persistence.workflows.length > 0 && (
-          <Select onValueChange={handleLoad} value={persistence.selectedId ?? undefined}>
+          <Select onValueChange={handleLoad} value={workflowId ?? ''}>
             <SelectTrigger className="max-w-[220px] text-body-sm">
               <FolderOpen className="h-3.5 w-3.5 mr-1.5 shrink-0" />
               <SelectValue placeholder="Carregar workflow..." />
@@ -186,7 +169,7 @@ export function WorkflowCanvasTab() {
           </Select>
         )}
 
-        {persistence.selectedId && (
+        {workflowId && (
           <>
             <Badge variant="outline" className="text-meta border-primary/30 text-primary">
               Salvo no banco
@@ -224,7 +207,7 @@ export function WorkflowCanvasTab() {
         )}
       </div>
 
-      <WorkflowCanvas />
+      <WorkflowCanvas onSave={() => void handleSave()} />
     </div>
   );
 }

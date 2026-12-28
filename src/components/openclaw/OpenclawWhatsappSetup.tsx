@@ -38,6 +38,8 @@ export function OpenclawWhatsappSetup() {
   const [savingAutomation, setSavingAutomation] = useState(false);
 
   const timerRef = useRef<number | null>(null);
+  // O ciclo de consulta relê o estado a cada volta; pelo valor da renderização ele parava na primeira.
+  const statusRef = useRef<UiStatus>('idle');
   const startedAtRef = useRef<number | null>(null);
   const mountedRef = useRef(true);
 
@@ -85,14 +87,16 @@ export function OpenclawWhatsappSetup() {
     if (!instanceName.trim()) return;
     setSavingAutomation(true);
     try {
-      const { error: updErr } = await supabaseExternal
+      const { data: gravadas, error: updErr } = await supabaseExternal
         .from('openclaw_whatsapp_instances')
         .update({
           agent_id: selectedAgentId || null,
           auto_reply: autoReply,
         })
-        .eq('instance_name', instanceName.trim());
+        .eq('instance_name', instanceName.trim())
+        .select('id');
       if (updErr) throw updErr;
+      if (!gravadas?.length) throw new Error('Instância não encontrada. Pareie o WhatsApp antes.');
       toast.success('Automação atualizada.');
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Falha ao salvar automação';
@@ -103,29 +107,34 @@ export function OpenclawWhatsappSetup() {
     }
   }, [autoReply, instanceName, selectedAgentId]);
 
+  const mudarStatus = useCallback((s: UiStatus) => {
+    statusRef.current = s;
+    setUiStatus(s);
+  }, []);
+
   const applyResult = useCallback((res: WhatsappPairResult | undefined) => {
     if (!mountedRef.current || !res) return;
     if (res.qr_code !== undefined) setQrCode(res.qr_code ?? null);
     if (res.phone_number) setPhone(res.phone_number);
     const s = res.status ?? 'pending';
-    if (s === 'connected') setUiStatus('connected');
-    else if (s === 'expired' || s === 'error') setUiStatus(s);
-    else setUiStatus('pending');
-  }, []);
+    if (s === 'connected') mudarStatus('connected');
+    else if (s === 'expired' || s === 'error') mudarStatus(s);
+    else mudarStatus('pending');
+  }, [mudarStatus]);
 
   const scheduleNext = useCallback(
     (name: string) => {
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-      const interval = uiStatus === 'connected' ? CONNECTED_INTERVAL_MS : PENDING_INTERVAL_MS;
+      const interval = statusRef.current === 'connected' ? CONNECTED_INTERVAL_MS : PENDING_INTERVAL_MS;
       timerRef.current = window.setTimeout(async () => {
         if (!mountedRef.current) return;
         // Timeout de pareamento
         if (
-          uiStatus === 'pending' &&
+          statusRef.current === 'pending' &&
           startedAtRef.current !== null &&
           Date.now() - startedAtRef.current > PAIRING_TIMEOUT_MS
         ) {
-          setUiStatus('expired');
+          mudarStatus('expired');
           return;
         }
         try {
@@ -134,15 +143,15 @@ export function OpenclawWhatsappSetup() {
         } catch (err) {
           if (!mountedRef.current) return;
           setError(err instanceof Error ? err.message : 'Falha ao consultar status');
-          setUiStatus('error');
+          mudarStatus('error');
           return;
         }
-        if (mountedRef.current && (uiStatus === 'pending' || uiStatus === 'connected')) {
+        if (mountedRef.current && (statusRef.current === 'pending' || statusRef.current === 'connected')) {
           scheduleNext(name);
         }
       }, interval);
     },
-    [applyResult, uiStatus],
+    [applyResult, mudarStatus],
   );
 
   const handlePair = useCallback(async () => {
@@ -158,17 +167,16 @@ export function OpenclawWhatsappSetup() {
     try {
       const r = await pairWhatsapp(instanceName.trim());
       applyResult(r.data);
-      setUiStatus((prev) => (prev === 'connected' || prev === 'error' ? prev : 'pending'));
       scheduleNext(instanceName.trim());
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Falha ao iniciar pareamento';
       setError(msg);
-      setUiStatus('error');
+      mudarStatus('error');
       toast.error(msg);
     } finally {
       setStarting(false);
     }
-  }, [applyResult, instanceName, scheduleNext]);
+  }, [applyResult, instanceName, mudarStatus, scheduleNext]);
 
   const badge = (() => {
     switch (uiStatus) {

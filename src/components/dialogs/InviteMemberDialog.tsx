@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -41,12 +41,17 @@ export function InviteMemberDialog({ onInvited }: InviteMemberDialogProps) {
         name: result.data.name,
         role: result.data.role,
       });
-      toast.success(`Convite enviado para ${result.data.email}!`);
+      toast.success(`${result.data.email} agora faz parte do workspace`);
       setOpen(false);
       setEmail(''); setName('');
       onInvited?.();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao convidar');
+      const motivo = (e as { message?: string })?.message ?? '';
+      toast.error('O membro não foi adicionado', {
+        description: motivo.includes('existing account')
+          ? 'Este e-mail ainda não tem conta no Fator X. A pessoa precisa entrar uma vez antes.'
+          : motivo || undefined,
+      });
     } finally {
       setLoading(false);
     }
@@ -56,12 +61,15 @@ export function InviteMemberDialog({ onInvited }: InviteMemberDialogProps) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button className="nexus-gradient-bg text-primary-foreground gap-2 hover:opacity-90">
-          <UserPlus className="h-4 w-4" /> Convidar
+          <UserPlus className="h-4 w-4" /> Adicionar membro
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[420px]">
         <DialogHeader>
-          <DialogTitle>Convidar Membro</DialogTitle>
+          <DialogTitle>Adicionar membro</DialogTitle>
+          <DialogDescription>
+            A pessoa precisa já ter conta no Fator X. Nenhum e-mail é enviado.
+          </DialogDescription>
         </DialogHeader>
         <div className="space-y-4 mt-2">
           <div className="space-y-1.5">

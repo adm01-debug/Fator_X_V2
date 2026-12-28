@@ -68,10 +68,15 @@ function InnerCanvas({ canvasId, notebookId }: Props) {
   const rfRef = useRef<ReactFlowInstance | null>(null);
   const dirtyRef = useRef(false);
   const savingRef = useRef(false);
+  const hidratadoRef = useRef<string | null>(null);
+  const [pendente, setPendente] = useState(0);
 
   // Hidrata do servidor
   useEffect(() => {
     if (!canvas) return;
+    // A resposta do próprio autosave volta por aqui: com edição pendente, vale o que está na tela.
+    if (hidratadoRef.current === canvas.id && (dirtyRef.current || savingRef.current)) return;
+    hidratadoRef.current = canvas.id;
     setName(canvas.name);
     setNodes(
       (canvas.nodes ?? []).map((n) => ({
@@ -98,6 +103,7 @@ function InnerCanvas({ canvasId, notebookId }: Props) {
   const persist = useCallback(async () => {
     if (!canvas || savingRef.current) return;
     savingRef.current = true;
+    dirtyRef.current = false;
     try {
       const nodesPayload: CanvasNodeData[] = nodes.map((n) => ({
         id: n.id,
@@ -121,8 +127,10 @@ function InnerCanvas({ canvasId, notebookId }: Props) {
         id: canvas.id,
         patch: { name, nodes: nodesPayload, edges: edgesPayload, viewport },
       });
-      dirtyRef.current = false;
+      // Edição feita durante a gravação: agenda mais uma. Na falha não, para não repetir sem fim.
+      if (dirtyRef.current) setPendente((n) => n + 1);
     } catch (err) {
+      dirtyRef.current = true;
       toast.error(err instanceof Error ? err.message : "Falha ao salvar canvas");
     } finally {
       savingRef.current = false;
@@ -135,7 +143,7 @@ function InnerCanvas({ canvasId, notebookId }: Props) {
     if (!dirtyRef.current) return;
     const t = setTimeout(() => { void persist(); }, AUTOSAVE_MS);
     return () => clearTimeout(t);
-  }, [canvas, nodes, edges, viewport, name, persist]);
+  }, [canvas, nodes, edges, viewport, name, persist, pendente]);
 
   const markDirty = () => { dirtyRef.current = true; };
 

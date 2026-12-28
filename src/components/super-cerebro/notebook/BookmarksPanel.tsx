@@ -17,7 +17,8 @@ interface Props {
 export function BookmarksPanel({ onOpenNote }: Props) {
   const activeNotebookId = useCerebroStore((s) => s.activeNotebookId);
   const setActiveNote = useCerebroStore((s) => s.setActiveNote);
-  const { data: notes = [] } = useNotes(activeNotebookId);
+  const { data, isSuccess, isError } = useNotes(activeNotebookId);
+  const notes = useMemo(() => data ?? [], [data]);
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
@@ -31,19 +32,28 @@ export function BookmarksPanel({ onOpenNote }: Props) {
   }, []);
 
   const items = useMemo(() => {
-    if (!activeNotebookId) return [];
+    // Sem a lista de notas lida, "nota que não existe mais" seriam todas: os favoritos sumiam.
+    if (!activeNotebookId || !isSuccess) return [];
     const validIds = new Set(notes.map((n) => n.id));
     const ids = pruneBookmarks(activeNotebookId, validIds);
     return ids
       .map((id) => notes.find((n) => n.id === id))
       .filter((n): n is (typeof notes)[number] => Boolean(n));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeNotebookId, notes, tick]);
+  }, [activeNotebookId, notes, isSuccess, tick]);
 
   if (!activeNotebookId) {
     return (
       <Card className="p-6 text-body-sm text-muted-foreground">
         Selecione um notebook para ver seus favoritos.
+      </Card>
+    );
+  }
+
+  if (!isSuccess) {
+    return (
+      <Card className="p-6 text-body-sm text-muted-foreground" role={isError ? "alert" : undefined}>
+        {isError ? "Não foi possível ler as notas. Seus favoritos continuam guardados." : "Carregando favoritos…"}
       </Card>
     );
   }
