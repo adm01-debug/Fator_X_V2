@@ -12,12 +12,16 @@
 --   1. venda gera crédito só em pedido.formalizado, lendo os campos do contrato v2 (antes lia nomes
 --      que o evento não traz, e nunca creditaria), sobre a mesma base da comissão: a venda sem frete;
 --   2. item cancelado ou com a quantidade alterada acerta o crédito para menos ou para mais, uma vez só.
---      Para menos, só até o saldo existente: o que já foi gasto é perdoado, sem dívida;
+--      Para menos, só até o saldo existente: o que já foi gasto é perdoado, sem dívida, e não volta como
+--      crédito novo se a quantidade subir de novo;
 --   3. quem não tem vínculo ativo com o DP, inclusive desligado, não usa quando a carteira vale;
 --   4. papéis próprios: gestor_ti muda tudo; gestor_venda só a regra de venda. Quem concede o papel é
 --      o administrador da plataforma, com histórico;
 --   5. rotina sem pessoa tem carteira própria, com cota definida pelo gestor_ti;
---   6. pedido de mais crédito avisa o gestor_ti; ninguém decide o próprio pedido;
+--   6. quem se beneficia nunca decide: nem o próprio pedido, nem a própria cota, nem o próprio ajuste. Quem
+--      recebe crédito por venda não muda os valores da venda, e quem os definiu recebe pelos anteriores. Quem
+--      deu o papel de gestor a alguém não define a cota dessa pessoa. Papel que mudou há menos de 7 dias fica
+--      no registro e avisa o dono;
 --   7. o histórico não se altera nem se apaga; correção é lançamento novo, com autor e motivo;
 --   8. portas para os outros sistemas: ia_creditos_autorizar e ia_creditos_registrar (só servidor).
 --
@@ -1201,14 +1205,16 @@ BEGIN
           ('closer', v_ids->>'dp_colaborador_id'), ('sdr', v_ids->>'dp_sdr_colaborador_id')) AS t(papel, pessoa)
       LOOP
         CONTINUE WHEN COALESCE(r.pessoa, '') = '' OR r.pessoa LIKE 'rotina:%';
-        -- Para quem definiu os valores de venda, valem os últimos definidos por outra pessoa.
-        SELECT * INTO v_regra FROM public.ia_credito_regra g
-         WHERE g.venda_por IS NULL OR g.venda_por NOT IN (SELECT public.ia_credito_logins_da_carteira(r.pessoa))
-         ORDER BY g.criado_em DESC LIMIT 1;
-        CONTINUE WHEN NOT FOUND OR v_regra.venda_x_reais <= 0;
-        v_cheio := floor(v_valor / v_regra.venda_x_reais
-          * CASE r.papel WHEN 'closer' THEN v_regra.venda_closer_tokens ELSE v_regra.venda_sdr_tokens END)::bigint;
-        CONTINUE WHEN v_cheio <= 0;
+        -- Vale o menor entre os valores em vigor e os últimos definidos por outra pessoa. Sem estes, não há crédito.
+        SELECT CASE WHEN count(*) = 2 THEN min(CASE WHEN g.venda_x_reais > 0 THEN floor(v_valor / g.venda_x_reais
+                 * CASE r.papel WHEN 'closer' THEN g.venda_closer_tokens ELSE g.venda_sdr_tokens END) ELSE 0 END) END::bigint
+          INTO v_cheio
+          FROM ((SELECT * FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1)
+                UNION ALL
+                (SELECT * FROM public.ia_credito_regra o
+                  WHERE o.venda_por IS NULL OR o.venda_por NOT IN (SELECT public.ia_credito_logins_da_carteira(r.pessoa))
+                  ORDER BY o.criado_em DESC LIMIT 1)) g;
+        CONTINUE WHEN COALESCE(v_cheio, 0) <= 0;
         v_tokens := floor(v_cheio * v_fracao)::bigint;
         -- O crédito é da pessoa mesmo que o evento dela ainda não tenha chegado do DP.
         INSERT INTO public.ia_credito_colaborador (dp_colaborador_id, identificado_por, origem_evento_id)
@@ -1415,7 +1421,7 @@ BEGIN
         JOIN public.ia_credito_colaborador c ON c.dp_colaborador_id = p.dp_colaborador_id), '[]'::jsonb),
     -- Quem, quando, antes e depois: 'antes' traz só os campos que a mudança alterou.
     'historico_regras', COALESCE((SELECT jsonb_agg(
-        (h.linha - 'criado_por') || jsonb_build_object(
+        (h.linha - 'criado_por' - 'venda_por') || jsonb_build_object(
           'por', (SELECT email FROM auth.users WHERE id = (h.linha->>'criado_por')::uuid),
           'antes', (SELECT jsonb_object_agg(a.key, a.value) FROM jsonb_each(h.anterior) a
                      WHERE a.key NOT IN ('id', 'criado_em', 'criado_por', 'motivo', 'venda_por')
