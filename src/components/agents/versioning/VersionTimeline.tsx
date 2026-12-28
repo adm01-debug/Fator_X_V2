@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import type { AgentVersion } from '@/services/agentsService';
+import { formatRelative } from '@/lib/format';
 
 interface Props {
   versions: AgentVersion[];
@@ -19,16 +20,7 @@ interface Props {
   agentId: string;
 }
 
-function formatWhen(iso: string): string {
-  const d = new Date(iso);
-  const now = new Date();
-  const diff = (now.getTime() - d.getTime()) / 1000;
-  if (diff < 60) return 'agora';
-  if (diff < 3600) return `${Math.floor(diff / 60)}min`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)}h`;
-  if (diff < 86400 * 7) return `${Math.floor(diff / 86400)}d`;
-  return d.toLocaleDateString('pt-BR');
-}
+const formatWhen = (iso: string): string => formatRelative(iso);
 
 export function VersionTimeline({
   versions,

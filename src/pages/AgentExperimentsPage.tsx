@@ -37,6 +37,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAgents } from '@/hooks/use-data';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { EmptyState } from '@/components/shared/EmptyState';
+import { formatMoney } from '@/lib/format';
 import {
   useExperiments,
   useExperimentRuns,
@@ -70,7 +71,7 @@ function statusBadge(status: ExperimentStatus) {
 }
 
 function fmtUsd(v: number) {
-  return `$${v.toFixed(4)}`;
+  return formatMoney(v, 'USD', 4);
 }
 
 function fmtMs(v: number) {

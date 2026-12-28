@@ -34,6 +34,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { formatMoney } from '@/lib/format';
 
 type Payout = {
   id: string;
@@ -48,7 +49,7 @@ type Payout = {
 };
 
 function formatBRL(cents: number) {
-  return (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  return formatMoney(cents / 100, 'BRL');
 }
 
 function statusBadge(s: Payout['status']) {

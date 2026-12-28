@@ -31,6 +31,7 @@ import { AlertTriangle, DollarSign, Plus, Trash2, TrendingUp } from 'lucide-reac
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { formatMoney } from '@/lib/format';
 
 interface Budget {
   id: string;
@@ -66,8 +67,7 @@ interface WorkspaceBudget {
   notify_emails: string[] | null;
 }
 
-const fmtUsd = (n: number) =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(n ?? 0);
+const fmtUsd = (n: number) => formatMoney(n ?? 0, 'USD');
 
 export default function BudgetsPage() {
   const qc = useQueryClient();
