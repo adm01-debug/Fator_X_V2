@@ -88,7 +88,7 @@ export function PromptHistoryPanel({ prompt, type, onRestore }: Props) {
 
   const lastSavedLabel = useMemo(() => {
     if (snapshots.length === 0) return null;
-    return legacyFormatRelative(snapshots[0].savedAt);
+    return formatRelative(snapshots[0].savedAt);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: run-on-mount/derived deps; adding unstable deps would loop
   }, [snapshots, justSavedAt]);
 
@@ -176,7 +176,7 @@ export function PromptHistoryPanel({ prompt, type, onRestore }: Props) {
                             className="text-meta text-muted-foreground"
                             title={formatAbsolute(s.savedAt)}
                           >
-                            {legacyFormatRelative(s.savedAt)} · {formatAbsolute(s.savedAt)}
+                            {formatRelative(s.savedAt)} · {formatAbsolute(s.savedAt)}
                           </span>
                         </div>
                         <p className="text-meta text-muted-foreground mt-0.5 truncate font-mono">

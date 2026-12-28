@@ -578,7 +578,7 @@ export function DraftRecoveryBanner({
               Rascunho encontrado
             </h3>
             <p className="text-meta text-muted-foreground mt-0.5">
-              Você começou um agente {legacyFormatRelative(only.savedAt)}. Renomeie ou continue de onde
+              Você começou um agente {formatRelative(only.savedAt)}. Renomeie ou continue de onde
               parou.
             </p>
             <div className="mt-2">
@@ -739,7 +739,7 @@ export function DraftRecoveryBanner({
                   )}
                   <span className="text-meta text-muted-foreground">·</span>
                   <span className="text-meta text-muted-foreground">
-                    {legacyFormatRelative(d.savedAt)}
+                    {formatRelative(d.savedAt)}
                   </span>
                   {d.restorable === false && (
                     <span

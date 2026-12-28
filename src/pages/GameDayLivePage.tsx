@@ -168,7 +168,7 @@ export default function GameDayLivePage() {
         score: score[0],
         retrospective,
       });
-      toast.success(`Scorecard gerado — MTTR: ${legacyFormatDuration(result.mttr_seconds)}`);
+      toast.success(`Scorecard gerado — MTTR: ${formatDuration(result.mttr_seconds)}`);
       setCompleteOpen(false);
       loadAll();
     } catch (e) {
@@ -246,7 +246,7 @@ export default function GameDayLivePage() {
                   Tempo decorrido
                 </p>
                 <p className="text-3xl font-bold tabular-nums font-mono">
-                  {legacyFormatDuration(elapsedSeconds)}
+                  {formatDuration(elapsedSeconds)}
                 </p>
               </div>
             </div>
@@ -267,13 +267,13 @@ export default function GameDayLivePage() {
             <div>
               <p className="text-meta text-muted-foreground uppercase">MTTR</p>
               <p className="text-2xl font-bold tabular-nums">
-                {legacyFormatDuration(scorecard.mttr_seconds)}
+                {formatDuration(scorecard.mttr_seconds)}
               </p>
             </div>
             <div>
               <p className="text-meta text-muted-foreground uppercase">MTTD</p>
               <p className="text-2xl font-bold tabular-nums">
-                {legacyFormatDuration(scorecard.mttd_seconds)}
+                {formatDuration(scorecard.mttd_seconds)}
               </p>
             </div>
             <div>

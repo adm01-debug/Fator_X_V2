@@ -18,6 +18,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { History, Copy, ExternalLink, Trash2, Check } from 'lucide-react';
 import { toast } from 'sonner';
 import type { DrilldownAuditEntry } from '@/lib/slo/useDrilldownAuditLog';
+import { formatDateTimeCompact } from '@/lib/format';
 
 interface DrilldownAuditPanelProps {
   entries: DrilldownAuditEntry[];
@@ -145,7 +146,7 @@ export function DrilldownAuditPanel({ entries, onClear }: DrilldownAuditPanelPro
                         dateTime={entry.ts}
                         title={formatDateTimeCompact(new Date(entry.ts))}
                       >
-                        {legacyFormatRelative(entry.ts)}
+                        {formatRelative(entry.ts)}
                       </time>
                       <span className="text-meta text-muted-foreground/70 font-mono">
                         {new Date(entry.ts).toLocaleTimeString('pt-BR', {

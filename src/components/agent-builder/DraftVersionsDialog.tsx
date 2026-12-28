@@ -279,7 +279,7 @@ export function DraftVersionsDialog({ open, onOpenChange }: DraftVersionsDialogP
                         </Badge>
                       </div>
                       <p className="text-meta text-muted-foreground mt-0.5">
-                        {d.agentName} · {legacyFormatRelative(d.createdAt)}
+                        {d.agentName} · {formatRelative(d.createdAt)}
                       </p>
                       {d.note && (
                         <p className="text-meta text-muted-foreground mt-1 line-clamp-2">

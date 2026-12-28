@@ -333,7 +333,7 @@ export function summarizeHumanReclassification(
   // para que "metade antiga" e "metade recente" sejam de fato temporais.
   const datadas = decisions
     .filter(
-      export function formatDuration(d) => d.decidedAtMs !== null && (d.verdict === 'corrigido' || d.verdict === 'confirmado'),
+      (d) => d.decidedAtMs !== null && (d.verdict === 'corrigido' || d.verdict === 'confirmado'),
     )
     .sort((a, b) => (a.decidedAtMs as number) - (b.decidedAtMs as number));
 
@@ -537,7 +537,7 @@ export function pct(value: number | null, digits = 0): string {
 }
 
 /** Formata duração em ms para leitura humana curta. */
-(ms: number | null): string {
+export function formatDuration(ms: number | null): string {
   if (ms === null || !Number.isFinite(ms) || ms <= 0) return '—';
   if (ms < 1000) return `${Math.round(ms)} ms`;
   const s = ms / 1000;

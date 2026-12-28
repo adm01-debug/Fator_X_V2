@@ -32,7 +32,6 @@ import {
   TableHead,
   TableCell,
 } from '@/components/ui/table';
-import { formatNumber } from '@/lib/format';
 
 interface Props {
   agentId: string;

@@ -45,7 +45,6 @@ import type { ViolationDay } from './agentMetricsHelpers';
 import { generateSLOReportPdf } from './sloReportPdf';
 import { buildTimelineCsv, downloadCsv } from './sloTimelineCsv';
 import { toast } from 'sonner';
-import { formatNumber } from '@/lib/format';
 type EvalWindowKey = '1h' | '6h' | '24h' | '7d' | '14d' | '30d';
 const EVAL_WINDOWS: Array<{ key: EvalWindowKey; label: string; ms: number; buckets: number }> = [
   { key: '1h', label: '1h', ms: 60 * 60 * 1000, buckets: 12 },

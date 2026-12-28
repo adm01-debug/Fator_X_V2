@@ -69,7 +69,6 @@ import {
 } from '@/services/bcpService';
 import { MetricCard } from '@/components/shared/MetricCard';
 import { PageHeader } from '@/components/shared/PageHeader';
-import { formatDateTimeCompact, formatDuration } from '@/lib/format';
 
 const tierBadgeClass = (t: BcpCriticality) =>
   ({
@@ -845,7 +844,7 @@ export default function BCPPage() {
                                   </Badge>
                                 </div>
                                 <span className="text-meta text-muted-foreground">
-                                  {formatDateTimeCompact(new Date(t.executed_at))}
+                                  {new Date(t.executed_at).toLocaleString('pt-BR')}
                                 </span>
                               </div>
                               <p className="text-body-sm">{t.scenario}</p>

@@ -467,7 +467,7 @@ export function WorkflowTimeTravelPanel({
               <div>
                 <p className="text-meta text-muted-foreground">Duração</p>
                 <p className="text-body-sm font-medium text-foreground">
-                  {legacyFormatDuration(totalDuration)}
+                  {formatDuration(totalDuration)}
                 </p>
               </div>
             </div>
@@ -644,7 +644,7 @@ export function WorkflowTimeTravelPanel({
                         <span>·</span>
                         <span>{formatTokens(entry.tokens_used)} tokens</span>
                         <span>·</span>
-                        <span>{legacyFormatDuration(entry.duration_ms)}</span>
+                        <span>{formatDuration(entry.duration_ms)}</span>
                       </div>
 
                       {/* Error message */}

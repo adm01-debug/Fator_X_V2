@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
 import { applyTemplate, formatDate, todayIso } from "@/lib/templateEngine";
-import { formatDate } from '@/lib/format';
 
 describe("templateEngine", () => {
   const fixed = new Date(2026, 6, 23, 9, 5); // 23 jul 2026, quinta

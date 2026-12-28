@@ -62,7 +62,7 @@ export function buildCalibrationCsv(items: readonly ThresholdCalibration[]): str
   for (const item of items) {
     linhas.push(
       [
-        escapeCell(legacyFormatDate(item.at)),
+        escapeCell(formatDate(item.at)),
         escapeCell(CALIBRATION_SCALE_LABEL[item.scale]),
         escapeCell(formatRatio(item.from)),
         escapeCell(formatRatio(item.to)),

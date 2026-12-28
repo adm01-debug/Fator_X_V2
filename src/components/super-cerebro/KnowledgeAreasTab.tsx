@@ -199,7 +199,7 @@ export function KnowledgeAreasTab() {
                   </Badge>
                   <div className="flex items-center gap-1 text-meta text-muted-foreground">
                     <Clock className="h-2.5 w-2.5" />
-                    {legacyFormatRelative(s?.last_updated_at ?? null)}
+                    {formatRelative(s?.last_updated_at ?? null)}
                   </div>
                 </div>
                 {!populated && (

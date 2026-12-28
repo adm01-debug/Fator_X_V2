@@ -37,6 +37,7 @@ import { toast } from 'sonner';
 import { restoreAgentVersion, type AgentVersion } from '@/services/agentsService';
 import { summarizeRestoreOptions } from './restoreHelpers';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { formatDateTimeLong } from '@/lib/format';
 
 /**
  * Fallback: busca uma versão específica do agente direto do servidor.
@@ -108,7 +109,7 @@ function extractRestoreMeta(v: AgentVersion): RestoreMetadata | null {
   };
 }
 
- export const formatDate = (iso: string): string => formatDateTimeLong(iso);
+const formatDate = (iso: string): string => formatDateTimeLong(iso);
 
 const FIELD_LABELS = {
   copyPrompt: 'Prompt + missão',
@@ -420,7 +421,7 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
                 <div className="flex items-center gap-1 text-meta text-muted-foreground">
                   <Clock className="h-2.5 w-2.5" aria-hidden />
                   <time dateTime={entry.meta.restored_at}>
-                    {legacyFormatDate(entry.meta.restored_at)}
+                    {formatDate(entry.meta.restored_at)}
                   </time>
                 </div>
               </div>

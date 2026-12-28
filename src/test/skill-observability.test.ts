@@ -16,7 +16,6 @@ import {
 } from '@/lib/skills/observability';
 import type { ClassificationDecision } from '@/lib/skills/classificationEfficacy';
 import type { ThresholdCalibration } from '@/lib/skills/thresholdCalibration';
-import { formatDuration } from '@/lib/format';
 
 const NOW = new Date('2026-07-28T12:00:00.000Z');
 const diasAtras = (d: number) => new Date(NOW.getTime() - d * 86_400_000).toISOString();

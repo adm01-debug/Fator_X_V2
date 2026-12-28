@@ -21,6 +21,7 @@ import {
   TableCell,
 } from '@/components/ui/table';
 import { logger } from '@/lib/logger';
+import { formatNumber } from '@/lib/format';
 
 interface StreamEvent {
   id: string;
@@ -277,7 +278,7 @@ export function RealTimeCostStream() {
                       ${e.cost_usd.toFixed(6)}
                     </TableCell>
                     <TableCell className="px-4 py-2 text-right text-meta text-muted-foreground">
-                      {legacyFormatRelative(e.receivedAt)}
+                      {formatRelative(e.receivedAt)}
                     </TableCell>
                   </TableRow>
                 ))}
