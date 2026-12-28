@@ -11,13 +11,13 @@
  * Fonte: RPC `get_knowledge_graph_health(workspace_id)` que lê a MV
  * `knowledge_graph_health` (refresh diário via pg_cron).
  */
-import { useEffect, useState } from "react";
-import { HeartPulse, Loader2, AlertCircle } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import { supabaseExternal } from "@/integrations/supabase/externalClient";
-import { logger } from "@/lib/logger";
-import { cn } from "@/lib/utils";
+import { useEffect, useState } from 'react';
+import { HeartPulse, Loader2, AlertCircle } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { logger } from '@/lib/logger';
+import { cn } from '@/lib/utils';
 
 interface HealthRow {
   workspace_id: string;
@@ -35,17 +35,17 @@ interface KnowledgeGraphHealthCardProps {
 }
 
 const SUB_SCORES: Array<{ key: keyof HealthRow; label: string; hint: string }> = [
-  { key: "orphans_score", label: "Sem órfãos", hint: "Entidades conectadas por relações" },
-  { key: "broken_links_score", label: "Links íntegros", hint: "Relações com destino existente" },
-  { key: "dedup_score", label: "Sem duplicatas", hint: "Entidades únicas por nome + tipo" },
-  { key: "freshness_score", label: "Frescor", hint: "Atualizadas nos últimos 90 dias" },
-  { key: "coverage_score", label: "Cobertura", hint: "Tipo + tags preenchidos" },
+  { key: 'orphans_score', label: 'Sem órfãos', hint: 'Entidades conectadas por relações' },
+  { key: 'broken_links_score', label: 'Links íntegros', hint: 'Relações com destino existente' },
+  { key: 'dedup_score', label: 'Sem duplicatas', hint: 'Entidades únicas por nome + tipo' },
+  { key: 'freshness_score', label: 'Frescor', hint: 'Atualizadas nos últimos 90 dias' },
+  { key: 'coverage_score', label: 'Cobertura', hint: 'Tipo + tags preenchidos' },
 ];
 
 function scoreTone(total: number): string {
-  if (total >= 80) return "text-success";
-  if (total >= 60) return "text-warning";
-  return "text-destructive";
+  if (total >= 80) return 'text-success';
+  if (total >= 60) return 'text-warning';
+  return 'text-destructive';
 }
 
 export function KnowledgeGraphHealthCard({ workspaceId }: KnowledgeGraphHealthCardProps) {
@@ -64,7 +64,7 @@ export function KnowledgeGraphHealthCard({ workspaceId }: KnowledgeGraphHealthCa
       setError(null);
       try {
         const { data: rows, error: rpcErr } = await supabaseExternal.rpc(
-          "get_knowledge_graph_health",
+          'get_knowledge_graph_health',
           { p_workspace_id: workspaceId },
         );
         if (cancelled) return;
@@ -74,7 +74,7 @@ export function KnowledgeGraphHealthCard({ workspaceId }: KnowledgeGraphHealthCa
       } catch (e) {
         if (cancelled) return;
         const msg = e instanceof Error ? e.message : String(e);
-        logger.error("KnowledgeGraphHealthCard rpc failed", { error: msg });
+        logger.error('KnowledgeGraphHealthCard rpc failed', { error: msg });
         setError(msg);
       } finally {
         if (!cancelled) setLoading(false);
@@ -90,7 +90,7 @@ export function KnowledgeGraphHealthCard({ workspaceId }: KnowledgeGraphHealthCa
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <HeartPulse className="h-4 w-4 text-primary" />
-          Saúde do Knowledge Graph
+          Saúde do Mapa de conhecimento
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -104,14 +104,19 @@ export function KnowledgeGraphHealthCard({ workspaceId }: KnowledgeGraphHealthCa
           </div>
         ) : !data ? (
           <p className="text-meta text-muted-foreground">
-            Sem dados ainda — a materialized view é atualizada 1×/dia pelo
-            agendador; o próximo ciclo preenche este card.
+            Sem dados ainda — a materialized view é atualizada 1×/dia pelo agendador; o próximo
+            ciclo preenche este card.
           </p>
         ) : (
           <div className="space-y-4">
             <div className="flex items-baseline justify-between">
               <span className="text-meta text-muted-foreground">Score global</span>
-              <span className={cn("text-heading-lg font-heading font-semibold", scoreTone(data.total_score))}>
+              <span
+                className={cn(
+                  'text-heading-lg font-heading font-semibold',
+                  scoreTone(data.total_score),
+                )}
+              >
                 {data.total_score.toFixed(1)}
                 <span className="text-body-sm text-muted-foreground ml-1">/100</span>
               </span>
@@ -133,7 +138,7 @@ export function KnowledgeGraphHealthCard({ workspaceId }: KnowledgeGraphHealthCa
               })}
             </div>
             <p className="text-meta text-muted-foreground">
-              Atualizado em {new Date(data.computed_at).toLocaleString("pt-BR")}
+              Atualizado em {new Date(data.computed_at).toLocaleString('pt-BR')}
             </p>
           </div>
         )}

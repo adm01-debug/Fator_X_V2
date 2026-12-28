@@ -5,6 +5,7 @@ import {
   baixarComoBase64,
   categorias,
   pedidoAudio,
+  pedidoClassificacao,
   pedidoImagem,
   pedidoMockup,
   pedidoOcr,
@@ -47,6 +48,20 @@ describe('AI Studio — pedido da tela no contrato da edge', () => {
     expect(p.body).not.toHaveProperty('image_url');
   });
 
+  it('upscale, segment e inpaint mandam image_base64, que é o que a edge exige', () => {
+    for (const acao of ['upscale', 'segment', 'inpaint']) {
+      const p = pedidoMockup(acao, 'QUJD');
+      expect(p.body).toEqual({ action: acao, image_base64: 'QUJD' });
+    }
+  });
+
+  it('classificação do texto vai para a nlp-pipeline dentro do limite de 5000', () => {
+    const p = pedidoClassificacao('a'.repeat(6000));
+    expect(p.fn).toBe('nlp-pipeline');
+    expect(p.body.pipeline).toEqual(['sentiment']);
+    expect(p.body.text).toHaveLength(5000);
+  });
+
   it('TTS remove action e return_format que a edge não lê', () => {
     const p = pedidoTts('olá', 'pt');
     expect(p.fn).toBe('text-to-speech');
@@ -57,14 +72,12 @@ describe('AI Studio — pedido da tela no contrato da edge', () => {
     await expect(baixarComoBase64('arquivo.mp3')).rejects.toThrow(/URL http/);
     const vazio = vi.fn().mockResolvedValue(new Response(new Uint8Array(), { status: 200 }));
     await expect(baixarComoBase64('https://x/y.mp3', vazio)).rejects.toThrow(/vazio/);
-    const ok = vi
-      .fn()
-      .mockResolvedValue(
-        new Response(new Uint8Array([65, 66, 67]), {
-          status: 200,
-          headers: { 'content-type': 'audio/mpeg' },
-        }),
-      );
+    const ok = vi.fn().mockResolvedValue(
+      new Response(new Uint8Array([65, 66, 67]), {
+        status: 200,
+        headers: { 'content-type': 'audio/mpeg' },
+      }),
+    );
     await expect(baixarComoBase64('https://x/y.mp3', ok)).resolves.toEqual({
       base64: 'QUJD',
       mime: 'audio/mpeg',

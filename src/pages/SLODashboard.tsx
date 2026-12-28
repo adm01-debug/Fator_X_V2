@@ -1,14 +1,21 @@
 /**
- * Nexus Agents Studio — SLO Dashboard
+ * Nexus Agents Studio — Painel de metas de serviço
  * ═══════════════════════════════════════════════════════════════
  * Real-time view of Service Level Objectives.
  * Sprint 27 — Continuous Hardening.
  */
-import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType,
+} from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { SloHourlySeriesPanel } from '@/components/slo/SloHourlySeriesPanel';
-import { SloEdgeFunctionsPanel } from '@/components/slo/SloEdgeFunctionsPanel';
 import {
   Activity,
   AlertTriangle,
@@ -69,6 +76,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+
+const SloEdgeFunctionsPanel = lazy(() =>
+  import('@/components/slo/SloEdgeFunctionsPanel').then((m) => ({
+    default: m.SloEdgeFunctionsPanel,
+  })),
+);
+const SloToolFailuresPanel = lazy(() => import('@/components/slo/SloToolFailuresPanel'));
 
 /** Auto-refresh interval options (ms). 0 = disabled. */
 const AUTO_REFRESH_OPTIONS: Array<{ value: number; label: string }> = [
@@ -809,7 +823,10 @@ export default function SLODashboard() {
             Service Level Objectives — saúde do sistema em tempo real
           </p>
           <SloHourlySeriesPanel />
-          <SloEdgeFunctionsPanel />
+          <Suspense fallback={null}>
+            <SloEdgeFunctionsPanel />
+            <SloToolFailuresPanel windowHours={windowHours} />
+          </Suspense>
           {/* Scope chip — surfaces the active drill-down so a shared link's
               recipient instantly sees the view is filtered to one agent. */}
           {selectedAgentId &&
@@ -2191,7 +2208,9 @@ export default function SLODashboard() {
                   label: 'Taxa de erro (level=error)',
                   value: `${formatPercent(errorRate, 2, 'cem')}`,
                   prevValue:
-                    cmpErrorRate !== undefined ? `${formatPercent(cmpErrorRate, 2, 'cem')}` : undefined,
+                    cmpErrorRate !== undefined
+                      ? `${formatPercent(cmpErrorRate, 2, 'cem')}`
+                      : undefined,
                   prevLabel: cmp ? `vs ${windowLabel(compareHours)}` : undefined,
                   trend: trend(errorRate, cmpErrorRate, true),
                   hint: `${summary.error_count} de ${formatNumber(summary.total_traces)} traces. Granularidade por nível (warn/critical/tool) requer extensão do RPC.`,

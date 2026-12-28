@@ -126,7 +126,7 @@ export function AuditTrailPanel() {
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <CardTitle className="flex items-center gap-2 text-title-sm">
             <Shield className="h-4 w-4 text-nexus-purple" />
-            Audit Trail
+            Trilha de auditoria
             <Badge variant="outline" className="text-meta border-border">
               últimas 200 entradas
             </Badge>

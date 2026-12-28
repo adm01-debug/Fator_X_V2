@@ -142,7 +142,7 @@ function EvalCard({ ev }: { ev: Record<string, unknown> }) {
               >
                 {passRate}%
               </p>
-              <p className="text-meta text-muted-foreground mt-0.5">Pass rate</p>
+              <p className="text-meta text-muted-foreground mt-0.5">Taxa de aprovação</p>
             </div>
             <div className="text-center rounded-lg bg-secondary/30 p-3">
               <p className="text-title-sm font-heading font-bold text-foreground">{testCases}</p>

@@ -289,7 +289,7 @@ export default function MarketplaceMonetizedPage() {
                 <EmptyState
                   icon={Upload}
                   title="Nenhuma venda ainda"
-                  description="Publique skills no painel de Skills Marketplace para começar a vender."
+                  description="Publique skills no painel de Loja de skills para começar a vender."
                 />
               ) : (
                 sales.map((s) => (

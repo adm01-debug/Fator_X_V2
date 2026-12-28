@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { formatCellValue } from '@/config/datahub-columns';
 import type { ColumnDef } from '@/config/datahub-columns';
 import { handleKeyboardClick } from '@/lib/a11y';
+import { isDatahubWriteLocked } from '@/config/datahub-write-lock';
 
 const NON_EDITABLE = new Set([
   'id',
@@ -30,7 +31,8 @@ export function InlineEditCell({ row, col, entityId, onUpdate }: InlineEditCellP
   const [saving, setSaving] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const canEdit = !NON_EDITABLE.has(col.key) && col.format !== 'sensitive';
+  const canEdit =
+    !NON_EDITABLE.has(col.key) && col.format !== 'sensitive' && !isDatahubWriteLocked(entityId);
   const rawValue = row[col.key];
 
   useEffect(() => {

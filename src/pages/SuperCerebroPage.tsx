@@ -140,7 +140,7 @@ export default function SuperCerebroPage() {
       },
       {
         id: 'goto.graph',
-        label: 'Abrir Knowledge Graph',
+        label: 'Abrir Mapa de conhecimento',
         group: 'Navegação',
         icon: Network,
         run: go('graph'),
@@ -440,7 +440,7 @@ export default function SuperCerebroPage() {
             <Sparkles className="h-3.5 w-3.5" /> Fatos
           </TabsTrigger>
           <TabsTrigger value="graph" className="text-meta gap-1.5">
-            <Network className="h-3.5 w-3.5" /> Knowledge Graph
+            <Network className="h-3.5 w-3.5" /> Mapa de conhecimento
           </TabsTrigger>
           <TabsTrigger value="temporal" className="text-meta gap-1.5">
             <Clock className="h-3.5 w-3.5" /> Temporal

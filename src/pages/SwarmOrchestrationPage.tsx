@@ -99,7 +99,7 @@ export default function SwarmOrchestrationPage() {
     <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
       {/* Header */}
       <PageHeader
-        title="Swarm Orchestration"
+        title="Orquestração de vários agentes"
         description="Orquestração descentralizada de agentes via protocolo A2A. Gerencie a comunicação"
         actions={
           <div className="flex items-center gap-3">

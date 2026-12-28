@@ -2178,7 +2178,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE 'toLocale(String|DateString|TimeString)\(\)' src --include=*.tsx | wc -l` retorna 0; nenhum `toFixed` dentro de texto de tela.
 - **Impacto:** A · **Esforço:** G · **Risco:** B
 - **Depende de:** E139
-- **Status:** [ ]
+- **Situação:** [x] concluída em 26/12/2026
+- **Status:** [x]
+- **Nota:** 43 `toLocale*()` sem locale foram convertidos em 28 arquivos (contagem agora 0). Cerca de 150 `toFixed` em texto de tela foram para `formatNumber`/`formatPercent`/`formatMoney` em 44 arquivos; os 235 restantes são conta, geometria ou eixo de gráfico e por isso ficam. `AgentInstalledSkillsPage`, `VectorSearchResults`, `RagRerankTestDialog`, `DecayDetectionTab` e `AuditReportDialog` já recebiam fração e estavam saindo como 8000% — voltaram para o modo fração do `formatPercent`; os que já vinham em 0-100 passaram a usar o modo `cem`. Guarda nova `scripts/ci/locale-fixo-ratchet.mjs` (job "Locale fixo ratchet" em `guards.yml`) prova que o número não volta: falha com exit 1 quando encontra `toLocale` sem locale.
 
 ### E141 — Passar para o português os títulos e rótulos principais
 

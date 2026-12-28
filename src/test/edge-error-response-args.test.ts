@@ -25,7 +25,9 @@ const EDGES = join(RAIZ, 'supabase', 'functions');
 
 function indices(nome: string): string[] {
   try {
-    return readFileSync(join(EDGES, nome, 'index.ts'), 'utf8') ? [join(EDGES, nome, 'index.ts')] : [];
+    return readFileSync(join(EDGES, nome, 'index.ts'), 'utf8')
+      ? [join(EDGES, nome, 'index.ts')]
+      : [];
   } catch {
     return [];
   }
@@ -78,6 +80,14 @@ describe('respostas JSON com req como primeiro argumento', () => {
     const src = readFileSync(join(EDGES, 'cerebro-query', 'index.ts'), 'utf8');
     expect(src).not.toMatch(/errorResponse\('Unauthorized', 401, req\)/);
     expect(src).not.toMatch(/errorResponse\('Internal server error', 500, req\)/);
-    expect(src.match(/errorResponse\(\s*req,/g)?.length ?? 0).toBeGreaterThanOrEqual(3);
+    // O terceiro ponto era o 400 de validação inline, que no commit e0dae1b passou a
+    // vir de `parseBody` -> `validationErrorResponse(req, ...)` em `_shared/validation.ts`.
+    // A garantia (`req` como primeiro argumento) ficou mais forte, não mais fraca:
+    // agora é central. O guard conta os três caminhos de resposta da edge.
+    const comReq =
+      (src.match(/errorResponse\(\s*req,/g)?.length ?? 0) +
+      (src.match(/jsonResponse\(\s*req,/g)?.length ?? 0);
+    expect(comReq).toBeGreaterThanOrEqual(2);
+    expect(src).toContain('parseBody(req, CerebroQueryContracts');
   });
 });

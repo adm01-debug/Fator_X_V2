@@ -88,7 +88,7 @@ export function AuditLogSection() {
     <div className="p-5">
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
-          <ShieldCheck className="h-4 w-4 text-primary" /> Audit Trail
+          <ShieldCheck className="h-4 w-4 text-primary" /> Achados de auditoria
         </h3>
         {logs.length > 0 && (
           <div className="flex items-center gap-1.5">

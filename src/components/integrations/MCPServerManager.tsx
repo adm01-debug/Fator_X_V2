@@ -1,16 +1,16 @@
 /**
  * MCP Server Manager — Registrar, conectar e testar MCP servers.
- * Uses fromTable() since mcp_servers is not in generated types.
+ * A listagem usa fromTable(); adicionar, remover e reconectar passam pelo registro MCP.
  */
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
+import { toast } from 'sonner';
 import { fromTable } from '@/lib/supabaseExtended';
-import { reconnectMCPServer } from '@/lib/mcp/mcpRegistry';
+import { reconnectMCPServer, registerMCPServer, removeMCPServer } from '@/lib/mcp/mcpRegistry';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Plus, Trash2, RefreshCw, Loader2, Wrench } from 'lucide-react';
-import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 interface MCPServer {
   id: string;
@@ -21,9 +21,13 @@ interface MCPServer {
   created_at: string;
 }
 
+// O erro do PostgREST é um objeto com `message`, nem sempre instância de Error.
+const mensagem = (err: unknown) => (err as { message?: string })?.message ?? String(err);
+
 export function MCPServerManager() {
   const [servers, setServers] = useState<MCPServer[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [newName, setNewName] = useState('');
   const [newUrl, setNewUrl] = useState('');
   const [adding, setAdding] = useState(false);
@@ -35,12 +39,16 @@ export function MCPServerManager() {
 
   async function loadServers() {
     try {
-      const { data } = await fromTable('mcp_servers')
+      const { data, error } = await fromTable('mcp_servers')
         .select('*')
         .order('created_at', { ascending: false });
+      if (error) throw error;
       setServers((data || []) as unknown as MCPServer[]);
-    } catch {
-      /* table might not exist yet */
+      setLoadError(false);
+    } catch (err) {
+      logger.error('Failed to load MCP servers:', err);
+      toast.error(`Erro ao carregar MCP servers: ${mensagem(err)}`);
+      setLoadError(true);
     }
     setLoading(false);
   }
@@ -49,23 +57,27 @@ export function MCPServerManager() {
     if (!newName || !newUrl) return;
     setAdding(true);
     try {
-      await fromTable('mcp_servers').insert({
-        name: newName,
-        url: newUrl,
-        status: 'disconnected',
-        tools_discovered: [],
-      });
+      const server = await registerMCPServer({ name: newName, url: newUrl });
+      if (server.status === 'error') {
+        toast.error(`MCP server salvo, mas a conexão falhou: ${server.error}`);
+      }
       setNewName('');
       setNewUrl('');
       await loadServers();
     } catch (err) {
       logger.error('Failed to add MCP server:', err);
+      toast.error(`Erro ao adicionar MCP server: ${mensagem(err)}`);
     }
     setAdding(false);
   }
 
   async function removeServer(id: string) {
-    await fromTable('mcp_servers').delete().eq('id', id);
+    try {
+      await removeMCPServer(id);
+    } catch (err) {
+      logger.error('Failed to remove MCP server:', err);
+      toast.error(`Erro ao remover MCP server: ${mensagem(err)}`);
+    }
     await loadServers();
   }
 
@@ -76,6 +88,7 @@ export function MCPServerManager() {
       await loadServers();
     } catch (err) {
       logger.error('Failed to reconnect MCP server:', err);
+      toast.error(`Erro ao reconectar MCP server: ${mensagem(err)}`);
       await loadServers();
     }
     setReconnectingId(null);
@@ -111,6 +124,7 @@ export function MCPServerManager() {
           disabled={adding || !newName || !newUrl}
           size="sm"
           className="h-8"
+          aria-label="Adicionar MCP server"
         >
           {adding ? <Loader2 className="w-3 h-3 animate-spin" /> : <Plus className="w-3 h-3" />}
         </Button>
@@ -118,6 +132,10 @@ export function MCPServerManager() {
 
       {loading ? (
         <div className="text-meta text-muted-foreground text-center py-4">Carregando...</div>
+      ) : loadError && servers.length === 0 ? (
+        <div role="alert" className="text-meta text-destructive text-center py-8">
+          Não foi possível carregar os MCP servers. Recarregue a página para tentar de novo.
+        </div>
       ) : servers.length === 0 ? (
         <div className="text-meta text-muted-foreground text-center py-8 bg-secondary/30 rounded-lg">
           Nenhum MCP server registrado. Adicione acima para conectar a ferramentas externas.
@@ -161,17 +179,15 @@ export function MCPServerManager() {
                     <RefreshCw className="w-3 h-3" />
                   )}
                 </Button>
-                <ConfirmDialog
-                  trigger={
-                    <Button variant="ghost" className="w-7 p-0 text-destructive">
-                      <Trash2 className="w-3 h-3" />
-                    </Button>
-                  }
-                  title={`Desconectar o servidor “${s.name ?? s.url}”?`}
-                  description={`As ferramentas dele deixarão de estar disponíveis para os agentes.`}
-                  confirmLabel="Desconectar"
-                  onConfirm={() => removeServer(s.id)}
-                />
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 w-7 p-0 text-destructive"
+                  aria-label={'Remover ' + s.name}
+                  onClick={() => removeServer(s.id)}
+                >
+                  <Trash2 className="w-3 h-3" />
+                </Button>
               </div>
             </div>
           ))}

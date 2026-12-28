@@ -232,7 +232,9 @@ export function BillingModule() {
                 ${formatNumber(total, 2)}
               </p>
               <ProgressBar value={pct} max={100} color={cat.color} />
-              <p className="text-meta text-muted-foreground">{formatPercent(pct, 0, 'cem')} do total</p>
+              <p className="text-meta text-muted-foreground">
+                {formatPercent(pct, 0, 'cem')} do total
+              </p>
             </div>
           );
         })}

@@ -30,7 +30,9 @@ import { CostAnomalyWidget } from '@/components/dashboard/CostAnomalyWidget';
 
 const renderizar = (ui: React.ReactElement) =>
   render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
       <MemoryRouter>{ui}</MemoryRouter>
     </QueryClientProvider>,
   );

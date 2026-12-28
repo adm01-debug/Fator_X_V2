@@ -1,8 +1,9 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useMemo, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useWorkspaceId } from '@/hooks/use-data';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { GerarPostmortemDialog } from '@/components/postmortems/GerarPostmortemDialog';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -81,6 +82,43 @@ const SOURCE_LABEL: Record<Source, string> = {
   dr_drill: 'DR Drill',
   manual: 'Manual',
 };
+
+type Filtros = {
+  busca: string;
+  severity: Severity | 'todas';
+  status: PMStatus | 'todos';
+  origem: Source | 'todas';
+};
+const SEM_FILTRO: Filtros = { busca: '', severity: 'todas', status: 'todos', origem: 'todas' };
+
+function FiltroSelect({
+  rotulo,
+  valor,
+  vazio,
+  opcoes,
+  onChange,
+}: {
+  rotulo: string;
+  valor: string;
+  vazio: [string, string];
+  opcoes: Array<[string, string]>;
+  onChange: (v: string) => void;
+}) {
+  return (
+    <Select value={valor} onValueChange={onChange}>
+      <SelectTrigger className="w-full sm:w-44" aria-label={rotulo}>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {[vazio, ...opcoes].map(([v, nome]) => (
+          <SelectItem key={v} value={v}>
+            {nome}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
 
 export default function PostmortemsPage() {
   const navigate = useNavigate();
@@ -178,6 +216,19 @@ export default function PostmortemsPage() {
     }
   };
 
+  const [filtros, setFiltros] = useState<Filtros>(SEM_FILTRO);
+  const visiveis = useMemo(
+    () =>
+      items.filter(
+        (p) =>
+          (filtros.severity === 'todas' || p.severity === filtros.severity) &&
+          (filtros.status === 'todos' || p.status === filtros.status) &&
+          (filtros.origem === 'todas' || p.incident_source === filtros.origem) &&
+          p.title.toLowerCase().includes(filtros.busca.trim().toLowerCase()),
+      ),
+    [items, filtros],
+  );
+
   const actionsFor = (pmId: string) => actions.filter((a) => a.postmortem_id === pmId);
 
   const stats = {
@@ -229,7 +280,8 @@ export default function PostmortemsPage() {
         </Card>
       </div>
 
-      <div className="flex justify-end">
+      <div className="flex flex-wrap justify-end gap-2">
+        <GerarPostmortemDialog workspaceId={workspaceId} />
         <Button onClick={() => setDialogOpen(true)}>
           <Plus className="mr-2 h-4 w-4" /> Novo Post-Mortem
         </Button>
@@ -242,14 +294,50 @@ export default function PostmortemsPage() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
+          {items.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              <Input
+                value={filtros.busca}
+                onChange={(e) => setFiltros({ ...filtros, busca: e.target.value })}
+                placeholder="Buscar pelo título"
+                aria-label="Buscar pelo título"
+                className="w-full sm:w-56"
+              />
+              <FiltroSelect
+                rotulo="Severidade"
+                valor={filtros.severity}
+                vazio={['todas', 'Toda severidade']}
+                opcoes={Object.entries(SEV_META).map(([v, m]) => [v, m.label])}
+                onChange={(v) => setFiltros({ ...filtros, severity: v as Filtros['severity'] })}
+              />
+              <FiltroSelect
+                rotulo="Status"
+                valor={filtros.status}
+                vazio={['todos', 'Todo status']}
+                opcoes={Object.entries(STATUS_META).map(([v, m]) => [v, m.label])}
+                onChange={(v) => setFiltros({ ...filtros, status: v as Filtros['status'] })}
+              />
+              <FiltroSelect
+                rotulo="Origem"
+                valor={filtros.origem}
+                vazio={['todas', 'Toda origem']}
+                opcoes={Object.entries(SOURCE_LABEL)}
+                onChange={(v) => setFiltros({ ...filtros, origem: v as Filtros['origem'] })}
+              />
+            </div>
+          )}
           {loading ? (
             <p className="text-body-sm text-muted-foreground">Carregando…</p>
           ) : items.length === 0 ? (
             <p className="text-body-sm text-muted-foreground text-center py-8">
               Nenhum post-mortem ainda. Registre incidentes para melhoria contínua.
             </p>
+          ) : visiveis.length === 0 ? (
+            <p className="text-body-sm text-muted-foreground text-center py-8">
+              Nenhum post-mortem com esses filtros.
+            </p>
           ) : (
-            items.map((pm) => {
+            visiveis.map((pm) => {
               const acts = actionsFor(pm.id);
               const openActs = acts.filter(
                 (a) => a.status === 'open' || a.status === 'in_progress',

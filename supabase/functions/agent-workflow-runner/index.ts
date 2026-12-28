@@ -1,3 +1,4 @@
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { startEdgeTrace } from '../_shared/otel.ts';
@@ -12,6 +13,8 @@ import {
 } from '../_shared/mod.ts';
 
 import { getCorsHeaders } from '../_shared/cors.ts';
+import { validateWorkspaceMembership } from '../_shared/auth.ts';
+import { evaluateExpression, readPath } from '../_shared/safe-expression.ts';
 import {
   appendSkillsAndSkillbookToPrompt,
   loadAgentSkillbook,
@@ -116,7 +119,7 @@ async function executeCrmAction(
   workspaceId: string | null,
 ): Promise<Record<string, unknown>> {
   const operation = String(node.data?.operation || 'deal.create');
-  const workspace = String(node.data?.workspace_id || workspaceId || '');
+  const workspace = String(workspaceId || '');
   if (!workspace) return { error: 'workspace_id ausente para crm_action' };
 
   const fields: Record<string, unknown> = { ...(node.data?.fields ?? node.data?.params ?? {}) };
@@ -300,6 +303,7 @@ async function executeNode(
   node: WFNode,
   ctx: Record<string, unknown>,
   supa: SupaClient,
+  userClient: SupaClient,
   lovableKey: string,
   workspaceId: string | null,
 ): Promise<unknown> {
@@ -311,7 +315,12 @@ async function executeNode(
     case 'agent': {
       const agentId = node.data?.agent_id;
       if (!agentId) return { error: 'agent_id ausente' };
-      const { data: agent } = await supa.from('agents').select('*').eq('id', agentId).single();
+      // Lido com a sessão do chamador: a RLS impede usar agente de fora do alcance dele.
+      const { data: agent } = await userClient
+        .from('agents')
+        .select('*')
+        .eq('id', agentId)
+        .single();
       if (!agent) return { error: 'agent não encontrado' };
       const lastInput =
         Object.values(ctx)
@@ -350,21 +359,19 @@ async function executeNode(
     case 'tool':
       return { tool: node.data?.tool_name, params: node.data?.params, executed: true };
     case 'condition': {
-      const expr = node.data?.expression || 'true';
+      const expr = String(node.data?.expression || 'true');
       try {
-        return { branch: !!new Function('ctx', `return (${expr})`)(ctx) };
+        return { branch: !!evaluateExpression(expr, { ctx }) };
       } catch {
         return { branch: false };
       }
     }
     case 'transform': {
-      const code = node.data?.code || 'return input;';
+      if (node.data?.code) return { error: 'transform com código não é suportado' };
       try {
-        const lastInput = Object.values(ctx).pop();
-        return new Function('input', 'ctx', code)(lastInput, ctx);
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-      } catch (e: any) {
-        return { error: e.message };
+        return readPath(String(node.data?.expression ?? '.'), Object.values(ctx).pop());
+      } catch (e) {
+        return { error: e instanceof Error ? e.message : 'caminho inválido' };
       }
     }
     case 'output':
@@ -374,146 +381,168 @@ async function executeNode(
   }
 }
 
-Deno.serve(async (req) => {
-  const corsHeaders = getCorsHeaders(req);
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+Deno.serve(
+  handlerComTelemetria('agent-workflow-runner', async (req) => {
+    const corsHeaders = getCorsHeaders(req);
+    if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
-  const identifier = getRateLimitIdentifier(req);
-  const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
-  if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
+    const identifier = getRateLimitIdentifier(req);
+    const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
+    if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
 
-  const isStream = req.headers.get('accept') === 'text/event-stream';
-  const trace = startEdgeTrace(req, { rootName: 'agent-workflow-runner.handle' });
-  const _rootSpan = trace.startSpan('agent-workflow-runner.handle', 'server');
+    const isStream = req.headers.get('accept') === 'text/event-stream';
+    const trace = startEdgeTrace(req, { rootName: 'agent-workflow-runner.handle' });
+    const _rootSpan = trace.startSpan('agent-workflow-runner.handle', 'server');
 
-  try {
-    const auth = req.headers.get('Authorization');
-    if (!auth) throw new Error('Unauthorized');
+    try {
+      const auth = req.headers.get('Authorization');
+      if (!auth) throw new Error('Unauthorized');
 
-    const supa = createClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_SERVICE_ROLE_KEY'));
-    const userClient = createClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_ANON_KEY'), {
-      global: { headers: { Authorization: auth } },
-    });
-
-    const {
-      data: { user },
-    } = await userClient.auth.getUser();
-    if (!user) throw new Error('Unauthorized');
-
-    const parsed = await parseBody(req, WorkflowRunSchema);
-    if (parsed.error) return parsed.error;
-    const { workflow_id, input } = parsed.data;
-
-    // ═══ CHAOS ENGINEERING — fault injection (Sprint 28) ═══
-    // Só age com experimento ativo em get_active_chaos_faults('agent-workflow-runner').
-    const chaosFault = await maybeInjectFault('agent-workflow-runner', supa);
-    if (chaosFault) {
-      await trace.withSpan('chaos.inject', 'tool', async (span) => {
-        span.setAttribute('chaos.fault_type', chaosFault.fault_type);
-        span.setAttribute('chaos.experiment_id', chaosFault.id);
-        if (chaosFault.fault_type === 'latency')
-          span.setAttribute('chaos.latency_ms', chaosFault.latency_ms);
-        await applyFault(chaosFault);
+      const supa = createClient(
+        requireEnv('SUPABASE_URL'),
+        requireEnv('SUPABASE_SERVICE_ROLE_KEY'),
+      );
+      const userClient = createClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_ANON_KEY'), {
+        global: { headers: { Authorization: auth } },
       });
-    }
 
-    const { data: wf } = await supa
-      .from('agent_workflows')
-      .select('*')
-      .eq('id', workflow_id)
-      .single();
-    if (!wf) throw new Error('Workflow não encontrado');
+      const {
+        data: { user },
+      } = await userClient.auth.getUser();
+      if (!user) throw new Error('Unauthorized');
 
-    const { data: run } = await supa
-      .from('agent_workflow_runs')
-      .insert({
-        workflow_id,
-        status: 'running',
-        input,
-        created_by: user.id,
-      })
-      .select()
-      .single();
+      const parsed = await parseBody(req, WorkflowRunSchema);
+      if (parsed.error) return parsed.error;
+      const { workflow_id, input } = parsed.data;
 
-    if (isStream) {
-      const { readable, writable } = new TransformStream();
-      const writer = writable.getWriter();
-      const encoder = new TextEncoder();
+      // ═══ CHAOS ENGINEERING — fault injection (Sprint 28) ═══
+      // Só age com experimento ativo em get_active_chaos_faults('agent-workflow-runner').
+      const chaosFault = await maybeInjectFault('agent-workflow-runner', supa);
+      if (chaosFault) {
+        await trace.withSpan('chaos.inject', 'tool', async (span) => {
+          span.setAttribute('chaos.fault_type', chaosFault.fault_type);
+          span.setAttribute('chaos.experiment_id', chaosFault.id);
+          if (chaosFault.fault_type === 'latency')
+            span.setAttribute('chaos.latency_ms', chaosFault.latency_ms);
+          await applyFault(chaosFault);
+        });
+      }
+
+      const { data: wf } = await userClient
+        .from('agent_workflows')
+        .select('*')
+        .eq('id', workflow_id)
+        .single();
+      if (
+        !wf?.workspace_id ||
+        !(await validateWorkspaceMembership(supa, user.id, wf.workspace_id))
+      ) {
+        return new Response(JSON.stringify({ error: 'Workflow não encontrado' }), {
+          status: 404,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      const { data: run } = await supa
+        .from('agent_workflow_runs')
+        .insert({
+          workflow_id,
+          workspace_id: wf.workspace_id,
+          user_id: user.id,
+          status: 'running',
+          input,
+          created_by: user.id,
+        })
+        .select()
+        .single();
+
+      if (isStream) {
+        const { readable, writable } = new TransformStream();
+        const writer = writable.getWriter();
+        const encoder = new TextEncoder();
+
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
+        const send = async (type: string, data: any) => {
+          await writer.write(encoder.encode(`data: ${JSON.stringify({ type, data })}\n\n`));
+        };
+
+        (async () => {
+          try {
+            const lovableKey = requireEnv(AI_API_KEY_ENV);
+            const ordered = topoSort(wf.nodes || [], wf.edges || []);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
+            const ctx: Record<string, any> = { __input: input };
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
+            const runTrace: any[] = [];
+
+            await send('status', { message: 'Iniciando orquestração neural...', stage: 'start' });
+
+            for (const node of ordered) {
+              await send('node_start', { id: node.id, label: node.data?.label || node.type });
+              const t0 = Date.now();
+              const out = await executeNode(
+                node,
+                ctx,
+                supa,
+                userClient,
+                lovableKey,
+                wf.workspace_id,
+              );
+              const latency = Date.now() - t0;
+
+              ctx[node.id] = out;
+              const stepResult = {
+                node_id: node.id,
+                type: node.type,
+                output: out,
+                latency_ms: latency,
+              };
+              runTrace.push(stepResult);
+
+              await send('node_completed', stepResult);
+            }
+
+            const finalOutput = ordered.length ? ctx[ordered[ordered.length - 1].id] : null;
+            await supa
+              .from('agent_workflow_runs')
+              .update({
+                status: 'completed',
+                output: finalOutput,
+                trace: runTrace,
+                completed_at: new Date().toISOString(),
+              })
+              .eq('id', run.id);
+
+            await send('run_completed', { run_id: run.id, output: finalOutput });
+            await writer.close();
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
+          } catch (err: any) {
+            await send('error', { message: err.message });
+            await writer.close();
+          }
+        })();
+
+        return new Response(readable, {
+          headers: {
+            ...corsHeaders,
+            'Content-Type': 'text/event-stream',
+            'Cache-Control': 'no-cache',
+          },
+        });
+      }
+
+      // Sync fallback
+      return new Response(JSON.stringify({ run_id: run.id, status: 'queued' }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-      const send = async (type: string, data: any) => {
-        await writer.write(encoder.encode(`data: ${JSON.stringify({ type, data })}\n\n`));
-      };
-
-      (async () => {
-        try {
-          const lovableKey = requireEnv(AI_API_KEY_ENV);
-          const ordered = topoSort(wf.nodes || [], wf.edges || []);
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-          const ctx: Record<string, any> = { __input: input };
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-          const runTrace: any[] = [];
-
-          await send('status', { message: 'Iniciando orquestração neural...', stage: 'start' });
-
-          for (const node of ordered) {
-            await send('node_start', { id: node.id, label: node.data?.label || node.type });
-            const t0 = Date.now();
-            const out = await executeNode(node, ctx, supa, lovableKey, wf.workspace_id ?? null);
-            const latency = Date.now() - t0;
-
-            ctx[node.id] = out;
-            const stepResult = {
-              node_id: node.id,
-              type: node.type,
-              output: out,
-              latency_ms: latency,
-            };
-            runTrace.push(stepResult);
-
-            await send('node_completed', stepResult);
-          }
-
-          const finalOutput = ordered.length ? ctx[ordered[ordered.length - 1].id] : null;
-          await supa
-            .from('agent_workflow_runs')
-            .update({
-              status: 'completed',
-              output: finalOutput,
-              trace: runTrace,
-              completed_at: new Date().toISOString(),
-            })
-            .eq('id', run.id);
-
-          await send('run_completed', { run_id: run.id, output: finalOutput });
-          await writer.close();
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-        } catch (err: any) {
-          await send('error', { message: err.message });
-          await writer.close();
-        }
-      })();
-
-      return new Response(readable, {
-        headers: {
-          ...corsHeaders,
-          'Content-Type': 'text/event-stream',
-          'Cache-Control': 'no-cache',
-        },
+    } catch (e: any) {
+      console.error('agent-workflow-runner error:', e);
+      return new Response(JSON.stringify({ error: 'Internal server error' }), {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
-
-    // Sync fallback
-    return new Response(JSON.stringify({ run_id: run.id, status: 'queued' }), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-  } catch (e: any) {
-    console.error('agent-workflow-runner error:', e);
-    return new Response(JSON.stringify({ error: 'Internal server error' }), {
-      status: 500,
-      headers: corsHeaders,
-    });
-  }
-});
+  }),
+);

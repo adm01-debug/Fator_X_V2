@@ -10,6 +10,7 @@ import ReactFlow, {
   type Edge,
   type Node,
   type NodeChange,
+  type NodeDragHandler,
   MarkerType,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
@@ -88,22 +89,71 @@ export function GraphCanvas({
     [edges, nodes, onChange, setReactEdges],
   );
 
+  /** Grava uma vez as posições que chegaram, preservando o resto do grafo. */
+  const persistirPosicoes = useCallback(
+    (posicoes: Map<string, { x: number; y: number }>) => {
+      if (posicoes.size === 0) return;
+      onChange(
+        nodes.map((n) => {
+          const nova = posicoes.get(n.id);
+          return nova ? { ...n, position: nova } : n;
+        }) as GraphNode[],
+        edges,
+      );
+    },
+    [edges, nodes, onChange],
+  );
+
+  /**
+   * Arrasto de mouse: grava uma vez só, no release, por `onNodeDragStop`.
+   *
+   * Antes, todo change de `position` subia para `onChange`, que faz
+   * `agentGraphService.updateGraph` — e o React Flow emite um change por
+   * `pointermove`. Arrastar um nó virava uma rajada de UPDATE em `agent_graphs`,
+   * sem ordem garantida entre as requisições, então a posição gravada podia não
+   * ser onde o usuário soltou.
+   *
+   * Filtrar por `dragging === false` dentro de `onNodesChange` NÃO serve, e isso
+   * está medido: em `@reactflow/core/dist/esm/index.js:2822` o release chama
+   * `updateNodePositions(dragItems, false, false)` e `:3904-3916` só copia
+   * `position`/`positionAbsolute` quando `positionChanged` é true — ou seja, o
+   * change de release vem SEM posição nenhuma. Quem filtra por `!!c.position`
+   * descarta justamente o release e nunca mais grava.
+   *
+   * `onNodeDragStop(event, node, nodes)` (`:2820-2830`) entrega os nós já com a
+   * posição final de `nodeInternals`, inclusive em arrasto de multisseleção.
+   */
+  const handleNodeDragStop = useCallback<NodeDragHandler>(
+    (_evento, no, nosArrastados) => {
+      const posicoes = new Map<string, { x: number; y: number }>();
+      for (const n of [no, ...(nosArrastados ?? [])]) {
+        if (n?.id) posicoes.set(n.id, n.positionAbsolute ?? n.position);
+      }
+      persistirPosicoes(posicoes);
+    },
+    [persistirPosicoes],
+  );
+
+  /**
+   * Mudança de posição que NÃO vem de arrasto de mouse: seta do teclado
+   * (`:2885` chama `updateNodePositions(..., true, false)`, com posição) e
+   * change programático. Essas trazem posição e gravam na hora.
+   *
+   * O movimento na tela durante o arrasto continua a cada frame: `onNodesChange`
+   * segue recebendo todos os changes e atualiza o estado local do React Flow.
+   */
   const handleNodesChange = useCallback(
     (changes: NodeChange[]) => {
       onNodesChange(changes);
-      const positionChanges = changes.filter(
-        (c): c is Extract<NodeChange, { type: 'position' }> =>
-          c.type === 'position' && !!c.position,
-      );
-      if (positionChanges.length > 0) {
-        const updatedNodes = nodes.map((n) => {
-          const pc = positionChanges.find((c) => c.id === n.id);
-          return pc ? { ...n, position: pc.position } : n;
-        });
-        onChange(updatedNodes as GraphNode[], edges);
+      const posicoes = new Map<string, { x: number; y: number }>();
+      for (const c of changes) {
+        if (c.type !== 'position' || c.dragging === true) continue;
+        const nova = c.positionAbsolute ?? c.position;
+        if (nova) posicoes.set(c.id, nova);
       }
+      persistirPosicoes(posicoes);
     },
-    [edges, nodes, onChange, onNodesChange],
+    [onNodesChange, persistirPosicoes],
   );
 
   return (
@@ -112,6 +162,7 @@ export function GraphCanvas({
         nodes={reactNodes}
         edges={reactEdges}
         onNodesChange={handleNodesChange}
+        onNodeDragStop={handleNodeDragStop}
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
         onNodeClick={(_, n) => onSelect(n.id)}

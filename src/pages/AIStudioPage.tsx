@@ -28,8 +28,18 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
-import { ACAO_AUDIO, ACAO_IMAGEM, ACAO_OCR } from '@/lib/aiStudio/contratoEdge';
 import { useRetryAction } from '@/hooks/useRetryAction';
+import {
+  baixarComoBase64,
+  categorias,
+  pedidoAudio,
+  pedidoClassificacao,
+  pedidoImagem,
+  pedidoMockup,
+  pedidoOcr,
+  pedidoTts,
+  type PedidoEdge,
+} from '@/lib/aiStudio/contratoEdge';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyData = Record<string, any>;
@@ -61,6 +71,21 @@ function useEdgeFunction() {
     try {
       const data = await execute(fnName, body);
       if (data === null) throw new Error('Não foi possível concluir após as tentativas.');
+      if (data instanceof Blob) {
+        // TTS responde com o áudio binário direto, não com JSON.
+        const buf = new Uint8Array(await data.arrayBuffer());
+        let bin = '';
+        for (let i = 0; i < buf.length; i += 0x8000)
+          bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+        const base64 = btoa(bin);
+        const resultado = {
+          audio_base64: base64,
+          mime: data.type || 'audio/wav',
+          bytes: buf.length,
+        };
+        setResult({ data: resultado, loading: false, error: null });
+        return resultado;
+      }
       setResult({ data, loading: false, error: null });
       return data;
     } catch (err) {
@@ -70,21 +95,47 @@ function useEdgeFunction() {
       return null;
     }
   };
-  return { ...result, loading: result.loading || loading, invoke };
-  return { ...result, invoke };
+  // Envia já no contrato da edge (a tela pede URL, a edge espera o arquivo).
+  const enviar = async (pedido: PedidoEdge) => invoke(pedido.fn, pedido.body);
+  const limpar = () => setResult({ data: null, loading: false, error: null });
+  return { ...result, loading: result.loading || loading, enviar, limpar, erro: result.error };
 }
 
+const ROTULO_SENTIMENTO: Record<string, string> = {
+  urgent: 'Urgente',
+  negative: 'Negativo',
+  positive: 'Positivo',
+  neutral: 'Neutro',
+};
+
 function AudioTranscribeTab() {
-  const { data, loading, invoke } = useEdgeFunction();
+  const { data, loading: transcrevendo, enviar, erro } = useEdgeFunction();
+  const classificacao = useEdgeFunction();
+  const loading = transcrevendo || classificacao.loading;
   const [audioUrl, setAudioUrl] = useState('');
   const [copied, setCopied] = useState(false);
-  const handleTranscribe = () => {
+  const [aviso, setAviso] = useState<string | null>(null);
+  const enviarAudio = async (acao: string) => {
     if (!audioUrl.trim()) {
       toast.error('URL do áudio é obrigatória');
       return;
     }
-    invoke('audio-transcribe', { action: ACAO_AUDIO.transcribe, audio_url: audioUrl });
+    setAviso(null);
+    classificacao.limpar();
+    try {
+      const { base64 } = await baixarComoBase64(audioUrl);
+      const transcricao = await enviar(pedidoAudio(acao, base64));
+      if (acao !== 'classify' || !transcricao) return;
+      if (!transcricao.text) {
+        setAviso('Nada foi transcrito: não há texto para classificar.');
+        return;
+      }
+      await classificacao.enviar(pedidoClassificacao(String(transcricao.text)));
+    } catch (e) {
+      setAviso(e instanceof Error ? e.message : 'Falha ao carregar o áudio');
+    }
   };
+  const handleTranscribe = () => void enviarAudio('transcribe');
   const copyText = (text: string) => {
     navigator.clipboard.writeText(text);
     setCopied(true);
@@ -115,17 +166,12 @@ function AudioTranscribeTab() {
               Transcrever (Whisper)
             </Button>
             <Button
-              onClick={() => {
-                if (!audioUrl.trim()) {
-                  toast.error('URL obrigatória');
-                  return;
-                }
-                invoke('audio-transcribe', { action: 'classify', audio_url: audioUrl });
-              }}
+              onClick={() => void enviarAudio('classify')}
               disabled={loading}
               variant="outline"
+              title="Transcreve e depois classifica o texto por sentimento e urgência"
             >
-              Classificar
+              Transcrever e classificar
             </Button>
           </div>
         </div>
@@ -148,6 +194,11 @@ function AudioTranscribeTab() {
               </Button>
             )}
           </div>
+          {(aviso || erro || classificacao.erro) && (
+            <p role="alert" className="text-body-sm text-destructive mb-2">
+              {aviso || erro || classificacao.erro}
+            </p>
+          )}
           {loading && (
             <div className="flex items-center justify-center h-32">
               <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
@@ -160,15 +211,18 @@ function AudioTranscribeTab() {
                   {String(data.text)}
                 </div>
               )}
-              {data.categories && (
+              {classificacao.data?.sentiment && (
                 <div className="space-y-1">
-                  {(data.categories as Array<{ label: string; score: number }>)?.map((c, i) => (
+                  {categorias([classificacao.data.sentiment]).map((c, i) => (
                     <div key={i} className="flex items-center justify-between text-body-sm">
-                      <span>{c.label}</span>
+                      <span>Sentimento: {ROTULO_SENTIMENTO[c.label] ?? c.label}</span>
                       <Badge variant="outline">{(c.score * 100).toFixed(1)}%</Badge>
                     </div>
                   ))}
                 </div>
+              )}
+              {data.reason && (
+                <p className="text-body-sm text-muted-foreground">{String(data.reason)}</p>
               )}
               {data.latency_ms && (
                 <p className="text-meta text-muted-foreground">
@@ -189,7 +243,7 @@ function AudioTranscribeTab() {
 }
 
 function TextToSpeechTab() {
-  const { data, loading, invoke } = useEdgeFunction();
+  const { data, loading, enviar, erro } = useEdgeFunction();
   const [text, setText] = useState('');
   const [language, setLanguage] = useState('pt');
   const handleSynthesize = async () => {
@@ -197,17 +251,17 @@ function TextToSpeechTab() {
       toast.error('Texto é obrigatório');
       return;
     }
-    const result = await invoke('text-to-speech', {
-      action: 'synthesize',
-      text,
-      language,
-      return_format: 'base64',
-    });
+    const result = await enviar(pedidoTts(text, language));
     if (result?.audio_base64) toast.success('Áudio gerado!');
   };
   const playAudio = () => {
     if (!data?.audio_base64) return;
-    new Audio(`data:audio/wav;base64,${data.audio_base64}`).play();
+    // A CSP de produção (`media-src 'self' blob: https:`) bloqueia áudio em `data:`.
+    const bytes = Uint8Array.from(atob(String(data.audio_base64)), (c) => c.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }));
+    const audio = new Audio(url);
+    audio.onended = () => URL.revokeObjectURL(url);
+    void audio.play().catch(() => toast.error('Não foi possível tocar o áudio'));
   };
   const downloadAudio = () => {
     if (!data?.audio_base64) return;
@@ -254,6 +308,11 @@ function TextToSpeechTab() {
           </Button>
         </div>
         <div className="rounded-lg border border-border bg-muted/30 p-4 min-h-[200px] flex flex-col items-center justify-center gap-4">
+          {erro && (
+            <p role="alert" className="text-body-sm text-destructive">
+              {erro}
+            </p>
+          )}
           {loading && <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />}
           {data?.audio_base64 && !loading && (
             <>
@@ -279,15 +338,22 @@ function TextToSpeechTab() {
 }
 
 function DocOCRTab() {
-  const { data, loading, invoke } = useEdgeFunction();
+  const { data, loading, enviar, erro } = useEdgeFunction();
   const [imageUrl, setImageUrl] = useState('');
   const [mode, setMode] = useState('ocr');
-  const handleProcess = () => {
+  const [aviso, setAviso] = useState<string | null>(null);
+  const handleProcess = async () => {
     if (!imageUrl.trim()) {
       toast.error('URL obrigatória');
       return;
     }
-    invoke('doc-ocr', { action: ACAO_OCR[mode] ?? 'ocr', image_url: imageUrl });
+    setAviso(null);
+    try {
+      const { base64 } = await baixarComoBase64(imageUrl);
+      await enviar(pedidoOcr(mode, base64));
+    } catch (e) {
+      setAviso(e instanceof Error ? e.message : 'Falha ao carregar a imagem');
+    }
   };
 
   return (
@@ -311,12 +377,13 @@ function DocOCRTab() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="ocr">📄 OCR</SelectItem>
-                <SelectItem value="vdu">📊 VDU</SelectItem>
+                <SelectItem value="describe">📊 VDU (descrição)</SelectItem>
                 <SelectItem value="table_extract">📋 Tabelas</SelectItem>
+                <SelectItem value="extract_fields">🧩 Campos</SelectItem>
               </SelectContent>
             </Select>
           </div>
-          <Button onClick={handleProcess} disabled={loading} className="w-full">
+          <Button onClick={() => void handleProcess()} disabled={loading} className="w-full">
             {loading ? (
               <Loader2 className="h-4 w-4 animate-spin mr-2" />
             ) : (
@@ -326,6 +393,11 @@ function DocOCRTab() {
           </Button>
         </div>
         <div className="rounded-lg border border-border bg-muted/30 p-4 min-h-[200px] overflow-auto max-h-[400px]">
+          {(aviso || erro) && (
+            <p role="alert" className="text-body-sm text-destructive mb-2">
+              {aviso || erro}
+            </p>
+          )}
           {loading && (
             <div className="flex items-center justify-center h-32">
               <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
@@ -348,18 +420,24 @@ function DocOCRTab() {
 }
 
 function ImageAnalysisTab() {
-  const { data, loading, invoke } = useEdgeFunction();
+  const { data, loading, enviar, erro } = useEdgeFunction();
   const [imageUrl, setImageUrl] = useState('');
   const [action, setAction] = useState('classify');
-  const handleAnalyze = () => {
+  const [aviso, setAviso] = useState<string | null>(null);
+  // A edge devolve o resultado cru; a tela lê a lista de labels dele.
+  const resultado = (data?.result ?? data) as AnyData | null;
+  const handleAnalyze = async () => {
     if (!imageUrl.trim()) {
       toast.error('URL obrigatória');
       return;
     }
-    invoke('image-analysis', {
-      action: (ACAO_IMAGEM as readonly string[]).includes(action) ? action : 'analyze',
-      image_url: imageUrl,
-    });
+    setAviso(null);
+    try {
+      const { base64 } = await baixarComoBase64(imageUrl);
+      await enviar(pedidoImagem(action, base64));
+    } catch (e) {
+      setAviso(e instanceof Error ? e.message : 'Falha ao carregar a imagem');
+    }
   };
 
   return (
@@ -389,7 +467,7 @@ function ImageAnalysisTab() {
               </SelectContent>
             </Select>
           </div>
-          <Button onClick={handleAnalyze} disabled={loading} className="w-full">
+          <Button onClick={() => void handleAnalyze()} disabled={loading} className="w-full">
             {loading ? (
               <Loader2 className="h-4 w-4 animate-spin mr-2" />
             ) : (
@@ -399,16 +477,21 @@ function ImageAnalysisTab() {
           </Button>
         </div>
         <div className="rounded-lg border border-border bg-muted/30 p-4 min-h-[200px] overflow-auto max-h-[400px]">
+          {(aviso || erro) && (
+            <p role="alert" className="text-body-sm text-destructive mb-2">
+              {aviso || erro}
+            </p>
+          )}
           {loading && (
             <div className="flex items-center justify-center h-32">
               <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
             </div>
           )}
-          {data && !loading && (
+          {resultado && !loading && (
             <div className="space-y-2">
-              {data.labels && (
+              {Array.isArray(resultado.labels) && (
                 <div className="space-y-1">
-                  {(data.labels as Array<{ label: string; score: number }>).map((l, i) => (
+                  {categorias(resultado.labels).map((l, i) => (
                     <div key={i} className="flex items-center justify-between text-body-sm">
                       <span>{l.label}</span>
                       <Badge variant="outline">{(l.score * 100).toFixed(1)}%</Badge>
@@ -416,23 +499,43 @@ function ImageAnalysisTab() {
                   ))}
                 </div>
               )}
-              {data.is_nsfw !== undefined && (
+              {Array.isArray(resultado.result) && (
+                <div className="space-y-1">
+                  {categorias(resultado.result).map((l, i) => (
+                    <div key={i} className="flex items-center justify-between text-body-sm">
+                      <span>{l.label}</span>
+                      <Badge variant="outline">{(l.score * 100).toFixed(1)}%</Badge>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {typeof resultado.analysis === 'string' && resultado.analysis && (
+                <div className="p-3 rounded bg-background border text-body-sm whitespace-pre-wrap">
+                  {resultado.analysis}
+                </div>
+              )}
+              {resultado.is_nsfw !== undefined && (
                 <div className="p-3 rounded bg-background border">
                   <p className="font-medium text-body-sm">
-                    {data.is_nsfw ? '⚠️ NSFW' : '✅ Seguro'}
+                    {resultado.is_nsfw ? '⚠️ NSFW' : '✅ Seguro'}
                   </p>
                 </div>
               )}
-              {data.image_base64 && (
+              {resultado.image_base64 && (
                 <img
-                  src={`data:image/png;base64,${data.image_base64}`}
+                  src={`data:image/png;base64,${String(resultado.image_base64)}`}
                   alt="Resultado"
                   className="rounded max-w-full"
                 />
               )}
-              {!data.labels && !data.is_nsfw && !data.image_base64 && (
-                <pre className="text-meta whitespace-pre-wrap">{JSON.stringify(data, null, 2)}</pre>
-              )}
+              {!resultado.labels &&
+                !resultado.analysis &&
+                !resultado.is_nsfw &&
+                !resultado.image_base64 && (
+                  <pre className="text-meta whitespace-pre-wrap">
+                    {JSON.stringify(resultado, null, 2)}
+                  </pre>
+                )}
             </div>
           )}
           {!data && !loading && (
@@ -447,20 +550,51 @@ function ImageAnalysisTab() {
 }
 
 function ProductMockupTab() {
-  const { data, loading, invoke } = useEdgeFunction();
+  const { data, loading, enviar, erro } = useEdgeFunction();
   const [imageUrl, setImageUrl] = useState('');
   const [action, setAction] = useState('generate_mockup');
   const [prompt, setPrompt] = useState('');
-  const handleProcess = () => {
+  const [nome, setNome] = useState('');
+  const [camposExtras, setCamposExtras] = useState('');
+  const [aviso, setAviso] = useState<string | null>(null);
+  const handleProcess = async () => {
     if (!imageUrl.trim()) {
       toast.error('URL obrigatória');
       return;
     }
-    invoke('product-mockup', {
-      action,
-      image_url: imageUrl,
-      ...(prompt && { background_prompt: prompt }),
-    });
+    if (action === 'inpaint' && (!prompt.trim() || !camposExtras.trim())) {
+      toast.error('Inpaint precisa do prompt e da máscara (PNG em base64 ou URL)');
+      return;
+    }
+    if (action === 'extract_fields' && !camposExtras.trim()) {
+      toast.error('Informe os campos separados por vírgula');
+      return;
+    }
+    setAviso(null);
+    try {
+      const { base64 } = await baixarComoBase64(imageUrl);
+      if (action === 'inpaint') {
+        const mascara = await baixarComoBase64(camposExtras);
+        await enviar({
+          fn: 'product-mockup',
+          body: {
+            action,
+            image_base64: base64,
+            mask_base64: mascara.base64,
+            prompt: prompt.trim(),
+          },
+        });
+        return;
+      }
+      await enviar(
+        pedidoMockup(action, base64, {
+          prompt: prompt.trim() || undefined,
+          nome: nome.trim() || undefined,
+        }),
+      );
+    } catch (e) {
+      setAviso(e instanceof Error ? e.message : 'Falha ao carregar a imagem');
+    }
   };
 
   return (
@@ -490,6 +624,16 @@ function ProductMockupTab() {
               </SelectContent>
             </Select>
           </div>
+          {action === 'generate_mockup' && (
+            <div className="space-y-2">
+              <Label>Nome do produto (opcional)</Label>
+              <Input
+                placeholder="Caneca personalizada"
+                value={nome}
+                onChange={(e) => setNome(e.target.value)}
+              />
+            </div>
+          )}
           {(action === 'generate_mockup' || action === 'inpaint') && (
             <div className="space-y-2">
               <Label htmlFor="aistudiopage-prompt">Prompt</Label>
@@ -502,7 +646,17 @@ function ProductMockupTab() {
               />
             </div>
           )}
-          <Button onClick={handleProcess} disabled={loading} className="w-full">
+          {action === 'inpaint' && (
+            <div className="space-y-2">
+              <Label>Máscara (URL do PNG)</Label>
+              <Input
+                placeholder="https://example.com/mask.png"
+                value={camposExtras}
+                onChange={(e) => setCamposExtras(e.target.value)}
+              />
+            </div>
+          )}
+          <Button onClick={() => void handleProcess()} disabled={loading} className="w-full">
             {loading ? (
               <Loader2 className="h-4 w-4 animate-spin mr-2" />
             ) : (
@@ -512,6 +666,11 @@ function ProductMockupTab() {
           </Button>
         </div>
         <div className="rounded-lg border border-border bg-muted/30 p-4 min-h-[200px] flex flex-col items-center justify-center">
+          {(aviso || erro) && (
+            <p role="alert" className="text-body-sm text-destructive mb-2">
+              {aviso || erro}
+            </p>
+          )}
           {loading && <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />}
           {data?.image_base64 && !loading && (
             <div className="space-y-3 w-full">

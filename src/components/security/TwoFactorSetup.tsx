@@ -75,7 +75,9 @@ export function TwoFactorSetup({ onEnabled }: TwoFactorSetupProps = {}) {
       setSetup(null);
       setToken('');
       toast.success('2FA ativado com sucesso!');
-      onEnabled?.();
+      // O bloqueio obrigatório desmonta esta tela: com códigos na mão, só depois de a pessoa
+      // confirmar que os guardou. Eles aparecem uma vez e são a única saída sem o aparelho.
+      if (codes.length === 0) onEnabled?.();
     } catch (e) {
       toastError('ativar 2FA', e);
     } finally {
@@ -209,7 +211,12 @@ export function TwoFactorSetup({ onEnabled }: TwoFactorSetupProps = {}) {
               maxLength={6}
               className="text-center font-mono tracking-widest"
             />
-            <Button onClick={confirmSetup} disabled={busy || token.length !== 6} size="sm">
+            <Button
+              aria-label="Confirmar código"
+              onClick={confirmSetup}
+              disabled={busy || token.length !== 6}
+              size="sm"
+            >
               {busy ? <Loader2 className="w-3 h-3 animate-spin" /> : <Check className="w-3 h-3" />}
             </Button>
           </div>
@@ -222,6 +229,12 @@ export function TwoFactorSetup({ onEnabled }: TwoFactorSetupProps = {}) {
             Cancelar
           </Button>
         </div>
+      )}
+
+      {backupCodes && backupCodes.length > 0 && onEnabled && (
+        <Button onClick={onEnabled} size="sm">
+          Guardei os códigos, continuar
+        </Button>
       )}
 
       {enabled && !backupCodes && (

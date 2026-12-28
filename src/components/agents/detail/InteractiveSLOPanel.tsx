@@ -389,7 +389,8 @@ export function InteractiveSLOPanel({
             </span>
             <span className="text-meta text-muted-foreground">do budget consumido</span>
             <span className="text-meta text-muted-foreground ml-auto font-mono">
-              {formatPercent(effectiveSlo.errorRate, 2, 'cem')} / {formatPercent(targets.errorBudget, 1, 'cem')}
+              {formatPercent(effectiveSlo.errorRate, 2, 'cem')} /{' '}
+              {formatPercent(targets.errorBudget, 1, 'cem')}
             </span>
           </div>
           <div className="h-2 bg-secondary/60 rounded-full overflow-hidden mb-3">

@@ -4,6 +4,21 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Lock, ShieldCheck, AlertTriangle, RotateCcw, Key, Ban, Loader2 } from 'lucide-react';
 import {
   listCredentials,
@@ -15,6 +30,7 @@ import {
   type VaultStats,
   type CredentialEntry,
 } from '@/services/credentialVaultService';
+import type { CredentialStatus } from '@/services/types/credentialVaultTypes';
 import { useRBAC } from '@/hooks/useRBAC';
 import {
   rascunhoVazio,
@@ -39,6 +55,25 @@ const TYPE_ICONS: Record<string, string> = {
   custom: '⚙️',
 };
 
+type Credencial = Omit<CredentialEntry, 'encrypted_data'>;
+
+const STATUS_FILTRO: Array<{ valor: 'todos' | CredentialStatus; rotulo: string }> = [
+  { valor: 'todos', rotulo: 'Todos os status' },
+  { valor: 'active', rotulo: 'Ativas' },
+  { valor: 'expired', rotulo: 'Expiradas' },
+  { valor: 'rotating', rotulo: 'Em rotação' },
+  { valor: 'revoked', rotulo: 'Revogadas' },
+];
+
+/** Campos do template da credencial (por serviço e, na falta, por tipo). */
+function camposDaCredencial(c: Credencial): string[] {
+  const templates = Object.values(CREDENTIAL_TEMPLATES);
+  const tpl =
+    templates.find((x) => x.service === c.service_name) ??
+    templates.find((x) => x.type === c.credential_type);
+  return tpl?.fields ?? ['api_key'];
+}
+
 export function CredentialVaultPanel() {
   const [credentials, setCredentials] = useState<Awaited<ReturnType<typeof listCredentials>>>([]);
   const [stats, setStats] = useState<VaultStats | null>(null);
@@ -48,16 +83,19 @@ export function CredentialVaultPanel() {
   const { isAdmin } = useRBAC();
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [rascunho, setRascunho] = useState<RascunhoCredencial | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
+  const [statusFiltro, setStatusFiltro] = useState<'todos' | CredentialStatus>('todos');
+  const [rotacionando, setRotacionando] = useState<Credencial | null>(null);
+  const [novosValores, setNovosValores] = useState<Record<string, string>>({});
 
   const recarregar = useCallback(async () => {
+    setErro(null);
     try {
       const [c, s] = await Promise.all([listCredentials(), getVaultStats()]);
       setCredentials(c);
       setStats(s);
     } catch (e) {
-      toast.error('Erro ao carregar o vault', {
-        description: e instanceof Error ? e.message : String(e),
-      });
+      setErro(e instanceof Error ? e.message : String(e));
     } finally {
       setLoading(false);
     }
@@ -90,7 +128,8 @@ export function CredentialVaultPanel() {
   };
 
   // `listCredentials` omite o ciphertext de proposito: as acoes so precisam de id/status.
-  const revogar = async (c: Omit<CredentialEntry, 'encrypted_data'>) => {
+  const revogar = async (c: Credencial) => {
+    if (!window.confirm(`Revogar "${c.name}"? Os agentes deixam de usá-la imediatamente.`)) return;
     setOcupado(c.id);
     try {
       await revokeCredential(c.id);
@@ -105,20 +144,29 @@ export function CredentialVaultPanel() {
     }
   };
 
-  const rotacionar = async (c: Omit<CredentialEntry, 'encrypted_data'>) => {
-    const plaintext = window.prompt(`Nova credencial para "${c.name}" (JSON com os campos)`);
-    if (!plaintext) return;
-    let dados: Record<string, unknown>;
-    try {
-      dados = JSON.parse(plaintext) as Record<string, unknown>;
-    } catch {
-      toast.error('JSON invalido');
+  const abrirRotacao = (c: Credencial) => {
+    setNovosValores(Object.fromEntries(camposDaCredencial(c).map((f) => [f, ''])));
+    setRotacionando(c);
+  };
+
+  const confirmarRotacao = async () => {
+    const c = rotacionando;
+    if (!c) return;
+    const dados = Object.fromEntries(
+      Object.entries(novosValores)
+        .map(([k, v]) => [k, v.trim()])
+        .filter(([, v]) => v),
+    );
+    if (Object.keys(dados).length === 0) {
+      toast.error('Preencha ao menos um campo com o novo valor');
       return;
     }
     setOcupado(c.id);
     try {
-      await rotateCredential(c.id, dados as Record<string, string>);
+      await rotateCredential(c.id, dados);
       toast.success('Credencial rotacionada', { description: c.name });
+      setRotacionando(null);
+      setNovosValores({});
       await recarregar();
     } catch (e) {
       toast.error('Falha ao rotacionar', {
@@ -128,6 +176,9 @@ export function CredentialVaultPanel() {
       setOcupado(null);
     }
   };
+
+  const visiveis =
+    statusFiltro === 'todos' ? credentials : credentials.filter((c) => c.status === statusFiltro);
 
   return (
     <div className="space-y-6">
@@ -280,6 +331,17 @@ export function CredentialVaultPanel() {
 
       {loading ? (
         <div className="text-center py-12 text-muted-foreground">Carregando vault...</div>
+      ) : erro ? (
+        <Card className="bg-card border-destructive/40" role="alert">
+          <CardContent className="py-12 text-center">
+            <AlertTriangle size={48} className="mx-auto mb-4 text-destructive" />
+            <p>Não foi possível carregar o cofre.</p>
+            <p className="text-body-sm mt-1 text-muted-foreground">{erro}</p>
+            <Button variant="outline" size="sm" className="mt-3" onClick={() => void recarregar()}>
+              Tentar de novo
+            </Button>
+          </CardContent>
+        </Card>
       ) : credentials.length === 0 ? (
         <Card className="bg-card border-border">
           <CardContent className="py-12 text-center text-muted-foreground">
@@ -292,7 +354,27 @@ export function CredentialVaultPanel() {
         </Card>
       ) : (
         <div className="space-y-2">
-          {credentials.map((c) => (
+          <Select
+            value={statusFiltro}
+            onValueChange={(v) => setStatusFiltro(v as typeof statusFiltro)}
+          >
+            <SelectTrigger className="w-full sm:w-52" aria-label="Filtrar por status">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {STATUS_FILTRO.map((s) => (
+                <SelectItem key={s.valor} value={s.valor}>
+                  {s.rotulo}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {visiveis.length === 0 && (
+            <p className="py-6 text-center text-body-sm text-muted-foreground">
+              Nenhuma credencial com esse status.
+            </p>
+          )}
+          {visiveis.map((c) => (
             <Card key={c.id} className="bg-card border-border">
               <CardContent className="p-3 flex items-center gap-3">
                 <span className="text-title-sm">{TYPE_ICONS[c.credential_type] ?? '🔑'}</span>
@@ -319,7 +401,7 @@ export function CredentialVaultPanel() {
                   aria-label={`Rotacionar ${c.name}`}
                   title="Rotacionar"
                   disabled={ocupado === c.id || !isAdmin || !podeRotacionar(c.status)}
-                  onClick={() => void rotacionar(c)}
+                  onClick={() => abrirRotacao(c)}
                 >
                   <RotateCcw className="h-4 w-4" />
                 </Button>
@@ -338,6 +420,54 @@ export function CredentialVaultPanel() {
           ))}
         </div>
       )}
+
+      <Dialog
+        open={!!rotacionando}
+        onOpenChange={(aberto) => {
+          if (aberto) return;
+          setRotacionando(null);
+          setNovosValores({});
+        }}
+      >
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Rotacionar "{rotacionando?.name}"</DialogTitle>
+            <DialogDescription>
+              A credencial inteira é substituída: preencha todos os campos que ela usa. Campo vazio
+              deixa de existir. A troca fica na auditoria.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            {camposDoTemplate(Object.keys(novosValores)).map((campo) => (
+              <div key={campo.chave} className="space-y-1">
+                <Label htmlFor={`rot-${campo.chave}`} className="capitalize">
+                  {campo.rotulo}
+                </Label>
+                <Input
+                  id={`rot-${campo.chave}`}
+                  type={campo.secreto ? 'password' : 'text'}
+                  autoComplete="off"
+                  value={novosValores[campo.chave] ?? ''}
+                  onChange={(e) =>
+                    setNovosValores({ ...novosValores, [campo.chave]: e.target.value })
+                  }
+                />
+              </div>
+            ))}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRotacionando(null)}>
+              Cancelar
+            </Button>
+            <Button
+              onClick={() => void confirmarRotacao()}
+              disabled={!isAdmin || ocupado === rotacionando?.id}
+            >
+              Rotacionar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

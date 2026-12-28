@@ -345,7 +345,7 @@ export default function MonitoringPage() {
                     {stats.total}
                   </p>
                   <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
-                    Total Traces
+                    Total de rastros
                   </p>
                 </div>
                 <div className="bg-card border border-border/40 p-6 rounded-xl flex flex-col items-center justify-center gap-1 group hover:border-destructive/20 transition-all">

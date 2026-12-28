@@ -639,7 +639,7 @@ export default function ToolsPage() {
 
           <div className="p-5 space-y-4">
             <h4 className="text-meta font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-              <Puzzle className="h-4 w-4" /> Skills Marketplace
+              <Puzzle className="h-4 w-4" /> Loja de skills
             </h4>
             <p className="text-meta text-muted-foreground leading-relaxed mb-4">
               Instale pacotes de habilidades cognitivas pré-configuradas para resposta imediata.
