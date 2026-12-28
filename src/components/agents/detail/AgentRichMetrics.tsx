@@ -24,7 +24,7 @@ import { AgentFailuresTable } from './AgentFailuresTable';
 import { TrendInsightsBanner } from './TrendInsightsBanner';
 import { KPIDeepInsightsPanel } from './KPIDeepInsightsPanel';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
-import { formatNumber, formatNumber as formatNumberCompleto, formatPercent } from '@/lib/format';
+import { formatNumber as formatNumberCompleto, formatPercent } from '@/lib/format';
 import {
   Table,
   TableHeader,

@@ -13,6 +13,7 @@ import { LightLineChart } from '@/components/charts';
 import { percentile, formatCost, formatNumber, type ViolationDay } from './agentMetricsHelpers';
 import type { AgentTrace } from '@/services/agentsService';
 import { MetricCard } from '@/components/shared/MetricCard';
+import { formatNumber } from '@/lib/format';
 type ViolationKind = 'p95' | 'p99' | 'error';
 interface Props {
   open: boolean;

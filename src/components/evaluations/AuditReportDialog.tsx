@@ -12,6 +12,7 @@ import {
 import { Download, FileJson, CheckCircle2, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { MetricCard } from '@/components/shared/MetricCard';
+import { formatPercent } from '@/lib/format';
 
 interface AuditReportProps {
   run: EvalRun;
@@ -122,7 +123,7 @@ export function AuditReportDialog({ run, results }: AuditReportProps) {
                   <TableCell className="p-3 font-medium max-w-[300px] truncate">
                     {r.input}
                   </TableCell>
-                  <TableCell className="p-3 font-mono">{(r.score * 100).toFixed(0)}%</TableCell>
+                  <TableCell className="p-3 font-mono">{formatPercent(r.score * 100, 0)}</TableCell>
                   <TableCell className="p-3 text-muted-foreground">{r.latency_ms}ms</TableCell>
                 </TableRow>
               ))}

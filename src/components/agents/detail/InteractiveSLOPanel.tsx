@@ -45,6 +45,7 @@ import type { ViolationDay } from './agentMetricsHelpers';
 import { generateSLOReportPdf } from './sloReportPdf';
 import { buildTimelineCsv, downloadCsv } from './sloTimelineCsv';
 import { toast } from 'sonner';
+import { formatNumber, formatPercent } from '@/lib/format';
 type EvalWindowKey = '1h' | '6h' | '24h' | '7d' | '14d' | '30d';
 const EVAL_WINDOWS: Array<{ key: EvalWindowKey; label: string; ms: number; buckets: number }> = [
   { key: '1h', label: '1h', ms: 60 * 60 * 1000, buckets: 12 },
@@ -193,8 +194,8 @@ export function InteractiveSLOPanel({
       max: 100,
       step: 0.1,
       status: availabilityStatus(effectiveSlo.successRate, targets.availability),
-      valueFmt: (v) => `${v.toFixed(2)}%`,
-      targetFmt: (v) => `${v.toFixed(1)}%`,
+      valueFmt: (v) => `${formatPercent(v, 2)}`,
+      targetFmt: (v) => `${formatPercent(v, 1)}`,
     },
   ];
   const burnStyle = STATUS[burn.status];
@@ -384,11 +385,11 @@ export function InteractiveSLOPanel({
           </div>
           <div className="flex items-baseline gap-2 mb-2">
             <span className="text-xl font-heading font-bold text-foreground tabular-nums">
-              {burn.consumedPct.toFixed(0)}%
+              {formatPercent(burn.consumedPct, 0)}
             </span>
             <span className="text-meta text-muted-foreground">do budget consumido</span>
             <span className="text-meta text-muted-foreground ml-auto font-mono">
-              {effectiveSlo.errorRate.toFixed(2)}% / {targets.errorBudget.toFixed(1)}%
+              {formatPercent(effectiveSlo.errorRate, 2)} / {formatPercent(targets.errorBudget, 1)}
             </span>
           </div>
           <div className="h-2 bg-secondary/60 rounded-full overflow-hidden mb-3">
@@ -409,7 +410,7 @@ export function InteractiveSLOPanel({
           <div className="pt-2 border-t border-border/50">
             <div className="flex items-center justify-between text-meta text-muted-foreground mb-1.5">
               <span>Meta de erro permitida</span>
-              <span className="font-mono">{targets.errorBudget.toFixed(1)}%</span>
+              <span className="font-mono">{formatPercent(targets.errorBudget, 1)}</span>
             </div>
             <Slider
               value={[targets.errorBudget]}

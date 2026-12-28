@@ -17,6 +17,7 @@ import {
 } from '@/components/skills/SkillObservabilityMetrics';
 import { fetchSkillObservability } from '@/services/skillObservabilityService';
 import { formatDuration, pct, QUEUE_STALE_DAYS } from '@/lib/skills/observability';
+import { formatDuration } from '@/lib/format';
 
 const TREND_LABEL: Record<string, { text: string; tone: 'positivo' | 'atencao' | 'default' }> = {
   melhorando: { text: 'Melhorando', tone: 'positivo' },

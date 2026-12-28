@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { AgentInvokeError, invokeAgente, type ContextoAgente } from '@/lib/agentInvoke';
+import { formatNumber } from '@/lib/format';
 
 interface AssistenteAgentProps {
   /** id (uuid) ou nome do agente publicado. */
@@ -89,7 +90,7 @@ export function AssistenteAgent({
           </Badge>
         </div>
         {custo !== null && custo > 0 && (
-          <span className="text-meta text-muted-foreground">US$ {custo.toFixed(4)}</span>
+          <span className="text-meta text-muted-foreground">US$ {formatNumber(custo, 4)}</span>
         )}
       </div>
 

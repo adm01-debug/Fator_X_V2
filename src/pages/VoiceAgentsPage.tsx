@@ -41,6 +41,7 @@ import { cn } from '@/lib/utils';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { toastError } from '@/lib/feedback';
+import { formatNumber } from '@/lib/format';
 
 type State = 'idle' | 'listening' | 'processing' | 'speaking';
 
@@ -253,7 +254,7 @@ export default function VoiceAgentsPage() {
           },
           {
             label: 'Custo Alocado',
-            value: `$${totalCost.toFixed(3)}`,
+            value: `$${formatNumber(totalCost, 3)}`,
             icon: DollarSign,
             color: 'text-nexus-emerald',
             bg: 'bg-nexus-emerald/10',
@@ -391,12 +392,12 @@ export default function VoiceAgentsPage() {
                         {h.status}
                       </Badge>
                       <span className="text-body-sm font-medium">
-                        {(h.duration_ms / 1000).toFixed(1)}s · {h.transcript.length} turnos
+                        {formatNumber(h.duration_ms / 1000, 1)}s · {h.transcript.length} turnos
                       </span>
                     </div>
                     <p className="text-meta text-muted-foreground mt-0.5">
                       {new Date(h.started_at).toLocaleString('pt-BR')} · $
-                      {(h.cost_cents / 100).toFixed(4)}
+                      {formatNumber(h.cost_cents / 100, 4)}
                     </p>
                   </div>
                   <ConfirmDialog

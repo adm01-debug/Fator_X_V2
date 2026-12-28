@@ -10,6 +10,7 @@ import { Slider } from '@/components/ui/slider';
 import { Progress } from '@/components/ui/progress';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { toast } from 'sonner';
+import { formatNumber, formatPercent } from '@/lib/format';
 
 type Variant = {
   id: string;
@@ -114,7 +115,7 @@ export default function PromptABTestPage() {
         <Card>
           <CardContent className="p-4">
             <div className="text-meta text-muted-foreground">Lift do vencedor</div>
-            <div className="text-2xl font-bold">+{lift.toFixed(1)}%</div>
+            <div className="text-2xl font-bold">+{formatPercent(lift, 1)}</div>
           </CardContent>
         </Card>
       </div>
@@ -128,7 +129,7 @@ export default function PromptABTestPage() {
                 Vencedor estatístico: Variante {winner.id}
               </div>
               <div className="text-meta text-muted-foreground mt-0.5">
-                +{lift.toFixed(1)}% conversão · {confidence}% confiança · p-value &lt; 0.05
+                +{formatPercent(lift, 1)} conversão · {confidence}% confiança · p-value &lt; 0.05
               </div>
             </div>
           </div>
@@ -212,7 +213,7 @@ export default function PromptABTestPage() {
                 </div>
                 <div className="p-2.5 bg-muted/30 rounded">
                   <div className="text-muted-foreground">Custo médio</div>
-                  <div className="text-title-sm font-bold mt-0.5">${v.avgCost.toFixed(4)}</div>
+                  <div className="text-title-sm font-bold mt-0.5">${formatNumber(v.avgCost, 4)}</div>
                 </div>
                 <div className="p-2.5 bg-muted/30 rounded">
                   <div className="text-muted-foreground">Conversão</div>

@@ -366,7 +366,7 @@ export default function MonitoringPage() {
                 </div>
                 <div className="bg-card border border-border/40 p-6 rounded-xl flex flex-col items-center justify-center gap-1 group hover:border-nexus-emerald/20 transition-all">
                   <p className="text-3xl font-heading font-bold text-nexus-emerald group-hover:scale-110 transition-transform duration-200">
-                    ${stats.totalCost.toFixed(3)}
+                    ${formatNumber(stats.totalCost, 3)}
                   </p>
                   <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
                     Custo Alocado
@@ -435,12 +435,12 @@ export default function MonitoringPage() {
                       <div className="flex items-center gap-3 mt-2 text-meta text-muted-foreground">
                         {trace.latency_ms && (
                           <span className="flex items-center gap-1">
-                            <Clock className="h-3 w-3" /> {(trace.latency_ms / 1000).toFixed(1)}s
+                            <Clock className="h-3 w-3" /> {formatNumber(trace.latency_ms / 1000, 1)}s
                           </span>
                         )}
                         {trace.cost_usd != null && (
                           <span className="flex items-center gap-1">
-                            <DollarSign className="h-3 w-3" /> ${Number(trace.cost_usd).toFixed(3)}
+                            <DollarSign className="h-3 w-3" /> ${formatNumber(trace.cost_usd, 3)}
                           </span>
                         )}
                         {trace.tokens_used && (
@@ -510,7 +510,7 @@ export default function MonitoringPage() {
                       <div>
                         <p className="text-title-sm font-heading font-bold text-foreground">
                           {selected.cost_usd != null
-                            ? `$${Number(selected.cost_usd).toFixed(3)}`
+                            ? `$${formatNumber(selected.cost_usd, 3)}`
                             : '—'}
                         </p>
                         <p className="text-meta text-muted-foreground">Custo</p>

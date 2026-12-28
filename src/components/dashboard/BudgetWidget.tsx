@@ -8,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { useWorkspaceId } from "@/hooks/use-data";
 import { budgetService } from "@/services/budgetService";
+import { formatPercent } from '@/lib/format';
 
 export function BudgetWidget() {
   const { data: workspaceId } = useWorkspaceId();
@@ -63,7 +64,7 @@ export function BudgetWidget() {
             </span>
           </div>
           <Progress value={Math.min(monthlyPct, 100)} className="h-2" />
-          <p className="text-meta text-muted-foreground text-numeric">{monthlyPct.toFixed(1)}% utilizado</p>
+          <p className="text-meta text-muted-foreground text-numeric">{formatPercent(monthlyPct, 1)} utilizado</p>
 
         </CardContent>
       </Card>

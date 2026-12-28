@@ -24,6 +24,7 @@ import {
 import ReactMarkdown from 'react-markdown';
 import { useCostEstimate } from '@/hooks/useCostEstimate';
 import { CostEstimateCard } from './CostEstimateCard';
+import { formatNumber } from '@/lib/format';
 
 interface ChatMessage {
   role: 'user' | 'assistant';
@@ -313,7 +314,7 @@ export function AgentPlayground() {
                 </span>
                 <span className="flex items-center gap-1 text-meta text-muted-foreground">
                   <Clock className="h-3 w-3" />
-                  {(streaming.latencyMs / 1000).toFixed(1)}s
+                  {formatNumber(streaming.latencyMs / 1000, 1)}s
                 </span>
                 {tokensPerSec && (
                   <span className="flex items-center gap-1 text-meta text-muted-foreground">
@@ -395,12 +396,12 @@ export function AgentPlayground() {
                     )}
                     {msg.metadata.latency_ms && (
                       <span className="text-meta text-muted-foreground">
-                        {(msg.metadata.latency_ms / 1000).toFixed(1)}s
+                        {formatNumber(msg.metadata.latency_ms / 1000, 1)}s
                       </span>
                     )}
                     {msg.metadata.cost_usd != null && (
                       <span className="text-meta text-muted-foreground">
-                        ${msg.metadata.cost_usd.toFixed(4)}
+                        ${formatNumber(msg.metadata.cost_usd, 4)}
                       </span>
                     )}
                   </div>

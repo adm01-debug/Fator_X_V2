@@ -9,6 +9,7 @@ import { QUICK_AGENT_MOCK_INPUTS, type QuickAgentType } from '@/data/quickAgentT
 import type { QuickAgentForm } from '@/lib/validations/quickAgentSchema';
 import { detectPromptSections, REQUIRED_PROMPT_SECTIONS } from '@/lib/validations/quickAgentSchema';
 import { PROMPT_LIMITS } from '@/lib/validations/promptSanitizer';
+import { formatNumber } from '@/lib/format';
 
 interface Props {
   form: QuickAgentForm;
@@ -190,7 +191,7 @@ export function AgentLivePreviewCard({ form }: Props) {
                   .toFixed(2)
                   .replace('.', ',')}`
               : 'sem preço cadastrado'}{' '}
-            · ~{(cost.estLatencyMs / 1000).toFixed(1)}s
+            · ~{formatNumber(cost.estLatencyMs / 1000, 1)}s
           </div>
 
           <div className="flex h-1.5 rounded-full overflow-hidden bg-secondary/40" aria-hidden>
@@ -208,7 +209,7 @@ export function AgentLivePreviewCard({ form }: Props) {
               <span className="font-mono text-muted-foreground">sem preço cadastrado</span>
             ) : (
               <>
-                <span className="font-mono text-foreground/80">US$ {dailyUsd.toFixed(2)}</span>
+                <span className="font-mono text-foreground/80">US$ {formatNumber(dailyUsd, 2)}</span>
                 {' · '}
                 <span className="font-mono text-foreground/80">
                   R$ {dailyBrl.toFixed(2).replace('.', ',')}/dia

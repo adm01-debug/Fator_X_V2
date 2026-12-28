@@ -6,6 +6,7 @@ import { formatDate } from "@/config/datahub-columns";
 import { ENTITY_MAPPINGS } from "@/config/datahub-entities";
 import { supabaseExternal } from "@/integrations/supabase/externalClient";
 import { useState, useEffect } from "react";
+import { formatDate } from '@/lib/format';
 import {
   FieldValue, NON_EDITABLE, GenericSecondaryCard, CrossDbResults, GroupMembers,
   SECONDARY_RENDERERS, SECONDARY_LABELS,

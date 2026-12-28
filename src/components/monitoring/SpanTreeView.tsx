@@ -12,6 +12,7 @@
 import { useMemo, useState } from "react";
 import { ChevronRight, ChevronDown, AlertCircle, CheckCircle2, Circle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { formatNumber } from '@/lib/format';
 
 export interface SpanLike {
   span_id: string;
@@ -146,7 +147,7 @@ function SpanRow({ node, traceStart, traceDuration, expanded, onToggle }: SpanRo
 
         {/* Duration */}
         <div className="text-right text-muted-foreground tabular-nums">
-          {duration > 0 ? `${duration.toFixed(0)}ms` : '—'}
+          {duration > 0 ? `${formatNumber(duration, 0)}ms` : '—'}
         </div>
 
         {/* Timing bar */}
@@ -159,7 +160,7 @@ function SpanRow({ node, traceStart, traceDuration, expanded, onToggle }: SpanRo
               backgroundColor: color,
               opacity: 0.7,
             }}
-            title={`${duration.toFixed(0)}ms @ +${startOffset}ms`}
+            title={`${formatNumber(duration, 0)}ms @ +${startOffset}ms`}
           />
         </div>
       </div>
@@ -261,7 +262,7 @@ export function SpanTreeView({
       <div className="grid grid-cols-[minmax(180px,1fr)_120px_1fr] gap-2 px-2 py-1.5 bg-secondary/30 border-b border-border/40 text-meta uppercase tracking-wider text-muted-foreground font-medium">
         <div>Span</div>
         <div className="text-right">Duração</div>
-        <div>Linha do tempo ({computedDuration.toFixed(0)}ms)</div>
+        <div>Linha do tempo ({formatNumber(computedDuration, 0)}ms)</div>
       </div>
 
       {/* Rows */}

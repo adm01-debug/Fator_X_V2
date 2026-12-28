@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { formatNumber } from '@/lib/format';
 
 const PAGE_SIZE = 20;
 
@@ -69,8 +70,8 @@ export default function GraphExecutionsPage() {
     if (!r.ended_at) return '—';
     const ms = new Date(r.ended_at).getTime() - new Date(r.started_at).getTime();
     if (ms < 1000) return `${ms}ms`;
-    if (ms < 60000) return `${(ms / 1000).toFixed(1)}s`;
-    return `${(ms / 60000).toFixed(1)}min`;
+    if (ms < 60000) return `${formatNumber(ms / 1000, 1)}s`;
+    return `${formatNumber(ms / 60000, 1)}min`;
   };
 
   return (
@@ -116,7 +117,7 @@ export default function GraphExecutionsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Custo Total</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">${totalCost.toFixed(4)}</div>
+            <div className="text-2xl font-bold">${formatNumber(totalCost, 4)}</div>
           </CardContent>
         </Card>
       </div>
@@ -152,7 +153,7 @@ export default function GraphExecutionsPage() {
                         {durationOf(r)}
                       </span>
                       <span className="flex items-center gap-1">
-                        <DollarSign className="h-3 w-3" />${(r.total_cost_cents / 100).toFixed(4)}
+                        <DollarSign className="h-3 w-3" />${formatNumber(r.total_cost_cents / 100, 4)}
                       </span>
                       <span>
                         {formatDistanceToNow(new Date(r.started_at), {
@@ -203,7 +204,7 @@ export default function GraphExecutionsPage() {
                   </div>
                   <div>
                     <span className="text-muted-foreground">Custo:</span> $
-                    {(selected.total_cost_cents / 100).toFixed(4)}
+                    {formatNumber(selected.total_cost_cents / 100, 4)}
                   </div>
                   <div>
                     <span className="text-muted-foreground">Nó atual:</span>{' '}

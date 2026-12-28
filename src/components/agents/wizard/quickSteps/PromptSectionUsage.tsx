@@ -12,6 +12,7 @@ import { locateSections, type SectionLocation } from '@/lib/promptSectionLocator
 import { PROMPT_LIMITS } from '@/lib/validations/promptSanitizer';
 import { type PromptSectionKey } from '@/lib/validations/quickAgentSchema';
 import { cn } from '@/lib/utils';
+import { formatPercent } from '@/lib/format';
 
 interface Props {
   prompt: string;
@@ -411,7 +412,7 @@ function PromptSectionUsageImpl({ prompt, onJumpToSection }: Props) {
             {totalChars.toLocaleString('pt-BR')} / {limit.toLocaleString('pt-BR')}
           </div>
           <div className="text-meta font-mono text-muted-foreground">
-            {totalPct.toFixed(0)}% do limite
+            {formatPercent(totalPct, 0)} do limite
           </div>
         </div>
       </div>
@@ -502,7 +503,7 @@ function PromptSectionUsageImpl({ prompt, onJumpToSection }: Props) {
                     aria-valuenow={Math.round(r.pctOfLimit)}
                     aria-valuemin={0}
                     aria-valuemax={100}
-                    aria-label={`${r.label}: ${r.pctOfLimit.toFixed(1)}% do limite`}
+                    aria-label={`${r.label}: ${formatPercent(r.pctOfLimit, 1)} do limite`}
                   >
                     <div
                       className={cn(
@@ -515,7 +516,7 @@ function PromptSectionUsageImpl({ prompt, onJumpToSection }: Props) {
                 )}
                 {!isMissing && (
                   <div className="text-[9px] font-mono text-muted-foreground/70">
-                    {r.pctOfLimit.toFixed(1)}% do limite
+                    {formatPercent(r.pctOfLimit, 1)} do limite
                   </div>
                 )}
               </Wrapper>
@@ -591,7 +592,7 @@ function PromptSectionUsageImpl({ prompt, onJumpToSection }: Props) {
           <span className={cn('font-semibold', totalTone.text)}>
             {totalChars.toLocaleString('pt-BR')}
           </span>{' '}
-          / {limit.toLocaleString('pt-BR')} chars ({totalPct.toFixed(0)}%)
+          / {limit.toLocaleString('pt-BR')} chars ({formatPercent(totalPct, 0)})
         </span>
         {totalChars > 0 && (
           <span>

@@ -69,6 +69,7 @@ import {
 } from '@/services/bcpService';
 import { MetricCard } from '@/components/shared/MetricCard';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { formatDuration } from '@/lib/format';
 
 const tierBadgeClass = (t: BcpCriticality) =>
   ({
