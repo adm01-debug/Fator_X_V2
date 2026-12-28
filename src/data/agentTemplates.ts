@@ -7,6 +7,8 @@
  * Reference: Sim Studio (11 templates), Dify, n8n
  */
 
+import { ROTEIROS_DE_VENDA, type RoteiroDoModelo } from './roteirosDeVenda';
+
 export interface AgentTemplateRaw {
   id: string;
   name: string;
@@ -22,7 +24,7 @@ export interface AgentTemplateRaw {
     tools: string[];
     guardrails: string[];
     memory_types: string[];
-  };
+  } & Partial<RoteiroDoModelo>;
 }
 
 export interface AgentTemplate extends AgentTemplateRaw {
@@ -927,7 +929,7 @@ const SPECIALIST_TEMPLATES: AgentTemplateRaw[] = [
 ];
 
 export const AGENT_TEMPLATES: AgentTemplate[] = [...RAW_TEMPLATES, ...SPECIALIST_TEMPLATES].map(
-  enrichTemplate,
+  (t) => enrichTemplate({ ...t, config: { ...t.config, ...ROTEIROS_DE_VENDA[t.id] } }),
 );
 
 export const TEMPLATE_CATEGORIES = [

@@ -305,6 +305,8 @@ export interface AgentConfig {
   created_at?: string;
   updated_at?: string;
   workspace_id?: string | null;
+  /** Modelo da galeria que deu origem ao agente. */
+  template_id?: string;
   version: number;
   status: AgentLifecycleStage;
   tags: string[];

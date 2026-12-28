@@ -1,5 +1,5 @@
 /**
- * Lista de blueprints do CreateAgentWizard: o que vem do banco, o que sobra do estático, a
+ * Lista de blueprints do CreateAgentWizard: a união do banco com o estático, a
  * contagem por categoria e o que chega ao wizard rápido ao aplicar um blueprint.
  *
  * Este arquivo testava réplicas (`norm`, `parseTools`, `mergeTemplates`) de funções que o
@@ -9,6 +9,7 @@ import { createElement } from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 const h = vi.hoisted(() => ({
   linhas: [] as Record<string, unknown>[],
@@ -68,7 +69,8 @@ function linha(id: string, extra: Partial<AgentTemplateRaw> = {}): AgentTemplate
 
 async function abrirBlueprints(linhas: AgentTemplateRaw[]) {
   h.linhas = linhas as unknown as Record<string, unknown>[];
-  render(createElement(CreateAgentWizard));
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(createElement(QueryClientProvider, { client }, createElement(CreateAgentWizard)));
   await userEvent.click(screen.getByRole('button', { name: /Blueprints/ }));
   if (linhas.length > 0) await screen.findByText(linhas[0].name);
 }
@@ -102,13 +104,27 @@ describe('enrichTemplate: a linha do banco vira o formato que a tela usa', () =>
 });
 
 describe('lista de blueprints: banco x estático', () => {
-  it('com linhas no banco, a lista é só a do banco (o estático não se mistura)', async () => {
+  it('com linhas no banco, a lista é a união: nenhum dos dois catálogos some', async () => {
     await abrirBlueprints([linha('a'), linha('b')]);
     expect(h.filtros).toEqual([['agent_templates', 'is_public', true]]);
     expect(screen.getByText('Blueprint a')).toBeInTheDocument();
     expect(screen.getByText('Blueprint b')).toBeInTheDocument();
-    expect(screen.queryByText(AGENT_TEMPLATES[0].name)).not.toBeInTheDocument();
-    expect(screen.getByText('all (2)')).toBeInTheDocument();
+    expect(screen.getByText(AGENT_TEMPLATES[0].name)).toBeInTheDocument();
+    expect(screen.getByText(`all (${AGENT_TEMPLATES.length + 2})`)).toBeInTheDocument();
+  });
+
+  it('mesmo nome nos dois: vale o do banco, uma vez só', async () => {
+    await abrirBlueprints([linha('a', { name: AGENT_TEMPLATES[0].name })]);
+    expect(await screen.findByText('Descrição a')).toBeInTheDocument();
+    expect(screen.getAllByText(AGENT_TEMPLATES[0].name)).toHaveLength(1);
+    expect(screen.getByText(`all (${AGENT_TEMPLATES.length})`)).toBeInTheDocument();
+  });
+
+  it('squad do banco entra na categoria da galeria, sem criar categoria repetida', async () => {
+    await abrirBlueprints([linha('a', { category: 'commercial' })]);
+    const antes = AGENT_TEMPLATES.filter((t) => t.category === 'Vendas & Atendimento').length;
+    expect(screen.getByText(`Vendas & Atendimento (${antes + 1})`)).toBeInTheDocument();
+    expect(screen.queryByText(/commercial/)).not.toBeInTheDocument();
   });
 
   it('preserva todos os estáticos quando o banco está vazio', async () => {
@@ -128,7 +144,7 @@ describe('contagem por categoria e busca', () => {
 
   it("conta 'all' e cada categoria distinta, sem inventar 'undefined'", async () => {
     await abrirBlueprints(linhas);
-    expect(screen.getByText('all (4)')).toBeInTheDocument();
+    expect(screen.getByText(`all (${AGENT_TEMPLATES.length + 4})`)).toBeInTheDocument();
     expect(screen.getByText('Gravação (2)')).toBeInTheDocument();
     expect(screen.getByText('Operações (1)')).toBeInTheDocument();
     expect(screen.queryByText(/undefined/)).not.toBeInTheDocument();

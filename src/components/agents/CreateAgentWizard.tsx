@@ -1,4 +1,4 @@
-import { useCallback, useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 // useNavigate removed as it was unused
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -28,10 +28,10 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
-import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { useModelosDeAgente } from '@/hooks/useModelosDeAgente';
 import { useAuth } from '@/contexts/AuthContext';
 import { saveDraftVersion } from '@/services/agentDraftVersionsService';
-import { AGENT_TEMPLATES as STATIC_TEMPLATES, enrichTemplate, type AgentTemplate, type AgentTemplateRaw } from '@/data/agentTemplates';
+import type { AgentTemplate } from '@/data/agentTemplates';
 import type { AgentConfig } from '@/types/agentTypes';
 
 interface MagicPreview {
@@ -62,11 +62,14 @@ const TYPE_LABEL: Record<string, string> = {
 export function CreateAgentWizard() {
   const { user } = useAuth();
   const [mode, setMode] = useState<WizardMode>('choose');
-  const [AGENT_TEMPLATES_LIST, setAgentTemplates] = useState<AgentTemplate[]>(STATIC_TEMPLATES);
+  const {
+    modelos: AGENT_TEMPLATES_LIST,
+    erro: templatesError,
+    recarregar: carregarTemplates,
+  } = useModelosDeAgente();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [magicIdea, setMagicIdea] = useState('');
-  const [templatesError, setTemplatesError] = useState<Error | null>(null);
   const [magicPreview, setMagicPreview] = useState<MagicPreview | null>(null);
   const [viewingTemplate, setViewingTemplate] = useState<AgentTemplate | null>(null);
   const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false);
@@ -95,28 +98,6 @@ export function CreateAgentWizard() {
     AGENT_TEMPLATES_LIST.forEach((t) => t.category && s.add(t.category));
     return ['all', ...Array.from(s).sort()];
   }, [AGENT_TEMPLATES_LIST]);
-
-  const carregarTemplates = useCallback(() => {
-    setTemplatesError(null);
-    supabaseExternal
-      .from('agent_templates')
-      .select('*')
-      .eq('is_public', true)
-      .then(({ data, error }) => {
-        // Sem a leitura do banco a tela segue com a lista padrão, mas avisa.
-        if (error) setTemplatesError(new Error(error.message));
-        if (data && data.length > 0) {
-          // A linha do banco tem o shape de AgentTemplateRaw (config aninhado),
-          // nao o de AgentTemplate. Sem o enrich, emoji/model/prompt/tools
-          // chegam undefined e o applyTemplate quebra em t.tools.map.
-          setAgentTemplates(data.map((row) => enrichTemplate(row as unknown as AgentTemplateRaw)));
-        }
-      });
-  }, []);
-
-  useEffect(() => {
-    carregarTemplates();
-  }, [carregarTemplates]);
 
   const handleTemplateClick = (t: AgentTemplate) => {
     setViewingTemplate(t);
@@ -581,7 +562,9 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
                 <ul className="grid grid-cols-1 gap-2">
                   <li className="flex items-start gap-2 text-body-sm text-muted-foreground">
                     <div className="h-1.5 w-1.5 rounded-full bg-primary mt-1.5 shrink-0" />
-                    Ideal para fluxos de {viewingTemplate?.category?.toLowerCase() ?? 'uso geral'} com alto volume.
+                    Ideal para fluxos de {viewingTemplate?.category?.toLowerCase() ??
+                      'uso geral'}{' '}
+                    com alto volume.
                   </li>
                   <li className="flex items-start gap-2 text-body-sm text-muted-foreground">
                     <div className="h-1.5 w-1.5 rounded-full bg-primary mt-1.5 shrink-0" />

@@ -34,39 +34,70 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/dialog';
-import { AGENT_TEMPLATES, type AgentTemplate } from '@/data/agentTemplates';
+import type { AgentTemplate } from '@/data/agentTemplates';
+import { useModelosDeAgente } from '@/hooks/useModelosDeAgente';
+import { agenteDoModelo } from '@/lib/agenteDoModelo';
+import { ferramentasDoAgente } from '@/data/ferramentasDoMotor';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { TemplateRecommenderCard } from '@/components/agents/TemplateRecommenderCard';
 import { TemplateLinkedSkillsPanel } from '@/components/agents/TemplateLinkedSkillsPanel';
 import { fetchTemplateLinkCounts } from '@/services/templateSkillLinkService';
 import { bulkInstallSkills, MAX_BULK_INSTALL } from '@/services/skillsRegistryService';
 
 import { saveAgent } from '@/lib/agentService';
-import type { AgentConfig } from '@/types/agentTypes';
 import { useAuth } from '@/contexts/AuthContext';
 import { logger } from '@/lib/logger';
 
 const ALL = 'all';
 
-function buildAgentFromTemplate(t: AgentTemplate): AgentConfig {
-  return {
-    name: t.name,
-    mission: t.description,
-    persona: t.config.persona,
-    model: t.config.model,
-    avatar_emoji: t.emoji,
-    reasoning: null,
-    status: 'draft',
-    version: 1,
-    tags: t.tags ?? [],
-    config: {
-      temperature: t.config.temperature,
-      system_prompt: t.config.system_prompt,
-      tools: t.config.tools,
-      guardrails: t.config.guardrails,
-      memory_types: t.config.memory_types,
-      template_id: t.id,
-    },
-  } as unknown as AgentConfig;
+/** O que o agente já traz ao nascer, lido do próprio modelo. */
+function ConteudoDoModelo({ modelo }: { modelo: AgentTemplate }) {
+  const ferramentas = ferramentasDoAgente(modelo.config.tools);
+  const executaveis = ferramentas.filter((f) => f.enabled);
+  const previstas = ferramentas.length - executaveis.length;
+  const gatilhos = modelo.config.human_in_loop_triggers ?? [];
+  const testes = modelo.config.test_cases ?? [];
+
+  return (
+    <div className="space-y-3">
+      <h4 className="text-body-sm font-bold flex items-center gap-2 text-foreground">
+        <Rocket className="h-4 w-4 text-nexus-purple" />O que já vem pronto
+      </h4>
+      <div className="grid grid-cols-1 gap-3 text-meta text-muted-foreground">
+        <div className="p-3 bg-nexus-emerald/5 border border-nexus-emerald/10 rounded-xl space-y-1">
+          <p className="font-bold text-nexus-emerald uppercase">Ferramentas que executam</p>
+          <p className="text-foreground">
+            {executaveis.length > 0
+              ? executaveis.map((f) => f.description).join(' ')
+              : 'Nenhuma: o agente responde com a base de conhecimento.'}
+          </p>
+          {previstas > 0 && (
+            <p>{previstas} prevista(s) no modelo ainda não executa(m) e entra(m) desligada(s).</p>
+          )}
+        </div>
+        {gatilhos.length > 0 && (
+          <div className="p-3 bg-nexus-amber/5 border border-nexus-amber/10 rounded-xl space-y-1">
+            <p className="font-bold text-nexus-amber uppercase">Quando chamar uma pessoa</p>
+            <ul className="list-disc pl-4 text-foreground">
+              {gatilhos.map((g) => (
+                <li key={g}>{g}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {testes.length > 0 && (
+          <div className="p-3 bg-primary/5 border border-primary/10 rounded-xl space-y-1">
+            <p className="font-bold text-primary uppercase">Casos de teste</p>
+            <ul className="list-disc pl-4 text-foreground">
+              {testes.map((c) => (
+                <li key={c.name}>{c.name}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </div>
+  );
 }
 
 export default function AgentTemplatesPage() {
@@ -75,10 +106,17 @@ export default function AgentTemplatesPage() {
   const { user } = useAuth();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<string>(ALL);
+  const { modelos, erro: erroModelos, recarregar } = useModelosDeAgente();
   const [selectedTemplateForDetail, setSelectedTemplateForDetail] = useState<AgentTemplate | null>(
     null,
   );
   const [linkedSkillIds, setLinkedSkillIds] = useState<string[]>([]);
+
+  // As skills marcadas são do modelo aberto: sem limpar, o próximo agente nascia com as do anterior.
+  const abrirDetalhe = (t: AgentTemplate | null) => {
+    setLinkedSkillIds([]);
+    setSelectedTemplateForDetail(t);
+  };
 
   // Contagem de skills vinculadas por template (persistida em template_skill_links).
   const { data: linkCounts } = useQuery({
@@ -89,40 +127,38 @@ export default function AgentTemplatesPage() {
   });
 
   const categories = useMemo(() => {
-    const counts: Record<string, number> = { [ALL]: AGENT_TEMPLATES.length };
-    for (const t of AGENT_TEMPLATES) {
+    const counts: Record<string, number> = { [ALL]: modelos.length };
+    for (const t of modelos) {
       counts[t.category] = (counts[t.category] ?? 0) + 1;
     }
     return Object.entries(counts).sort(([a], [b]) =>
       a === ALL ? -1 : b === ALL ? 1 : a.localeCompare(b),
     );
-  }, []);
+  }, [modelos]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return AGENT_TEMPLATES.filter((t) => {
+    return modelos.filter((t) => {
       if (category !== ALL && t.category !== category) return false;
       if (!q) return true;
       const hay = `${t.name} ${t.description} ${t.tags.join(' ')}`.toLowerCase();
       return hay.includes(q);
     });
-  }, [search, category]);
+  }, [modelos, search, category]);
 
   const forkMutation = useMutation({
-    mutationFn: async (t: AgentTemplate) => {
+    mutationFn: async ({ modelo, skillIds }: { modelo: AgentTemplate; skillIds: string[] }) => {
       if (!user) throw new Error('Faça login para criar agentes');
-      const agent = buildAgentFromTemplate(t);
-      // Inclui a flag isDraft para salvar rascunho versionado automaticamente
-      const saved = await saveAgent(agent);
+      const saved = await saveAgent(agenteDoModelo(modelo));
       // Instala as skills do Registry vinculadas ao template (best-effort e
       // idempotente: falha na instalação não deve impedir a criação do agente).
       let installed = 0;
       let skipped = 0;
       let rejected = 0;
       let skillsFailed = false;
-      if (saved.id && linkedSkillIds.length > 0) {
+      if (saved.id && skillIds.length > 0) {
         try {
-          const result = await bulkInstallSkills(saved.id, linkedSkillIds);
+          const result = await bulkInstallSkills(saved.id, skillIds);
           installed = result.installed.length;
           skipped = result.skipped.length;
           rejected = result.rejected.length;
@@ -133,7 +169,7 @@ export default function AgentTemplatesPage() {
       }
       return { agent: saved, installed, skipped, rejected, skillsFailed };
     },
-    onSuccess: ({ agent, installed, skipped, rejected, skillsFailed }, t) => {
+    onSuccess: ({ agent, installed, skipped, rejected, skillsFailed }, { modelo: t }) => {
       const description = skillsFailed
         ? 'Agente criado, mas falhou ao instalar as skills vinculadas.'
         : installed + skipped > 0
@@ -186,10 +222,16 @@ export default function AgentTemplatesPage() {
         </div>
       </div>
 
-      <TemplateRecommenderCard
-        onUseTemplate={(t) => forkMutation.mutate(t)}
-        isBusy={forkMutation.isPending}
-      />
+      <TemplateRecommenderCard onUseTemplate={abrirDetalhe} isBusy={forkMutation.isPending} />
+
+      {erroModelos && (
+        <QueryErrorState
+          variant="inline"
+          title="Os modelos publicados no banco não foram lidos; a lista mostra só os do sistema"
+          error={erroModelos}
+          onRetry={() => void recarregar()}
+        />
+      )}
 
       <div className="flex flex-col md:flex-row md:items-center gap-4">
         <div className="relative flex-1">
@@ -254,7 +296,7 @@ export default function AgentTemplatesPage() {
             <Card
               key={t.id}
               className="nexus-card p-6 flex flex-col group cursor-pointer hover:border-primary/40 transition-all border-border/50 bg-card/80 backdrop-blur-sm shadow-nexus-sm"
-              onClick={() => setSelectedTemplateForDetail(t)}
+              onClick={() => abrirDetalhe(t)}
               style={{ animationDelay: `${i * 40}ms` }}
             >
               <div className="flex items-start justify-between mb-4">
@@ -268,10 +310,14 @@ export default function AgentTemplatesPage() {
                     </h3>
                     <div className="flex items-center gap-1.5 text-meta text-muted-foreground font-bold uppercase tracking-wider">
                       <span>{t.category}</span>
-                      <span>•</span>
-                      <span className="text-nexus-emerald flex items-center gap-0.5">
-                        <Check className="h-2.5 w-2.5" /> Verificado
-                      </span>
+                      {(t.config.test_cases?.length ?? 0) > 0 && (
+                        <>
+                          <span>•</span>
+                          <span className="text-nexus-emerald flex items-center gap-0.5">
+                            <Check className="h-2.5 w-2.5" /> Roteiro completo
+                          </span>
+                        </>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -280,7 +326,8 @@ export default function AgentTemplatesPage() {
                     className="text-meta font-mono text-muted-foreground bg-secondary/50 px-2 py-0.5 rounded flex items-center gap-1 shrink-0"
                     title="Skills do Registry vinculadas a este template"
                   >
-                    <Puzzle className="h-2.5 w-2.5 text-nexus-purple" /> {linkCounts?.counts[t.id]} skills
+                    <Puzzle className="h-2.5 w-2.5 text-nexus-purple" /> {linkCounts?.counts[t.id]}{' '}
+                    skills
                   </div>
                 )}
               </div>
@@ -339,7 +386,7 @@ export default function AgentTemplatesPage() {
               <Button
                 onClick={(e) => {
                   e.stopPropagation();
-                  setSelectedTemplateForDetail(t);
+                  abrirDetalhe(t);
                 }}
                 disabled={forkMutation.isPending}
                 className="w-full nexus-gradient-bg text-primary-foreground gap-2 h-11 rounded-xl shadow-nexus-lg shadow-primary/10 hover:scale-[1.02] transition-all font-bold"
@@ -355,7 +402,7 @@ export default function AgentTemplatesPage() {
 
       <Dialog
         open={!!selectedTemplateForDetail}
-        onOpenChange={(open) => !open && setSelectedTemplateForDetail(null)}
+        onOpenChange={(open) => !open && abrirDetalhe(null)}
       >
         <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
           {selectedTemplateForDetail && (
@@ -417,75 +464,10 @@ export default function AgentTemplatesPage() {
                       </div>
                     </div>
                   </div>
-
-                  <div className="space-y-3">
-                    <h4 className="text-body-sm font-bold flex items-center gap-2 text-foreground">
-                      <Check className="h-4 w-4 text-nexus-emerald" />
-                      Recomendações de Uso
-                    </h4>
-                    <ul className="space-y-2">
-                      <li className="text-meta text-muted-foreground flex items-start gap-2">
-                        <span className="h-1.5 w-1.5 rounded-full bg-primary mt-1.5 shrink-0" />
-                        Ideal para fluxos de {selectedTemplateForDetail.category.toLowerCase()} com
-                        alto volume.
-                      </li>
-                      <li className="text-meta text-muted-foreground flex items-start gap-2">
-                        <span className="h-1.5 w-1.5 rounded-full bg-primary mt-1.5 shrink-0" />
-                        Integre com bases de conhecimento para respostas mais precisas.
-                      </li>
-                      <li className="text-meta text-muted-foreground flex items-start gap-2">
-                        <span className="h-1.5 w-1.5 rounded-full bg-primary mt-1.5 shrink-0" />
-                        Acompanhe os logs de execução nas primeiras 24h.
-                      </li>
-                    </ul>
-                  </div>
                 </div>
 
                 <div className="space-y-6">
-                  <div className="space-y-3">
-                    <h4 className="text-body-sm font-bold flex items-center gap-2 text-foreground">
-                      <Rocket className="h-4 w-4 text-nexus-purple" />
-                      Impacto Esperado
-                    </h4>
-                    <div className="grid grid-cols-1 gap-3">
-                      <div className="p-3 bg-nexus-emerald/5 border border-nexus-emerald/10 rounded-xl">
-                        <p className="text-meta font-bold text-nexus-emerald uppercase mb-1">
-                          Produtividade
-                        </p>
-                        <p className="text-title-sm font-bold text-foreground">
-                          +45%{' '}
-                          <span className="text-meta font-normal text-muted-foreground">
-                            de eficiência operacional
-                          </span>
-                        </p>
-                      </div>
-                      <div className="p-3 bg-primary/5 border border-primary/10 rounded-xl">
-                        <p className="text-meta font-bold text-primary uppercase mb-1">
-                          Tempo de Resposta
-                        </p>
-                        <p className="text-title-sm font-bold text-foreground">
-                          -60%{' '}
-                          <span className="text-meta font-normal text-muted-foreground">
-                            de latência média
-                          </span>
-                        </p>
-                      </div>
-                      <div className="p-3 bg-nexus-amber/5 border border-nexus-amber/10 rounded-xl">
-                        <p className="text-meta font-bold text-nexus-amber uppercase mb-1">
-                          Custo-Benefício
-                        </p>
-                        <p className="text-title-sm font-bold text-foreground">
-                          Excelente{' '}
-                          <span className="text-meta font-normal text-muted-foreground">
-                            em modelos{' '}
-                            {selectedTemplateForDetail.config.model.includes('4')
-                              ? 'Large'
-                              : 'Small'}
-                          </span>
-                        </p>
-                      </div>
-                    </div>
-                  </div>
+                  <ConteudoDoModelo modelo={selectedTemplateForDetail} />
 
                   <TemplateLinkedSkillsPanel
                     template={selectedTemplateForDetail}
@@ -498,15 +480,18 @@ export default function AgentTemplatesPage() {
               <DialogFooter className="flex-col sm:flex-row gap-3">
                 <Button
                   variant="outline"
-                  onClick={() => setSelectedTemplateForDetail(null)}
+                  onClick={() => abrirDetalhe(null)}
                   className="flex-1 h-12 rounded-xl"
                 >
                   Cancelar
                 </Button>
                 <Button
                   onClick={() => {
-                    forkMutation.mutate(selectedTemplateForDetail);
-                    setSelectedTemplateForDetail(null);
+                    forkMutation.mutate({
+                      modelo: selectedTemplateForDetail,
+                      skillIds: linkedSkillIds,
+                    });
+                    abrirDetalhe(null);
                   }}
                   disabled={forkMutation.isPending}
                   className="flex-[2] h-12 nexus-gradient-bg text-primary-foreground gap-2 rounded-xl shadow-nexus-xl shadow-primary/20 font-bold"
