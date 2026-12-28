@@ -2162,7 +2162,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Testes: `formatMoney(12345.67, 'BRL')` é "R$ 12.345,67" e `formatDate` dá `dd/mm/aaaa`; nenhuma função `formatDate` fora de `src/lib/format.ts`.
 - **Impacto:** A · **Esforço:** G · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
+- **Situação:** [x]
+- **Nota:** `src/lib/format.ts` virou o módulo único com 10 funções (`formatDate`, `formatDate Short`, `formatDateTime`, `formatDateTimeShort`, `formatDateTimeLong`, `formatMoney`, `formatNumber`, `formatPercent`, `formatDuration`, `formatRelative`) e 10 testes em `src/lib/format.test.ts`. Migradas 13 funções locais de data (`VersionHistoryPanel`, `WhatsAppInboxPanel`, `AccountLockoutsPanel`, `DealsTable`, `ResearchHistoryPanel`, `PrivacyRightsPanel`, `ConsentPanel`, `SkillPromptEvidenceLedgerCard`, `SkillInstallCapLedgerCard`, `SkillReclassificationReviewPanel`, `RunFilter`, `LGPDGovernancePage`, `VendorsPage`) e 12 de moeda/número (`CostEstimateCard`, `BrainModule`, `sloReportPdf`, `QuickAgentTestPanel`, `RealExamplePreview`, `AgentExperimentsPage`, `BudgetsPage`, `CostOptimizerPage`, `CreatorPayoutsPage`, `crmService`). `src/config/datahub-columns.ts` agora delega a `formatDateShort`. Duas exceções documentadas no guarda: `src/lib/templateEngine.ts` (gera nome de arquivo `AAAA-MM-DD`) e `src/lib/skills/calibrationCsv.ts` (CSV com data ISO). O `BudgetsPage` deixou de formatar em `en-US`. Guarda novo `scripts/ci/formato-unico-ratchet.mjs` (job "Formato unico ratchet" em `guards.yml`) barra função local nova: 0 restantes. `formatMoney(12345.67,'BRL')` = "R$ 12.345,67" e `formatDate` = `dd/mm/aaaa` cobertos por teste. Validação: tsc 0, eslint 0, 10 guardas 0, 3334 testes verdes.
 
 ### E140 — Usar vírgula decimal e idioma fixo nos números da tela
 

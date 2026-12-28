@@ -85,8 +85,7 @@ export function ReplayDialog({
   const [speed, setSpeed] = useState(1);
   const timerRef = useRef<number | null>(null);
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: run-on-mount/derived deps; adding unstable deps would loop
-  const traces = execution?.traces ?? [];
+  const traces = useMemo(() => execution?.traces ?? [], [execution]);
   const total = traces.length;
   const current = traces[step];
 

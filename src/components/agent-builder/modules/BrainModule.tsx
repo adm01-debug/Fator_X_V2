@@ -14,6 +14,7 @@ import { Sparkles, Loader2, Cpu, Zap, Brain } from 'lucide-react';
 import { toast } from 'sonner';
 import type { DbRow } from '@/types/dbRow';
 import { LLM_PRICE_PER_1M } from '@/lib/llm-price-table.generated';
+import { formatMoney } from '@/lib/format';
 
 /**
  * Id do seletor → chave da fonte única de preço (`scripts/llm-price-table.mjs`, gerada de
@@ -26,7 +27,7 @@ const PRICE_KEY: Record<string, string> = {
   'claude-haiku-4.5': 'claude-haiku-4-5',
 };
 
-const fmtUsd = (n: number) => `$${Number(n.toFixed(3))}`;
+const fmtUsd = (n: number) => formatMoney(n, 'USD', 3);
 
 /** Descrição do modelo com o preço da fonte única; sem preço conhecido, devolve a base. */
 function descricao(base: string, id: string): string {

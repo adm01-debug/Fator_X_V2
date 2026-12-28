@@ -37,6 +37,7 @@ import { toast } from 'sonner';
 import { restoreAgentVersion, type AgentVersion } from '@/services/agentsService';
 import { summarizeRestoreOptions } from './restoreHelpers';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { formatDateTimeLong } from '@/lib/format';
 
 /**
  * Fallback: busca uma versão específica do agente direto do servidor.
@@ -108,19 +109,7 @@ function extractRestoreMeta(v: AgentVersion): RestoreMetadata | null {
   };
 }
 
-function formatDate(iso: string): string {
-  try {
-    return new Date(iso).toLocaleString('pt-BR', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  } catch {
-    return iso;
-  }
-}
+const formatDate = (iso: string): string => formatDateTimeLong(iso);
 
 const FIELD_LABELS = {
   copyPrompt: 'Prompt + missão',

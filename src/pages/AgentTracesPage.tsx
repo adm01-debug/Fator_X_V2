@@ -126,7 +126,7 @@ export default function AgentTracesPage() {
     const toMs = Date.parse(toRaw);
     if (!Number.isFinite(fromMs) || !Number.isFinite(toMs) || fromMs >= toMs) return null;
     return { from: new Date(fromMs).toISOString(), to: new Date(toMs).toISOString() };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- intencional: dependencias estaveis/derivadas; incluir as instaveis criaria laco
   }, []);
   const [windowOverride, setWindowOverride] = useState<{ from: string; to: string } | null>(
     parsedWindow,

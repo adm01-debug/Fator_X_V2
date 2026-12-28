@@ -28,6 +28,7 @@ import { quickPromptSchema, type QuickAgentForm } from '@/lib/validations/quickA
 import { QUICK_AGENT_MOCK_INPUTS, type QuickAgentType } from '@/data/quickAgentTemplates';
 import { getSkillsByIds } from '@/services/skillsRegistryService';
 import { MetricCard as SharedMetricCard } from '@/components/shared/MetricCard';
+import { formatMoney } from '@/lib/format';
 
 interface Props {
   form: QuickAgentForm;
@@ -53,12 +54,12 @@ interface TestResult {
 function formatBrl(brl: number | null): string {
   if (brl === null || !Number.isFinite(brl)) return 'sem preço';
   if (brl < 0.01) return 'R$ <0,01';
-  return `R$ ${brl.toFixed(brl < 1 ? 4 : 2).replace('.', ',')}`;
+  return formatMoney(brl, 'BRL', brl < 1 ? 4 : 2);
 }
 function formatUsd(usd: number | null): string {
   if (usd === null || !Number.isFinite(usd)) return 'sem preço cadastrado';
   if (usd < 0.0001) return '$<0,0001';
-  return `$${usd.toFixed(usd < 0.01 ? 5 : 4)}`;
+  return formatMoney(usd, 'USD', usd < 0.01 ? 5 : 4);
 }
 function formatLatency(ms: number): string {
   if (ms < 1000) return `${ms}ms`;

@@ -29,8 +29,9 @@ import {
 } from '@/services/costAnomalyService';
 import { fetchAgentDailyMetrics } from '@/services/agentDailyMetricsService';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { formatMoney } from '@/lib/format';
 
-const fmtUsd = (v: number) => `$${v.toFixed(2)}`;
+const fmtUsd = (v: number) => formatMoney(v, 'USD');
 
 interface MetricCardProps {
   label: string;

@@ -16,22 +16,10 @@ import { History, RotateCcw, GitCompare, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { toastError } from '@/lib/feedback';
+import { formatDateTimeLong } from '@/lib/format';
 
 interface Props {
   noteId: string;
-}
-
-function formatDate(iso: string): string {
-  try {
-    return new Date(iso).toLocaleString('pt-BR', {
-      day: '2-digit',
-      month: 'short',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  } catch {
-    return iso;
-  }
 }
 
 export function VersionHistoryPanel({ noteId }: Props) {
@@ -122,7 +110,9 @@ export function VersionHistoryPanel({ noteId }: Props) {
               </Badge>
               <span className="font-medium truncate">{v.title}</span>
             </div>
-            <p className="text-meta text-muted-foreground mt-0.5">{formatDate(v.created_at)}</p>
+            <p className="text-meta text-muted-foreground mt-0.5">
+              {formatDateTimeLong(v.created_at)}
+            </p>
           </div>
           <div className="flex items-center gap-1 shrink-0">
             <Button
@@ -150,7 +140,7 @@ export function VersionHistoryPanel({ noteId }: Props) {
                   <RotateCcw className="h-3 w-3" /> Restaurar
                 </Button>
               }
-              title={`Restaurar a versão de ${formatDate(v.created_at)}?`}
+              title={`Restaurar a versão de ${formatDateTimeLong(v.created_at)}?`}
               description="O estado atual é salvo como uma nova versão antes, então dá para voltar atrás."
               confirmLabel="Restaurar"
               variant="default"

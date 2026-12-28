@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { LeadScoreBadge } from './LeadScoreBadge';
 import { Briefcase, Gauge, Loader2 } from 'lucide-react';
 import { formatCurrency, type CrmDeal, type CrmStage } from '@/services/crmService';
+import { formatDate } from '@/lib/format';
 
 interface DealsTableProps {
   deals: CrmDeal[];
@@ -37,11 +38,6 @@ const STATUS_VARIANT: Record<CrmDeal['status'], 'default' | 'secondary' | 'destr
   won: 'default',
   lost: 'destructive',
 };
-
-function formatDate(value: string | null): string {
-  if (!value) return '—';
-  return new Date(value).toLocaleDateString('pt-BR');
-}
 
 export function DealsTable({
   deals,

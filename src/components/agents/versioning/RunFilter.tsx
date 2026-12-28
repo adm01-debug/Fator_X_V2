@@ -39,6 +39,7 @@ import {
 } from '@/components/ui/command';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import type { TimelineRange } from './TimelineRangeFilter';
+import { formatDateTimeShort } from '@/lib/format';
 
 interface RunSummary {
   session_id: string;
@@ -146,11 +147,6 @@ function formatDuration(ms: number): string {
   return `${(ms / 3_600_000).toFixed(1)}h`;
 }
 
-function formatWhen(iso: string): string {
-  const d = new Date(iso);
-  return d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-}
-
 /** Sessão cujo intervalo absoluto bate com o range atual (se houver). */
 function findActiveRun(runs: RunSummary[], range: TimelineRange): RunSummary | null {
   if (range.mode !== 'time' || !range.fromIso || !range.toIso) return null;
@@ -197,7 +193,7 @@ function RunRow({ run, isActive, onPick, highlight = 'time' }: RunRowProps) {
         </span>
       </div>
       <div className="text-meta text-muted-foreground truncate">
-        {formatWhen(run.start_at)}
+        {formatDateTimeShort(run.start_at)}
         {run.first_event ? (
           <>
             {' '}
@@ -431,7 +427,8 @@ export function RunFilter({ agentId, currentRange, activeRunId, onApply }: Props
         {activeRun && (
           <div className="flex items-center justify-between p-2 border-t border-border/50">
             <span className="text-meta text-muted-foreground truncate">
-              Janela: {formatWhen(activeRun.start_at)} → {formatWhen(activeRun.end_at)}
+              Janela: {formatDateTimeShort(activeRun.start_at)} →{' '}
+              {formatDateTimeShort(activeRun.end_at)}
             </span>
             <Button
               type="button"
