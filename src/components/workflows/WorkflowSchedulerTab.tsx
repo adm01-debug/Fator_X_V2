@@ -216,7 +216,7 @@ export function WorkflowSchedulerTab({ workflows }: WorkflowSchedulerTabProps) {
                     </Button>
                   }
                   title={`Excluir o agendamento “${String(s.cron_expression)}”?`}
-                  description={`O fluxo deixará de rodar nesse horário.`}
+                  description={`O fluxo deixará de ser executado nesse horário.`}
                   confirmLabel="Excluir"
                   onConfirm={() => handleRemove(String(s.id))}
                 />

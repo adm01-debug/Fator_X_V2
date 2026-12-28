@@ -192,12 +192,12 @@ export function WorkflowCanvasTab() {
                   variant="ghost"
                   className="gap-1.5 text-destructive hover:text-destructive"
                 >
-                  <Trash2 className="h-3.5 w-3.5" /> Deletar
+                  <Trash2 className="h-3.5 w-3.5" /> Excluir
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Deletar workflow?</AlertDialogTitle>
+                  <AlertDialogTitle>Excluir fluxo?</AlertDialogTitle>
                   <AlertDialogDescription>
                     Esta ação é irreversível. O workflow será removido permanentemente do banco de
                     dados.

@@ -589,7 +589,7 @@ export function GuardrailsModule() {
             unit=" chars"
           />
           <SliderField
-            label="Budget de Tokens por Sessão"
+            label="Limite de tokens por sessão"
             value={agent.token_budget_per_session}
             onChange={(v) => updateAgent({ token_budget_per_session: v })}
             min={1000}

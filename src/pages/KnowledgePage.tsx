@@ -105,7 +105,7 @@ export default function KnowledgePage() {
       refetch();
       queryClient.invalidateQueries({ queryKey: ['admin', 'knowledge_bases'] });
     } catch (err) {
-      toast.error(`Erro ao deletar: ${err instanceof Error ? err.message : 'Erro desconhecido'}`);
+      toast.error(`Não foi possível excluir: ${err instanceof Error ? err.message : 'Erro desconhecido'}`);
     }
   };
 
@@ -158,7 +158,7 @@ export default function KnowledgePage() {
               value="search"
               className="rounded-xl px-6 font-bold h-full data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-nexus-lg gap-2"
             >
-              <Search className="h-4 w-4" /> Neural Search
+              <Search className="h-4 w-4" /> Busca na base
             </TabsTrigger>
             <TabsTrigger
               value="analytics"
@@ -548,7 +548,7 @@ function VectorIndexesStatus() {
     <div className="bg-card/50 backdrop-blur-sm border-border/40 p-5 space-y-4">
       <div className="flex items-center justify-between">
         <h3 className="text-meta font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-          <BrainCircuit className="h-4 w-4 text-primary" /> Monitoramento Neural
+          <BrainCircuit className="h-4 w-4 text-primary" /> Monitoramento da base
         </h3>
         <TooltipProvider>
           <Tooltip>

@@ -2194,7 +2194,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Nenhuma das 40 expressões da tabela existe em `src/pages` ou `src/components`.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E129
-- **Status:** [ ]
+- **Situação:** [x] concluída em 26/12/2026
+- **Status:** [x]
+- **Nota:** todas as 58 expressões multipalavra da tabela 5.4.1 e da "rodada seguinte" foram para o português em 54 arquivos (`AppSidebar`, `Breadcrumbs`, as 40 telas da tabela e a rodada Audit Trail / Debug mode / Pass rate / Select model / Run Worker / Split traffic / Tokens Saved / Total Traces). `src/test/menu-um-item-aceso.test.ts` (espelho do menu) acompanhou. Recontagem automática das expressões sobre `src/**/*.tsx` volta 0; sobram só dois comentários de código (`OverviewTab:138` e `AgentTracesPage:77`) e o casamento falso de `knowledge-graph` em minúsculas, que não aparecem na tela. `tsc` 0 erros, 179 testes verdes nos arquivos tocados, `lint-ratchet`/`locale-fixo-ratchet`/`formato-unico-ratchet`/`typecheck-ratchet` verdes.
 
 ### E142 — Trocar o vocabulário de vitrine por palavras do dia a dia
 
@@ -2208,7 +2210,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rniE '>[^<{]*(sinápti|frota|neural)' src --include=*.tsx | wc -l` retorna 0.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Situação:** [x] concluída em 26/12/2026
+- **Status:** [x]
+- **Nota:** as 15 linhas da tabela 5.4.5 foram aplicadas e o vocabulário de vitrine saiu de mais 36 pontos que a tabela não listava (Gateway Neural, Frota Ativa, Neural Search, Monitoramento Neural, Trajetória Sináptica, habilidades cognitivas, Transcrição Neural, Voz Neural, Poder Cognitivo, Telemetria Neural, impulsos sinápticos, Comando Central, Fortaleza de Segurança, etc.), em 23 arquivos. Excluir base agora se chama "Excluir base". Aceite recontado: 0 ocorrências visíveis de `sinápti`/`frota` e nenhum `Neural` em texto de tela. `design-improvements.test.tsx` atualizado para o novo texto do vazio. `tsc` 0 erros, 52 testes do `design-improvements` verdes, guardas verdes.
 
 ### E143 — Usar um nome só para cada conceito
 

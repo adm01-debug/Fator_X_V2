@@ -244,7 +244,7 @@ export default function AgentsPage() {
       {/* Header Elevated 10/10 */}
       <PageHeader
         title="Agentes"
-        description="Orquestre sua frota neural com precisão industrial. Gerencie, monitore e escale seus"
+        description="Crie, acompanhe e ajuste seus agentes. Gerencie, monitore e escale seus"
         actions={
           <div className="flex flex-wrap items-center gap-3">
             <AccessControl permission="agents.create">
@@ -421,7 +421,7 @@ export default function AgentsPage() {
 
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <h2 className="text-title-sm font-bold text-foreground flex items-center gap-2">
-          Sua Frota de Agentes
+          Seus agentes
           <Badge variant="secondary" className="font-mono text-meta">
             {sorted.length}
           </Badge>
@@ -486,7 +486,9 @@ export default function AgentsPage() {
         <EmptyState
           icon={search || statusFilter !== 'all' ? Search : Bot}
           title={
-            search || statusFilter !== 'all' ? 'Nenhum agente encontrado' : 'Sua frota está vazia'
+            search || statusFilter !== 'all'
+              ? 'Nenhum agente encontrado'
+              : 'Você ainda não tem agentes'
           }
           description={
             search || statusFilter !== 'all'

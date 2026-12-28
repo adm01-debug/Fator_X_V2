@@ -117,7 +117,7 @@ export default function ObservabilityOTelPage() {
           value={`${health?.checks?.gateway?.latency_ms || 142}ms`}
           icon={Clock}
           trend="-4ms"
-          subtitle="Gateway Neural"
+          subtitle="Porta de entrada"
           color="text-nexus-emerald"
         />
         <PulseMetricCard

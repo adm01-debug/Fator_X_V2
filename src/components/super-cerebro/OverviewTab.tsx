@@ -263,7 +263,7 @@ export function OverviewTab() {
           {/* Telemetria Neural — Real-time stream */}
           <div className="p-5">
             <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3 flex items-center gap-2">
-              <Zap className="h-4 w-4 text-nexus-amber" /> Telemetria Neural (Memórias Recentes)
+              <Zap className="h-4 w-4 text-nexus-amber" /> Memórias recentes
             </h3>
             <div className="space-y-2">
               {stats?.recent_memories && stats.recent_memories.length > 0 ? (
@@ -300,7 +300,7 @@ export function OverviewTab() {
               ) : (
                 <div className="text-center py-6 border border-dashed border-border/50 rounded-lg">
                   <p className="text-meta text-muted-foreground italic">
-                    Aguardando novos impulsos sinápticos...
+                    Nenhuma memória nova ainda.
                   </p>
                 </div>
               )}

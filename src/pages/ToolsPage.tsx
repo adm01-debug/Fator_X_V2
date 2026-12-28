@@ -127,7 +127,7 @@ const builtInTools = [
     latency: '310ms',
   },
   {
-    name: 'Neural Webhook',
+    name: 'Webhook de agente',
     category: 'Integração',
     icon: Webhook,
     desc: 'Requisições HTTP adaptativas com retry exponencial',
@@ -255,7 +255,7 @@ export default function ToolsPage() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <PageHeader
           title="Ferramentas"
-          description="Orquestre as habilidades cognitivas e integrações sistêmicas dos seus agentes"
+          description="Orquestre as habilidades e integrações dos seus agentes"
           actions={
             <div className="flex items-center gap-3">
               <AccessControl permission="tools.read">
@@ -357,7 +357,7 @@ export default function ToolsPage() {
               <div className="relative flex-1 md:w-80">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Filtrar capacidades cognitivas..."
+                  placeholder="Filtrar habilidades..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   className="pl-9 bg-card/50 border-border/40 focus:ring-primary/20"
@@ -642,7 +642,7 @@ export default function ToolsPage() {
               <Puzzle className="h-4 w-4" /> Loja de skills
             </h4>
             <p className="text-meta text-muted-foreground leading-relaxed mb-4">
-              Instale pacotes de habilidades cognitivas pré-configuradas para resposta imediata.
+              Instale pacotes de habilidades pré-configuradas para resposta imediata.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {SKILL_CATEGORIES.slice(0, 4).map((cat) => (

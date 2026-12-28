@@ -373,8 +373,8 @@ export default function LGPDCompliancePage() {
             <AlertDialogTitle>Confirmar exclusão de dados</AlertDialogTitle>
             <AlertDialogDescription>
               {pendingScope === 'all'
-                ? 'Isso irá deletar TODOS os seus dados permanentemente. Esta ação é irreversível.'
-                : `Isso irá deletar seus dados de ${pendingScope} permanentemente. Esta ação é irreversível.`}
+                ? 'Isso irá excluir TODOS os seus dados permanentemente. Esta ação é irreversível.'
+                : `Isso irá excluir seus dados de ${pendingScope} permanentemente. Esta ação é irreversível.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

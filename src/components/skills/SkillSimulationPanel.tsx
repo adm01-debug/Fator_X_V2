@@ -60,7 +60,7 @@ export function SkillSimulationPanel() {
             className="gap-2"
             onClick={() => setReport(runSkillsSimulation())}
           >
-            <RefreshCw className="h-3.5 w-3.5" /> Rodar de novo
+            <RefreshCw className="h-3.5 w-3.5" /> Executar de novo
           </Button>
         </div>
       </CardHeader>

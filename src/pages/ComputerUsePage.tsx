@@ -235,7 +235,7 @@ export default function ComputerUsePage() {
             <CardHeader className="pb-3 border-b">
               <CardTitle className="text-body-sm flex items-center gap-2">
                 <FastForward className="h-4 w-4 text-primary" />
-                Trajetória Sináptica
+                Passos
               </CardTitle>
             </CardHeader>
             <CardContent className="p-4 flex-1 flex flex-col overflow-hidden">

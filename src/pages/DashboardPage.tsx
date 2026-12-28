@@ -156,7 +156,7 @@ export default function DashboardPage() {
       {agents.length === 0 ? (
         <EmptyState
           icon={Sparkles}
-          title="Inicie sua Frota Neural"
+          title="Crie seu primeiro agente"
           description="Sua infraestrutura Nexus está pronta. Comece criando um agente autônomo para orquestrar sua operação com inteligência industrial."
           actionLabel="Criar Primeiro Agente"
           onAction={() => navigate('/agents/new')}
@@ -170,7 +170,7 @@ export default function DashboardPage() {
               icon={Bot}
               title="Agentes Totais"
               value={<AnimatedCounter value={agents.length} />}
-              subtitle="Frota neural"
+              subtitle="Agentes"
             />
             <MetricCard
               compact

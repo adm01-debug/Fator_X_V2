@@ -91,7 +91,7 @@ export function ProgressiveSkillLoaderPanel() {
             Progressive Skill Loader
           </h3>
           <p className="text-meta text-muted-foreground mt-1">
-            Carregamento hierárquico de skills por relevância semântica dentro de um budget de
+            Carregamento hierárquico de skills por relevância semântica dentro de um limite de
             tokens.
           </p>
         </div>
@@ -197,7 +197,7 @@ export function ProgressiveSkillLoaderPanel() {
                 <ScrollArea className="h-[180px] rounded-md border border-border/50 bg-secondary/30 p-2">
                   {result.loaded.length === 0 ? (
                     <p className="text-meta text-muted-foreground p-2">
-                      Nenhuma skill relevante encontrada para o budget informado.
+                      Nenhuma skill relevante encontrada para o limite informado.
                     </p>
                   ) : (
                     <ul className="space-y-1.5">

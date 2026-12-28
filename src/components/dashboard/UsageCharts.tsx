@@ -256,7 +256,7 @@ export function UsageCharts({ data }: UsageChartsProps) {
               Cloud Cost USD
             </h3>
             <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest">
-              Budget Utilization
+              Uso do orçamento
             </p>
           </div>
           <ComparisonToggle enabled={compareCost} onToggle={setCompareCost} label="vs anterior" />
