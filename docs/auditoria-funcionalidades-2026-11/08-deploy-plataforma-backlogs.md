@@ -1,5 +1,8 @@
 # Auditoria 08 — Deploy & Plataforma + Backlogs gerais (HEAD `f58e5b0`)
 
+> **Retrato histórico de 28/11/2026.** Os achados não foram reconferidos um a um depois disso; confirme no código e em
+> produção antes de agir. Estado atual: `ESTADO-ATUAL.md`.
+
 Somente leitura. Evidência = `arquivo:linha` do HEAD. Produção **não verificada** (sem MCP do projeto `qdlnzopxrlsoljcrcmzv`); `docs/banco/estado-verificado.md:15` registra "Remote database is up to date" → objeto em migration ≈ existe em prod. "IMPLEMENTADO" aqui = cadeia ligada no código, não "funciona em produção".
 
 Abreviações: `FUNC` = `FUNCIONALIDADES-DO-SISTEMA.md`; `BKL` = `BACKLOG-10-10.md`; `R50` = `RELATORIO-FINAL-50-ETAPAS.md`.

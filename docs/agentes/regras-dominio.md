@@ -5,13 +5,15 @@ Resumo no `AGENTS.md`.
 
 ## RBAC
 
-- 5 papéis e 31 permissões declaradas; o hook é `src/hooks/useRBAC.ts`.
-- `can()` tem um atalho: `if (state.role === 'workspace_admin') return true` (`useRBAC.ts:105`) — admin ignora
+- O código declara 5 papéis (`RoleKey`) e 44 permissões (`PermissionKey`) em `src/services/rbacService.ts`; o hook é
+  `src/hooks/useRBAC.ts`. Produção (27/12/2026) tem 6 linhas em `roles` e 39 em `permissions`, e os nomes não batem
+  por inteiro: o banco tem `editor` e `viewer` e não tem `agent_viewer`.
+- `can()` tem um atalho: `if (state.role === 'workspace_admin') return true` (`useRBAC.ts:103`) — admin ignora
   a lista de permissões. Qualquer discussão de permissão fina precisa levar isso em conta.
 - RBAC é **client-side** (ADR 005): é UX, não autorização. A autorização de verdade é RLS no banco + checagem
   dentro da edge function. Nunca apresente controle de tela como controle de acesso.
-- `user_roles` estava sem RLS e com escrita para `anon` quando a auditoria mediu — combinado com o atalho
-  acima, é escalação direta a admin (`ESTADO-ATUAL.md` §4.2). Mexer em papel/permissão sem olhar RLS é furo.
+- `user_roles` estava sem RLS e com escrita para `anon` em agosto de 2026 — combinado com o atalho acima, era
+  escalação direta a admin. Fechado (`ESTADO-ATUAL.md` §4). Mexer em papel/permissão sem olhar RLS é furo.
 
 ## Dados e autenticação (ver também `docs/agentes/banco.md`)
 
