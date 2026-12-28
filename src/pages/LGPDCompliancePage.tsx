@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { DataDeletionRequestsPanel } from '@/components/lgpd/DataDeletionRequestsPanel';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -36,15 +37,17 @@ export default function LGPDCompliancePage() {
   const [confirmAnonymize, setConfirmAnonymize] = useState(false);
 
   // Consent records
-  const { data: consents = [] } = useQuery({
+  const consentsQuery = useQuery({
     queryKey: ['lgpd_consents'],
     queryFn: listConsentRecords,
   });
+  const consents = consentsQuery.data ?? [];
 
-  const { data: deletions = [] } = useQuery({
+  const deletionsQuery = useQuery({
     queryKey: ['lgpd_deletions'],
     queryFn: listDeletionRequests,
   });
+  const deletions = deletionsQuery.data ?? [];
 
   const handleExportData = async () => {
     setExporting(true);
@@ -58,13 +61,20 @@ export default function LGPDCompliancePage() {
       a.click();
       URL.revokeObjectURL(url);
       const counts = payload.counts ?? {};
+      const foraDoArquivo = payload.not_covered?.length
+        ? { description: `Fora deste arquivo: ${payload.not_covered.join(', ')}` }
+        : undefined;
       if (payload.truncated?.length) {
-        toast.warning(`Exportação incompleta (limite de linhas): ${payload.truncated.join(', ')}`);
+        toast.warning(
+          `Exportação incompleta (limite de linhas): ${payload.truncated.join(', ')}`,
+          foraDoArquivo,
+        );
       } else {
         toast.success(
           `Dados exportados: ${counts.traces ?? 0} traces, ${counts.sessions ?? 0} sessões, ${
             counts.memories ?? 0
           } memórias, ${counts.evaluations ?? 0} avaliações`,
+          foraDoArquivo,
         );
       }
     } catch (e) {
@@ -103,6 +113,8 @@ export default function LGPDCompliancePage() {
       // É só o registro do pedido: nada foi apagado ainda.
       toast.success(`Solicitação de exclusão registrada (escopo: ${scope})`);
       queryClient.invalidateQueries({ queryKey: ['lgpd_deletions'] });
+      // O painel logo acima dos botões lê a mesma tabela com outra chave.
+      queryClient.invalidateQueries({ queryKey: ['data-deletion-requests'] });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Erro inesperado');
     } finally {
@@ -169,7 +181,14 @@ export default function LGPDCompliancePage() {
             <h3 className="text-body-sm font-heading font-semibold text-foreground mb-4">
               Bases Legais para Processamento
             </h3>
-            <div className="space-y-4">
+            {consentsQuery.isError && (
+              <QueryErrorState
+                error={consentsQuery.error}
+                onRetry={() => void consentsQuery.refetch()}
+                title="Não foi possível ler os seus consentimentos"
+              />
+            )}
+            <div className="space-y-4" hidden={!consentsQuery.isSuccess}>
               {purposes.map((p) => {
                 const consent = consents.find((c) => c.purpose === p.key && c.granted);
                 return (
@@ -262,7 +281,7 @@ export default function LGPDCompliancePage() {
                   ) : (
                     <Trash2 className="h-3 w-3 mr-1" />
                   )}
-                  {scope === 'all' ? 'Deletar TUDO' : `Deletar ${scope}`}
+                  {scope === 'all' ? 'Pedir exclusão de TUDO' : `Pedir exclusão de ${scope}`}
                 </Button>
               ))}
             </div>
@@ -296,7 +315,20 @@ export default function LGPDCompliancePage() {
         </TabsContent>
 
         <TabsContent value="history" className="space-y-3">
-          {deletions.length === 0 && consents.length === 0 ? (
+          {(deletionsQuery.isError || consentsQuery.isError) && (
+            <QueryErrorState
+              error={deletionsQuery.error ?? consentsQuery.error}
+              onRetry={() => {
+                void deletionsQuery.refetch();
+                void consentsQuery.refetch();
+              }}
+              title="Não foi possível ler todo o histórico"
+            />
+          )}
+          {deletionsQuery.isSuccess &&
+          consentsQuery.isSuccess &&
+          deletions.length === 0 &&
+          consents.length === 0 ? (
             <div className="text-center py-12 text-body-sm text-muted-foreground">
               Nenhum registro de consentimento ou exclusão.
             </div>

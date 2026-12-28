@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Plus, Trash2, Save, Table as TableIcon, Filter, ArrowUpDown } from "lucide-react";
+import { QueryErrorState } from "@/components/shared/QueryErrorState";
 import { toast } from "sonner";
 
 const OPERATORS: { value: Operator; label: string; needsValue: boolean }[] = [
@@ -63,7 +64,7 @@ interface Props {
 export function BasesPanel({ onOpenNote }: Props) {
   const activeNotebookId = useCerebroStore((s) => s.activeNotebookId);
   const setActiveNote = useCerebroStore((s) => s.setActiveNote);
-  const { rows, dynamicColumns, isLoading } = useBaseRows(activeNotebookId);
+  const { rows, dynamicColumns, isLoading, error, refetch } = useBaseRows(activeNotebookId);
 
   const [views, setViews] = useState<BaseView[]>([]);
   const [currentId, setCurrentId] = useState<string | null>(null);
@@ -104,8 +105,8 @@ export function BasesPanel({ onOpenNote }: Props) {
 
   function persist() {
     if (!activeNotebookId) return;
-    saveViews(activeNotebookId, views);
-    toast.success("Views salvas");
+    if (saveViews(activeNotebookId, views)) toast.success("Views salvas");
+    else toast.error("Este navegador não deixou salvar as views (armazenamento cheio ou bloqueado).");
   }
 
   function addView() {
@@ -314,7 +315,14 @@ export function BasesPanel({ onOpenNote }: Props) {
                 ))}
               </TableRow>
             ))}
-            {filteredRows.length === 0 && (
+            {error && (
+              <TableRow>
+                <TableCell colSpan={current.columns.length}>
+                  <QueryErrorState error={error} title="Não foi possível carregar as notas" onRetry={() => void refetch()} />
+                </TableCell>
+              </TableRow>
+            )}
+            {!error && filteredRows.length === 0 && (
               <TableRow>
                 <TableCell colSpan={current.columns.length} className="text-center text-meta text-muted-foreground py-6">
                   Nenhuma linha corresponde aos filtros.

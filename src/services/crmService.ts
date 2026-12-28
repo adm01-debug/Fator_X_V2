@@ -474,6 +474,24 @@ export async function listCompanies(search?: string, limit = 200): Promise<CrmCo
   return (data ?? []).map((r) => normalizeCompany(r as Record<string, unknown>));
 }
 
+/** Só id e nome, para rotular contatos cuja empresa não está na lista carregada. */
+export async function listCompanyNames(
+  ids: string[],
+): Promise<Array<Pick<CrmCompany, 'id' | 'name'>>> {
+  if (ids.length === 0) return [];
+  const wsId = await getWorkspaceId();
+  const { data, error } = await supabaseExternal
+    .from('crm_companies')
+    .select('id, name')
+    .eq('workspace_id', wsId)
+    .in('id', ids);
+  if (error) {
+    logger.error('listCompanyNames failed', { error: error.message });
+    throw error;
+  }
+  return data ?? [];
+}
+
 export async function createContact(
   input: Pick<CrmContact, 'full_name'> & Partial<Omit<CrmContact, 'id' | 'workspace_id'>>,
 ): Promise<CrmContact> {

@@ -45,7 +45,8 @@ export function ProgressiveSkillLoaderPanel() {
     setHydrating(true);
     try {
       const count = await hydrateSkillsFromDB();
-      toast.success(`${count} skill(s) hidratada(s) do banco`);
+      if (count > 0) toast.success(`${count} skill(s) hidratada(s) do banco`);
+      else toast.info('O banco não tem nenhuma skill gravada para carregar.');
       setAnalyticsTick((t) => t + 1);
     } catch (e) {
       toast.error(`Falha ao hidratar: ${(e as Error).message}`);

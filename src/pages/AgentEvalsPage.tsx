@@ -16,6 +16,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { QueryErrorState } from "@/components/shared/QueryErrorState";
 import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -27,6 +28,7 @@ import {
   useCreateEvalDataset,
   useDeleteEvalDataset,
   useRunEval,
+  execucaoEmAndamento,
   type EvalItem,
 } from "@/hooks/useAgentEvals";
 
@@ -48,9 +50,16 @@ export default function AgentEvalsPage() {
   const [openCreate, setOpenCreate] = useState(false);
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
 
-  const { data: datasets = [], isLoading: loadingDatasets } = useEvalDatasets(selectedAgent || undefined);
-  const { data: runs = [], isLoading: loadingRuns } = useEvalRuns(selectedAgent || undefined);
-  const { data: results = [] } = useEvalResults(selectedRunId);
+  const datasetsQuery = useEvalDatasets(selectedAgent || undefined);
+  const { data: datasets = [], isLoading: loadingDatasets } = datasetsQuery;
+  const runsQuery = useEvalRuns(selectedAgent || undefined);
+  const { data: runs = [], isLoading: loadingRuns } = runsQuery;
+  const selectedRun = runs.find((r) => r.id === selectedRunId);
+  const runEmAndamento = execucaoEmAndamento(selectedRun);
+  const resultsQuery = useEvalResults(selectedRunId, runEmAndamento);
+  const { data: results = [] } = resultsQuery;
+  const nomeDoAgente = (id: string | null | undefined) =>
+    agents.find((a) => a.id === id)?.name ?? "agente removido";
 
   const createDataset = useCreateEvalDataset();
   const deleteDataset = useDeleteEvalDataset();
@@ -104,7 +113,7 @@ export default function AgentEvalsPage() {
     const avgLatency = completed.length
       ? completed.reduce((acc, r) => acc + Number(r.avg_latency_ms || 0), 0) / completed.length
       : 0;
-    return { totalRuns, passRate, avgCost, avgLatency };
+    return { totalRuns, passRate, avgCost, avgLatency, medidas: completed.length };
   }, [runs]);
 
   return (
@@ -115,7 +124,10 @@ export default function AgentEvalsPage() {
       />
 
       <div className="flex flex-wrap items-center gap-3">
-        <Select value={selectedAgent || "all"} onValueChange={(v) => setSelectedAgent(v === "all" ? "" : v)}>
+        <Select value={selectedAgent || "all"} onValueChange={(v) => {
+            setSelectedAgent(v === "all" ? "" : v);
+            setSelectedRunId(null);
+          }}>
           <SelectTrigger className="w-72">
             <SelectValue placeholder="Filtrar por agente" />
           </SelectTrigger>
@@ -176,19 +188,19 @@ export default function AgentEvalsPage() {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
         <Card>
           <CardHeader className="pb-2"><CardTitle className="text-body-sm text-muted-foreground">Execuções</CardTitle></CardHeader>
-          <CardContent><p className="text-2xl font-bold">{summary.totalRuns}</p></CardContent>
+          <CardContent><p className="text-2xl font-bold">{runsQuery.data ? summary.totalRuns : "—"}</p></CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2"><CardTitle className="text-body-sm text-muted-foreground">Taxa de aprovação</CardTitle></CardHeader>
-          <CardContent><p className="text-2xl font-bold text-nexus-green">{(summary.passRate * 100).toFixed(1)}%</p></CardContent>
+          <CardContent><p className="text-2xl font-bold text-nexus-green">{summary.medidas ? `${(summary.passRate * 100).toFixed(1)}%` : "—"}</p></CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2"><CardTitle className="text-body-sm text-muted-foreground flex items-center gap-1"><Clock className="h-3 w-3" />Latência média</CardTitle></CardHeader>
-          <CardContent><p className="text-2xl font-bold">{summary.avgLatency.toFixed(0)}ms</p></CardContent>
+          <CardContent><p className="text-2xl font-bold">{summary.medidas ? `${summary.avgLatency.toFixed(0)}ms` : "—"}</p></CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2"><CardTitle className="text-body-sm text-muted-foreground flex items-center gap-1"><DollarSign className="h-3 w-3" />Custo médio</CardTitle></CardHeader>
-          <CardContent><p className="text-2xl font-bold">${summary.avgCost.toFixed(4)}</p></CardContent>
+          <CardContent><p className="text-2xl font-bold">{summary.medidas ? `$${summary.avgCost.toFixed(4)}` : "—"}</p></CardContent>
         </Card>
       </div>
 
@@ -204,6 +216,12 @@ export default function AgentEvalsPage() {
             <CardContent>
               {loadingDatasets ? (
                 <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
+              ) : datasetsQuery.isError ? (
+                <QueryErrorState
+                  error={datasetsQuery.error}
+                  onRetry={() => void datasetsQuery.refetch()}
+                  title="Não foi possível carregar os datasets"
+                />
               ) : datasets.length === 0 ? (
                 <p className="text-body-sm text-muted-foreground py-8 text-center">Nenhum dataset criado ainda.</p>
               ) : (
@@ -260,6 +278,12 @@ export default function AgentEvalsPage() {
               <CardContent>
                 {loadingRuns ? (
                   <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
+                ) : runsQuery.isError && runs.length === 0 ? (
+                  <QueryErrorState
+                    error={runsQuery.error}
+                    onRetry={() => void runsQuery.refetch()}
+                    title="Não foi possível carregar as execuções"
+                  />
                 ) : runs.length === 0 ? (
                   <p className="text-body-sm text-muted-foreground py-8 text-center">Sem execuções ainda.</p>
                 ) : (
@@ -298,12 +322,29 @@ export default function AgentEvalsPage() {
             <Card>
               <CardHeader>
                 <CardTitle>Detalhes da execução</CardTitle>
+                {selectedRun && (
+                  <p className="text-meta text-muted-foreground">{nomeDoAgente(selectedRun.agent_id)}</p>
+                )}
               </CardHeader>
               <CardContent>
                 {!selectedRunId ? (
                   <p className="text-body-sm text-muted-foreground py-8 text-center">Selecione uma execução para ver os itens julgados.</p>
-                ) : results.length === 0 ? (
+                ) : resultsQuery.isLoading ? (
                   <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
+                ) : resultsQuery.isError ? (
+                  <QueryErrorState
+                    error={resultsQuery.error}
+                    onRetry={() => void resultsQuery.refetch()}
+                    title="Não foi possível carregar os itens julgados"
+                  />
+                ) : results.length === 0 ? (
+                  <p className="text-body-sm text-muted-foreground py-8 text-center" role="status">
+                    {runEmAndamento
+                      ? "Execução em andamento, aguardando o primeiro item julgado."
+                      : selectedRun?.error_message
+                        ? `A execução parou: ${selectedRun.error_message}`
+                        : "Esta execução não tem itens julgados."}
+                  </p>
                 ) : (
                   <ScrollArea className="h-[420px]">
                     <div className="space-y-3">

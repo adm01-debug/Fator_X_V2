@@ -40,6 +40,8 @@ import { chamarGatewayComoServico } from '../_shared/gatewayServico.ts';
 import { lerDoGateway, perguntarAoAgente } from '../agent-invoke/servico.ts';
 import { A2AServerContracts } from '../_shared/contracts.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { configDoAgente } from '../_shared/agentConfig.ts';
+import { mascararDadoPessoal, mascararTextos } from '../_shared/guardrailPatterns.ts';
 
 // ═══ A2A Types ═══
 interface AgentCard {
@@ -159,7 +161,7 @@ async function getAgentCard(
       .maybeSingle();
     if (error) throw error;
     if (agent) {
-      const config = (agent.config || {}) as Record<string, unknown>;
+      const config = configDoAgente(agent.config);
       return comCartaoSalvo(config.agent_card, {
         name: String(agent.name),
         description: String(agent.mission || `Nexus Agent: ${agent.name}`),
@@ -315,7 +317,10 @@ async function processTask(
   }
 }
 
-/** Guarda a tarefa para o GET /tasks/:id. Falha aqui vai para o log: a resposta já existe. */
+/**
+ * Guarda a tarefa para o GET /tasks/:id, sem dado pessoal: a resposta inteira já foi entregue a quem
+ * pediu. Falha aqui vai para o log.
+ */
 async function registrarTarefa(
   admin: SupabaseClient,
   chamador: Chamador,
@@ -331,8 +336,11 @@ async function registrarTarefa(
     user_id: chamador.userId,
     // Id que o chamador escreveu só vira referência depois de o agente ter respondido.
     agent_id: ok ? (pedido.agentId ?? null) : null,
-    input: { message: pedido.message, session_id: pedido.sessionId ?? null },
-    output: tarefa,
+    input: {
+      message: mascararDadoPessoal(pedido.message),
+      session_id: pedido.sessionId ?? null,
+    },
+    output: { ...mascararTextos(tarefa), id: tarefa.id },
     metadata: { agent_id: pedido.agentId ?? null, via_api_key: !chamador.userId },
   });
   if (error) console.error('a2a-server: tarefa não registrada:', error.message);

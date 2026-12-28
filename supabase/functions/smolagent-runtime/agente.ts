@@ -5,6 +5,7 @@
  * genérico, e a política gravada no construtor de agentes (`tool_policies`) não tinha leitor.
  */
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+import { configDoAgente } from '../_shared/agentConfig.ts';
 import { appendSkillsToPrompt, loadAgentSkills } from '../_shared/skills.ts';
 
 /** O mínimo de `AgentTool` que a política precisa. */
@@ -57,7 +58,7 @@ const texto = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
 export function montarInstrucoes(
   agente: Pick<LinhaDeAgente, 'name' | 'mission' | 'config'>,
 ): string {
-  const prompt = texto(agente.config?.system_prompt);
+  const prompt = texto(configDoAgente(agente.config).system_prompt);
   if (prompt) return prompt;
   const missao = texto(agente.mission);
   const nome = `Você é ${texto(agente.name) || 'um agente'}, agente de IA da Promo Brindes.`;

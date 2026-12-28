@@ -61,7 +61,11 @@ export default function ReplayForkPage() {
     { id: string; agent_id: string; count: number; start: string }[]
   >([]);
   const [snapshots, setSnapshots] = useState<Snapshot[]>([]);
-  const [selectedExec, setSelectedExec] = useState<string | null>(null);
+  // `?trace_id=` vem do botão Fork da tela de Traces: já abre na execução correspondente.
+  const [searchParams] = useSearchParams();
+  const [selectedExec, setSelectedExec] = useState<string | null>(() =>
+    searchParams.get('trace_id'),
+  );
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(true);

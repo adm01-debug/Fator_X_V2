@@ -90,8 +90,13 @@ export const agentGraphService = {
   },
 
   async deleteGraph(id: string): Promise<void> {
-    const { error } = await supabaseExternal.from('agent_graphs').delete().eq('id', id);
+    const { data, error } = await supabaseExternal
+      .from('agent_graphs')
+      .delete()
+      .eq('id', id)
+      .select('id');
     if (error) throw error;
+    if (!data?.length) throw new Error('Você não tem permissão para excluir este grafo.');
   },
 
   async executeGraph(

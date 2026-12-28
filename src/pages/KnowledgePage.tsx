@@ -31,12 +31,13 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { RagDoisEstagiosPanel } from '@/components/knowledge/RagDoisEstagiosPanel';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   listKnowledgeBases,
   deleteKnowledgeBase,
   listVectorIndexes,
   getChunkEmbeddingStats,
+  contarIngestoesPorEtapa,
 } from '@/services/knowledgeService';
 import { CreateKnowledgeBaseDialog } from '@/components/dialogs/CreateKnowledgeBaseDialog';
 import {
@@ -57,15 +58,42 @@ import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
-import { handleKeyboardClick } from '@/lib/a11y';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
-// Diagrama de referência: as etapas que a ingestão executa (não mostra andamento).
+/** Bases trazidas por vez; "Carregar mais" soma outra página. */
+const BASES_POR_VEZ = 50;
+
+// As etapas que a ingestão executa; `etapa` aponta a contagem de `contarIngestoesPorEtapa`.
 const pipeline = [
-  { name: 'Parsing', icon: FileText, color: 'text-nexus-blue', bg: 'bg-nexus-blue/10' },
-  { name: 'Chunking', icon: Layers, color: 'text-nexus-purple', bg: 'bg-nexus-purple/10' },
-  { name: 'Embeddings', icon: BrainCircuit, color: 'text-nexus-amber', bg: 'bg-nexus-amber/10' },
-  { name: 'Indexing', icon: Database, color: 'text-primary', bg: 'bg-primary/10' },
-];
+  {
+    name: 'Parsing',
+    etapa: 'parsing',
+    icon: FileText,
+    color: 'text-nexus-blue',
+    bg: 'bg-nexus-blue/10',
+  },
+  {
+    name: 'Chunking',
+    etapa: 'chunking',
+    icon: Layers,
+    color: 'text-nexus-purple',
+    bg: 'bg-nexus-purple/10',
+  },
+  {
+    name: 'Embeddings',
+    etapa: 'embeddings',
+    icon: BrainCircuit,
+    color: 'text-nexus-amber',
+    bg: 'bg-nexus-amber/10',
+  },
+  {
+    name: 'Indexing',
+    etapa: 'prontos',
+    icon: Database,
+    color: 'text-primary',
+    bg: 'bg-primary/10',
+  },
+] as const;
 
 export default function KnowledgePage() {
   const [search, setSearch] = useState('');
@@ -76,15 +104,27 @@ export default function KnowledgePage() {
   const [selectedKb, setSelectedKb] = useState<{ id: string; name: string } | null>(null);
   const queryClient = useQueryClient();
 
+  const [limite, setLimite] = useState(BASES_POR_VEZ);
   const {
     data: kbsResult,
     isLoading,
+    isError,
+    error,
+    isFetching,
     refetch,
   } = useQuery({
-    queryKey: ['knowledge_bases'],
-    queryFn: () => listKnowledgeBases(),
+    queryKey: ['knowledge_bases', limite],
+    queryFn: () => listKnowledgeBases(limite),
+    placeholderData: keepPreviousData,
   });
   const knowledgeBases = kbsResult?.data ?? [];
+  const totalDeBases = kbsResult?.total ?? 0;
+  const faltamBases = totalDeBases > knowledgeBases.length;
+
+  const etapas = useQuery({
+    queryKey: ['document_ingestions', 'por_etapa'],
+    queryFn: contarIngestoesPorEtapa,
+  });
 
   // O painel de filtros só aparece quando pedido; sem filtro ativo a lista
   // continua sendo a mesma de antes (nome + busca).
@@ -101,6 +141,8 @@ export default function KnowledgePage() {
       toast.success('Base removida com sucesso');
       refetch();
       queryClient.invalidateQueries({ queryKey: ['admin', 'knowledge_bases'] });
+      queryClient.invalidateQueries({ queryKey: ['vector_indexes'] });
+      queryClient.invalidateQueries({ queryKey: ['chunk_embedding_stats'] });
     } catch (err) {
       toast.error(`Erro ao deletar: ${err instanceof Error ? err.message : 'Erro desconhecido'}`);
     }
@@ -186,6 +228,12 @@ export default function KnowledgePage() {
               <Search className="h-4 w-4" /> Neural Search
             </TabsTrigger>
             <TabsTrigger
+              value="rerank"
+              className="rounded-xl px-6 font-bold h-full data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-nexus-lg gap-2"
+            >
+              <Layers className="h-4 w-4" /> Busca com rerank
+            </TabsTrigger>
+            <TabsTrigger
               value="analytics"
               className="rounded-xl px-6 font-bold h-full data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-nexus-lg gap-2"
             >
@@ -222,8 +270,10 @@ export default function KnowledgePage() {
                     </h3>
                   </div>
                   <p className="mt-2 text-meta text-muted-foreground">
-                    Referência do processo, não do andamento. O andamento de cada arquivo está na
-                    aba Ingestion Analytics.
+                    {etapas.isError
+                      ? 'Não foi possível contar os arquivos por etapa agora. '
+                      : 'Quantos arquivos estão em cada etapa agora. '}
+                    O andamento de cada arquivo está na aba Ingestion Analytics.
                   </p>
                 </div>
 
@@ -254,7 +304,8 @@ export default function KnowledgePage() {
                             {step.name}
                           </p>
                           <p className="text-meta font-bold text-muted-foreground/60 uppercase tracking-widest mt-1">
-                            Etapa {i + 1}
+                            {etapas.data ? etapas.data[step.etapa].toLocaleString('pt-BR') : '—'}{' '}
+                            {step.etapa === 'prontos' ? 'concluídos' : 'na etapa'}
                           </p>
                         </div>
                       </div>
@@ -298,6 +349,12 @@ export default function KnowledgePage() {
                     variant={showFilters ? 'secondary' : 'outline'}
                     size="lg"
                     onClick={() => setShowFilters((v) => !v)}
+                    disabled={statuses.length <= 1}
+                    title={
+                      statuses.length <= 1
+                        ? 'Todas as bases carregadas têm o mesmo status: não há o que filtrar'
+                        : undefined
+                    }
                     aria-expanded={showFilters}
                     aria-label="Mostrar ou ocultar filtros"
                     className="h-14 px-6 rounded-2xl border-border/40 font-bold gap-2"
@@ -335,6 +392,19 @@ export default function KnowledgePage() {
 
               {isLoading ? (
                 <CardGridSkeleton count={6} cols={3} />
+              ) : isError ? (
+                <QueryErrorState
+                  error={error}
+                  onRetry={() => refetch()}
+                  title="Não foi possível carregar as bases de conhecimento"
+                />
+              ) : knowledgeBases.length > 0 && filtered.length === 0 ? (
+                <p className="py-20 text-center text-body-sm text-muted-foreground">
+                  Nenhuma base corresponde à busca
+                  {faltamBases
+                    ? ` entre as ${knowledgeBases.length} carregadas de ${totalDeBases}. Use "Carregar mais" para procurar no restante.`
+                    : '.'}
+                </p>
               ) : filtered.length === 0 ? (
                 <div className="nexus-card flex flex-col items-center justify-center py-20 text-center bg-card/30 border-dashed">
                   <div className="h-20 w-20 rounded-full bg-secondary/30 flex items-center justify-center mb-6 border border-border/20">
@@ -410,10 +480,10 @@ export default function KnowledgePage() {
                         </div>
                       </div>
 
+                      {/* Só impede que o clique nos botões abra a base: não é um controle. */}
                       <div
-                        role="button"
-                        tabIndex={0}
-                        onKeyDown={handleKeyboardClick}
+                        role="presentation"
+                        onKeyDown={(e) => e.stopPropagation()}
                         className="bg-secondary/10 border-t border-border/30 p-3 flex items-center gap-2"
                         onClick={(e) => e.stopPropagation()}
                       >
@@ -432,6 +502,7 @@ export default function KnowledgePage() {
                                 variant="ghost"
                                 size="sm"
                                 className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/5"
+                                aria-label={`Excluir a base ${kb.name}`}
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
                               </Button>
@@ -522,6 +593,20 @@ export default function KnowledgePage() {
                   </table>
                 </div>
               )}
+
+              {faltamBases && !isError && (
+                <div className="flex items-center justify-center gap-3 text-meta text-muted-foreground">
+                  Mostrando {knowledgeBases.length} de {totalDeBases} bases
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={isFetching}
+                    onClick={() => setLimite((l) => l + BASES_POR_VEZ)}
+                  >
+                    Carregar mais
+                  </Button>
+                </div>
+              )}
             </div>
 
             <div className="space-y-6 h-fit">
@@ -603,16 +688,17 @@ export default function KnowledgePage() {
 }
 
 function VectorIndexesStatus() {
-  const { data: indexesResult } = useQuery({
+  const indices = useQuery({
     queryKey: ['vector_indexes'],
     queryFn: () => listVectorIndexes(),
   });
-  const indexes = indexesResult?.data ?? [];
+  const indexes = indices.data?.data ?? [];
 
-  const { data: chunkStats } = useQuery({
+  const contagem = useQuery({
     queryKey: ['chunk_embedding_stats'],
     queryFn: getChunkEmbeddingStats,
   });
+  const chunkStats = contagem.data;
 
   return (
     <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-5 space-y-4">
@@ -632,7 +718,14 @@ function VectorIndexesStatus() {
         </TooltipProvider>
       </div>
 
-      {chunkStats ? (
+      {contagem.isError ? (
+        <QueryErrorState
+          variant="inline"
+          error={contagem.error}
+          onRetry={() => void contagem.refetch()}
+          title="Não foi possível contar os trechos"
+        />
+      ) : chunkStats ? (
         <div className="grid grid-cols-1 gap-3">
           <div className="flex items-center justify-between p-3 rounded-xl bg-nexus-emerald/5 border border-nexus-emerald/20">
             <div>
@@ -656,6 +749,16 @@ function VectorIndexesStatus() {
               <RefreshCcw className="h-4 w-4 text-nexus-amber" />
             </div>
           </div>
+          {chunkStats.failed > 0 && (
+            <div className="p-3 rounded-xl bg-destructive/5 border border-destructive/30">
+              <p className="text-body-sm font-bold text-destructive">
+                {chunkStats.failed.toLocaleString()}
+              </p>
+              <p className="text-meta text-muted-foreground uppercase">
+                Com falha: a busca não os encontra
+              </p>
+            </div>
+          )}
         </div>
       ) : (
         <div className="h-20 flex items-center justify-center">
@@ -663,6 +766,14 @@ function VectorIndexesStatus() {
         </div>
       )}
 
+      {indices.isError && (
+        <QueryErrorState
+          variant="inline"
+          error={indices.error}
+          onRetry={() => void indices.refetch()}
+          title="Não foi possível carregar os índices vetoriais"
+        />
+      )}
       {indexes.length > 0 && (
         <div className="space-y-2 pt-2 border-t border-border/20">
           <p className="text-meta font-bold text-muted-foreground uppercase tracking-tight mb-2">
@@ -679,9 +790,9 @@ function VectorIndexesStatus() {
                 </span>
                 <Badge
                   variant="outline"
-                  className="text-[8px] h-4 py-0 border-nexus-emerald/30 text-nexus-emerald"
+                  className="text-[8px] h-4 py-0"
                 >
-                  Nominal
+                  {idx.status ?? 'sem status'}
                 </Badge>
               </div>
               <div className="flex items-center gap-2 text-[9px] text-muted-foreground font-mono">

@@ -43,6 +43,8 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { JanelaAviso } from '@/components/shared/JanelaAviso';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { repoSlugRegex } from '@/lib/validations/skillImport';
 
 import {
@@ -54,6 +56,7 @@ import {
 import {
   runHarvest,
   runHarvestAllBatches,
+  contarCandidatos,
   listCandidates,
   listRuns,
   promoteCandidate,
@@ -80,6 +83,9 @@ const STATUS_LABEL: Record<CandidateStatus, string> = {
 
 const COVERAGE_TARGET = 5;
 
+/** Candidatos por carga da fila. */
+const PASSO_DA_FILA = 100;
+
 /**
  * Teto de invocações encadeadas por clique. Protege contra um monorepo
  * absurdo consumir cota indefinidamente; o curador pode rodar de novo e a
@@ -103,6 +109,11 @@ export default function SkillHarvestPage() {
   // Cobertura é contagem: acima do teto lido ela é um piso, não o total.
   const [coberturaParcial, setCoberturaParcial] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<unknown>(null);
+  /** Total da visão e dos bloqueados contados no banco: a lista traz só uma janela. */
+  const [totalNaVisao, setTotalNaVisao] = useState(0);
+  const [bloqueados, setBloqueados] = useState(0);
+  const [limite, setLimite] = useState(PASSO_DA_FILA);
   const [harvesting, setHarvesting] = useState(false);
   const [harvestProgress, setHarvestProgress] = useState<HarvestProgress | null>(null);
   /** Permite ao curador interromper o encadeamento sem perder o já coletado. */
@@ -147,23 +158,30 @@ export default function SkillHarvestPage() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [c, r, cov] = await Promise.all([
-        listCandidates({ status: statusFilter, department: deptFilter, search }),
+      const filtros = { department: deptFilter, search };
+      const [c, r, cov, total, barrados] = await Promise.all([
+        listCandidates({ ...filtros, status: statusFilter, limit: limite }),
         listRuns(10),
         getDepartmentCoverage(),
+        contarCandidatos({ ...filtros, status: statusFilter }),
+        contarCandidatos({ ...filtros, status: 'auto_rejected' }),
       ]);
+      setLoadError(null);
+      setTotalNaVisao(total);
+      setBloqueados(barrados);
       setCandidates(c);
       setRuns(r);
       setCoverage(cov.counts);
       setCoberturaParcial(cov.parcial);
     } catch (e) {
+      setLoadError(e);
       toast.error('Falha ao carregar a fila de curadoria', {
         description: e instanceof Error ? e.message : undefined,
       });
     } finally {
       setLoading(false);
     }
-  }, [statusFilter, deptFilter, search]);
+  }, [statusFilter, deptFilter, search, limite]);
 
   useEffect(() => {
     void load();
@@ -264,6 +282,14 @@ export default function SkillHarvestPage() {
         },
       );
 
+      // Nenhum lote passou: não houve varredura. O ponto de retomada fica como estava.
+      if (batches.length === 0 && !controller.signal.aborted) {
+        toast.error('A varredura falhou e nada foi coletado', {
+          description: allErrors[0] ?? 'Tente de novo em alguns minutos.',
+        });
+        return;
+      }
+
       const last = batches[batches.length - 1];
       const incomplete = Boolean(last?.truncated) || controller.signal.aborted;
 
@@ -271,7 +297,15 @@ export default function SkillHarvestPage() {
       // senão a próxima varredura do mesmo repo começaria no fim da lista.
       if (!incomplete) await clearHarvestCheckpoint(parsedRepos);
       else if (last) {
-        const salvoNoServidor = await saveHarvestCheckpoint(parsedRepos, last.nextFileOffset);
+        const totalDeArquivos = Object.values(last.repoFileTotals).reduce<number>(
+          (acc, n) => Math.max(acc, Number(n) || 0),
+          0,
+        );
+        const salvoNoServidor = await saveHarvestCheckpoint(
+          parsedRepos,
+          last.nextFileOffset,
+          totalDeArquivos,
+        );
         if (!salvoNoServidor) {
           toast.warning('Progresso salvo só neste navegador', {
             description: 'O servidor recusou o ponto de retomada; continue daqui neste aparelho.',
@@ -284,14 +318,14 @@ export default function SkillHarvestPage() {
         toast.info('Varredura interrompida', {
           description: `${inserted} novos candidatos gravados. O progresso foi salvo — rode de novo para continuar.`,
         });
-      } else {
+      } else if (!incomplete) {
         toast.success(`Varredura concluída em ${batches.length} lote(s)`, {
           description: `${found} candidatos encontrados, ${inserted} novos, ${rejected} rejeitados automaticamente.`,
         });
       }
       if (incomplete && !controller.signal.aborted) {
         toast.warning('Varredura parcial', {
-          description: 'Progresso salvo. Rode novamente para continuar exatamente de onde parou.',
+          description: `${batches.length} lote(s), ${inserted} novos candidatos. Progresso salvo: rode novamente para continuar de onde parou.`,
         });
       }
       if (allErrors.length > 0) {
@@ -383,13 +417,13 @@ export default function SkillHarvestPage() {
 
   const stats = useMemo(
     () => ({
-      total: candidates.length,
-      blocked: candidates.filter((c) => c.status === 'auto_rejected').length,
+      total: totalNaVisao,
+      blocked: bloqueados,
       avgQuality: candidates.length
         ? Math.round(candidates.reduce((s, c) => s + c.quality_score, 0) / candidates.length)
         : 0,
     }),
-    [candidates],
+    [candidates, totalNaVisao, bloqueados],
   );
 
   return (
@@ -488,9 +522,9 @@ export default function SkillHarvestPage() {
           )}
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <StatCard label="Candidatos listados" value={stats.total} />
-            <StatCard label="Bloqueados por política" value={stats.blocked} />
-            <StatCard label="Qualidade média" value={stats.avgQuality} />
+            <StatCard label="Candidatos nesta visão" value={loadError ? '—' : stats.total} />
+            <StatCard label="Bloqueados por política" value={loadError ? '—' : stats.blocked} />
+            <StatCard label="Qualidade média (listados)" value={loadError ? '—' : stats.avgQuality} />
           </div>
 
           {loading ? (
@@ -499,6 +533,12 @@ export default function SkillHarvestPage() {
                 <Skeleton key={i} className="h-32 w-full" />
               ))}
             </div>
+          ) : loadError ? (
+            <QueryErrorState
+              error={loadError}
+              title="Não foi possível carregar a fila de curadoria"
+              onRetry={() => void load()}
+            />
           ) : candidates.length === 0 ? (
             <Card>
               <CardContent className="py-12 text-center space-y-2">
@@ -511,6 +551,15 @@ export default function SkillHarvestPage() {
             </Card>
           ) : (
             <div className="space-y-3">
+              <JanelaAviso
+                carregados={candidates.length}
+                total={totalNaVisao}
+                passo={PASSO_DA_FILA}
+                onMais={() => setLimite((n) => n + PASSO_DA_FILA)}
+              >
+                Mostrando {candidates.length} de {totalNaVisao} candidatos, os de maior qualidade
+                primeiro.
+              </JanelaAviso>
               {candidates.map((c) => (
                 <CandidateCard
                   key={c.id}
@@ -787,7 +836,7 @@ export default function SkillHarvestPage() {
   );
 }
 
-function StatCard({ label, value }: { label: string; value: number }) {
+function StatCard({ label, value }: { label: string; value: number | string }) {
   return (
     <Card>
       <CardContent className="py-4">

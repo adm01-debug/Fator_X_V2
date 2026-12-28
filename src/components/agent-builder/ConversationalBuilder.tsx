@@ -138,14 +138,22 @@ export function ConversationalBuilder({ open, onOpenChange }: ConversationalBuil
           if (args.patch && typeof args.patch === 'object') {
             // Apply patch and auto-save as draft
             updateAgent(args.patch);
-            const { saveDraftVersion } = await import('@/services/agentDraftVersionsService');
-            saveDraftVersion({
+            const { saveDraftVersion, getDraftVersion } =
+              await import('@/services/agentDraftVersionsService');
+            const draft = saveDraftVersion({
               agent: { ...agent, ...args.patch },
               label: `Snapshot IA - ${new Date().toLocaleTimeString('pt-BR')}`,
               note: 'Atualização automática via IA Builder.',
             });
             const fields = Object.keys(args.patch).join(', ');
-            toast.success(`✨ Atualizado e Rascunho Salvo: ${fields}`);
+            // A gravação local falha sem lançar (cota cheia, modo privado): confere antes de anunciar.
+            if (getDraftVersion(draft.id)) {
+              toast.success(`✨ Atualizado e Rascunho Salvo: ${fields}`);
+            } else {
+              toast.warning(`Agente atualizado (${fields}), mas o rascunho não foi salvo`, {
+                description: 'O armazenamento deste navegador está cheio ou bloqueado.',
+              });
+            }
           }
           if (args.done) {
             setDone(true);

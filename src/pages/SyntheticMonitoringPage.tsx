@@ -56,8 +56,9 @@ function CheckCard({ check, onChanged }: { check: SyntheticCheck; onChanged: () 
 
   const handleRun = async () => {
     try {
-      await runSyntheticCheckNow(check.id);
-      toast.success("Check executado");
+      const r = await runSyntheticCheckNow(check.id);
+      if (r.success) toast.success(`O alvo respondeu em ${r.latency_ms} ms`);
+      else toast.error(`O check rodou e o alvo falhou (${r.latency_ms} ms)`);
       onChanged();
     } catch (e) {
       toast.error("Falha ao executar", { description: e instanceof Error ? e.message : String(e) });

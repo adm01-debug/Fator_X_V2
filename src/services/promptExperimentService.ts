@@ -120,16 +120,24 @@ export const promptExperimentService = {
     const patch: Record<string, unknown> = { status };
     if (status === 'running') patch.started_at = new Date().toISOString();
     if (status === 'completed') patch.ended_at = new Date().toISOString();
-    const { error } = await supabaseExternal
+    // A RLS filtra a linha sem devolver erro: zero linhas = nada mudou.
+    const { data, error } = await supabaseExternal
       .from('prompt_experiments')
       .update(asJson(patch))
-      .eq('id', id);
+      .eq('id', id)
+      .select('id');
     if (error) throw error;
+    if (!data?.length) throw new Error('Você não tem permissão para alterar este experimento');
   },
 
   async remove(id: string): Promise<void> {
-    const { error } = await supabaseExternal.from('prompt_experiments').delete().eq('id', id);
+    const { data, error } = await supabaseExternal
+      .from('prompt_experiments')
+      .delete()
+      .eq('id', id)
+      .select('id');
     if (error) throw error;
+    if (!data?.length) throw new Error('Você não tem permissão para remover este experimento');
   },
 
   async listRuns(experimentId: string, limit = 500): Promise<ExperimentRun[]> {

@@ -172,7 +172,9 @@ export async function fetchInstalledSkills(limit = 200): Promise<InstalledSkillE
  */
 export const USAGE_ROWS_CAP = 25000;
 
-export async function fetchSkillbookImpact(): Promise<SkillbookImpact[]> {
+export async function fetchSkillbookImpact(
+  period: SkillbookPeriod = 'all',
+): Promise<SkillbookImpact[]> {
   const [learned, installed] = await Promise.all([
     fetchLearnedSkills(500),
     fetchInstalledSkills(500),
@@ -183,10 +185,14 @@ export async function fetchSkillbookImpact(): Promise<SkillbookImpact[]> {
   );
   if (agentIds.length === 0) return [];
 
-  const { data: usage, error } = await supabaseExternal
+  // `date` é o dia do uso: custo e execuções seguem o período escolhido na tela.
+  const inicio = periodStartISO(period);
+  let consulta = supabaseExternal
     .from('agent_usage')
     .select('agent_id, requests, total_cost_usd, avg_latency_ms, error_count, date')
-    .in('agent_id', agentIds)
+    .in('agent_id', agentIds);
+  if (inicio) consulta = consulta.gte('date', inicio.slice(0, 10));
+  const { data: usage, error } = await consulta
     .order('date', { ascending: false })
     // Uma linha por agente por dia; o teto cobre ~3 anos de 24 agentes e evita
     // que a aba de impacto vire a consulta mais pesada do painel.

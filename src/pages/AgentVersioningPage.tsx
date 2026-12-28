@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Loader2, Plus, GitCompare, Eye, GitBranch, Link2, Check } from 'lucide-react';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { toast } from 'sonner';
@@ -155,13 +156,23 @@ export default function AgentVersioningPage() {
       else p.delete('run');
     });
 
-  const { data: agent } = useQuery({
+  const agentQuery = useQuery({
     queryKey: ['agent', id],
     queryFn: () => getAgentById(id!),
     enabled: !!id,
   });
+  const agent = agentQuery.data;
 
-  const { data: versions = [], isLoading } = useQuery({
+  // `sel` que já veio na URL: o que a própria página preenche depois não é contexto de link.
+  const selDeEntrada = useRef(searchParams.get('sel')).current;
+
+  const {
+    data: versions = [],
+    isLoading,
+    isError: versoesFalharam,
+    error: erroDasVersoes,
+    refetch: recarregarVersoes,
+  } = useQuery({
     queryKey: ['agent-versions', id],
     queryFn: () => getAgentVersions(id!, 50),
     enabled: !!id,
@@ -402,10 +413,22 @@ export default function AgentVersioningPage() {
     navigate(`/builder/${id}?draft=${draft.id}`);
   };
 
-  if (isLoading) {
+  if (isLoading || agentQuery.isLoading) {
     return (
       <div className="flex items-center justify-center h-[60vh]">
         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  if (!agent && agentQuery.isError) {
+    return (
+      <div className="p-10">
+        <QueryErrorState
+          error={agentQuery.error}
+          onRetry={() => void agentQuery.refetch()}
+          title="Não foi possível carregar o agente"
+        />
       </div>
     );
   }
@@ -420,6 +443,10 @@ export default function AgentVersioningPage() {
       </div>
     );
   }
+
+  // A versão mais recente é a seleção padrão, não um contexto a restaurar.
+  const selecaoVeioDoLink =
+    !!selDeEntrada && selDeEntrada === selectedId && selDeEntrada !== versions[0]?.id;
 
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
@@ -447,7 +474,7 @@ export default function AgentVersioningPage() {
           O botão "Limpar contexto" remove esses params da URL, desfaz o
           highlight e devolve a navegação ao estado neutro, evitando que o
           destaque persista além do necessário. */}
-      {(runId || focusId || highlightId || selectedId) && (
+      {(runId || focusId || highlightId || selecaoVeioDoLink) && (
         <div
           className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-lg border border-primary/20 bg-primary/5 text-meta"
           role="status"
@@ -467,7 +494,7 @@ export default function AgentVersioningPage() {
                   versão destacada
                 </span>
               )}
-              {selectedId && !focusId && !highlightId && (
+              {selecaoVeioDoLink && selectedId && !focusId && !highlightId && (
                 <span className="font-mono text-meta px-1.5 py-0.5 rounded bg-secondary/60 text-muted-foreground border border-border/40">
                   seleção: {selectedId.slice(0, 8)}…
                 </span>
@@ -508,7 +535,13 @@ export default function AgentVersioningPage() {
         </div>
       )}
 
-      {versions.length === 0 ? (
+      {versoesFalharam && versions.length === 0 ? (
+        <QueryErrorState
+          error={erroDasVersoes}
+          onRetry={() => void recarregarVersoes()}
+          title="Não foi possível carregar o histórico de versões"
+        />
+      ) : versions.length === 0 ? (
         <div className="nexus-card flex flex-col items-center justify-center py-16 text-center">
           <GitBranch className="h-10 w-10 text-muted-foreground/30 mb-3" aria-hidden />
           <h3 className="text-body-sm font-semibold text-foreground mb-1">

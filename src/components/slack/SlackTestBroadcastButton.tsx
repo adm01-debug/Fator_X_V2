@@ -9,6 +9,29 @@ import { Send } from "lucide-react";
 import { toast } from "sonner";
 import { useCurrentWorkspace } from "@/hooks/useCurrentWorkspace";
 
+interface RespostaBroadcast {
+  skipped?: boolean;
+  results?: Array<{ channel: string; ok: boolean; error?: string }>;
+}
+
+/** Diz o que saiu de fato: a função responde 200 também quando nenhum canal recebeu. */
+function avisarResultado(data: unknown) {
+  const { skipped, results = [] } = (data ?? {}) as RespostaBroadcast;
+  const enviados = results.filter((r) => r.ok).length;
+  if (skipped || results.length === 0) {
+    toast.warning("Nada foi enviado: não há rota ativa para alertas neste workspace.");
+    return;
+  }
+  const recusados = results.filter((r) => !r.ok);
+  const motivo = recusados.every((r) => r.error === "below_min_severity")
+    ? "as rotas só aceitam alertas mais graves que o de teste"
+    : (recusados.find((r) => r.error !== "below_min_severity")?.error ?? "recusado pelo Slack");
+  if (enviados === 0) toast.error(`Nenhum canal recebeu o teste: ${motivo}.`);
+  else if (recusados.length > 0)
+    toast.warning(`${enviados} de ${results.length} canais receberam o teste; no restante, ${motivo}.`);
+  else toast.success(`Teste enviado para ${enviados} ${enviados === 1 ? "canal" : "canais"}.`);
+}
+
 export function SlackTestBroadcastButton() {
   const { workspaceId } = useCurrentWorkspace();
 
@@ -31,7 +54,7 @@ export function SlackTestBroadcastButton() {
       if (error) throw error;
       return data;
     },
-    onSuccess: () => toast.success("Broadcast de teste enviado"),
+    onSuccess: avisarResultado,
     onError: (err) => toast.error(err instanceof Error ? err.message : "Falha no broadcast"),
   });
 

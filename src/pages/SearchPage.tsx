@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { VisualSearchButton } from "@/components/search/VisualSearchButton";
+import { QueryErrorState } from "@/components/shared/QueryErrorState";
 import {
   semanticSearch,
   type SemanticSearchResult,
@@ -19,6 +20,7 @@ export default function SearchPage() {
   const [results, setResults] = useState<SemanticSearchResult[]>([]);
   const [imageDescription, setImageDescription] = useState<string | null>(null);
   const [cached, setCached] = useState(false);
+  const [searchError, setSearchError] = useState<unknown>(null);
 
   const runSearch = async () => {
     if (query.trim().length < 2) {
@@ -27,6 +29,7 @@ export default function SearchPage() {
     }
     setLoading(true);
     setImageDescription(null);
+    setSearchError(null);
     try {
       const r = await semanticSearch(query, { topK: 15 });
       setResults(r.results);
@@ -35,6 +38,10 @@ export default function SearchPage() {
         toast.info("Nenhum resultado encontrado");
       }
     } catch (e) {
+      // Os cards na tela são da consulta anterior: não podem responder pela que falhou.
+      setResults([]);
+      setCached(false);
+      setSearchError(e);
       toast.error("Falha na busca", {
         description: e instanceof Error ? e.message : "Erro desconhecido",
       });
@@ -48,6 +55,7 @@ export default function SearchPage() {
     setResults(resp.results);
     setQuery(resp.description);
     setCached(false);
+    setSearchError(null);
   };
 
   return (
@@ -119,7 +127,11 @@ export default function SearchPage() {
           </div>
         )}
 
-        {!loading && results.length === 0 && (
+        {!loading && searchError !== null && (
+          <QueryErrorState error={searchError} title="A busca falhou" onRetry={runSearch} />
+        )}
+
+        {!loading && searchError === null && results.length === 0 && (
           <Card>
             <CardContent className="flex flex-col items-center gap-2 p-12 text-center text-muted-foreground">
               <Search className="h-10 w-10 opacity-40" />

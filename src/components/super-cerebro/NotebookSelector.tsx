@@ -12,7 +12,7 @@ interface Props {
 
 export function NotebookSelector({ allowAll = true }: Props) {
   const { workspaceId } = useCurrentWorkspace();
-  const { data: notebooks = [] } = useNotebooks(workspaceId);
+  const { data: notebooks = [], isLoading, isError, refetch } = useNotebooks(workspaceId);
   const activeNotebookId = useCerebroStore((s) => s.activeNotebookId);
   const setActiveNotebook = useCerebroStore((s) => s.setActiveNotebook);
 
@@ -58,9 +58,17 @@ export function NotebookSelector({ allowAll = true }: Props) {
               </span>
             </SelectItem>
           )}
-          {visible.length === 0 && (
+          {isError && (
+            <div role="alert" className="p-2 text-meta text-destructive">
+              Não foi possível carregar os notebooks.{" "}
+              <button type="button" className="underline" onClick={() => void refetch()}>
+                Tentar de novo
+              </button>
+            </div>
+          )}
+          {!isError && visible.length === 0 && (
             <div className="p-2 text-meta text-muted-foreground">
-              Nenhum notebook. Crie um na aba "Notebooks".
+              {isLoading ? "Carregando…" : 'Nenhum notebook. Crie um na aba "Notebooks".'}
             </div>
           )}
           {visible.map((n) => {

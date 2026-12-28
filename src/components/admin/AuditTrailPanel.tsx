@@ -19,6 +19,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   Ban,
+  HelpCircle,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
@@ -119,6 +120,8 @@ export function AuditTrailPanel() {
     failed: entries.filter((e) => e.status === 'failed').length,
     denied: entries.filter((e) => e.status === 'denied').length,
   };
+  // Consulta que falhou não é zero medido.
+  const kpi = (n: number) => (erroConsulta ? '—' : n);
 
   return (
     <Card className="bg-card border-border">
@@ -155,9 +158,7 @@ export function AuditTrailPanel() {
               className="h-8 border-border"
               disabled={isLoading}
             >
-              {erroConsulta ? (
-                <QueryErrorState error={erroConsulta} onRetry={recarregar} />
-              ) : isLoading ? (
+              {isLoading ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (
                 <RefreshCw className="h-3.5 w-3.5" />
@@ -179,19 +180,19 @@ export function AuditTrailPanel() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <div className="p-3 rounded-lg bg-background border border-border">
             <p className="text-meta text-muted-foreground uppercase tracking-wider">Total</p>
-            <p className="text-xl font-bold text-primary mt-1">{stats.total}</p>
+            <p className="text-xl font-bold text-primary mt-1">{kpi(stats.total)}</p>
           </div>
           <div className="p-3 rounded-lg bg-background border border-border">
             <p className="text-meta text-muted-foreground uppercase tracking-wider">Sucessos</p>
-            <p className="text-xl font-bold text-nexus-emerald mt-1">{stats.success}</p>
+            <p className="text-xl font-bold text-nexus-emerald mt-1">{kpi(stats.success)}</p>
           </div>
           <div className="p-3 rounded-lg bg-background border border-border">
             <p className="text-meta text-muted-foreground uppercase tracking-wider">Falhas</p>
-            <p className="text-xl font-bold text-destructive mt-1">{stats.failed}</p>
+            <p className="text-xl font-bold text-destructive mt-1">{kpi(stats.failed)}</p>
           </div>
           <div className="p-3 rounded-lg bg-background border border-border">
             <p className="text-meta text-muted-foreground uppercase tracking-wider">Negadas</p>
-            <p className="text-xl font-bold text-nexus-amber mt-1">{stats.denied}</p>
+            <p className="text-xl font-bold text-nexus-amber mt-1">{kpi(stats.denied)}</p>
           </div>
         </div>
 
@@ -199,6 +200,8 @@ export function AuditTrailPanel() {
           <div className="flex items-center justify-center py-12 text-muted-foreground">
             <Loader2 className="h-5 w-5 animate-spin mr-2" /> Carregando audit trail...
           </div>
+        ) : erroConsulta ? (
+          <QueryErrorState error={erroConsulta} onRetry={() => void recarregar()} />
         ) : entries.length === 0 ? (
           <div className="text-center py-12 text-muted-foreground">
             <Shield className="h-10 w-10 mx-auto mb-3 opacity-30" />
@@ -210,8 +213,7 @@ export function AuditTrailPanel() {
         ) : (
           <div className="space-y-1 max-h-[600px] overflow-y-auto pr-1">
             {entries.map((e: AuditLogEntry, idx) => {
-              const statusStyle = STATUS_STYLES[(e.status ?? 'success') as AuditStatus];
-              const StatusIcon = statusStyle.icon;
+              const StatusIcon = e.status ? STATUS_STYLES[e.status].icon : HelpCircle;
               return (
                 <div
                   key={e.id ?? idx}
@@ -225,7 +227,9 @@ export function AuditTrailPanel() {
                             ? 'text-nexus-emerald'
                             : e.status === 'failed'
                               ? 'text-destructive'
-                              : 'text-nexus-amber'
+                              : e.status === 'denied'
+                                ? 'text-nexus-amber'
+                                : 'text-muted-foreground'
                         }`}
                       />
                       <Badge

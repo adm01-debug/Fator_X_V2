@@ -2,6 +2,7 @@
  * StateDiff — line-by-line JSON diff between two states with add/remove/change highlighting.
  */
 import { useMemo } from "react";
+import { diffLines } from "diff";
 import { Plus, Minus, Equal } from "lucide-react";
 import type { DbRow } from '@/types/dbRow';
 
@@ -13,21 +14,15 @@ interface DiffLine {
 function diff(before: DbRow, after: DbRow): DiffLine[] {
   const beforeStr = JSON.stringify(before, null, 2) || "";
   const afterStr = JSON.stringify(after, null, 2) || "";
-  const beforeLines = beforeStr.split("\n");
-  const afterLines = afterStr.split("\n");
-  const result: DiffLine[] = [];
-  const max = Math.max(beforeLines.length, afterLines.length);
-  for (let i = 0; i < max; i++) {
-    const b = beforeLines[i];
-    const a = afterLines[i];
-    if (b === a && b !== undefined) {
-      result.push({ type: "context", text: b });
-    } else {
-      if (b !== undefined) result.push({ type: "remove", text: b });
-      if (a !== undefined) result.push({ type: "add", text: a });
-    }
-  }
-  return result;
+  return diffLines(beforeStr, afterStr).flatMap((parte) =>
+    parte.value
+      .replace(/\n$/, "")
+      .split("\n")
+      .map((text) => ({
+        type: parte.added ? ("add" as const) : parte.removed ? ("remove" as const) : ("context" as const),
+        text,
+      })),
+  );
 }
 
 export function StateDiff({ before, after }: { before: unknown; after: unknown }) {

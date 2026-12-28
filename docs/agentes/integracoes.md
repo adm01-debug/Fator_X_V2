@@ -10,21 +10,15 @@ leia-o antes de prometer qualquer uma delas.
 Classificação medida: 3 TOTAL (HuggingFace, Lovable AI Gateway, Sentry — e "total" só por construção de
 código), 17 PARCIAL, 6 SUGERIDO, 6 MORTO. Antes de dizer "integrado", siga o fio até um request real.
 
-## O defeito que corta 5 integrações de uma vez
+## Segredo de workspace (`workspace_secrets`): como ler e gravar
 
-`supabase/migrations/20260405225419_*.sql:82` executa
-`ALTER TABLE public.workspace_secrets DROP COLUMN IF EXISTS key_value;` — o banco vivo só tem
-`encrypted_value bytea` (`src/integrations/supabase/types.ts:13673`). Cinco pontos de código ainda
-leem/escrevem `key_value` (coluna inexistente); um sexto (`whatsappOutboundService`) já usa a coluna certa
-mas falha de outro jeito (lê o `bytea` encriptado sem decriptar):
+Medido em produção em 27/12/2026: a tabela tem `encrypted_value bytea` (nulo permitido) e `key_value text NOT NULL`.
+A `20260405225419_*.sql` removia `key_value`; uma migration posterior a trouxe de volta, e hoje ela só existe para
+satisfazer o `NOT NULL`: o valor mora em `encrypted_value` e `key_value` é gravado vazio (`src/services/settingsService.ts`).
 
-| Arquivo:linha                                                                 | Consequência                                                                                                        |
-| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `supabase/functions/bitrix24-oauth/index.ts:74,78`                            | callback OAuth falha → token nunca é gravado                                                                        |
-| `supabase/functions/bitrix24-api/index.ts:19`                                 | erro 42703 → "Bitrix24 não conectado"                                                                               |
-| `supabase/functions/crm-bitrix-sync/index.ts:75,79`                           | sync nunca roda                                                                                                     |
-| `supabase/functions/bitrix24-webhook/index.ts:116`                            | workspace nunca resolve → `no_route`                                                                                |
-| `src/services/whatsappOutboundService.ts:70,77`                               | lê `encrypted_value` (coluna real, `bytea` pgp-encriptado) direto como string, sem decriptar — nunca lê `key_value` |
+- **Ler o valor**: só no servidor, por `_shared/workspaceSecrets.ts`. Tela e service listam nomes, nunca valores.
+- **Gravar**: `src/services/settingsService.ts` ou `llmGatewayService.ts`. Não escreva segredo em `key_value`.
+- As edges `bitrix24-oauth`, `bitrix24-api` e `bitrix24-webhook`, que liam a coluna antiga, foram removidas.
 
 **`llm-gateway`:** a chave própria do workspace é lida por `_shared/workspaceSecrets.ts` (service_role, depois
 de conferir o workspace) e entra primeiro na cadeia. Sem ela, a cadeia tem as duas chaves de env (`HF_API_TOKEN`,
@@ -39,7 +33,7 @@ sem usuário logado usa `_shared/gatewayServico.ts`: `service_role` + `workspace
   (`supabase/migrations/20260722112903_*.sql:132`), (b) **zero cron agendado** (DLQ/cleanup/RAG sync existem só
   no doc), (c) cron de DLQ lê `current_setting('app.settings.service_role_key')` — GUC provavelmente não setada,
   (d) `slack-agent-notify` sem nenhum chamador. Secrets: `SLACK_BOT_TOKEN`, `SLACK_SIGNING_SECRET`, sem fallback.
-- **Bitrix24**: código completo, morto na prática pelo `key_value` acima. Conserto é mecânico.
+- **Bitrix24**: aposentado (`docs/SUBSTITUICAO-BITRIX24.md`). Sobrou o importador pontual `crm-bitrix-sync`; não religue nada.
 - **WhatsApp**: 3 caminhos. `whatsapp-router` (via OpenClaw) é o único com `verify_jwt=false` correto, mas o
   trigger de autoreply posta no projeto errado (`20260721155600_*.sql:65`) e engole o erro com
   `EXCEPTION WHEN OTHERS THEN RETURN NEW` — nada aparece em log. Envio direto do navegador com credencial de

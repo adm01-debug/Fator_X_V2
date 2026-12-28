@@ -26,6 +26,8 @@ import type {
 import { asJson } from '@/lib/supabaseExtended';
 import { logger } from '@/lib/logger';
 import { carimboDoInquilino } from '@/lib/inquilino';
+import { exigirLinhaGravada } from '@/services/crmService';
+import { buscarEmPaginas } from '@/services/buscarEmPaginas';
 
 export async function createBatchJob(input: CreateBatchInput): Promise<BatchJob> {
   const carimbo = await carimboDoInquilino();
@@ -75,23 +77,27 @@ export async function startBatchJob(jobId: string): Promise<void> {
 }
 
 export async function pauseBatchJob(jobId: string): Promise<void> {
-  const { error } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('batch_jobs')
     .update({
       status: 'paused',
       paused_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     })
-    .eq('id', jobId);
+    .eq('id', jobId)
+    .select('id');
   if (error) throw error;
+  exigirLinhaGravada(data, 'pausar');
 }
 
 export async function resumeBatchJob(jobId: string): Promise<void> {
-  const { error } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('batch_jobs')
     .update({ status: 'running', paused_at: null, updated_at: new Date().toISOString() })
-    .eq('id', jobId);
+    .eq('id', jobId)
+    .select('id');
   if (error) throw error;
+  exigirLinhaGravada(data, 'retomar');
 }
 
 export async function cancelBatchJob(jobId: string): Promise<void> {
@@ -103,7 +109,7 @@ export async function cancelBatchJob(jobId: string): Promise<void> {
     .single();
   if (leituraErro) throw leituraErro;
   const durationMs = job?.started_at ? now.getTime() - new Date(job.started_at).getTime() : null;
-  const { error } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('batch_jobs')
     .update({
       status: 'cancelled',
@@ -111,8 +117,10 @@ export async function cancelBatchJob(jobId: string): Promise<void> {
       duration_ms: durationMs,
       updated_at: now.toISOString(),
     })
-    .eq('id', jobId);
+    .eq('id', jobId)
+    .select('id');
   if (error) throw error;
+  exigirLinhaGravada(data, 'cancelar');
 }
 
 export async function reportBatchResults(
@@ -127,7 +135,7 @@ export async function reportBatchResults(
     .single();
   if (fetchError) throw fetchError;
   const job = currentJob as unknown as BatchJob;
-  if (job.status === 'cancelled' || job.status === 'paused') return { should_continue: false, job };
+  if (job.status === 'cancelled') return { should_continue: false, job };
 
   const successful = results.filter((r) => r.success).length;
   const failed = results.filter((r) => !r.success).length;
@@ -160,7 +168,8 @@ export async function reportBatchResults(
   const durationMs = job.started_at ? now.getTime() - new Date(job.started_at).getTime() : null;
 
   let shouldContinue = !isComplete;
-  let finalStatus: BatchStatus = 'running';
+  // Pausado no meio do lote: o que já rodou é contado, e a pausa continua valendo.
+  let finalStatus: BatchStatus = job.status === 'paused' ? 'paused' : 'running';
   if (isComplete) {
     finalStatus = newFailed > 0 ? 'partial' : 'completed';
     shouldContinue = false;
@@ -209,6 +218,18 @@ function chunkArray<T>(array: T[], size: number): T[][] {
   return chunks;
 }
 
+const ESPERA_DA_PAUSA_MS = 3_000;
+
+/** Espera a pausa acabar. `false` = o lote foi cancelado (ou sumiu) e não deve seguir. */
+async function aguardarLiberacao(jobId: string): Promise<boolean> {
+  for (;;) {
+    const atual = await getBatchJob(jobId);
+    if (!atual || atual.status === 'cancelled') return false;
+    if (atual.status !== 'paused') return true;
+    await new Promise((pronto) => setTimeout(pronto, ESPERA_DA_PAUSA_MS));
+  }
+}
+
 export async function processBatch<T, R>(
   items: T[],
   processor: (item: T, index: number) => Promise<R>,
@@ -237,6 +258,7 @@ export async function processBatch<T, R>(
   const allResults: BatchItemResult[] = [];
 
   for (let batch = 0; batch < totalBatches; batch++) {
+    if (!(await aguardarLiberacao(job.id))) break;
     const start = batch * batchSize;
     const batchItems = items.slice(start, Math.min(start + batchSize, items.length));
     const batchResults: BatchItemResult[] = [];
@@ -368,10 +390,13 @@ export async function getBatchStats(): Promise<{
   avg_duration_ms: number;
   avg_items_per_second: number;
 }> {
-  const { data, error } = await supabaseExternal
-    .from('batch_jobs')
-    .select('status, processed_items, successful_items, failed_items, duration_ms, avg_item_ms');
-  if (error) throw error;
+  const { linhas } = await buscarEmPaginas((de, ate) =>
+    supabaseExternal
+      .from('batch_jobs')
+      .select('status, processed_items, successful_items, failed_items, duration_ms, avg_item_ms')
+      .order('id', { ascending: true })
+      .range(de, ate),
+  );
   type StatRow = {
     status: string;
     processed_items: number | null;
@@ -380,7 +405,7 @@ export async function getBatchStats(): Promise<{
     duration_ms: number | null;
     avg_item_ms: number | null;
   };
-  const jobs = (data ?? []) as unknown as StatRow[];
+  const jobs: StatRow[] = linhas;
   const completed = jobs.filter((j) => j.status === 'completed' || j.status === 'partial');
   const failed = jobs.filter((j) => j.status === 'failed');
   const running = jobs.filter((j) => j.status === 'running');

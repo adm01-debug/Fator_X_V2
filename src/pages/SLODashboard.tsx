@@ -205,9 +205,26 @@ function formatDelta(
   isImprovement: boolean;
   arrow: '↑' | '↓' | '→';
   className: string;
+  /** Texto pronto para a tela: sem base não existe percentual, então 0 → N aparece como "novo". */
+  texto: string;
 } {
   if (prev === 0) {
-    return { pct: 0, isImprovement: true, arrow: '→', className: 'text-muted-foreground' };
+    if (curr === 0) {
+      return {
+        pct: 0,
+        isImprovement: true,
+        arrow: '→',
+        className: 'text-muted-foreground',
+        texto: '→ 0.0%',
+      };
+    }
+    return {
+      pct: 0,
+      isImprovement: !lowerIsBetter,
+      arrow: '↑',
+      className: lowerIsBetter ? 'text-destructive' : 'text-nexus-emerald',
+      texto: '↑ novo',
+    };
   }
   const pct = ((curr - prev) / prev) * 100;
   const arrow = pct > 0.5 ? '↑' : pct < -0.5 ? '↓' : '→';
@@ -218,7 +235,13 @@ function formatDelta(
       : isImprovement
         ? 'text-nexus-emerald'
         : 'text-destructive';
-  return { pct, isImprovement, arrow, className };
+  return {
+    pct,
+    isImprovement,
+    arrow,
+    className,
+    texto: `${arrow} ${Math.abs(pct).toFixed(1)}%`,
+  };
 }
 
 function MetricCard({
@@ -256,7 +279,7 @@ function MetricCard({
               {compareLabel ?? 'anterior'}: {formatPrev ? formatPrev(previous!) : previous}
             </span>
             <span className={`font-mono font-semibold tabular-nums ${delta.className}`}>
-              {delta.arrow} {Math.abs(delta.pct).toFixed(1)}%
+              {delta.texto}
             </span>
           </div>
         )}
@@ -467,13 +490,17 @@ export default function SLODashboard() {
 
   // React to back/forward navigation (or another link that mutates the URL)
   // by re-reading the params into local state.
+  //
+  // GUARD: parâmetro ausente mantém o estado atual. O escritor acima omite os
+  // valores padrão da URL; ler "ausente" como padrão desfazia a preferência
+  // restaurada do localStorage e os dois efeitos ficavam se desfazendo sem fim.
   useEffect(() => {
-    const wFromUrl = parseWindowParam(searchParams.get(QP_WINDOW), DEFAULT_WINDOW_HOURS);
+    const wFromUrl = parseWindowParam(searchParams.get(QP_WINDOW), windowHours);
     const aFromUrl = parseAutoParam(searchParams.get(QP_AUTO), autoRefreshMs);
     const cmpRaw = searchParams.get(QP_COMPARE);
     const cmpFromUrl =
       cmpRaw === null
-        ? 0
+        ? compareHours
         : (WINDOW_OPTIONS as readonly number[]).includes(Number(cmpRaw))
           ? Number(cmpRaw)
           : 0;
@@ -498,13 +525,22 @@ export default function SLODashboard() {
       if (!sameMembers) setFailureModes(fmFromUrl);
     }
 
-    const nameFromUrl = sanitizeWindowName(searchParams.get(QP_NAME));
-    if (nameFromUrl !== sanitizeWindowName(windowName)) setWindowName(nameFromUrl);
+    const nameRaw = searchParams.get(QP_NAME);
+    if (nameRaw !== null) {
+      const nameFromUrl = sanitizeWindowName(nameRaw);
+      if (nameFromUrl !== sanitizeWindowName(windowName)) setWindowName(nameFromUrl);
+    }
 
     const selFromUrl = sanitizeAgentId(searchParams.get(QP_SELECTED));
     if (selFromUrl !== sanitizeAgentId(selectedAgentId)) setSelectedAgentId(selFromUrl);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
+
+  // Comparar a janela com ela mesma não mede nada (e o seletor fica sem opção
+  // correspondente): quando as duas coincidem, a comparação é desligada.
+  useEffect(() => {
+    if (compareHours > 0 && compareHours === windowHours) setCompareHours(0);
+  }, [compareHours, windowHours]);
 
   // Persist the window name per-user so opening the page in a new tab keeps
   // the last-used label even before any URL is loaded.
@@ -1996,7 +2032,7 @@ export default function SLODashboard() {
                               <td
                                 className={`text-right tabular-nums font-mono font-semibold ${d.className}`}
                               >
-                                {d.arrow} {Math.abs(d.pct).toFixed(1)}%
+                                {d.texto}
                               </td>
                             </tr>
                           );
@@ -2075,7 +2111,7 @@ export default function SLODashboard() {
                               <td
                                 className={`text-right tabular-nums font-mono font-semibold ${d.className}`}
                               >
-                                {d.arrow} {Math.abs(d.pct).toFixed(1)}%
+                                {d.texto}
                               </td>
                             </tr>
                           );
@@ -2218,9 +2254,9 @@ export default function SLODashboard() {
                             {row.trend && (
                               <span
                                 className={`text-meta font-mono font-semibold tabular-nums ${row.trend.className}`}
-                                aria-label={`Variação de ${Math.abs(row.trend.pct).toFixed(1)} por cento`}
+                                aria-label={`Variação: ${row.trend.texto}`}
                               >
-                                {row.trend.arrow} {Math.abs(row.trend.pct).toFixed(1)}%
+                                {row.trend.texto}
                               </span>
                             )}
                           </div>
@@ -2263,12 +2299,18 @@ export default function SLODashboard() {
                     </span>
                     {ALL_FAILURE_MODES.map((mode) => {
                       const active = failureModes.has(mode);
+                      const isLastEnabled = active && failureModes.size === 1;
                       return (
                         <button
                           key={mode}
                           type="button"
                           onClick={() => toggleFailureMode(mode)}
-                          title={FAILURE_MODE_META[mode].description}
+                          disabled={isLastEnabled}
+                          title={
+                            isLastEnabled
+                              ? 'Mantenha pelo menos um tipo selecionado'
+                              : FAILURE_MODE_META[mode].description
+                          }
                           aria-pressed={active}
                           className={`px-2.5 py-1 text-meta rounded-full border transition-colors focus-ring ${
                             active
@@ -2380,7 +2422,7 @@ export default function SLODashboard() {
                       <p className="pt-1 border-t border-nexus-amber/20">
                         Para investigação trace-a-trace, use a página{' '}
                         <Link
-                          to="/agents/traces"
+                          to="/traces"
                           className="text-primary hover:underline font-medium"
                         >
                           Traces

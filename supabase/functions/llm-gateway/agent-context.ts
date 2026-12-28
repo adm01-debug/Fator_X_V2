@@ -1,4 +1,5 @@
 // Contexto do agente injetado pelo gateway: skills instaladas, skillbook e memória persistente.
+import { configDoAgente } from '../_shared/agentConfig.ts';
 import {
   appendSkillsAndSkillbookToPrompt,
   loadAgentSkillbook,
@@ -58,7 +59,7 @@ export async function injectAgentContext(
         : (await supa.from('agents').select('config').eq('id', p.agentId).maybeSingle()).data;
     if (!agent) return p.messages;
 
-    const types = enabledMemoryTypes((agent.config ?? {}) as Record<string, unknown>);
+    const types = enabledMemoryTypes(configDoAgente(agent.config));
     const [skills, skillbook, memories] = await Promise.all([
       loadAgentSkills(supa, p.agentId),
       loadAgentSkillbook(supa, p.agentId),

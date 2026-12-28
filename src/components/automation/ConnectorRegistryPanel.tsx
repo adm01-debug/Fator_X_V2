@@ -1,46 +1,96 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { CheckCircle, XCircle } from 'lucide-react';
 import {
   listConnectors,
   listInstances,
+  disconnectService,
+  checkAllHealth,
   BUILTIN_CONNECTORS,
   type ConnectorDefinition,
+  type ConnectorHealth,
   type ConnectorInstance,
 } from '@/services/connectorRegistryService';
+import { ConectarServicoDialog } from './ConectarServicoDialog';
+import { toast } from 'sonner';
+
+const SAUDE_ROTULO: Record<ConnectorHealth['status'], string> = {
+  healthy: 'Respondendo',
+  degraded: 'Respondeu com erro',
+  down: 'Sem resposta',
+  unknown: 'Sem medição',
+};
+
+// O Bitrix24 está aposentado: aparece no catálogo, mas não aceita conexão nova.
+const APOSENTADOS = new Set(['bitrix24']);
 
 export function ConnectorRegistryPanel() {
   const [connectors, setConnectors] = useState<ConnectorDefinition[]>([]);
   const [instances, setInstances] = useState<ConnectorInstance[]>([]);
   const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<unknown>(null);
+  const [conectando, setConectando] = useState<ConnectorDefinition | null>(null);
+  const [saude, setSaude] = useState<ConnectorHealth[] | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+
+  const carregar = useCallback(async () => {
+    try {
+      const [c, i] = await Promise.all([listConnectors(), listInstances()]);
+      setConnectors(c);
+      setInstances(i);
+      setLoadError(null);
+    } catch (e) {
+      setLoadError(e);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    Promise.all([listConnectors(), listInstances()])
-      .then(([c, i]) => {
-        setConnectors(c);
-        setInstances(i);
-      })
-      .catch((e: { message?: string }) => setLoadError(e?.message ?? 'Erro desconhecido'))
-      .finally(() => setLoading(false));
-  }, []);
+    void carregar();
+  }, [carregar]);
+
+  const executar = async (acao: () => Promise<void>, falhou: string) => {
+    setOcupado(true);
+    try {
+      await acao();
+      await carregar();
+    } catch (e) {
+      toast.error(falhou, { description: e instanceof Error ? e.message : 'Erro desconhecido' });
+    } finally {
+      setOcupado(false);
+    }
+  };
 
   if (loading) return <p className="text-meta text-muted-foreground">Carregando conectores…</p>;
   if (loadError) {
     return (
-      <p role="alert" className="text-body-sm text-destructive">
-        Não foi possível carregar os conectores: {loadError}
-      </p>
+      <QueryErrorState
+        error={loadError}
+        title="Não foi possível carregar os conectores"
+        onRetry={() => void carregar()}
+      />
     );
   }
 
   const semCadastro = connectors.length === 0;
-  const displayConnectors =
-    connectors.length > 0 ? connectors : (BUILTIN_CONNECTORS as unknown as ConnectorDefinition[]);
-  const connectedIds = new Set(
-    instances.filter((i) => i.status === 'connected').map((i) => i.connector_id),
-  );
+  // Cadastrar o primeiro conector não pode esconder o resto do catálogo.
+  const cadastrados = new Set(connectors.map((c) => c.slug));
+  const displayConnectors: ConnectorDefinition[] = [
+    ...connectors,
+    ...BUILTIN_CONNECTORS.filter((c) => !cadastrados.has(c.slug)).map((c) => ({
+      ...c,
+      id: '',
+      created_at: '',
+      updated_at: '',
+    })),
+  ];
+  // `error` = conexão ligada cujo serviço não respondeu na última verificação.
+  const ligadas = instances.filter((i) => i.status === 'connected' || i.status === 'error');
 
   return (
     <div className="space-y-6">
@@ -53,13 +103,13 @@ export function ConnectorRegistryPanel() {
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
         {[
           {
-            label: semCadastro ? 'No catálogo' : 'Conectores',
+            label: 'No catálogo',
             value: displayConnectors.length,
             color: 'hsl(var(--nexus-blue))',
           },
           {
             label: 'Conectados',
-            value: instances.filter((i) => i.status === 'connected').length,
+            value: ligadas.length,
             color: 'hsl(var(--nexus-emerald))',
           },
           {
@@ -79,9 +129,35 @@ export function ConnectorRegistryPanel() {
         ))}
       </div>
 
+      {ligadas.length > 0 && (
+        <div className="space-y-2">
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={ocupado}
+            onClick={() =>
+              void executar(
+                async () => setSaude(await checkAllHealth()),
+                'Não foi possível verificar a saúde',
+              )
+            }
+          >
+            Verificar saúde
+          </Button>
+          {saude?.map((s) => (
+            <p key={s.name} className="text-meta text-muted-foreground">
+              {s.name}: {SAUDE_ROTULO[s.status]}
+              {s.response_time_ms !== null && ` em ${s.response_time_ms} ms`}
+              {s.error && ` (${s.error})`}
+            </p>
+          ))}
+        </div>
+      )}
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {displayConnectors.map((conn) => {
-          const isConnected = connectedIds.has(conn.id);
+          const conexoes = conn.id ? ligadas.filter((i) => i.connector_id === conn.id) : [];
+          const isConnected = conexoes.length > 0;
           return (
             <Card
               key={conn.slug}
@@ -116,11 +192,58 @@ export function ConnectorRegistryPanel() {
                     </Badge>
                   )}
                 </div>
+                {conexoes.map((i) => (
+                  <div
+                    key={i.id}
+                    className="mt-3 flex items-center justify-between gap-2 text-meta"
+                  >
+                    <span className="truncate">
+                      {i.name}
+                      {i.status === 'error' && ' · sem resposta na última verificação'}
+                    </span>
+                    <ConfirmDialog
+                      trigger={
+                        <Button size="sm" variant="ghost" disabled={ocupado}>
+                          Desconectar
+                        </Button>
+                      }
+                      title={`Desconectar “${i.name}”?`}
+                      description="A conexão deixa de valer, mas o histórico de uso continua guardado."
+                      confirmLabel="Desconectar"
+                      onConfirm={() =>
+                        void executar(async () => {
+                          await disconnectService(i.id);
+                          toast.success('Conexão desligada', { description: i.name });
+                        }, 'Não foi possível desconectar')
+                      }
+                    />
+                  </div>
+                ))}
+                {APOSENTADOS.has(conn.slug) ? (
+                  <p className="mt-3 text-meta text-muted-foreground">
+                    Aposentado: não aceita conexão nova.
+                  </p>
+                ) : (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="mt-3"
+                    onClick={() => setConectando(conn)}
+                  >
+                    Conectar
+                  </Button>
+                )}
               </CardContent>
             </Card>
           );
         })}
       </div>
+
+      <ConectarServicoDialog
+        conector={conectando}
+        onClose={() => setConectando(null)}
+        onConectado={() => void carregar()}
+      />
     </div>
   );
 }

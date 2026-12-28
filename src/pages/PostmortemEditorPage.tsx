@@ -10,7 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
-import { ArrowLeft, Save, Send, Plus, Trash2, CheckCircle2, Clock, ListChecks } from "lucide-react";
+import { ArrowLeft, Save, Send, Plus, Trash2, Clock, ListChecks } from "lucide-react";
+import { QueryErrorState } from "@/components/shared/QueryErrorState";
 import {
   getPostmortem, updatePostmortem, publishPostmortem,
   listActionItems, createActionItem, updateActionItem, deleteActionItem,
@@ -30,12 +31,20 @@ const PRIORITY_COLORS: Record<ActionPriority, string> = {
   P2: "bg-muted text-muted-foreground border-border",
 };
 
+/** Valor para `datetime-local`, que trabalha no relógio de quem está na tela (e não em UTC). */
+function paraCampoLocal(iso: string | null | undefined): string {
+  const data = iso ? new Date(iso) : null;
+  if (!data || Number.isNaN(data.getTime())) return "";
+  return new Date(data.getTime() - data.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}
+
 export default function PostmortemEditorPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [pm, setPm] = useState<Postmortem | null>(null);
   const [actions, setActions] = useState<ActionItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<unknown>(null);
   const [saving, setSaving] = useState(false);
   const [publishing, setPublishing] = useState(false);
 
@@ -79,8 +88,10 @@ export default function PostmortemEditorPage() {
       setWentWrong((p.what_went_wrong ?? []).join("\n"));
       setLessons(p.lessons_learned ?? "");
       setTimeline(p.timeline ?? []);
+      setLoadError(null);
     } catch (e) {
       logger.error("load postmortem failed", e);
+      setLoadError(e);
       toast.error("Falha ao carregar");
     } finally {
       setLoading(false);
@@ -89,8 +100,9 @@ export default function PostmortemEditorPage() {
 
   useEffect(() => { load(); }, [load]);
 
-  async function handleSave() {
-    if (!pm) return;
+  /** Devolve se o banco aceitou: publicar depois de um salvamento recusado publicaria o texto antigo. */
+  async function handleSave(): Promise<boolean> {
+    if (!pm) return false;
     setSaving(true);
     try {
       await updatePostmortem(pm.id, {
@@ -107,8 +119,10 @@ export default function PostmortemEditorPage() {
       });
       toast.success("Salvo");
       await load();
+      return true;
     } catch (e) {
       toast.error((e as Error).message);
+      return false;
     } finally {
       setSaving(false);
     }
@@ -118,7 +132,7 @@ export default function PostmortemEditorPage() {
     if (!pm) return;
     setPublishing(true);
     try {
-      await handleSave();
+      if (!(await handleSave())) return;
       const r = await publishPostmortem(pm.id);
       toast.success(`Publicado — ${r.action_items} ações`);
       await load();
@@ -171,7 +185,8 @@ export default function PostmortemEditorPage() {
     }
   }
 
-  async function handleDeleteAction(actId: string) {
+  async function handleDeleteAction(actId: string, descricao: string) {
+    if (!confirm(`Excluir a ação "${descricao}"?`)) return;
     try {
       await deleteActionItem(actId);
       setActions(actions.filter(a => a.id !== actId));
@@ -183,7 +198,18 @@ export default function PostmortemEditorPage() {
   if (loading) {
     return <div className="space-y-3 page-enter"><Skeleton className="h-12 w-full" /><Skeleton className="h-64 w-full" /></div>;
   }
-  if (!pm) return null;
+  if (!pm) {
+    return (
+      <div className="p-6 sm:p-8 lg:p-10 space-y-4 max-w-[1400px] mx-auto page-enter">
+        <Button variant="ghost" onClick={() => navigate("/observability/postmortems")}>
+          <ArrowLeft className="h-4 w-4 mr-2" /> Voltar
+        </Button>
+        {loadError !== null && (
+          <QueryErrorState error={loadError} onRetry={() => void load()} title="Não foi possível carregar o postmortem" />
+        )}
+      </div>
+    );
+  }
 
   const canPublish =
     status !== "published"
@@ -213,7 +239,7 @@ export default function PostmortemEditorPage() {
           </div>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={handleSave} disabled={saving}>
+          <Button variant="outline" onClick={() => void handleSave()} disabled={saving}>
             <Save className="h-4 w-4 mr-2" /> {saving ? "Salvando…" : "Salvar"}
           </Button>
           <Button onClick={handlePublish} disabled={!canPublish || publishing}>
@@ -282,8 +308,10 @@ export default function PostmortemEditorPage() {
             <div key={i} className="grid grid-cols-12 gap-2 items-center">
               <Input
                 type="datetime-local"
-                value={t.at ? new Date(t.at).toISOString().slice(0, 16) : ""}
-                onChange={(e) => updateTimelineRow(i, { at: new Date(e.target.value).toISOString() })}
+                value={paraCampoLocal(t.at)}
+                onChange={(e) => {
+                  if (e.target.value) updateTimelineRow(i, { at: new Date(e.target.value).toISOString() });
+                }}
                 className="col-span-3 text-meta"
               />
               <Input
@@ -391,8 +419,14 @@ export default function PostmortemEditorPage() {
                     <SelectItem value="cancelled">Cancelado</SelectItem>
                   </SelectContent>
                 </Select>
-                <Button variant="ghost" size="icon" className="col-span-1 h-7 w-7" onClick={() => handleDeleteAction(a.id)}>
-                  {a.status === "done" ? <CheckCircle2 className="h-3.5 w-3.5 text-nexus-emerald" /> : <Trash2 className="h-3.5 w-3.5 text-destructive" />}
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="col-span-1 h-7 w-7"
+                  aria-label={`Excluir a ação: ${a.description}`}
+                  onClick={() => handleDeleteAction(a.id, a.description)}
+                >
+                  <Trash2 className="h-3.5 w-3.5 text-destructive" />
                 </Button>
               </div>
             ))}

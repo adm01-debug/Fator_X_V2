@@ -1,14 +1,16 @@
 import { useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import {
   LightAreaChart,
   LightBarChart,
   ComparisonToggle,
-  generateComparisonData,
 } from '@/components/charts';
 import { format, subDays, eachDayOfInterval } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Badge } from '@/components/ui/badge';
 import { useNavigate } from 'react-router-dom';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { getUsageBetween } from '@/services/dashboardService';
 import { TooltipExtraSection } from '@/components/charts/types';
 import type { DbRow } from '@/types/dbRow';
 
@@ -55,9 +57,10 @@ function buildDailyMap(data: UsageRow[]) {
     existing.tokensIn += row.tokens_input ?? 0;
     existing.tokensOut += row.tokens_output ?? 0;
     existing.cost += Number(row.total_cost_usd ?? 0);
-    if (row.avg_latency_ms) {
-      existing.latency += row.avg_latency_ms;
-      existing.latencyCount += 1;
+    // Cada linha é um agente no dia: a média pesa pelo número de requisições dele.
+    if (row.avg_latency_ms && row.requests) {
+      existing.latency += row.avg_latency_ms * row.requests;
+      existing.latencyCount += row.requests;
     }
     existing.errors += row.error_count ?? 0;
     map.set(key, existing);
@@ -93,16 +96,36 @@ export function UsageCharts({ data }: UsageChartsProps) {
     });
   }, [data]);
 
-  // Comparison data: shift 15 days back
-  const requestsData = useMemo(
-    () => (compareRequests ? generateComparisonData(chartData, ['requests'], 15) : chartData),
-    [chartData, compareRequests],
-  );
+  // "vs anterior": os 30 dias que vêm antes dos 30 do gráfico.
+  const anterior = useQuery({
+    queryKey: ['agent_usage', 'periodo-anterior', chartData[0]?.date],
+    enabled: compareRequests || compareCost,
+    staleTime: 60_000,
+    queryFn: () => {
+      const hoje = new Date();
+      return getUsageBetween(
+        format(subDays(hoje, 59), 'yyyy-MM-dd'),
+        format(subDays(hoje, 30), 'yyyy-MM-dd'),
+      );
+    },
+  });
 
-  const costData = useMemo(
-    () => (compareCost ? generateComparisonData(chartData, ['cost'], 15) : chartData),
-    [chartData, compareCost],
-  );
+  const comparado = useMemo(() => {
+    if (!anterior.data) return chartData;
+    const map = buildDailyMap(anterior.data);
+    const hoje = new Date();
+    return chartData.map((d, i) => {
+      const antes = map.get(format(subDays(hoje, 59 - i), 'yyyy-MM-dd'));
+      return {
+        ...d,
+        prev_requests: antes?.requests ?? 0,
+        prev_cost: Number((antes?.cost ?? 0).toFixed(4)),
+      };
+    });
+  }, [chartData, anterior.data]);
+
+  const requestsData = compareRequests ? comparado : chartData;
+  const costData = compareCost ? comparado : chartData;
 
   // Auto-detect peak day for annotation
   const peakRequestIdx = useMemo(() => {
@@ -181,6 +204,16 @@ export function UsageCharts({ data }: UsageChartsProps) {
 
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+      {anterior.isError && (
+        <div className="lg:col-span-2">
+          <QueryErrorState
+            variant="inline"
+            title="Não foi possível carregar o período anterior"
+            error={anterior.error}
+            onRetry={() => void anterior.refetch()}
+          />
+        </div>
+      )}
       {/* Requests & Errors Elevated */}
       <div className="nexus-card bg-card/50 border-border/40 p-8 rounded-[2.5rem] shadow-nexus-lg shadow-primary/[0.02] hover:shadow-nexus-2xl hover:shadow-primary/[0.05] transition-all duration-500">
         <div className="flex items-center justify-between mb-8">
@@ -221,7 +254,7 @@ export function UsageCharts({ data }: UsageChartsProps) {
               gradientFrom: '#f43f5e',
               strokeWidth: 2,
             },
-            ...(compareRequests
+            ...(compareRequests && anterior.data
               ? [
                   {
                     dataKey: 'prev_requests',
@@ -270,11 +303,11 @@ export function UsageCharts({ data }: UsageChartsProps) {
           margin={{ top: 10, right: 10, left: -10, bottom: 0 }}
           yFormatter={(v) => `$${v}`}
           tooltipFormatter={(v) => `$${v.toFixed(4)}`}
-          showLegend={compareCost}
+          showLegend={compareCost && !!anterior.data}
           onBarClick={handleDrilldown}
           series={[
             { dataKey: 'cost', name: 'Custo', color: 'hsl(var(--primary))', radius: 6 },
-            ...(compareCost
+            ...(compareCost && anterior.data
               ? [
                   {
                     dataKey: 'prev_cost',

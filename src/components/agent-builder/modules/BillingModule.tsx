@@ -128,6 +128,12 @@ export function BillingModule() {
     return bestValue;
   }, [simulation, agent.model]);
 
+  // Diferença entre o preço do modelo atual e o do recomendado no volume simulado.
+  const economiaMensal =
+    idealModel && trafficProjection.length > 0
+      ? trafficProjection[0].cost - idealModel.costUsd * dailyInteractions * 30
+      : 0;
+
   const cheapest = simulation.find((s) => s.precificado);
   const fastest = [...simulation].sort(
     (a, b) => (a.avg_latency_ms ?? 0) - (b.avg_latency_ms ?? 0),
@@ -159,7 +165,14 @@ export function BillingModule() {
             value: usd(projectedMonth, 0),
             color: 'nexus-yellow',
           },
-          { label: 'Interações/dia', value: '~340', color: 'nexus-purple' },
+          {
+            label: 'Interações/dia',
+            value:
+              billing.loading || billing.error
+                ? '—'
+                : billing.interactionsPerDay.toLocaleString('pt-BR'),
+            color: 'nexus-purple',
+          },
         ].map((c) => (
           <div key={c.label} className="rounded-xl border border-border bg-card p-4">
             <p className="text-meta text-muted-foreground">{c.label}</p>
@@ -226,7 +239,7 @@ export function BillingModule() {
             (s: number, d) => s + (d[cat.key as keyof typeof d] as number),
             0,
           );
-          const pct = (total / totalWeek) * 100;
+          const pct = totalWeek > 0 ? (total / totalWeek) * 100 : 0;
           return (
             <div key={cat.key} className="rounded-xl border border-border bg-card p-4 space-y-2">
               <p className="text-body-sm font-medium">{cat.label}</p>
@@ -234,7 +247,9 @@ export function BillingModule() {
                 {usd(total, 2)}
               </p>
               <ProgressBar value={pct} max={100} color={cat.color} />
-              <p className="text-meta text-muted-foreground">{pct.toFixed(0)}% do total</p>
+              <p className="text-meta text-muted-foreground">
+                {totalWeek > 0 ? `${pct.toFixed(0)}% do total` : 'sem consumo na semana'}
+              </p>
             </div>
           );
         })}
@@ -461,7 +476,7 @@ export function BillingModule() {
           </p>
         ) : (
           <>
-            {idealModel && (
+            {idealModel && economiaMensal > 0 && (
               <div className="rounded-xl border-2 border-primary bg-primary/5 p-5 flex flex-col md:flex-row items-center gap-6">
                 <div className="h-14 w-14 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
                   <Zap className="h-7 w-7 text-primary" />
@@ -478,10 +493,9 @@ export function BillingModule() {
                     este modelo economizaria aprox.
                     <span className="font-bold text-foreground">
                       {' '}
-                      ${(trafficProjection[0].cost * 1.5 - trafficProjection[0].cost).toFixed(0)}
-                      /mês
+                      ${economiaMensal.toFixed(2)}/mês
                     </span>
-                    mantendo a latência abaixo de 2s.
+                    , pela diferença de preço entre os dois modelos. A latência não entra na conta.
                   </p>
                 </div>
                 <Button

@@ -33,6 +33,8 @@ export function CitationDialog({ citation, onOpenChange }: CitationDialogProps) 
   const [viewerSource, setViewerSource] = useState<DocumentViewerSource | null>(null);
   const [lastError, setLastError] = useState<null | { message: string; mode: 'inline' | 'external' }>(null);
   const telemetryRef = useRef<CitationTelemetryHandle | null>(null);
+  // Lido no fechamento: o efeito não reexecuta quando o documento é aberto.
+  const abriuDocumentoRef = useRef(false);
   const { workspaceId } = useCurrentWorkspace();
   const activeNotebookId = useCerebroStore((s) => s.activeNotebookId);
   const open = citation !== null;
@@ -47,7 +49,9 @@ export function CitationDialog({ citation, onOpenChange }: CitationDialogProps) 
   useEffect(() => {
     if (!citation) return;
     let cancelled = false;
+    let abriuNesta = false;
     setOpenedDocument(false);
+    abriuDocumentoRef.current = false;
     (async () => {
       const handle = await logCitationOpen(citation, {
         workspaceId,
@@ -55,16 +59,17 @@ export function CitationDialog({ citation, onOpenChange }: CitationDialogProps) 
       });
       if (cancelled) {
         // Diálogo já foi fechado antes do insert retornar — feche o registro imediatamente.
-        void logCitationClose(handle, { openedDocument: false });
+        void logCitationClose(handle, { openedDocument: abriuNesta });
         return;
       }
       telemetryRef.current = handle;
     })();
     return () => {
       cancelled = true;
+      abriuNesta = abriuDocumentoRef.current;
       const handle = telemetryRef.current;
       telemetryRef.current = null;
-      void logCitationClose(handle, { openedDocument });
+      void logCitationClose(handle, { openedDocument: abriuNesta });
     };
     // Reinicia telemetria a cada nova citação (chunk_id + n identificam).
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -99,6 +104,7 @@ export function CitationDialog({ citation, onOpenChange }: CitationDialogProps) 
 
       const openWith = (rawUrl: string) => {
         setOpenedDocument(true);
+        abriuDocumentoRef.current = true;
         setLastError(null);
         void markCitationDocumentOpened(telemetryRef.current);
         if (mode === 'inline') {

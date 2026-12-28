@@ -35,6 +35,7 @@ import {
   type DisplayTemplateSkillLink,
 } from '@/services/templateSkillLinkService';
 import { supabase } from '@/integrations/supabase/client';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export interface TemplateLinkedSkillsPanelProps {
   template: AgentTemplate;
@@ -84,6 +85,10 @@ export function TemplateLinkedSkillsPanel({
   });
 
   const isLoading = persisted.isLoading || (!hasPersisted && catalog.isLoading);
+  // `currentUser` só personaliza a trilha ("você"), mas a falha dele também é de leitura.
+  const erroLeitura = persisted.error ?? catalog.error ?? currentUser.error;
+  /** Sugestão calculada na tela não tem linha no banco: não há vínculo para remover. */
+  const persistedIds = new Set((persisted.data ?? []).map((l) => l.skill_id));
 
   const linked = useMemo<DisplayTemplateSkillLink[]>(() => {
     const persistedLinks = (persisted.data ?? [])
@@ -163,11 +168,24 @@ export function TemplateLinkedSkillsPanel({
         Skills vinculadas
       </h4>
 
+      {erroLeitura && (
+        <QueryErrorState
+          variant="inline"
+          title="Não foi possível ler as skills vinculadas"
+          error={erroLeitura}
+          onRetry={() => {
+            void persisted.refetch();
+            void catalog.refetch();
+            void currentUser.refetch();
+          }}
+        />
+      )}
+
       {isLoading ? (
         <div className="flex items-center gap-2 text-meta text-muted-foreground">
           <Loader2 className="h-3.5 w-3.5 animate-spin" /> Calculando vínculos…
         </div>
-      ) : linked.length === 0 ? (
+      ) : linked.length === 0 && erroLeitura ? null : linked.length === 0 ? (
         <p className="text-meta text-muted-foreground">
           Nenhuma skill do Registry combina com este blueprint ainda.
         </p>
@@ -214,7 +232,7 @@ export function TemplateLinkedSkillsPanel({
                   ) : null;
                 })()}
               </label>
-              {allowCuration && (
+              {allowCuration && persistedIds.has(l.skillId) && (
                 <Button
                   type="button"
                   variant="ghost"

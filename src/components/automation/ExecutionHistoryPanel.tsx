@@ -9,7 +9,7 @@ import {
   getExecutionStats,
   type ExecutionRecord,
 } from '@/services/executionHistoryService';
-import { toast } from 'sonner';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { ExecutionTimelineDialog } from './ExecutionTimelineDialog';
 
 const STATUS_COLORS: Record<string, string> = {
@@ -37,33 +37,48 @@ export function ExecutionHistoryPanel() {
   const [loading, setLoading] = useState(true);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [erro, setErro] = useState<unknown>(null);
+  const [tentativa, setTentativa] = useState(0);
 
   useEffect(() => {
+    let atual = true;
     Promise.all([listExecutions(search ? { search } : undefined, 50), getExecutionStats(24)])
       .then(([{ data, total: t }, s]) => {
+        // Resposta de busca antiga não pode sobrepor a mais nova.
+        if (!atual) return;
         setExecutions(data);
         setTotal(t);
         setStats(s);
+        setErro(null);
       })
-      .catch(() => toast.error('Erro'))
-      .finally(() => setLoading(false));
-  }, [search]);
+      .catch((e: unknown) => {
+        if (!atual) return;
+        setErro(e);
+        setStats(null);
+      })
+      .finally(() => {
+        if (atual) setLoading(false);
+      });
+    return () => {
+      atual = false;
+    };
+  }, [search, tentativa]);
 
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         {[
-          { label: 'Total (24h)', value: stats?.total ?? 0, color: 'hsl(var(--nexus-blue))' },
-          { label: 'Sucesso', value: stats?.success ?? 0, color: 'hsl(var(--nexus-emerald))' },
-          { label: 'Falhas', value: stats?.failed ?? 0, color: 'hsl(var(--nexus-red))' },
+          { label: 'Total (24h)', value: stats?.total ?? '—', color: 'hsl(var(--nexus-blue))' },
+          { label: 'Sucesso', value: stats?.success ?? '—', color: 'hsl(var(--nexus-emerald))' },
+          { label: 'Falhas', value: stats?.failed ?? '—', color: 'hsl(var(--nexus-red))' },
           {
             label: 'Taxa Sucesso',
-            value: `${(stats?.success_rate ?? 0).toFixed(1)}%`,
+            value: stats && stats.total > 0 ? `${stats.success_rate.toFixed(1)}%` : '—',
             color: 'hsl(var(--nexus-purple))',
           },
           {
             label: 'Custo (BRL)',
-            value: `R$ ${(stats?.total_cost_brl ?? 0).toFixed(2)}`,
+            value: stats ? `R$ ${stats.total_cost_brl.toFixed(2)}` : '—',
             color: 'hsl(var(--nexus-yellow))',
           },
         ].map((s, i) => (
@@ -93,6 +108,12 @@ export function ExecutionHistoryPanel() {
 
       {loading ? (
         <div className="text-center py-12 text-muted-foreground">Carregando histórico...</div>
+      ) : erro ? (
+        <QueryErrorState
+          error={erro}
+          title="Não foi possível carregar o histórico"
+          onRetry={() => setTentativa((n) => n + 1)}
+        />
       ) : executions.length === 0 ? (
         <Card className="bg-card border-border">
           <CardContent className="py-12 text-center text-muted-foreground">

@@ -50,7 +50,7 @@ export function SkillAutoRecommendationsPanel() {
 
   const queryClient = useQueryClient();
 
-  const { data: agents } = useAgents();
+  const { data: agents, error: erroAgentes, refetch: relerAgentes } = useAgents();
   const activeAgent = agents?.find((a) => a.id === agentId);
 
   const registryQuery = useQuery({
@@ -223,7 +223,7 @@ export function SkillAutoRecommendationsPanel() {
                   {a.name}
                 </SelectItem>
               ))}
-              {(!agents || agents.length === 0) && (
+              {!erroAgentes && (!agents || agents.length === 0) && (
                 <div className="px-2 py-1.5 text-meta text-muted-foreground">
                   Nenhum agente disponível
                 </div>
@@ -231,6 +231,15 @@ export function SkillAutoRecommendationsPanel() {
             </SelectContent>
           </Select>
         </div>
+
+        {erroAgentes && (
+          <QueryErrorState
+            variant="inline"
+            title="Não foi possível carregar os agentes"
+            error={erroAgentes}
+            onRetry={() => void relerAgentes()}
+          />
+        )}
 
         {erroConsulta ? (
           <QueryErrorState

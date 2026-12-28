@@ -1,5 +1,8 @@
 # Auditoria 02 — Inteligência & Modelos (HEAD `f58e5b0`, 2026-11-28)
 
+> **Retrato histórico de 28/11/2026.** Os achados não foram reconferidos um a um depois disso; confirme no código e em
+> produção antes de agir. Estado atual: `ESTADO-ATUAL.md`.
+
 Método: rota (`src/App.tsx`) → sidebar (`src/components/layout/AppSidebar.tsx`) → página → service/hook → edge (`supabase/functions/`) → tabela/RPC (`supabase/migrations/`; `docs/banco/estado-verificado.md` = "Remote database is up to date" em 2026-11-27). Só leitura; nada executado contra banco/API. "FACHADA" = página com dados fixos no código, sem service/edge/tabela (classificada PARCIAL conforme a regra "é mock/fake", mas 0% funcional).
 
 Fato transversal que afeta quase todo o domínio: sem chave BYO no workspace, **todo modelo pedido vira DeepSeek via OpenRouter** — `supabase/functions/_shared/ai-provider.ts:28-37` (`aiModel()` converte `openai/…`, `anthropic/…`, `google/…` para `deepseek-chat-v3-0324` ou `deepseek-reasoner`) e `llm-gateway/index.ts:587-595` (último recurso `provider:'deepseek'`). O provedor `lovable` só existe em ramo morto (`llm-gateway/index.ts:661,1100`; nenhum `chain.push` com `provider:'lovable'`).

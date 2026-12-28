@@ -32,6 +32,7 @@ import {
 } from '@/services/credentialVaultService';
 import type { CredentialStatus } from '@/services/types/credentialVaultTypes';
 import { useRBAC } from '@/hooks/useRBAC';
+import { EditarCredencialDialog } from './EditarCredencialDialog';
 import {
   rascunhoVazio,
   validarRascunho,
@@ -86,6 +87,7 @@ export function CredentialVaultPanel() {
   const [erro, setErro] = useState<string | null>(null);
   const [statusFiltro, setStatusFiltro] = useState<'todos' | CredentialStatus>('todos');
   const [rotacionando, setRotacionando] = useState<Credencial | null>(null);
+  const [editando, setEditando] = useState<Credencial | null>(null);
   const [novosValores, setNovosValores] = useState<Record<string, string>>({});
 
   const recarregar = useCallback(async () => {
@@ -186,31 +188,31 @@ export function CredentialVaultPanel() {
         {[
           {
             label: 'Total',
-            value: stats?.total_credentials ?? 0,
+            value: (erro ? null : stats?.total_credentials) ?? '—',
             icon: Key,
             color: 'hsl(var(--nexus-purple))',
           },
           {
             label: 'Ativas',
-            value: stats?.active ?? 0,
+            value: (erro ? null : stats?.active) ?? '—',
             icon: ShieldCheck,
             color: 'hsl(var(--nexus-emerald))',
           },
           {
             label: 'Expiradas',
-            value: stats?.expired ?? 0,
+            value: (erro ? null : stats?.expired) ?? '—',
             icon: AlertTriangle,
             color: 'hsl(var(--nexus-red))',
           },
           {
             label: 'Expirando',
-            value: stats?.expiring_soon ?? 0,
+            value: (erro ? null : stats?.expiring_soon) ?? '—',
             icon: AlertTriangle,
             color: 'hsl(var(--nexus-yellow))',
           },
           {
             label: 'Rotação Pendente',
-            value: stats?.rotation_due ?? 0,
+            value: (erro ? null : stats?.rotation_due) ?? '—',
             icon: RotateCcw,
             color: 'hsl(var(--nexus-orange))',
           },
@@ -395,6 +397,9 @@ export function CredentialVaultPanel() {
                 >
                   {c.status}
                 </Badge>
+                <Button variant="ghost" size="sm" onClick={() => setEditando(c)}>
+                  {isAdmin ? 'Editar e histórico' : 'Histórico'}
+                </Button>
                 <Button
                   variant="ghost"
                   size="sm"
@@ -420,6 +425,13 @@ export function CredentialVaultPanel() {
           ))}
         </div>
       )}
+
+      <EditarCredencialDialog
+        credencial={editando}
+        podeEditar={isAdmin}
+        onClose={() => setEditando(null)}
+        onSalvo={() => void recarregar()}
+      />
 
       <Dialog
         open={!!rotacionando}

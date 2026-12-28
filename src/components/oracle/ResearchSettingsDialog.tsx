@@ -38,7 +38,7 @@ const MODEL_LABELS: Record<SynthesisModel, string> = {
 };
 
 export function ResearchSettingsDialog({ trigger }: Props) {
-  const [saved, updateSaved, { loading: cfgLoading }] = useResearchConfig();
+  const [saved, updateSaved, { userId }] = useResearchConfig();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<ResearchConfig>(saved);
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -78,7 +78,7 @@ export function ResearchSettingsDialog({ trigger }: Props) {
     try {
       await updateSaved(result.data as ResearchConfig);
       setErrors({});
-      toast.success(cfgLoading ? 'Configuração salva' : 'Configuração sincronizada');
+      toast.success(userId ? 'Configuração sincronizada' : 'Configuração salva só neste navegador');
       setOpen(false);
     } catch {
       toast.error('Não foi possível salvar no servidor. Tente novamente.');

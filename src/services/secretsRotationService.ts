@@ -97,12 +97,15 @@ const registerSecretInputSchema = z.object({
   notes: z.string().max(2000, 'Notas muito longas').optional(),
 });
 
-export async function listManagedSecrets(workspaceId: string): Promise<ManagedSecret[]> {
+export async function listManagedSecrets(
+  workspaceId: string,
+  limite: number = GRC_PAGE_SIZE,
+): Promise<ManagedSecret[]> {
   const { data, error } = await supabaseExternal
     .from('managed_secrets')
     .select('*')
     .eq('workspace_id', workspaceId)
-    .order('next_rotation_due', { ascending: true, nullsFirst: false }).limit(GRC_PAGE_SIZE);
+    .order('next_rotation_due', { ascending: true, nullsFirst: false }).limit(limite);
   if (error) throw error;
   return (data ?? []) as ManagedSecret[];
 }

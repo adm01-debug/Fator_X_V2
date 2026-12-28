@@ -23,6 +23,7 @@ import {
   type AiUsage,
 } from '../_shared/ai-provider.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { configDoAgente } from '../_shared/agentConfig.ts';
 validateRequiredEnv(['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_ANON_KEY']);
 interface EvalItem {
   input: string;
@@ -286,7 +287,7 @@ Deno.serve(
 
       const model = aiModel(agent.model);
       const systemPrompt =
-        ((agent.config as Record<string, unknown>)?.system_prompt as string) ?? '';
+        (configDoAgente(agent.config).system_prompt as string) ?? '';
 
       const { data: run, error: runErr } = await admin
         .from('agent_eval_runs')

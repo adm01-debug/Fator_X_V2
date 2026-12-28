@@ -23,6 +23,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   Select,
@@ -95,6 +96,7 @@ export function SkillDemandPanel() {
   const [rows, setRows] = useState<SkillDemandRow[]>([]);
   // A demanda é agregada no cliente: acima do teto o número vira piso, não total.
   const [parcial, setParcial] = useState(false);
+  const [erro, setErro] = useState<unknown>(null);
   const [loading, setLoading] = useState(true);
   const [reclassificarAberto, setReclassificarAberto] = useState(false);
   /** Dispara o lote de IA assim que o diálogo abrir (atalho "Sem depto."). */
@@ -145,7 +147,9 @@ export function SkillDemandPanel() {
       const demanda = await fetchSkillDemand();
       setRows(demanda.rows);
       setParcial(demanda.parcial);
+      setErro(null);
     } catch (error) {
+      setErro(error);
       logger.error('fetchSkillDemand failed', { error: (error as Error).message });
       toast.error('Não foi possível carregar a demanda das skills.');
     } finally {
@@ -429,6 +433,12 @@ export function SkillDemandPanel() {
                 <Skeleton key={index} className="h-12 w-full" />
               ))}
             </div>
+          ) : erro ? (
+            <QueryErrorState
+              error={erro}
+              title="Não foi possível carregar a demanda das skills"
+              onRetry={() => void carregar()}
+            />
           ) : visiveis.length === 0 ? (
             <p className="text-body-sm text-muted-foreground py-8 text-center">
               {rows.length === 0

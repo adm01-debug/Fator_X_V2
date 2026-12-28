@@ -1,5 +1,5 @@
 import { useEffect, Suspense, lazy, useRef } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { TABS } from '@/data/agentBuilderData';
 import { AgentBuilderLayout } from '@/components/agent-builder/AgentBuilderLayout';
 import { useAgentBuilderStore } from '@/stores/agentBuilderStore';
@@ -7,6 +7,8 @@ import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { getDraftVersion } from '@/services/agentDraftVersionsService';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@/components/ui/button';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 // Lazy-load modules for better code splitting
 const IdentityModule = lazy(() =>
@@ -158,6 +160,7 @@ export default function AgentBuilder() {
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = useAgentBuilderStore((s) => s.activeTab);
   const isLoading = useAgentBuilderStore((s) => s.isLoading);
+  const loadError = useAgentBuilderStore((s) => s.loadError);
   const loadAgentFromDB = useAgentBuilderStore((s) => s.loadAgentFromDB);
   const resetAgent = useAgentBuilderStore((s) => s.resetAgent);
   const setActiveTab = useAgentBuilderStore((s) => s.setActiveTab);
@@ -213,6 +216,27 @@ export default function AgentBuilder() {
     return (
       <div className="flex items-center justify-center h-[60vh]">
         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  if (id && loadError?.id === id) {
+    return (
+      <div className="p-6 sm:p-8 lg:p-10 space-y-4 max-w-[1400px] mx-auto">
+        <QueryErrorState
+          title={loadError.naoEncontrado ? 'Agente não encontrado' : 'Não foi possível abrir o agente'}
+          error={
+            new Error(
+              loadError.naoEncontrado
+                ? 'Ele foi removido ou você não tem acesso a ele.'
+                : (loadError.mensagem ?? 'Falha ao ler o agente.'),
+            )
+          }
+          onRetry={() => void loadAgentFromDB(id)}
+        />
+        <Button asChild variant="outline">
+          <Link to="/agents">Ver meus agentes</Link>
+        </Button>
       </div>
     );
   }

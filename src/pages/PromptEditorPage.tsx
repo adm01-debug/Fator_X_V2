@@ -1,7 +1,7 @@
 import { onActivateKey } from '@/lib/a11y';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useParams } from 'react-router-dom';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
@@ -30,6 +30,8 @@ import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { AccessControl, DangerousActionDialog } from '@/components/rbac';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
+import { trechosDoPrompt, type TipoDeTrecho } from '@/lib/realcePrompt';
+import { getAgentUsage } from '@/services/agentsService';
 import { Card } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Separator } from '@/components/ui/separator';
@@ -55,6 +57,22 @@ const SUGGESTION_HINTS: Record<string, string> = {
   fallback: "Descreva o fallback quando não souber ('escale para humano se...').",
 };
 
+/** Fundo de cada parte do prompt; o texto em si é o do próprio campo, por cima. */
+const REALCE: Record<TipoDeTrecho, string> = {
+  texto: '',
+  variavel: 'rounded bg-nexus-amber/25',
+  titulo: 'rounded bg-primary/20',
+  codigo: 'rounded bg-nexus-cyan/15',
+  tag: 'rounded bg-nexus-purple/20',
+  papel: 'rounded bg-nexus-emerald/20',
+};
+// O campo e a camada de realce precisam quebrar linha no mesmo ponto.
+const CAIXA_DO_PROMPT =
+  'border-border/40 font-mono text-[13px] leading-relaxed min-h-[500px] p-6 rounded-2xl overflow-y-scroll whitespace-pre-wrap break-words';
+
+const VERSOES_POR_VEZ = 50;
+const DIAS_DA_TELEMETRIA = 30;
+
 export default function PromptEditorPage() {
   const { id: agentId } = useParams();
   const queryClient = useQueryClient();
@@ -65,17 +83,22 @@ export default function PromptEditorPage() {
     enabled: !!agentId,
   });
 
+  const [limite, setLimite] = useState(VERSOES_POR_VEZ);
   const {
-    data: versions = [],
+    data: pagina,
     isLoading,
+    isFetching,
     isLoadingError,
     error,
     refetch,
   } = useQuery({
-    queryKey: ['prompt_versions', agentId],
-    queryFn: () => listPromptVersions(agentId!).then((r) => r.data),
+    queryKey: ['prompt_versions', agentId, limite],
+    queryFn: () => listPromptVersions(agentId!, { limit: limite }),
     enabled: !!agentId,
+    placeholderData: keepPreviousData,
   });
+  const versions = pagina?.data ?? [];
+  const totalDeVersoes = pagina?.total ?? 0;
 
   const activeVersion = versions.find((v) => v.is_active) || versions[0];
 
@@ -167,6 +190,32 @@ export default function PromptEditorPage() {
 
   const [suggestionsOpen, setSuggestionsOpen] = useState(false);
 
+  const uso = useQuery({
+    queryKey: ['agent_usage', agentId, DIAS_DA_TELEMETRIA],
+    queryFn: () => getAgentUsage(agentId!, DIAS_DA_TELEMETRIA).then((r) => r.data),
+    enabled: !!agentId && activeTab === 'telemetry',
+  });
+  const resumoDoUso = useMemo(() => {
+    const dias = uso.data ?? [];
+    const soma = (campo: 'requests' | 'tokens_input' | 'tokens_output' | 'total_cost_usd') =>
+      dias.reduce((total, d) => total + Number(d[campo] ?? 0), 0);
+    const chamadas = soma('requests');
+    // Média ponderada: um dia de 1 chamada não pesa como um dia de 1.000.
+    const latencia = dias.reduce(
+      (total, d) => total + Number(d.avg_latency_ms ?? 0) * Number(d.requests ?? 0),
+      0,
+    );
+    return {
+      chamadas,
+      tokens: soma('tokens_input') + soma('tokens_output'),
+      custo: soma('total_cost_usd'),
+      latencia: chamadas > 0 ? Math.round(latencia / chamadas) : null,
+    };
+  }, [uso.data]);
+
+  const camadaDeRealce = useRef<HTMLPreElement>(null);
+  const trechos = useMemo(() => trechosDoPrompt(content), [content]);
+
   const score = computeScore(content);
   const scoreItems = Object.entries(score);
   const scorePercent = Math.round(
@@ -198,7 +247,7 @@ export default function PromptEditorPage() {
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title={agent?.name || 'Prompt Editor'}
-        description={`${versions.length} versão(ões) • Editor com versionamento completo`}
+        description={`${totalDeVersoes} versão(ões) • Editor com versionamento completo`}
         backTo="/prompts"
         actions={
           <div className="flex items-center gap-2">
@@ -247,7 +296,7 @@ export default function PromptEditorPage() {
             value="versions"
             className="text-meta font-bold data-[state=active]:bg-background px-6 rounded-lg"
           >
-            <History className="h-3.5 w-3.5 mr-2" /> Versões ({versions.length})
+            <History className="h-3.5 w-3.5 mr-2" /> Versões ({totalDeVersoes})
           </TabsTrigger>
           <TabsTrigger
             value="score"
@@ -283,12 +332,39 @@ export default function PromptEditorPage() {
                     </Badge>
                   )}
                 </div>
-                <Textarea
-                  value={content}
-                  onChange={(e) => handleContentChange(e.target.value)}
-                  placeholder="Você é um assistente especializado em..."
-                  className="bg-nexus-surface-1 border-border/40 font-mono text-[13px] leading-relaxed min-h-[500px] resize-none focus:ring-primary/20 p-6 rounded-2xl shadow-nexus-inner"
-                />
+                <div className="relative">
+                  <pre
+                    ref={camadaDeRealce}
+                    aria-hidden="true"
+                    className={cn(
+                      CAIXA_DO_PROMPT,
+                      'pointer-events-none absolute inset-0 m-0 border bg-nexus-surface-1 text-transparent',
+                    )}
+                  >
+                    {trechos.map((t, i) => (
+                      <span key={i} className={REALCE[t.tipo]}>
+                        {t.texto}
+                      </span>
+                    ))}
+                    {/* A última quebra de linha só ocupa altura se houver algo depois dela. */}
+                    {'\n'}
+                  </pre>
+                  <Textarea
+                    value={content}
+                    onChange={(e) => handleContentChange(e.target.value)}
+                    onScroll={(e) => {
+                      if (camadaDeRealce.current) {
+                        camadaDeRealce.current.scrollTop = e.currentTarget.scrollTop;
+                      }
+                    }}
+                    aria-label="Conteúdo do prompt"
+                    placeholder="Você é um assistente especializado em..."
+                    className={cn(
+                      CAIXA_DO_PROMPT,
+                      'relative resize-none bg-transparent focus:ring-primary/20 shadow-nexus-inner',
+                    )}
+                  />
+                </div>
                 <div className="flex items-center justify-between mt-4">
                   <div className="flex items-center gap-4">
                     <div className="flex flex-col">
@@ -309,11 +385,9 @@ export default function PromptEditorPage() {
                       </span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Badge variant="secondary" className="bg-secondary/50 font-mono text-meta">
-                      text-embedding-3-small
-                    </Badge>
-                  </div>
+                  <p className="text-meta text-muted-foreground">
+                    Destaque: variáveis, títulos, código, tags e papéis
+                  </p>
                 </div>
               </div>
 
@@ -503,6 +577,19 @@ export default function PromptEditorPage() {
                       </p>
                     </div>
                   ))}
+                  {totalDeVersoes > versions.length && (
+                    <div className="flex items-center justify-between gap-3 p-5 text-meta text-muted-foreground">
+                      Mostrando as {versions.length} mais recentes de {totalDeVersoes}
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={isFetching}
+                        onClick={() => setLimite((l) => l + VERSOES_POR_VEZ)}
+                      >
+                        Carregar mais
+                      </Button>
+                    </div>
+                  )}
                 </div>
               </ScrollArea>
             </Card>
@@ -614,8 +701,58 @@ export default function PromptEditorPage() {
                 </p>
               </div>
             </Card>
-            {/* ... other metrics ... */}
+            <Card className="p-6 md:col-span-1 lg:col-span-3">
+              <ul className="space-y-2">
+                {scoreItems.map(([criterio, atendido]) => (
+                  <li key={criterio} className="text-meta">
+                    <span className="font-bold capitalize">
+                      {atendido ? '✓' : '!'} {criterio}
+                    </span>{' '}
+                    <span className="text-muted-foreground">
+                      {atendido ? 'Critério atendido.' : SUGGESTION_HINTS[criterio]}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
           </div>
+        </TabsContent>
+
+        <TabsContent value="telemetry" className="mt-6 space-y-4">
+          <p className="text-body-sm text-muted-foreground">
+            Uso do agente nos últimos {DIAS_DA_TELEMETRIA} dias. O registro é por agente: ainda não
+            separa qual versão do prompt respondeu.
+          </p>
+          {uso.isError ? (
+            <QueryErrorState
+              error={uso.error}
+              onRetry={() => void uso.refetch()}
+              title="Não foi possível carregar o uso do agente"
+            />
+          ) : uso.isLoading ? (
+            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+          ) : resumoDoUso.chamadas === 0 ? (
+            <Card className="p-6 text-body-sm text-muted-foreground">
+              Sem medição: nenhuma chamada registrada para este agente no período.
+            </Card>
+          ) : (
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+              {[
+                ['Chamadas', resumoDoUso.chamadas.toLocaleString('pt-BR')],
+                ['Tokens', resumoDoUso.tokens.toLocaleString('pt-BR')],
+                ['Custo (USD)', `$${resumoDoUso.custo.toFixed(4)}`],
+                [
+                  'Latência média',
+                  resumoDoUso.latencia === null ? '—' : `${resumoDoUso.latencia} ms`,
+                ],
+              ].map(([rotulo, valor]) => (
+                <Card key={rotulo} className="p-6">
+                  <p className="text-meta text-muted-foreground">{rotulo}</p>
+                  <p className="text-title-sm font-bold">{valor}</p>
+                </Card>
+              ))}
+            </div>
+          )}
         </TabsContent>
       </Tabs>
     </div>

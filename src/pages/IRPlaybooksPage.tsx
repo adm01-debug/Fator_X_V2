@@ -242,7 +242,8 @@ export default function IRPlaybooksPage() {
     try {
       await addStep({
         playbook_id: drillPlaybook.id,
-        step_order: drillSteps.length,
+        // Maior ordem + 1: a contagem repete um número já usado depois de uma exclusão.
+        step_order: drillSteps.reduce((maior, s) => Math.max(maior, s.step_order), -1) + 1,
         phase: stepForm.phase,
         title: stepForm.title,
         instructions: stepForm.instructions || null,

@@ -2,7 +2,7 @@
  * Sprint 33 — On-call schedule
  * /observability/oncall
  */
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,6 +14,7 @@ import { Phone, Plus, Trash2, ShieldAlert } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { getWorkspaceId } from '@/lib/agentService';
 import { listOncall, addOncallEntry, deleteOncallEntry, getCurrentOncall, type OncallEntry } from '@/services/incidentService';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { logger } from '@/lib/logger';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -27,33 +28,34 @@ export default function OncallPage() {
   const [entries, setEntries] = useState<OncallEntry[]>([]);
   const [current, setCurrent] = useState<Array<{ user_id: string; user_name?: string; user_email?: string; escalation_order: number; ends_at: string }>>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<unknown>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [form, setForm] = useState({ user_name: '', user_email: '', starts_at: '', ends_at: '', escalation_order: 1, notes: '' });
 
+  // Trata o próprio erro: escala que não carregou não pode aparecer como "ninguém escalado".
+  const refresh = useCallback(async () => {
+    try {
+      const wid = await getWorkspaceId();
+      setWorkspaceId(wid);
+      const [list, now] = await Promise.all([listOncall(wid), getCurrentOncall(wid)]);
+      setEntries(list);
+      setCurrent(now);
+      setLoadError(null);
+    } catch (e) {
+      logger.error('load oncall failed', e);
+      setLoadError(e);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     if (!userId) return;
-    (async () => {
-      try {
-        const wid = await getWorkspaceId();
-        if (!wid) return;
-        setWorkspaceId(wid);
-        const [list, now] = await Promise.all([listOncall(wid), getCurrentOncall(wid)]);
-        setEntries(list);
-        setCurrent(now);
-      } catch (e) { logger.error('load oncall failed', e); }
-      finally { setLoading(false); }
-    })();
-  }, [userId]);
-
-  const refresh = async () => {
-    if (!workspaceId) return;
-    const [list, now] = await Promise.all([listOncall(workspaceId), getCurrentOncall(workspaceId)]);
-    setEntries(list);
-    setCurrent(now);
-  };
+    void refresh();
+  }, [userId, refresh]);
 
   const handleAdd = async () => {
-    if (!workspaceId || !user) return;
+    if (!workspaceId || !user) { toast.error('Workspace não carregado. Recarregue a página.'); return; }
     if (!form.user_name || !form.starts_at || !form.ends_at) { toast.error('Preencha nome e datas'); return; }
     try {
       await addOncallEntry({
@@ -72,8 +74,8 @@ export default function OncallPage() {
     } catch (e) { toast.error('Falha', { description: String(e) }); }
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('Remover plantão?')) return;
+  const handleDelete = async (id: string, quem: string) => {
+    if (!confirm(`Remover o plantão de ${quem}?`)) return;
     try { await deleteOncallEntry(id); toast.success('Removido'); await refresh(); }
     catch (e) { toast.error('Falha', { description: String(e) }); }
   };
@@ -104,12 +106,20 @@ export default function OncallPage() {
         </Dialog>
       </div>
 
+      {loadError !== null && (
+        <QueryErrorState error={loadError} title="Não foi possível carregar a escala" onRetry={() => void refresh()} />
+      )}
+
       <Card className="border-primary/30 bg-primary/5">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-title-sm"><ShieldAlert className="h-4 w-4 text-primary" />Quem está on-call agora</CardTitle>
         </CardHeader>
         <CardContent>
-          {current.length === 0 ? (
+          {loading ? (
+            <p className="text-body-sm text-muted-foreground">Carregando…</p>
+          ) : loadError !== null ? (
+            <p className="text-body-sm text-muted-foreground">Sem leitura da escala agora.</p>
+          ) : current.length === 0 ? (
             <p className="text-body-sm text-muted-foreground">Ninguém escalado para o momento atual.</p>
           ) : (
             <div className="space-y-2">
@@ -131,7 +141,7 @@ export default function OncallPage() {
       <Card>
         <CardHeader><CardTitle className="flex items-center gap-2 text-title-sm"><Phone className="h-4 w-4" />Todos os plantões</CardTitle></CardHeader>
         <CardContent className="space-y-2">
-          {loading ? <p className="text-muted-foreground text-body-sm">Carregando…</p> : entries.length === 0 ? (
+          {loading ? <p className="text-muted-foreground text-body-sm">Carregando…</p> : loadError !== null && entries.length === 0 ? null : entries.length === 0 ? (
             <p className="text-muted-foreground text-body-sm text-center py-8">Nenhum plantão configurado.</p>
           ) : entries.map((e) => (
             <div key={e.id} className="flex items-center justify-between gap-4 py-2 border-b border-border/30 last:border-0">
@@ -145,7 +155,7 @@ export default function OncallPage() {
                   {format(new Date(e.starts_at), "dd/MM/yy HH:mm", { locale: ptBR })} → {format(new Date(e.ends_at), "dd/MM/yy HH:mm", { locale: ptBR })}
                 </div>
               </div>
-              <Button size="icon" variant="ghost" onClick={() => handleDelete(e.id)}><Trash2 className="h-4 w-4" /></Button>
+              <Button size="icon" variant="ghost" aria-label={`Remover o plantão de ${e.user_name ?? 'sem nome'}, início em ${format(new Date(e.starts_at), 'dd/MM/yy HH:mm')}`} onClick={() => handleDelete(e.id, e.user_name ?? 'sem nome')}><Trash2 className="h-4 w-4" /></Button>
             </div>
           ))}
         </CardContent>

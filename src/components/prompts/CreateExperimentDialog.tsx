@@ -48,7 +48,7 @@ export function CreateExperimentDialog({ open, onOpenChange, workspaceId }: Prop
   const erroConsulta = error;
   const recarregar = refetch;
 
-  const { data: versions = [] } = useQuery({
+  const { data: versions = [], error: erroVersoes, refetch: recarregarVersoes } = useQuery({
     queryKey: ['agent-versions', agentId],
     queryFn: async (): Promise<VersionMin[]> => {
       if (!agentId) return [];
@@ -90,14 +90,15 @@ export function CreateExperimentDialog({ open, onOpenChange, workspaceId }: Prop
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
 
-
-    {erroConsulta && (
-
-      <QueryErrorState error={erroConsulta} onRetry={recarregar} />
-
-    )}
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader><DialogTitle>Novo experimento A/B</DialogTitle></DialogHeader>
+
+        {erroConsulta && (
+          <QueryErrorState error={erroConsulta} onRetry={recarregar} title="Não foi possível carregar os agentes" />
+        )}
+        {erroVersoes && (
+          <QueryErrorState error={erroVersoes} onRetry={recarregarVersoes} title="Não foi possível carregar as versões do agente" />
+        )}
 
         <div className="space-y-4">
           <div>

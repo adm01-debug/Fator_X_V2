@@ -11,6 +11,7 @@ import { Fingerprint, ShieldCheck, ShieldAlert, Search, Link2, Eye } from 'lucid
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { JanelaAviso } from '@/components/shared/JanelaAviso';
+import { ConferirCadeiaForense } from '@/components/security/ConferirCadeiaForense';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -285,6 +286,8 @@ export default function ForensicSnapshotsPage() {
                   <p className="font-mono text-meta break-all">{detail.previous_hash || '—'}</p>
                 </div>
               </div>
+
+              <ConferirCadeiaForense key={detail.execution_id} executionId={detail.execution_id} />
 
               <div>
                 <p className="text-meta text-muted-foreground mb-1">Racional</p>

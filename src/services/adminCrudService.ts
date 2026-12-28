@@ -24,13 +24,20 @@ function assertAllowed(table: string): asserts table is AdminTable {
   }
 }
 
-export async function listAdminRows(table: string, limit = 200): Promise<Record<string, unknown>[]> {
+/** `busca` filtra no banco: na tela, só alcançaria as linhas que já vieram no recorte. */
+export async function listAdminRows(
+  table: string,
+  limit = 200,
+  busca?: { termo: string; colunas: readonly string[] },
+): Promise<Record<string, unknown>[]> {
   assertAllowed(table);
-  const { data, error } = await supabaseExternal
-    .from(table)
-    .select('*')
-    .order('created_at', { ascending: false })
-    .limit(limit);
+  let consulta = supabaseExternal.from(table).select('*');
+  // Vírgula, parêntese, aspas, barra e curinga têm significado no filtro do PostgREST.
+  const termo = busca?.termo.replace(/[,()"\\%*]/g, ' ').trim();
+  if (termo && busca?.colunas.length) {
+    consulta = consulta.or(busca.colunas.map((c) => `${c}.ilike.%${termo}%`).join(','));
+  }
+  const { data, error } = await consulta.order('created_at', { ascending: false }).limit(limit);
   if (error) {
     logger.error('Failed to list admin rows', { table, error: error.message });
     throw error;

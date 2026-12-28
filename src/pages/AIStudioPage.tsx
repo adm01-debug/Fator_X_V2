@@ -425,8 +425,17 @@ function ImageAnalysisTab() {
   const [imageUrl, setImageUrl] = useState('');
   const [action, setAction] = useState('classify');
   const [aviso, setAviso] = useState<string | null>(null);
-  // A edge devolve o resultado cru; a tela lê a lista de labels dele.
-  const resultado = (data?.result ?? data) as AnyData | null;
+  // `image-analysis` devolve `{ action, result }`: em classificar e NSFW, `result` é a própria
+  // lista de rótulos; na análise é `{ analysis }`. A edge de mockup responde sem o envelope.
+  const resultado = (
+    Array.isArray(data?.result) ? { labels: data.result } : (data?.result ?? data)
+  ) as AnyData | null;
+  const rotulos = categorias(resultado?.labels ?? resultado?.segments);
+  const vereditoNsfw =
+    data?.action === 'nsfw_check' && rotulos.length > 0
+      ? rotulos.reduce((maior, r) => (r.score > maior.score ? r : maior)).label.toLowerCase() ===
+        'nsfw'
+      : null;
   const handleAnalyze = async () => {
     if (!imageUrl.trim()) {
       toast.error('URL obrigatória');
@@ -489,19 +498,9 @@ function ImageAnalysisTab() {
           )}
           {resultado && !loading && (
             <div className="space-y-2">
-              {Array.isArray(resultado.labels ?? resultado.segments) && (
+              {rotulos.length > 0 && (
                 <div className="space-y-1">
-                  {categorias(resultado.labels ?? resultado.segments).map((l, i) => (
-                    <div key={i} className="flex items-center justify-between text-body-sm">
-                      <span>{l.label}</span>
-                      <Badge variant="outline">{(l.score * 100).toFixed(1)}%</Badge>
-                    </div>
-                  ))}
-                </div>
-              )}
-              {Array.isArray(resultado.result) && (
-                <div className="space-y-1">
-                  {categorias(resultado.result).map((l, i) => (
+                  {rotulos.map((l, i) => (
                     <div key={i} className="flex items-center justify-between text-body-sm">
                       <span>{l.label}</span>
                       <Badge variant="outline">{(l.score * 100).toFixed(1)}%</Badge>
@@ -514,10 +513,10 @@ function ImageAnalysisTab() {
                   {resultado.analysis}
                 </div>
               )}
-              {resultado.is_nsfw !== undefined && (
+              {vereditoNsfw !== null && (
                 <div className="p-3 rounded bg-background border">
                   <p className="font-medium text-body-sm">
-                    {resultado.is_nsfw ? '⚠️ NSFW' : '✅ Seguro'}
+                    {vereditoNsfw ? '⚠️ NSFW' : '✅ Seguro'}
                   </p>
                 </div>
               )}
@@ -528,15 +527,11 @@ function ImageAnalysisTab() {
                   className="rounded max-w-full"
                 />
               )}
-              {!resultado.labels &&
-                !resultado.segments &&
-                !resultado.analysis &&
-                !resultado.is_nsfw &&
-                !resultado.image_base64 && (
-                  <pre className="text-meta whitespace-pre-wrap">
-                    {JSON.stringify(resultado, null, 2)}
-                  </pre>
-                )}
+              {rotulos.length === 0 && !resultado.analysis && !resultado.image_base64 && (
+                <pre className="text-meta whitespace-pre-wrap">
+                  {JSON.stringify(resultado, null, 2)}
+                </pre>
+              )}
             </div>
           )}
           {!data && !loading && (

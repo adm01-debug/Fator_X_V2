@@ -4,6 +4,7 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { useWorkspaceId } from '@/hooks/use-data';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { JanelaAviso } from '@/components/shared/JanelaAviso';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -104,6 +105,7 @@ export default function AgentSessionsPage() {
   const [voiceTotal, setVoiceTotal] = useState(0);
   const [browserTotal, setBrowserTotal] = useState(0);
   const [messagesTotal, setMessagesTotal] = useState(0);
+  const [erroWhatsapp, setErroWhatsapp] = useState<Error | null>(null);
 
   const load = useCallback(async () => {
     if (!workspaceId) return;
@@ -111,8 +113,8 @@ export default function AgentSessionsPage() {
     const [
       { data: v, error: ve, count: vTotal },
       { data: b, error: be, count: bTotal },
-      { data: inst },
-      { data: msgs, count: mTotal },
+      { data: inst, error: ie },
+      { data: msgs, error: me, count: mTotal },
     ] = await Promise.all([
       supabaseExternal
         .from('voice_sessions')
@@ -145,6 +147,8 @@ export default function AgentSessionsPage() {
         .range(0, messageLimit - 1),
     ]);
     if (ve || be) toast.error('Erro ao carregar sessões');
+    const falhaWhatsapp = ie ?? me;
+    setErroWhatsapp(falhaWhatsapp ? new Error(falhaWhatsapp.message) : null);
     setVoice((v ?? []) as VoiceSession[]);
     setBrowser((b ?? []) as BrowserSession[]);
     setInstances((inst ?? []) as WhatsappInstance[]);
@@ -431,7 +435,7 @@ export default function AgentSessionsPage() {
               <CardTitle>Inbox WhatsApp</CardTitle>
               <div className="flex items-center gap-2 text-meta text-muted-foreground">
                 {instances.length === 0 ? (
-                  <span>Nenhuma instância pareada.</span>
+                  <span>{erroWhatsapp ? 'Instâncias não lidas' : 'Nenhuma instância pareada.'}</span>
                 ) : (
                   instances.map((i) => (
                     <Badge key={i.id} variant={i.status === 'connected' ? 'secondary' : 'outline'}>
@@ -455,6 +459,12 @@ export default function AgentSessionsPage() {
               </JanelaAviso>
               {loading ? (
                 <p className="text-body-sm text-muted-foreground">Carregando…</p>
+              ) : erroWhatsapp ? (
+                <QueryErrorState
+                  error={erroWhatsapp}
+                  onRetry={() => void load()}
+                  title="Não foi possível carregar o inbox do WhatsApp"
+                />
               ) : messages.length === 0 ? (
                 <p className="text-body-sm text-muted-foreground text-center py-8">
                   Nenhuma mensagem ainda. Pareie uma instância em OpenClaw → WhatsApp.

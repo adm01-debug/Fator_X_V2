@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Skeleton } from '@/components/ui/skeleton';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { toast } from '@/hooks/use-toast';
 import { Save, Target } from 'lucide-react';
 import {
@@ -85,19 +86,19 @@ export function IcpProfilePanel() {
       }),
   });
 
-  if (profileQuery.isLoading || !draft) {
-    return <Skeleton className="h-96 w-full" />;
-  }
-
+  // Antes do esqueleto: com falha, `draft` nunca chega e o erro ficaria escondido.
   if (profileQuery.error) {
     return (
-      <Card>
-        <CardContent className="p-6 text-body-sm text-destructive">
-          Falha ao carregar o perfil de ICP:{' '}
-          {profileQuery.error instanceof Error ? profileQuery.error.message : 'erro desconhecido'}
-        </CardContent>
-      </Card>
+      <QueryErrorState
+        error={profileQuery.error}
+        title="Não foi possível carregar o perfil de ICP"
+        onRetry={() => void profileQuery.refetch()}
+      />
     );
+  }
+
+  if (profileQuery.isLoading || !draft) {
+    return <Skeleton className="h-96 w-full" />;
   }
 
   const patch = (p: Partial<IcpProfile>) => setDraft((prev) => (prev ? { ...prev, ...p } : prev));

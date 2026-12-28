@@ -102,11 +102,14 @@ export async function createApiKey(name: string, scopes: string[] = ['read', 'ex
 }
 
 export async function revokeApiKey(id: string) {
-  const { error } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('api_keys')
     .update({ is_active: false })
-    .eq('id', id);
+    .eq('id', id)
+    .select('id');
   if (error) throw error;
+  // Sem linha devolvida nada foi alterado: a chave continua valendo.
+  if (!data?.length) throw new Error('A chave não foi revogada: sem permissão ou já removida.');
 
   await logSecurityEvent('api_key_revoked', {
     severity: 'medium',
@@ -179,7 +182,7 @@ export async function getSecurityAlerts(options?: { unresolvedOnly?: boolean; li
     return data ?? [];
   } catch (err) {
     logger.error('getSecurityAlerts failed', { error: String(err) });
-    return [];
+    throw err;
   }
 }
 
@@ -254,11 +257,14 @@ export async function getAuthUser() {
 
 // ──────── Guardrail Policies ────────
 
-export async function listGuardrailPolicies() {
-  const { data, error } = await supabaseExternal
+/** Sem `workspaceId`, devolve as políticas de todos os workspaces que o usuário enxerga. */
+export async function listGuardrailPolicies(workspaceId?: string) {
+  let query = supabaseExternal
     .from('guardrail_policies')
     .select('*')
     .order('created_at', { ascending: false });
+  if (workspaceId) query = query.eq('workspace_id', workspaceId);
+  const { data, error } = await query;
   if (error) {
     logger.error('listGuardrailPolicies failed', { error: error.message });
     throw error;
@@ -281,22 +287,30 @@ export async function createGuardrailPolicy(
 }
 
 export async function toggleGuardrailPolicy(id: string, enabled: boolean) {
-  const { error } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('guardrail_policies')
     .update({ is_enabled: enabled })
-    .eq('id', id);
+    .eq('id', id)
+    .select('id');
   if (error) {
     logger.error('toggleGuardrailPolicy failed', { error: error.message });
     throw error;
   }
+  // A RLS filtra a linha sem devolver erro: zero linhas = nada mudou.
+  if (!data?.length) throw new Error('Sem permissão para alterar este guardrail');
 }
 
 export async function deleteGuardrailPolicy(id: string) {
-  const { error } = await supabaseExternal.from('guardrail_policies').delete().eq('id', id);
+  const { data, error } = await supabaseExternal
+    .from('guardrail_policies')
+    .delete()
+    .eq('id', id)
+    .select('id');
   if (error) {
     logger.error('deleteGuardrailPolicy failed', { error: error.message });
     throw error;
   }
+  if (!data?.length) throw new Error('Sem permissão para remover este guardrail');
 
   await logSecurityEvent('guardrail_deleted', {
     severity: 'medium',

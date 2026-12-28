@@ -12,6 +12,7 @@ import {
   parseBody,
 } from '../_shared/mod.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { configDoAgente } from '../_shared/agentConfig.ts';
 import { EvalJudgeContracts } from '../_shared/contracts.ts';
 import { registrarConsumoLlm } from '../_shared/ai-provider.ts';
 
@@ -76,7 +77,7 @@ serve(
       if (!agent) return errorResponse(req, 'Agent not found', 404);
       // A avaliação é do workspace do agente: é dele a chave do juiz e é dele a conta.
       const wsId = (agent.workspace_id as string | null) ?? auth.workspaceId;
-      const agentConfig = (agent?.config || {}) as Record<string, unknown>;
+      const agentConfig = configDoAgente(agent.config);
       const systemPrompt =
         (agentConfig.system_prompt as string) || `You are ${agent?.name || 'an AI assistant'}.`;
 

@@ -41,8 +41,8 @@ import { slackApiCall, buildAlertPayload } from '../_shared/slack.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // Alinhado ao CHECK real de public.security_alerts (info, low, warning, medium,
-// high, critical). O enum antigo tinha `error`, valor que a tabela recusa.
-const SEVERITY_RANK = { info: 0, low: 1, warning: 2, medium: 3, high: 4, critical: 5 } as const;
+// high, critical). `error` a tabela recusa, mas o contrato da edge aceita: vale como high.
+const SEVERITY_RANK = { info: 0, low: 1, warning: 2, medium: 3, high: 4, error: 4, critical: 5 } as const;
 type Severity = keyof typeof SEVERITY_RANK;
 
 Deno.serve(

@@ -104,13 +104,13 @@ export default function MarketplaceMonetizedPage() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <StatCard
           icon={DollarSign}
-          label="Receita marketplace"
-          value={formatPrice((earnings?.total_revenue_cents ?? 0) + 0)}
+          label="Receita das suas vendas"
+          value={earnings ? formatPrice(earnings.total_revenue_cents) : '—'}
         />
         <StatCard
           icon={Wallet}
           label="Seus ganhos"
-          value={formatPrice(earnings?.total_payout_cents ?? 0)}
+          value={earnings ? formatPrice(earnings.total_payout_cents) : '—'}
           accent
         />
         <StatCard
@@ -465,10 +465,15 @@ function SkillDetailDialog({ skillId, onClose }: { skillId: string; onClose: () 
             </DialogHeader>
             <QueryErrorState error={error} onRetry={() => void refetch()} />
           </>
-        ) : isLoading || !skill ? (
+        ) : isLoading ? (
           <div className="flex items-center justify-center py-12">
             <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
           </div>
+        ) : !skill ? (
+          <DialogHeader>
+            <DialogTitle>Skill não encontrada</DialogTitle>
+            <DialogDescription>Ela pode ter saído do marketplace. Feche e atualize a lista.</DialogDescription>
+          </DialogHeader>
         ) : (
           <>
             <DialogHeader>

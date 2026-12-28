@@ -29,6 +29,7 @@ import { ConversationalBuilder } from './ConversationalBuilder';
 import { DraftVersionsDialog } from './DraftVersionsDialog';
 import { listDraftVersions } from '@/services/agentDraftVersionsService';
 import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
 
 const STATUS_LABELS: Record<
   string,
@@ -86,7 +87,14 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
   }, [savedSignal, agent.id, queryClient]);
 
   const handleSave = useCallback(async () => {
-    await saveAgent();
+    try {
+      await saveAgent();
+    } catch (err) {
+      // `isDirty` continua verdadeiro na loja: o que foi editado ainda está pendente.
+      toast.error('O agente não foi salvo', {
+        description: (err as { message?: string } | null)?.message ?? 'Tente salvar de novo.',
+      });
+    }
   }, [saveAgent]);
 
   useEffect(() => {

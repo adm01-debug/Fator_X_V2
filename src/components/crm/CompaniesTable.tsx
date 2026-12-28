@@ -62,7 +62,7 @@ export function CompaniesTable({ companies, isLoading, onSelect, onCreate }: Com
       <EmptyState
         icon={Building2}
         title="Nenhuma empresa cadastrada"
-        description="Cadastre manualmente ou crie pela automação de CRM (gatilho crm_event) para popular a base."
+        description="O cadastro de empresa vem do Singu, e essa sincronização ainda não está ligada. A automação de CRM (gatilho crm_event) também traz registros."
         actionLabel={onCreate ? 'Nova empresa' : undefined}
         onAction={onCreate}
       />

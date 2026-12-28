@@ -48,23 +48,27 @@ export async function createToolIntegration(params: {
 }
 
 export async function toggleToolIntegration(id: string, enabled: boolean): Promise<void> {
-  const { error } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('tool_integrations')
     .update({ is_enabled: enabled })
-    .eq('id', id);
+    .eq('id', id)
+    .select('id');
   if (error) {
     logger.error('Failed to toggle tool integration', { id, enabled, error: error.message });
     throw error;
   }
+  if (!data?.length) throw new Error('Nada foi alterado: sem permissão ou integração já removida.');
 }
 
 export async function deleteToolIntegration(id: string): Promise<void> {
-  const { error } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('tool_integrations')
     .delete()
-    .eq('id', id);
+    .eq('id', id)
+    .select('id');
   if (error) {
     logger.error('Failed to delete tool integration', { id, error: error.message });
     throw error;
   }
+  if (!data?.length) throw new Error('Nada foi removido: sem permissão ou integração já removida.');
 }

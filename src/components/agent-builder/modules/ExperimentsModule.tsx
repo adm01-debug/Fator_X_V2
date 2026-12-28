@@ -24,10 +24,12 @@ import {
   useUpdateExperimentStatus,
   useDeclareWinner,
   useDeleteExperiment,
+  useRunExperiment,
   computeVariantStats,
   type AgentExperiment,
   type ExperimentVariant,
 } from '@/hooks/useAgentExperiments';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { toast } from 'sonner';
 
 const STATUS_STYLES: Record<string, { label: string; className: string }> = {
@@ -41,9 +43,8 @@ export function ExperimentsModule() {
   const agent = useAgentBuilderStore((s) => s.agent);
   const updateAgent = useAgentBuilderStore((s) => s.updateAgent);
   const agentId = agent.id as string | undefined;
-  const workspaceId = (agent as unknown as { workspace_id?: string }).workspace_id;
 
-  const { data: experiments = [], isLoading } = useExperiments(agentId);
+  const { data: experiments = [], isLoading, error, refetch } = useExperiments(agentId);
   const [createOpen, setCreateOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -88,6 +89,8 @@ export function ExperimentsModule() {
           <div className="flex justify-center py-10">
             <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
           </div>
+        ) : error ? (
+          <QueryErrorState error={error} onRetry={refetch} />
         ) : experiments.length === 0 ? (
           <EmptyState
             icon="⚗️"
@@ -127,7 +130,7 @@ export function ExperimentsModule() {
                       )}
                     </div>
                     <span className="text-meta text-muted-foreground shrink-0">
-                      Split A {100 - exp.traffic_split}% / B {exp.traffic_split}%
+                      Split A {exp.traffic_split}% / B {100 - exp.traffic_split}%
                     </span>
                   </div>
                 </button>
@@ -145,7 +148,6 @@ export function ExperimentsModule() {
         open={createOpen}
         onOpenChange={setCreateOpen}
         agentId={agentId}
-        workspaceId={workspaceId}
         currentConfig={agent as unknown as Record<string, unknown>}
       />
     </div>
@@ -159,7 +161,9 @@ function ExperimentDetail({
   experiment: AgentExperiment;
   onApplyWinner: (e: AgentExperiment) => void;
 }) {
-  const { data: runs = [], isLoading } = useExperimentRuns(experiment.id);
+  const { data: runs = [], isLoading, error, refetch } = useExperimentRuns(experiment.id);
+  const runExperiment = useRunExperiment();
+  const [testInput, setTestInput] = useState('');
   const updateStatus = useUpdateExperimentStatus();
   const declareWinner = useDeclareWinner();
   const del = useDeleteExperiment();
@@ -167,7 +171,7 @@ function ExperimentDetail({
   const statsA = computeVariantStats(runs, 'a');
   const statsB = computeVariantStats(runs, 'b');
   const totalRuns = statsA.runs + statsB.runs;
-  const pctA = totalRuns ? (statsA.runs / totalRuns) * 100 : 50;
+  const pctA = totalRuns ? (statsA.runs / totalRuns) * 100 : 0;
 
   const canRun = experiment.status === 'draft' || experiment.status === 'paused';
   const canPause = experiment.status === 'running';
@@ -221,6 +225,58 @@ function ExperimentDetail({
         </div>
       </div>
 
+      {error && (
+        <QueryErrorState
+          variant="inline"
+          title="Não foi possível ler as execuções"
+          error={error}
+          onRetry={refetch}
+        />
+      )}
+
+      {/* Cada execução passa pelo agente de verdade e grava a medição da variante sorteada. */}
+      {experiment.status === 'running' ? (
+        <form
+          className="flex items-center gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const input = testInput.trim();
+            if (!input) return;
+            runExperiment.mutate({ experiment, input }, { onSuccess: () => setTestInput('') });
+          }}
+        >
+          <Input
+            value={testInput}
+            onChange={(e) => setTestInput(e.target.value)}
+            placeholder="Pergunta para o agente responder com a variante sorteada"
+            aria-label="Pergunta de teste do experimento"
+            className="text-body-sm"
+          />
+          <Button
+            type="submit"
+            size="sm"
+            className="gap-1.5 shrink-0"
+            disabled={runExperiment.isPending || !testInput.trim()}
+          >
+            {runExperiment.isPending ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Play className="h-3.5 w-3.5" />
+            )}
+            Executar teste
+          </Button>
+        </form>
+      ) : (
+        totalRuns === 0 &&
+        !isLoading &&
+        !error && (
+          <p className="text-meta text-muted-foreground">
+            Nenhuma execução registrada. Inicie o experimento e envie perguntas de teste para medir
+            as variantes.
+          </p>
+        )
+      )}
+
       {/* Traffic split visualization */}
       <div className="rounded-xl border border-border bg-card p-4 space-y-2">
         <div className="flex justify-between text-meta text-muted-foreground">
@@ -229,7 +285,10 @@ function ExperimentDetail({
         </div>
         <div className="flex h-3 rounded-full overflow-hidden bg-muted">
           <div className="bg-primary transition-all" style={{ width: `${pctA}%` }} />
-          <div className="bg-nexus-orange transition-all" style={{ width: `${100 - pctA}%` }} />
+          <div
+            className="bg-nexus-orange transition-all"
+            style={{ width: `${totalRuns ? 100 - pctA : 0}%` }}
+          />
         </div>
         <div className="flex justify-between text-meta">
           <span className="text-primary font-medium">A · {statsA.runs} runs</span>
@@ -318,8 +377,8 @@ function VariantPanel({
 
       <div className="grid grid-cols-2 gap-2">
         <Metric icon={<Activity className="h-3.5 w-3.5" />} label="Runs" value={String(stats.runs)} />
-        <Metric icon={<Clock className="h-3.5 w-3.5" />} label="Latência" value={`${stats.avgLatency}ms`} />
-        <Metric icon={<DollarSign className="h-3.5 w-3.5" />} label="Custo méd." value={`$${stats.avgCost.toFixed(4)}`} />
+        <Metric icon={<Clock className="h-3.5 w-3.5" />} label="Latência" value={stats.avgLatency ? `${stats.avgLatency}ms` : '—'} />
+        <Metric icon={<DollarSign className="h-3.5 w-3.5" />} label="Custo méd." value={stats.avgCost ? `$${stats.avgCost.toFixed(4)}` : '—'} />
         <Metric icon={<Star className="h-3.5 w-3.5" />} label="Score méd." value={stats.avgScore ? stats.avgScore.toFixed(2) : '—'} />
       </div>
 
@@ -366,13 +425,11 @@ function CreateExperimentDialog({
   open,
   onOpenChange,
   agentId,
-  workspaceId,
   currentConfig,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   agentId: string;
-  workspaceId: string | undefined;
   currentConfig: Record<string, unknown>;
 }) {
   const create = useCreateExperiment();
@@ -388,10 +445,6 @@ function CreateExperimentDialog({
       toast.error('Nome é obrigatório');
       return;
     }
-    if (!workspaceId) {
-      toast.error('Workspace não encontrado');
-      return;
-    }
     const a = valueA.trim() || String(currentConfig[variantField] ?? '');
     const b = valueB.trim();
     if (!b) {
@@ -404,7 +457,6 @@ function CreateExperimentDialog({
 
     await create.mutateAsync({
       agent_id: agentId,
-      workspace_id: workspaceId,
       name: name.trim(),
       description: description.trim(),
       traffic_split: split,
@@ -506,7 +558,7 @@ function CreateExperimentDialog({
             <div className="flex justify-between text-meta">
               <Label>Split de tráfego</Label>
               <span className="text-muted-foreground">
-                A {100 - split}% / B {split}%
+                A {split}% / B {100 - split}%
               </span>
             </div>
             <Slider value={[split]} onValueChange={(v) => setSplit(v[0])} min={10} max={90} step={5} />

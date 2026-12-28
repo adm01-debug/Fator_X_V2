@@ -344,6 +344,25 @@ export async function getDatahubHealth(): Promise<DatahubHealthReport> {
   };
 }
 
+interface RespostaMcp {
+  error?: { message?: string };
+  result?: { content?: Array<{ text?: string }>; isError?: boolean };
+}
+
+function erroDaTool(resposta: RespostaMcp | null): string | null {
+  const texto = resposta?.result?.content?.[0]?.text;
+  if (!texto) return resposta?.result?.isError ? 'A ferramenta falhou sem dizer o motivo' : null;
+  try {
+    const corpo: unknown = JSON.parse(texto);
+    if (corpo && typeof corpo === 'object' && 'error' in corpo && corpo.error) {
+      return String(corpo.error);
+    }
+  } catch {
+    // Texto que não é JSON é conteúdo normal da ferramenta.
+  }
+  return resposta?.result?.isError ? texto : null;
+}
+
 /**
  * Invoke a tool on the datahub-mcp-server Edge Function.
  * Extracted from DataHubPage to keep supabaseExternal calls in the service layer.
@@ -362,5 +381,9 @@ export async function invokeDatahubMCPTool(
   });
 
   if (error) throw error;
+  const resposta = data as RespostaMcp;
+  // O MCP responde 200 mesmo quando recusa: a falha vem no corpo.
+  const falha = resposta?.error?.message ?? erroDaTool(resposta);
+  if (falha) throw new Error(falha);
   return data as Record<string, unknown>;
 }

@@ -40,6 +40,7 @@ import {
   z,
 } from '../_shared/mod.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { configDoAgente } from '../_shared/agentConfig.ts';
 import { montarMensagens } from '../agent-invoke/contrato.ts';
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 
@@ -133,7 +134,7 @@ async function responderComoAgente(
     regras = base?.regras_fixas ?? [];
   }
 
-  const config = agente.config ?? {};
+  const config = configDoAgente(agente.config);
   const resp = await fetchWithTimeout(`${supabaseUrl}/functions/v1/llm-gateway`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: authHeader },

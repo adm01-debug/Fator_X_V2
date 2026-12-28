@@ -165,7 +165,7 @@ export function ObservabilityModule() {
           />
           <MetricBox
             icon={<DollarSign className="h-4 w-4 text-nexus-orange" />}
-            label="Custo Total"
+            label={tracesData.total > traces.length ? 'Custo das recentes' : 'Custo Total'}
             value={medido ? `$${totalCost.toFixed(4)}` : '—'}
           />
         </div>
@@ -182,7 +182,7 @@ export function ObservabilityModule() {
         {/* Filters */}
         <div className="flex items-center gap-2 mb-4">
           <Filter className="h-4 w-4 text-muted-foreground" />
-          {['all', 'success', 'error', 'blocked', 'timeout'].map((s) => (
+          {['all', 'success', 'error', 'running', 'unknown'].map((s) => (
             <Button
               key={s}
               variant={statusFilter === s ? 'default' : 'outline'}
@@ -411,10 +411,11 @@ function AbTestPanel({ agentId }: { agentId: string; currentVersion?: number }) 
     queryKey: ['prompt_ab_tests', agentId],
     queryFn: async () => {
       if (!agentId) return [];
-      const { data } = await fromTable('prompt_ab_tests')
+      const { data, error } = await fromTable('prompt_ab_tests')
         .select('*')
         .eq('agent_id', agentId)
         .order('created_at', { ascending: false });
+      if (error) throw error;
       return data ?? [];
     },
     enabled: !!agentId,
@@ -423,7 +424,11 @@ function AbTestPanel({ agentId }: { agentId: string; currentVersion?: number }) 
   const recarregar = refetch;
 
   // Load prompt versions for selection
-  const { data: versionsResult } = useQuery({
+  const {
+    data: versionsResult,
+    error: erroVersoes,
+    refetch: recarregarVersoes,
+  } = useQuery({
     queryKey: ['prompt_versions_for_ab', agentId],
     queryFn: async () => {
       if (!agentId) return { data: [], total: 0 };
@@ -436,6 +441,10 @@ function AbTestPanel({ agentId }: { agentId: string; currentVersion?: number }) 
   const handleCreate = async () => {
     if (!testName.trim()) {
       toast.error('Nome é obrigatório');
+      return;
+    }
+    if (erroVersoes) {
+      toast.error('Não foi possível ler as versões de prompt. Tente de novo.');
       return;
     }
     if (versions.length < 2) {
@@ -479,7 +488,11 @@ function AbTestPanel({ agentId }: { agentId: string; currentVersion?: number }) 
   };
 
   const handleDelete = async (id: string) => {
-    await fromTable('prompt_ab_tests').delete().eq('id', id);
+    const { data, error } = await fromTable('prompt_ab_tests').delete().eq('id', id).select('id');
+    if (error || !data?.length) {
+      toast.error(error?.message ?? 'Você não tem permissão para remover este teste');
+      return;
+    }
     queryClient.invalidateQueries({ queryKey: ['prompt_ab_tests'] });
     toast.success('Teste removido');
   };
@@ -527,6 +540,14 @@ function AbTestPanel({ agentId }: { agentId: string; currentVersion?: number }) 
         </Button>
       </div>
 
+      {erroVersoes && (
+        <QueryErrorState
+          variant="inline"
+          title="Não foi possível ler as versões de prompt"
+          error={erroVersoes}
+          onRetry={recarregarVersoes}
+        />
+      )}
       <p className="text-meta text-muted-foreground">
         Variante A: v{versions[0]?.version || '?'} ({versions[0]?.change_summary || 'atual'}) •
         Variante B: v{versions[1]?.version || '?'} ({versions[1]?.change_summary || 'anterior'}) •

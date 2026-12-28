@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useAgentBuilderStore } from '@/stores/agentBuilderStore';
 import { SectionTitle, SelectionGrid, SliderField, ToggleField, SelectField } from '../ui';
 import { NexusBadge } from '../ui/NexusBadge';
@@ -7,7 +8,8 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { cn } from '@/lib/utils';
 import { routeQuery, type RouteResult } from '@/services/modelRouterService';
 import { modeloCanonico } from '@/lib/llmModel';
-import { getAllSkills } from '@/services/progressiveSkillLoader';
+import { getAllSkills, hydrateSkillsFromDB } from '@/services/progressiveSkillLoader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Sparkles, Loader2, Cpu, Zap, Brain } from 'lucide-react';
@@ -158,7 +160,16 @@ export function BrainModule() {
   const [routing, setRouting] = useState(false);
   const [routeResult, setRouteResult] = useState<RouteResult | null>(null);
 
-  const skills = getAllSkills();
+  // O registro vive em memória e nasce vazio: sem esta leitura o contador seria sempre 0.
+  const skillsQuery = useQuery({
+    queryKey: ['progressive-skills'],
+    queryFn: async () => {
+      await hydrateSkillsFromDB();
+      return getAllSkills();
+    },
+    staleTime: 60_000,
+  });
+  const skills = skillsQuery.data ?? [];
 
   const handleAutoRoute = async () => {
     const testQuery = agent.mission || agent.persona || 'Analyze complex data and provide insights';
@@ -422,7 +433,7 @@ export function BrainModule() {
             <Cpu className="h-4 w-4 text-primary" />
             <span className="text-meta font-semibold text-foreground">Skills Registradas</span>
             <Badge variant="secondary" className="text-meta">
-              {skills.length}
+              {skillsQuery.data ? skills.length : '—'}
             </Badge>
           </div>
           <p className="text-meta text-muted-foreground">
@@ -430,6 +441,16 @@ export function BrainModule() {
             e qualidade da resposta. Skills são selecionadas por matching semântico com a task
             description.
           </p>
+          {skillsQuery.isError && (
+            <div className="mt-2">
+              <QueryErrorState
+                variant="inline"
+                title="Não foi possível ler as skills"
+                error={skillsQuery.error}
+                onRetry={skillsQuery.refetch}
+              />
+            </div>
+          )}
           {skills.length > 0 && (
             <div className="flex flex-wrap gap-1 mt-2">
               {skills.slice(0, 10).map((s: DbRow) => (

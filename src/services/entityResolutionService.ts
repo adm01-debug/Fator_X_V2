@@ -154,7 +154,7 @@ export async function resolveMemoryEntities(
 
     if (error) {
       logger.error('resolveMemoryEntities query failed', { error: error.message });
-      return { total_scanned: 0, cluster_count: 0, duplicates_found: 0, clusters: [] };
+      throw new Error(error.message);
     }
 
     const candidates = ((data ?? []) as EntityCandidate[]).filter(
@@ -174,7 +174,8 @@ export async function resolveMemoryEntities(
     logger.error('resolveMemoryEntities threw', {
       error: e instanceof Error ? e.message : String(e),
     });
-    return { total_scanned: 0, cluster_count: 0, duplicates_found: 0, clusters: [] };
+    // Relatório zerado diria "nenhuma duplicata": quem mostra precisa saber que não leu.
+    throw e;
   }
 }
 

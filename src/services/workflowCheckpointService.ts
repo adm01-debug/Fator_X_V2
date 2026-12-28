@@ -11,6 +11,7 @@
 import { asColumn, asJson } from '@/lib/supabaseExtended';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { carimboDoInquilino, type CarimboDoInquilino } from '@/lib/inquilino';
+import { buscarEmPaginas } from '@/services/buscarEmPaginas';
 
 // ──────── Types ────────
 
@@ -140,13 +141,18 @@ export async function completeExecution(
   output: Record<string, unknown>,
 ): Promise<WorkflowExecution> {
   // Aggregate totals from all checkpoints
-  const { data: checkpoints, error } = await supabaseExternal.from('workflow_checkpoints')
-    .select('cost_usd, tokens_used, duration_ms')
-    .eq(asColumn('execution_id'), executionId);
   // Sem a leitura, a execução fecharia com custo e tokens zerados.
-  if (error) throw new Error(`Failed to read checkpoints: ${error.message}`);
+  const { linhas: checkpoints } = await buscarEmPaginas((de, ate) =>
+    supabaseExternal.from('workflow_checkpoints')
+      .select('cost_usd, tokens_used, duration_ms')
+      .eq(asColumn('execution_id'), executionId)
+      .order(asColumn('id'), { ascending: true })
+      .range(de, ate),
+  ).catch((error: { message?: string }) => {
+    throw new Error(`Failed to read checkpoints: ${error.message}`);
+  });
 
-  const totals = (checkpoints ?? []).reduce(
+  const totals = checkpoints.reduce(
     (
       acc: { cost: number; tokens: number; duration: number },
       cp: { cost_usd: number | null; tokens_used: number | null; duration_ms: number | null },
@@ -250,13 +256,17 @@ export async function saveCheckpoint(
 
 /** Get all checkpoints for an execution (ordered by step) */
 export async function getCheckpoints(executionId: string): Promise<WorkflowCheckpoint[]> {
-  const { data, error } = await supabaseExternal.from('workflow_checkpoints')
-    .select('*')
-    .eq(asColumn('execution_id'), executionId)
-    .order(asColumn('step_index'), { ascending: true });
-
-  if (error) throw new Error(`Failed to get checkpoints: ${error.message}`);
-  return (data ?? []) as unknown as WorkflowCheckpoint[];
+  const { linhas } = await buscarEmPaginas((de, ate) =>
+    supabaseExternal.from('workflow_checkpoints')
+      .select('*')
+      .eq(asColumn('execution_id'), executionId)
+      .order(asColumn('step_index'), { ascending: true })
+      .order(asColumn('id'), { ascending: true })
+      .range(de, ate),
+  ).catch((error: { message?: string }) => {
+    throw new Error(`Failed to get checkpoints: ${error.message}`);
+  });
+  return linhas as unknown as WorkflowCheckpoint[];
 }
 
 /** Get the last checkpoint for an execution (for crash recovery) */

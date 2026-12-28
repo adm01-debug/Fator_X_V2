@@ -283,6 +283,22 @@ export function SkillReclassifyDialog({
         toast.success(
           `${queued} proposta${queued === 1 ? '' : 's'} enviada${queued === 1 ? '' : 's'} para revisão.`,
         );
+      }
+      const foraDoLote = Math.max(selecionados.length - lote.length, 0);
+      if (foraDoLote > 0) {
+        // O diálogo fica aberto com o que falta já marcado; quem foi enviado sai da seleção.
+        const naoEntraram = new Set(failures.map((f) => f.slug));
+        setDesmarcados(
+          (atual) =>
+            new Set([
+              ...atual,
+              ...lote.filter((p) => !naoEntraram.has(p.slug || p.skillId)).map((p) => p.skillId),
+            ]),
+        );
+        toast.warning(
+          `Cada envio leva até ${MAX_RECLASSIFY_BATCH}: ${foraDoLote} continuam marcadas. Envie de novo para mandar o restante.`,
+        );
+      } else if (queued > 0) {
         onApplied();
       }
       if (duplicates.length > 0) {
@@ -290,7 +306,7 @@ export function SkillReclassifyDialog({
       }
       if (failures.length > 0) {
         toast.error(`${failures.length} não puderam ser enfileiradas.`);
-      } else if (queued > 0) {
+      } else if (queued > 0 && foraDoLote === 0) {
         onOpenChange(false);
       }
     } catch (error) {
@@ -555,7 +571,7 @@ export function SkillReclassifyDialog({
               ) : (
                 <ClipboardCheck className="h-4 w-4 mr-2" />
               )}
-              Enviar para revisão
+              Enviar {excedeLote ? `${MAX_RECLASSIFY_BATCH} de ${selecionados.length} ` : ''}para revisão
             </Button>
             <Button
               onClick={() => void aplicar()}

@@ -15,6 +15,7 @@ import { parseBody, z } from '../_shared/validation.ts';
 import { safeJsonParse } from '../_shared/json.ts';
 import { recuperarTrechos, vetorDaPergunta } from '../cerebro-query/recuperacao.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { configDoAgente } from '../_shared/agentConfig.ts';
 import {
   contextoEmCamadas,
   forcaDaRelacao,
@@ -927,7 +928,7 @@ serve(
         /** Assunto por especialista: o que ele declara e as bases que consulta. */
         const assuntos = new Map<string, string>();
         for (const a of agents || []) {
-          const config = (a.config || {}) as Record<string, unknown>;
+          const config = configDoAgente(a.config);
           const basesDoAgente = ((config.rag_knowledge_bases as string[]) ?? []).flatMap(
             (id) => nomeDaBase.get(String(id)) ?? [],
           );

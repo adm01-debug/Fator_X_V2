@@ -14,6 +14,7 @@ import { ReplayForkExecuteContracts } from '../_shared/contracts.ts';
 
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { configDoAgente } from '../_shared/agentConfig.ts';
 
 interface Snapshot {
   step_index: number;
@@ -59,7 +60,7 @@ async function runForkedExecution(
   if (error) throw error;
   if (!agent) throw new ForkNaoExecutado('O agente da execução original não existe mais');
 
-  const config = (agent.config ?? {}) as { system_prompt?: string; model?: string };
+  const config = configDoAgente(agent.config) as { system_prompt?: string; model?: string };
   const ultimo = baseSnapshots[baseSnapshots.length - 1];
   const entrada = emTexto(fork.override_input ?? ultimo?.state_before);
   const historico = baseSnapshots

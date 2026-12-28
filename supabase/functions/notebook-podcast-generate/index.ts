@@ -335,7 +335,7 @@ Deno.serve(
               model: 'openai/tts-1',
               voice,
               input: texto,
-              format: 'mp3',
+              response_format: 'mp3', // é este o nome do parâmetro na API
             }),
           });
           if (res.ok) return res;

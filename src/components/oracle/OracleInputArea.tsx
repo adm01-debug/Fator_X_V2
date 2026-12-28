@@ -243,21 +243,6 @@ export function OracleInputArea() {
         </div>
       )}
 
-      {/* Progress and status alerts */}
-      {store.isRunning && (
-        <div className="mt-4 px-2 flex items-center justify-between animate-in fade-in slide-in-from-top-1">
-          <div className="flex items-center gap-2">
-            <Loader2 className="h-3 w-3 animate-spin text-primary" />
-            <span className="text-meta font-bold text-primary uppercase tracking-widest">
-              {store.stageLabel}
-            </span>
-          </div>
-          <span className="text-meta text-muted-foreground uppercase font-bold">
-            Pressione ESC para cancelar
-          </span>
-        </div>
-      )}
-
       {/* Submit */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
         <div className="flex items-center gap-2">

@@ -94,7 +94,7 @@ export function AgentPlayground() {
           agent_id: agent.id as string || undefined,
         },
         {
-          onComplete: (fullText) => {
+          onComplete: (fullText, info) => {
             setMessages(prev => {
               const copy = [...prev];
               const last = copy[copy.length - 1];
@@ -103,9 +103,9 @@ export function AgentPlayground() {
                   ...last,
                   content: fullText,
                   metadata: {
-                    model: streaming.model || undefined,
-                    provider: streaming.provider || undefined,
-                    latency_ms: streaming.latencyMs,
+                    model: info.model || undefined,
+                    provider: info.provider || undefined,
+                    latency_ms: info.latencyMs,
                   },
                 };
               }

@@ -91,6 +91,7 @@ export function SlackDlqPanel() {
             variant="inline"
             title="Não foi possível ler a fila"
             error={statsQuery.error}
+            onRetry={() => void statsQuery.refetch()}
           />
         ) : (
           <div className="grid grid-cols-3 gap-3">
@@ -109,7 +110,7 @@ export function SlackDlqPanel() {
             size="sm"
             variant="outline"
             onClick={() => retryNow.mutate()}
-            disabled={retryNow.isPending || !hasPending}
+            disabled={retryNow.isPending || (!hasPending && !statsQuery.isError)}
           >
             <Play className="h-3.5 w-3.5 mr-1" />
             Reprocessar agora

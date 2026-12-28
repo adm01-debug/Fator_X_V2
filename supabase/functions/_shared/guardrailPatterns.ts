@@ -79,3 +79,15 @@ export function mascararDadoPessoal(texto: string): string {
     texto,
   );
 }
+
+/** O mesmo para todos os textos de um objeto ou lista (parâmetros de ferramenta, tarefa A2A). */
+export function mascararTextos<T>(valor: T): T {
+  if (typeof valor === 'string') return mascararDadoPessoal(valor) as T;
+  if (Array.isArray(valor)) return valor.map(mascararTextos) as T;
+  if (valor && typeof valor === 'object') {
+    return Object.fromEntries(
+      Object.entries(valor).map(([chave, v]) => [chave, mascararTextos(v)]),
+    ) as T;
+  }
+  return valor;
+}

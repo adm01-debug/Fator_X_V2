@@ -9,7 +9,7 @@
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { classificarErro, type DisponibilidadeObjeto } from '@/lib/postgrestAvailability';
 
-/** Teto de leitura: 7 dias de buckets de hora. */
+/** Maior janela, em horas: 7 dias. */
 export const MAX_BUCKETS = 168;
 
 export interface BucketHorario {
@@ -17,12 +17,45 @@ export interface BucketHorario {
   agent_id: string | null;
   total_traces: number | null;
   error_count: number | null;
+  /** Fração de 0 a 1, contada em traces (a view entrega de 0 a 100). */
   success_rate: number | null;
   p50_latency_ms: number | null;
   p95_latency_ms: number | null;
   p99_latency_ms: number | null;
   total_tokens: number | null;
   total_cost_usd: number | null;
+  /** Quantas linhas usuário × agente formam a hora; acima de 1, a latência é a do pior grupo. */
+  grupos?: number;
+}
+
+function maior(a: number | null, b: number | null): number | null {
+  if (a === null) return b;
+  return b === null ? a : Math.max(a, b);
+}
+
+/** A view tem uma linha por hora × usuário × agente; a série é por hora. */
+function agruparPorHora(linhas: BucketHorario[]): BucketHorario[] {
+  const horas = new Map<string, BucketHorario>();
+  for (const l of linhas) {
+    const h = horas.get(l.bucket_hour);
+    horas.set(l.bucket_hour, {
+      bucket_hour: l.bucket_hour,
+      agent_id: h && h.agent_id !== l.agent_id ? null : l.agent_id,
+      total_traces: (h?.total_traces ?? 0) + Number(l.total_traces ?? 0),
+      error_count: (h?.error_count ?? 0) + Number(l.error_count ?? 0),
+      success_rate: null,
+      p50_latency_ms: maior(h?.p50_latency_ms ?? null, l.p50_latency_ms),
+      p95_latency_ms: maior(h?.p95_latency_ms ?? null, l.p95_latency_ms),
+      p99_latency_ms: maior(h?.p99_latency_ms ?? null, l.p99_latency_ms),
+      total_tokens: (h?.total_tokens ?? 0) + Number(l.total_tokens ?? 0),
+      total_cost_usd: (h?.total_cost_usd ?? 0) + Number(l.total_cost_usd ?? 0),
+      grupos: (h?.grupos ?? 0) + 1,
+    });
+  }
+  return [...horas.values()].map((h) => ({
+    ...h,
+    success_rate: h.total_traces ? (h.total_traces - (h.error_count ?? 0)) / h.total_traces : null,
+  }));
 }
 
 export interface LeituraSerieHoraria {
@@ -42,22 +75,30 @@ export async function lerSerieHoraria(horas = 24, agentId?: string): Promise<Lei
   const limite = Math.min(Math.max(horas, 1), MAX_BUCKETS);
   const desde = new Date(Date.now() - limite * 3_600_000).toISOString();
 
-  let q = supabaseExternal
-    .from(objeto)
-    .select(
-      'bucket_hour, agent_id, total_traces, error_count, success_rate, p50_latency_ms, p95_latency_ms, p99_latency_ms, total_tokens, total_cost_usd',
-    )
-    .gte('bucket_hour', desde)
-    .order('bucket_hour', { ascending: false })
-    .limit(MAX_BUCKETS);
-  if (agentId) q = q.eq('agent_id', agentId);
+  const linhas: BucketHorario[] = [];
+  // O PostgREST corta cada resposta em 1000 linhas: lê até o fim da janela.
+  for (let de = 0; ; de += 1000) {
+    let q = supabaseExternal
+      .from(objeto)
+      .select(
+        'bucket_hour, agent_id, total_traces, error_count, success_rate, p50_latency_ms, p95_latency_ms, p99_latency_ms, total_tokens, total_cost_usd',
+      )
+      .gte('bucket_hour', desde)
+      .order('bucket_hour', { ascending: false })
+      .order('user_id')
+      .order('agent_id')
+      .range(de, de + 999);
+    if (agentId) q = q.eq('agent_id', agentId);
 
-  const { data, error } = await q;
+    const { data, error } = await q;
 
-  const disponibilidade = classificarErro(error);
-  if (disponibilidade === null) throw error;
-  if (disponibilidade !== 'ok') return { objeto, disponibilidade, linhas: [] };
-  return { objeto, disponibilidade: 'ok', linhas: (data ?? []) as BucketHorario[] };
+    const disponibilidade = classificarErro(error);
+    if (disponibilidade === null) throw error;
+    if (disponibilidade !== 'ok') return { objeto, disponibilidade, linhas: [] };
+    linhas.push(...((data ?? []) as BucketHorario[]));
+    if ((data ?? []).length < 1000) break;
+  }
+  return { objeto, disponibilidade: 'ok', linhas: agruparPorHora(linhas) };
 }
 
 export interface PiorHora {

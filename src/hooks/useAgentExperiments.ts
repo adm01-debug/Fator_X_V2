@@ -129,6 +129,11 @@ export function useCreateExperiment() {
   });
 }
 
+/** A RLS filtra a linha sem devolver erro: zero linhas = nada mudou no banco. */
+function exigirLinha(linhas: unknown[] | null) {
+  if (!linhas?.length) throw new Error('Você não tem permissão para alterar este experimento');
+}
+
 export function useUpdateExperimentStatus() {
   const qc = useQueryClient();
   return useMutation({
@@ -144,11 +149,13 @@ export function useUpdateExperimentStatus() {
       const patch: Record<string, unknown> = { status };
       if (status === 'running') patch.started_at = new Date().toISOString();
       if (status === 'completed') patch.ended_at = new Date().toISOString();
-      const { error } = await supabaseExternal
+      const { data, error } = await supabaseExternal
         .from('agent_experiments')
         .update(asJson(patch))
-        .eq('id', id);
+        .eq('id', id)
+        .select('id');
       if (error) throw error;
+      exigirLinha(data);
       return { id, agent_id };
     },
     onSuccess: ({ agent_id }) => {
@@ -171,11 +178,13 @@ export function useDeclareWinner() {
       winner: ExperimentVariant;
       agent_id: string;
     }) => {
-      const { error } = await supabaseExternal
+      const { data, error } = await supabaseExternal
         .from('agent_experiments')
         .update({ winner, status: 'completed', ended_at: new Date().toISOString() })
-        .eq('id', id);
+        .eq('id', id)
+        .select('id');
       if (error) throw error;
+      exigirLinha(data);
       return { id, agent_id };
     },
     onSuccess: ({ agent_id }) => {
@@ -190,8 +199,13 @@ export function useDeleteExperiment() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, agent_id }: { id: string; agent_id: string }) => {
-      const { error } = await supabaseExternal.from('agent_experiments').delete().eq('id', id);
+      const { data, error } = await supabaseExternal
+        .from('agent_experiments')
+        .delete()
+        .eq('id', id)
+        .select('id');
       if (error) throw error;
+      exigirLinha(data);
       return { agent_id };
     },
     onSuccess: ({ agent_id }) => {

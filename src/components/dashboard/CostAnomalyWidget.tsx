@@ -42,7 +42,7 @@ export function CostAnomalyWidget() {
               />
             )}
             <div>
-              <p className="text-body-sm font-medium">Anomalias de Custo (24h)</p>
+              <p className="text-body-sm font-medium">Anomalias de custo (não reconhecidas)</p>
               <p className="text-meta text-muted-foreground">
                 {count === undefined
                   ? "Verificando…"

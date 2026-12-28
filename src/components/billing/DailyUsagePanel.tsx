@@ -20,7 +20,7 @@ import {
 } from '@/components/ui/select';
 import { EstadoObjetoBanco } from '@/components/shared/EstadoObjetoBanco';
 import { useWorkspaceId } from '@/hooks/use-data';
-import { getUsoDiario } from '@/services/billingService';
+import { getUsoDiario, projetarFimDoMes } from '@/services/billingService';
 
 const JANELAS = [
   { valor: '7', rotulo: 'últimos 7 dias' },
@@ -48,6 +48,16 @@ export function DailyUsagePanel() {
     enabled: Boolean(workspaceId),
     retry: false,
   });
+
+  // 31 dias cobrem o mês corrente inteiro, seja qual for a janela escolhida acima.
+  const mesAtual = useQuery({
+    queryKey: ['uso-diario', workspaceId, '31'],
+    queryFn: () => getUsoDiario(workspaceId as string, 31),
+    enabled: Boolean(workspaceId),
+    retry: false,
+  });
+  const projecao =
+    mesAtual.data?.disponibilidade === 'ok' ? projetarFimDoMes(mesAtual.data.linhas) : null;
 
   const linhas = data?.linhas ?? [];
   const temDado = data?.disponibilidade === 'ok' && linhas.length > 0;
@@ -98,6 +108,21 @@ export function DailyUsagePanel() {
           </Button>
         </div>
       </div>
+
+      {mesAtual.isError && (
+        <p role="alert" className="mb-3 text-meta text-destructive">
+          Não foi possível calcular a projeção do mês.
+        </p>
+      )}
+      {projecao && projecao.gasto > 0 && (
+        <p className="mb-3 text-meta text-muted-foreground">
+          <span className="font-semibold text-foreground">
+            Projeção para o fim do mês: US$ {projecao.projetado.toFixed(4)}
+          </span>{' '}
+          · US$ {projecao.gasto.toFixed(4)} gastos em {projecao.diasCorridos} de{' '}
+          {projecao.diasDoMes} dias
+        </p>
+      )}
 
       <EstadoObjetoBanco
         objeto={data?.objeto ?? 'get_workspace_daily_usage_v2'}

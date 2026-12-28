@@ -10,6 +10,7 @@ import { logger } from '@/lib/logger';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import type { DbRow } from '@/types/dbRow';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 interface SecurityAlert {
   id: string;
@@ -30,7 +31,7 @@ interface RealtimePayload<T> {
 interface RealtimeChannelLike {
   on: (
     event: string,
-    filter: { event: string; table: string },
+    filter: { event: string; schema: string; table: string },
     cb: (payload: RealtimePayload<SecurityAlert>) => void,
   ) => RealtimeChannelLike;
   subscribe: () => RealtimeChannelLike;
@@ -39,6 +40,7 @@ interface RealtimeChannelLike {
 export function SecurityMonitoringPanel() {
   const [alerts, setAlerts] = useState<SecurityAlert[]>([]);
   const [loading, setLoading] = useState(true);
+  const [erro, setErro] = useState<unknown>(null);
   const [filter, setFilter] = useState<'all' | 'unresolved'>('unresolved');
 
   useEffect(() => {
@@ -50,10 +52,14 @@ export function SecurityMonitoringPanel() {
     };
     const channel = client
       .channel('security_alerts_changes')
-      .on('postgres_changes', { event: 'INSERT', table: 'security_alerts' }, (payload) => {
-        setAlerts((prev) => [payload.new, ...prev]);
-        toast.error(`Alerta de Segurança: ${payload.new.message}`);
-      })
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'security_alerts' },
+        (payload) => {
+          setAlerts((prev) => [payload.new, ...prev]);
+          toast.error(`Alerta de Segurança: ${payload.new.message}`);
+        },
+      )
       .subscribe();
 
     return () => {
@@ -76,11 +82,13 @@ export function SecurityMonitoringPanel() {
         query = query.eq('is_resolved', false);
       }
 
-      const { data, error } = await query;
+      const { data, error } = await query.limit(200);
       if (error) throw error;
       setAlerts((data || []) as unknown as SecurityAlert[]);
+      setErro(null);
     } catch (err) {
       logger.error('Failed to load alerts', err);
+      setErro(err);
     } finally {
       setLoading(false);
     }
@@ -160,6 +168,10 @@ export function SecurityMonitoringPanel() {
             <p className="text-body-sm font-medium text-muted-foreground animate-pulse">
               Sincronizando...
             </p>
+          </div>
+        ) : erro ? (
+          <div className="p-6">
+            <QueryErrorState error={erro} onRetry={() => loadAlerts()} />
           </div>
         ) : alerts.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 text-center px-6">

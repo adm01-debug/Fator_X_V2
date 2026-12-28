@@ -1,4 +1,5 @@
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+import { mascararDadoPessoal } from '../_shared/guardrailPatterns.ts';
 
 /** Memória que fala de uma pessoa: só volta para ela mesma. As demais são do agente. */
 const PESSOAIS = new Set(['short_term', 'episodic', 'user_profile', 'profile']);
@@ -98,14 +99,16 @@ export async function guardarConversa(
     governanca?: { retention_days?: unknown; write_permission?: unknown } | null;
   },
 ): Promise<boolean> {
-  if (!p.tipos.includes('episodic') || p.governanca?.write_permission === 'human_only') return false;
+  if (!p.tipos.includes('episodic') || p.governanca?.write_permission === 'human_only')
+    return false;
   const dias = Number(p.governanca?.retention_days);
   const { error } = await admin.from('agent_memories').insert({
     agent_id: p.agentId,
     workspace_id: p.workspaceId,
     user_id: p.userId,
     memory_type: 'episodic',
-    content: `Pedido: ${p.mensagem.slice(0, 1000)}\nResposta: ${p.resposta.slice(0, 1000)}`,
+    // Mascarado antes do corte, para não sobrar pedaço de número no fim do texto.
+    content: `Pedido: ${mascararDadoPessoal(p.mensagem).slice(0, 1000)}\nResposta: ${mascararDadoPessoal(p.resposta).slice(0, 1000)}`,
     source: 'agent-invoke',
     metadata: { session_id: p.sessionId },
     expires_at: dias > 0 ? new Date(Date.now() + dias * 86_400_000).toISOString() : null,

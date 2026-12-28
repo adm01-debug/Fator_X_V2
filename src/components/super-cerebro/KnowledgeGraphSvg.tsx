@@ -35,7 +35,7 @@ interface PositionedNode extends GraphNode {
 /**
  * Lightweight SVG visualization for the Super Cérebro knowledge graph.
  * Uses concentric circles per node type — agents in center, then KBs,
- * then tools, then workflows on the outside. No physics simulation
+ * then tools, then workflows on the outside; any other type shares one ring. No physics simulation
  * (kept simple to render even on mobile).
  */
 export function KnowledgeGraphSvg({
@@ -54,12 +54,17 @@ export function KnowledgeGraphSvg({
       { type: 'knowledge_base', radius: 110 },
       { type: 'tool', radius: 180 },
       { type: 'workflow', radius: 230 },
+      // Pessoa, organização, conceito… vêm com o tipo da própria entidade: anel comum.
+      { type: null, radius: 145 },
     ];
+    const comAnel = new Set(ringConfig.map((r) => r.type));
 
     const out: PositionedNode[] = [];
 
     for (const ring of ringConfig) {
-      const ringNodes = nodes.filter((n) => n.type === ring.type);
+      const ringNodes = nodes.filter((n) =>
+        ring.type === null ? !comAnel.has(n.type) : n.type === ring.type,
+      );
       const count = ringNodes.length;
       if (count === 0) continue;
 

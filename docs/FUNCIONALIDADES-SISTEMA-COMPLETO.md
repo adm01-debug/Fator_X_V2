@@ -84,8 +84,7 @@
 - **Edge Functions:** `datahub-query`, `datahub-mcp-server`
 - **Service:** `datahubService`
 - **Funcionalidades:**
-  - 5 bancos Supabase conectados
-  - 340+ tabelas / 920K+ registros indexados
+  - 4 conexões externas no registro de `supabase/functions/datahub-query/index.ts` (`bancodadosclientes`, `supabase-fuchsia-kite`, `gestao_time_promo`, `backupgiftstore`), cada uma dependente de URL e chave em secret; o volume de tabelas e registros do outro lado não é medido por este repositório
   - DataHub exposto como **MCP Server** (interoperabilidade)
   - Queries cross-database
   - Aba "MCP Server" para consumo externo
@@ -127,8 +126,8 @@
 
 ### 6.1 MCP (Model Context Protocol)
 - **Lib:** `src/lib/mcp/` (Client + Registry)
-- 5.800+ servidores MCP suportados
-- Tela "MCP Servers" em Settings
+- Cliente MCP (protocolo) e cadastro de servidores na tabela `mcp_servers`; não há catálogo embutido e produção tinha 0 servidores cadastrados em 27/12/2026
+- Tela "MCP Servers" em Settings e em `/mcp-servers`
 
 ### 6.2 A2A (Agent-to-Agent Protocol)
 - **Edge Function:** `a2a-server`

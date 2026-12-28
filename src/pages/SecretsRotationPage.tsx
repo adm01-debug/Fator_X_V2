@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { getWorkspaceInfo } from "@/lib/agentService";
+import { getWorkspaceId } from "@/lib/agentService";
 import {
   listManagedSecrets, getSecretsSummary, registerManagedSecret,
   recordSecretRotation, markSecretRetired, refreshSecretsStatus,
@@ -18,9 +18,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { QueryErrorState } from "@/components/shared/QueryErrorState";
+import { JanelaAviso } from "@/components/shared/JanelaAviso";
 import { toast } from "sonner";
 import { KeyRound, RefreshCw, CheckCircle2, Clock, Archive, Plus, RotateCw, ShieldAlert } from "lucide-react";
 import { logger } from "@/lib/logger";
+
+/** Linhas do inventário por carga; o resumo do topo conta o cadastro inteiro. */
+const PASSO_INVENTARIO = 50;
 
 export default function SecretsRotationPage() {
   const { user } = useAuth();
@@ -28,6 +33,8 @@ export default function SecretsRotationPage() {
   const [secrets, setSecrets] = useState<ManagedSecret[]>([]);
   const [summary, setSummary] = useState<SecretsSummary | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<unknown>(null);
+  const [limite, setLimite] = useState(PASSO_INVENTARIO);
   const [filterCategory, setFilterCategory] = useState<string>("all");
   const [filterEnv, setFilterEnv] = useState<string>("all");
   const [filterStatus, setFilterStatus] = useState<string>("all");
@@ -48,30 +55,40 @@ export default function SecretsRotationPage() {
 
   const load = useCallback(async (wsId: string) => {
     setLoading(true);
+    setLoadError(null);
     try {
-      const [list, sum] = await Promise.all([listManagedSecrets(wsId), getSecretsSummary(wsId)]);
+      const [list, sum] = await Promise.all([listManagedSecrets(wsId, limite), getSecretsSummary(wsId)]);
       setSecrets(list);
       setSummary(sum);
     } catch (err) {
       logger.error("Failed to load secrets:", err);
+      setLoadError(err);
       toast.error("Falha ao carregar secrets");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [limite]);
+
+  // Resolve o workspace ativo e carrega. Sem workspace, ou se a resolução falhar, a tela diz o
+  // que houve em vez de ficar em "Carregando…".
+  const iniciar = useCallback(async () => {
+    setLoading(true);
+    setLoadError(null);
+    try {
+      const wsId = await getWorkspaceId();
+      setWorkspaceId(wsId);
+      await load(wsId);
+    } catch (err) {
+      logger.error("Failed to resolve workspace:", err);
+      setLoadError(new Error("Não foi possível identificar o seu workspace."));
+      setLoading(false);
+    }
+  }, [load]);
 
   useEffect(() => {
     if (!user) return;
-    getWorkspaceInfo().then(async (info) => {
-      if (!info) return;
-      const { getWorkspaceIdForUser } = await import("@/services/workspaceContextService");
-      const wsId = await getWorkspaceIdForUser(user.id);
-      if (wsId) {
-        setWorkspaceId(wsId);
-        load(wsId);
-      }
-    });
-  }, [user, load]);
+    void iniciar();
+  }, [user, iniciar]);
 
   const handleRefreshStatus = async () => {
     try {
@@ -139,11 +156,22 @@ export default function SecretsRotationPage() {
     }
   };
 
+  // Mesmo critério de data do selo da linha e dos cartões do topo: a coluna `status` do banco só
+  // muda na rotação, então um secret vencido continua gravado como "active".
+  const statusNaTela = (s: ManagedSecret): string => {
+    const dias = getDaysUntilRotation(s.next_rotation_due);
+    const variante = getStatusVariant(s.status, dias);
+    if (variante === "retired" || variante === "overdue") return variante;
+    return variante === "urgent" || s.status === "pending_rotation" ? "pending_rotation" : "active";
+  };
+
   const filtered = secrets.filter(s =>
     (filterCategory === "all" || s.category === filterCategory) &&
     (filterEnv === "all" || s.environment === filterEnv) &&
-    (filterStatus === "all" || s.status === filterStatus)
+    (filterStatus === "all" || statusNaTela(s) === filterStatus)
   );
+  const temFiltro = filterCategory !== "all" || filterEnv !== "all" || filterStatus !== "all";
+  const total = (n: number | undefined) => (loadError !== null && summary === null ? "—" : (n ?? 0));
 
   return (
     <div className="container py-8 max-w-7xl space-y-6 animate-page-enter">
@@ -235,11 +263,11 @@ export default function SecretsRotationPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-        <StatCard label="Total" value={summary?.total ?? 0} icon={<KeyRound className="h-4 w-4" />} tone="default" />
-        <StatCard label="Overdue" value={summary?.overdue ?? 0} icon={<ShieldAlert className="h-4 w-4" />} tone="destructive" pulse={!!summary?.overdue} />
-        <StatCard label="Pendentes" value={summary?.pending ?? 0} icon={<Clock className="h-4 w-4" />} tone="warning" />
-        <StatCard label="Ativos" value={summary?.active ?? 0} icon={<CheckCircle2 className="h-4 w-4" />} tone="success" />
-        <StatCard label="Aposentados" value={summary?.retired ?? 0} icon={<Archive className="h-4 w-4" />} tone="muted" />
+        <StatCard label="Total" value={total(summary?.total)} icon={<KeyRound className="h-4 w-4" />} tone="default" />
+        <StatCard label="Overdue" value={total(summary?.overdue)} icon={<ShieldAlert className="h-4 w-4" />} tone="destructive" pulse={!!summary?.overdue} />
+        <StatCard label="Pendentes" value={total(summary?.pending)} icon={<Clock className="h-4 w-4" />} tone="warning" />
+        <StatCard label="Ativos" value={total(summary?.active)} icon={<CheckCircle2 className="h-4 w-4" />} tone="success" />
+        <StatCard label="Aposentados" value={total(summary?.retired)} icon={<Archive className="h-4 w-4" />} tone="muted" />
       </div>
 
       {/* Filters */}
@@ -280,11 +308,25 @@ export default function SecretsRotationPage() {
           </div>
         </CardHeader>
         <CardContent>
+          {!loading && loadError === null && (
+            <JanelaAviso
+              carregados={secrets.length}
+              total={summary?.total ?? 0}
+              passo={PASSO_INVENTARIO}
+              onMais={() => setLimite((n) => n + PASSO_INVENTARIO)}
+            >
+              Mostrando {secrets.length} de {summary?.total ?? 0} secrets. Os filtros valem só para os carregados.
+            </JanelaAviso>
+          )}
           {loading ? (
             <div className="text-center py-12 text-muted-foreground text-body-sm">Carregando…</div>
+          ) : loadError !== null ? (
+            <QueryErrorState error={loadError} title="Não foi possível carregar os secrets" onRetry={iniciar} />
           ) : filtered.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground text-body-sm">
-              Nenhum secret cadastrado. Comece adicionando suas credenciais críticas.
+              {temFiltro && secrets.length > 0
+                ? "Nenhum secret com esses filtros."
+                : "Nenhum secret cadastrado. Comece adicionando suas credenciais críticas."}
             </div>
           ) : (
             <Table>
@@ -392,7 +434,7 @@ export default function SecretsRotationPage() {
   );
 }
 
-function StatCard({ label, value, icon, tone, pulse }: { label: string; value: number; icon: React.ReactNode; tone: 'default' | 'destructive' | 'warning' | 'success' | 'muted'; pulse?: boolean }) {
+function StatCard({ label, value, icon, tone, pulse }: { label: string; value: number | string; icon: React.ReactNode; tone: 'default' | 'destructive' | 'warning' | 'success' | 'muted'; pulse?: boolean }) {
   const toneClasses = {
     default: 'text-foreground',
     destructive: 'text-destructive',

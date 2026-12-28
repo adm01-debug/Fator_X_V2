@@ -34,7 +34,6 @@ import {
   computeSLO,
   filterTracesByWindow,
   formatNumber,
-  type SLOMetrics,
   type DailyPoint,
 } from './agentMetricsHelpers';
 import type { AgentTrace } from '@/services/agentsService';
@@ -59,7 +58,6 @@ const EVAL_WINDOWS: Array<{ key: EvalWindowKey; label: string; ms: number; bucke
 interface Props {
   agentId: string;
   agentName?: string;
-  slo: SLOMetrics;
   traces: AgentTrace[];
   daily: DailyPoint[];
   onDayClick?: (day: DailyPoint) => void;
@@ -93,6 +91,15 @@ const STATUS = {
   },
 } as const;
 
+/** Janela sem trace: nem saudável nem crítico, só não há o que medir. */
+const SEM_MEDICAO = {
+  color: 'text-muted-foreground',
+  bg: 'bg-secondary/20',
+  border: 'border-border',
+  Icon: Activity,
+  label: 'Sem medição',
+} as const;
+
 function latencyStatus(value: number, target: number): Status {
   if (value === 0) return 'healthy';
   return sloHealth({ label: 'latencia', value, target, unit: 'ms', inverted: true });
@@ -105,7 +112,6 @@ function availabilityStatus(value: number, target: number): Status {
 export function InteractiveSLOPanel({
   agentId,
   agentName,
-  slo,
   traces,
   daily,
   onDayClick,
@@ -144,10 +150,11 @@ export function InteractiveSLOPanel({
   );
 
   // Use windowed SLO for cards/burn so everything reflects the same window.
-  const effectiveSlo = windowedTraces.length > 0 ? windowedSlo : slo;
+  const effectiveSlo = windowedSlo;
+  const semDados = windowedTraces.length === 0;
   const burn = useMemo(
-    () => computeBudgetBurn(effectiveSlo, targets.errorBudget),
-    [effectiveSlo, targets.errorBudget],
+    () => computeBudgetBurn(effectiveSlo, targets.errorBudget, activeWindow.ms),
+    [effectiveSlo, targets.errorBudget, activeWindow.ms],
   );
 
   const cards: Array<{
@@ -212,7 +219,7 @@ export function InteractiveSLOPanel({
     },
   ];
 
-  const burnStyle = STATUS[burn.status];
+  const burnStyle = semDados ? SEM_MEDICAO : STATUS[burn.status];
 
   const safeAgentSlug = (agentName || 'agente')
     .toLowerCase()
@@ -220,6 +227,12 @@ export function InteractiveSLOPanel({
     .replace(/^-|-$/g, '');
 
   const handleExportPdf = () => {
+    if (semDados) {
+      toast.warning('Nada a exportar', {
+        description: `Sem traces na janela de ${activeWindow.label}.`,
+      });
+      return;
+    }
     try {
       const doc = generateSLOReportPdf({
         agentName: agentName || 'Agente',
@@ -355,7 +368,9 @@ export function InteractiveSLOPanel({
         {/* Cards de meta */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {cards.map((c) => {
-            const style = STATUS[c.status];
+            // Latência 0 = nenhum trace da janela informou o tempo.
+            const semValor = semDados || (c.unit === 'ms' && c.value === 0);
+            const style = semValor ? SEM_MEDICAO : STATUS[c.status];
             return (
               <div key={c.key} className={`rounded-lg border ${style.border} ${style.bg} p-3`}>
                 <div className="flex items-center justify-between mb-2">
@@ -367,7 +382,7 @@ export function InteractiveSLOPanel({
                 </div>
                 <div className="flex items-baseline gap-1.5 mb-2">
                   <span className="text-xl font-heading font-extrabold text-foreground tabular-nums">
-                    {c.valueFmt(c.value)}
+                    {semValor ? '—' : c.valueFmt(c.value)}
                   </span>
                   <span className="text-meta text-muted-foreground ml-auto font-mono">
                     alvo: {c.targetFmt(targets[c.key])}
@@ -407,11 +422,11 @@ export function InteractiveSLOPanel({
           </div>
           <div className="flex items-baseline gap-2 mb-2">
             <span className="text-xl font-heading font-extrabold text-foreground tabular-nums">
-              {burn.consumedPct.toFixed(0)}%
+              {semDados ? '—' : `${burn.consumedPct.toFixed(0)}%`}
             </span>
-            <span className="text-meta text-muted-foreground">do budget consumido</span>
+            <span className="text-meta text-muted-foreground">do budget do mês, mantido o ritmo da janela</span>
             <span className="text-meta text-muted-foreground ml-auto font-mono">
-              {effectiveSlo.errorRate.toFixed(2)}% / {targets.errorBudget.toFixed(1)}%
+              {semDados ? '—' : `${effectiveSlo.errorRate.toFixed(2)}%`} / {targets.errorBudget.toFixed(1)}%
             </span>
           </div>
           <div className="h-2 bg-secondary/60 rounded-full overflow-hidden mb-3">
@@ -422,11 +437,15 @@ export function InteractiveSLOPanel({
           </div>
           <div className="flex items-center justify-between text-meta text-muted-foreground mb-2">
             <span>
-              {burn.daysToExhaustion === null
+              {semDados
                 ? 'Sem dados suficientes para previsão'
-                : burn.daysToExhaustion <= 0
-                  ? 'Budget já esgotado neste período'
-                  : `Em ritmo de exaustão em ~${burn.daysToExhaustion} dia${burn.daysToExhaustion !== 1 ? 's' : ''}`}
+                : burn.daysToExhaustion === null
+                  ? 'Neste ritmo o budget não se esgota no mês'
+                  : burn.daysToExhaustion <= 0
+                    ? 'Budget já esgotado neste período'
+                    : burn.daysToExhaustion < 1
+                      ? 'Em ritmo de exaustão em menos de 1 dia'
+                      : `Em ritmo de exaustão em ~${Math.round(burn.daysToExhaustion)} dia${Math.round(burn.daysToExhaustion) !== 1 ? 's' : ''}`}
             </span>
           </div>
           <div className="pt-2 border-t border-border/50">

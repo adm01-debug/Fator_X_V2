@@ -1760,3 +1760,23 @@ conferido contra `public.verify_cron_token`, ou `authenticateRequest`); as demai
 3. **`RLS Tests` continua rodando sem ser _required_** (`RLS-TEST-01` da secao 2): e ajuste de branch
    protection, nao de codigo.
 
+
+## 9. Os 12 achados sem veredito (27/12/2026)
+
+A auditoria de 14/12 (`docs/auditoria-2026-12-14/detalhe/A2.md`) registrou que estes 12 IDs não eram citados neste
+documento. Medidos na `main` (`415bb075`) e em produção, somente leitura.
+
+| ID | Veredito | Evidência |
+| --- | --- | --- |
+| SLACK-01 | **Parcial** | Provisionar os segredos é do dono; a ausência não passa mais em silêncio: `ci.yml` (job `notify-failure`) abre issue quando a CI falha e `edge-deploy.yml` avisa secret ausente. Secrets gravados direto no Supabase: não verificado |
+| E2E-01 | **Corrigido em parte** | Proteção da `main` lida hoje: 14 checks obrigatórios, entre eles `E2E Tests`, `Edge Function Contract Tests` e `RLS Tests`, `strict=true`. Lighthouse e carga (k6) não são obrigatórios |
+| WH-ORDER-01 | **Não se aplica** | A edge `bitrix24-webhook` foi removida (`docs/SUBSTITUICAO-BITRIX24.md`) |
+| WH-PUB-01 | **Corrigido** | `webhook-receiver/index.ts` só aceita `hmac_sha256`, `bearer` ou `api_key` e responde 401 ao resto; `webhook_endpoints` tem 0 linhas em produção |
+| SEC-07 | **Corrigido** | `_shared/validation.ts` (`excedeLimiteEmBytes`) mede os bytes recebidos, além do `content-length` |
+| SEC-08 | **Corrigido** | `_shared/cors.ts` sem curingas de Lovable, Supabase ou Vercel; previews por `ALLOWED_DEV_ORIGINS` |
+| SEC-09 | **Corrigido** | `isDevelopment()` devolve `false` quando `SUPABASE_URL` é o projeto de produção |
+| RATE-01 | **Parcial** | Limite compartilhado no banco (`check_rate_limit_shared`) em `_shared/rate-limiter-db.ts`, ligado às edges de IA mais caras |
+| CRON-02 | **Corrigido** | Em produção, `internal.dispatch_security_alert_to_slack` lê do vault, sem JWT literal no corpo |
+| STOR-01 | **Corrigido** | `documentIngestionService.ts` envia com `upsert: false`; o bucket `knowledge-uploads` só tem policies de SELECT, INSERT e DELETE |
+| RBAC-01 | **Corrigido** | `settings.api_keys` protege 1 rota (eram 26) |
+| RBAC-02 | **Corrigido** | Rotas de governança, orçamento, deploy, browser-agent, computer-use, canary, code-interpreter e repasses exigem permissão própria; `src/test/rbac-route-permissions.test.tsx` passa (7/7) |

@@ -4,6 +4,7 @@
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
+import { buscarEmPaginas } from '@/services/buscarEmPaginas';
 
 export interface AgentDailyMetric {
   agent_id: string;
@@ -31,24 +32,24 @@ export async function fetchAgentDailyMetrics(
   const days = Math.max(1, Math.min(90, opts.days ?? 30));
   const since = new Date(Date.now() - days * 24 * 3600_000).toISOString();
 
-  let query = supabaseExternal
-    .from('agent_daily_metrics')
-    .select(
-      'agent_id, day, executions, errors, avg_latency_ms, p95_latency_ms, total_tokens, total_cost_usd',
-    )
-    .gte('day', since)
-    .order('day', { ascending: true });
-
-  if (opts.agentId) query = query.eq('agent_id', opts.agentId);
-
   // Falha de leitura sobe para a tela: lista vazia viraria custo zero medido.
-  const { data, error } = await query;
-  if (error) {
+  const { linhas } = await buscarEmPaginas((de, ate) => {
+    let query = supabaseExternal
+      .from('agent_daily_metrics')
+      .select(
+        'agent_id, day, executions, errors, avg_latency_ms, p95_latency_ms, total_tokens, total_cost_usd',
+      )
+      .gte('day', since)
+      .order('day', { ascending: true })
+      .order('agent_id', { ascending: true });
+    if (opts.agentId) query = query.eq('agent_id', opts.agentId);
+    return query.range(de, ate);
+  }).catch((error: { message?: string }) => {
     logger.error('fetchAgentDailyMetrics failed', { error: error.message });
     throw error;
-  }
+  });
 
-  const rows = (data ?? []) as AgentDailyMetric[];
+  const rows = linhas as AgentDailyMetric[];
   const ids = Array.from(new Set(rows.map((r) => r.agent_id)));
   if (ids.length === 0) return [];
 

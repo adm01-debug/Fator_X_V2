@@ -20,7 +20,8 @@ interface HibernatedDb {
   hibernated_since: string | null;
   last_attempt: string | null;
   reachable_after_wake: boolean | null;
-  table_count: number | null;
+  total_rows: number | null;
+  error: string | null;
 }
 
 interface HibernationReport {
@@ -92,18 +93,21 @@ export function HibernatedDatabasesPanel() {
             hibernated_since: null,
             last_attempt: new Date().toISOString(),
             reachable_after_wake: !error && (data as { reachable?: boolean } | null)?.reachable === true,
-            table_count: typeof (data as Record<string, unknown>)?.table_count === 'number'
-              ? (data as Record<string, number>).table_count
+            // A edge conta as linhas da tabela de teste; não existe contagem de tabelas.
+            total_rows: typeof (data as Record<string, unknown>)?.total_rows === 'number'
+              ? (data as Record<string, number>).total_rows
               : null,
+            error: error?.message ?? (data as { error?: string } | null)?.error ?? null,
           });
-        } catch {
+        } catch (e) {
           databases.push({
             project_ref: known.project_ref,
             name: known.name,
             hibernated_since: null,
             last_attempt: new Date().toISOString(),
             reachable_after_wake: false,
-            table_count: null,
+            total_rows: null,
+            error: e instanceof Error ? e.message : 'Falha na verificação',
           });
         }
       }
@@ -216,9 +220,9 @@ export function HibernatedDatabasesPanel() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  {db.reachable_after_wake && db.table_count != null && (
+                  {db.reachable_after_wake && db.total_rows != null && (
                     <Badge variant="outline" className="text-[9px]">
-                      <Database className="h-2.5 w-2.5 mr-0.5" /> {db.table_count}
+                      <Database className="h-2.5 w-2.5 mr-0.5" /> {db.total_rows.toLocaleString('pt-BR')} registros
                     </Badge>
                   )}
                   {!db.reachable_after_wake && (
@@ -238,6 +242,9 @@ export function HibernatedDatabasesPanel() {
                   )}
                 </div>
               </div>
+              {db.error && (
+                <p className="text-meta text-muted-foreground mt-1.5">Motivo: {db.error}</p>
+              )}
               {db.last_attempt && (
                 <p className="text-meta text-muted-foreground mt-1.5 flex items-center gap-1">
                   <Clock className="h-2.5 w-2.5" />
