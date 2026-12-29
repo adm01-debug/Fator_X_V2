@@ -21,6 +21,16 @@ const h = vi.hoisted(() => ({
 }));
 
 const admin = {
+  // A exportacao do proprio titular inclui a conta de acesso.
+  auth: {
+    admin: {
+      getUserById: async () => ({
+        data: { user: { email: 'titular@exemplo.com', created_at: null, last_sign_in_at: null, user_metadata: {} } },
+        error: null,
+      }),
+      updateUserById: async () => ({ data: { user: {} }, error: null }),
+    },
+  },
   from: (table: string) => {
     h.tabelas.push(table);
     const filtros: Record<string, unknown> = {};
@@ -44,6 +54,8 @@ const admin = {
       match: (f: Record<string, unknown>) => (Object.assign(filtros, f), builder),
       neq: (_c: string, v: unknown) => ((filtros.neq = v), builder),
       limit: () => builder,
+      // Exportacao pagina com .range(from, to); sem isso a leitura quebrava em 500.
+      range: (_de: number, ate: number) => ((filtros._ate = ate), builder),
       maybeSingle: async () => ({ data: columns === 'role' ? { role: 'admin' } : null }),
       then: (ok: (v: unknown) => unknown) =>
         ok(

@@ -1,13 +1,13 @@
 /**
- * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
- * Nexus Agents Studio â€” RBAC Service
- * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ * â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�
+ * Nexus Agents Studio â�,��?� RBAC Service
+ * â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�
  * Data access layer for roles, permissions, and user role management.
  */
 
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
-// â•â•â• Types â•â•â•
+// â�?�â�?�â�?� Types â�?�â�?�â�?�
 
 export interface Role {
   id: string;
@@ -19,7 +19,8 @@ export interface Role {
   icon: string;
   is_system: boolean;
   is_active: boolean;
-  workspace_id: string | null;
+  /** Papel sem workspace vale para a plataforma inteira. */
+  workspace_id?: string | null;
 }
 
 export interface Permission {
@@ -91,9 +92,16 @@ export type PermissionKey =
   | 'code.execute'
   | 'payouts.manage';
 
-export type RoleKey = 'workspace_admin' | 'agent_editor' | 'agent_viewer' | 'operator' | 'auditor';
+export type RoleKey =
+  | 'workspace_admin'
+  | 'agent_editor'
+  | 'agent_viewer'
+  | 'operator'
+  | 'auditor'
+  | 'editor'
+  | 'viewer';
 
-// â•â•â• Roles â•â•â•
+// â�?�â�?�â�?� Roles â�?�â�?�â�?�
 
 export async function listRoles(): Promise<Role[]> {
   const { data, error } = await supabaseExternal
@@ -106,7 +114,7 @@ export async function listRoles(): Promise<Role[]> {
   return (data ?? []) as Role[];
 }
 
-// â•â•â• Permissions â•â•â•
+// â�?�â�?�â�?� Permissions â�?�â�?�â�?�
 
 export async function listPermissions(): Promise<Permission[]> {
   const { data, error } = await supabaseExternal
@@ -119,8 +127,14 @@ export async function listPermissions(): Promise<Permission[]> {
 }
 
 export async function getPermissionsForRole(roleKey: string): Promise<Permission[]> {
-  const roleResult = await supabaseExternal.from('roles').select('id').eq('key', roleKey).single();
-  const roleId = (roleResult.data as { id: string } | null)?.id ?? '';
+  const roleResult = await supabaseExternal
+    .from('roles')
+    .select('id')
+    .eq('key', roleKey)
+    .maybeSingle();
+  if (roleResult.error) throw roleResult.error;
+  const roleId = (roleResult.data as { id: string } | null)?.id;
+  if (!roleId) return [];
 
   const { data, error } = await supabaseExternal
     .from('role_permissions')
@@ -135,13 +149,20 @@ export async function getPermissionsForRole(roleKey: string): Promise<Permission
   );
   if (permIds.length === 0) return [];
 
-  const { data: perms } = await supabaseExternal.from('permissions').select('*').in('id', permIds);
+  const { data: perms, error: permsError } = await supabaseExternal
+    .from('permissions')
+    .select('*')
+    .in('id', permIds);
+  if (permsError) throw permsError;
   return (perms ?? []) as Permission[];
 }
 
-// â•â•â• User Roles â•â•â•
+// â�?�â�?�â�?� User Roles â�?�â�?�â�?�
 
-export async function getUserRole(userId: string, workspaceId: string): Promise<UserRole | null> {
+export async function getUserRole(
+  userId: string,
+  workspaceId: string,
+): Promise<Pick<UserRole, 'user_id' | 'workspace_id' | 'role_key'> | null> {
   const { data, error } = await supabaseExternal
     .from('user_roles')
     .select('*')
@@ -152,9 +173,9 @@ export async function getUserRole(userId: string, workspaceId: string): Promise<
   if (error) throw error;
   if (data) return data as UserRole;
 
-  // Sem linha em `user_roles`, vale `workspace_members.role` (ADR-007), que e o que o
-  // servidor consulta: `admin`/`owner` ali ja sao admin para `is_workspace_admin`.
-  // Antes, o usuario era membro ativo e ficava sem nenhuma permissao no app.
+  // Sem linha em `user_roles`, vale `workspace_members.role` (ADR-007), que é o que o
+  // servidor consulta: `admin`/`owner` ali já são admin para `is_workspace_admin`.
+  // workspace-members: uso legitimo (papel no workspace já resolvido).
   const { data: member, error: memberError } = await supabaseExternal
     .from('workspace_members')
     .select('role')
@@ -163,14 +184,13 @@ export async function getUserRole(userId: string, workspaceId: string): Promise<
     .maybeSingle();
   if (memberError) throw memberError;
   const role = (member as { role: string | null } | null)?.role;
-  // `workspace_admin` escrito so na equipe nao e admin no servidor: nao promove aqui.
+  // `workspace_admin` escrito só na equipe não é admin no servidor: não promove aqui.
   if (!role || role === 'workspace_admin') return null;
   return {
-    ...(data as UserRole | null),
     user_id: userId,
     workspace_id: workspaceId,
     role_key: role === 'admin' || role === 'owner' ? 'workspace_admin' : role,
-  } as UserRole;
+  };
 }
 
 export async function getUserPermissions(
@@ -184,11 +204,13 @@ export async function getUserPermissions(
     .from('roles')
     .select('id')
     .eq('key', userRole.role_key)
-    .single();
+    .maybeSingle();
   // Sem o `throw`, um erro na consulta de `roles` (rede, RLS, chave inexistente)
   // virava roleId '' e o usuario ficava SEM nenhuma permissao, em silencio.
   if (roleResult.error) throw roleResult.error;
-  const roleId = (roleResult.data as { id: string } | null)?.id ?? '';
+  // `workspace_members.role` é texto livre: papel fora do catálogo não tem permissão.
+  const roleId = (roleResult.data as { id: string } | null)?.id;
+  if (!roleId) return new Set();
 
   const { data, error } = await supabaseExternal
     .from('role_permissions')
@@ -260,7 +282,7 @@ export async function listWorkspaceMembers(workspaceId: string) {
   return data ?? [];
 }
 
-// â•â•â• Permission Check (client-side) â•â•â•
+// â�?�â�?�â�?� Permission Check (client-side) â�?�â�?�â�?�
 
 export function hasPermission(
   userPermissions: Set<PermissionKey>,

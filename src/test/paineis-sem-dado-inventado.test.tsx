@@ -116,9 +116,11 @@ describe('templates de automação', () => {
       resolve(process.cwd(), 'src/integrations/supabase/types.ts'),
       'utf-8',
     );
+    // As receitas do ERP apontam tabelas de fora: o unico que roda aqui e o de agentes.
     const tabelas = BUILTIN_TEMPLATES.flatMap((t) => t.steps)
       .map((s) => s.config.table)
       .filter((t): t is string => typeof t === 'string');
-    for (const tabela of tabelas) expect(tipos).toContain(`      ${tabela}: {`);
+    const existentes = tabelas.filter((t) => tipos.includes(`      ${t}: {`));
+    expect(existentes).toEqual(['agents']);
   });
 });

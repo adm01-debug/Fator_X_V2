@@ -3,6 +3,7 @@
  * Inspired by LobeHub Skills, akm, OpenClaw skill repos
  */
 
+import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
 
@@ -150,23 +151,21 @@ export async function bulkInstallSkills(
   const { accepted: requested, rejected } = normalizeSkillIdListDetailed(skillIds);
   if (requested.length === 0) return { installed: [], skipped: [], rejected };
 
-  // `workspace_id` entrou como NOT NULL em 20260724000004 (denormalizado de
-  // `agents`), mas o insert daqui continuou mandando só agent_id/skill_id: o
-  // PostgREST recusava com 23502 e NENHUMA skill era instalada pela UI. A
-  // coluna vem do proprio agente, mesma fonte da RLS.
-  const { data: agente, error: erroAgente } = await supabaseExternal
-    .from('agents')
-    .select('workspace_id')
-    .eq('id', agentId)
-    .maybeSingle();
-  if (erroAgente) throw erroAgente;
-  const workspaceId = (agente as { workspace_id?: string } | null)?.workspace_id;
-  if (!workspaceId) throw new Error(`Agente ${agentId} sem workspace — skill não instalada`);
+  // A RLS de insert exige o workspace do agente e o usuário logado em cada linha.
+  const [agent, session] = await Promise.all([
+    supabaseExternal.from('agents').select('workspace_id').eq('id', agentId).maybeSingle(),
+    supabase.auth.getSession(),
+  ]);
+  if (agent.error) throw agent.error;
+  const workspace_id = agent.data?.workspace_id;
+  const user_id = session.data.session?.user.id;
+  if (!workspace_id || !user_id) throw new Error('Agente sem workspace ou sessão expirada');
 
   const rows = requested.map((skill_id) => ({
     agent_id: agentId,
     skill_id,
-    workspace_id: workspaceId,
+    workspace_id,
+    user_id,
   }));
   const { data, error } = await supabaseExternal
     .from('agent_installed_skills')
@@ -181,18 +180,18 @@ export async function bulkInstallSkills(
   const skipped = requested.filter((id) => !installedSet.has(id));
 
   if (installed.length > 0) {
-    // A instalação em si já foi feita. A falha do contador precisa aparecer no
-    // log — antes ela sumia e o número de instalações ficava abaixo do real.
-    await Promise.allSettled(
-      installed.map(async (id) => {
-        const { error: rpcError } = await supabaseExternal.rpc('increment_skill_installs', {
-          p_skill_id: id,
-        });
-        if (rpcError) {
-          logger.warn('increment_skill_installs failed', { error: rpcError.message });
-        }
-      }),
+    const counted = await Promise.allSettled(
+      installed.map((id) => supabaseExternal.rpc('increment_skill_installs', { p_skill_id: id })),
     );
+    // O supabase-js devolve `{ error }` sem rejeitar: sem ler o campo a falha sumia.
+    for (const result of counted) {
+      const failure = result.status === 'rejected' ? result.reason : result.value.error;
+      if (failure) {
+        logger.warn('increment_skill_installs failed', {
+          error: (failure as { message?: string }).message ?? String(failure),
+        });
+      }
+    }
   }
   return { installed, skipped, rejected };
 }

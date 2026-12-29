@@ -4,7 +4,14 @@ import { DEFAULT_AGENT, TABS } from '@/data/agentBuilderData';
 import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { audit } from '@/lib/auditService';
-import { agentToDbRow, dbRowToAgent, generateChangeSummary } from './agentBuilderHelpers';
+import {
+  agentToDbRow,
+  dbRowToAgent,
+  agentFromDraft,
+  agentDraftKey,
+  generateChangeSummary,
+  type AgentDraftStored,
+} from './agentBuilderHelpers';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
 import { getWorkspaceId } from '@/lib/agentService';
@@ -65,6 +72,24 @@ interface AgentBuilderStore {
 }
 
 let autoSaveTimer: number | undefined;
+
+/**
+ * Le e **consome** o rascunho de sessionStorage gravado por "Duplicar como
+ * rascunho". Consumir uma vez evita que recarregar a tela reaplique o conteudo
+ * antigo por cima do que esta no banco, e JSON invalido nao derruba o Builder.
+ */
+function lerRascunhoDoAgente(agentId: string): AgentDraftStored | null {
+  try {
+    const bruto = window.sessionStorage.getItem(agentDraftKey(agentId));
+    if (!bruto) return null;
+    window.sessionStorage.removeItem(agentDraftKey(agentId));
+    const lido = JSON.parse(bruto) as unknown;
+    return lido && typeof lido === 'object' ? (lido as AgentDraftStored) : null;
+  } catch {
+    return null;
+  }
+}
+
 
 export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
   agent: { ...DEFAULT_AGENT },
@@ -146,7 +171,15 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
       .maybeSingle();
 
     if (!error && data) {
-      const agent = dbRowToAgent(data);
+      let agent = dbRowToAgent(data);
+      // "Duplicar como rascunho" grava em sessionStorage e manda o usuario para
+      // ca: sem ler a chave, o botao anunciava "conteudo carregado" e nada carregava.
+      const rascunho = lerRascunhoDoAgente(id);
+      if (rascunho) {
+        agent = agentFromDraft(agent, rascunho);
+        set({ agent, isDirty: true, isLoading: false });
+        return;
+      }
       set({ agent, isDirty: false, isLoading: false });
     } else {
       set({ isLoading: false });

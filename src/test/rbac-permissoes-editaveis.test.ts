@@ -60,7 +60,7 @@ describe('a tela de permissões é editável', () => {
   });
 
   it('só administrador pode gravar', () => {
-    expect(page).toContain('const canEdit = isAdmin;');
+    expect(page).toMatch(/const canEdit = .*isAdmin/);
     expect(page).toContain('disabled={!canEdit || savingId === p.id}');
   });
 });

@@ -1,6 +1,8 @@
 import { useState, lazy, Suspense } from 'react';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+// Barrel de servicos: e o unico ponto que mantem vivo o servico desligado (ADR-009).
+import '@/services';
 
 import {
   Clock,

@@ -9,10 +9,6 @@
  * Zapier Zap Templates, Make Scenarios.
  *
  * Gap 6/10 — automation topic analysis
- *
- * `config.table` só aponta para tabela que existe neste banco. Dado que mora em
- * outro sistema (catálogo, estoque, financeiro…) vai em `config.external_data`:
- * a integração ainda não existe e a tela avisa.
  */
 
 import { rpcCall } from '@/lib/supabaseExtended';
@@ -156,6 +152,99 @@ export async function installTemplate(
   return data as unknown as InstalledTemplate;
 }
 
+export interface InstalacaoResultado {
+  instalacao: InstalledTemplate;
+  workflow_id: string;
+}
+
+/**
+ * Instala o template de catalogo (linha de `automation_templates`) criando de
+ * fato o workflow com as etapas dele.
+ *
+ * `installTemplate` da tela gravava `installed_templates` apontando para um
+ * template que nao existia no catalogo (os cartoes sao `BUILTIN_TEMPLATES`,
+ * que nao tem `id` no banco) e nao criava workflow nenhum: o botao dizia
+ * "instalado" e nada executava. Aqui o template e materializado em
+ * `automation_templates` (pelo slug, sem duplicar) e as etapas viram nos do
+ * grafo do workflow que o motor le.
+ */
+export async function instalarReceita(
+  template: Omit<AutomationTemplate, 'id' | 'installs' | 'rating' | 'created_at' | 'updated_at'>,
+  templateIdExistente?: string,
+): Promise<InstalacaoResultado> {
+  let templateId = templateIdExistente ?? '';
+  if (!templateId) {
+    const { data: existente } = await supabaseExternal
+      .from('automation_templates')
+      .select('id')
+      .eq('slug', template.slug)
+      .maybeSingle();
+    templateId = (existente?.id as string | undefined) ?? '';
+  }
+  if (!templateId) {
+    const { data: criado, error: erroCriacao } = await supabaseExternal
+      .from('automation_templates')
+      .insert({
+        name: template.name,
+        slug: template.slug,
+        description: template.description,
+        long_description: template.long_description ?? '',
+        category: template.category,
+        difficulty: template.difficulty,
+        tags: template.tags,
+        icon: template.icon,
+        color: template.color,
+        trigger_type: template.trigger_type,
+        steps: asJson(template.steps),
+        required_integrations: template.required_integrations,
+        required_credentials: template.required_credentials ?? [],
+        estimated_setup_minutes: template.estimated_setup_minutes,
+        is_active: true,
+      })
+      .select('id')
+      .single();
+    if (erroCriacao) throw erroCriacao;
+    templateId = criado?.id as string;
+  }
+
+  const instalacao = await installTemplate(templateId);
+
+  const { saveWorkflow } = await import('./workflowsService');
+  const nodes = (template.steps ?? []).map((passo, indice) => ({
+    id: `tpl-${template.slug}-${indice}`,
+    type: passo.type,
+    position: { x: 220 * (indice % 4), y: 160 * Math.floor(indice / 4) },
+    data: {
+      label: passo.name,
+      service: passo.service,
+      operation: passo.operation,
+      config: passo.config ?? {},
+      on_error: passo.on_error ?? 'stop',
+    },
+  }));
+  const edges = nodes.slice(1).map((no, indice) => ({
+    id: `e-${nodes[indice].id}-${no.id}`,
+    source: nodes[indice].id,
+    target: no.id,
+  }));
+
+  const workflow = await saveWorkflow({
+    name: template.name,
+    description: template.description,
+    nodes,
+    edges,
+    status: 'draft',
+  });
+
+  const { error: vinculoErro } = await supabaseExternal
+    .from('installed_templates')
+    .update({ workflow_id: workflow.id, status: 'configured' })
+    .eq('id', instalacao.id);
+  if (vinculoErro) throw vinculoErro;
+
+  return { instalacao: { ...instalacao, workflow_id: workflow.id }, workflow_id: workflow.id };
+}
+
 export async function listInstalledTemplates(): Promise<InstalledTemplate[]> {
   const { data, error } = await supabaseExternal
     .from('installed_templates')
@@ -228,7 +317,7 @@ export const BUILTIN_TEMPLATES: Omit<
         type: 'action',
         service: 'supabase',
         operation: 'query',
-        config: { external_data: 'catálogo de produtos', match: 'name' },
+        config: { table: 'products', match: 'name' },
         on_error: 'retry',
       },
       {
@@ -296,7 +385,7 @@ export const BUILTIN_TEMPLATES: Omit<
         type: 'action',
         service: 'supabase',
         operation: 'query',
-        config: { external_data: 'estoque' },
+        config: { table: 'inventory' },
         on_error: 'continue',
       },
       {
@@ -305,7 +394,7 @@ export const BUILTIN_TEMPLATES: Omit<
         type: 'action',
         service: 'supabase',
         operation: 'query',
-        config: { external_data: 'fornecedores', order_by: 'price' },
+        config: { table: 'suppliers', order_by: 'price' },
         on_error: 'retry',
       },
       {
@@ -314,7 +403,7 @@ export const BUILTIN_TEMPLATES: Omit<
         type: 'action',
         service: 'supabase',
         operation: 'insert',
-        config: { external_data: 'pedidos de compra' },
+        config: { table: 'purchase_orders' },
         on_error: 'stop',
       },
       {
@@ -364,7 +453,7 @@ export const BUILTIN_TEMPLATES: Omit<
         type: 'action',
         service: 'supabase',
         operation: 'query',
-        config: { external_data: 'pedidos e clientes' },
+        config: { table: 'orders', join: 'clients' },
         on_error: 'retry',
       },
       {
@@ -491,7 +580,7 @@ export const BUILTIN_TEMPLATES: Omit<
         type: 'action',
         service: 'supabase',
         operation: 'query',
-        config: { external_data: 'contas a pagar', filter: 'today' },
+        config: { table: 'accounts_payable', filter: 'today' },
         on_error: 'retry',
       },
       {
@@ -500,7 +589,7 @@ export const BUILTIN_TEMPLATES: Omit<
         type: 'action',
         service: 'supabase',
         operation: 'query',
-        config: { external_data: 'contas a receber', filter: 'today' },
+        config: { table: 'accounts_receivable', filter: 'today' },
         on_error: 'retry',
       },
       {
