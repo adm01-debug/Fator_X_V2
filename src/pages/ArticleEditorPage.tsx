@@ -28,6 +28,7 @@ import {
   translateArticle,
   markTranslationReviewed,
 } from '@/services/knowledgeManagementService';
+import { StatusBadge } from '@/components/shared/StatusBadge';
 
 const LANGUAGES = [
   { code: 'en', label: 'English' },
@@ -116,7 +117,7 @@ export default function ArticleEditorPage() {
         <h1 className="sr-only">Editar artigo: {title || 'sem título'}</h1>
         <div className="flex items-center gap-2">
           <Badge variant="outline">v{article.current_version}</Badge>
-          <Badge variant={status === 'published' ? 'default' : 'secondary'}>{status}</Badge>
+          <StatusBadge status={status} />
           <Button onClick={handleSave} disabled={saving}>
             <Save className="h-4 w-4 mr-2" />
             {saving ? 'Salvando...' : 'Salvar'}

@@ -49,13 +49,45 @@ const TYPO_MAP = {
   'text-sm': 'text-body-sm',
   'text-base': 'text-body',
   'text-lg': 'text-title-sm',
+  'text-xl': 'text-title',
+  'text-2xl': 'text-title-lg',
+  'text-3xl': 'text-hero',
+  'text-4xl': 'text-hero',
+  'text-5xl': 'text-hero-lg',
+  'text-6xl': 'text-hero-lg',
+  'text-[9px]': 'text-meta',
   'text-[10px]': 'text-meta',
   'text-[11px]': 'text-meta',
+  'text-[12px]': 'text-meta',
+  'text-[13px]': 'text-body-sm',
+  'text-[14px]': 'text-body-sm',
+  'text-[15px]': 'text-body',
+  'text-[16px]': 'text-body-lg',
+  'text-[17px]': 'text-body-lg',
+  'text-[18px]': 'text-title-sm',
+  'text-[20px]': 'text-title',
+  'text-[22px]': 'text-title',
+  'text-[24px]': 'text-title-lg',
+  'text-[26px]': 'text-title-lg',
+  'text-[28px]': 'text-hero',
+  'text-[30px]': 'text-hero',
+  'text-[32px]': 'text-hero',
+  'text-[36px]': 'text-hero',
+  'text-[40px]': 'text-hero-lg',
+  'text-[48px]': 'text-hero-lg',
 };
 const TYPO_REGEX = new RegExp(
-  `(?<![\\w-])((?:[a-z-]+:)*)(text-(?:xs|sm|base|lg|\\[10px\\]|\\[11px\\]))(?![\\w-])`,
+  `(?<![\\w-])((?:[a-z-]+:)*)(text-(?:xs|sm|base|lg|xl|2xl|3xl|4xl|5xl|6xl|\\[(?:9|1\\d|2\\d|3\\d|4\\d|5\\d|6\\d)px\\]))(?![\\w-])`,
   'g',
 );
+
+// ---- Peso de fonte ---------------------------------------------------------
+// `font-black`/`font-extrabold` saem da escala: o teto do sistema ? `font-bold`.
+const WEIGHT_MAP = {
+  'font-black': 'font-bold',
+  'font-extrabold': 'font-bold',
+};
+const WEIGHT_REGEX = /(?<![\w-])((?:[a-z-]+:)*)(font-(?:black|extrabold))(?![a-z-])/g;
 
 // ---- Shadow (elevation) tokens ---------------------------------------------
 // Substitui utilitários Tailwind de sombra padrão pelos tokens `shadow-nexus-*`
@@ -164,6 +196,75 @@ const noHardcodedColors = {
   },
 };
 
+/**
+ * Formas e camadas fora do padr?o: cantos arredondados al?m de `rounded-xl`,
+ * valores `z-[...]` improvisados e dura??o de anima??o longa.
+ */
+const SHAPE_MAP = {
+  'rounded-2xl': 'rounded-xl',
+  'rounded-3xl': 'rounded-xl',
+  'rounded-[4px]': 'rounded-sm',
+  'rounded-[6px]': 'rounded-md',
+  'rounded-[8px]': 'rounded-lg',
+  'rounded-[10px]': 'rounded-lg',
+  'rounded-[12px]': 'rounded-lg',
+  'rounded-[16px]': 'rounded-xl',
+  'rounded-[20px]': 'rounded-xl',
+  'rounded-[24px]': 'rounded-xl',
+  'duration-300': 'duration-200',
+  'duration-500': 'duration-200',
+  'duration-700': 'duration-200',
+  'duration-1000': 'duration-200',
+};
+const SHAPE_REGEX = new RegExp(
+  `(?<![\\w-])((?:[a-z-]+:)*)(rounded-(?:2xl|3xl|\\[(?:\\d+)px\\])|z-\\[\\d+\\]|duration-(?:300|500|700|1000))(?![\\w-])`,
+  'g',
+);
+
+/** @type {import('eslint').Rule.RuleModule} */
+const noAdhocShape = {
+  meta: {
+    type: 'problem',
+    docs: {
+      description:
+        'Pro?be forma e camada ad-hoc (rounded-2xl/3xl, rounded-[Npx], z-[N], duration longa) ? use a escala do design system.',
+    },
+    fixable: 'code',
+    schema: [],
+    messages: {
+      replace: 'Forma ad-hoc "{{from}}" ? use o padr?o "{{to}}".',
+    },
+  },
+  create(context) {
+    const check = (node, raw) => {
+      reportMatches(
+        context,
+        node,
+        raw,
+        SHAPE_REGEX,
+        (m) => {
+          const [, modifiers, cls] = m;
+          if (/^z-\[/.test(cls)) return `${modifiers}z-50`;
+          const token = SHAPE_MAP[cls];
+          return token ? `${modifiers}${token}` : m[0];
+        },
+        (m, replacement) => ({
+          messageId: 'replace',
+          data: { from: m[0], to: replacement },
+        }),
+      );
+    };
+    return {
+      Literal(node) {
+        if (typeof node.value === 'string') check(node, node.value);
+      },
+      TemplateElement(node) {
+        check(node, node.value.raw);
+      },
+    };
+  },
+};
+
 /** @type {import('eslint').Rule.RuleModule} */
 const noAdhocTypography = {
   meta: {
@@ -189,6 +290,20 @@ const noAdhocTypography = {
         (m) => {
           const [, modifiers, cls] = m;
           return `${modifiers}${TYPO_MAP[cls]}`;
+        },
+        (m, replacement) => ({
+          messageId: 'replace',
+          data: { from: m[0], to: replacement },
+        }),
+      );
+      reportMatches(
+        context,
+        node,
+        raw,
+        WEIGHT_REGEX,
+        (m) => {
+          const [, modifiers, cls] = m;
+          return `${modifiers}${WEIGHT_MAP[cls]}`;
         },
         (m, replacement) => ({
           messageId: 'replace',
@@ -370,5 +485,6 @@ export default {
     'no-dead-button': noDeadButton,
     'no-adhoc-typography': noAdhocTypography,
     'no-adhoc-shadows': noAdhocShadows,
+    'no-adhoc-shape': noAdhocShape,
   },
 };
