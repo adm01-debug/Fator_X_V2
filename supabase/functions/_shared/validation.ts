@@ -8,7 +8,6 @@ import {
   type ValidationFieldIssue,
 } from './cors.ts';
 import {
-  CHAVE_DESCONTINUADAS,
   descontinuadasDoContrato,
   marcarDescontinuada,
   type MapaDescontinuadas,
