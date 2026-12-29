@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b1bafe062b7403574f68e68473befdb38eb583fe",
+  "commit": "5d4d13eb4c236597348ebfe891b28fb01ceb51bc",
   "branch": "main",
-  "data_commit": "2026-12-28T22:21:53Z",
+  "data_commit": "2026-12-29T03:29:06-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "5d4d13e",
+    "data": "2026-12-29",
+    "assunto": "fix(workflow-engine): resgata motor de workflows que nao executava (#702)"
+   },
    {
     "sha": "b1bafe0",
     "data": "2026-12-28",
@@ -126,22 +131,17 @@
     "sha": "c2ff49c",
     "data": "2026-12-22",
     "assunto": "chore(deps): sonner v2 e lucide-react v1 (resgate de bumps major orfaos) (#612)"
-   },
-   {
-    "sha": "7a249e8",
-    "data": "2026-12-22",
-    "assunto": "chore(deps)(deps): bump @supabase/supabase-js (#575)"
    }
   ],
-  "arquivos_mudados_7d": 600,
+  "arquivos_mudados_7d": 575,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 64
+    "mudancas": 60
    },
    {
     "pasta": "src/components/agents",
-    "mudancas": 48
+    "mudancas": 47
    },
    {
     "pasta": "src/components/super-cerebro",
@@ -161,7 +161,7 @@
    },
    {
     "pasta": "src/components/security",
-    "mudancas": 26
+    "mudancas": 22
    },
    {
     "pasta": "src/components/workflows",
@@ -176,10 +176,6 @@
     "mudancas": 20
    },
    {
-    "pasta": "supabase/functions/llm-gateway",
-    "mudancas": 18
-   },
-   {
     "pasta": "docs/migration/MATRIZ_EDGE_TABELA.md",
     "mudancas": 17
    },
@@ -192,14 +188,18 @@
     "mudancas": 17
    },
    {
-    "pasta": "src/integrations/supabase",
-    "mudancas": 16
+    "pasta": "supabase/functions/llm-gateway",
+    "mudancas": 17
+   },
+   {
+    "pasta": "src/components/skills",
+    "mudancas": 15
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 65
+    "mudancas": 66
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -290,18 +290,18 @@
     "mudancas": 8
    },
    {
-    "arquivo": ".env.example",
-    "mudancas": 7
+    "arquivo": "supabase/functions/workflow-engine-v2/index.ts",
+    "mudancas": 8
    },
    {
-    "arquivo": "docs/agentes/deploy.md",
+    "arquivo": ".env.example",
     "mudancas": 7
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 259
+    "commits": 235
    },
    {
     "autor": "dependabot[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2592,
-  "arquivos_codigo": 1830,
-  "linhas_codigo": 393189,
+  "arquivos_total": 2593,
+  "arquivos_codigo": 1831,
+  "linhas_codigo": 393478,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 307,
   "migrations": 452,
   "cron_jobs": 48,
-  "testes": 510,
+  "testes": 511,
   "workflows": 16,
   "scripts": 67,
   "docs_md": 201
@@ -579,8 +579,8 @@
    "linhas": 1948
   },
   "src/test": {
-   "arquivos": 435,
-   "linhas": 53126
+   "arquivos": 436,
+   "linhas": 53347
   },
   "src/tests": {
    "arquivos": 2,
@@ -592,7 +592,7 @@
   },
   "supabase/functions": {
    "arquivos": 160,
-   "linhas": 44087
+   "linhas": 44155
   },
   "tailwind.config.ts": {
    "arquivos": 1,

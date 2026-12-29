@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b1bafe062b` · branch `main` · 2026-12-28 22:28 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5d4d13eb4c` · branch `main` · 2026-12-29 06:30 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1201,7 +1201,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `eval_dataset` | escreve | `supabase/functions/global-search/index.ts` |
 | `type` | `evaluation` | compara, escreve | `src/components/shared/NotificationsDrawer.tsx` |
 | `type` | `event_callback` | compara, escreve | `supabase/functions/slack-events-webhook/index.ts`<br>`supabase/functions/test-runner/contract_test.ts`<br>`supabase/functions/test-runner/versioning_contract_test.ts` |
-| `type` | `executor` | escreve | `src/components/workflows/WorkflowCanvasTab.tsx`<br>`src/pages/WorkflowsPage.tsx` |
+| `type` | `executor` | compara, escreve | `src/components/workflows/WorkflowCanvasTab.tsx`<br>`src/pages/WorkflowsPage.tsx`<br>`supabase/functions/workflow-engine-v2/index.ts` |
 | `type` | `exists` | compara | `src/services/agentHandoffService.ts` |
 | `type` | `file` | escreve | `src/components/agents/detail/AgentSandboxTab.tsx` |
 | `type` | `final` | compara | `src/pages/ComputerUsePage.tsx`<br>`src/stores/oracleStore.ts` |
@@ -4029,7 +4029,7 @@ _nenhum item encontrado_
 | Falha ao exportar a trilha: ${(e as Error).message} | `src/components/security/AuditLogSection.tsx` |
 | Digite um texto para testar | `src/components/security/GuardrailPolicies.tsx` |
 | Nome é obrigatório | `src/components/security/GuardrailPolicies.tsx` |
-| … +683 linhas — lista completa em `context.json` | |
+| … +685 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4071,7 +4071,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4620 testes em 463 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4629 testes em 464 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4244,6 +4244,7 @@ _nenhum item encontrado_
 | `src/test/supabase-mock-simulation.test.ts` | 9 | createSupabaseMock — simulação combinatória · resolve todas as ${VERBS.length * FILTERS.length * MODIFIERS.length * TERMINATORS.length} combinações de cadeia sem TypeError · propaga erro em todas as combinações verbo × terminador · isola resultados por tabela, com fallback para o padrão … |
 | `src/test/template-canvas-preview.test.tsx` | 9 | TemplateCanvasPreview · renders an SVG with the right viewBox dimensions · renders one rect per node · renders one path per valid edge … |
 | `src/test/template-skill-registry.test.ts` | 9 | templateSkillRegistry · converte todos os templates para o formato do registry · resolve o id original do template a partir do id virtual · mapeia cada template para um departamento conhecido … |
+| `src/test/workflow-engine-execucao.test.ts` | 9 | workflow-engine-v2: histórico da execução · executa as etapas do formulário e grava workspace, usuário, custo e conclusão · recusa do llm-gateway marca a execução como falha, sem etapa vazia · não executa nada quando o registro da execução é recusado … |
 | `e2e/navigation.spec.ts` | 8 | Navigation & Routing · auth page renders login form · protected routes redirect unauthenticated users · 404 page renders for unknown routes … |
 | `src/test/approval-service.test.ts` | 8 | approvalService · listPendingApprovals · propaga o erro do banco em vez de devolver lista vazia · devolve as execuções aguardando aprovação … |
 | `src/test/architecture-components-orphans.test.ts` | 8 | architecture — componente sem consumidor nao cresce · a medicao viu candidatos (se der zero, o guard virou decoracao) · orfaos de grau 1 ficam exatamente no baseline · nenhum componente e orfao por transicao (cadeia de codigo morto) … |
@@ -4374,8 +4375,7 @@ _nenhum item encontrado_
 | `supabase/functions/_shared/alternation.test.ts` | 6 | colapsa runs consecutivos de user · mantém alternation válida intacta · remove leading assistant e trailing assistant · descarta vazios e system fica no topo … |
 | `e2e/visual.spec.ts` | 5 | Visual regression — public screens · auth page — desktop 1280x720 · auth page — mobile 375x667 · auth page — signup variant … |
 | `src/test/a2a-card-inquilino.test.ts` | 5 | a2a-server — Agent Card por workspace · não lista agente nenhum %s · lista só os agentes do workspace do membro · agent_id de outro workspace não devolve o agente … |
-| `src/test/account-lockout.test.ts` | 5 | accountLockoutService · lista bloqueios pela RPC com guard de administrador · propaga erro em vez de devolver lista vazia · libera o bloqueio pelo id … |
-| … +163 linhas — lista completa em `context.json` | | |
+| … +164 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

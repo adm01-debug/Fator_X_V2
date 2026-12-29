@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b1bafe062b` · branch `main` · 2026-12-28 22:28 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5d4d13eb4c` · branch `main` · 2026-12-29 06:30 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -354,7 +354,7 @@ _nenhum item encontrado_
 | status | valor `Inactive` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/pages/ObservabilityOTelPage.tsx` |
 | status | valor `todos` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/PostmortemsPage.tsx`<br>`compara:src/services/skillReclassificationReviewService.ts`<br>`escreve:src/pages/PostmortemsPage.tsx` |
 | status | valor `Aviso` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/pages/SettingsPage.tsx` |
-| status | valor `awaiting_approval` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/workflow-engine-v2/index.ts`<br>`filtra:src/services/approvalService.ts` |
+| status | valor `awaiting_approval` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/workflow-engine-v2/index.ts`<br>`filtra:src/services/approvalService.ts`<br>`filtra:supabase/functions/workflow-engine-v2/index.ts` |
 | status | valor `no_budget` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/services/billingService.ts` |
 | status | valor `misconfigured` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/services/openclawDeployService.ts` |
 | status | valor `number` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/services/skillEnrichmentService.ts`<br>`compara:src/services/skillReclassificationService.ts` |

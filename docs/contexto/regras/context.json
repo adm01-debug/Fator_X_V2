@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b1bafe062b7403574f68e68473befdb38eb583fe",
+  "sha": "5d4d13eb4c236597348ebfe891b28fb01ceb51bc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-28 22:28 UTC",
-  "files_total": 2600,
-  "code_files": 2286,
-  "code_lines": 446372
+  "generated_at": "2026-12-29 06:30 UTC",
+  "files_total": 2601,
+  "code_files": 2287,
+  "code_lines": 446661
  },
  "version": "1.3.2",
- "facts_hash": "64eeb92cca080415",
+ "facts_hash": "15e2f197469e202f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -286,7 +286,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 929,
+   ".ts": 930,
    ".tsx": 801,
    ".sql": 457,
    ".mjs": 87,
@@ -67397,6 +67397,8 @@
     "doc": "",
     "errors": [
      "Cycle limit reached at ",
+     "Etapa ",
+     "Não foi possível gravar o histórico da execução",
      "Webhook delivery failed: ${webhookResult.error}"
     ],
     "side_effects": [
@@ -71172,8 +71174,8 @@
   },
   {
    "module": "src/test",
-   "files": 435,
-   "lines": 53126,
+   "files": 436,
+   "lines": 53347,
    "tables": [
     "chunks",
     "documents",
@@ -71372,7 +71374,7 @@
   {
    "module": "supabase/functions",
    "files": 160,
-   "lines": 44087,
+   "lines": 44155,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -84523,6 +84525,14 @@
    {
     "file": "supabase/functions/workflow-engine-v2/index.ts",
     "msg": "Cycle limit reached at "
+   },
+   {
+    "file": "supabase/functions/workflow-engine-v2/index.ts",
+    "msg": "Etapa "
+   },
+   {
+    "file": "supabase/functions/workflow-engine-v2/index.ts",
+    "msg": "Não foi possível gravar o histórico da execução"
    },
    {
     "file": "supabase/functions/workflow-engine-v2/index.ts",
@@ -114417,6 +114427,12 @@
    },
    {
     "file": "supabase/functions/workflow-engine-v2/index.ts",
+    "field": "status",
+    "value": "failed",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/workflow-engine-v2/index.ts",
     "field": "role",
     "value": "system",
     "kind": "escreve"
@@ -114449,12 +114465,6 @@
     "file": "supabase/functions/workflow-engine-v2/index.ts",
     "field": "status",
     "value": "completed",
-    "kind": "escreve"
-   },
-   {
-    "file": "supabase/functions/workflow-engine-v2/index.ts",
-    "field": "status",
-    "value": "failed",
     "kind": "escreve"
    },
    {
@@ -114485,6 +114495,12 @@
     "file": "supabase/functions/workflow-engine-v2/index.ts",
     "field": "type",
     "value": "llm_call",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/workflow-engine-v2/index.ts",
+    "field": "type",
+    "value": "executor",
     "kind": "compara"
    },
    {
@@ -114534,6 +114550,12 @@
     "field": "type",
     "value": "conditional",
     "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/workflow-engine-v2/index.ts",
+    "field": "status",
+    "value": "awaiting_approval",
+    "kind": "filtra"
    },
    {
     "file": "supabase/migrations/20260408140000_bitrix24_webhook_routing.sql",
@@ -134728,6 +134750,42 @@
     "name": "WorkflowCheckpoint status type accepts all valid values"
    },
    {
+    "file": "src/test/workflow-engine-execucao.test.ts",
+    "name": "workflow-engine-v2: histórico da execução"
+   },
+   {
+    "file": "src/test/workflow-engine-execucao.test.ts",
+    "name": "executa as etapas do formulário e grava workspace, usuário, custo e conclusão"
+   },
+   {
+    "file": "src/test/workflow-engine-execucao.test.ts",
+    "name": "recusa do llm-gateway marca a execução como falha, sem etapa vazia"
+   },
+   {
+    "file": "src/test/workflow-engine-execucao.test.ts",
+    "name": "não executa nada quando o registro da execução é recusado"
+   },
+   {
+    "file": "src/test/workflow-engine-execucao.test.ts",
+    "name": "workflow-engine-v2: aprovação humana"
+   },
+   {
+    "file": "src/test/workflow-engine-execucao.test.ts",
+    "name": "aprovar passa do portão, roda o restante e soma ao que já tinha rodado"
+   },
+   {
+    "file": "src/test/workflow-engine-execucao.test.ts",
+    "name": "no streaming a pausa não é sobrescrita por "
+   },
+   {
+    "file": "src/test/workflow-engine-execucao.test.ts",
+    "name": "execução rejeitada não é retomada"
+   },
+   {
+    "file": "src/test/workflow-engine-execucao.test.ts",
+    "name": "com o CHECK atual da produção a pausa falha e a execução fica "
+   },
+   {
     "file": "src/test/workflow-nodes.test.ts",
     "name": "Workflow Node Types"
    },
@@ -152567,6 +152625,7 @@
       "escreve:src/components/workflows/WorkflowCanvasTab.tsx"
      ],
      "executor": [
+      "compara:supabase/functions/workflow-engine-v2/index.ts",
       "escreve:src/components/workflows/WorkflowCanvasTab.tsx",
       "escreve:src/pages/WorkflowsPage.tsx"
      ],
@@ -153942,7 +154001,8 @@
      ],
      "awaiting_approval": [
       "escreve:supabase/functions/workflow-engine-v2/index.ts",
-      "filtra:src/services/approvalService.ts"
+      "filtra:src/services/approvalService.ts",
+      "filtra:supabase/functions/workflow-engine-v2/index.ts"
      ],
      "indisponivel": [
       "escreve:src/services/autoFactsService.ts"
@@ -168628,7 +168688,8 @@
     "msg": "valor `awaiting_approval` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "escreve:supabase/functions/workflow-engine-v2/index.ts",
-     "filtra:src/services/approvalService.ts"
+     "filtra:src/services/approvalService.ts",
+     "filtra:supabase/functions/workflow-engine-v2/index.ts"
     ]
    },
    {
@@ -216553,6 +216614,26 @@
     "WorkflowCheckpoint status type accepts all valid values"
    ]
   },
+  "src/test/workflow-engine-execucao.test.ts": {
+   "path": "src/test/workflow-engine-execucao.test.ts",
+   "lines": 221,
+   "is_test": true,
+   "errors": [
+    "Budget exceeded"
+   ],
+   "doc": "`workflow-engine-v2` contra um banco em memória com as regras de `workflow_runs`: colunas, RLS de insert (workspace + usuário) e o CHECK de status.",
+   "tests": [
+    "workflow-engine-v2: histórico da execução",
+    "executa as etapas do formulário e grava workspace, usuário, custo e conclusão",
+    "recusa do llm-gateway marca a execução como falha, sem etapa vazia",
+    "não executa nada quando o registro da execução é recusado",
+    "workflow-engine-v2: aprovação humana",
+    "aprovar passa do portão, roda o restante e soma ao que já tinha rodado",
+    "no streaming a pausa não é sobrescrita por ",
+    "execução rejeitada não é retomada",
+    "com o CHECK atual da produção a pausa falha e a execução fica "
+   ]
+  },
   "src/test/workflow-nodes.test.ts": {
    "path": "src/test/workflow-nodes.test.ts",
    "lines": 29,
@@ -226729,7 +226810,7 @@
   },
   "supabase/functions/workflow-engine-v2/index.ts": {
    "path": "supabase/functions/workflow-engine-v2/index.ts",
-   "lines": 536,
+   "lines": 604,
    "tables": [
     {
      "table": "workflows",
@@ -226745,7 +226826,7 @@
     },
     {
      "table": "workflow_runs",
-     "op": "update"
+     "op": "select,update"
     },
     {
      "table": "workflow_runs",
@@ -226784,7 +226865,8 @@
      "workflow_id"
     ],
     "workflow_runs": [
-     "id"
+     "id",
+     "status"
     ]
    },
    "external_urls": [
@@ -226797,6 +226879,8 @@
    ],
    "errors": [
     "Cycle limit reached at ",
+    "Etapa ",
+    "Não foi possível gravar o histórico da execução",
     "Webhook delivery failed: ${webhookResult.error}"
    ],
    "params": [
@@ -226831,6 +226915,11 @@
      "kind": "escreve"
     },
     {
+     "field": "status",
+     "value": "failed",
+     "kind": "escreve"
+    },
+    {
      "field": "role",
      "value": "system",
      "kind": "escreve"
@@ -226858,11 +226947,6 @@
     {
      "field": "status",
      "value": "completed",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "failed",
      "kind": "escreve"
     },
     {
@@ -226888,6 +226972,11 @@
     {
      "field": "type",
      "value": "llm_call",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "executor",
      "kind": "compara"
     },
     {
@@ -226929,6 +227018,11 @@
      "field": "type",
      "value": "conditional",
      "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "awaiting_approval",
+     "kind": "filtra"
     }
    ],
    "temporal": [
@@ -229770,10 +229864,21 @@
   }
  },
  "git": {
-  "sha": "b1bafe062b7403574f68e68473befdb38eb583fe",
+  "sha": "5d4d13eb4c236597348ebfe891b28fb01ceb51bc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "5d4d13e",
+    "date": "2026-12-29",
+    "author": "adm01-debug",
+    "subject": "fix(workflow-engine): resgata motor de workflows que nao executava (#702)",
+    "files": [
+     "src/test/workflow-engine-execucao.test.ts",
+     "supabase/deployment-manifest.json",
+     "supabase/functions/workflow-engine-v2/index.ts"
+    ]
+   },
    {
     "sha": "b1bafe0",
     "date": "2026-12-28",
@@ -230791,42 +230896,6 @@
      "supabase/functions/widget-proxy/index.ts",
      "supabase/functions/workflow-engine-v2/index.ts"
     ]
-   },
-   {
-    "sha": "92de958",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "feat(ia): o chat das edges passa da OpenRouter para o DeepSeek Flash (#584)",
-    "files": [
-     ".env.example",
-     ".prettierignore",
-     "docs/agentes/integracoes.md",
-     "src/lib/llm-price-table.generated.ts",
-     "src/test/consumo-llm-fora-do-gateway.test.ts",
-     "src/test/pricing-tabela-unica.test.ts",
-     "src/test/provedor-ia-deepseek.test.ts",
-     "src/test/skill-describe-llm-orcamento.test.ts",
-     "supabase/deployment-manifest.json",
-     "supabase/functions/_shared/ai-provider.ts",
-     "supabase/functions/agent-conversational-builder/index.ts",
-     "supabase/functions/agent-eval-runner/index.ts",
-     "supabase/functions/agent-workflow-runner/index.ts",
-     "supabase/functions/browser-agent-run/index.ts",
-     "supabase/functions/code-interpreter-execute/index.ts",
-     "supabase/functions/crm-enrich/index.ts",
-     "supabase/functions/global-search/index.ts",
-     "supabase/functions/graph-execute/index.ts",
-     "supabase/functions/kb-translate-article/index.ts",
-     "supabase/functions/llm-gateway/index.ts",
-     "supabase/functions/llm-gateway/providers/openai.ts",
-     "supabase/functions/notebook-podcast-generate/index.ts",
-     "supabase/functions/skill-classify-llm/index.ts",
-     "supabase/functions/skill-describe-llm/index.ts",
-     "supabase/functions/visual-search/index.ts",
-     "supabase/functions/voice-synthesize/index.ts",
-     "supabase/functions/voice-transcribe/index.ts",
-     "supabase/functions/widget-proxy/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -230851,16 +230920,12 @@
     4
    ],
    [
-    "supabase/functions/agent-eval-runner/index.ts",
-    4
-   ],
-   [
     "supabase/functions/agent-invoke/index.ts",
     4
    ],
    [
-    "supabase/functions/notebook-podcast-generate/index.ts",
-    4
+    "supabase/functions/workflow-engine-v2/index.ts",
+    3
    ],
    [
     "docs/migration/MATRIZ_EDGE_TABELA.md",
@@ -230872,10 +230937,6 @@
    ],
    [
     "src/components/automation/CredentialVaultPanel.tsx",
-    3
-   ],
-   [
-    "src/lib/llm-price-table.generated.ts",
     3
    ],
    [
@@ -230891,15 +230952,11 @@
     3
    ],
    [
-    "supabase/functions/_shared/ai-provider.ts",
-    3
-   ],
-   [
     "supabase/functions/a2a-server/index.ts",
     3
    ],
    [
-    "supabase/functions/agent-workflow-runner/index.ts",
+    "supabase/functions/agent-eval-runner/index.ts",
     3
    ],
    [
@@ -230908,6 +230965,18 @@
    ],
    [
     "supabase/functions/cron-executor/index.ts",
+    3
+   ],
+   [
+    "supabase/functions/dr-orchestrator/index.ts",
+    3
+   ],
+   [
+    "supabase/functions/eval-judge/index.ts",
+    3
+   ],
+   [
+    "supabase/functions/incident-orchestrator/index.ts",
     3
    ]
   ]
