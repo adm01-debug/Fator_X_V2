@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "df68a4d0f4653e0da7dbc292110fa29d9b14d0d0",
+  "sha": "8638c92e37d7263386867657299e5c57527b9015",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-29 07:08 UTC",
-  "files_total": 2601,
-  "code_files": 2287,
-  "code_lines": 446670
+  "generated_at": "2026-12-29 07:38 UTC",
+  "files_total": 2606,
+  "code_files": 2292,
+  "code_lines": 447215
  },
  "version": "1.3.2",
- "facts_hash": "8952dadca5796318",
+ "facts_hash": "0f35e72cf8c43eca",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -286,7 +286,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 930,
+   ".ts": 935,
    ".tsx": 801,
    ".sql": 457,
    ".mjs": 87,
@@ -71174,8 +71174,8 @@
   },
   {
    "module": "src/test",
-   "files": 436,
-   "lines": 53347,
+   "files": 441,
+   "lines": 53840,
    "tables": [
     "chunks",
     "documents",
@@ -71312,6 +71312,7 @@
     "src/test/chat-message-bubble.test.tsx",
     "src/test/chat-thread-service.test.ts",
     "src/test/cobertura-embedding-sem-cron.test.ts",
+    "src/test/code-interpreter-idempotencia.test.ts",
     "src/test/code-interpreter-workspace.test.ts",
     "src/test/cofre-credencial-com-dono.test.ts",
     "src/test/colunas-tipadas.test.ts",
@@ -71321,8 +71322,7 @@
     "src/test/consumo-llm-fora-do-gateway.test.ts",
     "src/test/context-tiers-lotes.test.ts",
     "src/test/context-tiers.test.ts",
-    "src/test/cors-dev-em-producao-contrato.test.ts",
-    "src/test/cors-sem-curinga-subdominio.test.ts"
+    "src/test/cors-dev-em-producao-contrato.test.ts"
    ]
   },
   {
@@ -71374,7 +71374,7 @@
   {
    "module": "supabase/functions",
    "files": 160,
-   "lines": 44155,
+   "lines": 44207,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -74754,6 +74754,7 @@
    "api_keys": [
     "agent_id",
     "created_at",
+    "expires_at",
     "id",
     "is_active",
     "key_hash",
@@ -75881,6 +75882,7 @@
     "id",
     "message_id",
     "provider",
+    "signature_valid",
     "workspace_id"
    ],
    "workflow_checkpoints": [
@@ -114361,6 +114363,12 @@
    },
    {
     "file": "supabase/functions/whatsapp-webhook/index.ts",
+    "field": "routing_status",
+    "value": "invalid_signature",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/whatsapp-webhook/index.ts",
     "field": "status",
     "value": "sending",
     "kind": "escreve"
@@ -119994,6 +120002,14 @@
     "name": "só devolve source_url que abre como link"
    },
    {
+    "file": "src/test/busca-score-link.test.ts",
+    "name": "semantic-search — cache"
+   },
+   {
+    "file": "src/test/busca-score-link.test.ts",
+    "name": "a mesma busca de outro usuário não recebe os trechos guardados do primeiro"
+   },
+   {
     "file": "src/test/busca-vetorial-real.test.tsx",
     "name": "VectorSearchResults — busca de verdade, não maquete"
    },
@@ -120500,6 +120516,14 @@
    {
     "file": "src/test/cobertura-embedding-sem-cron.test.ts",
     "name": "os três estados de carregamento continuam na tela"
+   },
+   {
+    "file": "src/test/code-interpreter-idempotencia.test.ts",
+    "name": "code-interpreter-execute com Idempotency-Key"
+   },
+   {
+    "file": "src/test/code-interpreter-idempotencia.test.ts",
+    "name": "o replay devolve a resposta guardada sem executar de novo"
    },
    {
     "file": "src/test/code-interpreter-workspace.test.ts",
@@ -123102,6 +123126,18 @@
     "name": "nenhuma tela chama ação que a edge não trata"
    },
    {
+    "file": "src/test/edge-chave-api-validade.test.ts",
+    "name": "validateApiKey: validade"
+   },
+   {
+    "file": "src/test/edge-chave-api-validade.test.ts",
+    "name": "aceita chave sem data de expiração"
+   },
+   {
+    "file": "src/test/edge-chave-api-validade.test.ts",
+    "name": "aceita chave com expiração futura"
+   },
+   {
     "file": "src/test/edge-datahub-body-schema.test.ts",
     "name": "datahub-query: schema do body"
    },
@@ -123320,6 +123356,18 @@
    {
     "file": "src/test/edge-symbol-guard.test.ts",
     "name": "não usa helper compartilhado sem import nem definição local"
+   },
+   {
+    "file": "src/test/edge-whatsapp-assinatura-invalida.test.ts",
+    "name": "whatsapp-webhook: assinatura"
+   },
+   {
+    "file": "src/test/edge-whatsapp-assinatura-invalida.test.ts",
+    "name": "recusa com 401 e grava só o registro da recusa"
+   },
+   {
+    "file": "src/test/edge-whatsapp-assinatura-invalida.test.ts",
+    "name": "deduplica só contra evento com assinatura válida"
    },
    {
     "file": "src/test/edge-zod-record-arity.test.ts",
@@ -126388,6 +126436,18 @@
    {
     "file": "src/test/notebook-podcast-corpus.test.ts",
     "name": "erro em %s não vira notebook vazio"
+   },
+   {
+    "file": "src/test/notebook-podcast-gravacao.test.ts",
+    "name": "notebook-podcast-generate"
+   },
+   {
+    "file": "src/test/notebook-podcast-gravacao.test.ts",
+    "name": "grava o autor no insert, como a policy de insert exige"
+   },
+   {
+    "file": "src/test/notebook-podcast-gravacao.test.ts",
+    "name": "pede o áudio em MP3 pelo parâmetro documentado"
    },
    {
     "file": "src/test/notebook-search-service.test.ts",
@@ -134200,6 +134260,18 @@
    {
     "file": "src/test/vision-contract.test.ts",
     "name": "recusa chamada sem imagem"
+   },
+   {
+    "file": "src/test/visual-search-busca-interna.test.ts",
+    "name": "visual-search → semantic-search"
+   },
+   {
+    "file": "src/test/visual-search-busca-interna.test.ts",
+    "name": "busca com o token de quem chamou e devolve os trechos"
+   },
+   {
+    "file": "src/test/visual-search-busca-interna.test.ts",
+    "name": "busca interna com %i vira erro, não lista vazia"
    },
    {
     "file": "src/test/voice-agents-service.test.ts",
@@ -154396,6 +154468,9 @@
      "failed": [
       "escreve:supabase/functions/crm-event-dispatch/index.ts",
       "filtra:src/components/deployments/WhatsAppInboxPanel.tsx"
+     ],
+     "invalid_signature": [
+      "escreve:supabase/functions/whatsapp-webhook/index.ts"
      ]
     },
     "embedding_status": {
@@ -158954,6 +159029,7 @@
    "src/test/slack-dlq-discard-permissao.test.ts",
    "src/test/test-runner-dataset-e-persistencia.test.ts",
    "src/test/upload-sem-upsert.test.ts",
+   "src/test/visual-search-busca-interna.test.ts",
    "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/breakerEvents.ts",
    "supabase/functions/_shared/callerIdentity.ts",
@@ -158971,6 +159047,7 @@
    "supabase/functions/agent-eval-runner/index.ts",
    "supabase/functions/agent-workflow-runner/index.ts",
    "supabase/functions/automation-pipeline/index.ts",
+   "supabase/functions/code-interpreter-execute/index.ts",
    "supabase/functions/computer-use-execute/index.ts",
    "supabase/functions/cost-calculator/index.ts",
    "supabase/functions/crm-bitrix-sync/index.ts",
@@ -209125,13 +209202,15 @@
   },
   "src/test/busca-score-link.test.ts": {
    "path": "src/test/busca-score-link.test.ts",
-   "lines": 117,
+   "lines": 132,
    "is_test": true,
    "doc": "O fallback textual da `semantic-search` conta ocorrências e passava de 1 (a tela mostrava \"Score: 300%\"), e o upload grava em `documents.source_url` o caminho do Storage, que o \"Abrir origem\" abria como link relativo e caía em 404. Roda o handler real com os imports do Deno e o banco simulados.",
    "tests": [
     "semantic-search — score e origem",
     "limita o score a 1 sem perder a ordem",
-    "só devolve source_url que abre como link"
+    "só devolve source_url que abre como link",
+    "semantic-search — cache",
+    "a mesma busca de outro usuário não recebe os trechos guardados do primeiro"
    ]
   },
   "src/test/busca-vetorial-real.test.tsx": {
@@ -209409,6 +209488,16 @@
     "os três estados de carregamento continuam na tela"
    ],
    "uses_service_role": true
+  },
+  "src/test/code-interpreter-idempotencia.test.ts": {
+   "path": "src/test/code-interpreter-idempotencia.test.ts",
+   "lines": 98,
+   "is_test": true,
+   "doc": "L07-106 — a chave de idempotência era gravada com o client do usuário, a RLS recusava (linha sem user_id/workspace_id) e o replay executava o código de novo.",
+   "tests": [
+    "code-interpreter-execute com Idempotency-Key",
+    "o replay devolve a resposta guardada sem executar de novo"
+   ]
   },
   "src/test/code-interpreter-workspace.test.ts": {
    "path": "src/test/code-interpreter-workspace.test.ts",
@@ -210614,6 +210703,37 @@
     "invoke("
    ]
   },
+  "src/test/edge-chave-api-validade.test.ts": {
+   "path": "src/test/edge-chave-api-validade.test.ts",
+   "lines": 66,
+   "is_test": true,
+   "params": [
+    {
+     "name": "MODULO",
+     "value": "'../../supabase/functions/_shared/auth'"
+    },
+    {
+     "name": "CHAVE",
+     "value": "'nxs_teste'"
+    }
+   ],
+   "rule_comments": [
+    "Caminho em variável: o `tsc` do front não deve seguir o import para dentro do módulo Deno."
+   ],
+   "doc": "`validateApiKey` (`supabase/functions/_shared/auth.ts`) recusa chave vencida. Só as dependências remotas do módulo Deno são trocadas; a função testada é a real.",
+   "calc_fns": [
+    {
+     "name": "validar",
+     "params": "expiresAt: string | null",
+     "body": "banco.linha = { workspace_id: 'w1', agent_id: null, key_hash: hash, expires_at: expiresAt }; return validateApiKey(new Request('https://x.test', { headers: { 'x-api-key': CHAVE } }));"
+    }
+   ],
+   "tests": [
+    "validateApiKey: validade",
+    "aceita chave sem data de expiração",
+    "aceita chave com expiração futura"
+   ]
+  },
   "src/test/edge-datahub-body-schema.test.ts": {
    "path": "src/test/edge-datahub-body-schema.test.ts",
    "lines": 45,
@@ -210780,6 +210900,26 @@
     "Edge Functions — símbolos compartilhados",
     "varre um conjunto representativo de arquivos",
     "não usa helper compartilhado sem import nem definição local"
+   ]
+  },
+  "src/test/edge-whatsapp-assinatura-invalida.test.ts": {
+   "path": "src/test/edge-whatsapp-assinatura-invalida.test.ts",
+   "lines": 113,
+   "is_test": true,
+   "params": [
+    {
+     "name": "MODULO",
+     "value": "'../../supabase/functions/whatsapp-webhook/index'"
+    }
+   ],
+   "rule_comments": [
+    "Caminho em variável: o `tsc` do front não deve seguir o import para dentro do módulo Deno."
+   ],
+   "doc": "`whatsapp-webhook` é público (`verify_jwt = false`). Sem assinatura válida nada do corpo vai para o banco, e só evento assinado conta para a deduplicação. Roda o handler real; só as dependências do módulo Deno são trocadas.",
+   "tests": [
+    "whatsapp-webhook: assinatura",
+    "recusa com 401 e grava só o registro da recusa",
+    "deduplica só contra evento com assinatura válida"
    ]
   },
   "src/test/edge-zod-record-arity.test.ts": {
@@ -212451,6 +212591,30 @@
     "um documento grande não expulsa os outros",
     "ignora documento de outro notebook apontado pela ingestão",
     "erro em %s não vira notebook vazio"
+   ]
+  },
+  "src/test/notebook-podcast-gravacao.test.ts": {
+   "path": "src/test/notebook-podcast-gravacao.test.ts",
+   "lines": 117,
+   "is_test": true,
+   "errors": [
+    "import sem simulação: ${nome}"
+   ],
+   "params": [
+    {
+     "name": "USER",
+     "value": "'11111111-1111-4111-8111-111111111111'"
+    },
+    {
+     "name": "NOTEBOOK",
+     "value": "'44444444-4444-4444-8444-444444444444'"
+    }
+   ],
+   "doc": "O insert do podcast passa pela RLS (`user_id = auth.uid()` para quem não é admin), e o `/audio/speech` da OpenRouter só devolve MP3 quando o corpo pede `response_format`. Roda o handler real: o Vite não resolve `npm:` e `https:`, então o fonte é transpilado e os imports, o banco e a rede entram simu …",
+   "tests": [
+    "notebook-podcast-generate",
+    "grava o autor no insert, como a policy de insert exige",
+    "pede o áudio em MP3 pelo parâmetro documentado"
    ]
   },
   "src/test/notebook-search-service.test.ts": {
@@ -216310,6 +216474,21 @@
     "invoke("
    ]
   },
+  "src/test/visual-search-busca-interna.test.ts": {
+   "path": "src/test/visual-search-busca-interna.test.ts",
+   "lines": 84,
+   "is_test": true,
+   "errors": [
+    "Unauthorized"
+   ],
+   "doc": "L07-051 — a busca visual chamava o `semantic-search` com a chave de serviço, que ele recusa (401), e respondia 200 com a lista vazia.",
+   "tests": [
+    "visual-search → semantic-search",
+    "busca com o token de quem chamou e devolve os trechos",
+    "busca interna com %i vira erro, não lista vazia"
+   ],
+   "uses_service_role": true
+  },
   "src/test/voice-agents-service.test.ts": {
    "path": "src/test/voice-agents-service.test.ts",
    "lines": 81,
@@ -217295,7 +217474,7 @@
   },
   "supabase/functions/_shared/auth.ts": {
    "path": "supabase/functions/_shared/auth.ts",
-   "lines": 246,
+   "lines": 251,
    "exports": [
     "interface AuthResult",
     "interface AuthError",
@@ -217329,6 +217508,7 @@
     ],
     "api_keys": [
      "agent_id",
+     "expires_at",
      "is_active",
      "key_hash",
      "workspace_id"
@@ -220188,7 +220368,7 @@
   },
   "supabase/functions/code-interpreter-execute/index.ts": {
    "path": "supabase/functions/code-interpreter-execute/index.ts",
-   "lines": 431,
+   "lines": 437,
    "tables": [
     {
      "table": "code_executions",
@@ -220259,7 +220439,8 @@
    ],
    "rule_comments": [
     "Execução simulada por LLM (python/node): 45 s, abaixo do limite de 150 s do Supabase."
-   ]
+   ],
+   "uses_service_role": true
   },
   "supabase/functions/computer-use-execute/index.ts": {
    "path": "supabase/functions/computer-use-execute/index.ts",
@@ -223393,7 +223574,7 @@
   },
   "supabase/functions/notebook-podcast-generate/index.ts": {
    "path": "supabase/functions/notebook-podcast-generate/index.ts",
-   "lines": 335,
+   "lines": 336,
    "tables": [
     {
      "table": "collections",
@@ -224582,7 +224763,7 @@
   },
   "supabase/functions/semantic-search/index.ts": {
    "path": "supabase/functions/semantic-search/index.ts",
-   "lines": 268,
+   "lines": 272,
    "tables": [
     {
      "table": "chunks",
@@ -226170,7 +226351,7 @@
   },
   "supabase/functions/visual-search/index.ts": {
    "path": "supabase/functions/visual-search/index.ts",
-   "lines": 231,
+   "lines": 247,
    "tables": [
     {
      "table": "knowledge_bases",
@@ -226622,7 +226803,7 @@
   },
   "supabase/functions/whatsapp-webhook/index.ts": {
    "path": "supabase/functions/whatsapp-webhook/index.ts",
-   "lines": 770,
+   "lines": 790,
    "tables": [
     {
      "table": "whatsapp_webhook_events",
@@ -226673,7 +226854,8 @@
     "whatsapp_webhook_events": [
      "id",
      "message_id",
-     "provider"
+     "provider",
+     "signature_valid"
     ],
     "openclaw_events": [
      "created_at",
@@ -226727,6 +226909,11 @@
     {
      "field": "routing_status",
      "value": "pending",
+     "kind": "escreve"
+    },
+    {
+     "field": "routing_status",
+     "value": "invalid_signature",
      "kind": "escreve"
     },
     {
@@ -229871,10 +230058,31 @@
   }
  },
  "git": {
-  "sha": "df68a4d0f4653e0da7dbc292110fa29d9b14d0d0",
+  "sha": "8638c92e37d7263386867657299e5c57527b9015",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "8638c92",
+    "date": "2026-12-29",
+    "author": "adm01-debug",
+    "subject": "fix(edge): resgata 5 correcoes de seguranca presas em 2 branches orfas (#701)",
+    "files": [
+     "src/test/busca-score-link.test.ts",
+     "src/test/code-interpreter-idempotencia.test.ts",
+     "src/test/edge-chave-api-validade.test.ts",
+     "src/test/edge-whatsapp-assinatura-invalida.test.ts",
+     "src/test/notebook-podcast-gravacao.test.ts",
+     "src/test/visual-search-busca-interna.test.ts",
+     "supabase/deployment-manifest.json",
+     "supabase/functions/_shared/auth.ts",
+     "supabase/functions/code-interpreter-execute/index.ts",
+     "supabase/functions/notebook-podcast-generate/index.ts",
+     "supabase/functions/semantic-search/index.ts",
+     "supabase/functions/visual-search/index.ts",
+     "supabase/functions/whatsapp-webhook/index.ts"
+    ]
+   },
    {
     "sha": "df68a4d",
     "date": "2026-12-29",
@@ -230806,21 +231014,12 @@
      "src/hooks/useAgentSLOTargets.ts",
      "src/test/slo-faixa-unica.test.ts"
     ]
-   },
-   {
-    "sha": "e138fd3",
-    "date": "2026-12-22",
-    "author": "adm01-debug",
-    "subject": "infra: regera o grafo do Graphify todo dia e entrega por PR (#596)",
-    "files": [
-     ".github/workflows/graphify-diario.yml"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    9
+    10
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
@@ -230841,6 +231040,14 @@
    [
     "supabase/functions/datahub-query/index.ts",
     4
+   ],
+   [
+    "supabase/functions/notebook-podcast-generate/index.ts",
+    3
+   ],
+   [
+    "supabase/functions/semantic-search/index.ts",
+    3
    ],
    [
     "docs/migration/MATRIZ_EDGE_TABELA.md",
@@ -230883,19 +231090,11 @@
     3
    ],
    [
-    "supabase/functions/workflow-engine-v2/index.ts",
+    "src/test/busca-score-link.test.ts",
     2
    ],
    [
-    "src/pages/AgentInstalledSkillsPage.tsx",
-    2
-   ],
-   [
-    "scripts/ci/ui-coverage-baseline.json",
-    2
-   ],
-   [
-    "src/App.tsx",
+    "supabase/functions/code-interpreter-execute/index.ts",
     2
    ]
   ]

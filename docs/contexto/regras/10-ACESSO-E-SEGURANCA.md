@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `df68a4d0f4` · branch `main` · 2026-12-29 07:08 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8638c92e37` · branch `main` · 2026-12-29 07:38 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -320,7 +320,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 286 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 288 arquivo(s)
 
 - `e2e/auth-flows.spec.ts`
 - `e2e/helpers/auth-fixtures.ts`
@@ -366,6 +366,7 @@
 - `src/test/slack-dlq-discard-permissao.test.ts`
 - `src/test/test-runner-dataset-e-persistencia.test.ts`
 - `src/test/upload-sem-upsert.test.ts`
+- `src/test/visual-search-busca-interna.test.ts`
 - `supabase/functions/_shared/auth.ts`
 - `supabase/functions/_shared/breakerEvents.ts`
 - `supabase/functions/_shared/callerIdentity.ts`
@@ -383,6 +384,7 @@
 - `supabase/functions/agent-eval-runner/index.ts`
 - `supabase/functions/agent-workflow-runner/index.ts`
 - `supabase/functions/automation-pipeline/index.ts`
+- `supabase/functions/code-interpreter-execute/index.ts`
 - `supabase/functions/computer-use-execute/index.ts`
 - `supabase/functions/cost-calculator/index.ts`
 - `supabase/functions/crm-bitrix-sync/index.ts`
@@ -470,9 +472,7 @@
 - `supabase/migrations/20260712215757_02b0abab-e352-4913-b01d-2629a12c7830.sql`
 - `supabase/migrations/20260712220719_3fc26932-b5a6-4238-964a-fec84c988444.sql`
 - `supabase/migrations/20260715170916_05e45a63-91e1-472b-b9b5-ccd2a54bc07d.sql`
-- `supabase/migrations/20260715191943_0597223c-3835-4889-962d-57b2000ba799.sql`
-- `supabase/migrations/20260715192007_6de65516-3323-41d0-a3cd-94b61eb410df.sql`
-- … +136 (lista completa em `context.json`)
+- … +138 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 

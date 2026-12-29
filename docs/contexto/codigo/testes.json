@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 511,
+ "total": 516,
  "por_tipo": {
   "contrato": 5,
   "e2e": 10,
   "pytest": 2,
-  "unit": 494
+  "unit": 499
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 447
+   "arquivos": 452
   },
   {
    "padrao": "outro",
@@ -1080,9 +1080,9 @@
   {
    "arquivo": "src/test/busca-score-link.test.ts",
    "tipo": "unit",
-   "linhas": 117,
+   "linhas": 132,
    "testa": [],
-   "casos": 2
+   "casos": 3
   },
   {
    "arquivo": "src/test/busca-vetorial-real.test.tsx",
@@ -1203,6 +1203,13 @@
    "linhas": 98,
    "testa": [],
    "casos": 6
+  },
+  {
+   "arquivo": "src/test/code-interpreter-idempotencia.test.ts",
+   "tipo": "unit",
+   "linhas": 98,
+   "testa": [],
+   "casos": 1
   },
   {
    "arquivo": "src/test/code-interpreter-workspace.test.ts",
@@ -1673,6 +1680,13 @@
    "casos": 5
   },
   {
+   "arquivo": "src/test/edge-chave-api-validade.test.ts",
+   "tipo": "unit",
+   "linhas": 66,
+   "testa": [],
+   "casos": 3
+  },
+  {
    "arquivo": "src/test/edge-datahub-body-schema.test.ts",
    "tipo": "unit",
    "linhas": 45,
@@ -1744,6 +1758,13 @@
    "linhas": 64,
    "testa": [],
    "casos": 5
+  },
+  {
+   "arquivo": "src/test/edge-whatsapp-assinatura-invalida.test.ts",
+   "tipo": "unit",
+   "linhas": 113,
+   "testa": [],
+   "casos": 2
   },
   {
    "arquivo": "src/test/edge-zod-record-arity.test.ts",
@@ -2566,6 +2587,15 @@
     "supabase/functions/notebook-podcast-generate/corpus.ts"
    ],
    "casos": 4
+  },
+  {
+   "arquivo": "src/test/notebook-podcast-gravacao.test.ts",
+   "tipo": "unit",
+   "linhas": 117,
+   "testa": [
+    "supabase/functions/_shared/ai-provider.ts"
+   ],
+   "casos": 2
   },
   {
    "arquivo": "src/test/notebook-search-service.test.ts",
@@ -4237,6 +4267,13 @@
    "casos": 3
   },
   {
+   "arquivo": "src/test/visual-search-busca-interna.test.ts",
+   "tipo": "unit",
+   "linhas": 84,
+   "testa": [],
+   "casos": 2
+  },
+  {
    "arquivo": "src/test/voice-agents-service.test.ts",
    "tipo": "unit",
    "linhas": 81,
@@ -4974,7 +5011,7 @@
   "src/types/agentTypes.ts": 4,
   "src/types/cerebroCitations.ts": 1,
   "src/types/dbRow.ts": 10,
-  "supabase/functions/_shared/ai-provider.ts": 1,
+  "supabase/functions/_shared/ai-provider.ts": 2,
   "supabase/functions/_shared/alternation.ts": 1,
   "supabase/functions/_shared/retry.ts": 1,
   "supabase/functions/_shared/safe-expression.ts": 1,

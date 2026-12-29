@@ -490,7 +490,7 @@
    "nome": "code-interpreter-execute",
    "entrada": "supabase/functions/code-interpreter-execute/index.ts",
    "arquivos": 1,
-   "linhas": 431,
+   "linhas": 437,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1761,7 +1761,7 @@
    "nome": "notebook-podcast-generate",
    "entrada": "supabase/functions/notebook-podcast-generate/index.ts",
    "arquivos": 2,
-   "linhas": 399,
+   "linhas": 400,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -2416,7 +2416,7 @@
    "nome": "semantic-search",
    "entrada": "supabase/functions/semantic-search/index.ts",
    "arquivos": 1,
-   "linhas": 268,
+   "linhas": 272,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -3030,7 +3030,7 @@
    "nome": "visual-search",
    "entrada": "supabase/functions/visual-search/index.ts",
    "arquivos": 1,
-   "linhas": 231,
+   "linhas": 247,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -3274,7 +3274,7 @@
    "nome": "whatsapp-webhook",
    "entrada": "supabase/functions/whatsapp-webhook/index.ts",
    "arquivos": 1,
-   "linhas": 770,
+   "linhas": 790,
    "verify_jwt": false,
    "metodos": [
     "GET",

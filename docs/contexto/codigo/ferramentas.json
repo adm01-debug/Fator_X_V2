@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1733)",
+   "TypeScript (1738)",
    "SQL (457)",
    "Markdown (201)",
    "JavaScript (94)",
@@ -1304,11 +1304,11 @@
     "arquivos": 8
    },
    {
-    "host": "api.openai.com",
-    "arquivos": 5
+    "host": "edge.local",
+    "arquivos": 6
    },
    {
-    "host": "edge.local",
+    "host": "api.openai.com",
     "arquivos": 5
    },
    {
@@ -1349,6 +1349,10 @@
    },
    {
     "host": "x.supabase.co",
+    "arquivos": 3
+   },
+   {
+    "host": "x.test",
     "arquivos": 3
    },
    {
@@ -1629,10 +1633,6 @@
    },
    {
     "host": "x.dev",
-    "arquivos": 1
-   },
-   {
-    "host": "x.test",
     "arquivos": 1
    },
    {

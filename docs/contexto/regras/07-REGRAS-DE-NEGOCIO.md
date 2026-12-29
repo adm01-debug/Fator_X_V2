@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `df68a4d0f4` · branch `main` · 2026-12-29 07:08 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8638c92e37` · branch `main` · 2026-12-29 07:38 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1416,7 +1416,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `paid` | compara | `src/pages/CreatorPayoutsPage.tsx` |
 | `status` | `parsing` | escreve | `src/services/documentIngestionService.ts` |
 | `status` | `partial` | compara | `src/components/oracle/ResearchHistoryPanel.tsx`<br>`src/components/security/ComplianceFrameworks.tsx`<br>`src/services/batchProcessorService.ts` |
-| … +140 linhas — lista completa em `context.json` | | | |
+| … +141 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -4072,7 +4072,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4629 testes em 464 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4645 testes em 469 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4376,7 +4376,7 @@ _nenhum item encontrado_
 | `supabase/functions/_shared/alternation.test.ts` | 6 | colapsa runs consecutivos de user · mantém alternation válida intacta · remove leading assistant e trailing assistant · descarta vazios e system fica no topo … |
 | `e2e/visual.spec.ts` | 5 | Visual regression — public screens · auth page — desktop 1280x720 · auth page — mobile 375x667 · auth page — signup variant … |
 | `src/test/a2a-card-inquilino.test.ts` | 5 | a2a-server — Agent Card por workspace · não lista agente nenhum %s · lista só os agentes do workspace do membro · agent_id de outro workspace não devolve o agente … |
-| … +164 linhas — lista completa em `context.json` | | |
+| … +169 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

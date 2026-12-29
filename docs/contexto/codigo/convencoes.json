@@ -21,7 +21,7 @@
    "src/stores (12)"
   ],
   "testes": [
-   "co-localizado (*.test) (447)",
+   "co-localizado (*.test) (452)",
    "outro (43)",
    "e2e/ (9)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(edge): resgata 5 correcoes de seguranca presas em 2 branches orfas (#701)",
    "fix(seguranca): painel de alertas ouve o schema public e limita a listagem (#703)",
    "fix(workflow-engine): resgata motor de workflows que nao executava (#702)",
    "fix(telas): execução de código, servidores MCP e instalação de skill (#679)",
-   "fix(db): ajuste de funções internas de acesso [banco] (#690)",
-   "chore: inventario do estado real [auto] (#698)"
+   "fix(db): ajuste de funções internas de acesso [banco] (#690)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

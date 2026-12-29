@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "df68a4d0f4653e0da7dbc292110fa29d9b14d0d0",
+  "commit": "8638c92e37d7263386867657299e5c57527b9015",
   "branch": "main",
-  "data_commit": "2026-12-29T07:01:14Z",
+  "data_commit": "2026-12-29T04:37:41-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "8638c92",
+    "data": "2026-12-29",
+    "assunto": "fix(edge): resgata 5 correcoes de seguranca presas em 2 branches orfas (#701)"
+   },
    {
     "sha": "df68a4d",
     "data": "2026-12-29",
@@ -126,14 +131,9 @@
     "sha": "2017b55",
     "data": "2026-12-24",
     "assunto": "fix(db): recupera as 10 migrations aplicadas em producao e ausentes do repo (#641)"
-   },
-   {
-    "sha": "73cd3dd",
-    "data": "2026-12-23",
-    "assunto": "feat(crm): eventos nativos substituem o webhook do Bitrix24 (#614)"
    }
   ],
-  "arquivos_mudados_7d": 577,
+  "arquivos_mudados_7d": 584,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 46
+    "mudancas": 47
    },
    {
     "pasta": "src/components/agent-builder",
@@ -176,10 +176,6 @@
     "mudancas": 20
    },
    {
-    "pasta": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 17
-   },
-   {
     "pasta": "package-lock.json",
     "mudancas": 17
    },
@@ -192,6 +188,10 @@
     "mudancas": 17
    },
    {
+    "pasta": "docs/migration/MATRIZ_EDGE_TABELA.md",
+    "mudancas": 16
+   },
+   {
     "pasta": "src/components/skills",
     "mudancas": 15
    }
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 66
+    "mudancas": 67
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -234,16 +234,16 @@
     "mudancas": 13
    },
    {
-    "arquivo": "src/App.tsx",
-    "mudancas": 11
-   },
-   {
     "arquivo": "supabase/functions/datahub-query/index.ts",
     "mudancas": 11
    },
    {
     "arquivo": "supabase/functions/llm-gateway/index.ts",
     "mudancas": 11
+   },
+   {
+    "arquivo": "src/App.tsx",
+    "mudancas": 10
    },
    {
     "arquivo": "supabase/functions/agent-eval-runner/index.ts",
@@ -258,11 +258,19 @@
     "mudancas": 9
    },
    {
+    "arquivo": "supabase/functions/notebook-podcast-generate/index.ts",
+    "mudancas": 9
+   },
+   {
     "arquivo": "supabase/functions/rag-embed-backfill/index.ts",
     "mudancas": 9
    },
    {
-    "arquivo": "src/components/layout/AppSidebar.tsx",
+    "arquivo": "supabase/functions/visual-search/index.ts",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "supabase/functions/code-interpreter-execute/index.ts",
     "mudancas": 8
    },
    {
@@ -274,15 +282,7 @@
     "mudancas": 8
    },
    {
-    "arquivo": "supabase/functions/notebook-podcast-generate/index.ts",
-    "mudancas": 8
-   },
-   {
     "arquivo": "supabase/functions/skill-classify-llm/index.ts",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "supabase/functions/visual-search/index.ts",
     "mudancas": 8
    },
    {
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2593,
-  "arquivos_codigo": 1831,
-  "linhas_codigo": 393487,
+  "arquivos_total": 2598,
+  "arquivos_codigo": 1836,
+  "linhas_codigo": 394032,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 307,
   "migrations": 452,
   "cron_jobs": 48,
-  "testes": 511,
+  "testes": 516,
   "workflows": 16,
   "scripts": 67,
   "docs_md": 201
@@ -579,8 +579,8 @@
    "linhas": 1948
   },
   "src/test": {
-   "arquivos": 436,
-   "linhas": 53347
+   "arquivos": 441,
+   "linhas": 53840
   },
   "src/tests": {
    "arquivos": 2,
@@ -592,7 +592,7 @@
   },
   "supabase/functions": {
    "arquivos": 160,
-   "linhas": 44155
+   "linhas": 44207
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -727,7 +727,7 @@
  ],
  "qualidade": {
   "any": 74,
-  "console_log": 179,
+  "console_log": 180,
   "ts_ignore": 0,
   "eslint_disable": 10,
   "todos": 21,
