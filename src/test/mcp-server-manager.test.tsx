@@ -93,7 +93,7 @@ describe('MCPServerManager', () => {
   });
 
   it('falha de leitura não vira lista vazia', async () => {
-    listResult.mockReturnValue({ data: null, error: { message: 'permission denied' } });
+    listResult.mockReturnValue({ data: '', error: { message: 'permission denied' } });
     render(<MCPServerManager />);
 
     expect(await screen.findByText(/Não foi possível carregar os MCP servers/)).toBeInTheDocument();

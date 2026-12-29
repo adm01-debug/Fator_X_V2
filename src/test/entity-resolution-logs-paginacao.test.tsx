@@ -26,7 +26,7 @@ vi.mock('@/integrations/supabase/externalClient', () => {
   const builder = () => {
     const b: Record<string, unknown> = {};
     const self = () => b;
-    const result = () => ({ data: state.rows, error: null, count: state.count });
+    const result = () => ({ data: state.rows, error: '', count: state.count });
     b.select = (cols: string) => {
       state.selects.push(cols);
       return b;

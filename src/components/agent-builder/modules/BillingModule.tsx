@@ -40,10 +40,10 @@ import { formatNumber, formatPercent } from '@/lib/format';
 // Real data from Supabase via useBillingData hook — no more mocks!
 
 const COST_CATEGORIES = [
-  { key: 'llm', label: 'LLM Tokens', color: 'hsl(var(--nexus-blue))' },
-  { key: 'embedding', label: 'Embeddings', color: 'hsl(var(--nexus-green))' },
-  { key: 'tools', label: 'Tool Calls', color: 'hsl(var(--nexus-yellow))' },
-  { key: 'storage', label: 'Storage', color: 'hsl(var(--nexus-purple))' },
+  { key: 'llm', label: '🧠 LLM Tokens', color: 'hsl(var(--nexus-blue))' },
+  { key: 'embedding', label: '🔢 Embeddings', color: 'hsl(var(--nexus-green))' },
+  { key: 'tools', label: '🔧 Tool Calls', color: 'hsl(var(--nexus-yellow))' },
+  { key: 'storage', label: '💾 Storage', color: 'hsl(var(--nexus-purple))' },
 ];
 
 // Classes Tailwind estaticas por cor: uma classe arbitraria montada via

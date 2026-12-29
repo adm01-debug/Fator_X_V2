@@ -53,7 +53,7 @@ export function OpenclawTestConsole({ agents, disabled }: OpenclawTestConsolePro
         ...h,
         {
           role: 'assistant',
-          text: `Erro: ${e instanceof Error ? e.message : 'desconhecido'}`,
+          text: `⚠ Erro: ${e instanceof Error ? e.message : 'desconhecido'}`,
           ts: new Date().toISOString(),
         },
       ]);

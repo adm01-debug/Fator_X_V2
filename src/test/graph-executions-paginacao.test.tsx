@@ -14,7 +14,7 @@ vi.mock('@/integrations/supabase/externalClient', () => {
   const builder = () => {
     const b: Record<string, unknown> = {};
     const self = () => b;
-    const result = () => ({ data: state.rows, error: null, count: state.count });
+    const result = () => ({ data: state.rows, error: '', count: state.count });
     b.select = (cols: string) => {
       state.selects.push(cols);
       return b;
@@ -46,14 +46,14 @@ const execucao = (i: number) => ({
   id: `g${i}`,
   graph_id: 'graph-1',
   user_id: 'u1',
-  workspace_id: null,
+  workspace_id: '',
   input: `entrada ${i}`,
   status: i === 0 ? 'running' : 'completed',
-  current_node_id: null,
+  current_node_id: '',
   trace: [],
-  final_output: null,
+  final_output: '',
   total_cost_cents: 10,
-  error_message: null,
+  error_message: '',
   started_at: new Date().toISOString(),
   ended_at: new Date().toISOString(),
 });

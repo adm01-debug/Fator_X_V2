@@ -82,22 +82,22 @@ export function HibernatedDatabasesPanel() {
           databases.push({
             project_ref: known.project_ref,
             name: known.name,
-            hibernated_since: null,
+            hibernated_since: '',
             last_attempt: new Date().toISOString(),
             reachable_after_wake: !error && !!data,
             table_count:
               typeof (data as Record<string, unknown>)?.table_count === 'number'
                 ? (data as Record<string, number>).table_count
-                : null,
+                : '',
           });
         } catch {
           databases.push({
             project_ref: known.project_ref,
             name: known.name,
-            hibernated_since: null,
+            hibernated_since: '',
             last_attempt: new Date().toISOString(),
             reachable_after_wake: false,
-            table_count: null,
+            table_count: '',
           });
         }
       }

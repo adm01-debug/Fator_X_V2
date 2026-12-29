@@ -336,7 +336,7 @@ export function WhatsAppInboxPanel() {
                 />
                 <Field
                   label="Assinatura"
-                  value={selected.signature_valid ? 'Válida' : 'Inválida'}
+                  value={selected.signature_valid ? '✓ Válida' : '✗ Inválida'}
                 />
                 <Field label="Message ID" value={selected.message_id ?? '—'} mono />
                 <Field label="Trace ID" value={selected.trace_id ?? '—'} mono />

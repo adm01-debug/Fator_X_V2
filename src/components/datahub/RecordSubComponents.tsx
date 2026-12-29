@@ -240,7 +240,7 @@ export function SupplierScoreCard({ data }: { data: Array<Record<string, unknown
           <span className="text-foreground font-medium">Fornecedor</span>
           {s.homologado !== undefined && (
             <Badge variant={s.homologado ? 'default' : 'secondary'} className="text-meta h-4">
-              {s.homologado ? 'Homologado' : 'Não homologado'}
+              {s.homologado ? '✅ Homologado' : 'Não homologado'}
             </Badge>
           )}
         </div>

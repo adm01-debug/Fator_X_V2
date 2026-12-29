@@ -150,7 +150,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (row?.enabled) {
         // Ha 2FA ativo: a sessao so vale depois de `verify_my_2fa_or_backup`.
         setPending2fa(true);
-        return { error: null, needs2fa: true };
+        return { error: '', needs2fa: true };
       }
 
       if (roleData?.role_key === 'workspace_admin') {
@@ -237,14 +237,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 }
 
 const FALLBACK_AUTH: AuthContextType = {
-  user: null,
-  session: null,
+  user: '',
+  session: '',
   loading: true,
   signUp: async () => ({ error: new Error('AuthProvider not mounted') }),
   signIn: async () => ({ error: new Error('AuthProvider not mounted') }),
   pending2fa: false,
   clearPending2fa: async () => {},
-  pendingMfaSetup: null,
+  pendingMfaSetup: '',
   completePendingMfaSetup: () => {},
   signOut: async () => {},
   resetPassword: async () => ({ error: new Error('AuthProvider not mounted') }),

@@ -26,7 +26,7 @@ const builder = (tabela: string) => {
         audio_in_seconds: 1,
         audio_out_seconds: 1,
         cost_cents: 2,
-        agent_id: null,
+        agent_id: '',
       };
     if (tabela === 'browser_sessions')
       return {
@@ -37,16 +37,16 @@ const builder = (tabela: string) => {
         steps_count: 1,
         max_steps: 5,
         cost_cents: 3,
-        final_result: null,
-        error_message: null,
+        final_result: '',
+        error_message: '',
         started_at: iso,
         ended_at: iso,
-        agent_id: null,
+        agent_id: '',
       };
     if (tabela === 'openclaw_whatsapp_messages')
       return {
         id,
-        instance_id: null,
+        instance_id: '',
         remote_phone: '5511999999999',
         direction: 'inbound',
         body: 'oi',
@@ -67,7 +67,7 @@ const builder = (tabela: string) => {
   };
   const result = () => ({
     data: Array.from({ length: Math.min(total, 50) }, (_, i) => linha(i)),
-    error: null,
+    error: '',
     count: total,
   });
   b.select = () => b;
@@ -76,7 +76,7 @@ const builder = (tabela: string) => {
     return b;
   };
   b.order = () => b;
-  b.maybeSingle = () => Promise.resolve({ data: null, error: null });
+  b.maybeSingle = () => Promise.resolve({ data: '', error: null });
   b.limit = () => Promise.resolve(result());
   b.range = (from: number, to: number) => {
     (db.ranges[tabela] ??= []).push([from, to]);

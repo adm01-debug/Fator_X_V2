@@ -175,9 +175,9 @@ const CATEGORY_META: Record<string, { icon: React.ReactNode; label: string; colo
 };
 
 const SEVERITY_OPTIONS = [
-  { value: 'block', label: 'Bloquear' },
-  { value: 'warn', label: 'Alertar' },
-  { value: 'log', label: 'Registrar' },
+  { value: 'block', label: '🚫 Bloquear' },
+  { value: 'warn', label: '⚠️ Alertar' },
+  { value: 'log', label: '📝 Registrar' },
 ];
 
 export function GuardrailsModule() {

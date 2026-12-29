@@ -43,7 +43,7 @@ export function ConversationalBuilder({ open, onOpenChange }: ConversationalBuil
         {
           role: 'assistant',
           content:
-            'Oi! Vou te ajudar a montar seu agente em poucos minutos. **Qual é o objetivo principal dele?** (ex: atendimento ao cliente, análise de vendas, escrita criativa…)',
+            '👋 Oi! Vou te ajudar a montar seu agente em poucos minutos. **Qual é o objetivo principal dele?** (ex: atendimento ao cliente, análise de vendas, escrita criativa…)',
         },
       ]);
     }
@@ -145,11 +145,11 @@ export function ConversationalBuilder({ open, onOpenChange }: ConversationalBuil
               note: 'Atualização automática via IA Builder.',
             });
             const fields = Object.keys(args.patch).join(', ');
-            toast.success(`Atualizado e Rascunho Salvo: ${fields}`);
+            toast.success(`✨ Atualizado e Rascunho Salvo: ${fields}`);
           }
           if (args.done) {
             setDone(true);
-            toast.success('Agente pronto! Revise e salve.');
+            toast.success('🎉 Agente pronto! Revise e salve.');
           }
         } catch (err) {
           logger.warn('Failed to parse tool args', err);
@@ -160,7 +160,7 @@ export function ConversationalBuilder({ open, onOpenChange }: ConversationalBuil
       if (!assistantText && !inToolCall) {
         setMessages((prev) => {
           const copy = [...prev];
-          copy[copy.length - 1] = { role: 'assistant', content: '✓' };
+          copy[copy.length - 1] = { role: 'assistant', content:null };
           return copy;
         });
       }

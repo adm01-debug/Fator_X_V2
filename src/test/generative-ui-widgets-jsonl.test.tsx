@@ -11,7 +11,7 @@ vi.mock('@/hooks/useStreamingResponse', () => ({
     tokens: 0,
     isStreaming: false,
     isComplete: false,
-    error: null,
+    error: '',
     latencyMs: 0,
     toolCalls: [],
     stream: streamMock,

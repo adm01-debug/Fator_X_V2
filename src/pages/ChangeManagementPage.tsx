@@ -182,7 +182,7 @@ export default function ChangeManagementPage() {
           .split(',')
           .map((s) => s.trim())
           .filter(Boolean),
-        scheduled_for: form.scheduled_for ? new Date(form.scheduled_for).toISOString() : null,
+        scheduled_for: form.scheduled_for ? new Date(form.scheduled_for).toISOString() : '',
         rollback_plan: form.rollback_plan.trim() || null,
         validation_steps: form.validation_steps.trim() || null,
       });
@@ -630,7 +630,7 @@ export default function ChangeManagementPage() {
                                 }
                               >
                                 {new Date(c.scheduled_for).toLocaleString('pt-BR')}
-                                {inFreeze && 'freeze'}
+                                {inFreeze && ' ⚠ freeze'}
                               </span>
                             ) : (
                               <span className="text-muted-foreground">—</span>

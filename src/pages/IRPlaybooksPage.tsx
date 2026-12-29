@@ -289,7 +289,7 @@ export default function IRPlaybooksPage() {
         scheduled_for: new Date(tabletopForm.scheduled_for).toISOString(),
         executed_at: tabletopForm.executed_at
           ? new Date(tabletopForm.executed_at).toISOString()
-          : null,
+          : '',
         scenario: tabletopForm.scenario,
         participants: tabletopForm.participants
           .split(',')

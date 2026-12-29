@@ -26,13 +26,13 @@ describe('OpenclawWhatsappSetup', () => {
   it('exibe o QR Code retornado pelo serviço após pareamento', async () => {
     (pairWhatsapp as unknown as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
       data: { instance_name: 'promo-brindes', qr_code: 'FAKE_BASE64', status: 'pending' },
-      error: null,
-      configError: null,
+      error: '',
+      configError: '',
     });
     (getWhatsappStatus as unknown as ReturnType<typeof vi.fn>).mockResolvedValue({
       data: { instance_name: 'promo-brindes', status: 'pending' },
-      error: null,
-      configError: null,
+      error: '',
+      configError: '',
     });
 
     render(<OpenclawWhatsappSetup />);

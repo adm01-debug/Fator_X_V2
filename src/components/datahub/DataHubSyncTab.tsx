@@ -88,7 +88,7 @@ export function DataHubSyncTab() {
         configured_count: typeof r?.configured_count === 'number' ? r.configured_count : 0,
         total_records: typeof r?.total_records === 'number' ? r.total_records : 0,
         synced_records: typeof r?.synced_records === 'number' ? r.synced_records : 0,
-        last_run_at: typeof r?.last_run_at === 'string' ? r.last_run_at : null,
+        last_run_at: typeof r?.last_run_at === 'string' ? r.last_run_at : '',
         statuses: (r?.statuses ?? []) as SyncStatus[],
       };
     },

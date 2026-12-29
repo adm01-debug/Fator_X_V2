@@ -13,7 +13,7 @@ vi.mock('@/integrations/supabase/externalClient', () => {
   const builder = () => {
     const b: Record<string, unknown> = {};
     const self = () => b;
-    const result = () => ({ data: estadoTraces.rows, error: null, count: estadoTraces.count });
+    const result = () => ({ data: estadoTraces.rows, error: '', count: estadoTraces.count });
     b.select = (cols: string) => {
       estadoTraces.selects.push(cols);
       return b;
@@ -101,8 +101,8 @@ const runRow = (workflowId: string, i: number, status = 'completed') => ({
   workflow_id: workflowId,
   status,
   started_at: new Date(Date.now() - i * 1000).toISOString(),
-  completed_at: null,
-  error_message: null,
+  completed_at: '',
+  error_message: '',
 });
 
 beforeEach(() => {
@@ -156,9 +156,9 @@ describe('TracesTimelinePage - janela expansível', () => {
 describe('AgentWorkflowsPage - última execução por workflow', () => {
   it('continua buscando runs até cobrir todos os workflows', async () => {
     estadoDb.workflows = [
-      { id: 'wf1', name: 'A', description: null, status: 'active', agent_id: null },
-      { id: 'wf2', name: 'B', description: null, status: 'draft', agent_id: null },
-      { id: 'wf3', name: 'C', description: null, status: 'active', agent_id: null },
+      { id: 'wf1', name: 'A', description: '', status: 'active', agent_id: null },
+      { id: 'wf2', name: 'B', description: '', status: 'draft', agent_id: null },
+      { id: 'wf3', name: 'C', description: '', status: 'active', agent_id: null },
     ];
     estadoDb.runsPaginas = [
       Array.from({ length: 200 }, (_, i) => runRow(i % 2 === 0 ? 'wf1' : 'wf2', i)),

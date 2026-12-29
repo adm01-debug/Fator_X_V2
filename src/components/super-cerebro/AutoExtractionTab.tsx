@@ -15,14 +15,14 @@ import { toast } from 'sonner';
 import { toastError } from '@/lib/feedback';
 
 const EXTRACT_TYPES = [
-  { value: 'entities', label: 'Entidades (pessoas, empresas, produtos)' },
-  { value: 'facts', label: 'Fatos e informações' },
-  { value: 'rules', label: 'Regras de negócio' },
-  { value: 'contacts', label: 'Contatos' },
-  { value: 'dates', label: 'Datas e prazos' },
-  { value: 'monetary', label: 'Valores monetários' },
-  { value: 'tasks', label: 'Tarefas e ações' },
-  { value: 'risks', label: 'Riscos e bloqueios' },
+  { value: 'entities', label: '🏢 Entidades (pessoas, empresas, produtos)' },
+  { value: 'facts', label: '📊 Fatos e informações' },
+  { value: 'rules', label: '📋 Regras de negócio' },
+  { value: 'contacts', label: '📞 Contatos' },
+  { value: 'dates', label: '📅 Datas e prazos' },
+  { value: 'monetary', label: '💰 Valores monetários' },
+  { value: 'tasks', label: '✅ Tarefas e ações' },
+  { value: 'risks', label: '⚠️ Riscos e bloqueios' },
 ];
 
 const EXAMPLES: Record<string, string> = {

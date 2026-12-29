@@ -45,14 +45,14 @@ describe('DbPosturePanel', () => {
           schema: 'public',
           has_search_path: false,
           needs_review: true,
-          comment: null,
+          comment: '',
         },
         {
           function_name: 'mask_email',
           schema: 'public',
           has_search_path: true,
           needs_review: false,
-          comment: null,
+          comment: '',
         },
       ],
     });

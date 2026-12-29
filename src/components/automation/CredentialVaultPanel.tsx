@@ -44,15 +44,15 @@ import {
 import { toast } from 'sonner';
 
 const TYPE_ICONS: Record<string, string> = {
-  api_key: '🔑',
-  oauth2: '🔐',
-  basic_auth: '👤',
-  bearer_token: '🎫',
-  ssh_key: '🖥️',
-  database: '🗄️',
-  smtp: '📧',
-  webhook_secret: '🔗',
-  custom: '⚙️',
+  api_key: '',
+  oauth2: '',
+  basic_auth: '',
+  bearer_token: '',
+  ssh_key: '',
+  database: '',
+  smtp: '',
+  webhook_secret: '',
+  custom: '',
 };
 
 type Credencial = Omit<CredentialEntry, 'encrypted_data'>;

@@ -53,7 +53,7 @@ export default function EvaluationsPage() {
       <Tabs defaultValue="runs" className="space-y-4">
         <TabsList>
           <TabsTrigger value="runs">Execuções</TabsTrigger>
-          <TabsTrigger value="ragas">RAGAS</TabsTrigger>
+          <TabsTrigger value="ragas">📊 RAGAS</TabsTrigger>
           <TabsTrigger value="datasets">Datasets & Test Cases</TabsTrigger>
           <TabsTrigger value="samples">Amostras por métrica</TabsTrigger>
         </TabsList>

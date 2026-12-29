@@ -389,7 +389,7 @@ export default function ChatWithAgentPage() {
       setPreviews((p) => ({
         ...p,
         [activeAgent.id]: {
-          lastMessage: attachments.length > 0 ? `${attachments[0].name}` : text.slice(0, 80),
+          lastMessage: attachments.length > 0 ? `📎 ${attachments[0].name}` : text.slice(0, 80),
           lastAt: timestamp,
           unread: 0,
         },

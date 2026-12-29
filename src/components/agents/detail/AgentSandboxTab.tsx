@@ -15,7 +15,7 @@ const RUNTIME_POR_LINGUAGEM: Record<string, CodeRuntime | null> = {
   python: 'python',
   javascript: 'node',
   typescript: 'node',
-  bash: null,
+  bash: '',
 };
 
 const ESPERA_SALVAR_MS = 700;

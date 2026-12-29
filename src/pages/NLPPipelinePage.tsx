@@ -245,7 +245,7 @@ export default function NLPPipelinePage() {
                             </span>
                             <span className="font-semibold">{String(val)}</span>
                           </div>
-                        ) : null,
+                        ) : '',
                       )}
                     </div>
                   </div>

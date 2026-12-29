@@ -157,7 +157,7 @@ const REASONING_OPTIONS: {
   },
   {
     id: 'smolagent',
-    name: 'SmolagentRT',
+    name: '🤗 SmolagentRT',
     description:
       'Agente autônomo com 13 ferramentas HF (busca, imagem, áudio, banco, etc). Executa ações reais.',
   },

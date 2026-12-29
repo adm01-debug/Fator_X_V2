@@ -46,15 +46,15 @@ import type { DeployChannelConfig, MonitoringKPI, DeployChannel } from '@/types/
 const ENVIRONMENT_OPTIONS = [
   {
     value: 'cloud_api',
-    label: 'Cloud API',
+    label: '☁️ Cloud API',
     description: 'API gerenciada na nuvem com auto-scaling.',
   },
   {
     value: 'self_hosted',
-    label: 'Self-Hosted',
+    label: '🏠 Self-Hosted',
     description: 'Deploy em infraestrutura própria.',
   },
-  { value: 'hybrid', label: 'Híbrido', description: 'Combinação de cloud e on-premises.' },
+  { value: 'hybrid', label: '🔄 Híbrido', description: 'Combinação de cloud e on-premises.' },
 ];
 
 const CHANNEL_META: Record<DeployChannel, { icon: React.ReactNode; label: string }> = {

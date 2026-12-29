@@ -59,8 +59,8 @@ vi.mock('reactflow', () => {
 const { GraphCanvas } = await import('@/components/orchestration/GraphCanvas');
 
 const NOS = [
-  { id: 'n1', label: 'A', role: '', agent_id: null, position: { x: 0, y: 0 } },
-  { id: 'n2', label: 'B', role: '', agent_id: null, position: { x: 50, y: 50 } },
+  { id: 'n1', label: 'A', role: '', agent_id: '', position: { x: 0, y: 0 } },
+  { id: 'n2', label: 'B', role: '', agent_id: '', position: { x: 50, y: 50 } },
 ];
 
 /** Um frame de arrasto, no formato de `updateNodePositions(items, true, true)`. */

@@ -82,7 +82,7 @@ describe("WhatsAppLiveConsole — os botões da linha levam a algum lugar (etapa
   });
 
   it("evento sem trace nem agente: os botões ficam desabilitados em vez de navegar para lugar nenhum", async () => {
-    linhas = [evento({ trace_id: null, routed_agent_id: null })];
+    linhas = [evento({ trace_id: '', routed_agent_id: null })];
     renderConsole();
     const trace = await screen.findByRole("button", { name: /ver trace do evento ev-abcde/i });
     const agente = screen.getByRole("button", { name: /abrir agente do evento ev-abcde/i });

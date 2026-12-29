@@ -34,9 +34,9 @@ const levelConfig = {
 };
 
 const positionIcon: Record<string, string> = {
-  agree: '✅',
-  disagree: '❌',
-  partially_agree: '⚠️',
+  agree: '',
+  disagree: '',
+  partially_agree: '',
   not_mentioned: '—',
 };
 

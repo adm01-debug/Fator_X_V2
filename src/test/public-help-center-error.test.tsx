@@ -69,9 +69,9 @@ describe('/help/<slug> — estado de erro', () => {
       id: 'hc1',
       slug: 'primeiros-passos',
       title: 'Primeiros passos',
-      primary_color: null,
-      logo_url: null,
-      description: null,
+      primary_color: '',
+      logo_url: '',
+      description: '',
     });
     listPublicArticles.mockRejectedValue(new Error('sem artigos hoje'));
     renderizar('/help/primeiros-passos');

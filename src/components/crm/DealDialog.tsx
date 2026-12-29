@@ -165,7 +165,7 @@ export function DealDialog({
         amount: Number.isFinite(parsedAmount) ? parsedAmount : 0,
         company_id: companyId === NONE ? null : companyId,
         contact_id: contactId === NONE ? null : contactId,
-        expected_close_at: expectedCloseAt ? new Date(expectedCloseAt).toISOString() : null,
+        expected_close_at: expectedCloseAt ? new Date(expectedCloseAt).toISOString() : '',
         status,
         closed_at: closedAt,
       };

@@ -111,9 +111,9 @@ function WorkflowNode({
           <span className="text-meta text-primary animate-pulse">Executando...</span>
         )}
         {data.status === 'success' && (
-          <span className="text-meta text-nexus-emerald">Concluído</span>
+          <span className="text-meta text-nexus-emerald">✓ Concluído</span>
         )}
-        {data.status === 'error' && <span className="text-meta text-destructive">Erro</span>}
+        {data.status === 'error' && <span className="text-meta text-destructive">✗ Erro</span>}
       </div>
 
       {data.type !== 'start' && (
@@ -273,7 +273,7 @@ function WorkflowToolbar({
           size="sm"
           className="text-meta"
         >
-          {isExecuting ? 'Executando...' : 'Executar'}
+          {isExecuting ? '⏳ Executando...' : '▶️ Executar'}
         </Button>
       </div>
     </div>

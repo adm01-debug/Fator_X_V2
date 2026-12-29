@@ -45,14 +45,14 @@ if (!Element.prototype.hasPointerCapture) {
 const RISK = {
   id: 'risk-1',
   title: 'Chaves de API em log',
-  description: null,
+  description: '',
   category: 'security',
   likelihood: 4,
   impact: 5,
   inherent_score: 20,
   residual_score: 12,
   treatment: 'mitigate',
-  mitigation_plan: null,
+  mitigation_plan: '',
   status: 'assessed',
   next_review_due: '2026-12-01T00:00:00.000Z',
   created_at: '2026-11-01T00:00:00.000Z',
@@ -91,7 +91,7 @@ describe('RiskRegisterPage — RPCs do registro de riscos', () => {
         by_treatment: {},
         heatmap: [],
       },
-      error: null,
+      error: '',
     });
 
     renderPage();
@@ -138,7 +138,7 @@ describe('RiskRegisterPage — RPCs do registro de riscos', () => {
           notes: 'Mitigação aplicada',
         },
       ],
-      error: null,
+      error: '',
     });
     db.setRpcResult('review_risk', { data: 'rev-2', error: null });
 
@@ -164,7 +164,7 @@ describe('RiskRegisterPage — RPCs do registro de riscos', () => {
   });
 
   it('encerra o risco por close_risk (auditoria) em vez de update direto', async () => {
-    db.setRpcResult('close_risk', { data: null, error: null });
+    db.setRpcResult('close_risk', { data: '', error: null });
 
     renderPage();
     await screen.findAllByText('Chaves de API em log');

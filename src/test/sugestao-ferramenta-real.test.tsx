@@ -67,7 +67,7 @@ describe('ToolSuggestions consulta a IA de verdade', () => {
   });
 
   it('falha da edge aparece na tela em vez de sumir', async () => {
-    invoke.mockResolvedValue({ data: null, error: { message: 'Créditos de IA esgotados.' } });
+    invoke.mockResolvedValue({ data: '', error: { message: 'Créditos de IA esgotados.' } });
     render(<ToolSuggestions mission="Missão qualquer" onAdd={vi.fn()} />);
 
     await userEvent.click(screen.getByRole('button', { name: /sugerir ferramentas com ia/i }));

@@ -36,7 +36,7 @@ function abrir() {
   );
 }
 
-const BASE = { id: 'kb-1', name: 'Vendas', description: null, document_count: 2, chunk_count: 9 };
+const BASE = { id: 'kb-1', name: 'Vendas', description: '', document_count: 2, chunk_count: 9 };
 
 describe('conhecimento do agente', () => {
   beforeEach(() => {
@@ -44,7 +44,7 @@ describe('conhecimento do agente', () => {
     banco.bases.mockResolvedValue({ data: [BASE], error: null });
     banco.agente.mockResolvedValue({
       data: { knowledge_base_ids: [], regras_fixas: ['nunca prometa prazo'] },
-      error: null,
+      error: '',
     });
   });
 
@@ -72,7 +72,7 @@ describe('conhecimento do agente', () => {
   });
 
   it('com a leitura falhando, não deixa salvar por cima', async () => {
-    banco.agente.mockResolvedValue({ data: null, error: new Error('coluna inexistente') });
+    banco.agente.mockResolvedValue({ data: '', error: new Error('coluna inexistente') });
     abrir();
     expect(
       await screen.findByText(/não foi possível carregar o conhecimento/i),

@@ -159,7 +159,7 @@ export function DeepResearchPanel({
                     : 'bg-card text-muted-foreground hover:bg-secondary hover:text-foreground border border-border/60'
                 }`}
               >
-                {d === 'quick' ? 'Rápido' : d === 'standard' ? 'Padrão' : 'Profundo'}
+                {d === 'quick' ? '⚡ Rápido' : d === 'standard' ? '📊 Padrão' : '🔬 Profundo'}
               </button>
             ))}
           </div>

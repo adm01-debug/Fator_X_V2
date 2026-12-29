@@ -120,12 +120,12 @@ export function SandboxExecutionPanel({
               }}
             >
               {selectedRuntime?.securityLevel === 'high'
-                ? 'Alta Segurança'
+                ? '🔒 Alta Segurança'
                 : selectedRuntime?.securityLevel === 'medium'
-                  ? 'Segurança Média'
+                  ? '⚠️ Segurança Média'
                   : selectedRuntime?.securityLevel === 'low'
-                    ? 'Baixa Segurança'
-                    : 'Desabilitado'}
+                    ? '🔓 Baixa Segurança'
+                    : '⛔ Desabilitado'}
             </Badge>
           </CardTitle>
         </CardHeader>

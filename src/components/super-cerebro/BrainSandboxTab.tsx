@@ -22,11 +22,11 @@ interface SandboxResult {
 }
 
 const modeLabels: Record<string, string> = {
-  full: 'Contexto Completo (Fatos + RAG)',
-  facts_only: 'Apenas Fatos',
-  rag_only: 'Apenas RAG',
-  tiered: 'Context Tiers (L0/L1/L2)',
-  no_context: 'Sem Contexto',
+  full: '🧠 Contexto Completo (Fatos + RAG)',
+  facts_only: '📊 Apenas Fatos',
+  rag_only: '📚 Apenas RAG',
+  tiered: '📶 Context Tiers (L0/L1/L2)',
+  no_context: '🚫 Sem Contexto',
 };
 
 export function BrainSandboxTab() {
@@ -139,11 +139,11 @@ export function BrainSandboxTab() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="full">Completo (Fatos + RAG)</SelectItem>
-                <SelectItem value="facts_only">Apenas Fatos da plataforma</SelectItem>
-                <SelectItem value="rag_only">Apenas RAG / base de docs</SelectItem>
-                <SelectItem value="tiered">Hierarquia de Contexto (L0/L1/L2)</SelectItem>
-                <SelectItem value="no_context">Sem contexto (LLM puro)</SelectItem>
+                <SelectItem value="full">🧠 Completo (Fatos + RAG)</SelectItem>
+                <SelectItem value="facts_only">📊 Apenas Fatos da plataforma</SelectItem>
+                <SelectItem value="rag_only">📚 Apenas RAG / base de docs</SelectItem>
+                <SelectItem value="tiered">📶 Hierarquia de Contexto (L0/L1/L2)</SelectItem>
+                <SelectItem value="no_context">🚫 Sem contexto (LLM puro)</SelectItem>
               </SelectContent>
             </Select>
           </div>

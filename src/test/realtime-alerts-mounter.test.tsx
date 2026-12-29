@@ -114,7 +114,7 @@ describe('RealtimeAlertsMounter (etapa 271)', () => {
     montar();
     disparar('cost_alerts', {
       severity: 'warning',
-      scope_label: null,
+      scope_label: '',
       observed_cost_usd: 5,
       baseline_cost_usd: 1,
       z_score: 2,
@@ -158,7 +158,7 @@ describe('RealtimeAlertsMounter (etapa 271)', () => {
     montar();
     disparar('incident_runs', { id: 'r1', triggered_by: 'schedule' });
     expect(mocks.toast).toHaveBeenCalledWith(
-      'Playbook disparado',
+      '🚨 Playbook disparado',
       expect.objectContaining({
         description: 'Origem: schedule',
         action: expect.objectContaining({ label: 'Ver' }),

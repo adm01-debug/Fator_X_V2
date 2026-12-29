@@ -10,7 +10,7 @@ vi.mock('@/hooks/use2FA', () => ({
   use2FA: () => ({
     enabled: false,
     loading: false,
-    error: null,
+    error: '',
     generateSecret: () => Promise.resolve({ secret: 'ABC', uri: 'otpauth://x', qrDataUrl: '' }),
     enable,
     disable: vi.fn(),

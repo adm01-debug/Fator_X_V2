@@ -103,9 +103,9 @@ function extractRestoreMeta(v: AgentVersion): RestoreMetadata | null {
       copyTools: !!opts.copyTools,
       copyModel: !!opts.copyModel,
     },
-    custom_summary: typeof m.custom_summary === 'string' ? m.custom_summary : null,
+    custom_summary: typeof m.custom_summary === 'string' ? m.custom_summary : '',
     config_overrides: m.config_overrides as Record<string, unknown> | null,
-    model_override: typeof m.model_override === 'string' ? m.model_override : null,
+    model_override: typeof m.model_override === 'string' ? m.model_override : '',
   };
 }
 

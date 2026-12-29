@@ -214,13 +214,13 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
   const [selectedSkillIds, setSelectedSkillIds] = useState<string[]>([]);
   const [draftsStore, setDraftsStore] = useState<DraftsStoreV2>({
     version: 2,
-    activeId: null,
+    activeId: '',
     drafts: [],
   });
   const [pendingDrafts, setPendingDrafts] = useState<DraftEntry[]>([]);
   const [draftDecided, setDraftDecided] = useState(false);
   const [highlightField, setHighlightField] = useState<keyof QuickAgentForm | null>(
-    initialDeeplink.valid ? (initialDeeplink.field ?? null) : null,
+    initialDeeplink.valid ? (initialDeeplink.field ?? null) : '',
   );
   // Resumo visual do erro pós-restauração — exibido junto do highlightField.
   // Nulo = nenhum feedback ativo. Auto-limpa quando o usuário corrige o campo.
@@ -237,7 +237,7 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
           fieldLabel: FIELD_LABEL[initialDeeplink.field] ?? String(initialDeeplink.field),
           mode: 'full',
         }
-      : null,
+      : '',
   );
   const [confirmOpen, setConfirmOpen] = useState(false);
   // Mensagem para a região live de A11y — anunciada para SR sempre que o
@@ -626,7 +626,7 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
     toast('Rascunho descartado');
   };
   const discardAllDrafts = () => {
-    const empty: DraftsStoreV2 = { version: 2, activeId: null, drafts: [] };
+    const empty: DraftsStoreV2 = { version: 2, activeId: '', drafts: [] };
     saveDrafts(empty);
     setDraftsStore(empty);
     setPendingDrafts([]);

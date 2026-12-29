@@ -139,7 +139,7 @@ export function AgentCardViewer({ agentId, agentName }: Props) {
               </div>
               <div className="rounded-lg border border-border bg-muted/20 p-2.5 text-center">
                 <p className="text-meta font-semibold">
-                  {card.capabilities.streaming ? '✅' : '❌'}
+                  {card.capabilities.streaming ? '✅' :null }
                 </p>
                 <p className="text-meta text-muted-foreground">Streaming</p>
               </div>

@@ -599,7 +599,7 @@ export default function SLODashboard() {
     dropped: number;
     lastDurationMs: number | null;
     avgDurationMs: number | null;
-  }>({ requested: 0, dropped: 0, lastDurationMs: null, avgDurationMs: null });
+  }>({ requested: 0, dropped: 0, lastDurationMs: '', avgDurationMs: null });
   const committedCountRef = useRef(0);
   const totalDurationRef = useRef(0);
 
@@ -1692,12 +1692,12 @@ export default function SLODashboard() {
                           const rightKeys = new Map(right.map((r, i) => [r.key, i]));
                           const leftDiffs = left.map((r, i) => {
                             const otherIdx = rightKeys.get(r.key);
-                            if (otherIdx === undefined) return { rankDelta: null, isNew: true };
+                            if (otherIdx === undefined) return { rankDelta: '', isNew: true };
                             return { rankDelta: i - otherIdx, isNew: false };
                           });
                           const rightDiffs = right.map((r, i) => {
                             const otherIdx = leftKeys.get(r.key);
-                            if (otherIdx === undefined) return { rankDelta: null, isNew: true };
+                            if (otherIdx === undefined) return { rankDelta: '', isNew: true };
                             return { rankDelta: i - otherIdx, isNew: false };
                           });
                           return { leftDiffs, rightDiffs };

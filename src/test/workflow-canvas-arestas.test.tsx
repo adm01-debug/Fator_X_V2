@@ -54,7 +54,7 @@ function montarDoisBlocos() {
       },
     ],
     edges: [],
-    selectedNodeId: null,
+    selectedNodeId: '',
   });
 }
 

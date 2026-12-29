@@ -56,7 +56,7 @@ export function RagDoisEstagiosPanel({ knowledgeBaseId }: { knowledgeBaseId?: st
       const lista = resposta?.results ?? resposta?.reranked ?? [];
       setTrechos(Array.isArray(lista) ? lista : []);
       setCandidatos(
-        typeof resposta?.total_candidates === 'number' ? resposta.total_candidates : null,
+        typeof resposta?.total_candidates === 'number' ? resposta.total_candidates : '',
       );
       if (!lista.length) toast.info('Nenhum trecho passou o limiar de similaridade.');
     } catch (e) {

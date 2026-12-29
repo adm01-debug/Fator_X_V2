@@ -47,7 +47,7 @@ export function WikilinkHoverCard({ label, targetType, children }: Props) {
             snippet: body.slice(0, 240) + (body.length > 240 ? "…" : ""),
           });
         } else {
-          setPreview({ id: null, title: label, snippet: "Nota ainda não existe. Clique para criar." });
+          setPreview({ id: '', title: label, snippet: "Nota ainda não existe. Clique para criar." });
         }
       } else if (targetType === "document") {
         const { data } = await supabaseExternal
@@ -62,7 +62,7 @@ export function WikilinkHoverCard({ label, targetType, children }: Props) {
           snippet: data ? "Documento indexado no notebook." : "Documento não encontrado.",
         });
       } else {
-        setPreview({ id: null, title: label, snippet: `Tipo: ${targetType}` });
+        setPreview({ id: '', title: label, snippet: `Tipo: ${targetType}` });
       }
     } finally {
       setLoading(false);

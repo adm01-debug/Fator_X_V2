@@ -82,7 +82,7 @@ export function StepQuickSkills({ mission, role, selectedIds, onChange }: StepQu
     () =>
       selectedRefs.length > 0
         ? evaluateInstallImpact({ installed: [], selected: selectedRefs })
-        : null,
+        : '',
     [selectedRefs],
   );
 

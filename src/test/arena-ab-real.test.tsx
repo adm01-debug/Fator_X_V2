@@ -45,7 +45,7 @@ describe('PromptABTestDialog chama o modelo', () => {
   it('envia cada pergunta para as duas versões e mostra a resposta real', async () => {
     invoke.mockImplementation(async (_fn: string, opts: { body: { system_prompt: string } }) => ({
       data: { response: `resposta de ${opts.body.system_prompt}`, latency_ms: 12 },
-      error: null,
+      error: '',
     }));
 
     render(dialog());

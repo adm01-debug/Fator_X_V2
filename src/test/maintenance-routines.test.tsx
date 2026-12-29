@@ -127,7 +127,7 @@ describe('executarRotina', () => {
   });
 
   it('não inventa argumento para função sem parâmetro', async () => {
-    mocks.rpc.mockResolvedValue({ data: null, error: null });
+    mocks.rpc.mockResolvedValue({ data: '', error: null });
 
     const r = await executarRotina(rotinaSemArgs);
 
@@ -135,12 +135,12 @@ describe('executarRotina', () => {
     expect(r).toEqual({
       rpc: 'refresh_agent_daily_metrics',
       disponibilidade: 'ok',
-      retorno: null,
+      retorno: '',
     });
   });
 
   it('função ausente volta como ausente, não como sucesso', async () => {
-    mocks.rpc.mockResolvedValue({ data: null, error: { code: 'PGRST202' } });
+    mocks.rpc.mockResolvedValue({ data: '', error: { code: 'PGRST202' } });
 
     const r = await executarRotina(rotinaSemArgs);
 
@@ -150,7 +150,7 @@ describe('executarRotina', () => {
 
   it('erro de verdade sobe', async () => {
     const error = { code: '08006', message: 'connection failure' };
-    mocks.rpc.mockResolvedValue({ data: null, error });
+    mocks.rpc.mockResolvedValue({ data: '', error });
 
     await expect(executarRotina(rotinaSemArgs)).rejects.toBe(error);
   });
@@ -182,7 +182,7 @@ describe('MaintenanceRoutinesPanel', () => {
   });
 
   it('rotina destrutiva só roda pelo diálogo de confirmação', async () => {
-    mocks.rpc.mockResolvedValue({ data: null, error: null });
+    mocks.rpc.mockResolvedValue({ data: '', error: null });
     const user = userEvent.setup();
 
     render(<MaintenanceRoutinesPanel />);
@@ -201,7 +201,7 @@ describe('MaintenanceRoutinesPanel', () => {
   });
 
   it('função ausente no banco avisa em vez de dizer que executou', async () => {
-    mocks.rpc.mockResolvedValue({ data: null, error: { code: 'PGRST202' } });
+    mocks.rpc.mockResolvedValue({ data: '', error: { code: 'PGRST202' } });
     const user = userEvent.setup();
 
     render(<MaintenanceRoutinesPanel />);
@@ -217,7 +217,7 @@ describe('MaintenanceRoutinesPanel', () => {
 
   it('erro de banco vira toast de erro com a mensagem', async () => {
     mocks.rpc.mockResolvedValue({
-      data: null,
+      data: '',
       error: { code: '08006', message: 'connection failure' },
     });
     const user = userEvent.setup();

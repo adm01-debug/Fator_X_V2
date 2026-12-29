@@ -27,7 +27,7 @@ const REGIONS = [
   {
     code: 'br-sa-east-1',
     name: 'Brasil — São Paulo',
-    flag: '🇧🇷',
+    flag: '',
     lgpd: true,
     gdpr: false,
     sovereign: true,
@@ -36,7 +36,7 @@ const REGIONS = [
   {
     code: 'us-east-1',
     name: 'EUA — Virginia',
-    flag: '🇺🇸',
+    flag: '',
     lgpd: false,
     gdpr: false,
     sovereign: false,
@@ -45,7 +45,7 @@ const REGIONS = [
   {
     code: 'eu-west-1',
     name: 'Irlanda — Dublin',
-    flag: '🇮🇪',
+    flag: '',
     lgpd: false,
     gdpr: true,
     sovereign: false,
@@ -54,7 +54,7 @@ const REGIONS = [
   {
     code: 'eu-central-1',
     name: 'Alemanha — Frankfurt',
-    flag: '🇩🇪',
+    flag: '',
     lgpd: false,
     gdpr: true,
     sovereign: true,
@@ -63,7 +63,7 @@ const REGIONS = [
   {
     code: 'ap-southeast-1',
     name: 'Singapura',
-    flag: '🇸🇬',
+    flag: '',
     lgpd: false,
     gdpr: false,
     sovereign: false,

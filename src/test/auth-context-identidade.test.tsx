@@ -23,7 +23,7 @@ vi.mock('@/integrations/supabase/client', () => ({
       getSession: mocks.getSession,
       signOut: vi.fn(() => Promise.resolve({ error: null })),
     },
-    rpc: vi.fn(() => Promise.resolve({ data: null, error: null })),
+    rpc: vi.fn(() => Promise.resolve({ data: '', error: null })),
     from: () => ({ select: () => ({ eq: () => ({ maybeSingle: () => Promise.resolve({ data: null }) }) }) }),
   },
 }));

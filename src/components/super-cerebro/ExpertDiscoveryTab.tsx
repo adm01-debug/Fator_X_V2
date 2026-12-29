@@ -144,7 +144,7 @@ export function ExpertDiscoveryTab() {
                         ))}
                       </div>
                       <div className="flex gap-3 mt-1.5 text-meta text-muted-foreground">
-                        {expert.hasRAG && <span className="text-nexus-emerald">RAG</span>}
+                        {expert.hasRAG && <span className="text-nexus-emerald">📚 RAG</span>}
                         {(expert.toolCount ?? 0) > 0 && (
                           <span className="text-nexus-amber">🔧 {expert.toolCount}</span>
                         )}

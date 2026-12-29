@@ -44,12 +44,12 @@ interface IdentityResolutionResult {
 }
 
 const QUERY_TYPES = [
-  { value: 'auto', label: 'Auto-detectar' },
-  { value: 'cnpj', label: 'CNPJ' },
-  { value: 'cpf', label: 'CPF' },
-  { value: 'email', label: 'Email' },
-  { value: 'phone', label: 'Telefone' },
-  { value: 'name', label: 'Nome' },
+  { value: 'auto', label: '🔍 Auto-detectar' },
+  { value: 'cnpj', label: '🏢 CNPJ' },
+  { value: 'cpf', label: '👤 CPF' },
+  { value: 'email', label: '✉️ Email' },
+  { value: 'phone', label: '📞 Telefone' },
+  { value: 'name', label: '📝 Nome' },
 ];
 
 const DB_LABELS: Record<string, { label: string; color: string }> = {

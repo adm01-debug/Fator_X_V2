@@ -22,12 +22,12 @@ const STATUS_COLORS: Record<string, string> = {
   waiting: 'bg-nexus-amber/20 text-nexus-amber',
 };
 const TYPE_ICONS: Record<string, string> = {
-  workflow: '🔄',
-  agent: '🤖',
-  automation: '⚡',
-  webhook: '🔗',
+  workflow: '',
+  agent: '',
+  automation: '',
+  webhook: '',
   schedule: '⏰',
-  manual: '👤',
+  manual: '',
 };
 
 export function ExecutionHistoryPanel() {

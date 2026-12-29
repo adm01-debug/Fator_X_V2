@@ -238,7 +238,7 @@ export default function TracesTimelinePage() {
                 name: s.name,
                 kind: s.kind,
                 startTimeUnixNano: String(s.start_time * 1_000_000),
-                endTimeUnixNano: s.end_time ? String(s.end_time * 1_000_000) : null,
+                endTimeUnixNano: s.end_time ? String(s.end_time * 1_000_000) : '',
                 status: {
                   code: s.status === 'ok' ? 1 : s.status === 'error' ? 2 : 0,
                   message: s.status_message,
@@ -377,8 +377,8 @@ export default function TracesTimelinePage() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Todos status</SelectItem>
-                    <SelectItem value="success">Sucesso</SelectItem>
-                    <SelectItem value="errors">Com erro</SelectItem>
+                    <SelectItem value="success">✅ Sucesso</SelectItem>
+                    <SelectItem value="errors">❌ Com erro</SelectItem>
                   </SelectContent>
                 </Select>
                 <Select value={kindFilter} onValueChange={setKindFilter}>

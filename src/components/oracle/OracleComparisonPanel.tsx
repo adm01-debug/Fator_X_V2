@@ -76,7 +76,7 @@ export function OracleComparisonPanel() {
     ).map((c) => ({
       mode: c.mode,
       preset_id: c.preset_id,
-      result: null,
+      result: '',
       duration_ms: 0,
       status: 'pending' as const,
     }));

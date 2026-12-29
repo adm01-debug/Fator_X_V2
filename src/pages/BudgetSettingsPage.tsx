@@ -76,8 +76,8 @@ export default function BudgetSettingsPage() {
   const saveMutation = useMutation({
     mutationFn: () =>
       budgetService.upsertBudget(workspaceId!, {
-        monthly_limit_usd: monthly ? Number(monthly) : null,
-        daily_limit_usd: daily ? Number(daily) : null,
+        monthly_limit_usd: monthly ? Number(monthly) : '',
+        daily_limit_usd: daily ? Number(daily) : '',
         hard_stop: hardStop,
         soft_threshold_pct: threshold,
         notify_emails: emails

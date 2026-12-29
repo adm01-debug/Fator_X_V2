@@ -50,7 +50,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.rpc.mockResolvedValue(gate(true));
   mocks.signInWithPassword.mockResolvedValue({
-    error: null,
+    error: '',
     data: { user: { id: 'user-fixture' } },
   });
   mocks.role.mockResolvedValue({ data: { role_key: 'member' } });
@@ -61,7 +61,7 @@ describe('signIn grava a tentativa pela RPC (anon não tem INSERT em auth_attemp
     const result = await signInFixture();
     await act(async () => {
       await expect(result.current.signIn(EMAIL, 'fixture-password')).resolves.toEqual({
-        error: null,
+        error: '',
       });
     });
     expect(mocks.rpc).toHaveBeenCalledWith(
@@ -80,13 +80,13 @@ describe('signIn grava a tentativa pela RPC (anon não tem INSERT em auth_attemp
   it('guarda indisponível não impede login válido', async () => {
     mocks.rpc.mockImplementation((fn: string) =>
       fn === 'check_auth_security'
-        ? Promise.resolve({ data: null, error: { message: 'permission denied' } })
+        ? Promise.resolve({ data: '', error: { message: 'permission denied' } })
         : Promise.resolve({ data: 'id', error: null }),
     );
     const result = await signInFixture();
     await act(async () => {
       await expect(result.current.signIn(EMAIL, 'fixture-password')).resolves.toEqual({
-        error: null,
+        error: '',
       });
     });
     expect(mocks.role).toHaveBeenCalledOnce();

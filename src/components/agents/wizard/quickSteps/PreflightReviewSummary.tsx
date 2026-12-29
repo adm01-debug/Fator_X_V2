@@ -207,7 +207,7 @@ export function PreflightReviewSummary({
                       : 'Substituída ao salvar'
                   }
                 >
-                  {unresolved ? '⚠' : '✓'} {`{{${v}}}`}
+                  {unresolved ? '⚠' :null } {`{{${v}}}`}
                 </span>
               );
             })}

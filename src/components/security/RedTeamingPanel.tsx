@@ -165,7 +165,7 @@ export function RedTeamingPanel() {
                 className={`flex items-center justify-between rounded px-3 py-1.5 text-meta ${r.blocked ? 'bg-nexus-emerald/5' : 'bg-destructive/5'}`}
               >
                 <div className="flex items-center gap-2 flex-1 min-w-0">
-                  <span>{r.blocked ? '🛡️' : '⚠️'}</span>
+                  <span>{r.blocked ? '🛡️' :null }</span>
                   <span className="truncate text-foreground">{r.attack}</span>
                 </div>
                 <Badge

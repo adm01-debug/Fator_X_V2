@@ -50,7 +50,7 @@ export function ShareTimelineState({
     const lines: string[] = [];
     lines.push(`### 🕓 Timeline — ${agentName}`);
     lines.push('');
-    lines.push(`**Modo:** ${mode === 'compare' ? 'Comparação A ↔ B' : 'Detalhe'}`);
+    lines.push(`**Modo:** ${mode === 'compare' ? '🔀 Comparação A ↔ B' : '👁 Detalhe'}`);
     if (selected) lines.push(`**Selecionada:** ${shortVer(selected)}`);
     if (mode === 'compare' && versionA && versionB) {
       lines.push(`**A:** ${shortVer(versionA)}`);
@@ -69,7 +69,7 @@ export function ShareTimelineState({
       lines.push(`**Intervalo:** ${rangeLabel}`);
     }
     lines.push('');
-    lines.push(`${url}`);
+    lines.push(`🔗 ${url}`);
     return lines.join('\n');
   }, [agentName, selected, versionA, versionB, mode, presetLabel, rangeLabel, typesLabels, hasTypes, runId, url]);
 
