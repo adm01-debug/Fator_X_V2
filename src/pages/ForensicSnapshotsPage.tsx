@@ -160,15 +160,15 @@ export default function ForensicSnapshotsPage() {
       )}
 
       <JanelaAviso
-        carregados={chainStats.total}
+        carregados={snapshots.length}
         total={snapTotal}
         passo={200}
         onMais={() => setSnapLimit((l) => Math.min(l + 200, snapTotal))}
         loading={isLoading}
       >
-        Os elos válidos e quebrados são conferidos só nesta janela — {snapTotal - chainStats.total}{' '}
-        snapshots mais antigos não entram no cálculo. Para auditar uma execução específica, filtre
-        pelo <code>execution_id</code>: o filtro roda no banco, não sobre a janela.
+        {`Os elos válidos e quebrados são conferidos só nesta janela — ${snapTotal - snapshots.length} snapshots mais antigos não entram no cálculo. Para auditar uma execução específica, filtre pelo `}
+        <code>execution_id</code>
+        {`: o filtro roda no banco, não sobre a janela.`}
       </JanelaAviso>
 
       <Card>
