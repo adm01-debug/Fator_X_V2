@@ -21,6 +21,7 @@ import { LLMGatewayContracts } from '../_shared/contracts.ts';
 import { startEdgeTrace } from '../_shared/otel.ts';
 import { maybeInjectFault, applyFault } from '../_shared/chaos.ts';
 import { checkRateLimitShared } from '../_shared/rate-limiter-db.ts';
+import { saveIdempotency } from '../_shared/idempotency.ts';
 import { createThinkFilter, decodeByteaText, redactConversation } from './utils.ts';
 import { injectAgentContext } from './agent-context.ts';
 
@@ -98,7 +99,49 @@ async function calculateCost(
 }
 
 // ═══ PII Detection (Brazilian + International) ═══
+// D21/D242: o dado do cliente (CPF, CNPJ, telefone) vai REAL ao provedor. Mascarar aqui
+// fazia o modelo responder sobre `[CPF]` e o agente não enxergar o cliente. Só segredo
+// (senha, chave, token) e dado de pagamento (cartão) são barrados — etapa 031.
 const PII_PATTERNS = [
+  {
+    name: 'secret',
+    regex:
+      /\b(?:senha|password|passwd|secret|token|api[_-]?key|apikey|bearer|chave\s+de\s+acesso)\s*[:=]\s*\S{4,}/gi,
+    repl: (m: string) => `${m.split(/[:=]/)[0].trim()}: [SECRET]`,
+  },
+  {
+    name: 'token_shape',
+    regex: /\b(?:sk|pk|rk|xox[abp])[-_][A-Za-z0-9_-]{16,}\b/g,
+    repl: '[SECRET]',
+  },
+  {
+    name: 'jwt',
+    regex: /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g,
+    repl: '[SECRET]',
+  },
+  { name: 'credit_card', regex: /\b(?:\d{4}[-\s]?){3}\d{4}\b/g, repl: '[CARD]' },
+];
+
+/**
+ * Barrar segredo e dado de pagamento antes do provedor. CPF, CNPJ, telefone e e-mail
+ * ficam intactos por decisão do dono (D21); a máscara deles existe como opção por agente,
+ * aplicada por quem chama (`mascarar_pii`), não aqui.
+ */
+function redactPII(text: string): { redacted: string; detected: string[] } {
+  let redacted = text;
+  const detected: string[] = [];
+  for (const p of PII_PATTERNS) {
+    const re = new RegExp(p.regex.source, p.regex.flags);
+    if (re.test(text)) {
+      detected.push(p.name);
+      redacted = redacted.replace(re, p.repl as (s: string) => string);
+    }
+  }
+  return { redacted, detected };
+}
+
+/** Opção por agente (D115): quando ligada, o dado do cliente também é mascarado. */
+const MASK_CUSTOMER_DATA = [
   { name: 'cpf', regex: /\b\d{3}[.\s-]?\d{3}[.\s-]?\d{3}[.\s-]?\d{2}\b/g, repl: '[CPF]' },
   {
     name: 'cnpj',
@@ -111,18 +154,17 @@ const PII_PATTERNS = [
     repl: '[PHONE]',
   },
   { name: 'email', regex: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/g, repl: '[EMAIL]' },
-  { name: 'credit_card', regex: /\b(?:\d{4}[-\s]?){3}\d{4}\b/g, repl: '[CARD]' },
 ];
 
-function redactPII(text: string): { redacted: string; detected: string[] } {
+function mascararDadoDoCliente(text: string): { redacted: string; detected: string[] } {
   let redacted = text;
   const detected: string[] = [];
-  for (const p of PII_PATTERNS) {
-    if (p.regex.test(text)) {
+  for (const p of MASK_CUSTOMER_DATA) {
+    const re = new RegExp(p.regex.source, p.regex.flags);
+    if (re.test(text)) {
       detected.push(p.name);
-      redacted = redacted.replace(p.regex, p.repl);
+      redacted = redacted.replace(re, p.repl);
     }
-    p.regex.lastIndex = 0; // reset global regex
   }
   return { redacted, detected };
 }
@@ -930,6 +972,55 @@ async function resolveFallbackChain(
   return chain.sort((a, b) => a.priority - b.priority);
 }
 
+// ═══ Cache de resposta (etapas 032 e 056 do plano de IA) ═══
+/**
+ * Chave do cache/idempotência do gateway.
+ *
+ * Duas fontes, e a diferença importa:
+ * - `idempotency_key` vem do chamador e serve para **o mesmo pedido reenviado** dar o mesmo
+ *   resultado sem cobrar duas vezes (etapa 056). O escopo inclui o usuário, para uma chave
+ *   de um inquilino não devolver a resposta de outro.
+ * - Sem chave do chamador, a chave é o **conteúdo do pedido** (etapa 032): pergunta igual,
+ *   resposta igual, sem pagar de novo. Aqui o escopo inclui o workspace, porque cache entre
+ *   workspaces vazaria conteúdo de um cliente para outro.
+ *
+ * `stream: true` nunca entra: o chamador espera os eventos, e devolver um JSON inteiro
+ * quebraria o parser dele.
+ */
+async function chaveDeCache(
+  escopo: string,
+  modelo: string,
+  messages: Array<{ role: string; content: string }>,
+  temperatura: number,
+): Promise<string> {
+  const material = JSON.stringify({
+    escopo,
+    model: modelo,
+    temperature: temperatura,
+    messages: messages.map((m) => [m.role, m.content]),
+  });
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(material));
+  return `llm:${escopo}:${[...new Uint8Array(digest)]
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')}`;
+}
+
+/**
+ * Cache é seguro só quando a resposta não deveria variar entre duas chamadas iguais.
+ * Temperatura alta é pedido explícito de variedade; histórico de conversa e pedido com
+ * ferramenta mudam a cada turno. Nesses casos o cache é pulado mesmo que o chamador peça.
+ */
+function cachePermitido(
+  pediuCache: boolean | undefined,
+  temperatura: number,
+  messages: Array<{ role: string }>,
+): boolean {
+  if (pediuCache === false) return false;
+  if (temperatura > 0.3) return false;
+  if (messages.some((m) => m.role === 'assistant' || m.role === 'tool')) return false;
+  return messages.filter((m) => m.role === 'user').length <= 1;
+}
+
 // ═══ Call with Fallback — tries each provider in chain (com Circuit Breaker) ═══
 import {
   AI_API_KEY_ENV,
@@ -1091,6 +1182,8 @@ serveComTelemetria('llm-gateway', async (req) => {
 
     const { model, messages, temperature, max_tokens, stream, workspace_id, agent_id, session_id } =
       body;
+    const idempotencyKey = (body as { idempotency_key?: string }).idempotency_key;
+    const pediuCache = (body as { cache?: boolean }).cache;
     rootSpan.setAttribute('gen_ai.request.model', model);
     rootSpan.setAttribute('gen_ai.system', 'llm-gateway');
     if (agent_id) rootSpan.setAttribute('agent.id', agent_id);
@@ -1132,6 +1225,52 @@ serveComTelemetria('llm-gateway', async (req) => {
         .limit(1)
         .maybeSingle();
       workspaceId = member?.workspace_id ?? undefined;
+    }
+
+    // ═══ Cache e idempotência (etapas 032 e 056) ═══
+    // Antes de qualquer chamada paga ao provedor: se a mesma pergunta já foi respondida,
+    // devolve a resposta guardada. `chaveDeCache` é null quando não pode haver cache
+    // (streaming, temperatura alta, conversa com histórico).
+    let chaveCache: string | null = null;
+    if (!stream) {
+      if (idempotencyKey) {
+        chaveCache = await chaveDeCache(
+          `idem:${user.id}`,
+          model,
+          messages,
+          temperature ?? 0.7,
+        );
+      } else if (cachePermitido(pediuCache, temperature ?? 0.7, messages) && workspaceId) {
+        chaveCache = await chaveDeCache(`ws:${workspaceId}`, model, messages, temperature ?? 0.7);
+      }
+    }
+    if (chaveCache) {
+      const { data: guardada } = await supabase
+        .from('idempotency_keys')
+        .select('response_body, status_code')
+        .eq('key', chaveCache)
+        .gt('expires_at', new Date().toISOString())
+        .maybeSingle();
+      if (guardada?.response_body) {
+        rootSpan.setAttribute('llm.cache', idempotencyKey ? 'idempotent' : 'hit');
+        const corpo = guardada.response_body as Record<string, unknown>;
+        return new Response(
+          JSON.stringify({
+            ...corpo,
+            cached: true,
+            cost_usd: 0,
+            cache_kind: idempotencyKey ? 'idempotency_key' : 'content',
+          }),
+          {
+            headers: {
+              ...getCorsHeaders(req),
+              'Content-Type': 'application/json',
+              'x-trace-id': trace.traceId,
+              'x-llm-cache': idempotencyKey ? 'IDEMPOTENT' : 'HIT',
+            },
+          },
+        );
+      }
     }
 
     // ═══ CHAOS ENGINEERING — fault injection (Sprint 28) ═══
@@ -1326,8 +1465,19 @@ serveComTelemetria('llm-gateway', async (req) => {
       }
     }
 
-    // ═══ PII REDACTION (input) ═══
+    // ═══ PII REDACTION (input) — etapa 031 / D21 ═══
+    // Segredo e cartão são sempre barrados; CPF/telefone/e-mail só quando o agente pediu
+    // (opção por agente, D115), porque o dado do cliente deve chegar real ao provedor.
+    const mascararCliente = body.mascarar_pii === true;
+    const barrarDoTexto = (texto: string): string => {
+      const segredo = redactPII(texto).redacted;
+      return mascararCliente ? mascararDadoDoCliente(segredo).redacted : segredo;
+    };
     const pii = redactPII(userMessage);
+    if (mascararCliente) {
+      const cliente = mascararDadoDoCliente(userMessage);
+      pii.detected.push(...cliente.detected);
+    }
 
     // #46 — PII Detection ML (Piiranha, 98.27% recall, 17 PII types)
     const hfPiiToken = Deno.env.get('HF_API_TOKEN');
@@ -1368,7 +1518,7 @@ serveComTelemetria('llm-gateway', async (req) => {
       }
     }
 
-    const safeMessages = redactConversation(messages, (text) => redactPII(text).redacted);
+    const safeMessages = redactConversation(messages, barrarDoTexto);
 
     // ═══ AGENTIC GUARDRAIL (#43) — Multi-turn jailbreak + tool manipulation detection ═══
     let agenticRisk: string | null = null;
@@ -1523,7 +1673,7 @@ serveComTelemetria('llm-gateway', async (req) => {
       agentId: agent_id,
       userId: user.id,
       messages: safeMessages,
-      redact: (text) => redactPII(text).redacted,
+      redact: barrarDoTexto,
     });
 
     // ═══ STREAMING SSE BRANCH ═══
@@ -2039,50 +2189,59 @@ serveComTelemetria('llm-gateway', async (req) => {
 
     const guardrailsDegraded = degradedGuardrails();
 
-    return new Response(
-      JSON.stringify({
-        content: result.content,
-        model: usedModel,
-        provider,
-        tokens: {
-          prompt: result.usage.prompt_tokens,
-          completion: result.usage.completion_tokens,
-          total: result.usage.total_tokens,
-        },
-        cost_usd: costUsd === null ? null : Math.round(costUsd * 1000000) / 1000000,
-        latency_ms: totalMs,
-        latency_breakdown: latencyBreakdown,
-        finish_reason: result.finish_reason,
-        pii_detected: pii.detected.length > 0 ? pii.detected : undefined,
-        injection_risk: injection.detected
-          ? injection.riskLevel
-          : injectionML.label !== 'skipped'
-            ? `ml_scanned:${injectionML.label}`
-            : undefined,
-        detected_language: detectedLanguage || undefined,
-        toxicity_score: toxicityScore > 0.1 ? Math.round(toxicityScore * 1000) / 1000 : undefined,
-        fallback:
-          attempt > 1
-            ? { attempt, requested_model: model, used_model: usedModel, errors: fallbackErrors }
-            : undefined,
-        guardrails_triggered: gr.triggered.length > 0 ? gr.triggered : undefined,
-        guardrails_degraded: guardrailsDegraded.length > 0 ? guardrailsDegraded : undefined,
-        output_toxicity:
-          outputToxicityScore > 0.1 ? Math.round(outputToxicityScore * 1000) / 1000 : undefined,
-        hallucination_risk:
-          hallucinationScore !== null && hallucinationScore > 0.3 ? hallucinationScore : undefined,
-        agentic_risk: agenticRisk || undefined,
-        trace_id: trace.traceId,
-      }),
-      {
-        headers: {
-          ...getCorsHeaders(req),
-          ...budgetWarningHeader,
-          'Content-Type': 'application/json',
-          'x-trace-id': trace.traceId,
-        },
+    const corpoResposta = {
+      content: result.content,
+      model: usedModel,
+      provider,
+      tokens: {
+        prompt: result.usage.prompt_tokens,
+        completion: result.usage.completion_tokens,
+        total: result.usage.total_tokens,
       },
-    );
+      cost_usd: costUsd === null ? null : Math.round(costUsd * 1000000) / 1000000,
+      latency_ms: totalMs,
+      latency_breakdown: latencyBreakdown,
+      finish_reason: result.finish_reason,
+      pii_detected: pii.detected.length > 0 ? pii.detected : undefined,
+      injection_risk: injection.detected
+        ? injection.riskLevel
+        : injectionML.label !== 'skipped'
+          ? `ml_scanned:${injectionML.label}`
+          : undefined,
+      detected_language: detectedLanguage || undefined,
+      toxicity_score: toxicityScore > 0.1 ? Math.round(toxicityScore * 1000) / 1000 : undefined,
+      fallback:
+        attempt > 1
+          ? { attempt, requested_model: model, used_model: usedModel, errors: fallbackErrors }
+          : undefined,
+      guardrails_triggered: gr.triggered.length > 0 ? gr.triggered : undefined,
+      guardrails_degraded: guardrailsDegraded.length > 0 ? guardrailsDegraded : undefined,
+      output_toxicity:
+        outputToxicityScore > 0.1 ? Math.round(outputToxicityScore * 1000) / 1000 : undefined,
+      hallucination_risk:
+        hallucinationScore !== null && hallucinationScore > 0.3 ? hallucinationScore : undefined,
+      agentic_risk: agenticRisk || undefined,
+      trace_id: trace.traceId,
+    };
+
+    // Guarda a resposta para o próximo pedido igual não pagar o provedor de novo (032/056).
+    // Falha aqui não pode derrubar uma resposta que já foi cobrada do provedor.
+    if (chaveCache) {
+      try {
+        await saveIdempotency(chaveCache, 200, corpoResposta, supabase);
+      } catch (err) {
+        console.error('[llm-gateway] cache save failed:', err instanceof Error ? err.message : err);
+      }
+    }
+
+    return new Response(JSON.stringify(corpoResposta), {
+      headers: {
+        ...getCorsHeaders(req),
+        ...budgetWarningHeader,
+        'Content-Type': 'application/json',
+        'x-trace-id': trace.traceId,
+      },
+    });
   } catch (error: unknown) {
     const msg = error instanceof Error ? error.message : 'Internal error';
     rootSpan.setStatus('error', msg);
