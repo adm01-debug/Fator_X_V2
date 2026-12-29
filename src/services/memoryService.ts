@@ -47,7 +47,19 @@ export async function searchMemory(query: string, type?: string, limit = 50): Pr
 
 /** Forget (delete) a memory */
 export async function forgetMemory(memoryId: string) {
-  return invokeMemoryTool('memory_forget', { memory_id: memoryId });
+  const resultado = await invokeMemoryTool('memory_forget', { memory_id: memoryId });
+
+  // A edge pode responder ok e a linha continuar la (RLS ou id de outro workspace).
+  const { data } = await supabaseExternal
+    .from('agent_memories')
+    .select('id')
+    .eq('id', memoryId)
+    .maybeSingle();
+  if (data) {
+    throw new Error(`A memória ${memoryId} não foi removida: verifique permissão ou o id`);
+  }
+
+  return resultado;
 }
 
 /** Compact memories of a given type */
