@@ -219,14 +219,14 @@ export function AgentCard({
         <div className="flex flex-col items-center justify-center gap-1">
           <div className="flex items-center gap-1 text-muted-foreground">
             <MessageSquare className="h-3 w-3" />
-            <span className="text-[9px] font-semibold uppercase tracking-tighter">Calls</span>
+            <span className="text-[9px] font-semibold tracking-tighter">Calls</span>
           </div>
           <span className="text-meta font-bold font-mono">{metrics.calls || '1.2k'}</span>
         </div>
         <div className="flex flex-col items-center justify-center gap-1 border-x border-border/30">
           <div className="flex items-center gap-1 text-muted-foreground">
             <Activity className="h-3 w-3" />
-            <span className="text-[9px] font-semibold uppercase tracking-tighter">Health</span>
+            <span className="text-[9px] font-semibold tracking-tighter">Health</span>
           </div>
           <span className="text-meta font-bold font-mono text-nexus-emerald">
             {metrics.accuracy || '98'}%
@@ -235,7 +235,7 @@ export function AgentCard({
         <div className="flex flex-col items-center justify-center gap-1">
           <div className="flex items-center gap-1 text-muted-foreground">
             <Zap className="h-3 w-3" />
-            <span className="text-[9px] font-semibold uppercase tracking-tighter">Lat</span>
+            <span className="text-[9px] font-semibold tracking-tighter">Lat</span>
           </div>
           <span className="text-meta font-bold font-mono">{metrics.latency || '240'}ms</span>
         </div>

@@ -254,7 +254,7 @@ export function RealExamplePreview({
 
       {/* Scenario chips */}
       <div className="space-y-1.5">
-        <p className="text-meta uppercase tracking-wider text-muted-foreground">Cenário de teste</p>
+        <p className="text-meta tracking-wider text-muted-foreground">Cenário de teste</p>
         <div className="flex items-center gap-1.5 flex-wrap">
           {mocks.map((m) => {
             const active = selectedMockLabel === m.label;

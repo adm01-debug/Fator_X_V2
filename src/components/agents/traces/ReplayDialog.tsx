@@ -582,7 +582,7 @@ export function ReplayDialog({
           )}
 
           <div className="ml-2 flex items-center gap-2">
-            <span className="text-meta uppercase text-muted-foreground">Velocidade</span>
+            <span className="text-meta text-muted-foreground">Velocidade</span>
             <Select value={String(speed)} onValueChange={(v) => setSpeed(Number(v))}>
               <SelectTrigger className="h-8 w-[80px] text-meta" aria-label="Speed">
                 <SelectValue />

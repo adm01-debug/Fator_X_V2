@@ -104,11 +104,11 @@ export function WalGenerationCard() {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 pt-3 border-t border-border/30">
           <div>
-            <p className="text-meta text-muted-foreground uppercase tracking-widest">Média 60min</p>
+            <p className="text-meta text-muted-foreground tracking-widest">Média 60min</p>
             <p className="text-body-sm font-bold tabular-nums">{formatNumber(avg, 2)} MB/min</p>
           </div>
           <div>
-            <p className="text-meta text-muted-foreground uppercase tracking-widest">Pico 60min</p>
+            <p className="text-meta text-muted-foreground tracking-widest">Pico 60min</p>
             <p className="text-body-sm font-bold tabular-nums">{formatNumber(peak, 2)} MB/min</p>
           </div>
         </div>

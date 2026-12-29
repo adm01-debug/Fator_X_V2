@@ -227,9 +227,9 @@ export default function TypographyDocsPage() {
           <h2 className="text-title-sm font-heading">Padrões de uso</h2>
 
           <div className="space-y-2">
-            <p className="text-meta uppercase tracking-wide text-muted-foreground">KPI card</p>
+            <p className="text-meta tracking-wide text-muted-foreground">KPI card</p>
             <div className="p-4 rounded-lg border border-border bg-card">
-              <p className="text-meta uppercase tracking-wide text-muted-foreground">Custo hoje</p>
+              <p className="text-meta tracking-wide text-muted-foreground">Custo hoje</p>
               <p className="text-hero text-numeric font-heading">$12.48</p>
               <p className="text-caption text-muted-foreground">+8% vs ontem</p>
             </div>
@@ -248,7 +248,7 @@ export default function TypographyDocsPage() {
           </div>
 
           <div className="space-y-2">
-            <p className="text-meta uppercase tracking-wide text-muted-foreground">Formulário</p>
+            <p className="text-meta tracking-wide text-muted-foreground">Formulário</p>
             <div className="p-4 rounded-lg border border-border bg-card space-y-1.5">
               <span className="block text-body-lg font-medium">Nome do agente</span>
               <div className="h-8 rounded border border-border bg-muted/30" />
