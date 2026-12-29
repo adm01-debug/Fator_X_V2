@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5ae32406b5224d85550209378d967bac70a8fd24",
+  "commit": "615480e8db8c5e3c83ea51ee8408b730a4a36948",
   "branch": "main",
-  "data_commit": "2026-12-29T13:04:59Z",
+  "data_commit": "2026-12-29T14:06:20Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "615480e",
+    "data": "2026-12-29",
+    "assunto": "chore(deps)(deps): bump react-router-dom (#692)"
+   },
    {
     "sha": "5ae3240",
     "data": "2026-12-29",
@@ -126,11 +131,6 @@
     "sha": "614a340",
     "data": "2026-12-25",
     "assunto": "chore(db): pausa rotinas de expurgo (#652)"
-   },
-   {
-    "sha": "91637b1",
-    "data": "2026-12-25",
-    "assunto": "chore: atualiza o grafo do Graphify [auto] (#651)"
    }
   ],
   "arquivos_mudados_7d": 666,
@@ -177,7 +177,7 @@
    },
    {
     "pasta": "package-lock.json",
-    "mudancas": 17
+    "mudancas": 18
    },
    {
     "pasta": "src/components/crm",
@@ -206,20 +206,20 @@
     "mudancas": 21
    },
    {
+    "arquivo": "package-lock.json",
+    "mudancas": 19
+   },
+   {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
     "mudancas": 18
    },
    {
-    "arquivo": "package-lock.json",
-    "mudancas": 18
+    "arquivo": "package.json",
+    "mudancas": 16
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 16
-   },
-   {
-    "arquivo": "package.json",
-    "mudancas": 15
    },
    {
     "arquivo": ".github/workflows/ci.yml",
@@ -305,7 +305,7 @@
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 13
+    "commits": 14
    },
    {
     "autor": "github-actions[bot]",

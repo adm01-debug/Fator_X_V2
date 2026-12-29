@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "5ae32406b5224d85550209378d967bac70a8fd24",
+  "sha": "615480e8db8c5e3c83ea51ee8408b730a4a36948",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-29 13:07 UTC",
+  "generated_at": "2026-12-29 14:13 UTC",
   "files_total": 2623,
   "code_files": 2307,
   "code_lines": 447350
  },
  "version": "1.3.2",
- "facts_hash": "e05f5d957f6e27f2",
+ "facts_hash": "b89fb56ca71fec55",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -57,7 +57,7 @@
     "in": "package.json"
    },
    "react-router-dom": {
-    "version": "^7.18.7",
+    "version": "^7.18.8",
     "role": "Roteamento (React Router)",
     "in": "package.json"
    },
@@ -229992,10 +229992,20 @@
   }
  },
  "git": {
-  "sha": "5ae32406b5224d85550209378d967bac70a8fd24",
+  "sha": "615480e8db8c5e3c83ea51ee8408b730a4a36948",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "615480e",
+    "date": "2026-12-29",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps)(deps): bump react-router-dom (#692)",
+    "files": [
+     "package-lock.json",
+     "package.json"
+    ]
+   },
    {
     "sha": "5ae3240",
     "date": "2026-12-29",
@@ -231015,22 +231025,6 @@
      "supabase/functions/crm-event-dispatch/index.ts",
      "supabase/migrations/20261221000000_crm_eventos_nativos.sql"
     ]
-   },
-   {
-    "sha": "c2ff49c",
-    "date": "2026-12-22",
-    "author": "adm01-debug",
-    "subject": "chore(deps): sonner v2 e lucide-react v1 (resgate de bumps major orfaos) (#612)",
-    "files": [
-     ".impeccable/hook.cache.json",
-     "package-lock.json",
-     "package.json",
-     "scripts/automation.config.json",
-     "scripts/gen-lucide-shim.mjs",
-     "scripts/shims/lucide.ts",
-     "src/pages/RoutingConfigPage.tsx",
-     "vite.config.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -231047,10 +231041,6 @@
     6
    ],
    [
-    "scripts/automation.config.json",
-    4
-   ],
-   [
     "src/integrations/supabase/types.ts",
     4
    ],
@@ -231063,6 +231053,10 @@
     4
    ],
    [
+    "scripts/automation.config.json",
+    3
+   ],
+   [
     "supabase/functions/notebook-podcast-generate/index.ts",
     3
    ],
@@ -231072,10 +231066,6 @@
    ],
    [
     "docs/migration/MATRIZ_EDGE_TABELA.md",
-    3
-   ],
-   [
-    "scripts/shims/lucide.ts",
     3
    ],
    [
@@ -231099,19 +231089,23 @@
     3
    ],
    [
-    "src/pages/RoutingConfigPage.tsx",
-    3
-   ],
-   [
-    ".impeccable/hook.cache.json",
-    3
-   ],
-   [
     "docs/agentes/regras-dominio.md",
     2
    ],
    [
     "docs/garimpo/INVENTARIO.md",
+    2
+   ],
+   [
+    "docs/garimpo/PLANEJADO.csv",
+    2
+   ],
+   [
+    "src/components/skills/SkillPromptSimulator.tsx",
+    2
+   ],
+   [
+    "supabase/functions/_shared/edge-contract_test.ts",
     2
    ]
   ]
