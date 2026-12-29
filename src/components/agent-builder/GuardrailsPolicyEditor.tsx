@@ -282,11 +282,7 @@ export function GuardrailsPolicyEditor({ agentId }: Props) {
                       <SelectContent>
                         {RAIL_ACTIONS.map((a) => (
                           <SelectItem key={a} value={a} className="text-meta">
-                            {a === 'block'
-                              ? 'Bloquear'
-                              : a === 'warn'
-                                ? 'Alertar'
-                                : 'S log'}
+                            {a === 'block' ? 'Bloquear' : a === 'warn' ? 'Alertar' : 'S log'}
                           </SelectItem>
                         ))}
                       </SelectContent>

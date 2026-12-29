@@ -74,9 +74,12 @@ describe('RealtimeAlertsMounter (etapa 271)', () => {
   it('abre um canal unico com os quatro handlers', () => {
     montar();
     expect(mocks.canais).toEqual(['global-alerts']);
-    expect(mocks.handlers.map((h) => h.tabela).sort()).toEqual(
-      ['budget_events', 'cost_alerts', 'incident_runs', 'synthetic_results'],
-    );
+    expect(mocks.handlers.map((h) => h.tabela).sort()).toEqual([
+      'budget_events',
+      'cost_alerts',
+      'incident_runs',
+      'synthetic_results',
+    ]);
     expect(mocks.subscribe).toHaveBeenCalledTimes(1);
   });
 
