@@ -185,17 +185,20 @@ async function prepararPagina(page: Page) {
     }
     // Sem isto 44 rotas caem em "Acesso Restrito": o guarda RBAC precisa de
     // workspace, papel e permissoes. A sessao simulada e administradora.
+    const tabela = tabelaDe(url);
     const rbac = respostaRbac(url);
     if (rbac) {
+      // `user_roles` e `roles` sao buscadas com `single()`: precisam de objeto.
+      const corpoRbac = TABELAS_OBJETO.has(tabela) ? (rbac[0] ?? null) : rbac;
       await rota.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify(rbac),
+        body: JSON.stringify(corpoRbac),
         headers: { 'content-range': `0-${rbac.length - 1}/${rbac.length}` },
       });
       return;
     }
-    const ehObjeto = TABELAS_OBJETO.has(tabelaDe(url)) || (aceitaObjeto && TABELAS_OBJETO.has(tabelaDe(url)));
+    const ehObjeto = TABELAS_OBJETO.has(tabela);
     const resposta = ehObjeto ? (Array.isArray(corpo) ? (corpo[0] ?? null) : corpo) : corpo;
     await rota.fulfill({
       status: ehObjeto && !resposta ? 406 : 200,
