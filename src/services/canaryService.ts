@@ -281,6 +281,7 @@ export async function promoverVersao(
   opts: { emergencia?: boolean } = {},
 ): Promise<void> {
   const { workspaceId } = await usuarioAtualOuNulo();
+  const ws = workspaceId ?? (await workspaceDoAgente(agentId));
   if (ws) {
     const janela = await freezeAtivo(ws, opts.emergencia === true);
     if (janela) {

@@ -56,6 +56,7 @@ import {
   type SkillbookPeriod,
 } from '@/services/skillbookAuditService';
 import { toast } from 'sonner';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 const relTime = (iso: string) =>
   formatDistanceToNow(new Date(iso), { addSuffix: true, locale: ptBR });
@@ -133,6 +134,12 @@ export default function SkillbookAuditPage() {
   }, [learned, installed, impactQuery.data]);
 
   const isLoading = learnedQuery.isLoading || installedQuery.isLoading || impactQuery.isLoading;
+  const falha = learnedQuery.error ?? installedQuery.error ?? impactQuery.error;
+  const recarregar = () => {
+    void learnedQuery.refetch();
+    void installedQuery.refetch();
+    void impactQuery.refetch();
+  };
 
   const handleExportLearned = () => {
     if (learned.length === 0) {
@@ -295,7 +302,9 @@ export default function SkillbookAuditPage() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          {isLoading ? (
+          {(learnedQuery.isError || installedQuery.isError || impactQuery.isError) ? (
+            <QueryErrorState error={falha} onRetry={recarregar} title="Não foi possível carregar a auditoria" />
+         ) : isLoading ? (
             <Skeleton className="h-64 w-full" />
           ) : confidenceSeries.length === 0 ? (
             <EmptyState
