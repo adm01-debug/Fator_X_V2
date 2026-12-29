@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "5002b94fedb65da3bb30fe12a9b73730f1e1663c",
+  "sha": "aa76e08d8e0d3e5cd72d50cdb14f14348fc64091",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-29 11:13 UTC",
+  "generated_at": "2026-12-29 12:00 UTC",
   "files_total": 2606,
   "code_files": 2292,
-  "code_lines": 447215
+  "code_lines": 447218
  },
  "version": "1.3.2",
- "facts_hash": "0f35e72cf8c43eca",
+ "facts_hash": "801506ad021bf232",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -69554,7 +69554,7 @@
   {
    "module": "(raiz)",
    "files": 8,
-   "lines": 612,
+   "lines": 615,
    "tables": [],
    "exports": [
     "eslint.config.js: tseslint",
@@ -76008,7 +76008,8 @@
    ],
    "CI": [
     "playwright.config.ts",
-    "scripts/ci/check-e2e-can-fail.unit.mjs"
+    "scripts/ci/check-e2e-can-fail.unit.mjs",
+    "vitest.config.ts"
    ],
    "CODE_SCAN_DIRS": [
     "scripts/supabase_snapshot/snapshot.py"
@@ -86711,10 +86712,6 @@
    {
     "file": "supabase/functions/_shared/edge-contract_test.ts",
     "text": "entry deve ser array segundo WhatsAppWebhookContracts.v2"
-   },
-   {
-    "file": "supabase/functions/_shared/edge-contract_test.ts",
-    "text": "v1 usa passthrough; qualquer objeto é válido → apenas CORS"
    },
    {
     "file": "supabase/functions/_shared/edge-contract_test.ts",
@@ -170030,9 +170027,12 @@
   },
   "vitest.config.ts": {
    "path": "vitest.config.ts",
-   "lines": 53,
+   "lines": 56,
    "exports": [
     "default defineConfig"
+   ],
+   "env": [
+    "CI"
    ],
    "rule_comments": [
     "\"supabaseUrl is required\" at module load time in the test environment."
@@ -218108,7 +218108,6 @@
     "chega a exercitar validação (401/404/405 vêm antes do Zod).",
     "* Se true, apenas testa CORS (schema aceita qualquer objeto). */",
     "entry deve ser array segundo WhatsAppWebhookContracts.v2",
-    "v1 usa passthrough; qualquer objeto é válido → apenas CORS",
     "Para outros 4xx, verifica apenas que há campo `error`.",
     "Qualquer outro 4xx: não é obrigatório usar Zod, mas deve ter { error }"
    ],
@@ -230058,10 +230057,21 @@
   }
  },
  "git": {
-  "sha": "5002b94fedb65da3bb30fe12a9b73730f1e1663c",
+  "sha": "aa76e08d8e0d3e5cd72d50cdb14f14348fc64091",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "aa76e08",
+    "date": "2026-12-29",
+    "author": "adm01-debug",
+    "subject": "chore: lote com prévia da Vercel, limite do Vitest e prova ao vivo (#674, #678, #682, #688) (#699)",
+    "files": [
+     "supabase/functions/_shared/edge-contract_test.ts",
+     "vercel.json",
+     "vitest.config.ts"
+    ]
+   },
    {
     "sha": "5002b94",
     "date": "2026-12-29",
@@ -231002,15 +231012,6 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "945f2cb",
-    "date": "2026-12-22",
-    "author": "dependabot[bot]",
-    "subject": "chore(ci)(deps): bump peter-evans/create-pull-request (#572)",
-    "files": [
-     ".github/workflows/inventario-estado-semanal.yml"
-    ]
    }
   ],
   "hot_files": [
@@ -231087,11 +231088,11 @@
     3
    ],
    [
-    ".github/workflows/edge-deploy.yml",
+    "supabase/functions/_shared/edge-contract_test.ts",
     2
    ],
    [
-    "src/test/busca-score-link.test.ts",
+    ".github/workflows/edge-deploy.yml",
     2
    ]
   ]
