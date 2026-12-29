@@ -40,7 +40,6 @@ import { handleKeyboardClick } from '@/lib/a11y';
 
 // lucide-react 1.x removeu os ícones de marca; usa um genérico de mensagem.
 const SOURCE_ICONS: Record<string, typeof Building2> = {
-  bitrix24: Building2,
   whatsapp: MessageCircle,
   gmail: Mail,
   slack: MessageCircle,
