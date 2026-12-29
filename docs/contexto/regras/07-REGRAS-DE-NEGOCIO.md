@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `97505e662e` · branch `main` · 2026-12-29 15:08 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `aef0306f34` · branch `main` · 2026-12-29 23:16 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -980,6 +980,13 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `ia_creditos_meus` | ia_creditos_meus: sem sessao | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
 | `ia_creditos_painel` | ia_creditos_painel: exige gestor da carteira ou administrador | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
 | `ia_credito_so_acrescimo` | Histórico da carteira de IA: só acréscimo (% em %) | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_parametros_salvar` | ia_parametros_salvar: exige gestor de TI da carteira de IA | `supabase/migrations/20261229181100_parametros_do_plano_de_ia.sql` |
+| `ia_parametros_salvar` | ia_parametros_salvar: origem inválida (banco, dp, manual ou resposta_do_plano) | `supabase/migrations/20261229181100_parametros_do_plano_de_ia.sql` |
+| `ia_parametros_salvar` | ia_parametros_salvar: informe o motivo (histórico só cresce) | `supabase/migrations/20261229181100_parametros_do_plano_de_ia.sql` |
+| `ia_parametros_salvar` | ia_parametros_salvar: chave desconhecida % | `supabase/migrations/20261229181100_parametros_do_plano_de_ia.sql` |
+| `ia_parametros_salvar` | ia_parametros_salvar: valor fora da forma da chave % | `supabase/migrations/20261229181100_parametros_do_plano_de_ia.sql` |
+| `ia_parametros_ligar` | ia_parametros_ligar: exige gestor de TI da carteira de IA | `supabase/migrations/20261229181100_parametros_do_plano_de_ia.sql` |
+| `ia_parametros_ligar` | ia_parametros_ligar: informe ligar/desligar e o motivo | `supabase/migrations/20261229181100_parametros_do_plano_de_ia.sql` |
 
 ## E. Estados, máquinas de estado e transições
 

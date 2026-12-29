@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "97505e662e84be1f9e976771623392dc7317a5c3",
+  "commit": "aef0306f34c437eab7a990865c3a6c8bd3b3b835",
   "branch": "main",
-  "data_commit": "2026-12-29T15:06:14Z",
+  "data_commit": "2026-12-29T20:07:30-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "aef0306",
+    "data": "2026-12-29",
+    "assunto": "feat(ia): parametros de comportamento da IA com padrao reversivel (E766) (#711)"
+   },
    {
     "sha": "97505e6",
     "data": "2026-12-29",
@@ -126,14 +131,9 @@
     "sha": "a46ba3f",
     "data": "2026-12-25",
     "assunto": "feat(fatos): aba Fatos lê a contagem do Singu pela RPC fator_x_resumo_institucional (#648)"
-   },
-   {
-    "sha": "13535d5",
-    "data": "2026-12-25",
-    "assunto": "ci(edge-deploy): aplica as conexões externas do datahub-query no deploy (#646)"
    }
   ],
-  "arquivos_mudados_7d": 672,
+  "arquivos_mudados_7d": 671,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -214,11 +214,11 @@
     "mudancas": 19
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 17
+    "arquivo": "package.json",
+    "mudancas": 16
    },
    {
-    "arquivo": "package.json",
+    "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 16
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 224
+    "commits": 225
    },
    {
     "autor": "dependabot[bot]",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2620,
+  "arquivos_total": 2622,
   "arquivos_codigo": 1854,
   "linhas_codigo": 394838,
   "rotas": 153,
@@ -325,8 +325,8 @@
   "componentes": 683,
   "hooks": 77,
   "edge_functions": 90,
-  "tabelas": 309,
-  "migrations": 453,
+  "tabelas": 311,
+  "migrations": 454,
   "cron_jobs": 48,
   "testes": 530,
   "workflows": 16,

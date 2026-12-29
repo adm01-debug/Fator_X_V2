@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 453,
+ "migrations": 454,
  "seeds": [],
  "avisos": [
   "469 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -332,6 +332,14 @@
   "ia_creditos_registrar",
   "ia_creditos_renovar_mensal",
   "ia_creditos_salvar_regra",
+  "ia_parametro_cargos",
+  "ia_parametro_cargos_valido",
+  "ia_parametro_maestria_valido",
+  "ia_parametro_teto_valido",
+  "ia_parametro_vigente",
+  "ia_parametro_visao_valido",
+  "ia_parametros_ligar",
+  "ia_parametros_salvar",
   "increment_skill_installs",
   "increment_template_installs",
   "increment_version_column",
@@ -22103,6 +22111,135 @@
     ],
     "so_no_types": []
    },
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "ia_parametro": {
+   "colunas": {
+    "chave": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "criado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "clock_timestamp()",
+     "ref": null
+    },
+    "criado_por": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    },
+    "id": {
+     "tipo": "bigserial",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "motivo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "origem": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "valor": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "ia_parametro_leitura",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "ix_ia_parametro_chave_versao",
+     "colunas": "chave, criado_em DESC, id DESC",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "criado_por->auth"
+   ],
+   "criada_em": "20261229181100_parametros_do_plano_de_ia.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "ia_parametro_estado": {
+   "colunas": {
+    "id": {
+     "tipo": "boolean",
+     "nn": false,
+     "pk": true,
+     "default": "true",
+     "ref": null
+    },
+    "ligado_por": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    },
+    "motivo": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "para_ligar_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "ia_parametro_estado_leitura",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
+   "fks": [
+    "ligado_por->auth"
+   ],
+   "criada_em": "20261229181100_parametros_do_plano_de_ia.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
