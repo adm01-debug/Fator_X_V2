@@ -307,8 +307,7 @@ export default function GovernancePage() {
           <ShieldAlert className="h-4 w-4 text-nexus-amber" />
           <AlertTitle>Janela de congelamento ativa</AlertTitle>
           <AlertDescription>
-            <b>{activeFreeze.name}</b> — encerra em{' '}
-            {formatarData(activeFreeze.ends_at)}.{' '}
+            <b>{activeFreeze.name}</b> — encerra em {formatarData(activeFreeze.ends_at)}.{' '}
             {activeFreeze.allow_emergency
               ? 'Deploys emergenciais permitidos com aprovação.'
               : 'Deploys totalmente bloqueados.'}
@@ -537,8 +536,7 @@ export default function GovernancePage() {
                   <CardContent className="text-body-sm space-y-1">
                     {w.reason && <p className="text-muted-foreground">{w.reason}</p>}
                     <div className="text-meta text-muted-foreground">
-                      {formatarData(w.starts_at)} →{' '}
-                      {formatarData(w.ends_at)}
+                      {formatarData(w.starts_at)} → {formatarData(w.ends_at)}
                     </div>
                   </CardContent>
                 </Card>
