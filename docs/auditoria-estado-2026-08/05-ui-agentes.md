@@ -1,5 +1,8 @@
 # Auditoria de Estado — `agents/` + `agent-builder/` + `super-cerebro/`
 
+> **Retrato histórico de 16/08/2026.** Os achados não foram reconferidos um a um depois disso; confirme no código e em
+> produção antes de agir. Estado atual: `ESTADO-ATUAL.md`.
+
 **Data:** 2026-08-16
 **Escopo:** `src/components/agents/` (110 arq.), `src/components/agent-builder/` (51 arq.), `src/components/super-cerebro/` (58 arq.) — **49.108 linhas medidas** (`wc -l`).
 **Regra aplicada:** medir, não confiar. Nenhuma afirmação abaixo vem de documentação do projeto.
