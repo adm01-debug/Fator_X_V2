@@ -317,7 +317,7 @@ export const BUILTIN_TEMPLATES: Omit<
         type: 'action',
         service: 'supabase',
         operation: 'query',
-        config: { table: 'products', match: 'name', external_data: 'produtos' },
+        config: { table: 'products', match: 'name' },
         on_error: 'retry',
       },
       {
@@ -385,7 +385,7 @@ export const BUILTIN_TEMPLATES: Omit<
         type: 'action',
         service: 'supabase',
         operation: 'query',
-        config: { table: 'inventory', external_data: 'estoque' },
+        config: { table: 'inventory' },
         on_error: 'continue',
       },
       {
@@ -394,7 +394,7 @@ export const BUILTIN_TEMPLATES: Omit<
         type: 'action',
         service: 'supabase',
         operation: 'query',
-        config: { table: 'suppliers', order_by: 'price', external_data: 'fornecedores' },
+        config: { table: 'suppliers', order_by: 'price' },
         on_error: 'retry',
       },
       {
@@ -403,7 +403,7 @@ export const BUILTIN_TEMPLATES: Omit<
         type: 'action',
         service: 'supabase',
         operation: 'insert',
-        config: { table: 'purchase_orders', external_data: 'pedidos de compra' },
+        config: { table: 'purchase_orders' },
         on_error: 'stop',
       },
       {
@@ -453,7 +453,7 @@ export const BUILTIN_TEMPLATES: Omit<
         type: 'action',
         service: 'supabase',
         operation: 'query',
-        config: { table: 'orders', join: 'clients', external_data: 'pedidos e clientes' },
+        config: { table: 'orders', join: 'clients' },
         on_error: 'retry',
       },
       {
@@ -580,7 +580,7 @@ export const BUILTIN_TEMPLATES: Omit<
         type: 'action',
         service: 'supabase',
         operation: 'query',
-        config: { table: 'accounts_payable', filter: 'today', external_data: 'contas a pagar' },
+        config: { table: 'accounts_payable', filter: 'today' },
         on_error: 'retry',
       },
       {
@@ -589,7 +589,7 @@ export const BUILTIN_TEMPLATES: Omit<
         type: 'action',
         service: 'supabase',
         operation: 'query',
-        config: { table: 'accounts_receivable', filter: 'today', external_data: 'contas a receber' },
+        config: { table: 'accounts_receivable', filter: 'today' },
         on_error: 'retry',
       },
       {

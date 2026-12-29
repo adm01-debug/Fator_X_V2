@@ -38,9 +38,11 @@ describe('AutomationTemplatesPanel', () => {
     const user = userEvent.setup();
     render(<AutomationTemplatesPanel />);
 
+    // O unico template que so cita tabela existente neste banco e o de agentes.
     const botoes = await screen.findAllByRole('button', { name: /Usar este template/ });
-    expect(botoes.length).toBeGreaterThan(0);
-    await user.click(botoes[0]);
+    const habilitado = botoes.find((b) => !(b as HTMLButtonElement).disabled);
+    expect(habilitado).toBeDefined();
+    await user.click(habilitado as HTMLElement);
 
     await waitFor(() => expect(instalarReceita).toHaveBeenCalledTimes(1));
     const [receita, idExistente] = instalarReceita.mock.calls[0];
@@ -59,7 +61,8 @@ describe('AutomationTemplatesPanel', () => {
     render(<AutomationTemplatesPanel />);
 
     const botoes = await screen.findAllByRole('button', { name: /Usar este template/ });
-    await user.click(botoes[0]);
+    const habilitado = botoes.find((b) => !(b as HTMLButtonElement).disabled);
+    await user.click(habilitado as HTMLElement);
 
     await waitFor(() => expect(instalarReceita).toHaveBeenCalledTimes(1));
     await waitFor(() =>

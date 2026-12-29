@@ -1,6 +1,8 @@
-import { useState, lazy, Suspense } from 'react';
+﻿import { useState, lazy, Suspense } from 'react';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+// Barrel de servicos: e o unico ponto que mantem vivo o servico desligado (ADR-009).
+import '@/services';
 
 import {
   Clock,
@@ -69,9 +71,9 @@ const AutomationRulesPanel = lazy(() =>
 const TABS = [
   { id: 'schedules', label: 'Agendamentos', icon: Clock },
   { id: 'webhooks', label: 'Webhooks', icon: Webhook },
-  { id: 'notifications', label: 'Notificações', icon: Bell },
+  { id: 'notifications', label: 'NotificaÃ§Ãµes', icon: Bell },
   { id: 'templates', label: 'Templates', icon: LayoutTemplate },
-  { id: 'history', label: 'Histórico', icon: History },
+  { id: 'history', label: 'HistÃ³rico', icon: History },
   { id: 'connectors', label: 'Conectores', icon: Plug },
   { id: 'queues', label: 'Filas', icon: ListOrdered },
   { id: 'credentials', label: 'Credenciais', icon: Lock },
@@ -85,8 +87,8 @@ export default function AutomationCenterPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
-        title="Centro de Automação"
-        description="Gerencie agendamentos, webhooks, notificações, filas e integrações"
+        title="Centro de AutomaÃ§Ã£o"
+        description="Gerencie agendamentos, webhooks, notificaÃ§Ãµes, filas e integraÃ§Ãµes"
       />
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>

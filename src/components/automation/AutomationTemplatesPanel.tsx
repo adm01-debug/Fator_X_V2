@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+﻿import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -13,6 +13,9 @@ import {
 } from '@/services/automationTemplateService';
 
 type Receita = Omit<AutomationTemplate, 'id' | 'installs' | 'rating' | 'created_at' | 'updated_at'>;
+
+// Tabelas que este banco realmente tem (src/integrations/supabase/types.ts).
+const TABELAS_DO_BANCO = new Set(['agents']);
 
 const DIFFICULTY_COLORS: Record<string, string> = {
   beginner: 'bg-nexus-emerald/20 text-nexus-emerald',
@@ -64,12 +67,12 @@ export function AutomationTemplatesPanel() {
       const resultado = await instalarReceita(comoReceita(tpl), ehDoCatalogo(tpl) ? tpl.id : undefined);
       setInstalados((antes) => new Set(antes).add(chave));
       toast.success('Template instalado: workflow criado como rascunho.', {
-        action: { label: 'Abrir automaÃ§Ãµes', onClick: () => navigate('/workflows') },
+        action: { label: 'Abrir automaÃƒÂ§ÃƒÂµes', onClick: () => navigate('/workflows') },
       });
       if (dbTemplates.length === 0) void carregar();
       return resultado;
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'NÃ£o foi possÃ­vel instalar o template');
+      toast.error(e instanceof Error ? e.message : 'NÃƒÂ£o foi possÃƒÂ­vel instalar o template');
     } finally {
       setInstalando(null);
     }
@@ -87,16 +90,16 @@ export function AutomationTemplatesPanel() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h3 className="text-title-sm font-semibold">Templates de AutomaÃ§Ã£o â€” Promo Brindes</h3>
+        <h3 className="text-title-sm font-semibold">Templates de AutomaÃƒÂ§ÃƒÂ£o Ã¢â‚¬â€ Promo Brindes</h3>
         <Badge variant="outline" className="border-border">
-          {templates.length} disponÃ­veis
+          {templates.length} disponÃƒÂ­veis
         </Badge>
       </div>
 
       {erroCatalogo && (
         <div className="flex items-center justify-between gap-3 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2">
           <p className="text-meta text-destructive">
-            NÃ£o foi possÃ­vel ler os templates salvos ({erroCatalogo}). Mostrando o catÃ¡logo embutido; o que vocÃª instalar aqui Ã© gravado no banco.
+            NÃƒÂ£o foi possÃƒÂ­vel ler os templates salvos ({erroCatalogo}). Mostrando o catÃƒÂ¡logo embutido; o que vocÃƒÂª instalar aqui ÃƒÂ© gravado no banco.
           </p>
           <Button variant="outline" size="sm" onClick={() => void carregar()}>
             <RefreshCw size={12} className="mr-1" />
@@ -107,9 +110,11 @@ export function AutomationTemplatesPanel() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {templates.map((tpl) => {
+          // Templates de catalogo citam tabelas do ERP; so o que existe aqui pode rodar.
           const externos = tpl.steps
-            .map((step) => step.config?.external_data)
-            .filter((d): d is string => typeof d === 'string');
+            .map((step) => step.config?.table)
+            .filter((d): d is string => typeof d === 'string')
+            .filter((tabela) => !TABELAS_DO_BANCO.has(tabela));
           return (
           <Card key={tpl.slug} className="bg-card border-border hover:border-primary/50 transition-colors">
             <CardContent className="p-5">
@@ -154,7 +159,8 @@ export function AutomationTemplatesPanel() {
               <Button
                 className="w-full mt-4"
                 size="sm"
-                disabled={instalando === tpl.slug}
+                // Etapa que consulta tabela fora deste banco nao pode ser instalada como se funcionasse.
+                disabled={instalando === tpl.slug || externos.length > 0}
                 onClick={() => void usar(tpl)}
               >
                 {instalando === tpl.slug ? (
@@ -172,7 +178,7 @@ export function AutomationTemplatesPanel() {
                   onClick={() => navigate('/workflows')}
                 >
                   <ExternalLink size={12} className="mr-1" />
-                  Ver no editor de automaÃ§Ãµes
+                  Ver no editor de automaÃƒÂ§ÃƒÂµes
                 </Button>
               )}
               {externos.length > 0 && (
