@@ -16,6 +16,9 @@
 
 BEGIN;
 
+-- gen_random_bytes vem da pgcrypto. O Supabase ja a habilita; o IF NOT EXISTS e a rede de seguranca.
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
 CREATE TABLE IF NOT EXISTS public.workspace_sso_config (
   workspace_id UUID PRIMARY KEY REFERENCES public.workspaces(id) ON DELETE CASCADE,
   provider TEXT NOT NULL DEFAULT 'okta'
