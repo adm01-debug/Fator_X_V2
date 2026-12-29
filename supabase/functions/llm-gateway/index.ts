@@ -18,6 +18,7 @@ import {
   requireEnv,
 } from '../_shared/mod.ts';
 import { LLMGatewayContracts } from '../_shared/contracts.ts';
+import { decidirCanary } from '../_shared/canaryCoorte.ts';
 import { startEdgeTrace } from '../_shared/otel.ts';
 import { maybeInjectFault, applyFault } from '../_shared/chaos.ts';
 
@@ -504,23 +505,9 @@ async function agentVersionOf(
   }
 }
 
-/** Hash estavel de uma chave em [0, 100): a coorte do canary precisa ser a mesma
- *  para a mesma sessao em toda chamada, senao o usuario alterna entre versoes. */
-function fatiaDaCoorte(chave: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < chave.length; i++) {
-    h ^= chave.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return Math.abs(h) % 100;
-}
-
 /**
- * Roteamento do deploy gradual. canaryService grava em agents.config.canary
- * (traffic, candidate_version, rolled_back_at) e a tela /canary anunciava o
- * percentual, mas nada no runtime lia o documento: todas as execucoes saiam
- * com agents.version e as metricas das duas versoes eram do mesmo prompt.
- * Aqui a fatia sorteada do trafego roda a versao candidata.
+ * Le o documento de canary do agente e a versao candidata. A decisao da coorte
+ * fica em _shared/canaryCoorte.ts (pura, testavel sem Deno).
  */
 export async function canaryRuntime(
   supabase: SupabaseClient,
@@ -542,30 +529,24 @@ export async function canaryRuntime(
     if (!data) return neutro;
     const estavel = typeof data.version === 'number' ? data.version : null;
     const config = (data.config ?? {}) as Record<string, unknown>;
-    const canaryCfg = (config.canary ?? {}) as Record<string, unknown>;
-    const trafego = typeof canaryCfg.traffic === 'number' ? canaryCfg.traffic : 0;
-    const candidata =
-      typeof canaryCfg.candidate_version === 'number' ? canaryCfg.candidate_version : null;
-    const ativo =
-      !canaryCfg.rolled_back_at &&
-      trafego > 0 &&
-      trafego < 100 &&
-      candidata !== null &&
-      (estavel === null || candidata > estavel) &&
-      Boolean(coorte);
-    if (!ativo || fatiaDaCoorte(String(coorte)) >= trafego) {
+    const decisao = decidirCanary(
+      (config.canary ?? null) as Record<string, unknown> | null,
+      estavel,
+      coorte,
+    );
+    if (!decisao.canary || decisao.candidata === null) {
       return { version: estavel, canary: false, systemPrompt: null };
     }
     const { data: versao } = await supabase
       .from('agent_versions')
       .select('system_prompt')
       .eq('agent_id', agentId)
-      .eq('version', candidata)
+      .eq('version', decisao.candidata)
       .order('created_at', { ascending: false })
       .limit(1)
       .maybeSingle();
     const prompt = (versao?.system_prompt as string | null | undefined) ?? null;
-    return { version: candidata, canary: true, systemPrompt: prompt };
+    return { version: decisao.candidata, canary: true, systemPrompt: prompt };
   } catch {
     return neutro;
   }

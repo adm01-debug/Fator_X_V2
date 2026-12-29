@@ -149,7 +149,24 @@ export async function bulkInstallSkills(
   const { accepted: requested, rejected } = normalizeSkillIdListDetailed(skillIds);
   if (requested.length === 0) return { installed: [], skipped: [], rejected };
 
-  const rows = requested.map((skill_id) => ({ agent_id: agentId, skill_id }));
+  // `workspace_id` entrou como NOT NULL em 20260724000004 (denormalizado de
+  // `agents`), mas o insert daqui continuou mandando só agent_id/skill_id: o
+  // PostgREST recusava com 23502 e NENHUMA skill era instalada pela UI. A
+  // coluna vem do proprio agente, mesma fonte da RLS.
+  const { data: agente, error: erroAgente } = await supabaseExternal
+    .from('agents')
+    .select('workspace_id')
+    .eq('id', agentId)
+    .maybeSingle();
+  if (erroAgente) throw erroAgente;
+  const workspaceId = (agente as { workspace_id?: string } | null)?.workspace_id;
+  if (!workspaceId) throw new Error(`Agente ${agentId} sem workspace — skill não instalada`);
+
+  const rows = requested.map((skill_id) => ({
+    agent_id: agentId,
+    skill_id,
+    workspace_id: workspaceId,
+  }));
   const { data, error } = await supabaseExternal
     .from('agent_installed_skills')
     .upsert(rows, { onConflict: 'agent_id,skill_id', ignoreDuplicates: true })
