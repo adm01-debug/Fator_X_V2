@@ -295,6 +295,9 @@ Uso e tamanho em `stats.md`.
 | public.ia_credito_pedido_extra | ix_ia_credito_pedido_extra_pendente | btree | situacao, criado_em | não | sim |  |
 | public.ia_credito_regra | ia_credito_regra_pkey | btree | id | sim | sim |  |
 | public.ia_credito_regra | ix_ia_credito_regra_vigente | btree | criado_em | não | sim |  |
+| public.ia_parametro | ia_parametro_pkey | btree | id | sim | sim |  |
+| public.ia_parametro | ix_ia_parametro_chave_versao | btree | chave, criado_em, id | não | sim |  |
+| public.ia_parametro_estado | ia_parametro_estado_pkey | btree | id | sim | sim |  |
 | public.idempotency_keys | idempotency_keys_key_uidx | btree | key | sim | sim |  |
 | public.idempotency_keys | idempotency_keys_pkey | btree | id | sim | sim |  |
 | public.incident_playbooks | incident_playbooks_pkey | btree | id | sim | sim |  |

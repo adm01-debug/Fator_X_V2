@@ -31284,6 +31284,149 @@
         "type": "timestamp with time zone"
       },
       {
+        "comment": null,
+        "default": "nextval('ia_parametro_id_seq'::regclass)",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "id",
+        "nullable": false,
+        "position": 1,
+        "schema": "public",
+        "table": "ia_parametro",
+        "type": "bigint"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "chave",
+        "nullable": false,
+        "position": 2,
+        "schema": "public",
+        "table": "ia_parametro",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "valor",
+        "nullable": false,
+        "position": 3,
+        "schema": "public",
+        "table": "ia_parametro",
+        "type": "jsonb"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "origem",
+        "nullable": false,
+        "position": 4,
+        "schema": "public",
+        "table": "ia_parametro",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "motivo",
+        "nullable": false,
+        "position": 5,
+        "schema": "public",
+        "table": "ia_parametro",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "criado_por",
+        "nullable": true,
+        "position": 6,
+        "schema": "public",
+        "table": "ia_parametro",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": "clock_timestamp()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "criado_em",
+        "nullable": false,
+        "position": 7,
+        "schema": "public",
+        "table": "ia_parametro",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "id",
+        "nullable": false,
+        "position": 1,
+        "schema": "public",
+        "table": "ia_parametro_estado",
+        "type": "boolean"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "para_ligar_em",
+        "nullable": true,
+        "position": 2,
+        "schema": "public",
+        "table": "ia_parametro_estado",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "ligado_por",
+        "nullable": true,
+        "position": 3,
+        "schema": "public",
+        "table": "ia_parametro_estado",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "motivo",
+        "nullable": true,
+        "position": 4,
+        "schema": "public",
+        "table": "ia_parametro_estado",
+        "type": "text"
+      },
+      {
         "comment": "DICIONARIO_SEMANTICO_REFINADO_V2\nSemântica: Identificador de chave primária de idempotency keys.\nContexto da relação: Chaves de idempotência para deduplicação de operações; escopo, expiração e resposta dependem das colunas declaradas.\nBase: nome, tipo PostgreSQL e constraints/FKs declaradas; validar regras de negócio não representadas no catálogo.\n\nDetalhes originais do catálogo:\nDICIONARIO_SEMANTICO_AUTO_V1\nColuna: id\nFunção: Identificador do registro; sua função de chave é determinada pelas constraints declaradas.\nTipo PostgreSQL: uuid\nNulabilidade: NOT NULL\nDEFAULT gen_random_uuid().\nConstraints aplicáveis:\nidempotency_keys_pkey: PRIMARY KEY (id)",
         "default": "gen_random_uuid()",
         "generated": null,
@@ -66412,6 +66555,146 @@
       },
       {
         "columns": [
+          "chave"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (chave = ANY (ARRAY['cargos_vigentes'::text, 'maestria_pesos'::text, 'visao_procedimentos'::text, 'copiloto_teto_alertas'::text]))",
+        "name": "ia_parametro_chave_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "ia_parametro",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "criado_por"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (criado_por) REFERENCES auth.users(id)",
+        "name": "ia_parametro_criado_por_fkey",
+        "on_delete": "NO ACTION",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "auth",
+        "ref_table": "users",
+        "schema": "public",
+        "table": "ia_parametro",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "motivo"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (btrim(motivo) <> ''::text)",
+        "name": "ia_parametro_motivo_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "ia_parametro",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "origem"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (origem = ANY (ARRAY['banco'::text, 'dp'::text, 'manual'::text, 'resposta_do_plano'::text]))",
+        "name": "ia_parametro_origem_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "ia_parametro",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (id)",
+        "name": "ia_parametro_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "ia_parametro",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (id)",
+        "name": "ia_parametro_estado_id_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "ia_parametro_estado",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "ligado_por"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (ligado_por) REFERENCES auth.users(id)",
+        "name": "ia_parametro_estado_ligado_por_fkey",
+        "on_delete": "NO ACTION",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "auth",
+        "ref_table": "users",
+        "schema": "public",
+        "table": "ia_parametro_estado",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (id)",
+        "name": "ia_parametro_estado_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "ia_parametro_estado",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
           "id"
         ],
         "deferrable": false,
@@ -78620,16 +78903,22 @@
             {
               "file": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
               "hits": 10
+            },
+            {
+              "file": "supabase/migrations/20261229181100_parametros_do_plano_de_ia.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.ia_credito_ve_painel",
             "public.ia_creditos_ajustar",
             "public.ia_creditos_decidir_pedido",
             "public.ia_creditos_painel",
-            "public.ia_creditos_salvar_regra"
+            "public.ia_creditos_salvar_regra",
+            "public.ia_parametros_ligar",
+            "public.ia_parametros_salvar"
           ],
           "triggers": [],
           "views": []
@@ -78661,9 +78950,13 @@
             {
               "file": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
               "hits": 7
+            },
+            {
+              "file": "supabase/migrations/20261229181100_parametros_do_plano_de_ia.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.ia_creditos_painel"
@@ -79139,6 +79432,281 @@
         "language": "plpgsql",
         "leakproof": false,
         "name": "ia_creditos_salvar_regra",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "b55671af77c6c95b",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": true,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "ia_parametro_cargos",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "p jsonb",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261229181100_parametros_do_plano_de_ia.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.ia_parametros_salvar"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "d8c978bf585bb9bf",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": true,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "ia_parametro_cargos_valido",
+        "owner": "postgres",
+        "returns": "boolean",
+        "schema": "public",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "immutable"
+      },
+      {
+        "args": "p jsonb",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261229181100_parametros_do_plano_de_ia.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.ia_parametros_salvar"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "d697ae872908663a",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": true,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "ia_parametro_maestria_valido",
+        "owner": "postgres",
+        "returns": "boolean",
+        "schema": "public",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "immutable"
+      },
+      {
+        "args": "p jsonb",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261229181100_parametros_do_plano_de_ia.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.ia_parametros_salvar"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "c05b93a1710919c3",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": true,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "ia_parametro_teto_valido",
+        "owner": "postgres",
+        "returns": "boolean",
+        "schema": "public",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "immutable"
+      },
+      {
+        "args": "p_chave text",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261229181100_parametros_do_plano_de_ia.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.ia_parametro_cargos"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "b5c7772c9634d3fd",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": true,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "ia_parametro_vigente",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "p jsonb",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261229181100_parametros_do_plano_de_ia.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.ia_parametros_salvar"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "2654b0050e9a2867",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": true,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "ia_parametro_visao_valido",
+        "owner": "postgres",
+        "returns": "boolean",
+        "schema": "public",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "immutable"
+      },
+      {
+        "args": "p_ligar boolean, p_motivo text",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "6c313e41c5429ce6",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "ia_parametros_ligar",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_chave text, p_valor jsonb, p_origem text, p_motivo text",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "8e1b8223baaa987b",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "ia_parametros_salvar",
         "owner": "postgres",
         "returns": "jsonb",
         "schema": "public",
@@ -88442,6 +89010,50 @@
       },
       {
         "columns": [
+          "id"
+        ],
+        "definition": "CREATE UNIQUE INDEX ia_parametro_pkey ON public.ia_parametro USING btree (id)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "ia_parametro_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "ia_parametro"
+      },
+      {
+        "columns": [
+          "chave",
+          "criado_em",
+          "id"
+        ],
+        "definition": "CREATE INDEX ix_ia_parametro_chave_versao ON public.ia_parametro USING btree (chave, criado_em DESC, id DESC)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "ix_ia_parametro_chave_versao",
+        "predicate": null,
+        "schema": "public",
+        "table": "ia_parametro"
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "definition": "CREATE UNIQUE INDEX ia_parametro_estado_pkey ON public.ia_parametro_estado USING btree (id)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "ia_parametro_estado_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "ia_parametro_estado"
+      },
+      {
+        "columns": [
           "key"
         ],
         "definition": "CREATE UNIQUE INDEX idempotency_keys_key_uidx ON public.idempotency_keys USING btree (key)",
@@ -92298,6 +92910,18 @@
       },
       {
         "code": "fk_without_index",
+        "detail": "FK sem índice nas colunas ['criado_por']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
+        "object": "public.ia_parametro.ia_parametro_criado_por_fkey",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "fk_without_index",
+        "detail": "FK sem índice nas colunas ['ligado_por']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
+        "object": "public.ia_parametro_estado.ia_parametro_estado_ligado_por_fkey",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "fk_without_index",
         "detail": "FK sem índice nas colunas ['playbook_id']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
         "object": "public.incident_runs.incident_runs_playbook_id_fkey",
         "severity": "BAIXA"
@@ -94868,6 +95492,18 @@
         "code": "rpc_anon_executable",
         "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
         "object": "public.get_tool_failure_summary(p_window_hours integer)",
+        "severity": "INFO"
+      },
+      {
+        "code": "rpc_anon_executable",
+        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
+        "object": "public.ia_parametro_cargos()",
+        "severity": "INFO"
+      },
+      {
+        "code": "rpc_anon_executable",
+        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
+        "object": "public.ia_parametro_vigente(p_chave text)",
         "severity": "INFO"
       },
       {
@@ -97562,6 +98198,12 @@
         "statements": 80,
         "statements_sha": "740c3d0ba87473d1",
         "version": "20261229100000"
+      },
+      {
+        "name": "parametros_do_plano_de_ia",
+        "statements": 31,
+        "statements_sha": "25c388de6b77cdce",
+        "version": "20261229181100"
       }
     ],
     "policies": [
@@ -102808,6 +103450,30 @@
         ],
         "schema": "public",
         "table": "ia_credito_regra",
+        "using": "( SELECT ia_credito_ve_painel() AS ia_credito_ve_painel)",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "name": "ia_parametro_leitura",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "ia_parametro",
+        "using": "( SELECT ia_credito_ve_painel() AS ia_credito_ve_painel)",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "name": "ia_parametro_estado_leitura",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "ia_parametro_estado",
         "using": "( SELECT ia_credito_ve_painel() AS ia_credito_ve_painel)",
         "with_check": null
       },
@@ -108989,6 +109655,15 @@
         "cycle": false,
         "data_type": "bigint",
         "increment": 1,
+        "name": "ia_parametro_id_seq",
+        "owned_by": "public.ia_parametro.id",
+        "schema": "public",
+        "start_value": 1
+      },
+      {
+        "cycle": false,
+        "data_type": "bigint",
+        "increment": 1,
         "name": "rate_limit_hits_id_seq",
         "owned_by": "public.rate_limit_hits.id",
         "schema": "public",
@@ -111330,6 +112005,36 @@
         "is_partition": false,
         "kind": "table",
         "name": "ia_credito_regra",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "public"
+      },
+      {
+        "comment": "E766: parâmetros de comportamento da IA (cargos, pesos da maestria, procedimentos da Visão, teto de alertas). Cada mudança é versão nova; só vale a mais recente com origem real, e só depois de ligar em ia_parametro_estado.",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "ia_parametro",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "public"
+      },
+      {
+        "comment": "E766: os parâmetros nascem desligados. Ligar exige gestor_ti e motivo. Desligado, ia_parametro_vigente devolve NULL e quem chama usa o padrão embutido.",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "ia_parametro_estado",
         "owner": "postgres",
         "parent": null,
         "partition_bound": null,

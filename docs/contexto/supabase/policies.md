@@ -442,6 +442,8 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.ia_credito_pedido_extra | ia_credito_pedido_extra_admin | SELECT | PERMISSIVE | authenticated | `( SELECT ia_credito_ve_painel() AS ia_credito_ve_painel)` |  |
 | public.ia_credito_pedido_extra | ia_credito_pedido_extra_self | SELECT | PERMISSIVE | authenticated | `(EXISTS ( SELECT 1    FROM ia_credito_colaborador c   WHERE ((c.dp_colaborador_id = ia_credito_pedido_extra.dp_colaborador_id) AND (c.user_id = auth.uid()))))` |  |
 | public.ia_credito_regra | ia_credito_regra_admin | SELECT | PERMISSIVE | authenticated | `( SELECT ia_credito_ve_painel() AS ia_credito_ve_painel)` |  |
+| public.ia_parametro | ia_parametro_leitura | SELECT | PERMISSIVE | authenticated | `( SELECT ia_credito_ve_painel() AS ia_credito_ve_painel)` |  |
+| public.ia_parametro_estado | ia_parametro_estado_leitura | SELECT | PERMISSIVE | authenticated | `( SELECT ia_credito_ve_painel() AS ia_credito_ve_painel)` |  |
 | public.idempotency_keys | idempotency_keys_member_delete | DELETE | PERMISSIVE | authenticated | `((user_id = ( SELECT auth.uid() AS uid)) OR is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id))` |  |
 | public.idempotency_keys | idempotency_keys_member_insert | INSERT | PERMISSIVE | authenticated |  | `((workspace_id IN ( SELECT get_user_workspace_ids(auth.uid()) AS get_user_workspace_ids)) AND ((user_id = auth.uid()) OR is_workspace_admin(auth.uid(), workspace_id)))` |
 | public.idempotency_keys | idempotency_keys_member_select | SELECT | PERMISSIVE | authenticated | `((workspace_id IN ( SELECT get_user_workspace_ids(( SELECT auth.uid() AS uid)) AS get_user_workspace_ids)) OR (user_id = ( SELECT auth.uid() AS uid)))` |  |

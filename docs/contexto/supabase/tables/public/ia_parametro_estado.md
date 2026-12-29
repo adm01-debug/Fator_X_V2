@@ -1,0 +1,63 @@
+# public.ia_parametro_estado
+
+> E766: os parâmetros nascem desligados. Ligar exige gestor_ti e motivo. Desligado, ia_parametro_vigente devolve NULL e quem chama usa o padrão embutido.
+
+| propriedade | valor |
+|---|---|
+| tipo | table |
+| owner | postgres |
+| RLS habilitado | sim |
+| RLS forçado (owner) | não |
+| policies | 1 |
+| realtime (publication) | não |
+| replica identity | default |
+| vem de extensão | não |
+
+
+## Colunas
+
+| # | coluna | tipo | nullable | default | identity/generated | comentário |
+|---|---|---|---|---|---|---|
+| 1 | `id` | `boolean` | não | `true` |  |  |
+| 2 | `para_ligar_em` | `timestamp with time zone` | sim |  |  |  |
+| 3 | `ligado_por` | `uuid` | sim |  |  |  |
+| 4 | `motivo` | `text` | sim |  |  |  |
+
+
+## Constraints
+
+| nome | tipo | definição | on delete | on update | validada |
+|---|---|---|---|---|---|
+| ia_parametro_estado_id_check | CHECK | `CHECK (id)` |  |  | sim |
+| ia_parametro_estado_ligado_por_fkey | FOREIGN KEY | `FOREIGN KEY (ligado_por) REFERENCES auth.users(id)` | NO ACTION | NO ACTION | sim |
+| ia_parametro_estado_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
+
+
+## Índices
+
+| nome | método | colunas | único | válido | predicado | definição |
+|---|---|---|---|---|---|---|
+| ia_parametro_estado_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX ia_parametro_estado_pkey ON public.ia_parametro_estado USING btree (id)` |
+
+
+## Policies (RLS)
+
+### `ia_parametro_estado_leitura`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `( SELECT ia_credito_ve_painel() AS ia_credito_ve_painel)` |
+| WITH CHECK |  |
+
+
+## Triggers
+
+_nenhum_
+
+
+## Grants
+
+_nenhum_

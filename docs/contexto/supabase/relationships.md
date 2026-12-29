@@ -95,6 +95,8 @@
 | public.ia_credito_pedido_extra | lancamento_id | public.ia_credito_lancamento | id | NO ACTION | NO ACTION |
 | public.ia_credito_regra | criado_por | auth.users | id | NO ACTION | NO ACTION |
 | public.ia_credito_regra | venda_por | auth.users | id | NO ACTION | NO ACTION |
+| public.ia_parametro | criado_por | auth.users | id | NO ACTION | NO ACTION |
+| public.ia_parametro_estado | ligado_por | auth.users | id | NO ACTION | NO ACTION |
 | public.incident_runs | playbook_id | public.incident_playbooks | id | CASCADE | NO ACTION |
 | public.installed_templates | installed_by | auth.users | id | NO ACTION | NO ACTION |
 | public.installed_templates | template_id | public.automation_templates | id | CASCADE | NO ACTION |

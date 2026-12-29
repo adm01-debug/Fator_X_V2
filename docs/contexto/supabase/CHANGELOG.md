@@ -2,6 +2,18 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-29 23:24 UTC
+
+- **colunas** adicionado (11): `public.ia_parametro.chave`, `public.ia_parametro.criado_em`, `public.ia_parametro.criado_por`, `public.ia_parametro.id`, `public.ia_parametro.motivo`, `public.ia_parametro.origem`, `public.ia_parametro.valor`, `public.ia_parametro_estado.id`, `public.ia_parametro_estado.ligado_por`, `public.ia_parametro_estado.motivo`, `public.ia_parametro_estado.para_ligar_em`
+- **constraints** adicionado (8): `public.ia_parametro.ia_parametro_chave_check`, `public.ia_parametro.ia_parametro_criado_por_fkey`, `public.ia_parametro.ia_parametro_motivo_check`, `public.ia_parametro.ia_parametro_origem_check`, `public.ia_parametro.ia_parametro_pkey`, `public.ia_parametro_estado.ia_parametro_estado_id_check`, `public.ia_parametro_estado.ia_parametro_estado_ligado_por_fkey`, `public.ia_parametro_estado.ia_parametro_estado_pkey`
+- **functions** adicionado (8): `public.ia_parametro_cargos()`, `public.ia_parametro_cargos_valido(p jsonb)`, `public.ia_parametro_maestria_valido(p jsonb)`, `public.ia_parametro_teto_valido(p jsonb)`, `public.ia_parametro_vigente(p_chave text)`, `public.ia_parametro_visao_valido(p jsonb)`, `public.ia_parametros_ligar(p_ligar boolean, p_motivo text)`, `public.ia_parametros_salvar(p_chave text, p_valor jsonb, p_origem text, p_motivo text)`
+- **functions** alterado (2): `public.ia_credito_tem_papel(p_papel text)`, `public.ia_credito_ve_painel()`
+- **indexes** adicionado (3): `public.ia_parametro_estado_pkey`, `public.ia_parametro_pkey`, `public.ix_ia_parametro_chave_versao`
+- **lints** adicionado (4): `fk_without_index:public.ia_parametro.ia_parametro_criado_por_fkey`, `fk_without_index:public.ia_parametro_estado.ia_parametro_estado_ligado_por_fkey`, `rpc_anon_executable:public.ia_parametro_cargos()`, `rpc_anon_executable:public.ia_parametro_vigente(p_chave text)`
+- **migrations** adicionado (1): `20261229181100_parametros_do_plano_de_ia`
+- **policies (RLS)** adicionado (2): `public.ia_parametro.ia_parametro_leitura`, `public.ia_parametro_estado.ia_parametro_estado_leitura`
+- **tabelas** adicionado (2): `public.ia_parametro`, `public.ia_parametro_estado`
+
 ## 2026-12-29 17:17 UTC
 
 - **functions** alterado (6): `public.create_api_key_bcrypt(p_workspace_id uuid, p_name text, p_scopes text[], p_agent_id uuid, p_created_by uuid)`, `public.hash_api_key_bcrypt(p_raw_key text)`, `public.is_workspace_admin(_user_id uuid)`, `public.is_workspace_admin(_user_id uuid, _workspace_id uuid)`, `public.verify_api_key(p_raw_key text)`, `public.verify_api_key_bcrypt(p_raw_key text, p_stored_hash text)`
