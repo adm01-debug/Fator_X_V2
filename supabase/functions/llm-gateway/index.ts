@@ -18,6 +18,7 @@ import {
   requireEnv,
 } from '../_shared/mod.ts';
 import { LLMGatewayContracts } from '../_shared/contracts.ts';
+import { decidirCanary } from '../_shared/canaryCoorte.ts';
 import { startEdgeTrace } from '../_shared/otel.ts';
 import { maybeInjectFault, applyFault } from '../_shared/chaos.ts';
 
@@ -501,6 +502,53 @@ async function agentVersionOf(
     return typeof data?.version === 'number' ? data.version : null;
   } catch {
     return null;
+  }
+}
+
+/**
+ * Le o documento de canary do agente e a versao candidata. A decisao da coorte
+ * fica em _shared/canaryCoorte.ts (pura, testavel sem Deno).
+ */
+export async function canaryRuntime(
+  supabase: SupabaseClient,
+  agentId: string | undefined,
+  coorte: string | undefined,
+): Promise<{ version: number | null; canary: boolean; systemPrompt: string | null }> {
+  const neutro: { version: number | null; canary: boolean; systemPrompt: string | null } = {
+    version: null,
+    canary: false,
+    systemPrompt: null,
+  };
+  if (!agentId) return neutro;
+  try {
+    const { data } = await supabase
+      .from('agents')
+      .select('version, config')
+      .eq('id', agentId)
+      .maybeSingle();
+    if (!data) return neutro;
+    const estavel = typeof data.version === 'number' ? data.version : null;
+    const config = (data.config ?? {}) as Record<string, unknown>;
+    const decisao = decidirCanary(
+      (config.canary ?? null) as Record<string, unknown> | null,
+      estavel,
+      coorte,
+    );
+    if (!decisao.canary || decisao.candidata === null) {
+      return { version: estavel, canary: false, systemPrompt: null };
+    }
+    const { data: versao } = await supabase
+      .from('agent_versions')
+      .select('system_prompt')
+      .eq('agent_id', agentId)
+      .eq('version', decisao.candidata)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    const prompt = (versao?.system_prompt as string | null | undefined) ?? null;
+    return { version: decisao.candidata, canary: true, systemPrompt: prompt };
+  } catch {
+    return neutro;
   }
 }
 
@@ -1005,8 +1053,11 @@ serveComTelemetria('llm-gateway', async (req) => {
     if (agent_id) rootSpan.setAttribute('agent.id', agent_id);
 
     // Versao do prompt em uso — vai para `metadata.version` de toda trace deste
-    // request, para o canary separar metricas por versao.
-    const agentVersion = await agentVersionOf(supabase, agent_id);
+    // request, para o canary separar metricas por versao. Com deploy gradual
+    // ligado, a fatia sorteada da coorte roda a versao candidata; a estavel
+    // continua recebendo o resto.
+    const rotaCanary = await canaryRuntime(supabase, agent_id, session_id);
+    const agentVersion = rotaCanary.version ?? (await agentVersionOf(supabase, agent_id));
     if (session_id) rootSpan.setAttribute('session.id', session_id);
     const userMessage = messages.filter((m) => m.role === 'user').pop()?.content || '';
 
@@ -1269,12 +1320,19 @@ serveComTelemetria('llm-gateway', async (req) => {
       }
     }
 
-    const safeMessages =
+    const mensagensComPii =
       pii.detected.length > 0
         ? messages.map((m) =>
             m.role === 'user' && m.content === userMessage ? { ...m, content: pii.redacted } : m,
           )
         : messages;
+
+    // Deploy gradual: na fatia da coorte o prompt e o da versao candidata, nao o
+    // que veio do cliente (que carrega a versao estavel).
+    const safeMessages =
+      rotaCanary.canary && rotaCanary.systemPrompt
+        ? [{ role: 'system', content: rotaCanary.systemPrompt }, ...mensagensComPii.filter((m: { role: string }) => m.role !== 'system')]
+        : mensagensComPii;
 
     // ═══ AGENTIC GUARDRAIL (#43) — Multi-turn jailbreak + tool manipulation detection ═══
     let agenticRisk: string | null = null;
