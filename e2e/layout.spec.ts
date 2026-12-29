@@ -122,6 +122,11 @@ function refDoProjeto(): string {
 
 const CHAVE_SESSAO = `sb-${refDoProjeto()}-auth-token`;
 
+/** Ultimo segmento do caminho REST: o nome da tabela consultada. */
+function tabelaDe(url: string): string {
+  return new URL(url).pathname.split('/').pop() ?? '';
+}
+
 const WORKSPACE_E2E = '00000000-0000-4000-8000-00000000e2e0';
 
 /** Permissoes que o app conhece (`PermissionKey` em `services/rbacService`). */
@@ -153,6 +158,13 @@ function respostaRbac(url: string): unknown[] | null {
   return null;
 }
 
+/**
+ * Tabelas que o app consulta com `accept: application/vnd.pgrst.object+json`
+ * esperam UM objeto. As demais esperam lista; responder objeto onde se espera
+ * lista faz o app quebrar com `X.filter is not a function`.
+ */
+const TABELAS_OBJETO = new Set(['roles', 'user_roles']);
+
 async function prepararPagina(page: Page) {
   await page.addInitScript(
     ([chave, sessao]) => {
@@ -183,10 +195,12 @@ async function prepararPagina(page: Page) {
       });
       return;
     }
+    const ehObjeto = TABELAS_OBJETO.has(tabelaDe(url)) || (aceitaObjeto && TABELAS_OBJETO.has(tabelaDe(url)));
+    const resposta = ehObjeto ? (Array.isArray(corpo) ? (corpo[0] ?? null) : corpo) : corpo;
     await rota.fulfill({
-      status: aceitaObjeto && !corpo ? 406 : 200,
+      status: ehObjeto && !resposta ? 406 : 200,
       contentType: 'application/json',
-      body: JSON.stringify(corpo),
+      body: JSON.stringify(resposta),
       headers: { 'content-range': `0-${LINHAS.length - 1}/${LINHAS.length}` },
     });
   });
