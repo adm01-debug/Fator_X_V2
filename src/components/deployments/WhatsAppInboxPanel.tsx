@@ -249,7 +249,7 @@ export function WhatsAppInboxPanel() {
             <p className="text-body-sm text-muted-foreground font-medium">
               Nenhum evento WhatsApp encontrado.
             </p>
-            <p className="text-meta text-muted-foreground/70 mt-1">
+            <p className="text-meta text-muted-foreground/80 mt-1">
               Configure o webhook do provedor (Twilio, Meta, Z-API, Evolution) para começar.
             </p>
           </div>

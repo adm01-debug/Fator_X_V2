@@ -71,7 +71,7 @@ export function NLPAnalysisDialog() {
               {result.sentiment && (
                 <div className="rounded-lg border border-border bg-card p-3">
                   <div className="flex items-center gap-2 mb-2">
-                    <Heart className="h-4 w-4 text-nexus-pink" />
+                    <Heart className="h-4 w-4 text-nexus-rose" />
                     <span className="text-meta font-semibold">Sentimento</span>
                   </div>
                   <div className="flex items-center gap-3">

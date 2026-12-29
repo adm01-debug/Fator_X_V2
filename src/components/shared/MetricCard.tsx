@@ -138,7 +138,7 @@ export const MetricCard = memo(function MetricCard({
             </p>
           )}
           {subtitle && (
-            <p className="mt-0.5 truncate text-meta text-muted-foreground/70" title={subtitle}>
+            <p className="mt-0.5 truncate text-meta text-muted-foreground/80" title={subtitle}>
               {subtitle}
             </p>
           )}

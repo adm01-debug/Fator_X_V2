@@ -345,7 +345,7 @@ function RestoreModeSelector({ mode, onChange, summary }: RestoreModeSelectorPro
             </div>
             <div className="flex items-start gap-1.5">
               <SkipForward
-                className="h-3 w-3 text-muted-foreground/70 mt-0.5 shrink-0"
+                className="h-3 w-3 text-muted-foreground/80 mt-0.5 shrink-0"
                 aria-hidden
               />
               <p className="text-muted-foreground">
@@ -433,7 +433,7 @@ function DraftPreviewLine({ entry }: { entry: DraftBannerEntry }) {
       aria-label="Prévia do rascunho antes de restaurar"
     >
       <div className="flex items-center gap-1.5 flex-wrap">
-        <span className="text-muted-foreground/70 tracking-wider text-meta">Prévia</span>
+        <span className="text-muted-foreground/80 tracking-wider text-meta">Prévia</span>
         <span className="text-foreground font-medium truncate max-w-[220px]" title={name}>
           {name}
         </span>
@@ -443,14 +443,14 @@ function DraftPreviewLine({ entry }: { entry: DraftBannerEntry }) {
         </span>
       </div>
       <div className="flex items-center gap-1 flex-wrap">
-        <span className="text-muted-foreground/70">Preenchidos:</span>
+        <span className="text-muted-foreground/80">Preenchidos:</span>
         {filled.length === 0 ? (
           <span className="italic text-muted-foreground">nenhum campo ainda</span>
         ) : (
           filled.map((f, i) => (
             <span key={f} className="inline-flex items-center">
               <span className="text-nexus-emerald font-medium">{f}</span>
-              {i < filled.length - 1 && <span className="text-muted-foreground/40 mx-1">·</span>}
+              {i < filled.length - 1 && <span className="text-muted-foreground/80 mx-1">·</span>}
             </span>
           ))
         )}

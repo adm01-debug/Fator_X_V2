@@ -157,7 +157,7 @@ export const DEFAULT_AGENT: AgentConfig = {
 };
 
 export const LIFECYCLE_STAGES = [
-  { id: 'draft', label: 'Rascunho', color: 'var(--nexus-muted)' },
+  { id: 'draft', label: 'Rascunho', color: 'var(--muted)' },
   { id: 'configured', label: 'Configurado', color: 'var(--nexus-blue)' },
   { id: 'testing', label: 'Testando', color: 'var(--nexus-yellow)' },
   { id: 'staging', label: 'Staging', color: 'var(--nexus-orange)' },
@@ -165,5 +165,5 @@ export const LIFECYCLE_STAGES = [
   { id: 'production', label: 'Produção', color: 'var(--nexus-green)' },
   { id: 'monitoring', label: 'Monitorando', color: 'var(--nexus-teal)' },
   { id: 'deprecated', label: 'Deprecado', color: 'var(--nexus-red)' },
-  { id: 'archived', label: 'Arquivado', color: 'var(--nexus-muted)' },
+  { id: 'archived', label: 'Arquivado', color: 'var(--muted)' },
 ] as const;

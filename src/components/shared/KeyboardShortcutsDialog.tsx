@@ -53,7 +53,7 @@ export function KeyboardShortcutsDialog() {
         <div className="p-5 space-y-5 max-h-[60vh] overflow-y-auto">
           {categories.map((cat) => (
             <div key={cat}>
-              <p className="text-meta uppercase tracking-wider text-muted-foreground/70 mb-2">
+              <p className="text-meta uppercase tracking-wider text-muted-foreground/80 mb-2">
                 {cat}
               </p>
               <div className="space-y-1.5">

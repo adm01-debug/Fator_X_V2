@@ -87,7 +87,7 @@ export default function VisionAgentsPage() {
                 <div className="text-body-sm text-muted-foreground">
                   Clique ou arraste uma imagem
                 </div>
-                <div className="text-meta text-muted-foreground/70 mt-1">
+                <div className="text-meta text-muted-foreground/80 mt-1">
                   JPG, PNG, WebP até 10MB
                 </div>
               </div>

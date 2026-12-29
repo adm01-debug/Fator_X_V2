@@ -405,7 +405,7 @@ export function PromptSectionChecklist({
                 <span
                   className={cn(
                     'text-meta font-mono truncate hidden sm:inline',
-                    isThin ? 'text-nexus-amber/80' : 'text-muted-foreground/70',
+                    isThin ? 'text-nexus-amber/80' : 'text-muted-foreground/80',
                   )}
                 >
                   {isOk

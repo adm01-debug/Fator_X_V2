@@ -145,7 +145,7 @@ export default function MobileSDKPage() {
               <div className="text-meta text-muted-foreground mt-0.5">
                 v{s.version} · {s.lang}
               </div>
-              <div className="text-meta text-muted-foreground/70 mt-1">{s.min}</div>
+              <div className="text-meta text-muted-foreground/80 mt-1">{s.min}</div>
             </button>
           );
         })}
@@ -304,7 +304,7 @@ dependencies:
                   onChange={(e) => setApiKey(e.target.value)}
                   className="mt-1 font-mono text-meta"
                 />
-                <p className="text-meta text-muted-foreground/70 mt-1">
+                <p className="text-meta text-muted-foreground/80 mt-1">
                   A chave entra no link do QR code; quem ler o código recebe a chave. Use uma chave
                   restrita, de teste.
                 </p>

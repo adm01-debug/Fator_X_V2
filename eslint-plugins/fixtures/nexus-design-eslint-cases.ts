@@ -139,3 +139,29 @@ export const shapeValidBasic: ValidCase[] = [
   { code: 'const x = "z-10 z-50 duration-75 duration-150 duration-200";' },
   { code: 'const x = "border-2";' },
 ];
+
+export const tokenInvalidBasic: InvalidCase[] = [
+  {
+    code: 'const x = "text-nexus-primary bg-nexus-success";',
+    errors: 2,
+  },
+  {
+    code: 'const x = "border-primary-500 text-muted-foreground/40";',
+    errors: 2,
+  },
+  {
+    code: 'const x = "bg-nexus-surface-4 hover:text-foreground/30";',
+    errors: 2,
+  },
+];
+
+export const tokenValidBasic: ValidCase[] = [
+  {
+    code: 'const x = "bg-background text-foreground border-border text-muted-foreground/80";',
+  },
+  {
+    code: 'const x = "text-nexus-cyan bg-nexus-emerald/15 border-nexus-amber/30 text-success";',
+  },
+  { code: 'const x = "text-center bg-cover border-2 hover:text-card-foreground";' },
+  { code: 'const x = "bg-sidebar-accent text-sidebar-primary border-sidebar-border";' },
+];

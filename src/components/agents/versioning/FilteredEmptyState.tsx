@@ -39,7 +39,7 @@ const TONE_CLASSES: Record<ChipProps['tone'], string> = {
   preset: 'border-primary/40 bg-primary/10 text-primary',
   range: 'border-border/60 bg-secondary/60 text-foreground',
   run: 'border-nexus-cyan/40 bg-nexus-cyan/10 text-nexus-cyan',
-  types: 'border-nexus-violet/40 bg-nexus-violet/10 text-nexus-violet',
+  types: 'border-nexus-purple/40 bg-nexus-purple/10 text-nexus-purple',
 };
 
 function FilterChip({ icon: Icon, label, onClear, tone }: ChipProps) {

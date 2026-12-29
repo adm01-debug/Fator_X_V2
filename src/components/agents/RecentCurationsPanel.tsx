@@ -532,7 +532,7 @@ export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsP
                 {f.failedAt && (
                   <time
                     dateTime={f.failedAt}
-                    className="text-muted-foreground/70"
+                    className="text-muted-foreground/80"
                     title={new Date(f.failedAt).toLocaleString('pt-BR')}
                   >
                     (

@@ -246,7 +246,7 @@ export function SavedTestRunsPanel({ agentId, agentName }: Props) {
             </div>
           </div>
 
-          <p className="text-meta text-muted-foreground/70 mt-2">
+          <p className="text-meta text-muted-foreground/80 mt-2">
             Marque até 2 runs nas caixas e clique em Comparar para ver as diferenças. Salvos
             localmente neste navegador.
           </p>

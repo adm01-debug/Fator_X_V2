@@ -77,8 +77,8 @@ const TREATMENTS: RiskTreatment[] = ['accept', 'mitigate', 'transfer', 'avoid'];
 const STATUSES: RiskStatus[] = ['identified', 'assessed', 'treated', 'monitored', 'closed'];
 
 const statusColor: Record<RiskStatus, string> = {
-  identified: 'bg-nexus-muted/40 text-foreground',
-  assessed: 'bg-nexus-info/20 text-nexus-info',
+  identified: 'bg-muted/40 text-foreground',
+  assessed: 'bg-info/20 text-info',
   treated: 'bg-warning/20 text-warning',
   monitored: 'bg-primary/20 text-primary',
   closed: 'bg-success/20 text-success',

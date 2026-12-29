@@ -147,7 +147,7 @@ export function DrilldownAuditPanel({ entries, onClear }: DrilldownAuditPanelPro
                       >
                         {formatRelative(entry.ts)}
                       </time>
-                      <span className="text-meta text-muted-foreground/70 font-mono">
+                      <span className="text-meta text-muted-foreground/80 font-mono">
                         {new Date(entry.ts).toLocaleTimeString('pt-BR', {
                           hour: '2-digit',
                           minute: '2-digit',
