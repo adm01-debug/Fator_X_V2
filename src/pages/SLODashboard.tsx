@@ -1,6 +1,6 @@
 /**
  * Nexus Agents Studio — Painel de metas de serviço
- * ═══════════════════════════════════════════════════════════════
+ * ────────────────────────────────────────────────────────────---
  * Real-time view of Service Level Objectives.
  * Sprint 27 — Continuous Hardening.
  */
@@ -441,7 +441,7 @@ export default function SLODashboard() {
     };
   }, []);
 
-  // ── URL ⇄ state sync ───────────────────────────────────────────────────
+  // -- URL ⇄ state sync ──────────────────────────────────────────────────-
   // Write current selections back to the URL (replace, not push, so the back
   // button doesn't fill up with intermediate values). Default values are
   // omitted to keep the URL clean; non-default values are encoded so the link

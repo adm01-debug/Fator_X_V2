@@ -259,7 +259,7 @@ export function PromptContradictionAutoFixPanel({ prompt, onApply }: Props) {
   );
 }
 
-/* ------------------------------- FixRow ------------------------------- */
+/* ──────────────────────────────- FixRow ──────────────────────────────- */
 
 interface FixRowProps {
   prompt: string;

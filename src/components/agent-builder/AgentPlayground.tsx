@@ -287,7 +287,7 @@ export function AgentPlayground() {
             </div>
           )}
 
-          {/* ═══ Live Streaming Metrics Bar ═══ */}
+          {/* --- Live Streaming Metrics Bar --- */}
           {(streaming.isStreaming || streaming.isComplete) && (
             <div className="px-5 py-2 border-b border-border/50 bg-secondary/20 shrink-0">
               <div className="flex items-center gap-3 flex-wrap">

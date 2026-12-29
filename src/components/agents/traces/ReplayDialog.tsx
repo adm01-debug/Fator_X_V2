@@ -147,7 +147,7 @@ export function ReplayDialog({
   };
   const canCompare = !!(pickA && pickB && pickA !== pickB);
 
-  // ── Busca dentro do replay ────────────────────────────────────────────
+  // -- Busca dentro do replay ────────────────────────────────────────----
   // Procura `query` em event/level/input/output/metadata de cada trace e
   // produz a lista de índices que casam. O usuário navega entre matches
   // com prev/next (botões + atalhos `n`/`N` ou Enter/Shift+Enter no input).

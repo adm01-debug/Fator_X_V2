@@ -1,7 +1,7 @@
 /**
- * ═══════════════════════════════════════════════════════════════
+ * ────────────────────────────────────────────────────────────---
  * Nexus Agents Studio — Workflow Canvas (React Flow)
- * ═══════════════════════════════════════════════════════════════
+ * ────────────────────────────────────────────────────────────---
  * Visual drag-and-drop workflow builder.
  * Uses semantic design tokens instead of hardcoded colors.
  */
@@ -22,7 +22,7 @@ import { CanvasMinimap } from './CanvasMinimap';
 import { Button } from '@/components/ui/button';
 import { toastError } from '@/lib/feedback';
 
-// ═══ Custom Node Component ═══
+// --- Custom Node Component ---
 /**
  * Os pontos de conexão eram `<div>` decorativos: `cursor-pointer hover:bg-primary`
  * e nenhum handler, enquanto a aba instruía o usuário a conectar por eles. Agora
@@ -190,7 +190,7 @@ function WorkflowNode({
   );
 }
 
-// ═══ Node Palette (Sidebar) ═══
+// --- Node Palette (Sidebar) ---
 function NodePalette({ onAddNode }: { onAddNode: (type: NodeType) => void }) {
   return (
     <div className="w-64 bg-background border-r border-border p-4 overflow-y-auto">
@@ -226,7 +226,7 @@ function NodePalette({ onAddNode }: { onAddNode: (type: NodeType) => void }) {
   );
 }
 
-// ═══ Toolbar ═══
+// --- Toolbar ---
 function WorkflowToolbar({
   name,
   isDirty,
@@ -246,7 +246,7 @@ function WorkflowToolbar({
     <div className="h-14 bg-background border-b border-border flex items-center justify-between px-4">
       <div className="flex items-center gap-3">
         <h2 className="text-title-sm font-bold text-foreground">{name}</h2>
-        {isDirty && <span className="text-meta text-nexus-amber">● Não salvo</span>}
+        {isDirty && <span className="text-meta text-nexus-amber">Não salvo</span>}
       </div>
       <div className="flex items-center gap-2">
         <button
@@ -272,14 +272,14 @@ function WorkflowToolbar({
           size="sm"
           className="text-meta"
         >
-          {isExecuting ? '⏳ Executando...' : ' Executar'}
+          {isExecuting ? 'Executando...' : ' Executar'}
         </Button>
       </div>
     </div>
   );
 }
 
-// ═══ Main Canvas ═══
+// --- Main Canvas ---
 export function WorkflowCanvas() {
   const store = useWorkflowStore();
   const canvasRef = useRef<HTMLDivElement>(null);
@@ -656,7 +656,7 @@ export function WorkflowCanvas() {
 
 export default WorkflowCanvas;
 
-// ═══ Backwards-compatible type exports ═══
+// --- Backwards-compatible type exports ---
 export type CanvasNode = {
   id: string;
   type: string;

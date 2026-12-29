@@ -32,7 +32,13 @@ export interface PromptArtifactMeta {
 
 /** Escapa pipes para não quebrar a tabela markdown. */
 function cell(value: string): string {
-  return value.replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/[\r\n]+/g, ' ').trim() || '—';
+  return (
+    value
+      .replace(/\\/g, '\\\\')
+      .replace(/\|/g, '\\|')
+      .replace(/[\r\n]+/g, ' ')
+      .trim() || '—'
+  );
 }
 
 function slug(value: string): string {
@@ -125,9 +131,9 @@ export function buildPromptAuditArtifact(
   return linhas.join('\n');
 }
 
-/* ------------------------------------------------------------------ *
+/* ─────────────────────────────────────────────────────────────────- *
  * Evidência persistível (trilha de auditoria)
- * ------------------------------------------------------------------ */
+ * ─────────────────────────────────────────────────────────────────- */
 
 /**
  * Checksum FNV-1a de 32 bits em hex.

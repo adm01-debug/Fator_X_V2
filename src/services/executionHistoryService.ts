@@ -33,9 +33,9 @@ import type {
 } from './types/executionHistoryTypes';
 import { asJson } from '@/lib/supabaseExtended';
 
-/* ------------------------------------------------------------------ */
+/* ─────────────────────────────────────────────────────────────────- */
 /*  Recording                                                          */
-/* ------------------------------------------------------------------ */
+/* ─────────────────────────────────────────────────────────────────- */
 
 export async function startExecution(
   type: ExecutionType,
@@ -147,9 +147,9 @@ export async function recordStep(executionId: string, step: ExecutionStepRecord)
   if (error) throw error;
 }
 
-/* ------------------------------------------------------------------ */
+/* ─────────────────────────────────────────────────────────────────- */
 /*  Querying                                                           */
-/* ------------------------------------------------------------------ */
+/* ─────────────────────────────────────────────────────────────────- */
 
 export async function listExecutions(
   filters?: ExecutionFilter,
@@ -189,9 +189,9 @@ export async function getExecution(id: string): Promise<ExecutionRecord | null> 
   return data as unknown as ExecutionRecord | null;
 }
 
-/* ------------------------------------------------------------------ */
+/* ─────────────────────────────────────────────────────────────────- */
 /*  Replay                                                             */
-/* ------------------------------------------------------------------ */
+/* ─────────────────────────────────────────────────────────────────- */
 
 export async function replayExecution(
   originalId: string,
@@ -215,9 +215,9 @@ export async function replayExecution(
   );
 }
 
-/* ------------------------------------------------------------------ */
+/* ─────────────────────────────────────────────────────────────────- */
 /*  Comparison                                                         */
-/* ------------------------------------------------------------------ */
+/* ─────────────────────────────────────────────────────────────────- */
 
 export function compareExecutions(a: ExecutionRecord, b: ExecutionRecord): ExecutionComparison {
   const aDuration = a.duration_ms ?? 0;
@@ -249,9 +249,9 @@ export function compareExecutions(a: ExecutionRecord, b: ExecutionRecord): Execu
   };
 }
 
-/* ------------------------------------------------------------------ */
+/* ─────────────────────────────────────────────────────────────────- */
 /*  Timeline & Analytics                                               */
-/* ------------------------------------------------------------------ */
+/* ─────────────────────────────────────────────────────────────────- */
 
 export async function getExecutionTimeline(hours: number = 24): Promise<ExecutionTimeline[]> {
   const since = new Date();
@@ -345,9 +345,9 @@ export async function getExecutionStats(timeframeHours: number = 24): Promise<{
   };
 }
 
-/* ------------------------------------------------------------------ */
+/* ─────────────────────────────────────────────────────────────────- */
 /*  Cleanup                                                            */
-/* ------------------------------------------------------------------ */
+/* ─────────────────────────────────────────────────────────────────- */
 
 export async function purgeOldExecutions(olderThanDays: number = 30): Promise<number> {
   const cutoff = new Date();

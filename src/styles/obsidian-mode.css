@@ -26,7 +26,7 @@
   --nexus-gradient-end: 250 70% 50%;
 }
 
-/* -------- Glass morphism OFF -------- */
+/* ─────--- Glass morphism OFF ─────--- */
 [data-scope="super-cerebro"].obsidian-mode .backdrop-blur,
 [data-scope="super-cerebro"].obsidian-mode .backdrop-blur-sm,
 [data-scope="super-cerebro"].obsidian-mode .backdrop-blur-md,
@@ -45,7 +45,7 @@
   background-color: hsl(var(--card)) !important;
 }
 
-/* -------- Hover-glow e sombras suaves OFF -------- */
+/* ─────--- Hover-glow e sombras suaves OFF ─────--- */
 [data-scope="super-cerebro"].obsidian-mode [class*="shadow-"],
 [data-scope="super-cerebro"].obsidian-mode [class*="hover:shadow-"] {
   box-shadow: none !important;
@@ -64,7 +64,7 @@
   opacity: 0 !important;
 }
 
-/* -------- Densidade -------- */
+/* ─────--- Densidade ─────--- */
 [data-scope="super-cerebro"].obsidian-mode {
   padding: 0.75rem 1rem !important;
 }
@@ -88,7 +88,7 @@
 [data-scope="super-cerebro"].obsidian-mode .gap-4 { gap: 0.5rem !important; }
 [data-scope="super-cerebro"].obsidian-mode .gap-6 { gap: 0.75rem !important; }
 
-/* -------- Tipografia neutra -------- */
+/* ─────--- Tipografia neutra ─────--- */
 [data-scope="super-cerebro"].obsidian-mode h1,
 [data-scope="super-cerebro"].obsidian-mode h2,
 [data-scope="super-cerebro"].obsidian-mode h3,

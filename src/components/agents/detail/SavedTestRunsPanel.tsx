@@ -280,7 +280,7 @@ export function SavedTestRunsPanel({ agentId, agentName }: Props) {
   );
 }
 
-// ─────────────────────────────────────────────────────────────────────────
+// ──────────────────────────────────────────────────────────────────────---
 function CompareDialog({
   open,
   onOpenChange,

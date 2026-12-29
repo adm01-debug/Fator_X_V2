@@ -136,7 +136,7 @@ export function OutputsBuilder({ outputs, onChange }: OutputsBuilderProps) {
   );
 }
 
-// -------- Prompt Builder --------
+// ─────--- Prompt Builder ─────---
 
 interface PromptBuilderProps {
   systemMessage: string;

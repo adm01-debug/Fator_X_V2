@@ -25,9 +25,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import type { DbRow } from '@/types/dbRow';
 
-// ────────────────────────────────────────────────────────────────────────────
+// ───────────────────────────────────────────────────────────────────────────-
 // Fixtures
-// ────────────────────────────────────────────────────────────────────────────
+// ───────────────────────────────────────────────────────────────────────────-
 
 const ROOT = path.resolve(__dirname, "../..");
 const INDEX_CSS = fs.readFileSync(path.join(ROOT, "src/index.css"), "utf8");
@@ -53,9 +53,9 @@ const TAILWIND_HARDCODED_COLORS = [
 
 const TAILWIND_SHADES = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900] as const;
 
-// ────────────────────────────────────────────────────────────────────────────
+// ───────────────────────────────────────────────────────────────────────────-
 // 1. Design tokens — nexus-*  (≈ 15 cenários)
-// ────────────────────────────────────────────────────────────────────────────
+// ───────────────────────────────────────────────────────────────────────────-
 
 describe("Design Tokens: nexus-* declaradas em src/index.css", () => {
   for (const token of NEXUS_TOKENS) {
@@ -66,9 +66,9 @@ describe("Design Tokens: nexus-* declaradas em src/index.css", () => {
   }
 });
 
-// ────────────────────────────────────────────────────────────────────────────
+// ───────────────────────────────────────────────────────────────────────────-
 // 2. Design tokens — semânticos shadcn (≈ 19 cenários)
-// ────────────────────────────────────────────────────────────────────────────
+// ───────────────────────────────────────────────────────────────────────────-
 
 describe("Design Tokens: variáveis semânticas shadcn", () => {
   for (const token of SEMANTIC_TOKENS) {
@@ -83,10 +83,10 @@ describe("Design Tokens: variáveis semânticas shadcn", () => {
   });
 });
 
-// ────────────────────────────────────────────────────────────────────────────
+// ───────────────────────────────────────────────────────────────────────────-
 // 3. Ausência de cores hard-coded em componentes UI base
 //    (17 cores × 10 shades = 170 varreduras por arquivo)
-// ────────────────────────────────────────────────────────────────────────────
+// ───────────────────────────────────────────────────────────────────────────-
 
 const UI_COMPONENTS_TO_SCAN = [
   "src/components/ui/button.tsx",
@@ -123,9 +123,9 @@ describe("Regressão de cores: componentes UI base sem cores Tailwind cruas", ()
   }
 });
 
-// ────────────────────────────────────────────────────────────────────────────
+// ───────────────────────────────────────────────────────────────────────────-
 // 4. Ausência de `any` explícito em serviços core (regressão de tipagem)
-// ────────────────────────────────────────────────────────────────────────────
+// ───────────────────────────────────────────────────────────────────────────-
 
 const SERVICES_TO_SCAN = [
   "src/services/queueManagerService.ts",
@@ -175,9 +175,9 @@ describe("Regressão de tipagem: serviços core sem `any` explícito", () => {
   }
 });
 
-// ────────────────────────────────────────────────────────────────────────────
+// ───────────────────────────────────────────────────────────────────────────-
 // 5. Utilitário cn() — mescla determinística (matriz de 60+ cenários)
-// ────────────────────────────────────────────────────────────────────────────
+// ───────────────────────────────────────────────────────────────────────────-
 
 describe("Utilitário cn(): comportamento determinístico", () => {
   const cnCases: Array<{ name: string; input: DbRow[]; expected: (out: string) => boolean }> = [
@@ -214,9 +214,9 @@ describe("Utilitário cn(): comportamento determinístico", () => {
   }
 });
 
-// ────────────────────────────────────────────────────────────────────────────
+// ───────────────────────────────────────────────────────────────────────────-
 // 6. Componentes UI base renderizam sob variações de props
-// ────────────────────────────────────────────────────────────────────────────
+// ───────────────────────────────────────────────────────────────────────────-
 
 describe("Componentes UI base: matriz de renderização", () => {
   const BUTTON_VARIANTS = ["default", "destructive", "outline", "secondary", "ghost", "link"] as const;
@@ -276,9 +276,9 @@ describe("Componentes UI base: matriz de renderização", () => {
   }
 });
 
-// ────────────────────────────────────────────────────────────────────────────
+// ───────────────────────────────────────────────────────────────────────────-
 // 7. Invariantes de arquivo — não deve haver hardcoded #hex em componentes
-// ────────────────────────────────────────────────────────────────────────────
+// ───────────────────────────────────────────────────────────────────────────-
 
 describe("Regressão de cores: sem hex literais em componentes UI base", () => {
   for (const relPath of UI_COMPONENTS_TO_SCAN) {

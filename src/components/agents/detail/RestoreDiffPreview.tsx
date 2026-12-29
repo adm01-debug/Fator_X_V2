@@ -215,7 +215,7 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
     });
   };
 
-  // ── Navegação por marcadores fixos ────────────────────────────
+  // -- Navegação por marcadores fixos ─────────────────────────---
   // Cada change recebe um id estável + ref. Os "highlights" são os itens
   // mais críticos para revisar antes do rollback, escolhidos por heurística
   // de impacto operacional (não apenas score numérico):

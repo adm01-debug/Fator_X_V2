@@ -27,7 +27,7 @@ import {
 } from 'lucide-react';
 import type { ConsolidationStrategy } from '@/types/agentTypes';
 
-// ═══ Governance Panel (reused by each memory layer) ═══
+// --- Governance Panel (reused by each memory layer) ---
 function GovernancePanel({
   prefix,
   config,

@@ -78,9 +78,9 @@ export function useAutomationDashboard(refreshIntervalMs: number = 30000) {
   return { data, loading, error, refresh };
 }
 
-/* ------------------------------------------------------------------ */
+/* ─────────────────────────────────────────────────────────────────- */
 /*  Typed async action helper                                          */
-/* ------------------------------------------------------------------ */
+/* ─────────────────────────────────────────────────────────────────- */
 
 export function useAsyncAction<TArgs extends unknown[], TResult>(
   action: (...args: TArgs) => Promise<TResult>,

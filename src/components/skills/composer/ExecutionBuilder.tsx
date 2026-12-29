@@ -84,7 +84,7 @@ export function ExecutionBuilder({ execution, onChange }: ExecutionBuilderProps)
   );
 }
 
-// ------------- HTTP -------------
+// ──────────--- HTTP ──────────---
 type HttpExec = SkillExecution['http'];
 
 function HttpEditor({ value, onChange }: { value: HttpExec; onChange: (v: HttpExec) => void }) {
@@ -193,7 +193,7 @@ function HttpEditor({ value, onChange }: { value: HttpExec; onChange: (v: HttpEx
   );
 }
 
-// ------------- LLM -------------
+// ──────────--- LLM ──────────---
 type LlmExec = SkillExecution['llm'];
 
 function LlmEditor({ value, onChange }: { value: LlmExec; onChange: (v: LlmExec) => void }) {
@@ -264,7 +264,7 @@ function LlmEditor({ value, onChange }: { value: LlmExec; onChange: (v: LlmExec)
   );
 }
 
-// ------------- Workflow -------------
+// ──────────--- Workflow ──────────---
 type WorkflowExec = SkillExecution['workflow'];
 
 const ACTION_LABELS: Record<WorkflowStep['action'], string> = {
@@ -391,7 +391,7 @@ function WorkflowEditor({
   );
 }
 
-// ------------- RAG -------------
+// ──────────--- RAG ──────────---
 type RagExec = SkillExecution['rag'];
 
 function RagEditor({ value, onChange }: { value: RagExec; onChange: (v: RagExec) => void }) {
@@ -442,7 +442,7 @@ function RagEditor({ value, onChange }: { value: RagExec; onChange: (v: RagExec)
   );
 }
 
-// ------------- Integration -------------
+// ──────────--- Integration ──────────---
 type IntegrationExec = SkillExecution['integration'];
 
 function IntegrationEditor({

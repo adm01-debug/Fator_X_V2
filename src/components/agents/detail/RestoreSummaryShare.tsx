@@ -120,7 +120,7 @@ function buildMarkdown({
   lines.push('###  Antes/Depois');
   lines.push('');
   lines.push('| Campo | Antes | Depois |');
-  lines.push('|-------|-------|--------|');
+  lines.push('|─────--|─────--|─────---|');
   diff.changes.forEach((c) => {
     if (c.field === 'tools') {
       const beforeT = diff.toolsRemoved.length

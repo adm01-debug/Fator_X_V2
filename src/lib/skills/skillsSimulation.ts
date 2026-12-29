@@ -1123,9 +1123,9 @@ export function runRegistrySuite(): SimCase[] {
   return cases;
 }
 
-// -------------------------------------------------------------------------
+// ──────────────────────────────────────────────────────────────────────---
 // Runner
-// -------------------------------------------------------------------------
+// ──────────────────────────────────────────────────────────────────────---
 export function runSkillsSimulation(options?: { now?: Date }): SimulationReport {
   const now = options?.now ?? new Date();
   const started = now.getTime();

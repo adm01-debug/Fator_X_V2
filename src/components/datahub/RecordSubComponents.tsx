@@ -22,7 +22,7 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
 import { toast } from 'sonner';
 
-/* ── Helpers ─────────────────────────────────────────── */
+/* -- Helpers ────────────────────────────────────────--- */
 
 const SENSITIVE_MARKER = /^\*{3}$|REDACTED/;
 
@@ -438,7 +438,7 @@ export function GroupMembers({
   );
 }
 
-/* ── KNOWN SECONDARY TABLE RENDERERS ─────────────────── */
+/* -- KNOWN SECONDARY TABLE RENDERERS ───────────────---- */
 
 export const SECONDARY_RENDERERS: Record<
   string,

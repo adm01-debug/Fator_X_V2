@@ -251,7 +251,7 @@ export function GuardrailPolicies() {
   );
 }
 
-// ═══ Guardrail Tester — calls guardrails-engine edge function ═══
+// --- Guardrail Tester — calls guardrails-engine edge function ---
 const railActionBadge: Record<string, string> = {
   block: 'bg-destructive/15 text-destructive border-destructive/40',
   warn: 'bg-warning/15 text-warning border-warning/40',

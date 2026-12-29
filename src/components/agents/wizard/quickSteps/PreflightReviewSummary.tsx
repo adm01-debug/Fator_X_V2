@@ -263,7 +263,7 @@ export function PreflightReviewSummary({
   );
 }
 
-/* ----------------------------- ConflictCard ----------------------------- */
+/* ─────────────────────────---- ConflictCard ─────────────────────────---- */
 
 /**
  * Single contradiction card with an inline "Ver sugestões de reescrita" panel.

@@ -112,9 +112,9 @@ describe('mergeDisplayLinks — 500 cenários aleatórios', () => {
   });
 });
 
-// ---------------------------------------------------------------------------
+// ───────────────────────────────────────────────────────────────────────────
 // Simulação exaustiva da trilha de auditoria (formatCurationTrail)
-// ---------------------------------------------------------------------------
+// ───────────────────────────────────────────────────────────────────────────
 describe('formatCurationTrail — simulação de cenários', () => {
   const ME = '11111111-2222-3333-4444-555555555555';
   const OUTRO = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';

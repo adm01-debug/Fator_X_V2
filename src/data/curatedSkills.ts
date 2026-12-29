@@ -29,7 +29,7 @@ export interface CuratedSkill {
 }
 
 export const CURATED_SKILLS: CuratedSkill[] = [
-  // ----------------------------- FINANCEIRO -----------------------------
+  // ─────────────────────────---- FINANCEIRO ─────────────────────────----
   {
     slug: 'nexus-conciliacao-bancaria',
     name: 'Conciliação Bancária Automática',
@@ -71,7 +71,7 @@ export const CURATED_SKILLS: CuratedSkill[] = [
     qualityScore: 88,
   },
 
-  // ----------------------------- COMERCIAL ------------------------------
+  // ─────────────────────────---- COMERCIAL ──────────────────────────────
   {
     slug: 'nexus-qualificacao-bant',
     name: 'Qualificação de Leads BANT/MEDDIC',
@@ -113,7 +113,7 @@ export const CURATED_SKILLS: CuratedSkill[] = [
     qualityScore: 89,
   },
 
-  // -------------------------------- RH ----------------------------------
+  // ──────────────────────────────-- RH ──────────────────────────────----
   {
     slug: 'nexus-triagem-curriculos',
     name: 'Triagem de Currículos',
@@ -155,7 +155,7 @@ export const CURATED_SKILLS: CuratedSkill[] = [
     qualityScore: 88,
   },
 
-  // -------------------------------- TI ----------------------------------
+  // ──────────────────────────────-- TI ──────────────────────────────----
   {
     slug: 'nexus-triagem-incidentes',
     name: 'Triagem de Incidentes',
@@ -197,7 +197,7 @@ export const CURATED_SKILLS: CuratedSkill[] = [
     qualityScore: 90,
   },
 
-  // ----------------------------- MARKETING ------------------------------
+  // ─────────────────────────---- MARKETING ──────────────────────────────
   {
     slug: 'nexus-calendario-conteudo',
     name: 'Calendário Editorial de Conteúdo',
@@ -239,7 +239,7 @@ export const CURATED_SKILLS: CuratedSkill[] = [
     qualityScore: 87,
   },
 
-  // ------------------------------ JURIDICO ------------------------------
+  // ────────────────────────────── JURIDICO ──────────────────────────────
   {
     slug: 'nexus-revisor-contratos',
     name: 'Revisor de Contratos',
@@ -281,7 +281,7 @@ export const CURATED_SKILLS: CuratedSkill[] = [
     qualityScore: 87,
   },
 
-  // ------------------------------ LOGISTICA -----------------------------
+  // ────────────────────────────── LOGISTICA ─────────────────────────----
   {
     slug: 'nexus-controle-estoque',
     name: 'Controle de Estoque e Ruptura',
@@ -323,7 +323,7 @@ export const CURATED_SKILLS: CuratedSkill[] = [
     qualityScore: 86,
   },
 
-  // ------------------------------ POS_VENDA -----------------------------
+  // ────────────────────────────── POS_VENDA ─────────────────────────----
   {
     slug: 'nexus-atendimento-suporte',
     name: 'Atendimento de Suporte ao Cliente',
@@ -365,7 +365,7 @@ export const CURATED_SKILLS: CuratedSkill[] = [
     qualityScore: 87,
   },
 
-  // -------------------------------- DADOS -------------------------------
+  // ──────────────────────────────-- DADOS ──────────────────────────────-
   {
     slug: 'nexus-analista-sql',
     name: 'Analista SQL',
@@ -407,7 +407,7 @@ export const CURATED_SKILLS: CuratedSkill[] = [
     qualityScore: 88,
   },
 
-  // ------------------------------ EXECUTIVO -----------------------------
+  // ────────────────────────────── EXECUTIVO ─────────────────────────----
   {
     slug: 'nexus-acompanhamento-okr',
     name: 'Acompanhamento de OKRs',
@@ -449,7 +449,7 @@ export const CURATED_SKILLS: CuratedSkill[] = [
     qualityScore: 88,
   },
 
-  // ------------------- ENGENHARIA / DISCIPLINAS (porte de obra/superpowers) -------------------
+  // ───────────────---- ENGENHARIA / DISCIPLINAS (porte de obra/superpowers) ───────────────----
   // Meta-skills de processo de engenharia portadas do repositório obra/superpowers
   // (MIT). Reescritas em PT-BR e adaptadas ao vocabulário do Nexus.
   {
@@ -593,7 +593,7 @@ export const CURATED_SKILLS: CuratedSkill[] = [
     qualityScore: 89,
   },
 
-  // ------------- ENGENHARIA DE PRODUÇÃO (porte de addyosmani/agent-skills) -------------
+  // ──────────--- ENGENHARIA DE PRODUÇÃO (porte de addyosmani/agent-skills) ──────────---
   // Skills de engenharia "production-grade" portadas do repositório
   // addyosmani/agent-skills (MIT). Reescritas em PT-BR, sem sobreposição com o
   // bloco anterior (TDD, depuração, revisão, planejamento e git já cobertos acima).
