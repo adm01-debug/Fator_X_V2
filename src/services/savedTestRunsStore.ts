@@ -64,14 +64,6 @@ export function deleteRun(agentId: string, runId: string): void {
   emitChange(agentId);
 }
 
-export function renameRun(agentId: string, runId: string, name: string): void {
-  const next = listSavedRuns(agentId).map((r) =>
-    r.id === runId ? { ...r, name: name.trim() || r.name } : r,
-  );
-  window.localStorage.setItem(storageKey(agentId), JSON.stringify(next));
-  emitChange(agentId);
-}
-
 // ─── Pub/sub minimalista para reatividade entre componentes ──────────────
 type Listener = () => void;
 const listeners = new Map<string, Set<Listener>>();

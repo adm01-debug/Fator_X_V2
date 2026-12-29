@@ -1,5 +1,6 @@
 import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { getWorkspaceId } from '@/lib/agentService';
 import { logger } from '@/lib/logger';
 
 export type CodeRuntime = 'python' | 'node' | 'deno';
@@ -32,8 +33,9 @@ export interface CodeStreamEvent {
 
 export const codeInterpreterService = {
   async execute(runtime: CodeRuntime, code: string, workspace_id?: string): Promise<CodeExecution> {
+    // A RLS de `code_executions` recusa linha sem workspace.
     const { data, error } = await supabaseExternal.functions.invoke('code-interpreter-execute', {
-      body: { runtime, code, workspace_id },
+      body: { runtime, code, workspace_id: workspace_id ?? (await getWorkspaceId()) },
     });
     if (error) throw error;
     return data as CodeExecution;
@@ -59,7 +61,12 @@ export const codeInterpreterService = {
           Authorization: `Bearer ${session.access_token}`,
           apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
         },
-        body: JSON.stringify({ runtime, code, workspace_id, stream: true }),
+        body: JSON.stringify({
+          runtime,
+          code,
+          workspace_id: workspace_id ?? (await getWorkspaceId()),
+          stream: true,
+        }),
       },
     );
 

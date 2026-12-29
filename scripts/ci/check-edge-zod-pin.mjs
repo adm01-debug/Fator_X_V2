@@ -22,7 +22,15 @@ const RAIZ = dirname(fileURLToPath(import.meta.url));
 export const FUNCTIONS_DIR = join(RAIZ, '..', '..', 'supabase', 'functions');
 export const MIN_VERSION = [4, 6, 6];
 
-/** Toda ocorrência de `esm.sh/zod@<versão>` nos arquivos .ts sob dir. */
+/**
+ * Especificador de import do zod em qualquer origem: `npm:`, `jsr:`, URL (esm.sh,
+ * deno.land, jsdelivr...) ou o nome puro. Procurar só `esm.sh/zod@` deixava as
+ * outras origens passarem. Versão vazia = import sem pin.
+ */
+const IMPORT_ZOD =
+  /(?:\bfrom\s*|\bimport\s*\(?\s*)['"](?:npm:\/?|jsr:@zod\/|https?:\/\/[^'"\s]*\/)?zod(?:@[\^~]?v?([0-9][0-9.]*))?(?:[/?][^'"\s]*)?['"]/g;
+
+/** Todo import do zod nos arquivos .ts sob dir. */
 export function scan(dir = FUNCTIONS_DIR) {
   const achados = [];
   const visitar = (atual) => {
@@ -35,15 +43,9 @@ export function scan(dir = FUNCTIONS_DIR) {
       }
       if (!nome.endsWith('.ts')) continue;
       const texto = readFileSync(caminho, 'utf8');
-      const relativo = caminho.slice(FUNCTIONS_DIR.length + 1).replace(/\\/g, '/');
-      let pos = 0;
-      while (true) {
-        const i = texto.indexOf('esm.sh/zod@', pos);
-        if (i === -1) break;
-        const depois = texto.slice(i + 'esm.sh/zod@'.length);
-        const versao = (depois.match(/^[0-9][0-9.]*/) ?? [''])[0];
+      const relativo = caminho.slice(dir.length + 1).replace(/\\/g, '/');
+      for (const [, versao = ''] of texto.matchAll(IMPORT_ZOD)) {
         achados.push({ arquivo: relativo, versao });
-        pos = i + 1;
       }
     }
   };

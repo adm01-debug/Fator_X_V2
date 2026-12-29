@@ -1,5 +1,8 @@
 # 🧪 Simulação Fase 7 — 120 cenários pós-10/10
 
+> **Documento histórico.** Esta "simulação" é uma revisão de cenários escrita à mão em 22/07/2026: não há teste
+> executável por trás dela, e o "10/10" que cita não é resultado de execução. Estado atual: `ESTADO-ATUAL.md`.
+
 > Data: 2026-07-22 | Autor: Claude Opus 4.8 (Nexus PhD DBA)
 > Objetivo: fechar os TODOs remanescentes da Fase 6 e blindar operação de produção.
 
