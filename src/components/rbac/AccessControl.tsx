@@ -79,7 +79,7 @@ export function useAccessGuard() {
         } else {
           toast.error('Acesso Negado', {
             description: 'Você não tem permissão para realizar esta ação.',
-            icon: '🔒',
+            icon: 'Lock',
           });
           onDenied?.();
         }

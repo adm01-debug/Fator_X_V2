@@ -5,15 +5,18 @@ import { CollapsibleCard } from '../ui/CollapsibleCard';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import {
-  Plus,
-  Trash2,
-  CheckCircle2,
-  XCircle,
-  Clock,
-  SkipForward,
-  ShieldCheck,
-  Target,
   BarChart3,
+  CheckCircle2,
+  ClipboardList,
+  Clock,
+  FlaskConical,
+  Plus,
+  ShieldCheck,
+  SkipForward,
+  Target,
+  Trash2,
+  TrendingUp,
+  XCircle,
 } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
 import type { TestCase, EvalMetric } from '@/types/agentTypes';
@@ -148,7 +151,7 @@ export function TestingModule() {
       {/* Resumo */}
       <section>
         <SectionTitle
-          icon="🧪"
+          icon={FlaskConical}
           title="Avaliação & Testes"
           subtitle="Defina casos de teste e métricas para validar o agente."
           badge={<NexusBadge color="blue">{agent.test_cases.length} testes</NexusBadge>}
@@ -257,7 +260,7 @@ export function TestingModule() {
       {/* Test Cases */}
       <section>
         <SectionTitle
-          icon="📋"
+          icon={ClipboardList}
           title="Casos de Teste"
           subtitle="Cenários para validar o comportamento do agente."
         />
@@ -267,7 +270,7 @@ export function TestingModule() {
             return (
               <CollapsibleCard
                 key={tc.id}
-                icon="🧪"
+                icon={FlaskConical}
                 title={tc.name || `Teste ${idx + 1}`}
                 subtitle={
                   <span className={`flex items-center gap-1 ${statusMeta.color}`}>
@@ -374,7 +377,7 @@ export function TestingModule() {
       {/* Métricas de Avaliação */}
       <section>
         <SectionTitle
-          icon="📊"
+          icon={BarChart3}
           title="Métricas de Avaliação"
           subtitle="Defina targets para cada métrica de qualidade."
           badge={
@@ -423,7 +426,7 @@ export function TestingModule() {
       {agent.last_test_results && (
         <section>
           <SectionTitle
-            icon="📈"
+            icon={TrendingUp}
             title="Últimos Resultados"
             subtitle={`Executado em ${agent.last_test_results.timestamp}`}
           />

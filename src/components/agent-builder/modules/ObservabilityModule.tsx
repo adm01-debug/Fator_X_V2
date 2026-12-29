@@ -3,16 +3,20 @@ import { SectionTitle, NexusBadge, ToggleField } from '../ui';
 import { CollapsibleCard } from '../ui/CollapsibleCard';
 import {
   Activity,
+  AlertTriangle,
+  BarChart3,
+  CheckCircle,
   Clock,
   DollarSign,
-  AlertTriangle,
-  CheckCircle,
-  XCircle,
   Filter,
   Loader2,
-  Plus,
-  Trash2,
   Play,
+  Plus,
+  ScrollText,
+  Search,
+  Telescope,
+  Trash2,
+  XCircle,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -97,7 +101,7 @@ export function ObservabilityModule() {
       {/* Config */}
       <section>
         <SectionTitle
-          icon="🔭"
+          icon={Telescope}
           title="Traces & Observabilidade"
           subtitle="Monitore execuções, analise traces e métricas de performance."
         />
@@ -128,7 +132,7 @@ export function ObservabilityModule() {
       {/* KPIs */}
       <section>
         <SectionTitle
-          icon="📊"
+          icon={BarChart3}
           title="Métricas de Performance"
           subtitle="Resumo das execuções recentes."
         />
@@ -163,7 +167,7 @@ export function ObservabilityModule() {
       {/* Trace List */}
       <section>
         <SectionTitle
-          icon="📜"
+          icon={ScrollText}
           title="Histórico de Execuções"
           subtitle="Clique em uma execução para ver detalhes."
           badge={<NexusBadge color="blue">{filtered.length} traces</NexusBadge>}
@@ -237,7 +241,7 @@ export function ObservabilityModule() {
       {selected && (
         <section>
           <div className="flex items-center justify-between mb-3">
-            <SectionTitle icon="🔍" title="Detalhes do Trace" subtitle={selected.id} />
+            <SectionTitle icon={Search} title="Detalhes do Trace" subtitle={selected.id} />
             <Button
               size="sm"
               variant="default"

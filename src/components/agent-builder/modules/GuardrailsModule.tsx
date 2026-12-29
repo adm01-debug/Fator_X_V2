@@ -6,19 +6,23 @@ import { GuardrailsPolicyEditor } from '../GuardrailsPolicyEditor';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
+  AlertTriangle,
+  Ban,
+  Brain,
+  CheckCircle2,
+  Globe,
+  Loader2,
+  Lock,
   Plus,
-  Trash2,
+  Ruler,
+  Settings2,
   Shield,
   ShieldAlert,
   ShieldCheck,
-  Lock,
-  Brain,
-  Loader2,
-  CheckCircle2,
-  XCircle,
   Skull,
+  Trash2,
   Wand2,
-  AlertTriangle,
+  XCircle,
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import type { GuardrailConfig } from '@/types/agentTypes';
@@ -267,7 +271,7 @@ export function GuardrailsModule() {
       {/* Policy persistida por agente (guardrail_policies) */}
       <section>
         <SectionTitle
-          icon="🔐"
+          icon={ShieldCheck}
           title="Policy Persistente (Backend)"
           subtitle="Rails, thresholds e ações salvos por agente em guardrail_policies; o llm-gateway avalia essa policy no check_input antes de chamar o modelo e bloqueia a chamada quando o rail decide block."
         />
@@ -277,7 +281,7 @@ export function GuardrailsModule() {
       {/* Resumo */}
       <section>
         <SectionTitle
-          icon="🛡️"
+          icon={Shield}
           title="Guardrails & Segurança"
           subtitle="Defina limites e proteções para o comportamento do agente."
           badge={
@@ -307,7 +311,7 @@ export function GuardrailsModule() {
       {/* Red-Teaming / Exploit Testing */}
       <section>
         <SectionTitle
-          icon="💀"
+          icon={Skull}
           title="Red-Teaming Simulator"
           subtitle="Tente 'quebrar' o agente com prompts de ataque pré-configurados."
         />
@@ -363,7 +367,7 @@ export function GuardrailsModule() {
       {/* Guardrails ML Test */}
       <section>
         <SectionTitle
-          icon="🧠"
+          icon={Brain}
           title="Teste de Guardrails ML"
           subtitle="Teste textos contra o modelo ML de detecção de injection, PII e toxicidade."
           badge={<NexusBadge color="purple">ML v2.2</NexusBadge>}
@@ -505,12 +509,12 @@ export function GuardrailsModule() {
             <SectionTitle
               icon={
                 cat === 'input_validation'
-                  ? '🔍'
+                  ? ShieldCheck
                   : cat === 'output_safety'
-                    ? '🔒'
+                    ? Shield
                     : cat === 'access_control'
-                      ? '🔐'
-                      : '⚙️'
+                      ? Lock
+                      : Settings2
               }
               title={meta.label}
               subtitle={`${catGuardrails.filter((g) => g.enabled).length} de ${catGuardrails.length} ativos`}
@@ -565,7 +569,7 @@ export function GuardrailsModule() {
       {/* Limites Globais */}
       <section>
         <SectionTitle
-          icon="📏"
+          icon={Ruler}
           title="Limites Globais"
           subtitle="Configurações de tamanho e orçamento aplicadas globalmente."
         />
@@ -603,7 +607,7 @@ export function GuardrailsModule() {
       {/* Tópicos Bloqueados */}
       <section>
         <SectionTitle
-          icon="🚫"
+          icon={Ban}
           title="Tópicos Bloqueados"
           subtitle="Assuntos que o agente não deve discutir."
           badge={<NexusBadge color="red">{agent.blocked_topics.length}</NexusBadge>}
@@ -642,7 +646,7 @@ export function GuardrailsModule() {
       {/* Domínios Permitidos */}
       <section>
         <SectionTitle
-          icon="🌐"
+          icon={Globe}
           title="Domínios Permitidos"
           subtitle="Domínios de onde o agente pode acessar ou aceitar requisições."
           badge={<NexusBadge color="blue">{agent.allowed_domains.length}</NexusBadge>}

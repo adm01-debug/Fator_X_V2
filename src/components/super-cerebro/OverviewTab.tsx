@@ -1,13 +1,21 @@
 import {
+  Activity,
+  BarChart3,
+  BookOpen,
+  Bot,
+  Brain,
+  Building2,
+  Database,
+  GitMerge,
+  Layers,
+  Link,
   Loader2,
   Network,
-  Activity,
-  TrendingUp,
-  Database,
-  Zap,
-  GitMerge,
+  Search,
   TrendingDown,
-  Layers,
+  TrendingUp,
+  Wrench,
+  Zap,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -92,19 +100,24 @@ export function OverviewTab() {
   const isLoading = statsLoading || healthLoading;
 
   const metrics = [
-    { label: 'Agentes', value: stats?.agents ?? 0, icon: '🤖', color: 'text-primary' },
-    { label: 'Bases', value: stats?.knowledge_bases ?? 0, icon: '📚', color: 'text-nexus-emerald' },
-    { label: 'Memórias', value: stats?.memories ?? 0, icon: '💾', color: 'text-nexus-purple' },
-    { label: 'Entidades', value: stats?.entities ?? 0, icon: '🏢', color: 'text-nexus-blue' },
-    { label: 'Relações', value: stats?.relations ?? 0, icon: '🔗', color: 'text-nexus-amber' },
-    { label: 'Traces', value: stats?.traces ?? 0, icon: '📊', color: 'text-nexus-rose' },
+    { label: 'Agentes', value: stats?.agents ?? 0, icon: Bot, color: 'text-primary' },
+    {
+      label: 'Bases',
+      value: stats?.knowledge_bases ?? 0,
+      icon: BookOpen,
+      color: 'text-nexus-emerald',
+    },
+    { label: 'Memórias', value: stats?.memories ?? 0, icon: Database, color: 'text-nexus-purple' },
+    { label: 'Entidades', value: stats?.entities ?? 0, icon: Building2, color: 'text-nexus-blue' },
+    { label: 'Relações', value: stats?.relations ?? 0, icon: Link, color: 'text-nexus-amber' },
+    { label: 'Traces', value: stats?.traces ?? 0, icon: BarChart3, color: 'text-nexus-rose' },
     {
       label: 'Consultas Hoje',
       value: stats?.today_traces ?? 0,
-      icon: '🔍',
+      icon: Search,
       color: 'text-nexus-teal',
     },
-    { label: 'Ferramentas', value: stats?.tools ?? 0, icon: '🔧', color: 'text-nexus-amber' },
+    { label: 'Ferramentas', value: stats?.tools ?? 0, icon: Wrench, color: 'text-nexus-amber' },
   ];
 
   const healthScore = health?.score ?? 0;
@@ -196,7 +209,9 @@ export function OverviewTab() {
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
             {metrics.map((m) => (
               <div key={m.label} className="text-center py-4">
-                <p className="text-2xl mb-1">{m.icon}</p>
+                <p className="mb-1 flex justify-center">
+                  <m.icon className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
+                </p>
                 <p className={`text-xl font-heading font-bold ${m.color}`}>{m.value}</p>
                 <p className="text-meta text-muted-foreground">{m.label}</p>
               </div>
@@ -211,14 +226,14 @@ export function OverviewTab() {
             <div className="grid md:grid-cols-3 gap-3">
               {[
                 {
-                  icon: '💾',
+                  icon: Database,
                   title: 'Memória Semântica',
                   desc: 'Embeddings vetoriais de documentos e conhecimento',
                   count: stats?.chunks ?? 0,
                   unit: 'chunks',
                 },
                 {
-                  icon: '🕸️',
+                  icon: Network,
                   title: 'Grafo de Conhecimento',
                   desc: 'Relações entre agentes, KBs, ferramentas e workflows',
                   count:
@@ -229,7 +244,7 @@ export function OverviewTab() {
                   unit: 'nós',
                 },
                 {
-                  icon: '🧠',
+                  icon: Brain,
                   title: 'Memórias Episódicas',
                   desc: 'Histórico de interações e eventos por agente',
                   count: stats?.memories ?? 0,
@@ -241,7 +256,7 @@ export function OverviewTab() {
                   className="p-3 rounded-lg bg-secondary/30 border border-border/30"
                 >
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="text-title-sm">{l.icon}</span>
+                    <l.icon className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden="true" />
                     <span className="text-meta font-semibold text-foreground">{l.title}</span>
                     <Badge
                       variant="outline"

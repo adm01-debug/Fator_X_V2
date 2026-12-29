@@ -7,7 +7,7 @@ import {
   type Version as VersionType,
 } from '@/components/agents/VersionDiffDialog';
 import { Button } from '@/components/ui/button';
-import { GitCompare, History } from 'lucide-react';
+import { CheckCircle2, ClipboardList, Clock, GitCompare, History, Package } from 'lucide-react';
 import { toast } from 'sonner';
 
 export function BlueprintModule() {
@@ -83,7 +83,7 @@ export function BlueprintModule() {
   return (
     <div className="space-y-8">
       <SectionTitle
-        icon="📋"
+        icon={ClipboardList}
         title="Blueprint & Export"
         subtitle="Resumo completo e exportação do agente"
       />
@@ -100,7 +100,7 @@ export function BlueprintModule() {
 
       {/* Export */}
       <SectionTitle
-        icon="📦"
+        icon={Package}
         title="Exportação"
         subtitle="Exporte a configuração completa do agente"
       />
@@ -165,7 +165,7 @@ export function BlueprintModule() {
 
       {/* Readiness Checklist */}
       <SectionTitle
-        icon="✅"
+        icon={CheckCircle2}
         title="Checklist de Prontidão"
         subtitle="Resumo rápido dos itens essenciais"
       />
@@ -191,7 +191,7 @@ export function BlueprintModule() {
       {agent.id && versions.length > 0 && (
         <>
           <SectionTitle
-            icon="🕒"
+            icon={Clock}
             title="Histórico de Versões"
             subtitle={`${versions.length} versões salvas`}
           />

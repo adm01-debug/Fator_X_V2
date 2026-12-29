@@ -10,7 +10,19 @@ import { modeloCanonico } from '@/lib/llmModel';
 import { getAllSkills } from '@/services/progressiveSkillLoader';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Sparkles, Loader2, Cpu, Zap, Brain } from 'lucide-react';
+import {
+  Brain,
+  Circle,
+  Cpu,
+  Headset,
+  Lightbulb,
+  Loader2,
+  Puzzle,
+  RefreshCw,
+  Settings,
+  Sparkles,
+  Zap,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import type { DbRow } from '@/types/dbRow';
 import { LLM_PRICE_PER_1M } from '@/lib/llm-price-table.generated';
@@ -39,7 +51,7 @@ function descricao(base: string, id: string): string {
 const MODELS = [
   {
     id: 'claude-opus-4.6',
-    icon: '🟤',
+    icon: Circle,
     title: 'Claude Opus 4.6',
     description: descricao('Anthropic · 200K ctx', 'claude-opus-4.6'),
     badge: <NexusBadge color="orange">Premium</NexusBadge>,
@@ -47,7 +59,7 @@ const MODELS = [
   },
   {
     id: 'claude-sonnet-4.6',
-    icon: '🔵',
+    icon: Circle,
     title: 'Claude Sonnet 4.6',
     description: descricao('Anthropic · 200K ctx', 'claude-sonnet-4.6'),
     badge: <NexusBadge color="blue">Recomendado</NexusBadge>,
@@ -55,7 +67,7 @@ const MODELS = [
   },
   {
     id: 'claude-haiku-4.5',
-    icon: '🟢',
+    icon: Circle,
     title: 'Claude Haiku 4.5',
     description: descricao('Anthropic · 200K ctx', 'claude-haiku-4.5'),
     badge: <NexusBadge color="green">Econômico</NexusBadge>,
@@ -63,7 +75,7 @@ const MODELS = [
   },
   {
     id: 'gpt-4o',
-    icon: '🔴',
+    icon: Circle,
     title: 'GPT-4o',
     description: descricao('OpenAI · 128K ctx', 'gpt-4o'),
     badge: <NexusBadge color="red">Premium</NexusBadge>,
@@ -71,7 +83,7 @@ const MODELS = [
   },
   {
     id: 'gemini-2.5-pro',
-    icon: '🟡',
+    icon: Circle,
     title: 'Gemini 2.5 Pro',
     description: descricao('Google · 1M ctx', 'gemini-2.5-pro'),
     badge: <NexusBadge color="yellow">Premium</NexusBadge>,
@@ -79,7 +91,7 @@ const MODELS = [
   },
   {
     id: 'llama-4',
-    icon: '🟣',
+    icon: Circle,
     title: 'Llama 4',
     description: descricao('Meta (Open) · 128K ctx', 'llama-4'),
     badge: <NexusBadge color="purple">Open Source</NexusBadge>,
@@ -87,7 +99,7 @@ const MODELS = [
   },
   {
     id: 'huggingface/Qwen/Qwen3-30B-A3B',
-    icon: '🤗',
+    icon: Headset,
     title: 'Qwen3 30B',
     description: 'HuggingFace · MoE · $0.15/$0.30 por 1M',
     badge: <NexusBadge color="yellow">HF Free</NexusBadge>,
@@ -95,7 +107,7 @@ const MODELS = [
   },
   {
     id: 'huggingface/mistralai/Mistral-Small-24B-Instruct-2501',
-    icon: '🤗',
+    icon: Headset,
     title: 'Mistral Small 24B',
     description: 'HuggingFace · 24B · $0.10/$0.30 por 1M',
     badge: <NexusBadge color="yellow">HF Free</NexusBadge>,
@@ -103,7 +115,7 @@ const MODELS = [
   },
   {
     id: 'huggingface/meta-llama/Llama-4-Scout-17B-16E-Instruct',
-    icon: '🤗',
+    icon: Headset,
     title: 'Llama 4 Scout',
     description: 'HuggingFace · 17B MoE · $0.17/$0.40 por 1M',
     badge: <NexusBadge color="yellow">HF Free</NexusBadge>,
@@ -208,7 +220,7 @@ export function BrainModule() {
       <section>
         <div className="flex items-center justify-between mb-2">
           <SectionTitle
-            icon="🧠"
+            icon={Brain}
             title="Modelo Principal (LLM)"
             subtitle="Selecione o modelo de linguagem que alimentará o cérebro do agente."
           />
@@ -296,7 +308,7 @@ export function BrainModule() {
       {/* Seção B — Fallback */}
       <section>
         <SectionTitle
-          icon="🔄"
+          icon={RefreshCw}
           title="Modelo de Fallback"
           subtitle="Modelo alternativo caso o principal falhe ou atinja rate-limit."
         />
@@ -330,7 +342,7 @@ export function BrainModule() {
       {/* Seção C — Padrão de Raciocínio */}
       <section>
         <SectionTitle
-          icon="💡"
+          icon={Lightbulb}
           title="Padrão de Raciocínio"
           subtitle="Como o agente estrutura seu pensamento antes de responder."
         />
@@ -366,7 +378,7 @@ export function BrainModule() {
       {/* Seção D — Parâmetros */}
       <section>
         <SectionTitle
-          icon="⚙️"
+          icon={Settings}
           title="Parâmetros do Modelo"
           subtitle="Ajuste fino do comportamento de geração."
         />
@@ -414,7 +426,7 @@ export function BrainModule() {
       {/* Seção E — Progressive Skill Loading */}
       <section>
         <SectionTitle
-          icon="🧩"
+          icon={Puzzle}
           title="Progressive Skill Loading"
           subtitle="Skills carregadas dinamicamente no contexto do LLM para economizar tokens."
         />
