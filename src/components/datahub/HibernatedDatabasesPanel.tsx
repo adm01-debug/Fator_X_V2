@@ -17,7 +17,7 @@ import { supabaseExternal } from "@/integrations/supabase/externalClient";
 interface HibernatedDb {
   project_ref: string;
   name: string;
-  /** alse quando o banco já era inalcançável antes da última tentativa de acordar. */
+  /** Vira false quando o banco ja era inalcancavel antes da ultima tentativa de acordar. */
   hibernated_since: string | null;
   last_attempt: string | null;
   reachable_after_wake: boolean | null;
