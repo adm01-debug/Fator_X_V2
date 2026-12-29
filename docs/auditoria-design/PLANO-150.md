@@ -2274,7 +2274,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Com os valores conhecidos do banco, nenhuma dessas telas mostra texto com `_` nem palavra em inglês na situação.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E066
-- **Status:** [ ]
+- **Status:** [x]
+- **Situação:** concluída em 28/12/2026
+- **Nota:** `StatusBadge` recebeu `waiting`, `partial`, `skipped` e `ok` (os quatro valores reais que faltavam no dicionário, conforme migrations `incident_runs`, `execution_history`, `retention_job_runs` e `traces`) e passou a ser usado em **9 sítios de 7 telas**: `PentestPage` (2), `GraphExecutionsPage` (2), `IncidentPlaybooksPage` (1), `GameDayLivePage` (1), `KnowledgeManagementPage` (2), `VoiceAgentsPage` (1) e `ArticleEditorPage` (1). `STATUS_STYLES` órfão do `PentestPage` e dois `Badge` externos duplicados foram removidos. `src/lib/labels.ts` não foi criado: o `StatusBadge` já é a fonte única do dicionário e um segundo arquivo só duplicaria o mapa. Validação: `tsc` rc=0, `eslint` rc=0, 3332 testes verdes nos 16 ratchets de design, `prettier` sem alteração.
 
 ## Onda 10 — Blindagem
 
