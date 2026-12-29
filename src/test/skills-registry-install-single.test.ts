@@ -10,7 +10,14 @@ const rpc = vi.fn().mockResolvedValue({ data: null, error: null });
 
 vi.mock('@/integrations/supabase/externalClient', () => ({
   supabaseExternal: {
-    from: () => ({
+    from: (tabela: string) => ({
+      // A RLS de insert exige o workspace do agente: o servico le antes de gravar.
+      select: () => ({
+        eq: () => ({
+          maybeSingle: () =>
+            Promise.resolve({ data: { workspace_id: 'ws-1' }, error: null }),
+        }),
+      }),
       upsert: () => ({ select: upsertSelect }),
       delete: () => ({
         eq: () => ({ in: () => ({ select: deleteSelect }) }),
@@ -18,6 +25,10 @@ vi.mock('@/integrations/supabase/externalClient', () => ({
     }),
     rpc: (...args: unknown[]) => rpc(...args),
   },
+}));
+
+vi.mock('@/integrations/supabase/client', () => ({
+  supabase: { auth: { getSession: () => Promise.resolve({ data: { session: { user: { id: 'u1' } } } }) } },
 }));
 
 import { installSkill, bulkInstallSkills } from '@/services/skillsRegistryService';
