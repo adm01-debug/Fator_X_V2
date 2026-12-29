@@ -23,24 +23,24 @@ import {
   RefreshCw,
 } from 'lucide-react';
 
-import { supabaseExternal } from "@/integrations/supabase/externalClient";
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import {
   getSkillbook,
   reflectAndEvolve,
   pruneWeakSkills,
   type AgentSkill,
   type EvolutionReport,
-} from "@/services/agentEvolutionService";
-import { installSkill } from "@/services/skillsRegistryService";
-import { PageHeader } from "@/components/shared/PageHeader";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+} from '@/services/agentEvolutionService';
+import { installSkill } from '@/services/skillsRegistryService';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import {
   Select,
   SelectContent,
@@ -101,9 +101,9 @@ export default function AgentInstalledSkillsPage() {
     queryKey: ['agents', 'for-skills'],
     queryFn: async () => {
       const { data, error } = await supabaseExternal
-        .from("agents")
-        .select("id, name, avatar_emoji")
-        .order("name");
+        .from('agents')
+        .select('id, name, avatar_emoji')
+        .order('name');
       if (error) throw error;
       return (data ?? []) as Agent[];
     },
@@ -114,10 +114,10 @@ export default function AgentInstalledSkillsPage() {
     enabled: !!agentId,
     queryFn: async () => {
       const { data, error } = await supabaseExternal
-        .from("agent_installed_skills")
-        .select("*, skill:skill_registry(*)")
-        .eq("agent_id", agentId)
-        .order("installed_at", { ascending: false });
+        .from('agent_installed_skills')
+        .select('*, skill:skill_registry(*)')
+        .eq('agent_id', agentId)
+        .order('installed_at', { ascending: false });
       if (error) throw error;
       return (data ?? []) as unknown as Installed[];
     },
@@ -127,10 +127,10 @@ export default function AgentInstalledSkillsPage() {
     queryKey: ['skill_registry_catalog'],
     queryFn: async () => {
       const { data, error } = await supabaseExternal
-        .from("skill_registry")
-        .select("*")
-        .eq("is_public", true)
-        .order("install_count", { ascending: false });
+        .from('skill_registry')
+        .select('*')
+        .eq('is_public', true)
+        .order('install_count', { ascending: false });
       if (error) throw error;
       return (data ?? []) as Skill[];
     },
@@ -221,23 +221,20 @@ export default function AgentInstalledSkillsPage() {
 
   const install = useMutation({
     mutationFn: async (skillId: string) => {
-      if (!agentId) throw new Error("Selecione um agente");
+      if (!agentId) throw new Error('Selecione um agente');
       return installSkill(agentId, skillId);
     },
     onSuccess: (inserted) => {
-      if (inserted) toast.success("Skill instalada");
-      else toast.info("Skill já instalada neste agente");
-      qc.invalidateQueries({ queryKey: ["agent_installed_skills"] });
+      if (inserted) toast.success('Skill instalada');
+      else toast.info('Skill já instalada neste agente');
+      qc.invalidateQueries({ queryKey: ['agent_installed_skills'] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
 
   const uninstall = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabaseExternal
-        .from("agent_installed_skills")
-        .delete()
-        .eq("id", id);
+      const { error } = await supabaseExternal.from('agent_installed_skills').delete().eq('id', id);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -257,7 +254,7 @@ export default function AgentInstalledSkillsPage() {
         throw new Error('JSON inválido');
       }
       const { error } = await supabaseExternal
-        .from("agent_installed_skills")
+        .from('agent_installed_skills')
         .update({ config_overrides: parsed as never })
         .eq('id', configTarget.id);
       if (error) throw error;
@@ -623,7 +620,7 @@ function EvolutionReportCard({ report }: { report: EvolutionReport }) {
             <p className="text-meta uppercase tracking-wide text-muted-foreground">
               Traces analisados
             </p>
-            <p className="mt-1 text-xl font-semibold tabular-nums">{report.traces_analisados}</p>
+            <p className="mt-1 text-title font-semibold tabular-nums">{report.traces_analisados}</p>
             {report.parcial ? (
               <p className="mt-0.5 text-meta text-nexus-amber">amostra parcial</p>
             ) : null}
@@ -632,7 +629,7 @@ function EvolutionReportCard({ report }: { report: EvolutionReport }) {
             <p className="text-meta uppercase tracking-wide text-muted-foreground">
               Confianca media
             </p>
-            <p className="mt-1 text-xl font-semibold tabular-nums">
+            <p className="mt-1 text-title font-semibold tabular-nums">
               {(report.avg_confidence * 100).toFixed(0)}%
             </p>
             <p className="mt-0.5 text-meta text-muted-foreground">
@@ -641,7 +638,7 @@ function EvolutionReportCard({ report }: { report: EvolutionReport }) {
           </div>
           <div className="rounded-lg border border-border/60 bg-card/40 p-3">
             <p className="text-meta tracking-wide text-muted-foreground">Skills novas</p>
-            <p className="mt-1 text-xl font-semibold tabular-nums">
+            <p className="mt-1 text-title font-semibold tabular-nums">
               {report.skills_discovered.length}
             </p>
           </div>
