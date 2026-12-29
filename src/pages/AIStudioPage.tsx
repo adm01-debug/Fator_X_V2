@@ -517,7 +517,7 @@ function ImageAnalysisTab() {
               {resultado.is_nsfw !== undefined && (
                 <div className="p-3 rounded bg-background border">
                   <p className="font-medium text-body-sm">
-                    {resultado.is_nsfw ? '⚠️ NSFW' : '✅ Seguro'}
+                    {resultado.is_nsfw ? 'NSFW' : 'Seguro'}
                   </p>
                 </div>
               )}

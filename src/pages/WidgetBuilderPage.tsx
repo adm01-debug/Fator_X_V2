@@ -44,7 +44,7 @@ export default function WidgetBuilderPage() {
   const [fromColor, setFromColor] = useState('#4D96FF');
   const [toColor, setToColor] = useState('#6BCB77');
   const [position, setPosition] = useState('bottom-right');
-  const [buttonEmoji, setButtonEmoji] = useState('💬');
+  const [buttonEmoji, setButtonEmoji] = useState('');
 
   const selectedAgent = useMemo(() => agents.find((a) => a.id === agentId), [agents, agentId]);
   const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID || 'qdlnzopxrlsoljcrcmzv';

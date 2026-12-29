@@ -246,7 +246,7 @@ function WorkflowToolbar({
     <div className="h-14 bg-background border-b border-border flex items-center justify-between px-4">
       <div className="flex items-center gap-3">
         <h2 className="text-title-sm font-bold text-foreground">{name}</h2>
-        {isDirty && <span className="text-meta text-nexus-amber">● Não salvo</span>}
+        {isDirty && <span className="text-meta text-nexus-amber">Não salvo</span>}
       </div>
       <div className="flex items-center gap-2">
         <button
@@ -272,7 +272,7 @@ function WorkflowToolbar({
           size="sm"
           className="text-meta"
         >
-          {isExecuting ? '⏳ Executando...' : '▶️ Executar'}
+          {isExecuting ? 'Executando...' : 'Executar'}
         </Button>
       </div>
     </div>

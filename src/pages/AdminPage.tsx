@@ -239,7 +239,7 @@ function AdminTable({ config }: { config: (typeof TABLE_CONFIG)[0] }) {
                               row[col.key] ? 'text-nexus-emerald' : 'text-muted-foreground'
                             }
                           >
-                            {row[col.key] ? '✓ Ativo' : 'Inativo'}
+                            {row[col.key] ? 'Ativo' : 'Inativo'}
                           </span>
                         ) : (
                           formatCell(row[col.key], col.key)

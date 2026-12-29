@@ -35,7 +35,7 @@ const TEST_CATEGORIES = [
   { value: 'safety', label: 'Segurança' },
   { value: 'edge_case', label: 'Edge Case' },
   { value: 'regression', label: 'Regressão' },
-  { value: 'performance', label: '⏱️ Performance' },
+  { value: 'performance', label: '⏱ Performance' },
 ];
 
 const STATUS_META: Record<string, { icon: React.ReactNode; label: string; color: string }> = {
@@ -245,10 +245,10 @@ export function TestingModule() {
                   <p className="text-meta font-bold">Pronto para produção?</p>
                   <p className="text-meta text-muted-foreground">
                     {statusCounts.failed > 0
-                      ? '⛔ Bloqueado por falhas críticas.'
+                      ? 'Bloqueado por falhas críticas.'
                       : agent.test_cases.length < 5
-                        ? '⚠️ Mínimo de 5 testes recomendado.'
-                        : '✅ Pronto para deploy.'}
+                        ? 'Mínimo de 5 testes recomendado.'
+                        : 'Pronto para deploy.'}
                   </p>
                 </div>
               </div>

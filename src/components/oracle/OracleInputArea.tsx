@@ -73,7 +73,7 @@ export function OracleInputArea() {
             onClick={() => setShowPresets(!showPresets)}
             className="flex items-center gap-3 px-4 py-2 rounded-xl bg-secondary/80 border border-border/60 hover:bg-secondary hover:border-primary/30 transition-all shadow-nexus-sm"
           >
-            <span className="text-xl">{currentPreset?.icon || '🏛️'}</span>
+            <span className="text-xl">{currentPreset?.icon || ''}</span>
             <span className="text-body-sm font-bold text-foreground uppercase tracking-tight">
               {currentPreset?.name.replace(/^[^\s]+\s/, '') || 'Conselho Executivo'}
             </span>

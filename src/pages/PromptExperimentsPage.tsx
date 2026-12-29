@@ -257,7 +257,7 @@ function ExperimentCard({
               experiment.winner
                 ? experiment.winner.toUpperCase()
                 : stats?.significant
-                  ? `${stats.winner_candidate.toUpperCase()} ✓`
+                  ? `${stats.winner_candidate.toUpperCase()}`
                   : '—'
             }
             highlight={!!experiment.winner}
@@ -349,7 +349,7 @@ function ExperimentDetail({ experimentId }: { experimentId: string }) {
                 <div>
                   <div className="text-body-sm font-semibold">
                     Significância: p={formatNumber(stats.p_value, 4)}{' '}
-                    {stats.significant ? '✓ significativo' : '— ainda não'}
+                    {stats.significant ? 'significativo' : '— ainda não'}
                   </div>
                   <div className="text-meta text-muted-foreground">
                     n={stats.variant_a.runs + stats.variant_b.runs} · z=
