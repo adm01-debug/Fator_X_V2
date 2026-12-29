@@ -42,14 +42,13 @@ achados** — as regras que pegariam isso estão rebaixadas a `warn` em
 ## P0 — quebrado em produção agora
 
 ### 1. Canvas de workflow: não existe caminho para criar nem remover conexão
-
 `src/stores/workflowStore.ts:87,90` · `src/components/workflows/WorkflowCanvas.tsx:65,71,75,80,297,314`
 
 `addEdge`/`removeEdge` existem no store e **nenhum componente os chama**. Os quatro
 "pontos de conexão" do nó são `<div className="cursor-pointer hover:bg-primary">` sem
 handler. A camada SVG das arestas é `pointer-events-none` e o `<path>` não tem `onClick`.
-A própria tela instrui: _"conecte-os pelo ponto azul à direita. Clique numa linha para
-removê-la."_ (`WorkflowCanvasTab.tsx:118`). As únicas arestas que aparecem são as 5 fixas
+A própria tela instrui: *"conecte-os pelo ponto azul à direita. Clique numa linha para
+removê-la."* (`WorkflowCanvasTab.tsx:118`). As únicas arestas que aparecem são as 5 fixas
 de `defaultCanvasEdges`.
 
 ```tsx
@@ -65,7 +64,6 @@ onClick={(e) => { e.stopPropagation();
 ```
 
 ### 2. "Workflow executado: N steps concluídos" aparece mesmo quando o motor cai — e cobra LLM real
-
 `src/services/workflowsService.ts:347-399` · `src/components/workflows/WorkflowCanvas.tsx:237,239`
 
 Qualquer falha de `workflow-engine-v2` cai num `} catch {` **sem log e sem aviso** que
@@ -84,7 +82,6 @@ percorre os nós e chama `llm-gateway` uma vez por nó, com modelo fixo
 ```
 
 ### 3. Arrastar nó na orquestração grava no banco a cada frame
-
 `src/pages/AgentOrchestrationPage.tsx:103-107` · `src/components/orchestration/GraphCanvas.tsx:90-105`
 
 `handleNodesChange` sobe cada change de `position` (um por `pointermove`) para
@@ -95,7 +92,6 @@ Correção: `useRef` de timeout com debounce de ~400 ms + descartar resposta de 
 mais antiga que a última emitida.
 
 ### 4. Erro de login não é anunciado por leitor de tela
-
 `src/pages/AuthPage.tsx:231,244,281`
 
 O `<p>` do erro tem `id="email-error"` e **nada referencia esse id**; o
@@ -105,7 +101,6 @@ O `<p>` do erro tem `id="email-error"` e **nada referencia esse id**; o
 Efeito: quem usa leitor de tela não consegue entrar e não sabe por quê.
 
 ### 5. Botão "Salvar" do canvas grava 5 nós fixos, não o que está na tela
-
 `src/components/workflows/WorkflowCanvasTab.tsx:36-50,53-54,217` · `WorkflowCanvas.tsx:222-224`
 
 Já consta em `docs/auditoria-funcionalidades-2026-11/05-workflows-automacao-eval.md:37`.
@@ -115,7 +110,6 @@ banco" (`:182`) confirmam gravação do dado fixo. Fica aqui porque é **perda d
 do usuário**, não cosmético.
 
 ### 6. Aba "Mockup de Produto" devolve 400 em 100% dos cliques
-
 `src/pages/AIStudioPage.tsx:455-459` · `supabase/functions/product-mockup/index.ts:88,182,225,264`
 
 Já consta em `docs/auditoria-2026-12-14/detalhe/E05.md:86`. A tela manda `image_url`; as
@@ -130,7 +124,6 @@ invoke(fn, body);
 ```
 
 ### 7. Dois contratos de edge que o front já viola hoje
-
 - `src/pages/SmolagentPage.tsx:324` monta o corpo **sem `action`** (obrigatório no schema
   desde sempre) e com `agent_id: 'default'`, que não é uuid e vai direto para INSERT em
   `agent_traces.agent_id`. O modo stream do agente está quebrado.
@@ -158,14 +151,10 @@ dev. **14 pontos** com o mesmo padrão: `VendorsPage.tsx:720,1070`,
 const PROTOCOLOS_OK = new Set(['http:', 'https:', 'mailto:']);
 export function safeHref(valor?: string | null): string | undefined {
   if (!valor) return undefined;
-  try {
-    return PROTOCOLOS_OK.has(new URL(valor, location.origin).protocol) ? valor : undefined;
-  } catch {
-    return undefined;
-  }
+  try { return PROTOCOLOS_OK.has(new URL(valor, location.origin).protocol) ? valor : undefined; }
+  catch { return undefined; }
 }
 ```
-
 Exige escrita autenticada, por isso Alto e não Crítico. O repo já tem plugin próprio
 (`eslint-plugins/nexus-design.js`), então uma regra contra `href={}` dinâmico é barata.
 
@@ -182,7 +171,7 @@ Correção que cabe numa PR: pôr o arquivo no ratchet
 o `connect-src` de `vercel.json` não lista nenhum host Langfuse. O erro cai num `catch`
 que só faz `logger.error` (`:67-68`) e o badge vem só de `cfg.enabled && !!cfg.publicKey`
 (`:87`). **NÃO VERIFICADO em navegador** — o bloqueio é inferência do header medido.
-`docs/auditoria-estado-2026-08/09-integracoes.md:54` registra _outra_ causa (401 por
+`docs/auditoria-estado-2026-08/09-integracoes.md:54` registra *outra* causa (401 por
 secret vazia); a barreira de CSP vem antes e não consta.
 
 **`VITE_LANGFUSE_SECRET_KEY` em `.env.example:62`** — nenhum código lê a variável (0
@@ -301,7 +290,7 @@ divergirem, o documento nasce num banco e a indexação roda no outro.
   `agentHandoffService` (8 de 10), `postmortemService` (7), `notificationEngineService` (5),
   `credentialVaultService` (4), `deploymentsService` (4), `retryEngineService` (4),
   `rbacService` (`assignRole:197`, `removeRole:221`). `ESTADO-ATUAL.md` §8 conta 5
-  _services_ inteiros órfãos — no HEAD só `middlewarePipelineService` segue assim; o
+  *services* inteiros órfãos — no HEAD só `middlewarePipelineService` segue assim; o
   problema migrou para função solta.
 - **`inviteMember` e `insertWorkspaceMember` são a mesma RPC duplicada** —
   `teamsService.ts:79` vs `:214`; só a segunda é usada, e o toast "Convite enviado"
@@ -314,7 +303,7 @@ divergirem, o documento nasce num banco e a indexação roda no outro.
   `AgentInstalledSkillsPage` 6). `docs/auditoria-2026-12-14/detalhe/B3a.md:110` registra
   "~16"; o ratchet `scripts/ci/adr006-baseline.json` não barra nenhum.
 - **CSP não barra script injetado** — `vercel.json`: `script-src 'self' 'unsafe-inline'
-'unsafe-eval'`. Três origens de terceiro ainda podem executar script:
+  'unsafe-eval'`. Três origens de terceiro ainda podem executar script:
   `cdn.gpteng.co`, `*.lovable.app`, `*.lovable.dev` — e **nada** em `index.html` nem em
   `src/` carrega `gpteng`; `componentTagger` é dev-only (`vite.config.ts:60`).
 - **`og:image` em bucket de terceiro** — `index.html:65,76` apontam para um screenshot do
@@ -407,7 +396,6 @@ e o `llm-gateway` responde `content` (`supabase/functions/llm-gateway/index.ts:1
 toda batalha termina em `TypeError` depois de pagar 3 chamadas de LLM.
 
 Os P1 em uma linha cada:
-
 - `AgentBuilder.tsx:164` — falha ao carregar um agente mantém o anterior na tela e o save grava por cima dele.
 - `BudgetsPage.tsx:274` — orçamento diário e semanal nunca registra consumo: o trigger só soma em `monthly`.
 - `MCPServersPage.tsx:73` — KPI de ferramentas sempre 0: a tela lê `tools`, o registro grava `tools_discovered`.
@@ -446,7 +434,6 @@ Detalhe em `02-SEGUNDA-LEVA.md`: 107 achados brutos, **79 confirmados** por refu
 (4 P0, 22 P1, 28 P2, 25 P3).
 
 Os quatro P0:
-
 - `src/pages/SLODashboard.tsx:465` — abrir `/observability/slo` sem query string, com preferência salva, entra em re-render perpétuo: dois efeitos de sincronismo URL⇄estado usam defaults diferentes. A tela nunca sai do skeleton.
 - `src/pages/SkillHarvestPage.tsx:266` — varredura que falhou em todos os lotes é anunciada como concluída **e apaga o ponto de retomada**.
 - `src/pages/AgentsPage.tsx:188` — arquivar ou excluir agentes em lote avisa sucesso mesmo quando a RLS não deixou tocar em nada.
@@ -516,13 +503,13 @@ RLS reaparece em **46 componentes** que gravam direto, sem passar por service.
 
 ## Cobertura total e placar final
 
-| Camada                                        | Arquivos  | Lidos     | Confirmados |
-| --------------------------------------------- | --------- | --------- | ----------- |
-| `src/pages`                                   | 141       | 141       | 270         |
-| `src/services`, `hooks`, `stores`, `contexts` | 245       | 245       | 114         |
-| `src/lib`, `types`, raiz, clients             | 126       | 126       | 27          |
-| `src/components`                              | 574       | 574       | 266         |
-| **Total**                                     | **1.086** | **1.086** | **677**     |
+| Camada | Arquivos | Lidos | Confirmados |
+|---|---|---|---|
+| `src/pages` | 141 | 141 | 270 |
+| `src/services`, `hooks`, `stores`, `contexts` | 245 | 245 | 114 |
+| `src/lib`, `types`, raiz, clients | 126 | 126 | 27 |
+| `src/components` | 574 | 574 | 266 |
+| **Total** | **1.086** | **1.086** | **677** |
 
 São todos os arquivos `.ts`/`.tsx` de `src` fora de `src/test`. Nenhuma camada ficou de fora,
 e nenhuma lista de entrada foi digitada à mão depois da frente 6.
@@ -550,17 +537,17 @@ e nenhuma lista de entrada foi digitada à mão depois da frente 6.
 As frentes 10 a 13 fecharam a leitura do que faltava depois de `src/`. Nenhum arquivo amostrado:
 cada lote declarou o que leu e o que não leu, e os números abaixo são a soma dessas declarações.
 
-| Camada                                    | Arquivos  | Lidos     | Confirmados | Documento        |
-| ----------------------------------------- | --------- | --------- | ----------- | ---------------- |
-| `src/pages`                               | 141       | 141       | 270         | `01`, `02`, `03` |
-| `services`, `hooks`, `stores`, `contexts` | 245       | 245       | 114         | `04`             |
-| `lib`, `types`, raiz, clients             | 126       | 126       | 27          | `04`             |
-| `src/components`                          | 574       | 574       | 266         | `05`             |
-| `supabase/functions` (89 edges)           | 154       | 154       | 101         | `06`             |
-| `supabase/migrations`                     | 446       | 446       | 121         | `07`             |
-| `scripts/`                                | 97        | 97        | 46          | `08`             |
-| `src/test`, `e2e`, `tests`                | 412       | 412       | 109         | `09`             |
-| **Total**                                 | **2.195** | **2.195** | **1.054**   |                  |
+| Camada | Arquivos | Lidos | Confirmados | Documento |
+|---|---|---|---|---|
+| `src/pages` | 141 | 141 | 270 | `01`, `02`, `03` |
+| `services`, `hooks`, `stores`, `contexts` | 245 | 245 | 114 | `04` |
+| `lib`, `types`, raiz, clients | 126 | 126 | 27 | `04` |
+| `src/components` | 574 | 574 | 266 | `05` |
+| `supabase/functions` (89 edges) | 154 | 154 | 101 | `06` |
+| `supabase/migrations` | 446 | 446 | 121 | `07` |
+| `scripts/` | 97 | 97 | 46 | `08` |
+| `src/test`, `e2e`, `tests` | 412 | 412 | 109 | `09` |
+| **Total** | **2.195** | **2.195** | **1.054** | |
 
 1.054 defeitos confirmados de 1.929 brutos: 875 derrubados pelos refutadores (45%). 295 agentes, 0 erros.
 

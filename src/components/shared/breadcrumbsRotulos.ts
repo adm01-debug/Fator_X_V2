@@ -150,4 +150,3 @@ export function useTrilha(): Degrau[] {
   }
   return caminho;
 }
-

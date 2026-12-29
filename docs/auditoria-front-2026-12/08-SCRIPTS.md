@@ -47,18 +47,18 @@ manda ler antes de qualquer SQL, subestima as policies e superestima o quanto n�
 **O que acontece.** (a) Falso positivo: um dev adiciona uma chamada CORRETA `supabaseExternal.functions.invoke('x')` num arquivo que já tinha um `supabase.from()` do client de auth. O job `Ratchets` reprova com "1 invocacao(oes) de edge nova(s) no client errado" apontando para código certo — e o remédio óbvio (migrar o `from()`) é o que de fato resolve, sem a mensagem dizer isso. (b) Falso negativo: um arquivo com 1 `from()` no client de auth e 2 invokes corretos pontua data = -1; esse -1 abate uma violação real de outro arquivo e o ratchet segue verde com 2 violações de ADR-006 no repo.
 
 **Evidência.** MUTAÇÃO EXECUTADA contra o módulo real (`countByKind` importado de scripts/ci/adr006-ratchet.mjs):
-A) só `supabase.from('agents')` (auth client) -> {"data":1,"invoke":0,"total":1}
-B) + 1 `supabaseExternal.functions.invoke` CORRETO -> {"data":0,"invoke":1,"total":1}
-C) + 2 invokes CORRETOS -> {"data":-1,"invoke":2,"total":1}
+A) só `supabase.from('agents')` (auth client)        -> {"data":1,"invoke":0,"total":1}
+B) + 1 `supabaseExternal.functions.invoke` CORRETO    -> {"data":0,"invoke":1,"total":1}
+C) + 2 invokes CORRETOS                              -> {"data":-1,"invoke":2,"total":1}
 
 MASCARAMENTO (scanAll em raiz temporária, 2 arquivos, 2 violações reais de from() no client de auth):
 [{"file":"src/pages/Masker.tsx","count":1,"data":-1,"invoke":2},
-{"file":"src/pages/Nova.tsx","count":1,"data":1,"invoke":0}]
-data total = 0 | invoke total = 2 <- o número de from()/rpc() lê ZERO com duas violações presentes
+ {"file":"src/pages/Nova.tsx","count":1,"data":1,"invoke":0}]
+data total = 0 | invoke total = 2   <- o número de from()/rpc() lê ZERO com duas violações presentes
 
 scripts/ci/adr006-ratchet.mjs:221-222 `out += source.slice(last, hit) + CALL_MARKER; last = hit + binding.length;` (só a binding vira marcador)
-scripts/ci/adr006-ratchet.mjs:259 `const invokes = countMatches(marked, /\.functions\.invoke\(/g);`
-scripts/ci/adr006-ratchet.mjs:261 `data += hits - invokes;`
+scripts/ci/adr006-ratchet.mjs:259     `const invokes = countMatches(marked, /\.functions\.invoke\(/g);`
+scripts/ci/adr006-ratchet.mjs:261     `data += hits - invokes;`
 scripts/ci/adr006-ratchet.mjs:317-320 `sum(items,'data')` / `sum(items,'invoke')` somam direto, sem piso em 0
 Baseline em vigor (scripts/ci/adr006-baseline.json): baseline 0, baselineExtended 74, baselineInvoke 0 — qualquer invoke contado indevidamente reprova na hora.
 OUTRO LADO (chamador): .github/workflows/guards.yml:155 `- run: node scripts/ci/adr006-ratchet.mjs` no job `ratchets`.
@@ -84,13 +84,13 @@ EXIT=0
 Formato real da resposta (mesmo comando com o registro morto):
 $ npm audit --json --registry=http://127.0.0.1:9/
 {
-"message": "request to http://127.0.0.1:9/-/npm/v1/security/audits/quick failed, reason: connect ECONNREFUSED 127.0.0.1:9",
-"error": { "summary": "", "detail": "" }
+  "message": "request to http://127.0.0.1:9/-/npm/v1/security/audits/quick failed, reason: connect ECONNREFUSED 127.0.0.1:9",
+  "error": { "summary": "", "detail": "" }
 }
 
-scripts/ci/audit-gate.mjs:115-121 `const texto = r.stdout?.trim(); if (!texto) return null; try { return JSON.parse(texto); } catch { return null; }`
-scripts/ci/audit-gate.mjs:39 `for (const [pacote, v] of Object.entries(relatorio?.vulnerabilities ?? {}))`
-scripts/ci/audit-gate.mjs:137 `if (!runtimeBruto || !todosBruto) { ... process.exit(1); }` <- nunca alcançado
+scripts/ci/audit-gate.mjs:115-121  `const texto = r.stdout?.trim(); if (!texto) return null; try { return JSON.parse(texto); } catch { return null; }`
+scripts/ci/audit-gate.mjs:39       `for (const [pacote, v] of Object.entries(relatorio?.vulnerabilities ?? {}))`
+scripts/ci/audit-gate.mjs:137      `if (!runtimeBruto || !todosBruto) { ... process.exit(1); }`  <- nunca alcançado
 OUTRO LADO (chamador): .github/workflows/ci.yml:71 `- run: node scripts/ci/audit-gate.mjs` / :72 `continue-on-error: false`, no job `security-audit` / name `Security Audit` (ci.yml:53-54) — check obrigatório da main segundo AGENTS.md.
 
 **Correção.** Em `medir()`, tratar como "não mediu" qualquer resposta sem a prova de medição: `if (!r.stdout || obj.error || obj.message || !obj.vulnerabilities || !obj.metadata?.vulnerabilities) return null;` (e opcionalmente exigir `r.status === 0 || r.status === 1`, os dois códigos legítimos do `npm audit`).
@@ -164,13 +164,13 @@ OUTRO LADO (chamador): .github/workflows/ci.yml:71 `- run: node scripts/ci/audit
 **O que acontece.** Um dev escreve um botão de ícone sem `aria-label` em qualquer uma dessas três formas (as duas últimas são as mais comuns em React: o ícone vem por variável ou ternário) e o job `Ratchets` fica verde — o número de 274 violações não sobe e o botão vira mais um controle sem nome acessível, que é justamente a classe de defeito que o ratchet existe para travar. O padrão (1) já está no repo e serve de modelo de cópia.
 
 **Evidência.** MUTAÇÃO EXECUTADA com `scanFile` importado de scripts/ci/a11y-button-name-ratchet.mjs:
-`<Button size="icon" onClick={x}><Trash2 className="h-4 w-4" /></Button>` -> DETECTADO (button-icon-no-accessible-name)
-`<Button size={compact ? 'icon' : 'sm'} onClick={x}><Trash2 .../></Button>` -> NAO DETECTADO
-`<Button size="icon" onClick={x}>{icone}</Button>` -> NAO DETECTADO
-`<Button size="icon" onClick={x}>{carregando ? <Spinner /> : <Trash2 />}</Button>` -> NAO DETECTADO
-`<SelectTrigger>{valor}</SelectTrigger>` -> NAO DETECTADO
+`<Button size="icon" onClick={x}><Trash2 className="h-4 w-4" /></Button>`              -> DETECTADO (button-icon-no-accessible-name)
+`<Button size={compact ? 'icon' : 'sm'} onClick={x}><Trash2 .../></Button>`            -> NAO DETECTADO
+`<Button size="icon" onClick={x}>{icone}</Button>`                                     -> NAO DETECTADO
+`<Button size="icon" onClick={x}>{carregando ? <Spinner /> : <Trash2 />}</Button>`     -> NAO DETECTADO
+`<SelectTrigger>{valor}</SelectTrigger>`                                               -> NAO DETECTADO
 
-scripts/ci/a11y-button-name-ratchet.mjs:88 `if (!/size\s*=\s*["']icon["']/u.test(tag)) continue;`
+scripts/ci/a11y-button-name-ratchet.mjs:88  `if (!/size\s*=\s*["']icon["']/u.test(tag)) continue;`
 scripts/ci/a11y-button-name-ratchet.mjs:106 `const hasVisibleText = innerContent.replace(/<[^>]+>/gu, "").trim().length > 0;`
 OUTRO LADO (padrão real no front): src/components/agents/traces/BookmarkButton.tsx:70 `size={variant === 'icon' ? 'icon' : 'sm'}` — esse tem `aria-label` (linha 76), então hoje não há violação escondida; o buraco é a próxima cópia.
 OUTRO LADO (chamador): .github/workflows/guards.yml:151 `- run: node scripts/ci/a11y-button-name-ratchet.mjs`; baseline atual scripts/ci/a11y-button-name-baseline.json = 277, contagem medida agora = 274.
@@ -188,15 +188,14 @@ OUTRO LADO (chamador): .github/workflows/guards.yml:151 `- run: node scripts/ci/
 **O que acontece.** Uma função nova `internal.<nome>` (há 28 delas nas migrations, várias chamadas por pg_cron) que registre auditoria em `public.audit_log` é mergeada verde. Em produção o INSERT bate no trigger `trg_audit_log_partition`, que roda DDL e aborta com 55006 quando vem de dentro de função/RPC — a falha que a etapa 061 documentou e este teste existe para impedir. Mesmo efeito para qualquer função `public.` que escreva sem lista de colunas.
 
 **Evidência.** MUTAÇÃO EXECUTADA com as regexes copiadas tal e qual de scripts/ci/audit-log-trilha-particionada.unit.mjs:25 e :27:
-REPROVA public + lista de colunas (caso coberto) (funcoes vistas: 1)
-PASSA public SEM lista de colunas (funcoes vistas: 1)
-PASSA schema internal (funcoes vistas: 0)
-PASSA sem schema (funcoes vistas: 0)
+REPROVA   public + lista de colunas (caso coberto)        (funcoes vistas: 1)
+PASSA     public SEM lista de colunas                     (funcoes vistas: 1)
+PASSA     schema internal                                 (funcoes vistas: 0)
+PASSA     sem schema                                      (funcoes vistas: 0)
 
 Superfície real medida nas migrations (mesmo parse, com o schema liberado):
-
 - funções vistas pelo guard (`public.<nome>`): 240
-- funções vistas com qualquer schema: 271 -> 31 nomes fora do alcance
+- funções vistas com qualquer schema: 271  -> 31 nomes fora do alcance
 - destes: 28 em `internal.` (ex.: internal.dispatch_security_alert_to_slack, internal.detect_slo_breach_and_alert), 2 sem schema (`check_rate_limit`, `cleanup_rate_limit_entries`), 1 `pg_temp.wrap_auth`
 - hoje nenhuma delas grava em audit_log legado, então o teste passa (6/6) — o buraco é latente, não um falso verde atual
 
@@ -244,11 +243,11 @@ OUTRO LADO (chamador): .github/workflows/guards.yml:129 `run: node --test script
 
 **O que acontece.** Uma edge nova escreve `import { z } from 'npm:zod@3.23.8'` (versão dentro da faixa do GHSA-mrhx-c7xc-m3w5). O passo `node scripts/ci/check-edge-zod-pin.mjs` do job `segredos` passa verde e a edge sobe no merge com a versão vulnerável. Mutação executada: criei 4 arquivos .ts (npm:, deno.land, esm.sh/v135 e esm.sh/zod@) e chamei scan()+check() do guard — só o último apareceu; os três primeiros deram achados: [] e violacoes: [].
 
-**Evidência.** scripts/ci/check-edge-zod-pin.mjs:41 `const i = texto.indexOf('esm.sh/zod@', pos);`. Outro lado, o repo descrevendo o mesmo furo: supabase/functions/slack-agent-notify/index.ts:68-70 `// e importando o zod por \`npm:\` na versão 3.23.8 — dentro da faixa do / GHSA-mrhx-c7xc-m3w5, que o guard check-edge-zod-pin.mjs não pegava porque só / olhava import por URL do esm.sh.`A edge foi corrigida; o guard continua com o mesmo indexOf. Chamador: .github/workflows/guards.yml:192`node scripts/ci/check-edge-zod-pin.mjs`. Os testes do lote (scripts/ci/check-edge-zod-pin.unit.mjs) só alimentam check() com objetos {arquivo,versao} prontos, nunca exercitam scan(), então o furo não é testável pela suíte atual.
+**Evidência.** scripts/ci/check-edge-zod-pin.mjs:41 `const i = texto.indexOf('esm.sh/zod@', pos);`. Outro lado, o repo descrevendo o mesmo furo: supabase/functions/slack-agent-notify/index.ts:68-70 `// e importando o zod por \`npm:\` na versão 3.23.8 — dentro da faixa do / GHSA-mrhx-c7xc-m3w5, que o guard check-edge-zod-pin.mjs não pegava porque só / olhava import por URL do esm.sh.` A edge foi corrigida; o guard continua com o mesmo indexOf. Chamador: .github/workflows/guards.yml:192 `node scripts/ci/check-edge-zod-pin.mjs`. Os testes do lote (scripts/ci/check-edge-zod-pin.unit.mjs) só alimentam check() com objetos {arquivo,versao} prontos, nunca exercitam scan(), então o furo não é testável pela suíte atual.
 
 **Correção.** Trocar o indexOf por um regex que cubra as formas de especificador do Deno (`(?:esm\.sh(?:/v\d+)?/|npm:|jsr:@?zod/|deno\.land/x/)zod@v?([0-9][0-9.]*)`) e exigir que _shared/validation.ts tenha pelo menos um pin (hoje, se ele deixar de pinar, o guard imprime "nenhum" e sai 0).
 
-**Refutador.** CONFERI e reproduzi a mutação. scripts/ci/check-edge-zod-pin.mjs:41 `texto.indexOf('esm.sh/zod@', pos)`. Criei 4 arquivos .ts no scratchpad e chamei scan()+check() do próprio guard, um por vez: `npm:zod@3.23.8` → achados [] / violacoes []; `deno.land/x/zod@v3.23.8` → [] / []; `esm.sh/v135/zod@3.23.8` → [] / []; `esm.sh/zod@3.23.8` → 2 violações. Outro lado conferido: supabase/functions/slack-agent-notify/index.ts:66-70 documenta o mesmo furo já ocorrido ('importando o zod por npm: na versão 3.23.8 ... que o guard check-edge-zod-pin.mjs não pegava'); supabase/functions/_shared/validation.ts:1 pina `https://esm.sh/zod@4.6.6`, então hoje o guard mede 1 achado e sai 0 legitimamente. Chamador: .github/workflows/guards.yml:192. Nenhum outro especificador hoje (grep por npm:zod|deno.land/x/zod|jsr:._zod|esm.sh/v[0-9]_/zod em supabase/functions/ → vazio), logo é furo latente, mas é exatamente a violação que o guard existe para pegar.
+**Refutador.** CONFERI e reproduzi a mutação. scripts/ci/check-edge-zod-pin.mjs:41 `texto.indexOf('esm.sh/zod@', pos)`. Criei 4 arquivos .ts no scratchpad e chamei scan()+check() do próprio guard, um por vez: `npm:zod@3.23.8` → achados [] / violacoes []; `deno.land/x/zod@v3.23.8` → [] / []; `esm.sh/v135/zod@3.23.8` → [] / []; `esm.sh/zod@3.23.8` → 2 violações. Outro lado conferido: supabase/functions/slack-agent-notify/index.ts:66-70 documenta o mesmo furo já ocorrido ('importando o zod por npm: na versão 3.23.8 ... que o guard check-edge-zod-pin.mjs não pegava'); supabase/functions/_shared/validation.ts:1 pina `https://esm.sh/zod@4.6.6`, então hoje o guard mede 1 achado e sai 0 legitimamente. Chamador: .github/workflows/guards.yml:192. Nenhum outro especificador hoje (grep por npm:zod|deno.land/x/zod|jsr:.*zod|esm.sh/v[0-9]*/zod em supabase/functions/ → vazio), logo é furo latente, mas é exatamente a violação que o guard existe para pegar.
 
 ### check-env-vars não enxerga import.meta.env['VITE_X'] — a forma que o próprio repo usa
 
@@ -356,7 +355,7 @@ OUTRO LADO (chamador): .github/workflows/guards.yml:129 `run: node --test script
 
 **O que acontece.** O pooler recusa conexão (senha trocada, IP bloqueado, timeout, manutenção). O job `DB Drift Check` de qualquer PR termina imprimindo `Error: Command failed: psql postgresql://postgres.qdlnzopxrlsoljcrcmzv:<senha>@aws-1-us-west-2.pooler.supabase.com:5432/postgres ...`. Reproduzido aqui com URL falsa: `SUPABASE_DB_URL='postgresql://postgres.fake:SENHA_FALSA_12345@127.0.0.1:1/postgres' GITHUB_ACTIONS=true node scripts/db-drift-check.mjs` → a mensagem traz o argv inteiro.
 
-**Evidência.** scripts/db-drift-check.mjs:140 `'psql',[DB_CONN, '-tA', '-q', '-v', 'ON_ERROR_STOP=1', '-c', ...]`; linha 115-116 `const senha = encodeURIComponent(DB_URL.trim()); return \`postgresql://postgres.${ref}:${senha}@aws-1-${REGIAO}...\``; linha 155 `if (!/syntax error|missing FROM/i.test(String(e.message))) throw e;`; linha 279-280 `if (e instanceof McpIndisponivel) sairSemMedir(e); throw e;`. Outro lado: .github/workflows/ci.yml:95-101 injeta `SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}`e roda`node scripts/db-drift-check.mjs`sem redirecionar saída; AGENTS.md declara o repo`adm01-debug/Fator_X_V2`público. Prova de que o argv entra na mensagem:`node -e "try{execFileSync('/bin/sh',['-c','exit 3','postgresql://u:SENHA_SECRETA@host/db'])}catch(e){console.log(e.message)}"`→`Command failed: /bin/sh -c exit 3 postgresql://u:SENHA_SECRETA@host/db`.
+**Evidência.** scripts/db-drift-check.mjs:140 `'psql',[DB_CONN, '-tA', '-q', '-v', 'ON_ERROR_STOP=1', '-c', ...]`; linha 115-116 `const senha = encodeURIComponent(DB_URL.trim()); return \`postgresql://postgres.${ref}:${senha}@aws-1-${REGIAO}...\``; linha 155 `if (!/syntax error|missing FROM/i.test(String(e.message))) throw e;`; linha 279-280 `if (e instanceof McpIndisponivel) sairSemMedir(e); throw e;`. Outro lado: .github/workflows/ci.yml:95-101 injeta `SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}` e roda `node scripts/db-drift-check.mjs` sem redirecionar saída; AGENTS.md declara o repo `adm01-debug/Fator_X_V2` público. Prova de que o argv entra na mensagem: `node -e "try{execFileSync('/bin/sh',['-c','exit 3','postgresql://u:SENHA_SECRETA@host/db'])}catch(e){console.log(e.message)}"` → `Command failed: /bin/sh -c exit 3 postgresql://u:SENHA_SECRETA@host/db`.
 
 **Correção.** Passar a senha por PGPASSWORD no env do execFileSync (ou por arquivo .pgpass) e dar ao psql só host/porta/usuário/base; e envolver sqlViaPsql num catch que relança um McpIndisponivel com mensagem própria, nunca o Error do execFileSync.
 
@@ -389,9 +388,9 @@ $ node scripts/graphify-local.mjs status
 {"version":1,...,"status":"failed","action":"status","root":"/home/user/Fator_X_V2","project":"Fator_X_V2","message":"Diretório local precisa estar ignorado pelo Git",...}
 EXIT=1
 
-$ git check-ignore -q .tools/graphify/.venv/probe -> NAO IGNORADO (rc=1)
+$ git check-ignore -q .tools/graphify/.venv/probe      -> NAO IGNORADO (rc=1)
 $ git check-ignore -q .tools/graphify/local-state/probe -> IGNORADO (rc=0)
-$ git check-ignore -q graphify-out/probe -> IGNORADO (rc=0)
+$ git check-ignore -q graphify-out/probe                -> IGNORADO (rc=0)
 
 scripts/graphify-local.mjs:832 `envRoot: await confined(root, config.environment, { ignored: true }),`
 scripts/graphify-local.mjs:372 `if (r.code !== 0) fail('Diretório local precisa estar ignorado pelo Git');`
@@ -487,7 +486,7 @@ OUTRO LADO (chamador): scripts/automation.config.json:14 `"graph": ["node", "scr
 
 **Correção.** Casar o NOME DA VARIÁVEL em posição de `env:` (`^\s*E2E_TEST_(EMAIL|PASSWORD)\s*:`) em vez de `secrets.<nome>`, e corrigir o teste para exercitar secret de outro nome.
 
-**Refutador.** Mecanismo confirmado por mutação minha sobre `usaCredencial`/`avaliarWorkflow`: mesmo workflow com `env: E2E_TEST_PASSWORD` + upload de playwright-report/ → com `secrets.E2E_TEST_PASSWORD` 1 violação; com `secrets.PLAYWRIGHT_PW` usaCredencial=false, 0 violações; com `secrets['E2E_TEST_PASSWORD']` também 0. Linha confere: check-e2e-artifact-secrets.mjs:53-54 `new RegExp('secrets\\.'+variavel+'\\b')`. DUAS CORREÇÕES ao achado, que baixam a gravidade: (1) nenhum workflow do repo usa E2E_TEST_EMAIL/E2E_TEST_PASSWORD (grep em _.yml: só o próprio guard e seu unit test), e a suíte E2E não lê essas variáveis — ela autentica com usuário sintético via service_role (e2e/helpers/auth-fixtures.ts:18-30), ou seja, hoje nenhuma senha é DIGITADA em formulário a partir de secret; o bypass é latente, não ativo. (2) A acusação contra o teste :70 é falsa: o ci.yml realmente não tem credencial no sentido do guard (E2E_TEST__). O `SUPABASE_SERVICE_ROLE_KEY: ${{ secrets... }}` em .github/workflows/ci.yml:254 e o upload de playwright-report/ com `if: always()` em :285-289 existem, mas service_role não é digitada em campo de senha, logo não entra no error-context.md — o vazamento que o cabeçalho da guarda (:6-11) descreve é o valor digitado, não o env do job.
+**Refutador.** Mecanismo confirmado por mutação minha sobre `usaCredencial`/`avaliarWorkflow`: mesmo workflow com `env: E2E_TEST_PASSWORD` + upload de playwright-report/ → com `secrets.E2E_TEST_PASSWORD` 1 violação; com `secrets.PLAYWRIGHT_PW` usaCredencial=false, 0 violações; com `secrets['E2E_TEST_PASSWORD']` também 0. Linha confere: check-e2e-artifact-secrets.mjs:53-54 `new RegExp('secrets\\.'+variavel+'\\b')`. DUAS CORREÇÕES ao achado, que baixam a gravidade: (1) nenhum workflow do repo usa E2E_TEST_EMAIL/E2E_TEST_PASSWORD (grep em *.yml: só o próprio guard e seu unit test), e a suíte E2E não lê essas variáveis — ela autentica com usuário sintético via service_role (e2e/helpers/auth-fixtures.ts:18-30), ou seja, hoje nenhuma senha é DIGITADA em formulário a partir de secret; o bypass é latente, não ativo. (2) A acusação contra o teste :70 é falsa: o ci.yml realmente não tem credencial no sentido do guard (E2E_TEST_*). O `SUPABASE_SERVICE_ROLE_KEY: ${{ secrets... }}` em .github/workflows/ci.yml:254 e o upload de playwright-report/ com `if: always()` em :285-289 existem, mas service_role não é digitada em campo de senha, logo não entra no error-context.md — o vazamento que o cabeçalho da guarda (:6-11) descreve é o valor digitado, não o env do job.
 
 ### check-e2e-artifact-secrets perde o `path:` quando o passo declara `with:` antes de `uses:` — contradiz o próprio comentário do arquivo
 
@@ -525,7 +524,7 @@ OUTRO LADO (chamador): scripts/automation.config.json:14 `"graph": ["node", "scr
 
 **O que acontece.** Hoje mesmo: rodei o guard no repo e ele acusa 13 violacoes (ci.yml:4 SLACK_WEBHOOK_URL, ci.yml:95 SUPABASE_DB_URL, ci.yml:96 DB_MCP_URL, ci.yml:217 SUPABASE_URL, ...) e sai com codigo 1, mas `relatorio-secrets.txt` sai com 0 byte. O passo `Resumo` faz `head -60 relatorio-secrets.txt` e imprime um `<details>` vazio no GITHUB_STEP_SUMMARY, e o `upload-artifact` sobe um arquivo vazio. O job e `continue-on-error: true` de proposito (divida herdada), entao o unico canal pelo qual o numero deveria "ser visivel e cair" — o comentario do workflow diz 8 secrets, ja sao 13 — e justamente o que esta mudo.
 
-**Evidência.** scripts/ci/check-pr-workflow-secrets.mjs:175-179 `console.error(\`ERRO: ${violation.file}:${violation.line} referencia ...\`)`e`console.error('Mova operacoes privilegiadas ...')`; linha 184 `console.log('OK: workflows de PR e push irrestrito nao recebem secrets privilegiados.')`. | .github/workflows/guards.yml:241 `run: node scripts/ci/check-pr-workflow-secrets.mjs | tee relatorio-secrets.txt`. | .github/workflows/guards.yml:244-258 passo `Resumo`: `head -60 "$f"`sobre relatorio-secrets.txt. | Medido agora:`node scripts/ci/check-pr-workflow-secrets.mjs > rel.txt 2> err.txt`=> exit=1,`wc -c rel.txt`= 0,`wc -l err.txt` = 15.
+**Evidência.** scripts/ci/check-pr-workflow-secrets.mjs:175-179 `console.error(\`ERRO: ${violation.file}:${violation.line} referencia ...\`)` e `console.error('Mova operacoes privilegiadas ...')`; linha 184 `console.log('OK: workflows de PR e push irrestrito nao recebem secrets privilegiados.')`. | .github/workflows/guards.yml:241 `run: node scripts/ci/check-pr-workflow-secrets.mjs | tee relatorio-secrets.txt`. | .github/workflows/guards.yml:244-258 passo `Resumo`: `head -60 "$f"` sobre relatorio-secrets.txt. | Medido agora: `node scripts/ci/check-pr-workflow-secrets.mjs > rel.txt 2> err.txt` => exit=1, `wc -c rel.txt` = 0, `wc -l err.txt` = 15.
 
 **Correção.** Trocar os `console.error` de main() por `console.log` (o exit code 1 ja sinaliza a falha), ou mudar guards.yml:241 para `node scripts/ci/check-pr-workflow-secrets.mjs 2>&1 | tee relatorio-secrets.txt`. O mesmo vale para o passo irmao da linha 237 (check-supabase-url-import-meta.mjs), fora deste lote.
 
@@ -754,3 +753,4 @@ OUTRO LADO (chamador): scripts/automation.config.json:14 `"graph": ["node", "scr
 **Correção.** Usar `npx supabase secrets set --env-file <arquivo>` (arquivo temporário com `umask 077`, removido em `trap`), e só incluir cada chave quando a variável estiver realmente definida (`[ -n "${WHATSAPP_API_KEY:-}" ]` por chave, não só pela URL).
 
 **Refutador.** As duas afirmações batem com o arquivo: scripts/set-secrets.sh:18-21 `npx supabase secrets set WHATSAPP_API_URL="$WHATSAPP_API_URL" WHATSAPP_API_KEY="${WHATSAPP_API_KEY:-}" ...` (valor como argv, e a chave entra expandida vazia quando só a URL está exportada — a guarda do `if` é só sobre WHATSAPP_API_URL em :17), :29 e :37-39 iguais; alvo fixo em :8 e `set -euo pipefail` em :6, como o achado reconhece. CORREÇÃO DE GRAVIDADE: de medio para baixo — não há chamador automatizado (grep em .github/, package.json, .husky/: só scripts/automation.config.json:165-166 como `manual`, e docs/AUTOMACAO_LOCAL.md:56 registra 'Sem chamador literal; manter manual'), então o `ps` visível é de uma execução manual do dono na própria máquina; e o efeito do CLI com valor vazio (apagar vs. gravar string vazia) segue NÃO VERIFICADO, como o próprio achado admite.
+

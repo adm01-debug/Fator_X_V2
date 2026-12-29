@@ -76,12 +76,7 @@ export interface EntregaReservada {
 
 export interface FilaDeSaida {
   reservarLote(limite: number): Promise<EntregaReservada[]>;
-  finalizar(
-    evento_id: string,
-    destino: string,
-    ok: boolean,
-    erro: string | null,
-  ): Promise<string | null>;
+  finalizar(evento_id: string, destino: string, ok: boolean, erro: string | null): Promise<string | null>;
 }
 
 export interface ResumoDespacho {
@@ -132,12 +127,7 @@ export async function despacharLote(opts: {
     if (ok) resumo.entregues++;
     else if (status === 'morto') resumo.mortos++;
     else resumo.falhas++;
-    resumo.detalhes.push({
-      evento_id: e.evento_id,
-      destino: e.destino,
-      status,
-      ...(erro ? { erro } : {}),
-    });
+    resumo.detalhes.push({ evento_id: e.evento_id, destino: e.destino, status, ...(erro ? { erro } : {}) });
   }
   return resumo;
 }
@@ -160,13 +150,9 @@ export function criarHandlerDespachante(opts: {
   return async (req) => {
     if (req.method !== 'POST') return json({ erro: 'metodo_nao_permitido' }, 405);
     if (!opts.segredoCron) return json({ erro: 'sem_segredo' }, 500);
-    if (!iguais(req.headers.get('x-cron-secret') ?? '', opts.segredoCron))
-      return json({ erro: 'nao_autorizado' }, 401);
+    if (!iguais(req.headers.get('x-cron-secret') ?? '', opts.segredoCron)) return json({ erro: 'nao_autorizado' }, 401);
     try {
-      return json({
-        ok: true,
-        ...(await despacharLote({ fila: opts.fila, segredoDe: opts.segredoDe, fetch: opts.fetch })),
-      });
+      return json({ ok: true, ...(await despacharLote({ fila: opts.fila, segredoDe: opts.segredoDe, fetch: opts.fetch })) });
     } catch (erro) {
       (opts.logErro ?? console.error)('eventos-despachante: falha', erro);
       return json({ erro: 'falha_interna' }, 500);
@@ -229,18 +215,13 @@ export interface ClienteRpcEventos {
 export function criarFilaSupabase(cliente: ClienteRpcEventos): FilaDeSaida {
   return {
     async reservarLote(limite) {
-      const { data, error } = await cliente.rpc<EntregaReservada[]>('eventos_reservar_lote', {
-        p_limite: limite,
-      });
+      const { data, error } = await cliente.rpc<EntregaReservada[]>('eventos_reservar_lote', { p_limite: limite });
       if (error) throw error;
       return (data ?? []) as EntregaReservada[];
     },
     async finalizar(evento_id, destino, ok, erro) {
       const { data, error } = await cliente.rpc<string>('eventos_finalizar', {
-        p_evento_id: evento_id,
-        p_destino: destino,
-        p_ok: ok,
-        p_erro: erro,
+        p_evento_id: evento_id, p_destino: destino, p_ok: ok, p_erro: erro,
       });
       if (error) throw error;
       return (data ?? null) as string | null;
@@ -252,12 +233,8 @@ export function criarCaixaSupabase(cliente: ClienteRpcEventos): CaixaDeEntrada {
   return {
     async receber(e) {
       const { data, error } = await cliente.rpc<boolean>('eventos_receber', {
-        p_evento_id: e.evento_id,
-        p_tipo: e.tipo,
-        p_origem: e.origem,
-        p_ocorrido_em: e.ocorrido_em ?? null,
-        p_ids: e.ids,
-        p_dados: e.dados,
+        p_evento_id: e.evento_id, p_tipo: e.tipo, p_origem: e.origem,
+        p_ocorrido_em: e.ocorrido_em ?? null, p_ids: e.ids, p_dados: e.dados,
       });
       if (error) throw error;
       return data === true;

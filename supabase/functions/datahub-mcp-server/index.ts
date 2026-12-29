@@ -499,16 +499,13 @@ serveComTelemetria('datahub-mcp-server', async (req) => {
     // no lugar do `fieldErrors` do Zod. Registrado em scripts/ci/check-edge-validation.mjs.
     const rawBody = await req.json().catch(() => null);
     const versao = req.headers.get('x-api-version') ?? 'v1';
-    const contrato = DatahubMcpServerContracts[versao as keyof typeof DatahubMcpServerContracts];
+    const contrato =
+      DatahubMcpServerContracts[versao as keyof typeof DatahubMcpServerContracts];
     if (!contrato) {
       return new Response(
         JSON.stringify({
           jsonrpc: '2.0',
-          error: {
-            code: -32600,
-            message: 'Unsupported API version',
-            data: { 'x-api-version': versao },
-          },
+          error: { code: -32600, message: 'Unsupported API version', data: { 'x-api-version': versao } },
         }),
         { status: 400, headers: { ...cors, 'Content-Type': 'application/json' } },
       );

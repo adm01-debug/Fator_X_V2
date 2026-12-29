@@ -167,8 +167,8 @@ export function MCPServerManager() {
               <div className="flex gap-1">
                 <Button
                   variant="ghost"
-
-                  className="w-7 p-0"
+                  size="sm"
+                  className="h-7 w-7 p-0"
                   aria-label={'Reconectar ' + s.name}
                   disabled={reconnectingId === s.id}
                   onClick={() => reconnect(s.id)}

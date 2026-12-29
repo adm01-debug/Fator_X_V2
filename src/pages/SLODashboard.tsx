@@ -4,15 +4,7 @@
  * Real-time view of Service Level Objectives.
  * Sprint 27 — Continuous Hardening.
  */
-import {
-  lazy,
-  Suspense,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type ComponentType,
-} from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { SloHourlySeriesPanel } from '@/components/slo/SloHourlySeriesPanel';
@@ -58,24 +50,14 @@ import {
   errorBudgetStatus,
   latencyStatus,
   statusColor,
-  statusLabel,
   successRateStatus,
   type SLOStatus,
 } from '@/lib/slo/sloTargets';
-import { formatDateShort, formatDateTimeCompact, formatNumber, formatPercent } from '@/lib/format';
 import { logger } from '@/lib/logger';
 import { exportDrilldownPdf, type DrilldownSection } from '@/lib/slo/exportDrilldownPdf';
 import { useDrilldownAuditLog } from '@/lib/slo/useDrilldownAuditLog';
 import { DrilldownAuditPanel } from '@/components/slo/DrilldownAuditPanel';
 import { toast } from 'sonner';
-import { Input } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 
 const SloEdgeFunctionsPanel = lazy(() =>
   import('@/components/slo/SloEdgeFunctionsPanel').then((m) => ({
@@ -202,6 +184,23 @@ const statusKey: Record<SLOStatus, string> = {
   breached: 'critical',
 };
 
+interface MetricCardProps {
+  title: string;
+  value: string;
+  target: string;
+  status: SLOStatus;
+  icon: React.ElementType;
+  /** Optional comparison value (raw number) for delta computation. */
+  current?: number;
+  previous?: number;
+  /** When true, lower is better (latency). When false, higher is better (success rate). */
+  lowerIsBetter?: boolean;
+  /** Formatter applied to the previous value when shown. */
+  formatPrev?: (n: number) => string;
+  /** Label of the comparison window (e.g. "vs 7d"). */
+  compareLabel?: string;
+}
+
 function formatDelta(
   curr: number,
   prev: number,
@@ -227,25 +226,7 @@ function formatDelta(
   return { pct, isImprovement, arrow, className };
 }
 
-interface SloMetricCardProps {
-  title: string;
-  value: string;
-  target: string;
-  status: SLOStatus;
-  icon: ComponentType<SloIconProps>;
-  current: number;
-  previous?: number;
-  lowerIsBetter: boolean;
-  formatPrev?: (n: number) => string;
-  compareLabel?: string;
-}
-
-/**
- * Recuperado do SLO original: cartão com alvo, selo de status e comparação com
- * a janela anterior. Ficou fora do commit 822493b62 por engano e os quatro
- * cartões passaram a usar o MetricCard compartilhado (props incompatíveis).
- */
-function SloMetricCard({
+function MetricCard({
   title,
   value,
   target,
@@ -253,51 +234,40 @@ function SloMetricCard({
   icon: Icon,
   current,
   previous,
-  lowerIsBetter,
+  lowerIsBetter = true,
   formatPrev,
   compareLabel,
-}: SloMetricCardProps) {
-  const delta = previous === undefined ? null : formatDelta(current, previous, lowerIsBetter);
+}: MetricCardProps) {
+  const showDelta = current !== undefined && previous !== undefined;
+  const delta = showDelta ? formatDelta(current, previous, lowerIsBetter) : null;
   return (
-    <Card>
+    <Card className="relative overflow-hidden">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-body-sm font-medium text-muted-foreground">{title}</CardTitle>
-        <Icon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+        <Icon className={`h-4 w-4 ${statusColor[status]}`} />
       </CardHeader>
       <CardContent>
-        <div className="flex items-baseline gap-2">
-          <span className="text-title-lg font-bold tabular-nums">{value}</span>
-          <span className={`text-meta font-medium ${statusColor[status]}`}>
-            {statusLabel[status]}
-          </span>
+        <div className={`text-2xl font-bold ${statusColor[status]}`}>{value}</div>
+        <div className="flex items-center justify-between mt-2">
+          <p className="text-meta text-muted-foreground">Alvo: {target}</p>
+          <StatusBadge status={status} />
         </div>
-        <div className="mt-1 flex items-center justify-between gap-2">
-          <span className="text-meta text-muted-foreground font-mono">Alvo: {target}</span>
-          {delta && (
-            <span className={`text-meta font-mono font-semibold tabular-nums ${delta.className}`}>
-              {delta.arrow} {Math.abs(delta.pct).toFixed(1)}%
-            </span>
-          )}
-        </div>
-        {previous !== undefined && (
+        {showDelta && delta && (
           <div
-            className="mt-1 flex items-center justify-between gap-2 text-meta text-muted-foreground"
+            className="mt-2 pt-2 border-t border-border/40 flex items-center justify-between text-meta"
             title={`Comparado com ${compareLabel ?? 'janela anterior'}`}
           >
-            <span className="font-mono">
-              {compareLabel ?? 'anterior'}: {formatPrev ? formatPrev(previous) : previous}
+            <span className="text-muted-foreground font-mono">
+              {compareLabel ?? 'anterior'}: {formatPrev ? formatPrev(previous!) : previous}
             </span>
-            <span className="font-mono">{current}</span>
+            <span className={`font-mono font-semibold tabular-nums ${delta.className}`}>
+              {delta.arrow} {Math.abs(delta.pct).toFixed(1)}%
+            </span>
           </div>
         )}
       </CardContent>
     </Card>
   );
-}
-
-interface SloIconProps {
-  className?: string;
-  'aria-hidden'?: boolean | 'true' | 'false';
 }
 
 export default function SLODashboard() {
@@ -806,10 +776,10 @@ export default function SLODashboard() {
       >
         <div className="h-full w-1/3 bg-primary/70 rounded-full animate-[indeterminate_1.1s_ease-in-out_infinite]" />
       </div>
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+      <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-title-lg font-bold tracking-tight text-foreground">
-            Metas de serviço (SLO)
+          <h1 className="text-hero font-bold tracking-tight text-foreground">
+            SLO Dashboard
             {sanitizeWindowName(windowName) && (
               <span
                 className="ml-3 align-middle text-title-sm font-semibold text-primary bg-primary/10 border border-primary/20 px-2.5 py-0.5 rounded-md"
@@ -873,7 +843,7 @@ export default function SLODashboard() {
           {lastRefreshAt && (
             <span
               className="hidden sm:inline-flex items-center gap-1.5 text-meta font-mono text-muted-foreground"
-              title={`Última atualização: ${formatDateShort(lastRefreshAt)}`}
+              title={`Última atualização: ${lastRefreshAt.toLocaleString('pt-BR')}`}
             >
               {autoRefreshMs > 0 && (
                 <span className="relative inline-flex h-2 w-2" aria-hidden>
@@ -892,80 +862,62 @@ export default function SLODashboard() {
               })()}
             </span>
           )}
-          <Select
-            value={String(autoRefreshMs)}
-            onValueChange={(v) => handleAutoRefreshChange(Number(v))}
+          <select
+            value={autoRefreshMs}
+            onChange={(e) => handleAutoRefreshChange(Number(e.target.value))}
+            className="rounded-md border border-input bg-background px-3 py-1.5 text-body-sm focus-ring"
+            aria-label="Intervalo de auto-atualização"
+            title="Atualiza SLOs e timeline automaticamente"
           >
-            <SelectTrigger
-              className="h-9 w-auto gap-2 border-input bg-background text-body-sm"
-              aria-label="Intervalo de auto-atualização"
-              title="Atualiza SLOs e timeline automaticamente"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {AUTO_REFRESH_OPTIONS.map((o) => (
-                <SelectItem key={o.value} value={String(o.value)}>
-                  Auto: {o.label}
-                </SelectItem>
+            {AUTO_REFRESH_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>
+                Auto: {o.label}
+              </option>
+            ))}
+          </select>
+          <select
+            value={windowHours}
+            onChange={(e) => {
+              setWindowHours(Number(e.target.value));
+              lockFiltersBriefly();
+            }}
+            disabled={filtersLocked}
+            className="rounded-md border border-input bg-background px-3 py-1.5 text-body-sm focus-ring disabled:opacity-60 disabled:cursor-not-allowed"
+            aria-label="Janela de tempo"
+            aria-busy={filtersLocked}
+            title={filtersLocked ? 'Aguarde — aplicando última troca…' : undefined}
+          >
+            <option value={1}>Última 1h</option>
+            <option value={6}>Últimas 6h</option>
+            <option value={24}>Últimas 24h</option>
+            <option value={168}>Últimos 7d</option>
+          </select>
+          <select
+            value={compareHours}
+            onChange={(e) => {
+              setCompareHours(Number(e.target.value));
+              lockFiltersBriefly();
+            }}
+            disabled={filtersLocked}
+            className="rounded-md border border-input bg-background px-3 py-1.5 text-body-sm focus-ring disabled:opacity-60 disabled:cursor-not-allowed"
+            aria-label="Janela de comparação"
+            aria-busy={filtersLocked}
+            title={
+              filtersLocked
+                ? 'Aguarde — aplicando última troca…'
+                : 'Compara a janela atual com outra para ver tendências'
+            }
+          >
+            <option value={0}>Comparar: —</option>
+            {[1, 6, 24, 168]
+              .filter((h) => h !== windowHours)
+              .map((h) => (
+                <option key={h} value={h}>
+                  Comparar: {windowLabel(h)}
+                </option>
               ))}
-            </SelectContent>
-          </Select>
-          <Select
-            value={String(windowHours)}
-            onValueChange={(v) => {
-              setWindowHours(Number(v));
-              lockFiltersBriefly();
-            }}
-            disabled={filtersLocked}
-          >
-            <SelectTrigger
-              className="h-9 w-auto gap-2 border-input bg-background text-body-sm"
-              aria-label="Janela de tempo"
-              aria-busy={filtersLocked}
-              title={filtersLocked ? 'Aguarde — aplicando última troca…' : undefined}
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="1">Última 1h</SelectItem>
-              <SelectItem value="6">Últimas 6h</SelectItem>
-              <SelectItem value="24">Últimas 24h</SelectItem>
-              <SelectItem value="168">Últimos 7d</SelectItem>
-            </SelectContent>
-          </Select>
-          <Select
-            value={String(compareHours)}
-            onValueChange={(v) => {
-              setCompareHours(Number(v));
-              lockFiltersBriefly();
-            }}
-            disabled={filtersLocked}
-          >
-            <SelectTrigger
-              className="h-9 w-auto gap-2 border-input bg-background text-body-sm"
-              aria-label="Janela de comparação"
-              aria-busy={filtersLocked}
-              title={
-                filtersLocked
-                  ? 'Aguarde — aplicando última troca…'
-                  : 'Compara a janela atual com outra para ver tendências'
-              }
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="0">Comparar: —</SelectItem>
-              {[1, 6, 24, 168]
-                .filter((h) => h !== windowHours)
-                .map((h) => (
-                  <SelectItem key={h} value={String(h)}>
-                    Comparar: {windowLabel(h)}
-                  </SelectItem>
-                ))}
-            </SelectContent>
-          </Select>
-          <Input
+          </select>
+          <input
             type="text"
             value={windowName}
             onChange={(e) => setWindowName(e.target.value.slice(0, WINDOW_NAME_MAX_LEN))}
@@ -1064,9 +1016,9 @@ export default function SLODashboard() {
               )}
               <span
                 className="text-meta font-mono text-muted-foreground"
-                title={formatDateTimeCompact(errorAgg.lastAt)}
+                title={errorAgg.lastAt.toLocaleString('pt-BR')}
               >
-                · última às {formatDateShort(errorAgg.lastAt)}
+                · última às {errorAgg.lastAt.toLocaleTimeString('pt-BR')}
               </span>
             </div>
             <p className="mt-1 text-meta text-muted-foreground break-words">
@@ -1128,19 +1080,19 @@ export default function SLODashboard() {
         summary && (
           <>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-              <SloMetricCard
+              <MetricCard
                 title="Taxa de Sucesso"
-                value={`${formatPercent(summary.success_rate, 2, 'cem')}`}
+                value={`${summary.success_rate.toFixed(2)}%`}
                 target={`≥ ${SLO_TARGETS.successRatePct}%`}
                 status={successStatus}
                 icon={Check}
                 current={summary.success_rate}
                 previous={compareSummary?.success_rate}
                 lowerIsBetter={false}
-                formatPrev={(n) => `${formatPercent(n, 2, 'cem')}`}
+                formatPrev={(n) => `${n.toFixed(2)}%`}
                 compareLabel={compareSummary ? `vs ${windowLabel(compareHours)}` : undefined}
               />
-              <SloMetricCard
+              <MetricCard
                 title="Latência P95"
                 value={`${summary.p95_latency_ms}ms`}
                 target={`< ${SLO_TARGETS.p95LatencyMs}ms`}
@@ -1152,7 +1104,7 @@ export default function SLODashboard() {
                 formatPrev={(n) => `${n}ms`}
                 compareLabel={compareSummary ? `vs ${windowLabel(compareHours)}` : undefined}
               />
-              <SloMetricCard
+              <MetricCard
                 title="Latência P99"
                 value={`${summary.p99_latency_ms}ms`}
                 target={`< ${SLO_TARGETS.p99LatencyMs}ms`}
@@ -1164,9 +1116,9 @@ export default function SLODashboard() {
                 formatPrev={(n) => `${n}ms`}
                 compareLabel={compareSummary ? `vs ${windowLabel(compareHours)}` : undefined}
               />
-              <SloMetricCard
-                title="Margem de erro usada"
-                value={`${formatPercent(errorBudgetConsumed, 1, 'cem')}`}
+              <MetricCard
+                title="Error Budget Consumido"
+                value={`${errorBudgetConsumed.toFixed(1)}%`}
                 target={`≤ 100%`}
                 status={budgetStatus}
                 icon={AlertTriangle}
@@ -1182,7 +1134,7 @@ export default function SLODashboard() {
                     : undefined
                 }
                 lowerIsBetter
-                formatPrev={(n) => `${formatPercent(n, 1, 'cem')}`}
+                formatPrev={(n) => `${n.toFixed(1)}%`}
                 compareLabel={compareSummary ? `vs ${windowLabel(compareHours)}` : undefined}
               />
             </div>
@@ -1290,7 +1242,7 @@ export default function SLODashboard() {
                       label: fmtBucketLabel(row.bucket.bucket_hour),
                       detail: `${row.errs} ${includeTools ? 'erros' : 'erros (não-tool)'} em ${row.bucket.total} traces`,
                       delta: row.delta,
-                      deltaLabel: `${row.delta > 0 ? '+' : ''}${formatNumber(row.delta, 1)} vs média`,
+                      deltaLabel: `${row.delta > 0 ? '+' : ''}${row.delta.toFixed(1)} vs média`,
                       href: bucketHref(row.bucket.bucket_hour),
                       worse: row.delta > 0,
                     }));
@@ -1840,7 +1792,7 @@ export default function SLODashboard() {
                           Traces analisados
                         </p>
                         <p className="text-title-lg font-bold tabular-nums mt-1">
-                          {formatNumber(summary.total_traces)}
+                          {summary.total_traces.toLocaleString('pt-BR')}
                         </p>
                         <p className="text-meta text-muted-foreground mt-0.5">
                           ~{tracesPerHour.toFixed(tracesPerHour < 10 ? 1 : 0)}/h em média
@@ -1853,7 +1805,7 @@ export default function SLODashboard() {
                         <p
                           className={`text-title-lg font-bold tabular-nums mt-1 ${statusColor[coverageStatus]}`}
                         >
-                          {formatPercent(coveragePct, 1, 'cem')}
+                          {coveragePct.toFixed(1)}%
                         </p>
                         <p className="text-meta text-muted-foreground mt-0.5">
                           {bucketsWithData}/{expectedBuckets} janelas horárias com dados
@@ -2039,7 +1991,7 @@ export default function SLODashboard() {
                           }>
                         ).map((row) => {
                           const fmt = (n: number) =>
-                            `${row.prefix ?? ''}${row.decimals !== undefined ? n.toFixed(row.decimals) : formatNumber(n)}${row.suffix}`;
+                            `${row.prefix ?? ''}${row.decimals !== undefined ? n.toFixed(row.decimals) : n.toLocaleString('pt-BR')}${row.suffix}`;
                           const d = formatDelta(row.curr, row.prev, row.lowerBetter);
                           return (
                             <TableRow key={row.label}>
@@ -2117,16 +2069,14 @@ export default function SLODashboard() {
                                 </span>
                               </TableCell>
                               <TableCell numeric className="font-semibold">
-                                {formatNumber(curr)}
+                                {curr.toLocaleString('pt-BR')}
                                 <span className="ml-1 text-meta font-normal text-muted-foreground">
-                                  ({formatPercent(currPct, 1, 'cem')})
+                                  ({currPct.toFixed(1)}%)
                                 </span>
                               </TableCell>
                               <TableCell numeric className="text-muted-foreground">
-                                {formatNumber(prev)}
-                                <span className="ml-1 text-meta">
-                                  ({formatPercent(prevPct, 1, 'cem')})
-                                </span>
+                                {prev.toLocaleString('pt-BR')}
+                                <span className="ml-1 text-meta">({prevPct.toFixed(1)}%)</span>
                               </TableCell>
                               <TableCell
                                 className={`text-right tabular-nums font-mono font-semibold ${d.className}`}
@@ -2210,37 +2160,33 @@ export default function SLODashboard() {
                 },
                 {
                   label: 'Taxa de erro (level=error)',
-                  value: `${formatPercent(errorRate, 2, 'cem')}`,
-                  prevValue:
-                    cmpErrorRate !== undefined
-                      ? `${formatPercent(cmpErrorRate, 2, 'cem')}`
-                      : undefined,
+                  value: `${errorRate.toFixed(2)}%`,
+                  prevValue: cmpErrorRate !== undefined ? `${cmpErrorRate.toFixed(2)}%` : undefined,
                   prevLabel: cmp ? `vs ${windowLabel(compareHours)}` : undefined,
                   trend: trend(errorRate, cmpErrorRate, true),
-                  hint: `${summary.error_count} de ${formatNumber(summary.total_traces)} traces. Granularidade por nível (warn/critical/tool) requer extensão do RPC.`,
+                  hint: `${summary.error_count} de ${summary.total_traces.toLocaleString('pt-BR')} traces. Granularidade por nível (warn/critical/tool) requer extensão do RPC.`,
                 },
                 {
                   label: 'Custo médio por requisição',
-                  value: `$${formatNumber(costPerReq, 6)}`,
+                  value: `$${costPerReq.toFixed(6)}`,
                   prevValue:
-                    cmpCostPerReq !== undefined ? `$${formatNumber(cmpCostPerReq, 6)}` : undefined,
+                    cmpCostPerReq !== undefined ? `$${cmpCostPerReq.toFixed(6)}` : undefined,
                   prevLabel: cmp ? `vs ${windowLabel(compareHours)}` : undefined,
                   trend: trend(costPerReq, cmpCostPerReq, true),
-                  hint: `Total $${formatNumber(summary.total_cost_usd, 4)} ÷ ${formatNumber(summary.total_traces)} traces.`,
+                  hint: `Total $${summary.total_cost_usd.toFixed(4)} ÷ ${summary.total_traces.toLocaleString('pt-BR')} traces.`,
                 },
                 {
                   label: 'Tokens médios por requisição',
-                  value: formatNumber(tokensPerReq, 0),
-                  prevValue:
-                    cmpTokensPerReq !== undefined ? formatNumber(cmpTokensPerReq, 0) : undefined,
+                  value: tokensPerReq.toFixed(0),
+                  prevValue: cmpTokensPerReq !== undefined ? cmpTokensPerReq.toFixed(0) : undefined,
                   prevLabel: cmp ? `vs ${windowLabel(compareHours)}` : undefined,
                   trend: trend(tokensPerReq, cmpTokensPerReq, true),
-                  hint: `Total ${formatNumber(summary.total_tokens)} tokens ÷ ${formatNumber(summary.total_traces)} traces.`,
+                  hint: `Total ${summary.total_tokens.toLocaleString('pt-BR')} tokens ÷ ${summary.total_traces.toLocaleString('pt-BR')} traces.`,
                 },
                 {
                   label: 'Taxa de sucesso',
-                  value: `${formatPercent(summary.success_rate, 2, 'cem')}`,
-                  prevValue: cmp ? `${formatPercent(cmp.success_rate, 2, 'cem')}` : undefined,
+                  value: `${summary.success_rate.toFixed(2)}%`,
+                  prevValue: cmp ? `${cmp.success_rate.toFixed(2)}%` : undefined,
                   prevLabel: cmp ? `vs ${windowLabel(compareHours)}` : undefined,
                   trend: trend(summary.success_rate, cmp?.success_rate, false),
                   hint: `Alvo SLO ≥ ${SLO_TARGETS.successRatePct}%. Inverte a taxa de erro: 100 − error_rate.`,
@@ -2679,13 +2625,13 @@ export default function SLODashboard() {
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Total traces</span>
                     <span className="font-semibold tabular-nums">
-                      {formatNumber(summary.total_traces)}
+                      {summary.total_traces.toLocaleString('pt-BR')}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Erros</span>
                     <span className="font-semibold tabular-nums text-destructive">
-                      {formatNumber(summary.error_count)}
+                      {summary.error_count.toLocaleString('pt-BR')}
                     </span>
                   </div>
                   <div className="flex justify-between">
@@ -2695,13 +2641,13 @@ export default function SLODashboard() {
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Custo total</span>
                     <span className="font-semibold tabular-nums">
-                      ${formatNumber(summary.total_cost_usd, 4)}
+                      ${summary.total_cost_usd.toFixed(4)}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Tokens</span>
                     <span className="font-semibold tabular-nums">
-                      {formatNumber(summary.total_tokens)}
+                      {summary.total_tokens.toLocaleString('pt-BR')}
                     </span>
                   </div>
                 </CardContent>
@@ -2796,41 +2742,38 @@ export default function SLODashboard() {
       )}
       {/* Internal debounce telemetry — small, monospaced, muted. Lets an
           operator audit whether rapid filter toggling is actually being
-          coalesced (dropped > 0 means the token guard saved a render).
-          Só em desenvolvimento: é diagnóstico de programador. */}
-      {import.meta.env.DEV && (
-        <div
-          className="flex flex-wrap items-center gap-x-3 gap-y-1 text-meta font-mono text-muted-foreground/80 border-t border-border/40 pt-2"
-          role="status"
-          aria-label="Telemetria interna do debounce"
-          title="Métricas internas: ajuda a auditar se o debounce/token-guard está coalescendo trocas rápidas de filtro"
-        >
-          <span>debounce telemetry</span>
-          <span>
-            · requests: <span className="text-foreground">{debounceStats.requested}</span>
+          coalesced (dropped > 0 means the token guard saved a render). */}
+      <div
+        className="flex flex-wrap items-center gap-x-3 gap-y-1 text-meta font-mono text-muted-foreground/80 border-t border-border/40 pt-2"
+        role="status"
+        aria-label="Telemetria interna do debounce"
+        title="Métricas internas: ajuda a auditar se o debounce/token-guard está coalescendo trocas rápidas de filtro"
+      >
+        <span>debounce telemetry</span>
+        <span>
+          · requests: <span className="text-foreground">{debounceStats.requested}</span>
+        </span>
+        <span>
+          · dropped (token):{' '}
+          <span className={debounceStats.dropped > 0 ? 'text-nexus-emerald' : 'text-foreground'}>
+            {debounceStats.dropped}
           </span>
-          <span>
-            · dropped (token):{' '}
-            <span className={debounceStats.dropped > 0 ? 'text-nexus-emerald' : 'text-foreground'}>
-              {debounceStats.dropped}
-            </span>
+        </span>
+        <span>
+          · last:{' '}
+          <span className="text-foreground">
+            {debounceStats.lastDurationMs ?? '—'}
+            {debounceStats.lastDurationMs != null ? 'ms' : ''}
           </span>
-          <span>
-            · last:{' '}
-            <span className="text-foreground">
-              {debounceStats.lastDurationMs ?? '—'}
-              {debounceStats.lastDurationMs != null ? 'ms' : ''}
-            </span>
+        </span>
+        <span>
+          · avg:{' '}
+          <span className="text-foreground">
+            {debounceStats.avgDurationMs ?? '—'}
+            {debounceStats.avgDurationMs != null ? 'ms' : ''}
           </span>
-          <span>
-            · avg:{' '}
-            <span className="text-foreground">
-              {debounceStats.avgDurationMs ?? '—'}
-              {debounceStats.avgDurationMs != null ? 'ms' : ''}
-            </span>
-          </span>
-        </div>
-      )}
+        </span>
+      </div>
       <ManualCopyDialog
         open={manualCopyUrl !== null}
         onOpenChange={(open) => {

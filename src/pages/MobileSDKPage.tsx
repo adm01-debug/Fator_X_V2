@@ -293,9 +293,8 @@ dependencies:
                 </Select>
               </div>
               <div>
-                <Label htmlFor="mobilesdkpage-api-key">API Key</Label>
+                <Label className="text-meta">API Key</Label>
                 <Input
-                  id="mobilesdkpage-api-key"
                   type="password"
                   autoComplete="off"
                   placeholder="nx_live_…"

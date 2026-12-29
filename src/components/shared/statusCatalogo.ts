@@ -1,13 +1,14 @@
-export const TONE_CLASS: Record<'success' | 'warning' | 'danger' | 'info' | 'muted' | 'primary', string> =
-  {
-    success: 'nexus-badge-success',
-    warning: 'nexus-badge-warning',
-    danger: 'nexus-badge-danger',
-    info: 'nexus-badge-info',
-    muted: 'nexus-badge-muted',
-    primary: 'nexus-badge-primary',
-  };
-
+export const TONE_CLASS: Record<
+  'success' | 'warning' | 'danger' | 'info' | 'muted' | 'primary',
+  string
+> = {
+  success: 'nexus-badge-success',
+  warning: 'nexus-badge-warning',
+  danger: 'nexus-badge-danger',
+  info: 'nexus-badge-info',
+  muted: 'nexus-badge-muted',
+  primary: 'nexus-badge-primary',
+};
 
 export const statusConfig: Record<string, { tone: keyof typeof TONE_CLASS; label: string }> = {
   // ── Success / Production ──

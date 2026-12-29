@@ -695,7 +695,7 @@ aberto — nas duas anteriores a lista foi digitada à mão no script e a cobert
 
 **O que o usuário vê.** O dono seleciona um trace, clica "Fork" e o app troca de página inteira (window.location.href, perde o estado) para a tela de "página não encontrada". O caminho inteiro de replay/fork a partir de um trace está quebrado.
 
-**Evidência.** src/pages/TracesTimelinePage.tsx:482-484 `onClick={() => { window.location.href = \`/replay-fork?trace_id=${selected.trace_id}\`; }}`| src/App.tsx:975-978`path="/replay"`→`<ReplayForkPage />`· :1510-1513`path="*"`→`<NotFound />`|`grep -n "searchParams|useParams|trace_id" src/pages/ReplayForkPage.tsx` não retorna nada
+**Evidência.** src/pages/TracesTimelinePage.tsx:482-484 `onClick={() => { window.location.href = \`/replay-fork?trace_id=${selected.trace_id}\`; }}` | src/App.tsx:975-978 `path="/replay"` → `<ReplayForkPage />` · :1510-1513 `path="*"` → `<NotFound />` | `grep -n "searchParams|useParams|trace_id" src/pages/ReplayForkPage.tsx` não retorna nada
 
 **Correção.** Trocar por `navigate('/replay?trace_id=' + selected.trace_id)` (useNavigate, sem reload) e fazer a ReplayForkPage ler `useSearchParams().get('trace_id')` para pré-selecionar o trace; sem isso, o botão só leva a uma tela vazia.
 
@@ -823,7 +823,7 @@ aberto — nas duas anteriores a lista foi digitada à mão no script e a cobert
 
 **O que o usuário vê.** O agente estoura `max_steps` sem resolver, ou o gateway de IA devolve erro: o dono vê um toast verde "Sessão concluída: failed" sem descrição e precisa abrir o Replay no histórico para descobrir que falhou e por quê.
 
-**Evidência.** src/pages/BrowserAgentPage.tsx:69-73 `onSuccess: (res) => { setActiveSessionId(res.session_id); toast.success(\`Sessão concluída: ${res.status}\`, { description: res.final_result?.slice(0, 120) });`| supabase/functions/browser-agent-run/index.ts:331-334`catch (loopErr) { errorMessage = ...; status = 'failed'; }`· :350-358`return new Response(JSON.stringify({ session_id, status, steps_count, final_result, error: errorMessage, cost_cents }), { headers: ... })`(sem status HTTP de erro) | src/services/browserAgentService.ts:45 tipa o retorno com`error?: string`
+**Evidência.** src/pages/BrowserAgentPage.tsx:69-73 `onSuccess: (res) => { setActiveSessionId(res.session_id); toast.success(\`Sessão concluída: ${res.status}\`, { description: res.final_result?.slice(0, 120) });` | supabase/functions/browser-agent-run/index.ts:331-334 `catch (loopErr) { errorMessage = ...; status = 'failed'; }` · :350-358 `return new Response(JSON.stringify({ session_id, status, steps_count, final_result, error: errorMessage, cost_cents }), { headers: ... })` (sem status HTTP de erro) | src/services/browserAgentService.ts:45 tipa o retorno com `error?: string`
 
 **Correção.** Em onSuccess, ramificar por `res.status`: `completed` → `toast.success`; `failed`/`cancelled` → `toast.error(\`Sessão ${res.status}\`, { description: res.error ?? 'sem detalhe' })`.
 
@@ -1245,7 +1245,7 @@ aberto — nas duas anteriores a lista foi digitada à mão no script e a cobert
 
 **Evidência.** src/pages/PostmortemEditorPage.tsx:393-395 `<Button variant="ghost" size="icon" className="col-span-1 h-7 w-7" onClick={() => handleDeleteAction(a.id)}>{a.status === "done" ? <CheckCircle2 className="h-3.5 w-3.5 text-nexus-emerald" /> : <Trash2 className="h-3.5 w-3.5 text-destructive" />}</Button>` | :173-180 `handleDeleteAction` chama `deleteActionItem` direto
 
-**Correção.** Manter sempre o ícone de lixeira, adicionar `aria-label={\`Excluir ação: ${a.description}\`}`e pedir confirmação antes de`deleteActionItem` (o estado "done" já é indicado pelo Select da linha 384).
+**Correção.** Manter sempre o ícone de lixeira, adicionar `aria-label={\`Excluir ação: ${a.description}\`}` e pedir confirmação antes de `deleteActionItem` (o estado "done" já é indicado pelo Select da linha 384).
 
 **Refutador.** PostmortemEditorPage.tsx:393-395 o mesmo `onClick={() => handleDeleteAction(a.id)}` troca só o ícone (`a.status === "done" ? <CheckCircle2 .../> : <Trash2 .../>`), sem texto, sem `aria-label` e sem confirmação; :173-180 handleDeleteAction chama `deleteActionItem` direto e remove do estado. Conferi que o status já é editável pelo Select da :384-392, então o check verde no botão de excluir é puramente enganoso. Contagem do cabeçalho em :345 cai junto.
 
@@ -1313,7 +1313,7 @@ aberto — nas duas anteriores a lista foi digitada à mão no script e a cobert
 
 **O que o usuário vê.** Quem recebeu o link público clica em qualquer `[[Outra nota]]` no corpo: a página recarrega em /share/n sem o `#payload` e mostra "Não foi possível abrir este link — Nenhum conteúdo compartilhado nesta URL.". A nota só volta pelo botão voltar ou reenviando o link.
 
-**Evidência.** src/pages/PublicNoteView.tsx:39-42 `renderWikilinksToMarkdown(snap.body_md, () => null)` · :88 `<ReactMarkdown remarkPlugins={[remarkGfm]}>{rendered}</ReactMarkdown>` | src/lib/wikilink.ts:132-135 `out += \`[${display}](<wikilink:new/${encodeURIComponent(l.targetType)}/...>)\``| node_modules/react-markdown/lib/index.js:421-442`defaultUrlTransform`→`return ''`quando o protocolo não casa`safeProtocol = /^(https?|ircs?|mailto|xmpp)$/i`| src/pages/PublicNoteView.tsx:21-26 o conteúdo vem de`window.location.hash`
+**Evidência.** src/pages/PublicNoteView.tsx:39-42 `renderWikilinksToMarkdown(snap.body_md, () => null)` · :88 `<ReactMarkdown remarkPlugins={[remarkGfm]}>{rendered}</ReactMarkdown>` | src/lib/wikilink.ts:132-135 `out += \`[${display}](wikilink:new/${encodeURIComponent(l.targetType)}/...)\`` | node_modules/react-markdown/lib/index.js:421-442 `defaultUrlTransform` → `return ''` quando o protocolo não casa `safeProtocol = /^(https?|ircs?|mailto|xmpp)$/i` | src/pages/PublicNoteView.tsx:21-26 o conteúdo vem de `window.location.hash`
 
 **Correção.** Na view pública, renderizar wikilink não-resolvido como texto, não como link: passar um `components={{ a: ... }}` que ignore href vazio, ou mudar a chamada da linha 40 para um resolve que devolva `#` (âncora inócua) em vez de `null`.
 
@@ -1721,7 +1721,7 @@ aberto — nas duas anteriores a lista foi digitada à mão no script e a cobert
 
 **O que o usuário vê.** O dono vê um alerta crítico de custo num agente, clica "Investigar traces" e chega na timeline com todos os traces do workspace, sem filtro — tem de copiar o id do agente na mão para achar o que o alerta apontava.
 
-**Evidência.** src/pages/CostAnomaliesPage.tsx:158 `<Link to={\`/traces?agent_id=${alert.scope_id}\`}>`| src/pages/TracesTimelinePage.tsx:83`const [search, setSearch] = useState(() => searchParams.get('q') ?? '');` (único uso de searchParams no arquivo)
+**Evidência.** src/pages/CostAnomaliesPage.tsx:158 `<Link to={\`/traces?agent_id=${alert.scope_id}\`}>` | src/pages/TracesTimelinePage.tsx:83 `const [search, setSearch] = useState(() => searchParams.get('q') ?? '');` (único uso de searchParams no arquivo)
 
 **Correção.** Trocar para `/traces?q=${alert.scope_id}` (o filtro de busca já casa agent_id: TracesTimelinePage.tsx:184 concatena `t.agent_id` no texto pesquisado), ou passar a ler `agent_id` na página de traces.
 
@@ -1978,3 +1978,4 @@ aberto — nas duas anteriores a lista foi digitada à mão no script e a cobert
 **Correção.** Aplicar `escapeJsString` também em `buttonEmoji` e nas duas cores (ou validar as cores com `/^#[0-9a-fA-F]{6}$/` antes de montar o embed).
 
 **Refutador.** WidgetBuilderPage.tsx:58-60 aplica `escapeJsString` em title/subtitle/greeting, mas :61-63 interpola `${fromColor}`, `${toColor}` e `${buttonEmoji}` crus dentro das aspas. Conferi que os três são texto livre: emoji em :163-167 (`e.target.value.slice(0, 2)`, aceita `"`) e as cores têm campo de texto além do color picker (:203-207 e :219-223). src/lib/widget/escapeEmbed.ts:1-3 documenta exatamente o risco. Mantenho baixo: exige digitar aspas num campo de emoji/cor.
+

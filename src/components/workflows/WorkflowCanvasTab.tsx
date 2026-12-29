@@ -116,8 +116,8 @@ export function WorkflowCanvasTab() {
     <div className="space-y-4">
       <InfoHint title="Canvas de Orquestração">
         Para ligar dois blocos, clique no ponto de baixo do bloco de origem e depois no ponto de
-        cima do bloco de destino (Esc cancela). Clique numa linha para removê-la. Salve seu pipeline
-        no banco de dados para reutilizá-lo.
+        cima do bloco de destino (Esc cancela). Clique numa linha para removê-la. Salve seu
+        pipeline no banco de dados para reutilizá-lo.
       </InfoHint>
 
       <div className="flex items-center gap-3 flex-wrap">

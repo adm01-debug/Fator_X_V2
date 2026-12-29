@@ -28,7 +28,7 @@ por `args`, calculada em disco.
 
 **O que o usuário vê.** Um membro sem permissão de escrita (ou dono de outro workspace) seleciona 5 agentes e clica em Arquivar. Nenhuma linha muda no banco, mas a tela mostra "5 agente(s) arquivado(s)", limpa a seleção e invalida a query — os 5 agentes reaparecem com o status antigo e o usuário conclui que a lista está desatualizada, não que a ação falhou. O mesmo vale para Excluir, depois de passar pelo diálogo com senha e justificativa.
 
-**Evidência.** src/lib/agentBulkActions.ts:6-12 `const { error } = await supabaseExternal.from('agents').update({ status }).in('id', ids); if (error) throw error;` (sem `.select()`); src/pages/AgentsPage.tsx:191 `await bulkUpdateStatus(Array.from(selectedIds), 'archived');` :192 `toast.success(\`${selectedIds.size} agente(s) arquivado(s)\`);`e :205-206 idem para`bulkDelete`.
+**Evidência.** src/lib/agentBulkActions.ts:6-12 `const { error } = await supabaseExternal.from('agents').update({ status }).in('id', ids); if (error) throw error;` (sem `.select()`); src/pages/AgentsPage.tsx:191 `await bulkUpdateStatus(Array.from(selectedIds), 'archived');` :192 `toast.success(\`${selectedIds.size} agente(s) arquivado(s)\`);` e :205-206 idem para `bulkDelete`.
 
 **Correção.** Acrescentar `.select('id')` nas duas funções de `agentBulkActions.ts`, devolver `data.length` e, na página, usar esse número no toast — emitindo erro quando for 0.
 
@@ -56,7 +56,7 @@ por `args`, calculada em disco.
 
 **O que o usuário vê.** O curador cola `sales-skills/sales`, já tem uma varredura parcial salva no arquivo 4.800 e clica em Executar varredura. A Edge Function responde 502 nas 3 tentativas. A tela mostra o toast verde "Varredura concluída em 0 lote(s) — 0 candidatos encontrados, 0 novos" (um toast amarelo de erro aparece em paralelo), e o progresso salvo é apagado: a próxima execução recomeça do arquivo 0 e queima de novo a cota da API do GitHub pelos 4.800 arquivos já lidos.
 
-**Evidência.** src/pages/SkillHarvestPage.tsx:266 `const last = batches[batches.length - 1];` / :267 `const incomplete = Boolean(last?.truncated) || controller.signal.aborted;` / :271 `if (!incomplete) await clearHarvestCheckpoint(parsedRepos);` / :280 `toast.success(\`Varredura concluída em ${batches.length} lote(s)\``. Outro lado: src/services/skillHarvestService.ts:561 `// Esgotadas as tentativas: preserva o que já foi coletado e para aqui.`:562`if (!batch) break;`— devolve`[]` sem sinalizar falha.
+**Evidência.** src/pages/SkillHarvestPage.tsx:266 `const last = batches[batches.length - 1];` / :267 `const incomplete = Boolean(last?.truncated) || controller.signal.aborted;` / :271 `if (!incomplete) await clearHarvestCheckpoint(parsedRepos);` / :280 `toast.success(\`Varredura concluída em ${batches.length} lote(s)\``. Outro lado: src/services/skillHarvestService.ts:561 `// Esgotadas as tentativas: preserva o que já foi coletado e para aqui.` :562 `if (!batch) break;` — devolve `[]` sem sinalizar falha.
 
 **Correção.** Tratar `batches.length === 0` como falha antes das linhas 271/280: se não houve nenhum lote bem-sucedido, não chamar `clearHarvestCheckpoint` e trocar o `toast.success` por `toast.error` com `allErrors[0]`.
 
@@ -142,7 +142,7 @@ por `args`, calculada em disco.
 
 **O que o usuário vê.** O usuário filtra por "Arquivado", seleciona 3 agentes antigos, muda o filtro para "Produção" para conferir outra coisa. A barra continua dizendo "3 selecionado(s)" com nenhum card marcado na tela, e um clique em Excluir apaga permanentemente os 3 agentes arquivados — que ele não está vendo e não tem como conferir no diálogo (o texto só mostra a contagem).
 
-**Evidência.** src/pages/AgentsPage.tsx:80 `const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());`; :84 `const selectionMode = selectedIds.size > 0;`; :205 `await bulkDelete(Array.from(selectedIds));`; :410 `resourceName={\`${selectedIds.size} agente(s)\`}`— nenhum`useEffect`/handler limpa a seleção ao alterar `statusFilter`(:443) ou`search` (:439).
+**Evidência.** src/pages/AgentsPage.tsx:80 `const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());`; :84 `const selectionMode = selectedIds.size > 0;`; :205 `await bulkDelete(Array.from(selectedIds));`; :410 `resourceName={\`${selectedIds.size} agente(s)\`}` — nenhum `useEffect`/handler limpa a seleção ao alterar `statusFilter` (:443) ou `search` (:439).
 
 **Correção.** Limpar a seleção quando os filtros mudarem — `setSelectedIds(new Set())` dentro do `onValueChange` do Select de status e do `onChange` da busca (ou um `useEffect` com deps `[statusFilter, search]`).
 
@@ -170,7 +170,7 @@ por `args`, calculada em disco.
 
 **O que o usuário vê.** O usuário clica em "Disparar" num playbook cujas ações todas estouram (ex.: `disable_chaos` com erro de permissão). Aparece um toast VERDE escrito "Playbook executado: failed". O histórico registra o run como `failed`, mas a tela já comunicou sucesso e ele não investiga.
 
-**Evidência.** Tela: src/pages/IncidentPlaybooksPage.tsx:168-171 → `const res = await triggerPlaybookManually(id); if (res?.skipped) toast.info(...); else toast.success(\`Playbook executado: ${res?.status}\`);`. Edge: supabase/functions/incident-orchestrator/index.ts:163 → `if (results.length > 0 && results.every((r) => !r.ok)) overallStatus = 'failed';`e :172 →`return new Response(JSON.stringify({ run_id: runId, status: overallStatus, results }), { headers: ... })` (status HTTP 200).
+**Evidência.** Tela: src/pages/IncidentPlaybooksPage.tsx:168-171 → `const res = await triggerPlaybookManually(id); if (res?.skipped) toast.info(...); else toast.success(\`Playbook executado: ${res?.status}\`);`. Edge: supabase/functions/incident-orchestrator/index.ts:163 → `if (results.length > 0 && results.every((r) => !r.ok)) overallStatus = 'failed';` e :172 → `return new Response(JSON.stringify({ run_id: runId, status: overallStatus, results }), { headers: ... })` (status HTTP 200).
 
 **Correção.** Ramificar pelo status: `if (res?.status === 'failed') toast.error('Playbook falhou', ...); else if (res?.status === 'partial') toast.warning('Playbook parcial', ...); else toast.success('Playbook executado');`.
 
@@ -820,7 +820,7 @@ por `args`, calculada em disco.
 
 **Evidência.** src/pages/KnowledgeDecayPage.tsx:264-268: `<Checkbox checked={selected.has(item.id)} onCheckedChange={() => toggle(item.id)} className="mt-1" />` (sem aria-label); :247-250: `<Checkbox checked={...} onCheckedChange={toggleAll} />` seguido de um `<span>` solto em :251. Componente — src/components/ui/checkbox.tsx:11-22: `<CheckboxPrimitive.Root ref={ref} className={cn(...)} {...props}>` com apenas um `Indicator` com ícone.
 
-**Correção.** Passar `aria-label={\`Selecionar ${item.name || 'item sem título'}\`}`no checkbox de linha e`aria-label="Selecionar todos os itens visíveis"`no do cabeçalho (ou usar`id`+`htmlFor` no span existente).
+**Correção.** Passar `aria-label={\`Selecionar ${item.name || 'item sem título'}\`}` no checkbox de linha e `aria-label="Selecionar todos os itens visíveis"` no do cabeçalho (ou usar `id` + `htmlFor` no span existente).
 
 **Refutador.** Confirmado. KnowledgeDecayPage.tsx:264-268 `<Checkbox checked={selected.has(item.id)} onCheckedChange={() => toggle(item.id)} className="mt-1" />` sem aria-label/id, e :247-250 o de cabeçalho idem, com o texto solto num `<span>` em :251-253 (sem htmlFor). O componente base não supre rótulo: src/components/ui/checkbox.tsx:11-22 é `CheckboxPrimitive.Root` com apenas um `Indicator` + ícone `Check`, nenhum aria-label padrão. O nome do item fica em `<span>` irmão (:271-273), fora do controle. Efeito real: role=checkbox sem accessible name numa lista cujo botão (:216-224) dispara DELETE.
 
@@ -1014,7 +1014,7 @@ por `args`, calculada em disco.
 
 **O que o usuário vê.** O curador interrompe uma varredura de 4.800 arquivos. No card "Varreduras interrompidas" a entrada aparece como "1.200 arquivos" sem o "de 4.800" e sem a barra de progresso, porque `row.total` chegou como 0 — exatamente a informação que o painel existe para mostrar.
 
-**Evidência.** src/pages/SkillHarvestPage.tsx:272 `else if (last) await saveHarvestCheckpoint(parsedRepos, last.nextFileOffset);`; src/services/skillHarvestService.ts:352-356 `export async function saveHarvestCheckpoint(repos: string[], offset: number, total = 0,)`; src/components/skills/HarvestCheckpointsCard.tsx:144 `{row.total > 0 ? \` de ${row.total}\` : ''}`e :155`{row.total > 0 && <Progress value={pct} ... />}`
+**Evidência.** src/pages/SkillHarvestPage.tsx:272 `else if (last) await saveHarvestCheckpoint(parsedRepos, last.nextFileOffset);`; src/services/skillHarvestService.ts:352-356 `export async function saveHarvestCheckpoint(repos: string[], offset: number, total = 0,)`; src/components/skills/HarvestCheckpointsCard.tsx:144 `{row.total > 0 ? \` de ${row.total}\` : ''}` e :155 `{row.total > 0 && <Progress value={pct} ... />}`
 
 **Correção.** Passar o total conhecido na linha 272 (o mesmo `Math.max` sobre `last.repoFileTotals` já usado em `onBatch`).
 
@@ -1131,3 +1131,4 @@ por `args`, calculada em disco.
 **Correção.** Incluir `updated_at, last_accessed_at` no `.select()` e calcular `ageDays` a partir de `updated_at ?? last_accessed_at ?? created_at`, preenchendo `last_updated` com a mesma data usada no cálculo.
 
 **Refutador.** As linhas dizem o que o achado afirma: knowledgeDecayService.ts:5 `*  - Age (days since last update)`, :26 campo `last_updated`, :88 o `.select()` não traz `updated_at` nem `last_accessed_at`, :99-100 `ageDays` sai de `created_at` e :114 `last_updated: createdAt...`. A tabela tem as colunas ignoradas (types.ts:626-645: `access_count`, `last_accessed_at`, `updated_at`). Checei se o cenário é alcançável e é: supabase/functions/memory-tools/index.ts:145-157 (`memory_update`) faz `.update({ content: new_content, updated_at: new Date().toISOString() })` em `agent_memories`, então existe memória antiga com conteúdo revisado. Rebaixo de médio para baixo porque o efeito visível é menor do que o achado sugere: a página nunca renderiza `last_updated` (só `item.age_days` em :288 e `item.recommendation` em :292, sem rótulo de "última atualização"), então o dano concreto é a recomendação de arquivar conteúdo recém-editado, não um campo errado na tela.
+

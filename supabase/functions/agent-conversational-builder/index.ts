@@ -42,127 +42,123 @@ REGRAS:
 5. Sempre use a ferramenta "patch_agent" para aplicar mudanças — nunca peça pro usuário copiar JSON.
 6. Seja conciso: respostas de 1-3 frases.`;
 
-Deno.serve(
-  handlerComTelemetria('agent-conversational-builder', async (req) => {
-    if (req.method === 'OPTIONS') return handleCorsPreflight(req);
-    const corsHeaders = getCorsHeaders(req);
+Deno.serve(handlerComTelemetria('agent-conversational-builder', async (req) => {
+  if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+  const corsHeaders = getCorsHeaders(req);
 
-    const identifier = getRateLimitIdentifier(req);
-    const rateResult = checkRateLimit(identifier, RATE_LIMITS.heavy);
-    if (!rateResult.allowed) return createRateLimitResponse(rateResult, corsHeaders);
+  const identifier = getRateLimitIdentifier(req);
+  const rateResult = checkRateLimit(identifier, RATE_LIMITS.heavy);
+  if (!rateResult.allowed) return createRateLimitResponse(rateResult, corsHeaders);
 
-    // Etapas 023 e 039 do docs/qa/04-PLANO.md: a function nao estabelecia quem chamou e
-    // chamava a OpenRouter com a chave do dono. O gate vem antes de ler o payload:
-    // prompt e modelo de uma chamada paga nao sao definidos por desconhecido.
-    const auth = await authenticateRequest(req, { requireWorkspace: true });
-    if (auth.error) return auth.error;
+  // Etapas 023 e 039 do docs/qa/04-PLANO.md: a function nao estabelecia quem chamou e
+  // chamava a OpenRouter com a chave do dono. O gate vem antes de ler o payload:
+  // prompt e modelo de uma chamada paga nao sao definidos por desconhecido.
+  const auth = await authenticateRequest(req, { requireWorkspace: true });
+  if (auth.error) return auth.error;
 
-    // Etapa 039: orcamento do workspace antes de gastar, no padrao do llm-gateway
-    // (`index.ts:268`) — `check_budget` devolve objeto com `configured` e `allowed`.
-    const admin = createAdminClient();
-    const { data: budget } = await admin.rpc('check_budget', {
-      p_workspace_id: auth.workspaceId,
-    });
-    if (budget && budget.configured && !budget.allowed) {
-      return new Response(
-        JSON.stringify({ error: 'Orçamento do workspace esgotado', reason: budget.reason }),
-        { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
-    }
+  // Etapa 039: orcamento do workspace antes de gastar, no padrao do llm-gateway
+  // (`index.ts:268`) — `check_budget` devolve objeto com `configured` e `allowed`.
+  const admin = createAdminClient();
+  const { data: budget } = await admin.rpc('check_budget', {
+    p_workspace_id: auth.workspaceId,
+  });
+  if (budget && budget.configured && !budget.allowed) {
+    return new Response(
+      JSON.stringify({ error: 'Orçamento do workspace esgotado', reason: budget.reason }),
+      { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+    );
+  }
 
-    try {
-      const apiKey = Deno.env.get(AI_API_KEY_ENV);
-      if (!apiKey) throw new Error(`${AI_API_KEY_ENV} not configured`);
+  try {
+    const apiKey = Deno.env.get(AI_API_KEY_ENV);
+    if (!apiKey) throw new Error(`${AI_API_KEY_ENV} not configured`);
 
-      // Antes: 400 com `{ error: 'Payload inválido', details: {...fieldErrors} }`.
-      // Agora: 422 canônico (`code: VALIDATION_ERROR` + `fields[]`) vindo do `parseBody`.
-      const { data: parsed, error: validationError } = await parseBody(
-        req,
-        AgentConversationalBuilderContracts,
-        { defaultVersion: 'v1' },
-      );
-      if (validationError) return validationError;
-      const { messages, currentAgent } = parsed!;
+    // Antes: 400 com `{ error: 'Payload inválido', details: {...fieldErrors} }`.
+    // Agora: 422 canônico (`code: VALIDATION_ERROR` + `fields[]`) vindo do `parseBody`.
+    const { data: parsed, error: validationError } = await parseBody(
+      req,
+      AgentConversationalBuilderContracts,
+      { defaultVersion: 'v1' },
+    );
+    if (validationError) return validationError;
+    const { messages, currentAgent } = parsed!;
 
-      const contextMsg = currentAgent
-        ? `\n\nESTADO ATUAL DO AGENTE:\n${JSON.stringify(currentAgent, null, 2)}`
-        : '';
+    const contextMsg = currentAgent
+      ? `\n\nESTADO ATUAL DO AGENTE:\n${JSON.stringify(currentAgent, null, 2)}`
+      : '';
 
-      const response = await fetchWithTimeout(AI_CHAT_COMPLETIONS_URL, {
-        timeoutMs: LLM_STREAM_TIMEOUT_MS,
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          ...AI_CHAT_DEFAULTS,
-          messages: [{ role: 'system', content: SYSTEM_PROMPT + contextMsg }, ...messages],
-          stream: true,
-          tools: [
-            {
-              type: 'function',
-              function: {
-                name: 'patch_agent',
-                description: 'Aplica mudanças aos campos do agente em construção.',
-                parameters: {
-                  type: 'object',
-                  properties: {
-                    patch: {
-                      type: 'object',
-                      description: 'Campos a atualizar no agente.',
-                      properties: {
-                        name: { type: 'string' },
-                        avatar_emoji: { type: 'string' },
-                        mission: { type: 'string' },
-                        persona: { type: 'string' },
-                        model: { type: 'string' },
-                        system_prompt: { type: 'string' },
-                        reasoning: { type: 'string', enum: ['low', 'medium', 'high'] },
-                      },
+    const response = await fetchWithTimeout(AI_CHAT_COMPLETIONS_URL, {
+      timeoutMs: LLM_STREAM_TIMEOUT_MS,
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        ...AI_CHAT_DEFAULTS,
+        messages: [{ role: 'system', content: SYSTEM_PROMPT + contextMsg }, ...messages],
+        stream: true,
+        tools: [
+          {
+            type: 'function',
+            function: {
+              name: 'patch_agent',
+              description: 'Aplica mudanças aos campos do agente em construção.',
+              parameters: {
+                type: 'object',
+                properties: {
+                  patch: {
+                    type: 'object',
+                    description: 'Campos a atualizar no agente.',
+                    properties: {
+                      name: { type: 'string' },
+                      avatar_emoji: { type: 'string' },
+                      mission: { type: 'string' },
+                      persona: { type: 'string' },
+                      model: { type: 'string' },
+                      system_prompt: { type: 'string' },
+                      reasoning: { type: 'string', enum: ['low', 'medium', 'high'] },
                     },
-                    done: { type: 'boolean', description: 'true se o agente está pronto.' },
                   },
-                  required: ['patch'],
+                  done: { type: 'boolean', description: 'true se o agente está pronto.' },
                 },
+                required: ['patch'],
               },
             },
-          ],
-        }),
-      });
+          },
+        ],
+      }),
+    });
 
-      if (!response.ok) {
-        const status = response.status;
-        const errMsg =
-          status === 429
-            ? 'Limite de requisições atingido. Tente novamente em instantes.'
-            : status === 402
-              ? 'Créditos esgotados. Adicione créditos no workspace.'
-              : `Gateway error ${status}`;
-        return new Response(JSON.stringify({ error: errMsg }), {
-          status,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
-      }
-
-      return new Response(response.body, {
-        headers: { ...corsHeaders, 'Content-Type': 'text/event-stream' },
-      });
-    } catch (e) {
-      if (e instanceof DOMException && e.name === 'TimeoutError') {
-        console.error(
-          `conversational-builder: IA não respondeu em ${LLM_STREAM_TIMEOUT_MS / 1000}s`,
-        );
-        return new Response(
-          JSON.stringify({ error: 'A IA demorou demais para responder. Tente novamente.' }),
-          { status: 504, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-        );
-      }
-      console.error('conversational-builder error:', e);
-      return new Response(JSON.stringify({ error: 'Internal server error' }), {
-        status: 500,
+    if (!response.ok) {
+      const status = response.status;
+      const errMsg =
+        status === 429
+          ? 'Limite de requisições atingido. Tente novamente em instantes.'
+          : status === 402
+            ? 'Créditos esgotados. Adicione créditos no workspace.'
+            : `Gateway error ${status}`;
+      return new Response(JSON.stringify({ error: errMsg }), {
+        status,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
-  }),
-);
+
+    return new Response(response.body, {
+      headers: { ...corsHeaders, 'Content-Type': 'text/event-stream' },
+    });
+  } catch (e) {
+    if (e instanceof DOMException && e.name === 'TimeoutError') {
+      console.error(`conversational-builder: IA não respondeu em ${LLM_STREAM_TIMEOUT_MS / 1000}s`);
+      return new Response(
+        JSON.stringify({ error: 'A IA demorou demais para responder. Tente novamente.' }),
+        { status: 504, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
+    }
+    console.error('conversational-builder error:', e);
+    return new Response(JSON.stringify({ error: 'Internal server error' }), {
+      status: 500,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  }
+}));

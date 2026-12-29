@@ -289,88 +289,86 @@ async function sendViaEvolution(config: Record<string, string>, input: OutboundB
   return sendResult(true, 'evolution', data.key?.id ?? null, data);
 }
 
-Deno.serve(
-  handlerComTelemetria('whatsapp-outbound', async (req) => {
-    if (req.method === 'OPTIONS') return handleCorsPreflight(req);
-    const corsHeaders = getCorsHeaders(req);
-    const identifier = getRateLimitIdentifier(req);
-    const rate = await checkRateLimit(identifier, RATE_LIMITS.light);
-    if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
-    if (req.method !== 'POST') return jsonResponse(req, { error: 'method_not_allowed' }, 405);
+Deno.serve(handlerComTelemetria('whatsapp-outbound', async (req) => {
+  if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+  const corsHeaders = getCorsHeaders(req);
+  const identifier = getRateLimitIdentifier(req);
+  const rate = await checkRateLimit(identifier, RATE_LIMITS.light);
+  if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
+  if (req.method !== 'POST') return jsonResponse(req, { error: 'method_not_allowed' }, 405);
 
-    const auth = await authenticateRequest(req, { requireWorkspace: true });
-    if (auth.error) return auth.error;
-    if (!auth.workspaceId) return jsonResponse(req, { error: 'workspace_required' }, 403);
+  const auth = await authenticateRequest(req, { requireWorkspace: true });
+  if (auth.error) return auth.error;
+  if (!auth.workspaceId) return jsonResponse(req, { error: 'workspace_required' }, 403);
 
-    // Antes devolvia 400 `{ error: 'Payload inválido', details: fieldErrors }`; agora o
-    // 422 canônico `{ error, code, message, fields[] }`.
-    const { data: parsed, error: validationError } = await parseBody(
-      req,
-      WhatsAppOutboundContracts,
-      { defaultVersion: 'v1' },
+  // Antes devolvia 400 `{ error: 'Payload inválido', details: fieldErrors }`; agora o
+  // 422 canônico `{ error, code, message, fields[] }`.
+  const { data: parsed, error: validationError } = await parseBody(
+    req,
+    WhatsAppOutboundContracts,
+    { defaultVersion: 'v1' },
+  );
+  if (validationError) return validationError;
+
+  try {
+    const supabase = createClient(
+      requireEnv('SUPABASE_URL'),
+      requireEnv('SUPABASE_SERVICE_ROLE_KEY'),
+      { auth: { persistSession: false } },
     );
-    if (validationError) return validationError;
+    const providerSecrets = await loadActiveProviderConfig(
+      supabase as unknown as SecretsLookup,
+      auth.workspaceId,
+    );
 
-    try {
-      const supabase = createClient(
-        requireEnv('SUPABASE_URL'),
-        requireEnv('SUPABASE_SERVICE_ROLE_KEY'),
-        { auth: { persistSession: false } },
+    // Grupos de trabalho so existem no Zapp Web V2 (Evolution); os outros
+    // provedores nao entregam em JID de grupo e devolveriam erro opaco.
+    if (GROUP_JID_RE.test(parsed!.to) && providerSecrets.provider !== 'evolution') {
+      return jsonResponse(
+        req,
+        {
+          error: 'grupo_requer_zapp',
+          message: 'Grupo de trabalho so e entregue pelo Zapp Web V2 (provider Evolution).',
+        },
+        400,
       );
-      const providerSecrets = await loadActiveProviderConfig(
-        supabase as unknown as SecretsLookup,
-        auth.workspaceId,
-      );
-
-      // Grupos de trabalho so existem no Zapp Web V2 (Evolution); os outros
-      // provedores nao entregam em JID de grupo e devolveriam erro opaco.
-      if (GROUP_JID_RE.test(parsed!.to) && providerSecrets.provider !== 'evolution') {
-        return jsonResponse(
-          req,
-          {
-            error: 'grupo_requer_zapp',
-            message: 'Grupo de trabalho so e entregue pelo Zapp Web V2 (provider Evolution).',
-          },
-          400,
-        );
-      }
-
-      // Template aprovado so e entregue pelo Meta. Nos demais provedores o
-      // templateName era aceito e ignorado, e o contato recebia mensagem vazia.
-      if (parsed!.templateName && providerSecrets.provider !== 'meta') {
-        return jsonResponse(
-          req,
-          {
-            error: 'template_requer_meta',
-            message: 'Template aprovado so e entregue pelo provedor Meta.',
-          },
-          400,
-        );
-      }
-
-      let result;
-      switch (providerSecrets.provider) {
-        case 'twilio':
-          result = await sendViaTwilio(providerSecrets.config, parsed!);
-          break;
-        case 'meta':
-          result = await sendViaMeta(providerSecrets.config, parsed!);
-          break;
-        case 'zapi':
-          result = await sendViaZapi(providerSecrets.config, parsed!);
-          break;
-        case 'evolution':
-          result = await sendViaEvolution(providerSecrets.config, parsed!);
-          break;
-        default:
-          throw new Error(`Unsupported provider: ${providerSecrets.provider}`);
-      }
-      return jsonResponse(req, result, result.ok ? 200 : 502);
-    } catch (err) {
-      // A mensagem do erro do provedor carrega URL, token e stack. `errorResponse`
-      // com 5xx troca por texto generico e deixa o detalhe somente no log.
-      const msg = err instanceof Error ? err.message : String(err);
-      return errorResponse(req, msg, 502);
     }
-  }),
-);
+
+    // Template aprovado so e entregue pelo Meta. Nos demais provedores o
+    // templateName era aceito e ignorado, e o contato recebia mensagem vazia.
+    if (parsed!.templateName && providerSecrets.provider !== 'meta') {
+      return jsonResponse(
+        req,
+        {
+          error: 'template_requer_meta',
+          message: 'Template aprovado so e entregue pelo provedor Meta.',
+        },
+        400,
+      );
+    }
+
+    let result;
+    switch (providerSecrets.provider) {
+      case 'twilio':
+        result = await sendViaTwilio(providerSecrets.config, parsed!);
+        break;
+      case 'meta':
+        result = await sendViaMeta(providerSecrets.config, parsed!);
+        break;
+      case 'zapi':
+        result = await sendViaZapi(providerSecrets.config, parsed!);
+        break;
+      case 'evolution':
+        result = await sendViaEvolution(providerSecrets.config, parsed!);
+        break;
+      default:
+        throw new Error(`Unsupported provider: ${providerSecrets.provider}`);
+    }
+    return jsonResponse(req, result, result.ok ? 200 : 502);
+  } catch (err) {
+    // A mensagem do erro do provedor carrega URL, token e stack. `errorResponse`
+    // com 5xx troca por texto generico e deixa o detalhe somente no log.
+    const msg = err instanceof Error ? err.message : String(err);
+    return errorResponse(req, msg, 502);
+  }
+}));

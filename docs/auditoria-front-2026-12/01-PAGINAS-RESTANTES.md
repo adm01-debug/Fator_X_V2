@@ -102,7 +102,7 @@ listadas como lidas acima.
 
 **O que o usuário vê.** No celular (o botao Voltar do ChatHeader e md:hidden, so existe abaixo de 768px) o usuario esta conversando com o agente B e toca na seta Voltar para escolher outro agente. A lista pisca por um frame e a tela volta sozinha para a conversa do primeiro agente da lista. O mesmo acontece ao apertar Esc. Nao ha outro caminho para a lista: o painel lateral so aparece a partir de md (linha 565, 'hidden md:flex'), entao no celular o usuario fica preso em uma conversa que nem escolheu.
 
-**Evidência.** linhas 153-159: useEffect(() => { if (!activeId && agents.length > 0) { const first = agents[0].id; setActiveId(first); navigate(`/chat/${first}`, { replace: true }); } }, [activeId, agents, navigate]); — contra linha 580-583: onBack={() => { setActiveId(null); navigate('/chat'); }} e linha 533-536: if (e.key === 'Escape' && activeAgent && window.matchMedia('(max-width: 767px)').matches) { setActiveId(null); navigate('/chat'); }
+**Evidência.** linhas 153-159: useEffect(() => { if (!activeId && agents.length > 0) { const first = agents[0].id; setActiveId(first); navigate(`/chat/${first}`, { replace: true }); } }, [activeId, agents, navigate]);  — contra linha 580-583: onBack={() => { setActiveId(null); navigate('/chat'); }}  e linha 533-536: if (e.key === 'Escape' && activeAgent && window.matchMedia('(max-width: 767px)').matches) { setActiveId(null); navigate('/chat'); }
 
 **Correção.** Condicionar a auto-selecao a uma primeira vez so (ex.: um useRef autoSelectedRef setado no primeiro disparo, ou so auto-selecionar quando routeAgentId tambem for undefined E a navegacao nao tiver partido do Voltar). O mais direto: trocar a dependencia por `agents` e exigir `!routeAgentId && !autoSelectedRef.current` antes de selecionar.
 
@@ -245,9 +245,9 @@ linhas 84-94: rótulo/ícone alternam por `paused` (`Play`/"Continuar" vs `Pause
 
 **O que o usuário vê.** A query de `agent_daily_metrics` falha (RLS, rede, RPC fora do ar). A tela mostra 'Execucoes 0 · Tokens 0 · Custo total $0.0000 · p95 max. 0ms · Taxa de erros 0.00%' e, abaixo, o aviso de falha. Quem olhar so a faixa de KPIs — que e o resumo da tela — conclui que o periodo nao teve custo nem erro, em vez de que a medicao nao existe.
 
-**Evidência.** src/pages/AgentMetricsPage.tsx:175 <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-src/pages/AgentMetricsPage.tsx:180 <KpiCard label="Taxa de erros" value={`${(totals.errorRate * 100).toFixed(2)}%`} />
-src/pages/AgentMetricsPage.tsx:185 ) : isError ? (
+**Evidência.** src/pages/AgentMetricsPage.tsx:175  <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+src/pages/AgentMetricsPage.tsx:180    <KpiCard label="Taxa de erros" value={`${(totals.errorRate * 100).toFixed(2)}%`} />
+src/pages/AgentMetricsPage.tsx:185  ) : isError ? (
 
 **Correção.** Mover a grade de KPIs para dentro do ramo de sucesso, ou passar `isLoading`/`isError` ao `KpiCard` para renderizar skeleton e '—' em vez de valor numerico.
 
@@ -303,7 +303,7 @@ src/pages/AgentMetricsPage.tsx:185 ) : isError ? (
 
 **O que o usuário vê.** Usuario sem linha em workspace_members (ou com a consulta barrada por RLS, ou simplesmente offline no momento do boot) abre /security/assets: a tabela fica em "Carregando..." indefinidamente, sem mensagem de erro, sem estado vazio e sem nada no toast. A propria IRPlaybooksPage, no mesmo grupo de telas GRC, trata isso certo (try/catch com finally { setLoading(false) }, IRPlaybooksPage.tsx:129-148), o que mostra que aqui e omissao e nao decisao.
 
-**Evidência.** src/pages/AssetInventoryPage.tsx:150-162 — useEffect(() => { (async () => { if (!userId) return; const info = await getWorkspaceInfo(); const wsId = (info as {workspaceId?: string} | null)?.workspaceId ?? (await getWorkspaceIdForUser(userId)); if (!wsId) return; ... })(); }, [userId]); — nenhum setLoading(false) nesse caminho; linha 561: {loading ? (<p>Carregando...</p>) : ...}. getWorkspaceInfo retorna null quando nao ha user ou workspace (src/lib/agentService.ts:259,264).
+**Evidência.** src/pages/AssetInventoryPage.tsx:150-162 — useEffect(() => { (async () => { if (!userId) return; const info = await getWorkspaceInfo(); const wsId = (info as {workspaceId?: string} | null)?.workspaceId ?? (await getWorkspaceIdForUser(userId)); if (!wsId) return; ... })(); }, [userId]);  — nenhum setLoading(false) nesse caminho; linha 561: {loading ? (<p>Carregando...</p>) : ...}. getWorkspaceInfo retorna null quando nao ha user ou workspace (src/lib/agentService.ts:259,264).
 
 **Correção.** Envolver o corpo do efeito em try/catch/finally com setLoading(false) no finally (igual a IRPlaybooksPage.tsx:141-147) e mostrar um estado de erro quando nao houver workspace, em vez de ficar em "Carregando...".
 
@@ -317,9 +317,9 @@ src/pages/AgentMetricsPage.tsx:185 ) : isError ? (
 
 **O que o usuário vê.** A RPC `get_bcp_summary` falha (ou o usuario perde a conexao ao abrir /security/bcp). Depois que o toast desaparece, a tela de continuidade de negocios afirma 'Total ativos 0, Tier 1 0, Testes vencidos 0, Breaches RTO 0' e que nada foi cadastrado — o inverso do risco real, numa pagina usada como evidencia de ISO 22301 / SOC2.
 
-**Evidência.** src/pages/BCPPage.tsx:152 } catch (e) {
-src/pages/BCPPage.tsx:153 toast.error('Falha ao carregar sistemas', { description: (e as Error).message });
-src/pages/BCPPage.tsx:437 value={summary?.total ?? 0}
+**Evidência.** src/pages/BCPPage.tsx:152    } catch (e) {
+src/pages/BCPPage.tsx:153      toast.error('Falha ao carregar sistemas', { description: (e as Error).message });
+src/pages/BCPPage.tsx:437      value={summary?.total ?? 0}
 
 **Correção.** Guardar o erro em estado (`const [loadError, setLoadError] = useState<string|null>(null)`) e, quando houver, trocar StatCards e tabela por um bloco de falha com botao 'Tentar de novo', em vez de 0 e estado vazio.
 
@@ -334,7 +334,7 @@ src/pages/BCPPage.tsx:437 value={summary?.total ?? 0}
 **O que o usuário vê.** O dono cadastra 'Auth Service' com RTO de 240min por engano (o slider abre nesse valor) e salva. Nao ha como corrigir o RTO, o RPO, as dependencias nem a estrategia de recuperacao pela tela — e nem como remover um sistema desativado: ele continua contando em 'Total ativos' e 'Tier 1 (criticos)'. A unica saida e marcar 'retired' no status.
 
 **Evidência.** src/services/bcpService.ts — exports: listBusinessSystems, listSystemTests, getBcpSummary, registerBusinessSystem, recordBcpTest, updateSystemStatus (nenhum update/delete de sistema)
-src/pages/BCPPage.tsx:536 <Table> ... sem coluna de acoes (TableHead ate :544: Sistema, Tier, Categoria, RTO/RPO, Status, Proximo teste)
+src/pages/BCPPage.tsx:536  <Table>  ... sem coluna de acoes (TableHead ate :544: Sistema, Tier, Categoria, RTO/RPO, Status, Proximo teste)
 
 **Correção.** Adicionar `updateBusinessSystem` e `deleteBusinessSystem` no service (RPC ou update direto com RLS) e expor na gaveta de detalhe: reaproveitar o mesmo formulario do dialogo de cadastro em modo edicao e um botao de exclusao com confirmacao.
 
@@ -348,7 +348,7 @@ src/pages/BCPPage.tsx:536 <Table> ... sem coluna de acoes (TableHead ate :544: S
 
 **O que o usuário vê.** O dono registra um teste de failover e quer anexar a observacao de contexto ('executado com metade do time, janela de 2h'). Nao ha onde escrever: a coluna `notes` de `bcp_test_runs` nunca recebe nada por esta tela, e o historico de testes tambem nao exibe o campo.
 
-**Evidência.** src/pages/BCPPage.tsx:253 notes: testForm.notes.trim() || null,
+**Evidência.** src/pages/BCPPage.tsx:253        notes: testForm.notes.trim() || null,
 (grep 'notes' em BCPPage.tsx devolve so :131, :253, :264 — nenhum Textarea/Input)
 
 **Correção.** Acrescentar um `Textarea` de observacoes no formulario, ligado a `testForm.notes`, e exibir `t.notes` no card do historico ao lado de `t.action_items` (`:869`).
@@ -537,8 +537,8 @@ linha 720: `Aprovações ({approvals.length})`
 
 **O que o usuário vê.** Agente com WhatsApp e Slack conectados. O card mostra 'WhatsApp' e 'Slack'; ao clicar no icone de terminal, o bloco 'Canais conectados' lista 'canal · active' e 'canal · inactive' — o dono nao consegue saber qual canal esta fora do ar pelo dialogo de inspecao.
 
-**Evidência.** src/pages/DeploymentsPage.tsx:393 {c.channel ?? 'canal'} · {c.status ?? '—'}
-src/services/deploymentsService.ts:124 name: c.name || c.channel,
+**Evidência.** src/pages/DeploymentsPage.tsx:393  {c.channel ?? 'canal'} · {c.status ?? '—'}
+src/services/deploymentsService.ts:124    name: c.name || c.channel,
 
 **Correção.** Trocar o tipo do prop para o shape real (`{ name: string; status: string; error?: string }`) e renderizar `{c.name}`; aproveitar para exibir `c.error` quando o status nao for 'active'.
 
@@ -735,9 +735,9 @@ src/services/deploymentsService.ts:124 name: c.name || c.channel,
 **O que o usuário vê.** Usuario abre o SBOM 'Production v1.2.3', fecha, clica em 'Staging v1.3.0'. A gaveta abre com o titulo 'Staging v1.3.0' e as abas 'Componentes (412) / Vulnerabilidades (7)' do v1.2.3. Se a segunda consulta falhar, nao aparece erro nenhum e ele le o inventario de dependencias e os CVEs do snapshot errado como se fossem do Staging — numa tela de supply chain.
 
 **Evidência.** const openDetail = async (snap: SBOMSnapshot) => {
-setDetail(snap);
-const [c, v] = await Promise.all([getSnapshotComponents(snap.id), getSnapshotVulnerabilities(snap.id)]);
-setComponents(c); setDetailVulns(v);
+  setDetail(snap);
+  const [c, v] = await Promise.all([getSnapshotComponents(snap.id), getSnapshotVulnerabilities(snap.id)]);
+  setComponents(c); setDetailVulns(v);
 };
 
 **Correção.** Limpar o estado antes (`setComponents([]); setDetailVulns([])`), envolver em try/catch com `toast.error` e adicionar um `detailLoading` que mostre skeleton nas duas abas enquanto carrega.
@@ -757,3 +757,4 @@ setComponents(c); setDetailVulns(v);
 **Correção.** Devolver tambem o motivo (ex.: `{ rules, staleFromCache: boolean, error }`) e a pagina exibir um aviso quando a leitura falhou — o padrao de 'nao engolir erro' ja usado em src/test/servicos-nao-engolem-erro.test.ts para o monitoringService.
 
 **Refutador.** Confirmado: alertRulesService.ts:135-144 — `if (error) { return readCache(workspaceId, agentId); }`, nunca lanca; AgentAlertsPage.tsx:64-72 so mostra o toast no `.catch`, inalcancavel nesse caminho, e o summary (:99-110) conta sobre a lista vazia. Checagem extra: o test src/test/servicos-nao-engolem-erro.test.ts:69-78 cobre `deleteAlertRule`/`toggleAlertRule` do monitoringService, nao o `list` deste service — o achado nao e duplicata do que ja esta coberto por teste. docs/auditoria-estado-2026-08/02-services.md:142 descreve este service como localStorage puro, o que hoje esta desatualizado (ele le a tabela), entao nao conta como registro deste defeito.
+

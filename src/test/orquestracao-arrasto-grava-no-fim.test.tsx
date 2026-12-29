@@ -23,7 +23,9 @@ import { render } from '@testing-library/react';
 
 // Captura os dois callbacks que o GraphCanvas entrega ao React Flow.
 let aoMudarNos: ((changes: unknown[]) => void) | null = null;
-let aoSoltarNo: ((e: unknown, no: unknown, nos: unknown[]) => void) | null = null;
+let aoSoltarNo:
+  | ((e: unknown, no: unknown, nos: unknown[]) => void)
+  | null = null;
 
 vi.mock('reactflow/dist/style.css', () => ({}));
 vi.mock('reactflow', () => {
@@ -108,11 +110,7 @@ describe('canvas de orquestração: arrasto só grava no fim', () => {
     expect(onChange).not.toHaveBeenCalled();
 
     // E logo em seguida o onNodeDragStop, com o nó já na posição final.
-    aoSoltarNo?.(
-      {},
-      { id: 'n1', position: { x: 20, y: 20 }, positionAbsolute: { x: 20, y: 20 } },
-      [],
-    );
+    aoSoltarNo?.({}, { id: 'n1', position: { x: 20, y: 20 }, positionAbsolute: { x: 20, y: 20 } }, []);
 
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(posicaoGravada(onChange.mock.calls[0], 'n1')).toEqual({ x: 20, y: 20 });
@@ -121,34 +119,28 @@ describe('canvas de orquestração: arrasto só grava no fim', () => {
   });
 
   it('arrasto de multisseleção grava os dois nós numa gravação só', () => {
-    aoSoltarNo?.({}, { id: 'n1', position: { x: 10, y: 10 } }, [
+    aoSoltarNo?.(
+      {},
       { id: 'n1', position: { x: 10, y: 10 } },
-      { id: 'n2', position: { x: 70, y: 80 } },
-    ]);
+      [
+        { id: 'n1', position: { x: 10, y: 10 } },
+        { id: 'n2', position: { x: 70, y: 80 } },
+      ],
+    );
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(posicaoGravada(onChange.mock.calls[0], 'n1')).toEqual({ x: 10, y: 10 });
     expect(posicaoGravada(onChange.mock.calls[0], 'n2')).toEqual({ x: 70, y: 80 });
   });
 
   it('prefere positionAbsolute quando o React Flow manda os dois', () => {
-    aoSoltarNo?.(
-      {},
-      { id: 'n1', position: { x: 10, y: 10 }, positionAbsolute: { x: 11, y: 12 } },
-      [],
-    );
+    aoSoltarNo?.({}, { id: 'n1', position: { x: 10, y: 10 }, positionAbsolute: { x: 11, y: 12 } }, []);
     expect(posicaoGravada(onChange.mock.calls[0], 'n1')).toEqual({ x: 11, y: 12 });
   });
 
   it('seta do teclado grava na hora (vem com posição e dragging:false)', () => {
     // `updateNodePositions(nodeUpdates, true, false)` em @reactflow/core:2885.
     aoMudarNos?.([
-      {
-        id: 'n2',
-        type: 'position',
-        dragging: false,
-        position: { x: 7, y: 8 },
-        positionAbsolute: { x: 7, y: 8 },
-      },
+      { id: 'n2', type: 'position', dragging: false, position: { x: 7, y: 8 }, positionAbsolute: { x: 7, y: 8 } },
     ]);
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(posicaoGravada(onChange.mock.calls[0], 'n2')).toEqual({ x: 7, y: 8 });

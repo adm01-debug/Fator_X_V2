@@ -3,7 +3,6 @@ import { ChevronRight, LayoutDashboard } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useTrilha } from './breadcrumbsRotulos';
 
-
 /**
  * Trilha do cabeçalho da página (`PageHeader`), visível no computador. No
  * celular a mesma trilha já aparece no topo da área de conteúdo, vinda do

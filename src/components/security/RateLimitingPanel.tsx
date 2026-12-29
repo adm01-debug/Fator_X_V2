@@ -5,9 +5,7 @@ import { getRateLimitStats } from '@/services/securityService';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export function RateLimitingPanel() {
-  const [limits, setLimits] = useState<
-    Array<{ name: string; current: number; max?: number; unit: string }>
-  >([]);
+  const [limits, setLimits] = useState<Array<{ name: string; current: number; unit: string }>>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
 
@@ -40,7 +38,7 @@ export function RateLimitingPanel() {
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 text-meta gap-1"
+          className="h-8 text-meta gap-1"
           onClick={load}
           disabled={loading}
         >
@@ -48,30 +46,15 @@ export function RateLimitingPanel() {
         </Button>
       </div>
       <div className="grid gap-3">
-        {limits.map((l) => {
-          const pct = l.max && l.max > 0 ? (l.current / l.max) * 100 : null;
-          const isHigh = pct !== null && pct > 80;
-          return (
-            <div key={l.name} className="p-3 rounded-lg bg-secondary/20 border border-border/30">
-              <p className="text-meta font-medium text-foreground">{l.name}</p>
-              <p className="text-title-sm font-heading font-bold text-foreground mt-1">
-                {l.current}
-                <span className="text-meta font-normal text-muted-foreground">
-                  {l.max ? `/${l.max}` : ''} {l.unit}
-                </span>
-              </p>
-              {pct !== null && (
-                <div className="mt-2 h-1.5 rounded-full bg-secondary overflow-hidden">
-                  <div
-                    className={`h-full rounded-full transition-all ${isHigh ? 'bg-nexus-amber' : 'bg-nexus-emerald'}`}
-                    style={{ width: `${Math.min(pct, 100)}%` }}
-                  />
-                </div>
-              )}
-              {isHigh && <p className="text-meta text-nexus-amber mt-1">Próximo do limite</p>}
-            </div>
-          );
-        })}
+        {limits.map((l) => (
+          <div key={l.name} className="p-3 rounded-lg bg-secondary/20 border border-border/30">
+            <p className="text-meta font-medium text-foreground">{l.name}</p>
+            <p className="text-title-sm font-heading font-bold text-foreground mt-1">
+              {l.current}
+              <span className="text-meta font-normal text-muted-foreground"> {l.unit}</span>
+            </p>
+          </div>
+        ))}
       </div>
     </div>
   );

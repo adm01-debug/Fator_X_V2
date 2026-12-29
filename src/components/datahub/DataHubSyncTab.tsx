@@ -221,8 +221,8 @@ export function DataHubSyncTab() {
           </Button>
         </div>
       ) : (report?.statuses?.length ?? 0) === 0 ? (
-        <div className="nexus-card text-center py-12">
-          <Database className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
+        <div className="text-center py-12">
+          <Database className="h-12 w-12 mx-auto text-muted-foreground/80 mb-3" />
           <p className="text-body-sm text-muted-foreground">
             Nenhuma tabela configurada para sincronização
           </p>
@@ -270,7 +270,7 @@ export function DataHubSyncTab() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 text-meta text-muted-foreground mb-2">
+                <div className="grid grid-cols-3 gap-3 text-meta text-muted-foreground mb-2">
                   <span>
                     Total:{' '}
                     <span className="text-foreground font-semibold">

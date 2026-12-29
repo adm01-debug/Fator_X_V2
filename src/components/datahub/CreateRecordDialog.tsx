@@ -266,7 +266,7 @@ export function CreateRecordDialog({
                   value={values[field.key] ?? ''}
                   onValueChange={(v) => updateField(field.key, v)}
                 >
-                  <SelectTrigger aria-label="Seleção: Selecione...">
+                  <SelectTrigger>
                     <SelectValue placeholder="Selecione..." />
                   </SelectTrigger>
                   <SelectContent>
@@ -282,7 +282,7 @@ export function CreateRecordDialog({
                   value={values[field.key] ?? 'true'}
                   onValueChange={(v) => updateField(field.key, v)}
                 >
-                  <SelectTrigger aria-label="Valor do campo">
+                  <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

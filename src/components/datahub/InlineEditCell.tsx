@@ -95,16 +95,12 @@ export function InlineEditCell({ row, col, entityId, onUpdate }: InlineEditCellP
         ) : (
           <>
             <button
-              type="button"
-              aria-label="Salvar"
               onClick={handleSave}
               className="p-0.5 rounded hover:bg-primary/10 text-primary shrink-0"
             >
               <Check className="h-3 w-3" />
             </button>
             <button
-              type="button"
-              aria-label="Cancelar"
               onClick={handleCancel}
               className="p-0.5 rounded hover:bg-destructive/10 text-muted-foreground shrink-0"
             >

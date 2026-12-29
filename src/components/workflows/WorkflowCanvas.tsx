@@ -150,9 +150,7 @@ function WorkflowNode({
               onIniciarLigacao(nodeId, 'sim');
             }}
             className={`${classeSaida('border-nexus-emerald hover:bg-nexus-emerald')} left-1/3 -translate-x-1/2 ${
-              ehOrigemPendente && pendente?.handle === 'sim'
-                ? 'bg-nexus-emerald ring-2 ring-ring'
-                : ''
+              ehOrigemPendente && pendente?.handle === 'sim' ? 'bg-nexus-emerald ring-2 ring-ring' : ''
             }`}
           />
           <button
@@ -165,9 +163,7 @@ function WorkflowNode({
               onIniciarLigacao(nodeId, 'nao');
             }}
             className={`${classeSaida('border-destructive hover:bg-destructive')} left-2/3 -translate-x-1/2 ${
-              ehOrigemPendente && pendente?.handle === 'nao'
-                ? 'bg-destructive ring-2 ring-ring'
-                : ''
+              ehOrigemPendente && pendente?.handle === 'nao' ? 'bg-destructive ring-2 ring-ring' : ''
             }`}
           />
         </>

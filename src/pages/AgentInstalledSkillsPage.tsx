@@ -33,10 +33,6 @@ import {
 } from '@/services/agentEvolutionService';
 import { installSkill } from '@/services/skillsRegistryService';
 import { PageHeader } from '@/components/shared/PageHeader';
-import { QueryErrorState } from '@/components/shared/QueryErrorState';
-import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
-import { EmptyState } from '@/components/shared/EmptyState';
-import { formatNumber, formatPercent } from '@/lib/format';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -101,13 +97,7 @@ export default function AgentInstalledSkillsPage() {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<string>('all');
 
-  const {
-    data: agents,
-    isLoading: agentsLoading,
-    isError: agentsError,
-    error: agentsErrorObj,
-    refetch: refetchAgents,
-  } = useQuery({
+  const { data: agents, isLoading: agentsLoading } = useQuery({
     queryKey: ['agents', 'for-skills'],
     queryFn: async () => {
       const { data, error } = await supabaseExternal
@@ -301,12 +291,6 @@ export default function AgentInstalledSkillsPage() {
         <CardContent>
           {agentsLoading ? (
             <Skeleton className="h-10 w-full max-w-md" />
-          ) : agentsError ? (
-            <QueryErrorState
-              error={agentsErrorObj}
-              onRetry={() => refetchAgents()}
-              title="Não foi possível carregar os agentes"
-            />
           ) : (agents?.length ?? 0) === 0 ? (
             <p className="text-body-sm text-muted-foreground">
               Nenhum agente disponível — crie um agente primeiro.
@@ -327,14 +311,6 @@ export default function AgentInstalledSkillsPage() {
           )}
         </CardContent>
       </Card>
-
-      {!agentId && (
-        <EmptyState
-          icon={Bot}
-          title="Escolha um agente"
-          description="As skills instaladas, aprendidas e a lista de padrões aparecem depois que você seleciona um agente acima."
-        />
-      )}
 
       {agentId && (
         <Card>
@@ -393,22 +369,17 @@ export default function AgentInstalledSkillsPage() {
                   <Button variant="outline" size="sm" onClick={() => openConfig(row)}>
                     <Settings2 className="size-4 mr-2" /> Config
                   </Button>
-                  <ConfirmDialog
-                    trigger={
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label={`Remover a skill ${row.skill?.name}`}
-                      >
-                        <Trash2 className="size-4 text-destructive" />
-                      </Button>
-                    }
-                    title={`Remover a skill “${row.skill?.name}”?`}
-                    description="O agente deixa de poder usar essa habilidade. As configurações que você definiu para ela se perdem."
-                    confirmLabel="Remover"
-                    variant="destructive"
-                    onConfirm={() => uninstall.mutate(row.id)}
-                  />
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => {
+                      if (window.confirm(`Remover skill "${row.skill?.name}"?`)) {
+                        uninstall.mutate(row.id);
+                      }
+                    }}
+                  >
+                    <Trash2 className="size-4 text-destructive" />
+                  </Button>
                 </div>
               </div>
             ))}
@@ -486,7 +457,7 @@ export default function AgentInstalledSkillsPage() {
                         variant={skill.confidence >= 0.6 ? 'default' : 'secondary'}
                         className="text-meta"
                       >
-                        confiança {formatPercent(skill.confidence, 0)}
+                        confiança {(skill.confidence * 100).toFixed(0)}%
                       </Badge>
                       {taxa !== null && (
                         <Badge variant="outline" className="text-meta">
@@ -571,7 +542,7 @@ export default function AgentInstalledSkillsPage() {
                       </p>
                       <div className="flex items-center gap-3 mt-2 text-meta text-muted-foreground">
                         <span className="flex items-center gap-1">
-                          <Star className="size-3" /> {formatNumber(s.rating, 1)}
+                          <Star className="size-3" /> {Number(s.rating).toFixed(1)}
                         </span>
                         <span>{s.install_count} instalações</span>
                       </div>
@@ -659,7 +630,7 @@ function EvolutionReportCard({ report }: { report: EvolutionReport }) {
               Confianca media
             </p>
             <p className="mt-1 text-title font-semibold tabular-nums">
-              {formatPercent(report.avg_confidence, 0)}
+              {(report.avg_confidence * 100).toFixed(0)}%
             </p>
             <p className="mt-0.5 text-meta text-muted-foreground">
               em {report.total_skills} skill(s)

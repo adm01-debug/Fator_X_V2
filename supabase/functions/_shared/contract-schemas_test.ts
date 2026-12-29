@@ -286,8 +286,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: A2AServerContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { message: { parts: [{ type: 'text', text: 'ola' }] } },
-      v2: { message: { parts: [{ type: 'text', text: 'ola' }] } },
+      v1: {'message': {'parts': [{'type': 'text', 'text': 'ola'}]}},
+      v2: {'message': {'parts': [{'type': 'text', 'text': 'ola'}]}},
     },
   },
   {
@@ -295,8 +295,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: AgentConversationalBuilderContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { messages: [{ role: 'user', content: 'quero um agente de suporte' }] },
-      v2: { messages: [{ role: 'user', content: 'quero um agente de suporte' }] },
+      v1: {'messages': [{'role': 'user', 'content': 'quero um agente de suporte'}]},
+      v2: {'messages': [{'role': 'user', 'content': 'quero um agente de suporte'}]},
     },
   },
   {
@@ -304,14 +304,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: AgentEvalRunnerContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: {
-        dataset_id: '3f1a6c2e-9b4d-4f1a-8c7e-2d5b6a9f0e11',
-        agent_id: '7c9e4b1a-2f3d-4a5b-9c8d-1e2f3a4b5c6d',
-      },
-      v2: {
-        dataset_id: '3f1a6c2e-9b4d-4f1a-8c7e-2d5b6a9f0e11',
-        agent_id: '7c9e4b1a-2f3d-4a5b-9c8d-1e2f3a4b5c6d',
-      },
+      v1: {'dataset_id': '3f1a6c2e-9b4d-4f1a-8c7e-2d5b6a9f0e11', 'agent_id': '7c9e4b1a-2f3d-4a5b-9c8d-1e2f3a4b5c6d'},
+      v2: {'dataset_id': '3f1a6c2e-9b4d-4f1a-8c7e-2d5b6a9f0e11', 'agent_id': '7c9e4b1a-2f3d-4a5b-9c8d-1e2f3a4b5c6d'},
     },
   },
   {
@@ -319,18 +313,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: AgentInvokeContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: {
-        agente: 'suporte-comercial',
-        colaborador: 'ana@example.com',
-        sistema_origem: 'zapp-web',
-        mensagem: 'resume o pedido 1234',
-      },
-      v2: {
-        agente: 'suporte-comercial',
-        colaborador: 'ana@example.com',
-        sistema_origem: 'zapp-web',
-        mensagem: 'resume o pedido 1234',
-      },
+      v1: {'agente': 'suporte-comercial', 'colaborador': 'ana@example.com', 'sistema_origem': 'zapp-web', 'mensagem': 'resume o pedido 1234'},
+      v2: {'agente': 'suporte-comercial', 'colaborador': 'ana@example.com', 'sistema_origem': 'zapp-web', 'mensagem': 'resume o pedido 1234'},
     },
   },
   {
@@ -338,8 +322,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: AutomationPipelineContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { rule_id: '8a2b4c6d-1e3f-4a5b-8c9d-0e1f2a3b4c5d' },
-      v2: { rule_id: '8a2b4c6d-1e3f-4a5b-8c9d-0e1f2a3b4c5d' },
+      v1: {'rule_id': '8a2b4c6d-1e3f-4a5b-8c9d-0e1f2a3b4c5d'},
+      v2: {'rule_id': '8a2b4c6d-1e3f-4a5b-8c9d-0e1f2a3b4c5d'},
     },
   },
   {
@@ -347,8 +331,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: BrowserAgentRunContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { goal: 'abrir o painel e ler o status', start_url: 'https://example.com/painel' },
-      v2: { goal: 'abrir o painel e ler o status', start_url: 'https://example.com/painel' },
+      v1: {'goal': 'abrir o painel e ler o status', 'start_url': 'https://example.com/painel'},
+      v2: {'goal': 'abrir o painel e ler o status', 'start_url': 'https://example.com/painel'},
     },
   },
   {
@@ -356,8 +340,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: BrowserSessionCancelContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { session_id: '2d4f6a8b-0c1e-4d3f-9a5b-6c7d8e9f0a1b' },
-      v2: { session_id: '2d4f6a8b-0c1e-4d3f-9a5b-6c7d8e9f0a1b' },
+      v1: {'session_id': '2d4f6a8b-0c1e-4d3f-9a5b-6c7d8e9f0a1b'},
+      v2: {'session_id': '2d4f6a8b-0c1e-4d3f-9a5b-6c7d8e9f0a1b'},
     },
   },
   {
@@ -365,8 +349,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: CerebroQueryContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { query: 'quantos agentes temos' },
-      v2: { query: 'quantos agentes temos' },
+      v1: {'query': 'quantos agentes temos'},
+      v2: {'query': 'quantos agentes temos'},
     },
   },
   {
@@ -374,8 +358,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: CodeInterpreterExecuteContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { runtime: 'python', code: 'print(1)' },
-      v2: { runtime: 'python', code: 'print(1)' },
+      v1: {'runtime': 'python', 'code': 'print(1)'},
+      v2: {'runtime': 'python', 'code': 'print(1)'},
     },
   },
   {
@@ -383,8 +367,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: ComputerUseExecuteContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { goal: 'abrir o painel' },
-      v2: { goal: 'abrir o painel' },
+      v1: {'goal': 'abrir o painel'},
+      v2: {'goal': 'abrir o painel'},
     },
   },
   {
@@ -392,16 +376,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: CrmEventDispatchContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: {
-        workspace_id: '11111111-1111-4111-8111-111111111111',
-        event_type: 'deal.created',
-        entity_type: 'deal',
-      },
-      v2: {
-        workspace_id: '11111111-1111-4111-8111-111111111111',
-        event_type: 'deal.created',
-        entity_type: 'deal',
-      },
+      v1: {'workspace_id': '11111111-1111-4111-8111-111111111111', 'event_type': 'deal.created', 'entity_type': 'deal'},
+      v2: {'workspace_id': '11111111-1111-4111-8111-111111111111', 'event_type': 'deal.created', 'entity_type': 'deal'},
     },
   },
   {
@@ -409,8 +385,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: DatahubMcpServerContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { jsonrpc: '2.0', method: 'tools/list' },
-      v2: { jsonrpc: '2.0', method: 'tools/list' },
+      v1: {'jsonrpc': '2.0', 'method': 'tools/list'},
+      v2: {'jsonrpc': '2.0', 'method': 'tools/list'},
     },
   },
   {
@@ -418,8 +394,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: DatahubQueryContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { action: 'list_entities' },
-      v2: { action: 'list_entities' },
+      v1: {'action': 'list_entities'},
+      v2: {'action': 'list_entities'},
     },
   },
   {
@@ -427,8 +403,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: DrOrchestratorContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { drill_id: '11111111-1111-4111-8111-111111111111' },
-      v2: { drill_id: '11111111-1111-4111-8111-111111111111' },
+      v1: {'drill_id': '11111111-1111-4111-8111-111111111111'},
+      v2: {'drill_id': '11111111-1111-4111-8111-111111111111'},
     },
   },
   {
@@ -436,14 +412,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: EvalJudgeContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: {
-        agent_id: '11111111-1111-4111-8111-111111111111',
-        test_cases: [{ input: 'Qual o prazo de entrega?' }],
-      },
-      v2: {
-        agent_id: '11111111-1111-4111-8111-111111111111',
-        test_cases: [{ input: 'Qual o prazo de entrega?' }],
-      },
+      v1: {'agent_id': '11111111-1111-4111-8111-111111111111', 'test_cases': [{'input': 'Qual o prazo de entrega?'}]},
+      v2: {'agent_id': '11111111-1111-4111-8111-111111111111', 'test_cases': [{'input': 'Qual o prazo de entrega?'}]},
     },
   },
   {
@@ -451,8 +421,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: GeoCodeContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { action: 'health' },
-      v2: { action: 'geocode', address: 'Avenida Paulista, 1000, Sao Paulo' },
+      v1: {'action': 'health'},
+      v2: {'action': 'geocode', 'address': 'Avenida Paulista, 1000, Sao Paulo'},
     },
   },
   {
@@ -460,8 +430,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: GlobalSearchContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { query: 'agente de vendas', limit: 8 },
-      v2: { query: 'agente de vendas', limit: 8 },
+      v1: {'query': 'agente de vendas', 'limit': 8},
+      v2: {'query': 'agente de vendas', 'limit': 8},
     },
   },
   {
@@ -469,8 +439,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: GraphExecuteContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { graph_id: '22222222-2222-4222-8222-222222222222', input: 'Resuma o pedido do cliente' },
-      v2: { graph_id: '22222222-2222-4222-8222-222222222222', input: 'Resuma o pedido do cliente' },
+      v1: {'graph_id': '22222222-2222-4222-8222-222222222222', 'input': 'Resuma o pedido do cliente'},
+      v2: {'graph_id': '22222222-2222-4222-8222-222222222222', 'input': 'Resuma o pedido do cliente'},
     },
   },
   {
@@ -478,16 +448,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: HfAutotrainContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: {
-        action: 'export_traces',
-        agent_id: '33333333-3333-4333-8333-333333333333',
-        dataset_config: { source: 'traces', max_samples: 1000 },
-      },
-      v2: {
-        action: 'check_status',
-        job_id: 'fatorx/fatorx-finetune-1',
-        training_config: { repo_name: 'fatorx-finetune-1', method: 'lora', lora_rank: 16 },
-      },
+      v1: {'action': 'export_traces', 'agent_id': '33333333-3333-4333-8333-333333333333', 'dataset_config': {'source': 'traces', 'max_samples': 1000}},
+      v2: {'action': 'check_status', 'job_id': 'fatorx/fatorx-finetune-1', 'training_config': {'repo_name': 'fatorx-finetune-1', 'method': 'lora', 'lora_rank': 16}},
     },
   },
   {
@@ -495,16 +457,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: IncidentOrchestratorContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: {
-        playbook_id: '44444444-4444-4444-8444-444444444444',
-        triggered_by: 'ui',
-        trigger_event: { alert: 'latency_p95' },
-      },
-      v2: {
-        playbook_id: '44444444-4444-4444-8444-444444444444',
-        triggered_by: 'ui',
-        trigger_event: { alert: 'latency_p95' },
-      },
+      v1: {'playbook_id': '44444444-4444-4444-8444-444444444444', 'triggered_by': 'ui', 'trigger_event': {'alert': 'latency_p95'}},
+      v2: {'playbook_id': '44444444-4444-4444-8444-444444444444', 'triggered_by': 'ui', 'trigger_event': {'alert': 'latency_p95'}},
     },
   },
   {
@@ -512,8 +466,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: KbAnalyzeGapsContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { knowledge_base_id: '55555555-5555-4555-8555-555555555555' },
-      v2: { knowledge_base_id: '55555555-5555-4555-8555-555555555555' },
+      v1: {'knowledge_base_id': '55555555-5555-4555-8555-555555555555'},
+      v2: {'knowledge_base_id': '55555555-5555-4555-8555-555555555555'},
     },
   },
   {
@@ -521,8 +475,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: KbTranslateArticleContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { article_id: '11111111-1111-4111-8111-111111111111', target_language: 'pt-BR' },
-      v2: { article_id: '11111111-1111-4111-8111-111111111111', target_language: 'pt-BR' },
+      v1: {'article_id': '11111111-1111-4111-8111-111111111111', 'target_language': 'pt-BR'},
+      v2: {'article_id': '11111111-1111-4111-8111-111111111111', 'target_language': 'pt-BR'},
     },
   },
   {
@@ -530,8 +484,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: MemoryToolsContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { tool: 'memory_search', params: { query: 'reuniao de ontem' } },
-      v2: { tool: 'memory_search', params: { query: 'reuniao de ontem' } },
+      v1: {'tool': 'memory_search', 'params': {'query': 'reuniao de ontem'}},
+      v2: {'tool': 'memory_search', 'params': {'query': 'reuniao de ontem'}},
     },
   },
   {
@@ -539,8 +493,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: NotebookPodcastGenerateContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { notebook_id: '22222222-2222-4222-8222-222222222222' },
-      v2: { notebook_id: '22222222-2222-4222-8222-222222222222', voice: 'alloy' },
+      v1: {'notebook_id': '22222222-2222-4222-8222-222222222222'},
+      v2: {'notebook_id': '22222222-2222-4222-8222-222222222222', 'voice': 'alloy'},
     },
   },
   {
@@ -548,8 +502,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: NotificationSenderContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { channel: 'in_app', recipient: 'user@example.com', message: 'ola' },
-      v2: { channel: 'in_app', recipient: 'user@example.com', message: 'ola' },
+      v1: {'channel': 'in_app', 'recipient': 'user@example.com', 'message': 'ola'},
+      v2: {'channel': 'in_app', 'recipient': 'user@example.com', 'message': 'ola'},
     },
   },
   {
@@ -557,17 +511,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: OracleCouncilContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: {
-        query: 'Vale migrar o cache para Redis?',
-        members: [{ model: 'gpt-4o-mini' }, { model: 'deepseek/deepseek-chat' }],
-      },
-      v2: {
-        query: 'Vale migrar o cache para Redis?',
-        members: [
-          { model: 'gpt-4o-mini', persona: 'arquiteto' },
-          { model: 'deepseek/deepseek-chat' },
-        ],
-      },
+      v1: {'query': 'Vale migrar o cache para Redis?', 'members': [{'model': 'gpt-4o-mini'}, {'model': 'deepseek/deepseek-chat'}]},
+      v2: {'query': 'Vale migrar o cache para Redis?', 'members': [{'model': 'gpt-4o-mini', 'persona': 'arquiteto'}, {'model': 'deepseek/deepseek-chat'}]},
     },
   },
   {
@@ -575,8 +520,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: PgNetSmokeTestContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { url: 'https://httpbin.org/post', timeout_ms: 8000 },
-      v2: { url: 'https://httpbin.org/post', timeout_ms: 8000 },
+      v1: {'url': 'https://httpbin.org/post', 'timeout_ms': 8000},
+      v2: {'url': 'https://httpbin.org/post', 'timeout_ms': 8000},
     },
   },
   {
@@ -584,8 +529,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: ProductMockupContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { action: 'upscale', image_base64: 'aGVsbG8=', scale: 2 },
-      v2: { action: 'upscale', image_base64: 'aGVsbG8=', scale: 2 },
+      v1: {'action': 'upscale', 'image_base64': 'aGVsbG8=', 'scale': 2},
+      v2: {'action': 'upscale', 'image_base64': 'aGVsbG8=', 'scale': 2},
     },
   },
   {
@@ -605,8 +550,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: QuickAgentTestContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { system_prompt: 'Voce e um assistente de teste do Fator X.', user_message: 'ola' },
-      v2: { system_prompt: 'Voce e um assistente de teste do Fator X.', user_message: 'ola' },
+      v1: {'system_prompt': 'Voce e um assistente de teste do Fator X.', 'user_message': 'ola'},
+      v2: {'system_prompt': 'Voce e um assistente de teste do Fator X.', 'user_message': 'ola'},
     },
   },
   {
@@ -614,14 +559,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: RagIngestContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: {
-        document_id: '11111111-1111-4111-8111-111111111111',
-        content: 'conteudo de teste para ingestao',
-      },
-      v2: {
-        document_id: '11111111-1111-4111-8111-111111111111',
-        content: 'conteudo de teste para ingestao',
-      },
+      v1: {'document_id': '11111111-1111-4111-8111-111111111111', 'content': 'conteudo de teste para ingestao'},
+      v2: {'document_id': '11111111-1111-4111-8111-111111111111', 'content': 'conteudo de teste para ingestao'},
     },
   },
   {
@@ -629,8 +568,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: ReplayForkExecuteContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { fork_id: '22222222-2222-4222-8222-222222222222' },
-      v2: { fork_id: '22222222-2222-4222-8222-222222222222' },
+      v1: {'fork_id': '22222222-2222-4222-8222-222222222222'},
+      v2: {'fork_id': '22222222-2222-4222-8222-222222222222'},
     },
   },
   {
@@ -638,14 +577,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: SbomScannerContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: {
-        workspace_id: '33333333-3333-4333-8333-333333333333',
-        snapshot_id: '44444444-4444-4444-8444-444444444444',
-      },
-      v2: {
-        workspace_id: '33333333-3333-4333-8333-333333333333',
-        snapshot_id: '44444444-4444-4444-8444-444444444444',
-      },
+      v1: {'workspace_id': '33333333-3333-4333-8333-333333333333', 'snapshot_id': '44444444-4444-4444-8444-444444444444'},
+      v2: {'workspace_id': '33333333-3333-4333-8333-333333333333', 'snapshot_id': '44444444-4444-4444-8444-444444444444'},
     },
   },
   {
@@ -653,8 +586,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: SemanticSearchContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { query: 'teste de busca semantica' },
-      v2: { query: 'teste de busca semantica' },
+      v1: {'query': 'teste de busca semantica'},
+      v2: {'query': 'teste de busca semantica'},
     },
   },
   {
@@ -662,8 +595,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: SkillClassifyLlmContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { skill_id: 'skill-de-teste', name: 'Skill de teste' },
-      v2: { skill_id: 'skill-de-teste', name: 'Skill de teste' },
+      v1: {'skill_id': 'skill-de-teste', 'name': 'Skill de teste'},
+      v2: {'skill_id': 'skill-de-teste', 'name': 'Skill de teste'},
     },
   },
   {
@@ -671,8 +604,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: SkillDescribeLlmContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { skill_id: 'skill-abc', name: 'Resumo de contrato' },
-      v2: { skill_id: 'skill-abc', name: 'Resumo de contrato' },
+      v1: {'skill_id': 'skill-abc', 'name': 'Resumo de contrato'},
+      v2: {'skill_id': 'skill-abc', 'name': 'Resumo de contrato'},
     },
   },
   {
@@ -680,22 +613,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: SlackAlertDispatcherContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: {
-        alert: {
-          workspace_id: '11111111-1111-4111-8111-111111111111',
-          category: 'security',
-          severity: 'high',
-          title: 'Teste de alerta',
-        },
-      },
-      v2: {
-        alert: {
-          workspace_id: '11111111-1111-4111-8111-111111111111',
-          category: 'security',
-          severity: 'high',
-          title: 'Teste de alerta',
-        },
-      },
+      v1: {'alert': {'workspace_id': '11111111-1111-4111-8111-111111111111', 'category': 'security', 'severity': 'high', 'title': 'Teste de alerta'}},
+      v2: {'alert': {'workspace_id': '11111111-1111-4111-8111-111111111111', 'category': 'security', 'severity': 'high', 'title': 'Teste de alerta'}},
     },
   },
   {
@@ -703,8 +622,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: SlackDlqDiscardContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { workspace_id: '11111111-1111-4111-8111-111111111111' },
-      v2: { workspace_id: '11111111-1111-4111-8111-111111111111' },
+      v1: {'workspace_id': '11111111-1111-4111-8111-111111111111'},
+      v2: {'workspace_id': '11111111-1111-4111-8111-111111111111'},
     },
   },
   {
@@ -712,8 +631,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: SlackRagSyncContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { workspace_id: '11111111-1111-4111-8111-111111111111' },
-      v2: { workspace_id: '11111111-1111-4111-8111-111111111111' },
+      v1: {'workspace_id': '11111111-1111-4111-8111-111111111111'},
+      v2: {'workspace_id': '11111111-1111-4111-8111-111111111111'},
     },
   },
   {
@@ -721,8 +640,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: SlackVerifyConnectionContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { workspace_id: '11111111-1111-4111-8111-111111111111' },
-      v2: { workspace_id: '11111111-1111-4111-8111-111111111111' },
+      v1: {'workspace_id': '11111111-1111-4111-8111-111111111111'},
+      v2: {'workspace_id': '11111111-1111-4111-8111-111111111111'},
     },
   },
   {
@@ -730,8 +649,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: SmolagentRuntimeContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { action: 'list_tools' },
-      v2: { action: 'list_tools' },
+      v1: {'action': 'list_tools'},
+      v2: {'action': 'list_tools'},
     },
   },
   {
@@ -749,8 +668,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: ValidateAccessContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { workspace_id: '11111111-1111-4111-8111-111111111111' },
-      v2: { workspace_id: '11111111-1111-4111-8111-111111111111' },
+      v1: {'workspace_id': '11111111-1111-4111-8111-111111111111'},
+      v2: {'workspace_id': '11111111-1111-4111-8111-111111111111'},
     },
   },
   {
@@ -758,8 +677,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: VisualSearchContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { image: 'data:image/jpeg;base64,AAAA', hint: 'caneca azul', top_k: 10 },
-      v2: { image: 'data:image/jpeg;base64,AAAA', hint: 'caneca azul', top_k: 10 },
+      v1: {'image': 'data:image/jpeg;base64,AAAA', 'hint': 'caneca azul', 'top_k': 10},
+      v2: {'image': 'data:image/jpeg;base64,AAAA', 'hint': 'caneca azul', 'top_k': 10},
     },
   },
   {
@@ -767,8 +686,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: VoiceSessionContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { action: 'start', agent_id: null },
-      v2: { action: 'start', agent_id: null },
+      v1: {'action': 'start', 'agent_id': null},
+      v2: {'action': 'start', 'agent_id': null},
     },
   },
   {
@@ -776,8 +695,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: VoiceSynthesizeContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { user_text: 'oi, tudo bem?' },
-      v2: { user_text: 'oi, tudo bem?' },
+      v1: {'user_text': 'oi, tudo bem?'},
+      v2: {'user_text': 'oi, tudo bem?'},
     },
   },
   {
@@ -785,8 +704,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: VoiceTranscribeContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { audio_base64: 'AAAA' },
-      v2: { audio_base64: 'AAAA', mime_type: 'audio/webm' },
+      v1: {'audio_base64': 'AAAA'},
+      v2: {'audio_base64': 'AAAA', 'mime_type': 'audio/webm'},
     },
   },
   {
@@ -794,8 +713,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: WhatsAppOutboundContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { to: '+5511999999999' },
-      v2: { to: '+5511999999999', text: 'oi' },
+      v1: {'to': '+5511999999999'},
+      v2: {'to': '+5511999999999', 'text': 'oi'},
     },
   },
   {
@@ -803,8 +722,8 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: WorkflowEngineV2Contracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: { workflow_id: '11111111-1111-4111-8111-111111111111' },
-      v2: { workflow_id: '11111111-1111-4111-8111-111111111111', input: 'executa' },
+      v1: {'workflow_id': '11111111-1111-4111-8111-111111111111'},
+      v2: {'workflow_id': '11111111-1111-4111-8111-111111111111', 'input': 'executa'},
     },
   },
 ];

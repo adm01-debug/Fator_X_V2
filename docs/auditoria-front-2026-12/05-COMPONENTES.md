@@ -189,7 +189,7 @@ sem passar por service: o `insert` monta o payload sem `workspace_id` e a policy
 
 **Defeito.** `magicIdea.split(' ')` sobre texto com espaço inicial ou duplo produz string vazia, e `w[0].toUpperCase()` lança TypeError. O throw acontece dentro da async `handleMagicCreate`, depois do `setIsGeneratingMagic(true)` e antes do `setIsGeneratingMagic(false)` da linha 256 — não há try/catch, então o estado de carregamento nunca é desfeito.
 
-**O que o usuário vê.** Tela: Agentes > Criação de Agente > card 'Geração Mágica'. O usuário digita ' agente de suporte' (espaço antes) ou 'agente de suporte' (dois espaços) e clica na varinha: o botão vira spinner e fica girando e desabilitado indefinidamente. Só sai recarregando a página. Verificado em node: TypeError 'Cannot read properties of undefined (reading toUpperCase)'.
+**O que o usuário vê.** Tela: Agentes > Criação de Agente > card 'Geração Mágica'. O usuário digita ' agente de suporte' (espaço antes) ou 'agente  de suporte' (dois espaços) e clica na varinha: o botão vira spinner e fica girando e desabilitado indefinidamente. Só sai recarregando a página. Verificado em node: TypeError 'Cannot read properties of undefined (reading toUpperCase)'.
 
 **Evidência.** CreateAgentWizard.tsx:219-224 `magicIdea.split(' ').slice(0, 3).map((w) => w[0].toUpperCase() + w.slice(1))` · :166 `if (!magicIdea.trim()) return;` (valida só vazio, usa `magicIdea` cru depois) · :170-171 `setIsGeneratingMagic(true)` ... :256 `setIsGeneratingMagic(false)` sem try/finally
 
@@ -443,7 +443,7 @@ sem passar por service: o `insert` monta o payload sem `workspace_id` e a policy
 
 **O que o usuário vê.** Tela: página do Oráculo (`/oracle`). O usuário envia a consulta; assim que chega o primeiro `member_response` o painel aparece mostrando "undefined%" em Confiança e em Consenso, pintados de vermelho (`undefined >= 80` é falso, cai no `text-nexus-rose`), e a aba Síntese em branco. Se nesse intervalo o usuário clicar em "Matriz" (os quatro botões já estão clicáveis), `results.consensus_points` é indefinido, cai no ramo do `else` e `results.final_response.match(...)` lança TypeError — a tela de resultados some. O mesmo vale ao reexecutar um item do histórico (`replayEntry`), que leva ~4s publicando parciais.
 
-**Evidência.** src/components/oracle/OracleResultsPanel.tsx:19 `if (!results) return null;`; :65 `v: \`${results.confidence_score}%\``; :169 `results.final_response.match(/## Pontos de Consenso[\s\S]*?(?=##|$)/)?.[0]`. Do outro lado: src/stores/oracleStore.ts:209-212 `tempResults.stage1_results.push(data); set({ results: { ...tempResults } as unknown as OracleResult });`com`tempResults`declarado em :208-211 só com`stage1_results`e`metrics`; e src/stores/oracleStore.ts:121-127 (replay) `const results: Record<string, unknown> & { stage1_results: unknown[]; metrics: unknown } = { stage1_results: [], metrics: entry.metrics };`. Montagem: src/pages/OraclePage.tsx:115 `{store.results && <OracleResultsPanel />}`.
+**Evidência.** src/components/oracle/OracleResultsPanel.tsx:19 `if (!results) return null;`; :65 `v: \`${results.confidence_score}%\``; :169 `results.final_response.match(/## Pontos de Consenso[\s\S]*?(?=##|$)/)?.[0]`. Do outro lado: src/stores/oracleStore.ts:209-212 `tempResults.stage1_results.push(data); set({ results: { ...tempResults } as unknown as OracleResult });` com `tempResults` declarado em :208-211 só com `stage1_results` e `metrics`; e src/stores/oracleStore.ts:121-127 (replay) `const results: Record<string, unknown> & { stage1_results: unknown[]; metrics: unknown } = { stage1_results: [], metrics: entry.metrics };`. Montagem: src/pages/OraclePage.tsx:115 `{store.results && <OracleResultsPanel />}`.
 
 **Correção.** Trocar a guarda por `if (!results?.final_response) return null;` (ou separar `partialResults` de `results` no store) e só montar o painel completo com o evento `final`; enquanto isso, mostrar apenas o progresso por membro.
 
@@ -727,7 +727,7 @@ sem passar por service: o `insert` monta o payload sem `workspace_id` e a policy
 
 **Correção.** Ou retomar de fato do checkpoint escolhido (passar checkpointId para o serviço) ou desabilitar o botão Replay quando `execution.status` não for running/paused, com rótulo explicando por quê.
 
-**Refutador.** Confirmado nos três pontos. WorkflowTimeTravelPanel.tsx:267-274 `const cp = await getCheckpoint(checkpointId); await recoverExecution(executionId); onResumeFrom?.(cp);`. workflowCheckpointService.ts:377-391: `if (execution.status !== 'running' && execution.status !== 'paused') throw new Error(\`Cannot recover execution in status: ${execution.status}\`)`e depois`const lastCheckpoint = await getLastCheckpoint(executionId)`— o checkpointId escolhido não entra no serviço. Conferi a objeção de "cenário que a UI não permite": o botão Replay é renderizado para qualquer entry selecionada (:654`{isSelected && (`... :670-693), sem gate por status da execução. O erro aparece na faixa de :479-482 (em inglês, texto do`throw`). WorkflowRunsHistory.tsx:88-93 monta o painel só com `executionId`e`onForkCreated`, sem `onResumeFrom`, e é montado em WorkflowsPage.tsx:444-446 (aba runs).
+**Refutador.** Confirmado nos três pontos. WorkflowTimeTravelPanel.tsx:267-274 `const cp = await getCheckpoint(checkpointId); await recoverExecution(executionId); onResumeFrom?.(cp);`. workflowCheckpointService.ts:377-391: `if (execution.status !== 'running' && execution.status !== 'paused') throw new Error(\`Cannot recover execution in status: ${execution.status}\`)` e depois `const lastCheckpoint = await getLastCheckpoint(executionId)` — o checkpointId escolhido não entra no serviço. Conferi a objeção de "cenário que a UI não permite": o botão Replay é renderizado para qualquer entry selecionada (:654 `{isSelected && (` ... :670-693), sem gate por status da execução. O erro aparece na faixa de :479-482 (em inglês, texto do `throw`). WorkflowRunsHistory.tsx:88-93 monta o painel só com `executionId` e `onForkCreated`, sem `onResumeFrom`, e é montado em WorkflowsPage.tsx:444-446 (aba runs).
 
 ### Cofre de credenciais: insert sem workspace_id/user_id — a RLS barra TODA criação
 
@@ -1061,7 +1061,7 @@ sem passar por service: o `insert` monta o payload sem `workspace_id` e a policy
 
 **O que o usuário vê.** Agent Builder → módulo de testes → "Executar Testes". O toast anuncia "Testes concluídos: 100% aprovados (3/3)" enquanto logo abaixo a lista mostra "Resultados: 0/3 aprovados" com três X vermelhos e Output vazio; o operador não sabe qual acreditar e um agente quebrado passa como aprovado.
 
-**Evidência.** src/components/agent-builder/modules/TestExecutionPanel.tsx:46 `passed: r.status === 'success' && (!r.expected || (r.actual ?? '').toLowerCase().includes(r.expected.toLowerCase().substring(0, 100)))` e :51-52 `const passRate = data?.pass_rate ?? ...; toast.success(\`Testes concluídos: ${passRate}% aprovados...\`)`vs :72`Resultados: {results.filter((r) => r.passed).length}/{results.length} aprovados`. Outro lado — supabase/functions/test-runner/index.ts:105-131 (fetch sem `if (!resp.ok)`, `actual: data.content || ''`, `status: 'success'`) e :148 `const passed = results.filter((r) => r.status === 'success').length`.
+**Evidência.** src/components/agent-builder/modules/TestExecutionPanel.tsx:46 `passed: r.status === 'success' && (!r.expected || (r.actual ?? '').toLowerCase().includes(r.expected.toLowerCase().substring(0, 100)))` e :51-52 `const passRate = data?.pass_rate ?? ...; toast.success(\`Testes concluídos: ${passRate}% aprovados...\`)` vs :72 `Resultados: {results.filter((r) => r.passed).length}/{results.length} aprovados`. Outro lado — supabase/functions/test-runner/index.ts:105-131 (fetch sem `if (!resp.ok)`, `actual: data.content || ''`, `status: 'success'`) e :148 `const passed = results.filter((r) => r.status === 'success').length`.
 
 **Correção.** Usar um único critério de aprovação (o do servidor, que precisa checar `resp.ok` e o corpo da llm-gateway) e exibir o mesmo número no toast e na lista.
 
@@ -1135,7 +1135,7 @@ sem passar por service: o `insert` monta o payload sem `workspace_id` e a policy
 
 **Correção.** Rotular o bloco de traces como "ultimos 200 traces" (ou expor o count exato de agent_traces e sinalizar o corte, como ja e feito para o uso).
 
-**Refutador.** Confirmado linha a linha. AgentRichMetrics.tsx:51 `queryFn: () => getAgentDetailTraces(agentId, 200)`; o subtitulo do card de custo soma agent_usage da janela de `days` (default 14, linha 30): AgentRichMetrics.tsx:125 `subtitle={\`${formatNumber(totals.totalTokens)} tokens\`}`alimentado por totals.totalTokens =`daily.reduce((s,d) => s + d.tokens, 0)`(linha 65). O segundo numero vem so dos 200 traces: AgentRichMetrics.tsx:249-250 "Tokens totais" com`{formatNumber(slo.totalTokens)}`, e slo.totalTokens = `traces.reduce((s,t) => s + Number(t.tokens_used ?? 0), 0)` (agentMetricsHelpers.ts:72). O unico aviso de corte da tela cobre so o agent_usage: AgentRichMetrics.tsx:94-97 (`usoTruncado`, definido na linha 36). O mesmo recorte de 200 alimenta p95 (linha 136), taxa de sucesso (141) e custo medio/req (246), tambem sem sinalizacao.
+**Refutador.** Confirmado linha a linha. AgentRichMetrics.tsx:51 `queryFn: () => getAgentDetailTraces(agentId, 200)`; o subtitulo do card de custo soma agent_usage da janela de `days` (default 14, linha 30): AgentRichMetrics.tsx:125 `subtitle={\`${formatNumber(totals.totalTokens)} tokens\`}` alimentado por totals.totalTokens = `daily.reduce((s,d) => s + d.tokens, 0)` (linha 65). O segundo numero vem so dos 200 traces: AgentRichMetrics.tsx:249-250 "Tokens totais" com `{formatNumber(slo.totalTokens)}`, e slo.totalTokens = `traces.reduce((s,t) => s + Number(t.tokens_used ?? 0), 0)` (agentMetricsHelpers.ts:72). O unico aviso de corte da tela cobre so o agent_usage: AgentRichMetrics.tsx:94-97 (`usoTruncado`, definido na linha 36). O mesmo recorte de 200 alimenta p95 (linha 136), taxa de sucesso (141) e custo medio/req (246), tambem sem sinalizacao.
 
 ### Drill-down do dia mostra dia zerado quando a consulta falha, e o estado de erro é código morto
 
@@ -1499,7 +1499,7 @@ sem passar por service: o `insert` monta o payload sem `workspace_id` e a policy
 
 **Correção.** Tratar `updated_count === 0` como erro (toast.error e manter o diálogo aberto) e só então fechar/recarregar.
 
-**Refutador.** Confirmado nos dois lados. BulkEditDialog.tsx:79 `toast.success(\`${result?.updated_count ?? selectedRecords.length} registros atualizados\`)`—`??`só cobre null/undefined, então updated_count 0 passa como 0 e o toast fica verde, seguido de handleClose() e onSuccess() nas linhas 80-81. Edge: supabase/functions/datahub-query/index.ts:947 devolve`{ success: true, updated_count: updated?.length ?? 0, records: updated }`com status 200 quando o`.in(id_column, record_ids)` casa 0 linhas (sem erro do Postgres). Tem consumidor: DataBrowser.tsx:482.
+**Refutador.** Confirmado nos dois lados. BulkEditDialog.tsx:79 `toast.success(\`${result?.updated_count ?? selectedRecords.length} registros atualizados\`)` — `??` só cobre null/undefined, então updated_count 0 passa como 0 e o toast fica verde, seguido de handleClose() e onSuccess() nas linhas 80-81. Edge: supabase/functions/datahub-query/index.ts:947 devolve `{ success: true, updated_count: updated?.length ?? 0, records: updated }` com status 200 quando o `.in(id_column, record_ids)` casa 0 linhas (sem erro do Postgres). Tem consumidor: DataBrowser.tsx:482.
 
 ### Erro na busca do DataHub mantém a página anterior e o total antigo na tela
 
@@ -1793,7 +1793,7 @@ sem passar por service: o `insert` monta o payload sem `workspace_id` e a policy
 
 **Correção.** Na edge, verificar `searchResp.ok` e propagar o erro; no componente, só usar `toast.success` quando o payload trouxer resultado válido.
 
-**Refutador.** Confirmado nos dois lados. supabase/functions/visual-search/index.ts:191-214: `fetchWithTimeout(.../semantic-search)`, `const searchData = await searchResp.json()` e retorno 200 com `results: searchData?.results ?? []`, `total: searchData?.total ?? 0` — não há `if (!searchResp.ok)`. VisualSearchButton.tsx:52-54 `toast.success(\`${response.total} resultado(s) encontrado(s)\`)`; searchService.ts:57-71 só lança quando `functions.invoke`devolve erro, o que não ocorre num 200. Consumidor existe: src/pages/SearchPage.tsx:86`<VisualSearchButton onResults={handleVisual} topK={15} />`. Vale para resposta de erro em JSON (401/500 com corpo JSON); corpo não-JSON cai no catch da edge e vira 500, aí o toast é de erro.
+**Refutador.** Confirmado nos dois lados. supabase/functions/visual-search/index.ts:191-214: `fetchWithTimeout(.../semantic-search)`, `const searchData = await searchResp.json()` e retorno 200 com `results: searchData?.results ?? []`, `total: searchData?.total ?? 0` — não há `if (!searchResp.ok)`. VisualSearchButton.tsx:52-54 `toast.success(\`${response.total} resultado(s) encontrado(s)\`)`; searchService.ts:57-71 só lança quando `functions.invoke` devolve erro, o que não ocorre num 200. Consumidor existe: src/pages/SearchPage.tsx:86 `<VisualSearchButton onResults={handleVisual} topK={15} />`. Vale para resposta de erro em JSON (401/500 com corpo JSON); corpo não-JSON cai no catch da edge e vira 500, aí o toast é de erro.
 
 ### Trilha de auditoria lê colunas que a view não tem: CSV de "prova" sai com "undefined" e "{}" em toda linha
 
@@ -2121,7 +2121,7 @@ sem passar por service: o `insert` monta o payload sem `workspace_id` e a policy
 
 `src/components/super-cerebro/notebook/AdvancedSearchPanel.tsx:43`
 
-**Defeito.** O chip de exemplo gera a consulta `-tag:*`, mas o avaliador da DSL trata o valor como substring literal: note.tags.some(t => fold(t).includes('_')). Nenhuma tag contém '_', logo o filtro é sempre falso e, por estar negado, passa para todas as notas. O resultado é o oposto do rótulo.
+**Defeito.** O chip de exemplo gera a consulta `-tag:*`, mas o avaliador da DSL trata o valor como substring literal: note.tags.some(t => fold(t).includes('*')). Nenhuma tag contém '*', logo o filtro é sempre falso e, por estar negado, passa para todas as notas. O resultado é o oposto do rótulo.
 
 **O que o usuário vê.** Super Cérebro → Busca avançada → clique em 'Sem tags': a lista traz todas as notas do workspace, com tags e tudo, e o contador diz 'N resultado(s)'. O usuário conclui que nenhuma nota está classificada.
 
@@ -2129,7 +2129,7 @@ sem passar por service: o `insert` monta o payload sem `workspace_id` e a policy
 
 **Correção.** Tratar '*' como 'existe qualquer valor' em evalFilter (`if (v === '*') return note.tags.length > 0;`) ou trocar o exemplo por uma consulta que a DSL realmente suporte.
 
-**Refutador.** Rastreei os três pontos. Parse: searchDsl.ts:41 TOKEN_RE casa `-tag:*` → :51-52 negated=true, key='tag'; :72 cmpMatch de '_' devolve group1 undefined e group2='_', logo value='_'. Avaliação: searchDsl.ts:143-144 `case "tag": return note.tags.some((t) => foldForSearch(t).includes(v))`; conferi normalize.ts:19-21 — `foldForSearch` é só stripDiacritics + toLowerCase + trim, NÃO remove '_', então v='_' e includes('_') é falso para toda tag real. searchDsl.ts:135 `if (f.negated ? ok : !ok) return false;` com ok=false e negated=true ⇒ a nota passa, inclusive com tags. Chip confirmado em AdvancedSearchPanel.tsx:43 `{ label: 'Sem tags', q: '-tag:*' }` e o resultado é `notes.filter((n) => matchNote(n, parsed))` (:91). Duas correções ao achado: a lista corta em 200 (`matched.slice(0, 200)`, :93), e isto já consta em docs/auditoria-front-2026-12/04-CAMADA-DE-DADOS.md:1062-1066.
+**Refutador.** Rastreei os três pontos. Parse: searchDsl.ts:41 TOKEN_RE casa `-tag:*` → :51-52 negated=true, key='tag'; :72 cmpMatch de '*' devolve group1 undefined e group2='*', logo value='*'. Avaliação: searchDsl.ts:143-144 `case "tag": return note.tags.some((t) => foldForSearch(t).includes(v))`; conferi normalize.ts:19-21 — `foldForSearch` é só stripDiacritics + toLowerCase + trim, NÃO remove '*', então v='*' e includes('*') é falso para toda tag real. searchDsl.ts:135 `if (f.negated ? ok : !ok) return false;` com ok=false e negated=true ⇒ a nota passa, inclusive com tags. Chip confirmado em AdvancedSearchPanel.tsx:43 `{ label: 'Sem tags', q: '-tag:*' }` e o resultado é `notes.filter((n) => matchNote(n, parsed))` (:91). Duas correções ao achado: a lista corta em 200 (`matched.slice(0, 200)`, :93), e isto já consta em docs/auditoria-front-2026-12/04-CAMADA-DE-DADOS.md:1062-1066.
 
 ### Falha de leitura das notas vira "Nenhuma linha corresponde aos filtros" no painel Bases
 
@@ -2617,7 +2617,7 @@ sem passar por service: o `insert` monta o payload sem `workspace_id` e a policy
 
 **O que o usuário vê.** Prompt do agente contém um separador (ex.: 'Responda no formato: campo | valor'). O usuário clica 'Copiar resumo' e cola no Notion/GitHub antes de confirmar o rollback: a linha daquele campo aparece desalinhada, com o texto espalhado em colunas extras, e o par antes/depois fica ilegível justamente na mudança que ele precisava revisar. Tela: diálogo de restauração de versão do agente (src/components/agents/detail/, consumidor de RestoreSummaryShare).
 
-**Evidência.** src/components/agents/detail/RestoreSummaryShare.tsx:106-116 `lines.push('| Campo | Antes | Depois |'); ... lines.push(\`| ${KIND_LABEL[c.kind]} **${c.label}** | ${trunc(c.before)} | ${trunc(c.after)} |\`)`; `trunc`em :41-46 só faz`s.replace(/\s+/g, ' ')`e corta em 80 chars — nenhum escape de`|`.
+**Evidência.** src/components/agents/detail/RestoreSummaryShare.tsx:106-116 `lines.push('| Campo | Antes | Depois |'); ... lines.push(\`| ${KIND_LABEL[c.kind]} **${c.label}** | ${trunc(c.before)} | ${trunc(c.after)} |\`)`; `trunc` em :41-46 só faz `s.replace(/\s+/g, ' ')` e corta em 80 chars — nenhum escape de `|`.
 
 **Correção.** Escapar o pipe em `trunc` (`oneLine.replace(/\|/g, '\\|')`) antes de montar a linha da tabela.
 
@@ -3415,7 +3415,7 @@ sem passar por service: o `insert` monta o payload sem `workspace_id` e a policy
 
 **O que o usuário vê.** Tela: `/skills` (`SkillLibraryPage.tsx:102`), card "Marketplace" do bloco "Pipeline da biblioteca". Hoje o defeito é latente: `select count(*) from skill_registry where is_public=true` → 72, e `... and install_count>0` → 0, então o número exibido é 0 e está correto. Passa a mentir assim que o catálogo cruzar 1000 skills públicas com instalação, e o card continuará dizendo "instalações" com a mesma cara de total exato dos demais (que usam contagem exata).
 
-**Evidência.** src/components/skills/SkillPipelineFlow.tsx:68 `metric: \`${n(o?.installs)} instalações\`,`. Do outro lado: src/services/skillLibraryService.ts:102-114 `supabaseExternal.from('skill_registry').select('install_count').eq('is_public', true).gt('install_count', 0).limit(1000)`seguido de`reduce`— contra o comentário da própria interface em :34-35 ("Soma de instalações reportadas pelo catálogo") e contra`countSkills`(:48-54), que usa`count: 'exact', head: true`.
+**Evidência.** src/components/skills/SkillPipelineFlow.tsx:68 `metric: \`${n(o?.installs)} instalações\`,`. Do outro lado: src/services/skillLibraryService.ts:102-114 `supabaseExternal.from('skill_registry').select('install_count').eq('is_public', true).gt('install_count', 0).limit(1000)` seguido de `reduce` — contra o comentário da própria interface em :34-35 ("Soma de instalações reportadas pelo catálogo") e contra `countSkills` (:48-54), que usa `count: 'exact', head: true`.
 
 **Correção.** Somar no banco (RPC/`sum(install_count)` via view) ou paginar até o fim; enquanto isso, marcar o número como parcial quando a página volta cheia (1000 linhas).
 
@@ -3457,7 +3457,7 @@ sem passar por service: o `insert` monta o payload sem `workspace_id` e a policy
 
 **O que o usuário vê.** Super Cérebro › Brain Sandbox: com o LLM gateway fora, o usuário vê um toast verde "Comparação completa em todos os modos" sobre cinco cards de erro, cada um reportando custo $0.000000 e 0 chars como se fossem medições.
 
-**Evidência.** BrainSandboxTab.tsx:90-98 `catch (e) { collected.push({ mode, response: \`[ERRO] ...\`, context_size: 0, cost: 0 }); }`· :100-101`setIsRunningAll(false); toast.success('Comparação completa em todos os modos');`.
+**Evidência.** BrainSandboxTab.tsx:90-98 `catch (e) { collected.push({ mode, response: \`[ERRO] ...\`, context_size: 0, cost: 0 }); }` · :100-101 `setIsRunningAll(false); toast.success('Comparação completa em todos os modos');`.
 
 **Correção.** Contar os modos bem-sucedidos e usar toast.warning/error quando houver falha, como em OracleComparisonPanel.tsx:137-142.
 
@@ -3541,7 +3541,7 @@ sem passar por service: o `insert` monta o payload sem `workspace_id` e a policy
 
 **O que o usuário vê.** Em Super Cérebro → aba Temporal (src/pages/SuperCerebroPage.tsx:237), todos os eventos recentes aparecem com "100%" em destaque âmbar; o usuário interpreta como relevância calculada da memória. O conteúdo ainda sai como JSON cru (`${e.type}: ${JSON.stringify(e.info)}`).
 
-**Evidência.** src/components/super-cerebro/TemporalGraphTab.tsx:109-117 `return enhanced.timeline.map((e) => ({ ..., content: \`${e.type}: ${JSON.stringify(e.info)}\`, relevance_score: 1.0 }))`e :275-279`{relevance != null && (<span ...>{(relevance * 100).toFixed(0)}%</span>)}`.
+**Evidência.** src/components/super-cerebro/TemporalGraphTab.tsx:109-117 `return enhanced.timeline.map((e) => ({ ..., content: \`${e.type}: ${JSON.stringify(e.info)}\`, relevance_score: 1.0 }))` e :275-279 `{relevance != null && (<span ...>{(relevance * 100).toFixed(0)}%</span>)}`.
 
 **Correção.** Não preencher `relevance_score` quando a edge function não devolve o campo — deixar undefined para o badge sumir.
 
@@ -3742,3 +3742,4 @@ sem passar por service: o `insert` monta o payload sem `workspace_id` e a policy
 **Correção.** Trocar as contagens por agregação no banco (`select('*', { count: 'exact', head: true })` por status, e `min(created_at)` dos pendentes via RPC/view), ou, para o campo 'Mais antigo', ordenar ascendente — não somar um recorte de 200 linhas e rotulá-lo de total.
 
 **Refutador.** Contradição real e verificada: src/services/skillObservabilityService.ts:70-76 tem o comentário 'Sem filtro de data: pendentes antigos são exatamente o que o painel precisa enxergar' seguido de `.order('created_at', { ascending: false }).limit(ROW_LIMIT)` com `ROW_LIMIT = 200` (:37) — DESC + limit esconde justamente os antigos; src/lib/skills/observability.ts:215-263 deriva `pending`, `stalePending` e `oldestPendingDays` só das linhas recebidas; exibição em src/components/skills/SkillObservabilityPanel.tsx:119-130 ('Pendentes', 'Mais antigo', 'parado(s) > N d'). Rebaixo para baixo: `skill_reclassification_reviews` tem 0 linhas em produção, então o engano só aparece acima de 200 revisões — nenhum efeito observável hoje.
+
