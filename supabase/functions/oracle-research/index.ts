@@ -446,6 +446,7 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
       iterations: steps.length,
       sources: [...new Set(allSources)],
       total_tokens: totalTokens,
+      total_cost_usd: totalCost,
       latency_ms: totalLatency,
       depth,
       strategy,

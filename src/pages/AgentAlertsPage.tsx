@@ -246,7 +246,11 @@ export default function AgentAlertsPage() {
                   Não foi possível carregar as regras: {erroLeitura}
                 </p>
               ) : carregando ? (
-                <p role="status" className="p-4 text-body-sm text-muted-foreground">
+                <p
+                  role="status"
+                  aria-label="Carregando regras"
+                  className="p-4 text-body-sm text-muted-foreground"
+                >
                   Carregando regras
                 </p>
               ) : (

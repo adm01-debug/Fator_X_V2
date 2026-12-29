@@ -4,6 +4,7 @@
  */
 
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { logger } from '@/lib/logger';
 
 export interface AgentSkillDefinition {
   id: string;
@@ -180,8 +181,17 @@ export async function bulkInstallSkills(
   const skipped = requested.filter((id) => !installedSet.has(id));
 
   if (installed.length > 0) {
+    // A instalação em si já foi feita. A falha do contador precisa aparecer no
+    // log — antes ela sumia e o número de instalações ficava abaixo do real.
     await Promise.allSettled(
-      installed.map((id) => supabaseExternal.rpc('increment_skill_installs', { p_skill_id: id })),
+      installed.map(async (id) => {
+        const { error: rpcError } = await supabaseExternal.rpc('increment_skill_installs', {
+          p_skill_id: id,
+        });
+        if (rpcError) {
+          logger.warn('increment_skill_installs failed', { error: rpcError.message });
+        }
+      }),
     );
   }
   return { installed, skipped, rejected };

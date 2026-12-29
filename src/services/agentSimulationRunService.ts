@@ -27,6 +27,8 @@ export interface SimulationPersonaResult {
   summary: string;
   failed: boolean;
   error?: string;
+  /** Modelo que o gateway de fato usou — pode diferir do pedido. */
+  model?: string;
 }
 
 export const SIMULATION_PERSONAS: SimulationPersona[] = [

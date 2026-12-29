@@ -150,13 +150,25 @@ export async function invokeGuardrailsEngine(body: Record<string, unknown>) {
 }
 
 export async function invokeOracleResearch(body: Record<string, unknown>) {
+  // A edge devolve `total_cost_usd`/`total_tokens` na raiz, não em `metrics`.
+  // Lendo só `metrics` o trace saía sem custo e sem tokens.
+  const totaisRaiz = (d: unknown): { total_cost_usd?: number; total_tokens?: number } => {
+    const o = (d ?? {}) as {
+      total_cost_usd?: number;
+      total_tokens?: number;
+      metrics?: { total_cost_usd?: number; total_tokens?: number };
+    };
+    return {
+      total_cost_usd: o.total_cost_usd ?? o.metrics?.total_cost_usd,
+      total_tokens: o.total_tokens ?? o.metrics?.total_tokens,
+    };
+  };
   return tracedInvoke('oracle-research', body, {
     spanKind: 'llm',
-    extractCostUsd: (d) =>
-      (d as { metrics?: { total_cost_usd?: number } })?.metrics?.total_cost_usd,
+    extractCostUsd: (d) => totaisRaiz(d).total_cost_usd,
     extractTokens: (d) => {
-      const m = (d as { metrics?: { total_tokens?: number } })?.metrics;
-      return m?.total_tokens ? { input: m.total_tokens, output: 0 } : undefined;
+      const t = totaisRaiz(d).total_tokens;
+      return t ? { input: t, output: 0 } : undefined;
     },
   });
 }
