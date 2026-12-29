@@ -194,6 +194,7 @@ export async function getAuthUserId(req: Request): Promise<string | null> {
 /**
  * Validate an API key (header x-api-key) against public.api_keys.key_hash.
  * The hash format must match src/services/securityService.ts (createApiKey): SHA-256 hex.
+ * Chave com `expires_at` vencido é recusada; sem `expires_at` não vence.
  */
 export async function validateApiKey(
   req: Request,
@@ -206,12 +207,16 @@ export async function validateApiKey(
 
   const { data } = await supabaseAdmin
     .from('api_keys')
-    .select('workspace_id, agent_id, key_hash')
+    .select('workspace_id, agent_id, key_hash, expires_at')
     .eq('key_hash', keyHash)
     .eq('is_active', true)
     .maybeSingle();
 
   if (!data || !constantTimeEqual(keyHash, data.key_hash as string)) {
+    return { valid: false, workspaceId: null, agentId: null };
+  }
+  // Negado por padrão: data ilegível também recusa.
+  if (data.expires_at && !(Date.parse(data.expires_at as string) > Date.now())) {
     return { valid: false, workspaceId: null, agentId: null };
   }
   return { valid: true, workspaceId: data.workspace_id, agentId: data.agent_id };
