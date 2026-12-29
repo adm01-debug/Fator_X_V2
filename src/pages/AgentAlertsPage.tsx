@@ -57,6 +57,8 @@ export default function AgentAlertsPage() {
   const tracesTruncated = tracesTotal > traces.length;
 
   const [rules, setRules] = useState<AlertRule[]>([]);
+  const [carregando, setCarregando] = useState(true);
+  const [erroLeitura, setErroLeitura] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [editorOpen, setEditorOpen] = useState(false);
   const [editorInitial, setEditorInitial] = useState<AlertRule | null>(null);
@@ -65,12 +67,20 @@ export default function AgentAlertsPage() {
   useEffect(() => {
     let cancelled = false;
     setRules(alertRulesService.peek(workspaceId, agentId));
+    setCarregando(true);
+    setErroLeitura(null);
     alertRulesService
       .list(workspaceId, agentId)
       .then((rows) => { if (!cancelled) setRules(rows); })
       .catch((err: unknown) => {
-        if (!cancelled) toast.error('Não foi possível carregar as regras', { description: String(err) });
-      });
+        if (!cancelled) {
+          // Sem estado de erro a lista vazia lia como "Nenhuma regra criada".
+          const msg = err instanceof Error ? err.message : String(err);
+          setErroLeitura(msg);
+          toast.error('Não foi possível carregar as regras', { description: msg });
+        }
+      })
+      .finally(() => { if (!cancelled) setCarregando(false); });
     return () => { cancelled = true; };
   }, [agentId, workspaceId]);
 
@@ -231,16 +241,26 @@ export default function AgentAlertsPage() {
           </CardHeader>
           <CardContent className="p-0">
             <ScrollArea className="h-[640px]">
-              <AlertRulesList
-                rules={rules}
-                selectedId={selectedId}
-                triggeredIds={triggeredIds}
-                onSelect={(r) => setSelectedId(r.id)}
-                onToggle={handleToggle}
-                onEdit={openEdit}
-                onDelete={handleDelete}
-                onCreateNew={openCreate}
-              />
+              {erroLeitura ? (
+                <p role="alert" className="p-4 text-body-sm text-destructive">
+                  Não foi possível carregar as regras: {erroLeitura}
+                </p>
+              ) : carregando ? (
+                <p role="status" className="p-4 text-body-sm text-muted-foreground">
+                  Carregando regras
+                </p>
+              ) : (
+                <AlertRulesList
+                  rules={rules}
+                  selectedId={selectedId}
+                  triggeredIds={triggeredIds}
+                  onSelect={(r) => setSelectedId(r.id)}
+                  onToggle={handleToggle}
+                  onEdit={openEdit}
+                  onDelete={handleDelete}
+                  onCreateNew={openCreate}
+                />
+              )}
             </ScrollArea>
           </CardContent>
         </Card>
