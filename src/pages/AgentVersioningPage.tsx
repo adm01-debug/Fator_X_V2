@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Loader2, Plus, GitCompare, Eye, GitBranch, Link2, Check } from 'lucide-react';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { toast } from 'sonner';
+import { getDraftVersion, saveDraftVersion } from '@/services/agentDraftVersionsService';
+import { dbRowToAgent } from '@/stores/agentBuilderHelpers';
 import {
   getAgentById,
   getAgentVersions,
@@ -36,8 +38,6 @@ import {
 import { loadTimelinePrefs, saveTimelinePrefs } from '@/components/agents/versioning/timelinePrefs';
 import { RunFilter } from '@/components/agents/versioning/RunFilter';
 import { FilteredEmptyState } from '@/components/agents/versioning/FilteredEmptyState';
-import { agentDraftKey, type AgentDraftStored } from '@/stores/agentBuilderHelpers';
-import { logger } from '@/lib/logger';
 
 export default function AgentVersioningPage() {
   const { id, versionId: pathVersionId } = useParams();
@@ -377,25 +377,29 @@ export default function AgentVersioningPage() {
   });
 
   const handleDuplicateAsDraft = (v: AgentVersion) => {
-    try {
-      sessionStorage.setItem(
-        agentDraftKey(id!),
-        JSON.stringify({
-          model: v.model ?? undefined,
-          persona: v.persona ?? undefined,
-          mission: v.mission ?? undefined,
-          config: v.config ?? undefined,
-          from_version: v.version,
-        } satisfies AgentDraftStored),
-      );
-    } catch (err) {
-      // sessionStorage can fail in private mode — non-fatal
-      logger.warn('[versões] rascunho não pôde ser guardado; o Builder abre o conteúdo do banco', { err });
-      toast.error(`Não foi possível abrir v${v.version} no Builder (armazenamento do navegador indisponível).`);
+    if (!agent) return;
+    // Vira um rascunho local do Builder (mesma lista do botão "Rascunhos"); o
+    // Builder o aplica a partir de `?draft=` como alteração ainda não salva.
+    // Snapshot gravado pelo autosave do Builder deixa as colunas `persona`/`mission`
+    // nulas: o valor daquela versão está em `config`.
+    const cfg = (v.config ?? {}) as Record<string, unknown>;
+    const draft = saveDraftVersion({
+      agent: dbRowToAgent({
+        ...agent,
+        model: v.model ?? cfg.model ?? agent.model,
+        persona: v.persona ?? cfg.persona ?? agent.persona,
+        mission: v.mission ?? cfg.mission ?? agent.mission,
+        reasoning: cfg.reasoning ?? agent.reasoning,
+        config: { ...(agent.config as object), ...cfg },
+      }),
+      label: `Cópia da v${v.version}`,
+    });
+    // `saveDraftVersion` só loga falha de gravação (cota cheia, modo privado).
+    if (!getDraftVersion(draft.id)) {
+      toast.error('Não foi possível salvar o rascunho neste navegador');
       return;
     }
-    toast.success(`Conteúdo de v${v.version} carregado no Builder — ainda não salvo`);
-    navigate(`/builder/${id}`);
+    navigate(`/builder/${id}?draft=${draft.id}`);
   };
 
   if (isLoading) {
