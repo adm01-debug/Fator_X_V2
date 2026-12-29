@@ -8,7 +8,7 @@ import userEvent from '@testing-library/user-event';
 const navigate = vi.fn();
 vi.mock('react-router-dom', () => ({ useNavigate: () => navigate }));
 
-const instalarReceita = vi.fn(async (tpl: { slug: string }, _id?: string) => ({
+const instalarReceita = vi.fn(async (tpl: { slug: string }) => ({
   instalacao: { id: 'inst-1', template_id: 'tpl-1' },
   workflow_id: 'wf-1',
   slug: tpl.slug,
