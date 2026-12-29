@@ -159,7 +159,7 @@ function PickerCard({ skill, selected, recommended, onToggle }: PickerCardProps)
             )}
             {recommended && (
               <Badge className="bg-nexus-amber/15 text-nexus-amber border-nexus-amber/30 text-meta">
-                Recomendada ⚡
+                Recomendada
               </Badge>
             )}
           </div>

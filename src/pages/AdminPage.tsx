@@ -135,7 +135,7 @@ function formatCell(value: DbRow, key: string): string {
       return String(value);
     }
   }
-  if (typeof value === 'boolean') return value ? '✓' : '✗';
+  if (typeof value === 'boolean') return value ? 'Sim' : 'Não';
   if (typeof value === 'object') return JSON.stringify(value).slice(0, 60);
   const str = String(value);
   return str.length > 80 ? str.slice(0, 77) + '…' : str;

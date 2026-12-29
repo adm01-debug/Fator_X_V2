@@ -214,17 +214,13 @@ export function HandoffPanel({ agentId }: Props) {
                         size="sm"
                         className="h-8 px-1.5 text-meta"
                         onClick={() => handleAction(h.id, 'accept')}
-                      >
-                        ✓
-                      </Button>
+                      ></Button>
                       <Button
                         variant="ghost"
                         size="sm"
                         className="h-8 px-1.5 text-meta"
                         onClick={() => handleAction(h.id, 'reject')}
-                      >
-                        ✕
-                      </Button>
+                      ></Button>
                     </div>
                   )}
                 </div>

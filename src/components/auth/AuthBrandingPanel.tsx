@@ -128,7 +128,7 @@ export function AuthBrandingPanel() {
       </div>
       <div className="animate-fade-in" style={{ animationDelay: '200ms' }}>
         <p className="text-meta text-muted-foreground">
-          🔒 Criptografia ponta-a-ponta nas notas do Super Cérebro · LGPD: tratamento documentado
+          Criptografia ponta-a-ponta nas notas do Super Cérebro · LGPD: tratamento documentado
         </p>
       </div>
     </div>

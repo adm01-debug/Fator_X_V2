@@ -25,7 +25,7 @@ interface TourStep {
 
 const TOUR_STEPS: TourStep[] = [
   {
-    title: 'Bem-vindo ao Fator X! 🚀',
+    title: 'Bem-vindo ao Fator X!',
     description:
       'Sua plataforma completa para criar, configurar, avaliar e operar agentes de IA com governança total.',
     icon: Rocket,

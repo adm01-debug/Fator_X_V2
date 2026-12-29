@@ -657,7 +657,7 @@ export function WorkflowTimeTravelPanel({
 
                       {/* Error message */}
                       {entry.error && (
-                        <p className="text-meta text-destructive mt-1 truncate">⚠ {entry.error}</p>
+                        <p className="text-meta text-destructive mt-1 truncate">{entry.error}</p>
                       )}
 
                       {/* Actions (show when selected) */}

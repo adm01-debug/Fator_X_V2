@@ -119,7 +119,7 @@ export function ExpertDiscoveryTab() {
         <div className="grid md:grid-cols-2 gap-4">
           <div className="p-5">
             <h4 className="text-meta font-semibold text-foreground mb-3">
-              🤖 Agentes Especialistas ({agents.length})
+              Agentes Especialistas ({agents.length})
             </h4>
             <div className="space-y-2 max-h-[400px] overflow-y-auto">
               {agents.map((expert) => (
@@ -144,9 +144,9 @@ export function ExpertDiscoveryTab() {
                         ))}
                       </div>
                       <div className="flex gap-3 mt-1.5 text-meta text-muted-foreground">
-                        {expert.hasRAG && <span className="text-nexus-emerald">📚 RAG</span>}
+                        {expert.hasRAG && <span className="text-nexus-emerald">RAG</span>}
                         {(expert.toolCount ?? 0) > 0 && (
-                          <span className="text-nexus-amber">🔧 {expert.toolCount}</span>
+                          <span className="text-nexus-amber">{expert.toolCount}</span>
                         )}
                         <span className="capitalize">{expert.status}</span>
                       </div>
@@ -172,7 +172,7 @@ export function ExpertDiscoveryTab() {
 
           <div className="p-5">
             <h4 className="text-meta font-semibold text-foreground mb-3">
-              👤 Equipe ({humans.length})
+              Equipe ({humans.length})
             </h4>
             <div className="space-y-2 max-h-[400px] overflow-y-auto">
               {humans.map((expert) => (

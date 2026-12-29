@@ -287,7 +287,7 @@ export function RealExamplePreview({
                 : 'bg-secondary/40 border-border/60 text-muted-foreground hover:text-foreground hover:border-border',
             )}
           >
-            ✏️ Customizado
+            Customizado
           </button>
         </div>
       </div>

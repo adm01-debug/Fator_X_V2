@@ -282,7 +282,7 @@ export default function MonitoringPage() {
               value="vitals"
               className="rounded-lg px-3 py-2 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
             >
-              ⚡ Vitals
+              Vitals
             </TabsTrigger>
             <TabsTrigger
               value="middleware"

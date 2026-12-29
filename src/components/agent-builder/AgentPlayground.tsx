@@ -157,7 +157,7 @@ export function AgentPlayground() {
           ...prev,
           {
             role: 'assistant',
-            content: `❌ Erro: ${e instanceof Error ? e.message : 'Falha na chamada'}`,
+            content: `Erro: ${e instanceof Error ? e.message : 'Falha na chamada'}`,
           },
         ]);
       } finally {

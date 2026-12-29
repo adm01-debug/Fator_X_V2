@@ -70,7 +70,7 @@ export function PromptAutoFixPanel({ prompt, onApply }: Props) {
               className="h-7 gap-1.5 text-meta"
             >
               <Wand2 className="h-3 w-3" />
-              🪄 Aplicar tudo ({fixes.length})
+              Aplicar tudo ({fixes.length})
             </Button>
           )}
         </div>

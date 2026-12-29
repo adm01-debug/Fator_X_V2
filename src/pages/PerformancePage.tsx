@@ -132,7 +132,7 @@ export default function PerformancePage() {
         <CardContent className="space-y-2">
           {isLoading && <p className="text-body-sm text-muted-foreground">Carregando…</p>}
           {!isLoading && alerts.length === 0 && (
-            <p className="text-body-sm text-nexus-emerald">Nenhum alerta nos últimos 7 dias. 🎉</p>
+            <p className="text-body-sm text-nexus-emerald">Nenhum alerta nos últimos 7 dias.</p>
           )}
           {alerts.map((a) => {
             const meta = a.metadata ?? {};

@@ -369,7 +369,7 @@ export default function OpenclawDeployPage() {
               </div>
               {!healthOk && (
                 <p className="text-meta text-destructive text-right">
-                  ⚠ OpenClaw offline — verifique o VPS antes de tentar deploy.
+                  OpenClaw offline — verifique o VPS antes de tentar deploy.
                 </p>
               )}
             </CardContent>

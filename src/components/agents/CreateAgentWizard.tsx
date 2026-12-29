@@ -195,19 +195,6 @@ export function CreateAgentWizard() {
         ? 'gpt-4o'
         : 'claude-3.5-sonnet';
 
-    const emoji =
-      type === 'support'
-        ? '🎧'
-        : type === 'analyst'
-          ? '📊'
-          : type === 'sdr'
-            ? '💰'
-            : type === 'researcher'
-              ? '🔍'
-              : type === 'orchestrator'
-                ? '🎼'
-                : '🤖';
-
     const tools = [];
     if (
       idea.includes('busca') ||
@@ -233,7 +220,6 @@ export function CreateAgentWizard() {
       mission: magicIdea,
       type,
       model,
-      emoji,
       tools,
       guardrails: [
         { name: 'toxicity', enabled: true },

@@ -34,8 +34,15 @@ function shortVer(v: AgentVersion | null): string {
 }
 
 export function ShareTimelineState({
-  agentName, selected, versionA, versionB, mode, presetLabel, rangeLabel,
-  typesLabels, runId,
+  agentName,
+  selected,
+  versionA,
+  versionB,
+  mode,
+  presetLabel,
+  rangeLabel,
+  typesLabels,
+  runId,
 }: Props) {
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedMd, setCopiedMd] = useState(false);
@@ -48,7 +55,7 @@ export function ShareTimelineState({
 
   const markdown = useMemo(() => {
     const lines: string[] = [];
-    lines.push(`### 🕓 Timeline — ${agentName}`);
+    lines.push(`###  Timeline — ${agentName}`);
     lines.push('');
     lines.push(`**Modo:** ${mode === 'compare' ? '🔀 Comparação A ↔ B' : '👁 Detalhe'}`);
     if (selected) lines.push(`**Selecionada:** ${shortVer(selected)}`);
@@ -69,9 +76,21 @@ export function ShareTimelineState({
       lines.push(`**Intervalo:** ${rangeLabel}`);
     }
     lines.push('');
-    lines.push(`🔗 ${url}`);
+    lines.push(`${url}`);
     return lines.join('\n');
-  }, [agentName, selected, versionA, versionB, mode, presetLabel, rangeLabel, typesLabels, hasTypes, runId, url]);
+  }, [
+    agentName,
+    selected,
+    versionA,
+    versionB,
+    mode,
+    presetLabel,
+    rangeLabel,
+    typesLabels,
+    hasTypes,
+    runId,
+    url,
+  ]);
 
   const handleCopy = async (text: string, kind: 'link' | 'md') => {
     try {
@@ -100,9 +119,15 @@ export function ShareTimelineState({
       {/* Chips do estado */}
       <div className="px-3 pt-2.5 flex flex-wrap gap-1.5">
         <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-meta font-medium border border-primary/40 bg-primary/10 text-primary">
-          {mode === 'compare'
-            ? <><GitCompare className="h-2.5 w-2.5" /> Comparação</>
-            : <><Eye className="h-2.5 w-2.5" /> Detalhe</>}
+          {mode === 'compare' ? (
+            <>
+              <GitCompare className="h-2.5 w-2.5" /> Comparação
+            </>
+          ) : (
+            <>
+              <Eye className="h-2.5 w-2.5" /> Detalhe
+            </>
+          )}
         </span>
         {selected && (
           <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-meta font-mono border border-border/60 bg-secondary/60 text-foreground">

@@ -374,7 +374,7 @@ function FullTable({
                   )}
                   {status === 'modified' && (
                     <Badge className="bg-nexus-amber/10 text-nexus-amber text-meta px-1.5 py-0">
-                      ⚙ alterada
+                      alterada
                     </Badge>
                   )}
                 </TableCell>

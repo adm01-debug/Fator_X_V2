@@ -162,10 +162,10 @@ export function OracleInputArea() {
                   </SelectTrigger>
                   <SelectContent className="rounded-xl">
                     <SelectItem value="auto" className="text-meta font-medium italic">
-                      🤖 Automática (por domínio)
+                      Automática (por domínio)
                     </SelectItem>
                     <SelectItem value="manual" className="text-meta font-medium">
-                      ✋ Manual (fixo)
+                      Manual (fixo)
                     </SelectItem>
                   </SelectContent>
                 </Select>
@@ -191,7 +191,7 @@ export function OracleInputArea() {
                 </div>
                 <div>
                   <Label className="text-meta font-bold text-foreground">
-                    💭 Modo Raciocínio (Thinking)
+                    Modo Raciocínio (Thinking)
                   </Label>
                   <p className="text-meta text-muted-foreground">
                     Exibe a cadeia de pensamento completa de cada membro do conselho

@@ -142,9 +142,7 @@ export function UsageCharts({ data }: UsageChartsProps) {
             </h3>
             <div className="flex flex-col items-center justify-center h-[220px] text-center">
               <div className="h-12 w-12 rounded-xl bg-muted/20 flex items-center justify-center mb-3">
-                <span className="text-2xl opacity-40" aria-hidden="true">
-                  📊
-                </span>
+                <span className="text-2xl opacity-40" aria-hidden="true"></span>
               </div>
               <p className="text-body-sm text-muted-foreground">Sem dados neste período</p>
               <p className="text-meta text-muted-foreground mt-1">

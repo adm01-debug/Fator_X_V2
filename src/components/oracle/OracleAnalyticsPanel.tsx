@@ -255,7 +255,7 @@ export function OracleAnalyticsPanel() {
                         <TableCell className="py-3 px-2">
                           <div className="flex items-center gap-2">
                             <span className="text-title-sm group-hover:scale-110 transition-transform">
-                              {modeInfo?.icon ?? '❓'}
+                              {modeInfo?.icon ?? null}
                             </span>
                             <span className="font-bold text-foreground">
                               {modeInfo?.label ?? m.mode}
