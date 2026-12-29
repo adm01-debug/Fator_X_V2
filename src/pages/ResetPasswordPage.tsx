@@ -136,7 +136,9 @@ export default function ResetPasswordPage() {
           <div className="h-14 w-14 rounded-xl bg-nexus-emerald/15 flex items-center justify-center mx-auto">
             <ShieldCheck className="h-7 w-7 text-nexus-emerald" />
           </div>
-          <h1 className="text-2xl font-heading font-bold text-foreground">Senha redefinida!</h1>
+          <h1 className="text-title-lg font-heading font-bold text-foreground">
+            Senha redefinida!
+          </h1>
           <p className="text-body-sm text-muted-foreground">Redirecionando para o painel...</p>
         </div>
       </div>
@@ -150,7 +152,7 @@ export default function ResetPasswordPage() {
           <div className="h-14 w-14 rounded-xl bg-primary/15 flex items-center justify-center mx-auto">
             <Bot className="h-7 w-7 text-primary" />
           </div>
-          <h1 className="text-2xl font-heading font-bold text-foreground">Link inválido</h1>
+          <h1 className="text-title-lg font-heading font-bold text-foreground">Link inválido</h1>
           <p className="text-body-sm text-muted-foreground">
             Este link de recuperação é inválido ou expirou.
           </p>
@@ -172,7 +174,7 @@ export default function ResetPasswordPage() {
           >
             <Bot className="h-7 w-7 text-primary" />
           </div>
-          <h1 className="text-2xl font-heading font-bold text-foreground">Redefinir senha</h1>
+          <h1 className="text-title-lg font-heading font-bold text-foreground">Redefinir senha</h1>
           <p className="text-body-sm text-muted-foreground">
             Escolha uma nova senha para sua conta
           </p>

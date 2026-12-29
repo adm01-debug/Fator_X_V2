@@ -194,7 +194,7 @@ export default function AgentDetailPage() {
 
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-card border border-border p-6 rounded-xl">
         <div className="flex items-center gap-4">
-          <div className="h-16 w-16 rounded-xl bg-gradient-to-br from-primary/15 to-accent/10 flex items-center justify-center text-3xl shadow-nexus-sm">
+          <div className="h-16 w-16 rounded-xl bg-gradient-to-br from-primary/15 to-accent/10 flex items-center justify-center text-hero shadow-nexus-sm">
             {agent.avatar_emoji || ''}
           </div>
           <div>
@@ -221,15 +221,15 @@ export default function AgentDetailPage() {
         <div className="flex items-center gap-6 border-l border-border/50 pl-6 hidden md:flex">
           <div className="text-center">
             <p className="text-meta text-muted-foreground mb-1">Saúde</p>
-            <p className="text-xl font-bold text-nexus-emerald">98%</p>
+            <p className="text-title font-bold text-nexus-emerald">98%</p>
           </div>
           <div className="text-center">
             <p className="text-meta text-muted-foreground mb-1">Uptime</p>
-            <p className="text-xl font-bold text-nexus-blue">99.9%</p>
+            <p className="text-title font-bold text-nexus-blue">99.9%</p>
           </div>
           <div className="text-center">
             <p className="text-meta text-muted-foreground mb-1">Latência média</p>
-            <p className="text-xl font-bold text-foreground">145ms</p>
+            <p className="text-title font-bold text-foreground">145ms</p>
           </div>
         </div>
       </div>

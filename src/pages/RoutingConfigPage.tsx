@@ -144,7 +144,7 @@ export function RoutingConfigPage() {
         <div className="flex items-center gap-3">
           <Network className="h-6 w-6 text-primary" />
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+            <h1 className="text-title-lg font-semibold tracking-tight text-foreground">
               {t('routing.title')}
             </h1>
             <p className="text-body-sm text-muted-foreground mt-0.5">{t('routing.subtitle')}</p>
@@ -187,7 +187,7 @@ export function RoutingConfigPage() {
                     {getSourceLabel(s.source)}
                   </h2>
                 </div>
-                <Badge variant="outline" className="text-[9px]">
+                <Badge variant="outline" className="text-meta">
                   {s.total}
                 </Badge>
               </div>
@@ -276,7 +276,7 @@ export function RoutingConfigPage() {
           <h3 className="text-meta uppercase tracking-wider text-muted-foreground">
             {t('routing.all_routes')} {filterSource ? `· ${getSourceLabel(filterSource)}` : ''}
           </h3>
-          <Badge variant="outline" className="text-[9px]">
+          <Badge variant="outline" className="text-meta">
             {filteredRoutes.length} {t('routing.results')}
           </Badge>
         </div>

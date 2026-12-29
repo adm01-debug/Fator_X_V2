@@ -193,7 +193,7 @@ export function DecayDetectionTab() {
               }`}
             >
               <Icon className="h-5 w-5 mx-auto mb-1" style={{ color: cfg.color }} />
-              <p className="text-xl font-bold mt-1" style={{ color: cfg.color }}>
+              <p className="text-title font-bold mt-1" style={{ color: cfg.color }}>
                 {count ?? 0}
               </p>
               <p className="text-meta text-muted-foreground">{cfg.label}</p>
@@ -247,7 +247,7 @@ export function DecayDetectionTab() {
                     <div className="flex items-center gap-2 mb-1">
                       <Badge
                         variant="outline"
-                        className="text-[9px]"
+                        className="text-meta"
                         style={{ borderColor: cfg.color + '80', color: cfg.color }}
                       >
                         {cfg.label}

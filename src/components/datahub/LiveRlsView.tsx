@@ -151,7 +151,7 @@ export function LiveRlsView() {
                       </TableCell>
                       <TableCell className="px-2 py-1.5 text-foreground">{p.name}</TableCell>
                       <TableCell className="px-2 py-1.5">
-                        <Badge variant="outline" className="text-[9px] font-mono">
+                        <Badge variant="outline" className="text-meta font-mono">
                           {p.cmd}
                         </Badge>
                       </TableCell>

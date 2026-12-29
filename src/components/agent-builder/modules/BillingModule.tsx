@@ -169,7 +169,9 @@ export function BillingModule() {
         ].map((c) => (
           <div key={c.label} className="rounded-xl border border-border bg-card p-4">
             <p className="text-meta text-muted-foreground">{c.label}</p>
-            <p className={`text-2xl font-bold ${SUMMARY_CARD_COLOR_CLASS[c.color]}`}>{c.value}</p>
+            <p className={`text-title-lg font-bold ${SUMMARY_CARD_COLOR_CLASS[c.color]}`}>
+              {c.value}
+            </p>
           </div>
         ))}
       </div>
@@ -237,7 +239,7 @@ export function BillingModule() {
           return (
             <div key={cat.key} className="rounded-xl border border-border bg-card p-4 space-y-2">
               <p className="text-body-sm font-medium">{cat.label}</p>
-              <p className="text-xl font-bold" style={{ color: cat.color }}>
+              <p className="text-title font-bold" style={{ color: cat.color }}>
                 ${formatNumber(total, 2)}
               </p>
               <ProgressBar value={pct} max={100} color={cat.color} />
@@ -410,7 +412,7 @@ export function BillingModule() {
                   <TableCell className="py-2 font-medium">
                     {row.label}
                     {i === 0 && (
-                      <Badge className="ml-2 bg-nexus-green/20 text-[hsl(var(--nexus-green))] text-[9px] h-4">
+                      <Badge className="ml-2 bg-nexus-green/20 text-[hsl(var(--nexus-green))] text-meta h-4">
                         BEST
                       </Badge>
                     )}
@@ -512,7 +514,7 @@ export function BillingModule() {
                   <p className="text-meta text-muted-foreground font-medium uppercase">{p.month}</p>
                   <div className="flex items-end justify-between mt-1">
                     <div>
-                      <p className="text-xl font-bold">${formatNumber(p.cost, 0)}</p>
+                      <p className="text-title font-bold">${formatNumber(p.cost, 0)}</p>
                       <p className="text-meta text-muted-foreground">Custo estimado</p>
                     </div>
                     <div className="text-right">

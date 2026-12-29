@@ -123,7 +123,7 @@ export function SecurityMonitoringPanel() {
       <CardHeader className="border-b border-border/40 bg-muted/20">
         <div className="flex items-center justify-between">
           <div className="space-y-1">
-            <CardTitle className="text-xl font-bold flex items-center gap-2">
+            <CardTitle className="text-title font-bold flex items-center gap-2">
               <Bell className="h-5 w-5 text-primary" /> Central de Monitoramento
             </CardTitle>
             <CardDescription>Alertas em tempo real sobre RLS e RBAC</CardDescription>
@@ -190,7 +190,7 @@ export function SecurityMonitoringPanel() {
                     <div className="flex items-center gap-2">
                       <Badge
                         variant="outline"
-                        className="text-[9px] uppercase tracking-widest font-bold py-0 px-1.5 h-4"
+                        className="text-meta uppercase tracking-widest font-bold py-0 px-1.5 h-4"
                       >
                         {alert.category}
                       </Badge>

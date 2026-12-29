@@ -177,7 +177,7 @@ export function OverviewTab() {
                     />
                   </svg>
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <span className={`text-xl font-bold ${healthColor}`}>{healthScore}</span>
+                    <span className={`text-title font-bold ${healthColor}`}>{healthScore}</span>
                   </div>
                 </div>
                 <div>
@@ -212,7 +212,7 @@ export function OverviewTab() {
                 <p className="mb-1 flex justify-center">
                   <m.icon className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
                 </p>
-                <p className={`text-xl font-heading font-bold ${m.color}`}>{m.value}</p>
+                <p className={`text-title font-heading font-bold ${m.color}`}>{m.value}</p>
                 <p className="text-meta text-muted-foreground">{m.label}</p>
               </div>
             ))}
@@ -298,11 +298,11 @@ export function OverviewTab() {
                       <div className="flex items-center justify-between mb-0.5">
                         <Badge
                           variant="outline"
-                          className="text-[9px] px-1 py-0 h-3.5 border-nexus-purple/30 text-nexus-purple"
+                          className="text-meta px-1 py-0 h-3.5 border-nexus-purple/30 text-nexus-purple"
                         >
                           {m.memory_type}
                         </Badge>
-                        <span className="text-[9px] text-muted-foreground">
+                        <span className="text-meta text-muted-foreground">
                           {formatDateShort(m.created_at)}
                         </span>
                       </div>
@@ -327,7 +327,7 @@ export function OverviewTab() {
                   Monitoramento em tempo real ativo
                 </span>
               </div>
-              <Badge variant="outline" className="text-[9px] border-primary/20 text-primary">
+              <Badge variant="outline" className="text-meta border-primary/20 text-primary">
                 v10.0-PROD
               </Badge>
             </div>

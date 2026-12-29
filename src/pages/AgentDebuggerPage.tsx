@@ -390,7 +390,7 @@ export default function AgentDebuggerPage() {
                       <div key={v.k} className="p-2 bg-muted/30 rounded flex items-center gap-2">
                         <span className="text-muted-foreground shrink-0">{v.k}:</span>
                         <span className="text-primary break-all">{v.v}</span>
-                        <Badge variant="outline" className="ml-auto text-[9px] shrink-0">
+                        <Badge variant="outline" className="ml-auto text-meta shrink-0">
                           {v.t}
                         </Badge>
                       </div>

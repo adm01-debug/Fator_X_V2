@@ -177,7 +177,7 @@ export function WhatsAppLiveConsole() {
                         </span>
                         <Badge
                           variant="outline"
-                          className="bg-background/50 border-border/40 text-[9px] font-mono tracking-tighter h-5 px-2"
+                          className="bg-background/50 border-border/40 text-meta font-mono tracking-tighter h-5 px-2"
                         >
                           {event.provider}
                         </Badge>
@@ -204,7 +204,7 @@ export function WhatsAppLiveConsole() {
                       <div className="flex items-center gap-3">
                         <Badge
                           className={cn(
-                            'text-[9px] font-bold tracking-widest uppercase h-5',
+                            'text-meta font-bold tracking-widest uppercase h-5',
                             status.bg,
                             status.color,
                           )}
@@ -267,7 +267,7 @@ export function WhatsAppLiveConsole() {
 
         <div className="flex items-center gap-3">
           <span className="text-meta text-muted-foreground">Log retention: 30 days</span>
-          <Badge variant="outline" className="text-[9px] border-primary/20 text-primary">
+          <Badge variant="outline" className="text-meta border-primary/20 text-primary">
             v1.2.4-EVO
           </Badge>
         </div>

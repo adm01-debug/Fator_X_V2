@@ -305,7 +305,7 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
       {mode === 'choose' && (
         <>
           <div className="text-center space-y-4">
-            <h1 className="text-3xl font-bold">Criação de Agente</h1>
+            <h1 className="text-hero font-bold">Criação de Agente</h1>
             <p className="text-muted-foreground">Escolha um modo de criação</p>
           </div>
 
@@ -333,7 +333,7 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
               <div className="mt-4 p-5 border rounded-xl bg-background/50 animate-in fade-in slide-in-from-top-2 space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <span className="text-3xl">{magicPreview.emoji || '🤖'}</span>
+                    <span className="text-hero">{magicPreview.emoji || '🤖'}</span>
                     <div>
                       <p className="font-bold text-title-sm">{magicPreview.name}</p>
                       <p className="text-meta text-muted-foreground uppercase tracking-wider font-semibold">
@@ -490,7 +490,7 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
                 onClick={() => handleTemplateClick(t)}
               >
                 <div className="flex items-center gap-3">
-                  <span className="text-2xl">{t.emoji}</span>
+                  <span className="text-title-lg">{t.emoji}</span>
                   <div className="font-medium text-body-sm">{t.name}</div>
                 </div>
                 <p className="text-meta text-muted-foreground mt-2 line-clamp-2">{t.description}</p>
@@ -504,11 +504,11 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
         <DialogContent className="max-w-3xl overflow-hidden flex flex-col max-h-[90vh]">
           <DialogHeader className="px-6 pt-6 shrink-0">
             <div className="flex items-center gap-4">
-              <div className="h-16 w-16 rounded-xl bg-primary/10 flex items-center justify-center text-4xl shadow-nexus-inner border border-primary/20">
+              <div className="h-16 w-16 rounded-xl bg-primary/10 flex items-center justify-center text-hero shadow-nexus-inner border border-primary/20">
                 {viewingTemplate?.emoji}
               </div>
               <div>
-                <DialogTitle className="text-2xl font-bold tracking-tight">
+                <DialogTitle className="text-title-lg font-bold tracking-tight">
                   {viewingTemplate?.name}
                 </DialogTitle>
                 <div className="flex items-center gap-2 mt-1">

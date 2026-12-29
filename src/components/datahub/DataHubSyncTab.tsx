@@ -162,19 +162,19 @@ export function DataHubSyncTab() {
           <p className="text-meta text-muted-foreground uppercase tracking-wider">
             Tabelas Configuradas
           </p>
-          <p className="text-xl font-bold text-primary mt-1">{report?.configured_count ?? 0}</p>
+          <p className="text-title font-bold text-primary mt-1">{report?.configured_count ?? 0}</p>
         </div>
         <div className="nexus-card text-center py-3">
           <p className="text-meta text-muted-foreground uppercase tracking-wider">
             Total de Registros
           </p>
-          <p className="text-xl font-bold text-nexus-purple mt-1">
+          <p className="text-title font-bold text-nexus-purple mt-1">
             {report?.total_records?.toLocaleString('pt-BR') ?? 0}
           </p>
         </div>
         <div className="text-center py-3">
           <p className="text-meta text-muted-foreground tracking-wider">Sincronizados</p>
-          <p className="text-xl font-bold text-nexus-emerald mt-1">
+          <p className="text-title font-bold text-nexus-emerald mt-1">
             {report?.synced_records?.toLocaleString('pt-BR') ?? 0}
           </p>
         </div>
@@ -258,7 +258,7 @@ export function DataHubSyncTab() {
                   <div className="flex items-center gap-3 shrink-0">
                     <Badge
                       variant="outline"
-                      className="text-[9px]"
+                      className="text-meta"
                       style={{ borderColor: cfg.color + '80', color: cfg.color }}
                     >
                       {cfg.label}

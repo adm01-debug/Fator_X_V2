@@ -40,7 +40,7 @@ export function PageHeader({
             <h1
               title={title}
               className={cn(
-                'break-words text-3xl sm:text-4xl lg:text-5xl font-heading font-bold tracking-tight',
+                'break-words text-hero sm:text-hero lg:text-hero-lg font-heading font-bold tracking-tight',
                 gradient ? 'nexus-gradient-text' : 'text-foreground',
               )}
             >

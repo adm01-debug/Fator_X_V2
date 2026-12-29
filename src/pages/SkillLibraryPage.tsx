@@ -91,7 +91,7 @@ export default function SkillLibraryPage() {
                 {isLoading || typeof stat.value !== 'number' ? (
                   <Skeleton className="mt-2 h-7 w-20" />
                 ) : (
-                  <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight">
+                  <p className="mt-2 text-title-lg font-semibold tabular-nums tracking-tight">
                     {stat.value.toLocaleString('pt-BR')}
                   </p>
                 )}

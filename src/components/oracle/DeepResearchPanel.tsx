@@ -114,7 +114,7 @@ export function DeepResearchPanel({
             <Search className="w-6 h-6 text-primary" />
           </div>
           <div>
-            <h3 className="text-xl font-bold text-foreground flex items-center gap-2">
+            <h3 className="text-title font-bold text-foreground flex items-center gap-2">
               Deep Research v2
               <Badge className="bg-primary/20 text-primary border-none text-meta font-bold px-2 py-0">
                 EXPERIMENTAL
@@ -217,8 +217,8 @@ export function DeepResearchPanel({
               },
             ].map((m) => (
               <Card key={m.label} className="bg-card border-border/60 p-4 text-center">
-                <div className={`text-2xl font-heading font-bold ${m.cls}`}>{m.value}</div>
-                <div className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest mt-1">
+                <div className={`text-title-lg font-heading font-bold ${m.cls}`}>{m.value}</div>
+                <div className="text-meta font-bold text-muted-foreground uppercase tracking-widest mt-1">
                   {m.label}
                 </div>
               </Card>
@@ -283,7 +283,7 @@ export function DeepResearchPanel({
                               <Badge
                                 key={j}
                                 variant="outline"
-                                className="text-[9px] bg-nexus-amber/5 text-nexus-amber border-nexus-amber/20 font-bold px-2 py-0"
+                                className="text-meta bg-nexus-amber/5 text-nexus-amber border-nexus-amber/20 font-bold px-2 py-0"
                               >
                                 GAP: {gap}
                               </Badge>

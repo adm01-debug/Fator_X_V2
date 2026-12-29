@@ -129,7 +129,7 @@ export default function LlmCostByCallerPage() {
           <CardHeader>
             <CardTitle className="text-body-sm">Chamadas</CardTitle>
           </CardHeader>
-          <CardContent className="text-2xl font-semibold">
+          <CardContent className="text-title-lg font-semibold">
             {totals.calls.toLocaleString('pt-BR')}
           </CardContent>
         </Card>
@@ -137,7 +137,7 @@ export default function LlmCostByCallerPage() {
           <CardHeader>
             <CardTitle className="text-body-sm">Tokens</CardTitle>
           </CardHeader>
-          <CardContent className="text-2xl font-semibold">
+          <CardContent className="text-title-lg font-semibold">
             {totals.tokens.toLocaleString('pt-BR')}
           </CardContent>
         </Card>
@@ -145,7 +145,7 @@ export default function LlmCostByCallerPage() {
           <CardHeader>
             <CardTitle className="text-body-sm">Custo total</CardTitle>
           </CardHeader>
-          <CardContent className="text-2xl font-semibold">
+          <CardContent className="text-title-lg font-semibold">
             ${formatNumber(totals.cost, 4)}
           </CardContent>
         </Card>

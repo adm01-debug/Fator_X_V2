@@ -204,7 +204,7 @@ export function HandoffPanel({ agentId }: Props) {
                         : ''}
                     </p>
                   </div>
-                  <Badge variant="outline" className="text-[9px]">
+                  <Badge variant="outline" className="text-meta">
                     {h.status}
                   </Badge>
                   {h.status === 'pending' && !isSent && (

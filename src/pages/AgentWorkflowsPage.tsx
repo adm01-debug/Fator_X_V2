@@ -219,7 +219,7 @@ export default function AgentWorkflowsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Total</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold">{stats.total}</div>
+            <div className="text-hero font-bold">{stats.total}</div>
           </CardContent>
         </Card>
         <Card>
@@ -227,7 +227,7 @@ export default function AgentWorkflowsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Ativos</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-success">{stats.active}</div>
+            <div className="text-hero font-bold text-success">{stats.active}</div>
           </CardContent>
         </Card>
         <Card>
@@ -235,7 +235,7 @@ export default function AgentWorkflowsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Execuções</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold">{stats.totalRuns}</div>
+            <div className="text-hero font-bold">{stats.totalRuns}</div>
           </CardContent>
         </Card>
         <Card>
@@ -243,7 +243,7 @@ export default function AgentWorkflowsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Falhas</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-destructive">{stats.failed}</div>
+            <div className="text-hero font-bold text-destructive">{stats.failed}</div>
           </CardContent>
         </Card>
       </div>

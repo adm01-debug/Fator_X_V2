@@ -250,7 +250,7 @@ export default function AgentTemplatesPage() {
             >
               <div className="flex items-start justify-between mb-4">
                 <div className="flex items-center gap-4">
-                  <div className="h-14 w-14 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center text-3xl shrink-0 ring-1 ring-border/40 shadow-nexus-inner group-hover:scale-110 transition-transform duration-200">
+                  <div className="h-14 w-14 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center text-hero shrink-0 ring-1 ring-border/40 shadow-nexus-inner group-hover:scale-110 transition-transform duration-200">
                     {t.emoji}
                   </div>
                   <div className="min-w-0">
@@ -283,7 +283,7 @@ export default function AgentTemplatesPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6 p-3 bg-secondary/30 rounded-xl border border-border/40">
                 <div className="space-y-1">
-                  <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">
+                  <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest">
                     Modelo de IA
                   </p>
                   <div className="flex items-center gap-1.5 text-meta font-mono text-foreground font-semibold">
@@ -292,7 +292,7 @@ export default function AgentTemplatesPage() {
                   </div>
                 </div>
                 <div className="space-y-1">
-                  <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">
+                  <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest">
                     Capacidades
                   </p>
                   <div className="flex items-center gap-1.5 text-meta text-foreground font-semibold">
@@ -312,7 +312,7 @@ export default function AgentTemplatesPage() {
                     <Badge
                       key={tag}
                       variant="outline"
-                      className="text-[9px] px-2 py-0 h-5 border-border/60 text-muted-foreground font-bold uppercase"
+                      className="text-meta px-2 py-0 h-5 border-border/60 text-muted-foreground font-bold uppercase"
                     >
                       {tag}
                     </Badge>
@@ -320,7 +320,7 @@ export default function AgentTemplatesPage() {
                   {t.tags.length > 3 && (
                     <Badge
                       variant="outline"
-                      className="text-[9px] px-2 py-0 h-5 border-border/60 text-muted-foreground font-bold"
+                      className="text-meta px-2 py-0 h-5 border-border/60 text-muted-foreground font-bold"
                     >
                       +{t.tags.length - 3}
                     </Badge>
@@ -354,11 +354,11 @@ export default function AgentTemplatesPage() {
             <>
               <DialogHeader className="space-y-4">
                 <div className="flex items-center gap-4">
-                  <div className="h-16 w-16 rounded-xl bg-primary/10 flex items-center justify-center text-4xl shadow-nexus-inner border border-primary/10">
+                  <div className="h-16 w-16 rounded-xl bg-primary/10 flex items-center justify-center text-hero shadow-nexus-inner border border-primary/10">
                     {selectedTemplateForDetail.emoji}
                   </div>
                   <div className="text-left">
-                    <DialogTitle className="text-2xl font-bold">
+                    <DialogTitle className="text-title-lg font-bold">
                       {selectedTemplateForDetail.name}
                     </DialogTitle>
                     <DialogDescription className="flex items-center gap-2 mt-1">

@@ -140,7 +140,7 @@ export default function KnowledgeDecayPage() {
                 <Icon className={`h-4 w-4 ${meta.className.split(' ')[0]}`} />
               </CardHeader>
               <CardContent>
-                <div className="text-3xl font-bold">{value}</div>
+                <div className="text-hero font-bold">{value}</div>
                 <p className="text-meta text-muted-foreground mt-1">
                   {total > 0 ? `${((value / total) * 100).toFixed(1)}%` : '0%'} do total
                 </p>

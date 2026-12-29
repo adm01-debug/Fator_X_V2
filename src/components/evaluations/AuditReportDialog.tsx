@@ -60,7 +60,7 @@ export function AuditReportDialog({ run, results }: AuditReportProps) {
     <div className="space-y-6 print:p-0">
       <div className="flex items-center justify-between border-b pb-4 print:hidden">
         <div>
-          <h2 className="text-xl font-bold">Relatório de Auditoria</h2>
+          <h2 className="text-title font-bold">Relatório de Auditoria</h2>
           <p className="text-meta text-muted-foreground">
             Auditoria detalhada da execução {run.id.slice(0, 8)}
           </p>

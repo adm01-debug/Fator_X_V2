@@ -63,7 +63,7 @@ export function ProtectedRoute({
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
         <div className="text-center max-w-md p-8">
-          <h2 className="text-xl font-bold text-foreground mb-2">Acesso Restrito</h2>
+          <h2 className="text-title font-bold text-foreground mb-2">Acesso Restrito</h2>
           <p className="text-muted-foreground mb-6">
             Você não tem permissão para acessar esta página. Entre em contato com o administrador do
             workspace.

@@ -173,7 +173,7 @@ export default function WidgetBuilderPage() {
                     id="widgetbuilderpage-emoji-do-botao"
                     value={buttonEmoji}
                     onChange={(e) => setButtonEmoji(e.target.value.slice(0, 2))}
-                    className="text-center text-xl"
+                    className="text-center text-title"
                   />
                 </div>
               </div>
@@ -281,7 +281,7 @@ export default function WidgetBuilderPage() {
                         style={{ background: `linear-gradient(135deg, ${fromColor}, ${toColor})` }}
                       >
                         <div className="flex items-center gap-3">
-                          <div className="h-10 w-10 rounded-full bg-white/20 flex items-center justify-center text-xl">
+                          <div className="h-10 w-10 rounded-full bg-white/20 flex items-center justify-center text-title">
                             {selectedAgent?.avatar_emoji ?? null}
                           </div>
                           <div>
@@ -323,7 +323,7 @@ export default function WidgetBuilderPage() {
 
                     <button
                       type="button"
-                      className="h-14 w-14 rounded-full shadow-nexus-sm flex items-center justify-center text-2xl hover:scale-110 transition-transform"
+                      className="h-14 w-14 rounded-full shadow-nexus-sm flex items-center justify-center text-title-lg hover:scale-110 transition-transform"
                       style={{ background: `linear-gradient(135deg, ${fromColor}, ${toColor})` }}
                       aria-label="Abrir chat"
                     >

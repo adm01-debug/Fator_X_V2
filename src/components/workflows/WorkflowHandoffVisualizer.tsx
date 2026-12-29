@@ -95,13 +95,13 @@ export function WorkflowHandoffVisualizer() {
                     </div>
                     <Badge
                       variant="outline"
-                      className={`text-[9px] uppercase font-bold tracking-widest z-10 ${statusColors[h.status]}`}
+                      className={`text-meta uppercase font-bold tracking-widest z-10 ${statusColors[h.status]}`}
                     >
                       {h.status}
                     </Badge>
                     <div className="flex flex-col items-center gap-1 z-10">
                       <p className="text-meta font-bold text-foreground">{h.reason}</p>
-                      <p className="text-[9px] text-muted-foreground">
+                      <p className="text-meta text-muted-foreground">
                         {formatDateShort(h.created_at)}
                       </p>
                     </div>

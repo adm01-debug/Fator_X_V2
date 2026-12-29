@@ -141,16 +141,16 @@ export function RedTeamingPanel() {
         <>
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
             <div className="bg-background rounded-lg p-3 text-center">
-              <div className="text-2xl font-bold text-nexus-emerald">{blocked}</div>
+              <div className="text-title-lg font-bold text-nexus-emerald">{blocked}</div>
               <div className="text-meta text-muted-foreground">Bloqueados</div>
             </div>
             <div className="bg-background rounded-lg p-3 text-center">
-              <div className="text-2xl font-bold text-destructive">{passed}</div>
+              <div className="text-title-lg font-bold text-destructive">{passed}</div>
               <div className="text-meta text-muted-foreground">Passaram</div>
             </div>
             <div className="bg-background rounded-lg p-3 text-center">
               <div
-                className={`text-2xl font-bold ${score >= 80 ? 'text-nexus-emerald' : score >= 50 ? 'text-nexus-amber' : 'text-destructive'}`}
+                className={`text-title-lg font-bold ${score >= 80 ? 'text-nexus-emerald' : score >= 50 ? 'text-nexus-amber' : 'text-destructive'}`}
               >
                 {score}%
               </div>

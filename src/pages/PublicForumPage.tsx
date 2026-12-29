@@ -74,7 +74,9 @@ export default function PublicForumPage() {
             <ArrowLeft className="h-4 w-4" />
             Voltar para {hc.title}
           </Link>
-          <h1 className="text-2xl font-heading font-bold text-foreground">Fórum da Comunidade</h1>
+          <h1 className="text-title-lg font-heading font-bold text-foreground">
+            Fórum da Comunidade
+          </h1>
         </div>
       </header>
 
@@ -289,7 +291,7 @@ function ThreadView({
             </Badge>
           )}
         </div>
-        <h2 className="break-words text-2xl font-heading font-bold text-foreground mb-2">
+        <h2 className="break-words text-title-lg font-heading font-bold text-foreground mb-2">
           {thread.title}
         </h2>
         <div className="text-meta text-muted-foreground mb-4">

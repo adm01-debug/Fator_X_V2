@@ -74,7 +74,9 @@ export default function PublicNoteView() {
               {new Date(snap.publishedAt).toLocaleString('pt-BR')}
             </time>
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight">{snap.title || '(sem título)'}</h1>
+          <h1 className="text-title-lg font-semibold tracking-tight">
+            {snap.title || '(sem título)'}
+          </h1>
           {snap.tags.length > 0 && (
             <div className="flex flex-wrap gap-1.5 mt-3">
               {snap.tags.map((t) => (

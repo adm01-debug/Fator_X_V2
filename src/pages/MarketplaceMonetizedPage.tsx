@@ -395,7 +395,7 @@ function SkillCard({ skill, onOpen }: { skill: MarketplaceSkill; onOpen: () => v
  * que o usuário lê coincidem. Mesma forma de AlertRuleEditor.tsx:38-41.
  */
 const MOCK_BADGE = (
-  <Badge variant="outline" className="text-[9px] h-4 border-nexus-amber/40 text-nexus-amber">
+  <Badge variant="outline" className="text-meta h-4 border-nexus-amber/40 text-nexus-amber">
     cobrança simulada
   </Badge>
 );
@@ -481,7 +481,7 @@ function SkillDetailDialog({ skillId, onClose }: { skillId: string; onClose: () 
 
               <div className="flex items-center justify-between p-4 rounded-lg bg-muted/40 border border-border/40">
                 <div>
-                  <div className="text-2xl font-bold">{formatPrice(skill.price_cents)}</div>
+                  <div className="text-title-lg font-bold">{formatPrice(skill.price_cents)}</div>
                   <div className="text-meta text-muted-foreground capitalize">
                     {skill.pricing_model.replace('_', ' ')}
                   </div>

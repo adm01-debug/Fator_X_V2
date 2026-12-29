@@ -116,7 +116,7 @@ export function EventTypeFilter({ active, onToggle, onClear, counts }: Props) {
                   {label}
                   {typeof count === 'number' && (
                     <span
-                      className={`text-[9px] font-mono px-1 rounded ${
+                      className={`text-meta font-mono px-1 rounded ${
                         isOn ? 'bg-current/20' : 'bg-secondary/60 text-muted-foreground'
                       }`}
                     >

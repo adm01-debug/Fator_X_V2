@@ -227,7 +227,7 @@ export default function GameDayLivePage() {
           <ArrowLeft className="h-4 w-4" /> Voltar
         </Button>
         <div className="flex-1">
-          <h1 className="text-2xl font-heading font-bold">{gameDay.title}</h1>
+          <h1 className="text-title-lg font-heading font-bold">{gameDay.title}</h1>
           <div className="flex items-center gap-2 mt-1">
             <Badge variant={isRunning ? 'default' : isCompleted ? 'secondary' : 'outline'}>
               <StatusBadge status={gameDay.status} />
@@ -246,7 +246,7 @@ export default function GameDayLivePage() {
                 <p className="text-meta uppercase tracking-wider text-muted-foreground">
                   Tempo decorrido
                 </p>
-                <p className="text-3xl font-bold tabular-nums font-mono">
+                <p className="text-hero font-bold tabular-nums font-mono">
                   {formatDuration(elapsedSeconds)}
                 </p>
               </div>
@@ -267,23 +267,23 @@ export default function GameDayLivePage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
             <div>
               <p className="text-meta text-muted-foreground uppercase">MTTR</p>
-              <p className="text-2xl font-bold tabular-nums">
+              <p className="text-title-lg font-bold tabular-nums">
                 {formatDuration(scorecard.mttr_seconds)}
               </p>
             </div>
             <div>
               <p className="text-meta text-muted-foreground uppercase">MTTD</p>
-              <p className="text-2xl font-bold tabular-nums">
+              <p className="text-title-lg font-bold tabular-nums">
                 {formatDuration(scorecard.mttd_seconds)}
               </p>
             </div>
             <div>
               <p className="text-meta text-muted-foreground ">Score</p>
-              <p className="text-2xl font-bold">{scorecard.score ?? '—'}/10</p>
+              <p className="text-title-lg font-bold">{scorecard.score ?? '—'}/10</p>
             </div>
             <div>
               <p className="text-meta text-muted-foreground ">Runbook</p>
-              <p className="text-2xl font-bold">{scorecard.runbook_followed ? null : null}</p>
+              <p className="text-title-lg font-bold">{scorecard.runbook_followed ? null : null}</p>
             </div>
           </div>
           {scorecard.gaps_found.length > 0 && (

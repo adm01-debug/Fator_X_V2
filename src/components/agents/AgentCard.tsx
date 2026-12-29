@@ -110,7 +110,7 @@ export function AgentCard({
       <div className={cn('flex items-start justify-between mb-4', selectionMode ? 'ml-8' : '')}>
         <div className="flex items-center gap-4">
           <div className="relative">
-            <div className="h-14 w-14 rounded-xl bg-gradient-to-br from-primary/20 to-accent/5 flex items-center justify-center text-2xl shadow-nexus-sm border border-primary/10 group-hover:shadow-nexus-md group-hover:scale-105 transition-all duration-200">
+            <div className="h-14 w-14 rounded-xl bg-gradient-to-br from-primary/20 to-accent/5 flex items-center justify-center text-title-lg shadow-nexus-sm border border-primary/10 group-hover:shadow-nexus-md group-hover:scale-105 transition-all duration-200">
               {agent.avatar_emoji || '🤖'}
             </div>
             <span
@@ -133,7 +133,7 @@ export function AgentCard({
             <div className="flex items-center gap-2">
               <Badge
                 variant="secondary"
-                className="px-1.5 py-0 h-4 text-[9px] font-mono bg-primary/5 text-primary border-none"
+                className="px-1.5 py-0 h-4 text-meta font-mono bg-primary/5 text-primary border-none"
               >
                 {agent.model?.split('-').slice(0, 2).join('-') || 'unknown'}
               </Badge>
@@ -219,14 +219,14 @@ export function AgentCard({
         <div className="flex flex-col items-center justify-center gap-1">
           <div className="flex items-center gap-1 text-muted-foreground">
             <MessageSquare className="h-3 w-3" />
-            <span className="text-[9px] font-semibold tracking-tighter">Calls</span>
+            <span className="text-meta font-semibold tracking-tighter">Calls</span>
           </div>
           <span className="text-meta font-bold font-mono">{metrics.calls || '1.2k'}</span>
         </div>
         <div className="flex flex-col items-center justify-center gap-1 border-x border-border/30">
           <div className="flex items-center gap-1 text-muted-foreground">
             <Activity className="h-3 w-3" />
-            <span className="text-[9px] font-semibold tracking-tighter">Health</span>
+            <span className="text-meta font-semibold tracking-tighter">Health</span>
           </div>
           <span className="text-meta font-bold font-mono text-nexus-emerald">
             {metrics.accuracy || '98'}%
@@ -235,7 +235,7 @@ export function AgentCard({
         <div className="flex flex-col items-center justify-center gap-1">
           <div className="flex items-center gap-1 text-muted-foreground">
             <Zap className="h-3 w-3" />
-            <span className="text-[9px] font-semibold tracking-tighter">Lat</span>
+            <span className="text-meta font-semibold tracking-tighter">Lat</span>
           </div>
           <span className="text-meta font-bold font-mono">{metrics.latency || '240'}ms</span>
         </div>
@@ -253,7 +253,7 @@ export function AgentCard({
           </Badge>
         ))}
         {(agent.tags ?? []).length > 2 && (
-          <span className="text-[9px] text-muted-foreground font-semibold">
+          <span className="text-meta text-muted-foreground font-semibold">
             +{(agent.tags ?? []).length - 2}
           </span>
         )}

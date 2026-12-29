@@ -340,7 +340,7 @@ export default function CodeInterpreterPage() {
                       className={`w-full text-left p-2.5 rounded border transition-all hover:border-primary/40 ${current?.id === h.id ? 'border-primary bg-primary/5' : 'border-border/40 bg-muted/20'}`}
                     >
                       <div className="flex items-center justify-between mb-1">
-                        <Badge variant="outline" className="text-[9px] uppercase">
+                        <Badge variant="outline" className="text-meta uppercase">
                           {h.runtime}
                         </Badge>
                         <span

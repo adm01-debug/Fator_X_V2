@@ -183,7 +183,7 @@ export default function ChaosExperimentsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Total</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold">{stats.total}</div>
+            <div className="text-hero font-bold">{stats.total}</div>
           </CardContent>
         </Card>
         <Card>
@@ -191,7 +191,7 @@ export default function ChaosExperimentsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Ativos agora</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-warning">{stats.active}</div>
+            <div className="text-hero font-bold text-warning">{stats.active}</div>
           </CardContent>
         </Card>
         <Card>
@@ -199,7 +199,7 @@ export default function ChaosExperimentsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Alvos</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold">{TARGETS.length}</div>
+            <div className="text-hero font-bold">{TARGETS.length}</div>
           </CardContent>
         </Card>
       </div>

@@ -120,7 +120,7 @@ export default function PermissionsPage() {
                     {p.category && (
                       <Badge
                         variant="outline"
-                        className={`text-[9px] shrink-0 ${CATEGORY_COLORS[p.category] ?? ''}`}
+                        className={`text-meta shrink-0 ${CATEGORY_COLORS[p.category] ?? ''}`}
                       >
                         {p.category}
                       </Badge>

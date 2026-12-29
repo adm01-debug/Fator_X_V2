@@ -315,7 +315,7 @@ function CompetidorResult({
             {label}
           </Badge>
         </div>
-        <CardTitle className="text-xl font-bold truncate">{name}</CardTitle>
+        <CardTitle className="text-title font-bold truncate">{name}</CardTitle>
       </CardHeader>
 
       <CardContent className="p-6 space-y-6">
@@ -374,7 +374,7 @@ function MetricItem({
   return (
     <div className="bg-secondary/10 p-2.5 rounded-xl border border-border/20 text-center">
       <Icon className="h-3 w-3 mx-auto mb-1 text-muted-foreground" />
-      <div className="text-[9px] text-muted-foreground uppercase font-bold mb-0.5 tracking-tighter">
+      <div className="text-meta text-muted-foreground uppercase font-bold mb-0.5 tracking-tighter">
         {label}
       </div>
       <div className="text-meta font-bold truncate">{value}</div>

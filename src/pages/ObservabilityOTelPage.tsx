@@ -141,7 +141,7 @@ export default function ObservabilityOTelPage() {
           <Card className="border-border/40 rounded-xl overflow-hidden">
             <CardHeader className="p-8 border-b bg-muted/20 flex flex-row items-center justify-between">
               <div>
-                <CardTitle className="text-xl font-bold flex items-center gap-3">
+                <CardTitle className="text-title font-bold flex items-center gap-3">
                   <Terminal className="h-5 w-5 text-primary" /> Fluxo de rastros (ao vivo)
                 </CardTitle>
                 <CardDescription className="text-meta uppercase tracking-widest font-bold mt-1">
@@ -217,7 +217,7 @@ export default function ObservabilityOTelPage() {
                           <div className="flex items-center gap-3 mt-1.5">
                             <Badge
                               variant="outline"
-                              className="text-[9px] font-bold h-4 px-1.5 border-border/60 bg-background/50"
+                              className="text-meta font-bold h-4 px-1.5 border-border/60 bg-background/50"
                             >
                               OTEL_SPAN
                             </Badge>
@@ -388,7 +388,7 @@ function PulseMetricCard({
           <Badge
             variant="outline"
             className={cn(
-              'text-[9px] font-bold border-none',
+              'text-meta font-bold border-none',
               trend.startsWith('+') ? 'text-nexus-emerald' : 'text-nexus-amber',
             )}
           >
@@ -396,7 +396,7 @@ function PulseMetricCard({
           </Badge>
         )}
       </div>
-      <p className="text-3xl font-bold tracking-tight mb-1 truncate flex items-center gap-2">
+      <p className="text-hero font-bold tracking-tight mb-1 truncate flex items-center gap-2">
         <span className={color}>{value}</span>
       </p>
       <div className="flex items-center gap-2">

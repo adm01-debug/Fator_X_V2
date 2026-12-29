@@ -174,7 +174,7 @@ export default function GameDaysPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Agendados</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-semibold">{stats.scheduled}</p>
+            <p className="text-title-lg font-semibold">{stats.scheduled}</p>
           </CardContent>
         </Card>
         <Card>
@@ -182,7 +182,7 @@ export default function GameDaysPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Em Andamento</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-semibold text-primary">{stats.running}</p>
+            <p className="text-title-lg font-semibold text-primary">{stats.running}</p>
           </CardContent>
         </Card>
         <Card>
@@ -190,7 +190,7 @@ export default function GameDaysPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Concluídos</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-semibold">{stats.completed}</p>
+            <p className="text-title-lg font-semibold">{stats.completed}</p>
           </CardContent>
         </Card>
         <Card>
@@ -198,7 +198,7 @@ export default function GameDaysPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Abortados</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-semibold text-destructive">{stats.aborted}</p>
+            <p className="text-title-lg font-semibold text-destructive">{stats.aborted}</p>
           </CardContent>
         </Card>
       </div>

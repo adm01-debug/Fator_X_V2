@@ -363,7 +363,7 @@ export default function SmolagentPage() {
               >
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-meta font-mono font-bold text-primary">{t}</span>
-                  <Badge variant="secondary" className="text-[9px]">
+                  <Badge variant="secondary" className="text-meta">
                     Edge Tool
                   </Badge>
                 </div>

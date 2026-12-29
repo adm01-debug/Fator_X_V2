@@ -114,7 +114,7 @@ export function OracleResultsPanel() {
             <div className="p-2 rounded-lg bg-secondary/50 text-muted-foreground mb-2 group-hover:text-primary transition-colors">
               {m.icon}
             </div>
-            <p className={`text-2xl font-heading font-bold tracking-tight ${m.c}`}>{m.v}</p>
+            <p className={`text-title-lg font-heading font-bold tracking-tight ${m.c}`}>{m.v}</p>
             <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest mt-1">
               {m.l}
             </p>
@@ -304,7 +304,7 @@ export function OracleResultsPanel() {
               <span className="text-body-sm font-bold text-primary uppercase tracking-wider">
                 Tempo Total de Processamento
               </span>
-              <span className="text-2xl font-heading font-bold text-primary font-mono">
+              <span className="text-title-lg font-heading font-bold text-primary font-mono">
                 {formatNumber(results.metrics.total_latency_ms / 1000, 1)}s
               </span>
             </div>

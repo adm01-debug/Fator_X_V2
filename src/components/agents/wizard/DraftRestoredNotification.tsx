@@ -51,7 +51,7 @@ export function DraftRestoredNotification({
 
       <div className="min-w-0 flex-1 space-y-1.5">
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-[13px] font-semibold text-foreground truncate">
+          <span className="text-body-sm font-semibold text-foreground truncate">
             Rascunho restaurado
           </span>
           <span className="text-meta uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-secondary/60 text-muted-foreground border border-border/50">
@@ -67,7 +67,9 @@ export function DraftRestoredNotification({
           {stepLabel && (
             <>
               <span className="opacity-50">·</span>
-              <span className="truncate">passo: <span className="text-foreground">{stepLabel}</span></span>
+              <span className="truncate">
+                passo: <span className="text-foreground">{stepLabel}</span>
+              </span>
             </>
           )}
         </div>

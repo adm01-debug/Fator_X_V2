@@ -352,7 +352,7 @@ export default function BillingPage() {
                         </AlertDialog>
                       </div>
                       <div className="flex items-baseline gap-1 mb-2">
-                        <span className="text-xl font-heading font-bold text-foreground">
+                        <span className="text-title font-heading font-bold text-foreground">
                           ${(b.current_usd ?? 0).toFixed(2)}
                         </span>
                         <span className="text-meta text-muted-foreground">

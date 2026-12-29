@@ -319,7 +319,7 @@ export function RunFilter({ agentId, currentRange, activeRunId, onApply }: Props
                 <div className="h-10 w-10 rounded-full bg-secondary/60 flex items-center justify-center">
                   <Inbox className="h-5 w-5 text-muted-foreground" aria-hidden />
                 </div>
-                <p className="text-[12px] font-semibold text-foreground">Nenhuma execução ainda</p>
+                <p className="text-meta font-semibold text-foreground">Nenhuma execução ainda</p>
                 <p className="text-meta text-muted-foreground leading-relaxed max-w-[260px]">
                   Este agente não tem traces registrados. Rode uma conversa ou acione uma automação
                   para que execuções apareçam aqui.
@@ -335,7 +335,7 @@ export function RunFilter({ agentId, currentRange, activeRunId, onApply }: Props
                     <div className="h-10 w-10 rounded-full bg-secondary/60 flex items-center justify-center">
                       <SearchX className="h-5 w-5 text-muted-foreground" aria-hidden />
                     </div>
-                    <p className="text-[12px] font-semibold text-foreground">Nada encontrado</p>
+                    <p className="text-meta font-semibold text-foreground">Nada encontrado</p>
                     <p className="text-meta text-muted-foreground leading-relaxed max-w-[260px]">
                       Tente buscar pelos últimos 6 caracteres do session id ou pelo nome de um
                       evento (ex: <span className="font-mono">tool_call</span>).

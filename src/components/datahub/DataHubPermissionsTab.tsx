@@ -245,7 +245,7 @@ export function DataHubPermissionsTab() {
                       {cfg.label}
                     </span>
                   </div>
-                  <p className="text-xl font-heading font-bold text-foreground tabular-nums">
+                  <p className="text-title font-heading font-bold text-foreground tabular-nums">
                     {count}{' '}
                     <span className="text-meta font-normal text-muted-foreground">({pct}%)</span>
                   </p>
@@ -281,7 +281,7 @@ export function DataHubPermissionsTab() {
                       >
                         <div className="flex flex-col items-center gap-0.5">
                           <span className="text-title-sm">{e.icon}</span>
-                          <span className="text-[9px]">{e.name}</span>
+                          <span className="text-meta">{e.name}</span>
                         </div>
                       </TableHead>
                     ))}

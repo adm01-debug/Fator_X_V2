@@ -174,7 +174,7 @@ export default function ChaosLabPage() {
               </p>
               <p
                 className={cn(
-                  'text-3xl font-bold',
+                  'text-hero font-bold',
                   activeExperiments.length > 0 ? 'text-nexus-amber' : 'text-nexus-emerald',
                 )}
               >
@@ -187,7 +187,7 @@ export default function ChaosLabPage() {
               </p>
               <p
                 className={cn(
-                  'text-3xl font-bold',
+                  'text-hero font-bold',
                   activeExperiments.length > 0 ? 'text-nexus-orange' : 'text-nexus-emerald',
                 )}
               >
@@ -198,7 +198,7 @@ export default function ChaosLabPage() {
               <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground mb-1">
                 Recuperação
               </p>
-              <p className="text-3xl font-bold text-nexus-blue">100%</p>
+              <p className="text-hero font-bold text-nexus-blue">100%</p>
             </Card>
           </div>
 
@@ -372,7 +372,7 @@ export default function ChaosLabPage() {
                               {exp.name}
                             </p>
                             {active && (
-                              <Badge className="bg-nexus-amber text-background text-[9px] font-bold animate-pulse">
+                              <Badge className="bg-nexus-amber text-background text-meta font-bold animate-pulse">
                                 LIVE
                               </Badge>
                             )}
