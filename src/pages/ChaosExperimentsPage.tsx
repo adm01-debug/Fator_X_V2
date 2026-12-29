@@ -121,8 +121,8 @@ export default function ChaosExperimentsPage() {
     if (exp.enabled) {
       await disableChaosExperiment(exp.id);
     } else {
-      const { error } = await import('@/integrations/supabase/client').then((m) =>
-        m.supabase.from('chaos_experiments').update({ enabled: true }).eq('id', exp.id),
+      const { error } = await import('@/integrations/supabase/externalClient').then((m) =>
+        m.supabaseExternal.from('chaos_experiments').update({ enabled: true }).eq('id', exp.id),
       );
       if (error) {
         toast.error(error.message);
@@ -134,8 +134,8 @@ export default function ChaosExperimentsPage() {
 
   const remove = async (id: string) => {
     if (!confirm('Excluir experimento?')) return;
-    const { error } = await import('@/integrations/supabase/client').then((m) =>
-      m.supabase.from('chaos_experiments').delete().eq('id', id),
+    const { error } = await import('@/integrations/supabase/externalClient').then((m) =>
+      m.supabaseExternal.from('chaos_experiments').delete().eq('id', id),
     );
     if (error) {
       toast.error(error.message);

@@ -75,6 +75,7 @@ export default function AgentSimulationPage() {
   const avgConv = ok.length
     ? Math.round(ok.reduce((s, r) => s + r.conversionScore, 0) / ok.length)
     : 0;
+  const modelos = [...new Set(ok.map((r) => r.model).filter(Boolean))].join(', ');
 
   return (
     <div className="container mx-auto p-6 space-y-6 animate-fade-in">
@@ -86,8 +87,9 @@ export default function AgentSimulationPage() {
           </h1>
         </div>
         <p className="text-muted-foreground">
-          Teste agentes contra usuários sintéticos antes do deploy. Cada persona é uma chamada real ao
-          modelo, usando o system prompt configurado no agente.
+          Teste agentes contra usuários sintéticos antes do deploy. Cada persona é uma chamada real à
+          IA, com o system prompt do agente e pedindo o modelo dele; o resumo mostra qual modelo
+          respondeu. As notas são autoavaliação da própria IA, não a medição de uma conversa real.
         </p>
       </header>
 
@@ -157,6 +159,7 @@ export default function AgentSimulationPage() {
             <CardTitle>Resumo</CardTitle>
             <CardDescription>
               {ok.length} cenários concluídos · satisfação média {avgSat}% · conversão média {avgConv}%
+              {modelos && ` · respondido por ${modelos}`}
             </CardDescription>
           </CardHeader>
         </Card>

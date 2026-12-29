@@ -103,7 +103,9 @@ describe('provedor de IA das edges: DeepSeek Flash', () => {
       .sort();
     expect(usam).toEqual([
       '_shared/ai-provider.ts',
-      'eval-judge/index.ts', // chave do workspace
+      'eval-judge/index.ts',
+      // só confere se a chave responde (painel de saúde); não gera conteúdo
+      'health-check/index.ts', // chave do workspace
       'llm-gateway/index.ts', // chave do workspace
       'llm-gateway/providers/openrouter.ts', // chave do workspace
       'notebook-podcast-generate/index.ts', // voz

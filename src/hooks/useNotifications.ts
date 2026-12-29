@@ -23,7 +23,7 @@ export function useNotifications(pollIntervalMs: number = 30000) {
   const refresh = useCallback(async () => {
     if (!user?.id) { setLoading(false); return; }
     try {
-      const data = await getInAppNotifications(user.id, false);
+      const data = await getInAppNotifications(user.id, false, user.email);
       setNotifications(data);
       setUnreadCount(data.filter((n) => n.status === 'sent' || n.status === 'delivered').length);
     } catch {
@@ -33,7 +33,7 @@ export function useNotifications(pollIntervalMs: number = 30000) {
     } finally {
       setLoading(false);
     }
-  }, [user?.id]);
+  }, [user?.id, user?.email]);
 
   useEffect(() => {
     refresh();
@@ -53,12 +53,12 @@ export function useNotifications(pollIntervalMs: number = 30000) {
 
   const markAllAsRead = useCallback(async () => {
     if (!user?.id) return;
-    await markAllRead(user.id);
+    await markAllRead(user.id, user.email);
     setNotifications((prev) =>
       prev.map((n) => ({ ...n, status: 'read' as const, read_at: new Date().toISOString() })),
     );
     setUnreadCount(0);
-  }, [user?.id]);
+  }, [user?.id, user?.email]);
 
   return {
     notifications,

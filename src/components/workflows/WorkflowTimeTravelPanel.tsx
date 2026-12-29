@@ -552,6 +552,11 @@ export function WorkflowTimeTravelPanel({
         <CardContent className="p-0">
           <ScrollArea className="h-[400px]">
             <div className="p-4 space-y-1">
+              {timeline.length === 0 && !error && (
+                <div className="text-center py-12 text-meta text-muted-foreground">
+                  Nenhum passo foi gravado para esta execução.
+                </div>
+              )}
               {filteredTimeline.length === 0 && timeline.length > 0 && (
                 <div className="text-center py-12 text-meta text-muted-foreground">
                   Nenhum step corresponde aos filtros selecionados.

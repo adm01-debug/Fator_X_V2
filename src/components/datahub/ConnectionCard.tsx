@@ -120,7 +120,7 @@ export function ConnectionCard({ conn }: { conn: ConnectionDef }) {
       {isHibernated && (
         <div className="mt-3 p-2 rounded-lg bg-primary/10 border border-primary/20 flex items-center gap-2 text-meta text-primary">
           <Snowflake className="h-3.5 w-3.5 shrink-0" />
-          Projeto Supabase pausado. Score: 0/100.
+          Sem conexão configurada no servidor. Nada deste banco é consultado.
         </div>
       )}
     </div>
@@ -163,7 +163,7 @@ export const DEFAULT_CONNECTIONS: ConnectionDef[] = [
   {
     id: 'financeiro_promo',
     label: 'Financeiro Promo',
-    desc: 'Contas a pagar/receber, fluxo de caixa — HIBERNADO',
+    desc: 'Contas a pagar/receber, fluxo de caixa',
     status: 'hibernated',
     tables: 0,
     icon: '💰',

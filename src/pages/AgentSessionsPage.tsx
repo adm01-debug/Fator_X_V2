@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { useWorkspaceId } from '@/hooks/use-data';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { JanelaAviso } from '@/components/shared/JanelaAviso';
@@ -113,7 +114,7 @@ export default function AgentSessionsPage() {
       { data: inst },
       { data: msgs, count: mTotal },
     ] = await Promise.all([
-      supabase
+      supabaseExternal
         .from('voice_sessions')
         .select(
           'id,status,started_at,ended_at,duration_ms,audio_in_seconds,audio_out_seconds,cost_cents,agent_id',
@@ -122,7 +123,7 @@ export default function AgentSessionsPage() {
         .eq('workspace_id', workspaceId)
         .order('started_at', { ascending: false })
         .range(0, voiceLimit - 1),
-      supabase
+      supabaseExternal
         .from('browser_sessions')
         .select(
           'id,status,goal,start_url,steps_count,max_steps,cost_cents,final_result,error_message,started_at,ended_at,agent_id',
@@ -131,12 +132,12 @@ export default function AgentSessionsPage() {
         .eq('workspace_id', workspaceId)
         .order('started_at', { ascending: false })
         .range(0, browserLimit - 1),
-      supabase
+      supabaseExternal
         .from('openclaw_whatsapp_instances')
         .select('id,instance_name,phone_number,status')
         .eq('workspace_id', workspaceId)
         .order('instance_name', { ascending: true }),
-      supabase
+      supabaseExternal
         .from('openclaw_whatsapp_messages')
         .select('id,instance_id,remote_phone,direction,body,status,created_at', { count: 'exact' })
         .eq('workspace_id', workspaceId)

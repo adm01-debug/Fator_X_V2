@@ -9,7 +9,7 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Globe, Plus, Trash2, ShieldCheck, ShieldOff, Info } from "lucide-react";
 
-import { supabase } from "@/integrations/supabase/client";
+import { supabaseExternal } from "@/integrations/supabase/externalClient";
 import { useWorkspaceId } from "@/hooks/use-data";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -62,7 +62,7 @@ export default function IPWhitelistPage() {
     queryKey: ["ip_whitelist", workspaceId],
     enabled: !!workspaceId,
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await supabaseExternal
         .from("ip_whitelist")
         .select("*")
         .eq("workspace_id", workspaceId!)
@@ -77,7 +77,7 @@ export default function IPWhitelistPage() {
       if (!workspaceId) throw new Error("Workspace não carregado");
       const trimmed = ip.trim();
       if (!isValidIp(trimmed)) throw new Error("IP ou CIDR inválido");
-      const { error } = await supabase.from("ip_whitelist").insert({
+      const { error } = await supabaseExternal.from("ip_whitelist").insert({
         workspace_id: workspaceId,
         ip_address: trimmed,
         label: label.trim() || null,
@@ -97,7 +97,7 @@ export default function IPWhitelistPage() {
 
   const toggle = useMutation({
     mutationFn: async ({ id, active }: { id: string; active: boolean }) => {
-      const { error } = await supabase
+      const { error } = await supabaseExternal
         .from("ip_whitelist")
         .update({ is_active: active })
         .eq("id", id);
@@ -109,7 +109,7 @@ export default function IPWhitelistPage() {
 
   const remove = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("ip_whitelist").delete().eq("id", id);
+      const { error } = await supabaseExternal.from("ip_whitelist").delete().eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {

@@ -51,7 +51,7 @@ export const replayForkService = {
       .limit(100);
     if (error) {
       logger.error("[replayForkService.list]", error);
-      return [];
+      throw error;
     }
     return (data as unknown as ReplayFork[]) ?? [];
   },

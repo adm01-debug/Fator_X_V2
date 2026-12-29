@@ -39,7 +39,7 @@ export interface TrainingConfig {
 }
 
 interface PrepareDatasetResult {
-  samples_count?: number;
+  dataset_size?: number;
   dataset_id?: string;
   preview?: DbRow[];
 }
