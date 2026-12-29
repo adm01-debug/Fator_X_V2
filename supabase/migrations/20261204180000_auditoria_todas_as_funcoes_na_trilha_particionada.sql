@@ -1,17 +1,17 @@
--- Etapa 061 (continuaÃƒÂ§ÃƒÂ£o) Ã¢â‚¬â€ todas as funÃƒÂ§ÃƒÂµes que auditam precisam gravar na trilha
--- particionada real. A migration 20261203000000 trocou sÃƒÂ³ log_audit_entry; as 16
--- funÃƒÂ§ÃƒÂµes abaixo continuavam com INSERT em public.audit_log, que ÃƒÂ© tabela comum MAS
+-- Etapa 061 (continuação) — todas as funções que auditam precisam gravar na trilha
+-- particionada real. A migration 20261203000000 trocou só log_audit_entry; as 16
+-- funções abaixo continuavam com INSERT em public.audit_log, que é tabela comum MAS
 -- carrega o trigger trg_audit_log_partition -> create_partition_if_not_exists (DDL).
--- Em contexto de RPC o Postgres aborta com 55006 e a funÃƒÂ§ÃƒÂ£o inteira falha.
+-- Em contexto de RPC o Postgres aborta com 55006 e a função inteira falha.
 --
--- Medido em produÃƒÂ§ÃƒÂ£o (04/12/2026): run 47356312696 da CI, job RLS Tests,
--- tests/rls/personas.test.ts:144 Ã¢â‚¬â€ log_audit_entry passou a ir para audit_log_v2,
--- mas sem preencher resource_type, que ÃƒÂ© NOT NULL lÃƒÂ¡ (em audit_log nÃƒÂ£o ÃƒÂ©).
+-- Medido em produção (04/12/2026): run 47356312696 da CI, job RLS Tests,
+-- tests/rls/personas.test.ts:144 — log_audit_entry passou a ir para audit_log_v2,
+-- mas sem preencher resource_type, que é NOT NULL lá (em audit_log não é).
 --
--- Esta migration reproduz o corpo atual de cada funÃƒÂ§ÃƒÂ£o (lido de pg_proc em produÃƒÂ§ÃƒÂ£o)
+-- Esta migration reproduz o corpo atual de cada função (lido de pg_proc em produção)
 -- trocando APENAS o destino da auditoria e preenchendo resource_type com o mesmo valor
--- de entity_type, como jÃƒÂ¡ fazem suspend_vendor/reactivate_vendor. Nenhuma regra de
--- negÃƒÂ³cio, checagem de permissÃƒÂ£o ou RETURN ÃƒÂ© alterada.
+-- de entity_type, como já fazem suspend_vendor/reactivate_vendor. Nenhuma regra de
+-- negócio, checagem de permissão ou RETURN é alterada.
 -- acknowledge_vulnerability(uuid,text)
 CREATE OR REPLACE FUNCTION public.acknowledge_vulnerability(p_finding_id uuid, p_notes text)
 RETURNS void

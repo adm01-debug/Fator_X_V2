@@ -275,8 +275,13 @@
     },
     {
       "path": "supabase/functions/code-interpreter-execute/index.ts",
+<<<<<<< HEAD
       "bytes": 14810,
       "sha256": "029573368d71f459615dc555b74a317a817472ae12827577a0162addb5293c73"
+=======
+      "bytes": 14793,
+      "sha256": "0bb49854fd4a68c560f5fae5882745a37838939c0731ecf45b0d1cbc4786e56d"
+>>>>>>> b78474e2e (fix(edge): busca visual, idempotência, motor de workflow e áudio do podcast)
     },
     {
       "path": "supabase/functions/computer-use-execute/index.ts",
@@ -705,8 +710,13 @@
     },
     {
       "path": "supabase/functions/visual-search/index.ts",
+<<<<<<< HEAD
       "bytes": 9762,
       "sha256": "94919f0de3c6bd8881d660acc0a58f6fe42962c8be103034fc9032467ef1187d"
+=======
+      "bytes": 9669,
+      "sha256": "83b276f21a7b43009cb86bcebed5bc854b1fbc5e3a9f53848e52eb7205885b94"
+>>>>>>> b78474e2e (fix(edge): busca visual, idempotência, motor de workflow e áudio do podcast)
     },
     {
       "path": "supabase/functions/voice-session/index.ts",
@@ -750,8 +760,13 @@
     },
     {
       "path": "supabase/functions/workflow-engine-v2/index.ts",
+<<<<<<< HEAD
       "bytes": 24877,
       "sha256": "aee3d3a1835dadcc88a59671b41cc03ac4f4d150a7e47ebb9e10289fa3d0d9df"
+=======
+      "bytes": 24939,
+      "sha256": "71f1efc1f98020198945d7f1fa0f97aa3480bed2dae22ef928d191401eb842d2"
+>>>>>>> b78474e2e (fix(edge): busca visual, idempotência, motor de workflow e áudio do podcast)
     }
   ],
   "functions": [
@@ -1060,7 +1075,11 @@
       "name": "code-interpreter-execute",
       "entrypoint": "supabase/functions/code-interpreter-execute/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "1a276e9a3aba05b2eed44e439412299744b89b77c3efb5ef095222843c5e002f",
+=======
+      "source_sha256": "a58576aa39edbb731bdb72159bb5c10fca46662de41353f36e72fa09099177d6",
+>>>>>>> b78474e2e (fix(edge): busca visual, idempotência, motor de workflow e áudio do podcast)
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -1997,7 +2016,11 @@
       "name": "notebook-podcast-generate",
       "entrypoint": "supabase/functions/notebook-podcast-generate/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "36ecc7424807b2104a41fe3dd2ccf4824f140aa3db01e8c812680b913bddc3d2",
+=======
+      "source_sha256": "f0d8f7454e6131aa75830124e6a508f0df691cbcfa32c0ba0237a73ec071f3ed",
+>>>>>>> b78474e2e (fix(edge): busca visual, idempotência, motor de workflow e áudio do podcast)
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2466,7 +2489,11 @@
       "name": "semantic-search",
       "entrypoint": "supabase/functions/semantic-search/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "967f3be90848ee99f647cc9e0414ce0878f7527a9458d0dc39a38bbfa9d274a4",
+=======
+      "source_sha256": "e58fc78010bf4251a79bbc8e146dd3e0705a6aaf77d54f0a270bc2ca23a56bb0",
+>>>>>>> b78474e2e (fix(edge): busca visual, idempotência, motor de workflow e áudio do podcast)
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2939,7 +2966,11 @@
       "name": "visual-search",
       "entrypoint": "supabase/functions/visual-search/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "44063711fd27d480d2d8dd89c02ebb6b294f60b0db79e03228d00a1145722986",
+=======
+      "source_sha256": "ac803089101fb6f6769f8d2dad63f177bd3cb7bddcd3e5d85790174e55c776ce",
+>>>>>>> b78474e2e (fix(edge): busca visual, idempotência, motor de workflow e áudio do podcast)
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -3184,7 +3215,11 @@
       "name": "workflow-engine-v2",
       "entrypoint": "supabase/functions/workflow-engine-v2/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "96123ff9ba3e4364c4bd675d8247a2d9b4fb39dd2dbc1a9b3c20deaab8bb7863",
+=======
+      "source_sha256": "8a75a397c50309d3cc7757d673ce0b1ccd2590dba1f0099b9db68cbbf8c3753d",
+>>>>>>> b78474e2e (fix(edge): busca visual, idempotência, motor de workflow e áudio do podcast)
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -3208,5 +3243,9 @@
       ]
     }
   ],
+<<<<<<< HEAD
   "manifest_sha256": "d3d6c27a657929547385562ffa48231c994b31dc95dd0f997bf2a8525e7920f4"
+=======
+  "manifest_sha256": "c789d4a2c5562a30f3102a923d88ab39595303bc24c9b5c6f34c492dc36f1667"
+>>>>>>> b78474e2e (fix(edge): busca visual, idempotência, motor de workflow e áudio do podcast)
 }

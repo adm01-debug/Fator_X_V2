@@ -447,6 +447,7 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
               if (node.type === 'hitl_gate') {
                 await gravar(
                   supabase
+<<<<<<< HEAD
                   .from('workflow_runs')
                   .update({
                     status: 'awaiting_approval',
@@ -460,6 +461,21 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
                       },
                     },
                   })
+=======
+                    .from('workflow_runs')
+                    .update({
+                      status: 'awaiting_approval',
+                      current_step: stepsExecuted,
+                      output: {
+                        state,
+                        pending_approval: {
+                          node_id: node.id,
+                          label: node.label,
+                          context: (state._output as string)?.substring(0, 500),
+                        },
+                      },
+                    })
+>>>>>>> b78474e2e (fix(edge): busca visual, idempotência, motor de workflow e áudio do podcast)
                     .eq('id', runId),
                 );
                 send({ event: 'hitl_paused', node_id: node.id });
@@ -474,6 +490,7 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
               stepsExecuted++;
               await gravar(
                 supabase
+<<<<<<< HEAD
                 .from('workflow_runs')
                 .update({
                   current_step: stepsExecuted,
@@ -481,6 +498,15 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
                   total_tokens: totalTokens,
                   output: { state: { ...state, _history: state._history.slice(-20) } },
                 })
+=======
+                  .from('workflow_runs')
+                  .update({
+                    current_step: stepsExecuted,
+                    total_cost_usd: totalCost,
+                    total_tokens: totalTokens,
+                    output: { state: { ...state, _history: state._history.slice(-20) } },
+                  })
+>>>>>>> b78474e2e (fix(edge): busca visual, idempotência, motor de workflow e áudio do podcast)
                   .eq('id', runId),
               );
 
@@ -505,7 +531,11 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
 
             await gravar(
               supabase
+<<<<<<< HEAD
               .from('workflow_runs')
+=======
+                .from('workflow_runs')
+>>>>>>> b78474e2e (fix(edge): busca visual, idempotência, motor de workflow e áudio do podcast)
                 .update({ status: 'completed', completed_at: new Date().toISOString() })
                 .eq('id', runId),
             );
@@ -540,6 +570,7 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
       if (node.type === 'hitl_gate') {
         await gravar(
           supabase
+<<<<<<< HEAD
           .from('workflow_runs')
           .update({
             status: 'awaiting_approval',
@@ -548,6 +579,16 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
               total_tokens: totalTokens,
             output: { state, pending_approval: { node_id: node.id, label: node.label } },
           })
+=======
+            .from('workflow_runs')
+            .update({
+              status: 'awaiting_approval',
+              current_step: stepsExecuted,
+              total_cost_usd: totalCost,
+              total_tokens: totalTokens,
+              output: { state, pending_approval: { node_id: node.id, label: node.label } },
+            })
+>>>>>>> b78474e2e (fix(edge): busca visual, idempotência, motor de workflow e áudio do podcast)
             .eq('id', runId),
         );
         return jsonResponse(req, { status: 'awaiting_approval', run_id: runId });
@@ -576,6 +617,7 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
 
     await gravar(
       supabase
+<<<<<<< HEAD
       .from('workflow_runs')
       .update({
         status: 'completed',
@@ -585,6 +627,17 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
         total_tokens: totalTokens,
           output: { state },
       })
+=======
+        .from('workflow_runs')
+        .update({
+          status: 'completed',
+          completed_at: new Date().toISOString(),
+          current_step: stepsExecuted,
+          total_cost_usd: totalCost,
+          total_tokens: totalTokens,
+          output: { state },
+        })
+>>>>>>> b78474e2e (fix(edge): busca visual, idempotência, motor de workflow e áudio do podcast)
         .eq('id', runId),
     );
     return jsonResponse(req, {

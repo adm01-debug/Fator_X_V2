@@ -195,11 +195,19 @@ Deno.serve(
     const idemKeyHeader = req.headers.get('Idempotency-Key');
     const idemKey =
       !body.stream && idemKeyHeader ? `code-interpreter:${user.id}:${idemKeyHeader}` : '';
+<<<<<<< HEAD
       // `idempotency_keys` só com service_role: o helper não grava user_id/workspace_id e a
       // RLS recusa a linha do client do usuário. A chave já leva `user.id`.
       const idemClient = createAdminClient();
     if (idemKey) {
         const dup = await checkIdempotency(idemKey, idemClient);
+=======
+    // `idempotency_keys` só com service_role: o helper não grava user_id/workspace_id e a
+    // RLS recusa a linha do client do usuário. A chave já leva `user.id`.
+    const idemClient = createAdminClient();
+    if (idemKey) {
+      const dup = await checkIdempotency(idemKey, idemClient);
+>>>>>>> b78474e2e (fix(edge): busca visual, idempotência, motor de workflow e áudio do podcast)
       if (dup.isDuplicate && dup.response) return dup.response;
     }
 
@@ -420,7 +428,11 @@ Deno.serve(
       });
     }
 
+<<<<<<< HEAD
       if (idemKey) await saveIdempotency(idemKey, 200, inserted, idemClient);
+=======
+    if (idemKey) await saveIdempotency(idemKey, 200, inserted, idemClient);
+>>>>>>> b78474e2e (fix(edge): busca visual, idempotência, motor de workflow e áudio do podcast)
     return new Response(JSON.stringify(inserted), {
       status: 200,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
