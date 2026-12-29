@@ -1,6 +1,7 @@
 // OpenRouter Provider
 
 import type { LLMCallParams, LLMResult } from '../types.ts';
+import { TETO_POR_TIPO } from '../types.ts';
 import { assertProviderOk, normalizeOpenAIResponse } from '../utils.ts';
 import { fetchWithTimeout, withRetry } from '../../_shared/retry.ts';
 
@@ -13,7 +14,7 @@ export async function callOpenRouter(
     () =>
       fetchWithTimeout('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
-        timeoutMs: 60_000,
+        timeoutMs: params.timeoutMs ?? TETO_POR_TIPO.texto,
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${apiKey}`,

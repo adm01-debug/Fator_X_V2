@@ -89,6 +89,22 @@ export const LLMGatewayContracts = {
     workspace_id: z.string().uuid().optional(),
     agent_id: z.string().uuid().optional(),
     session_id: z.string().uuid().optional(),
+    /**
+     * Etapa 056 do plano de IA: a mesma chave devolve o mesmo resultado, sem cobrar de novo.
+     * A chave é do chamador; o gateway a escopa por usuário para uma chave de um
+     * inquilino não devolver resposta de outro.
+     */
+    idempotency_key: z.string().min(8).max(200).optional(),
+    /**
+     * Etapa 032: guardar a resposta de pergunta repetida. `false` quando a resposta não
+     * pode ser reaproveitada (dado sensível, temperatura alta, conversa com histórico).
+     * `true` força o reaproveitamento; ausente decide pela heurística conservadora.
+     */
+    cache: z.boolean().optional(),
+    /** Opção por agente (D115): mascara CPF/telefone/e-mail. Segredo e cartão são sempre barrados. */
+    mascarar_pii: z.boolean().optional(),
+    /** Etapa 037: só encolhe o teto do tipo da chamada; nunca estica. */
+    timeout_ms: z.number().int().positive().max(90_000).optional(),
   }),
   /** v2: workspace_id and agent_id are required; adds tools and tool_choice */
   v2: z.object({
@@ -368,46 +384,6 @@ export const RagEmbedBackfillContracts = {
       batch_size: z.number().int().min(1).max(500).optional(),
     })
     .strict(),
-};
-
-/**
- * `ia-carteira` — porta da carteira de tokens para os outros sistemas. `autorizar` antes de chamar a
- * IA; `consumir` depois, com a mesma `referencia` (repetir não cobra de novo). Ou se diz quem pediu
- * (`dp_colaborador_id` ou `email_corporativo`), ou se marca `rotina: true`.
- */
-const TOKENS = z.number().int().min(0).max(100_000_000);
-export const IaCarteiraContracts = {
-  v1: z
-    .object({
-      acao: z.enum(['autorizar', 'consumir']),
-      sistema: z.string().regex(/^[a-z0-9_]{2,40}$/),
-      funcao: z.string().trim().min(1).max(80),
-      dp_colaborador_id: z.string().min(1).max(80).optional(),
-      email_corporativo: z.string().email().max(200).optional(),
-      rotina: z.boolean().optional(),
-      referencia: z.string().trim().min(8).max(120),
-      tokens_entrada: TOKENS.optional(),
-      tokens_saida: TOKENS.optional(),
-      modelo: z.string().min(1).max(120).optional(),
-    })
-    .strict()
-    .superRefine((p, ctx) => {
-      const pessoa = Boolean(p.dp_colaborador_id || p.email_corporativo);
-      if (pessoa === Boolean(p.rotina)) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['dp_colaborador_id'],
-          message: 'Informe quem pediu ou marque rotina, nunca os dois',
-        });
-      }
-      if (p.acao === 'consumir') {
-        for (const campo of ['tokens_entrada', 'tokens_saida', 'modelo'] as const) {
-          if (p[campo] === undefined) {
-            ctx.addIssue({ code: 'custom', path: [campo], message: 'Obrigatório em consumir' });
-          }
-        }
-      }
-    }),
 };
 
 /**
