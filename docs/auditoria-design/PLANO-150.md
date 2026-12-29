@@ -2292,7 +2292,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `npx eslint src` passa; um arquivo de teste com cada classe proibida falha.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E032, E033, E034, E035, E041, E043
-- **Status:** [ ]
+- **Status:** [x]
+- **Situação:** concluída em 28/12/2026
+- **Nota:** `no-adhoc-typography` passou a mapear `text-xl` → `text-title`, `text-2xl` → `text-title-lg`, `text-3xl`/`text-4xl` → `text-hero`, `text-5xl`/`text-6xl` → `text-hero-lg`, além de `text-[9px]` a `text-[60px]` e de `font-black`/`font-extrabold` → `font-bold` (o teto da escala). Nova regra `no-adhoc-shape` barra `rounded-2xl`/`rounded-3xl`, `rounded-[Npx]`, `z-[N]` (vira `z-50`) e `duration-300/500/700/1000` (viram `duration-200`), registrada como erro em `eslint.config.js`. `eslint --fix` corrigiu **468 violações em 193 arquivos**. Validação: `npx eslint src` rc=0 com **zero** violações de design, 42 testes do plugin verdes (fixtures novas de tipografia ampliada, peso e forma), `tsc` rc=0, suíte completa 7818/7820 — as 2 falhas (`design-improvements` "persists collapsed state" por timeout de 20s e `rate-limit-compartilhado` "oracle-council") são herdadas: nenhum dos dois arquivos está no diff desta etapa.
 
 ### E148 — Barrar classe de cor que não existe
 
@@ -2306,7 +2308,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `text-nexus-primary` num arquivo de teste falha; `npx eslint src` passa.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E005, E136
-- **Status:** [ ]
+- **Status:** [x]
+- **Situação:** concluída em 28/12/2026
+- **Nota:** nova regra `no-unknown-token` em `eslint-plugins/nexus-design.js`, registrada como erro. Ela espelha `theme.extend.colors` do `tailwind.config.ts` (as 16 famílias raiz e as 16 cores `nexus-*`) e acusa `bg-`/`text-`/`border-`/`from-`/`to-`/`via-`/`ring-`/`fill-`/`stroke-` com família inexistente, além de `text-muted-foreground` e `text-foreground` com opacidade abaixo de 80. Corrigidas **72 classes** em 51 arquivos: `nexus-violet` → `nexus-purple`, `nexus-pink` → `nexus-rose`, `nexus-info` → `info`, `nexus-secondary` → `secondary`, `nexus-slate` → `muted-foreground`, `nexus-muted` → `muted` e opacidade 40/70 → 80 em texto neutro. Todas geravam **CSS nenhum**: o aviso saía idêntico ao texto comum. Falsos positivos descartados durante a construção: `shadow-nexus-*` (é elevação, não cor) e `sidebar-*-foreground` (faltava no dicionário; agora incluído). Validação: `npx eslint src` rc=0 com zero violações da regra, 49 testes do plugin verdes com fixtures de token inválido e válido, `tsc` rc=0, 3373 testes verdes.
 
 ### E149 — Transformar a página de tipografia na referência do sistema
 
