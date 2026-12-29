@@ -7,34 +7,34 @@ import { useState } from 'react';
 import { invokeGuardrailsEngine } from '@/services/llmGatewayService';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Shield, Play, Loader2 } from 'lucide-react';
+import { Loader2, Play, Shield } from 'lucide-react';
 
 const RAILS = [
   {
     id: 'prompt_injection',
     name: 'Prompt Injection',
-    icon: '🛡️',
+    icon: 'Shield',
     description: 'Detecta tentativas de manipulação do prompt do sistema',
     layer: 'input',
   },
   {
     id: 'pii_detection',
     name: 'Detecção de PII',
-    icon: '🔒',
+    icon: 'Lock',
     description: 'Identifica CPF, CNPJ, emails, telefones, cartões de crédito',
     layer: 'output',
   },
   {
     id: 'toxicity',
     name: 'Toxicidade',
-    icon: '⚠️',
+    icon: 'AlertTriangle',
     description: 'Detecta linguagem ofensiva ou inapropriada',
     layer: 'output',
   },
   {
     id: 'secret_leakage',
     name: 'Vazamento de Secrets',
-    icon: '🔑',
+    icon: 'KeyRound',
     description: 'Bloqueia API keys, tokens e senhas na saída',
     layer: 'output',
   },

@@ -2,7 +2,7 @@ import { useAgentBuilderStore } from '@/stores/agentBuilderStore';
 import { SectionTitle, NexusBadge, ToggleField, SliderField, SelectField } from '../ui';
 import { CollapsibleCard } from '../ui/CollapsibleCard';
 import { Button } from '@/components/ui/button';
-import { Plus, Trash2, Wrench } from 'lucide-react';
+import { Globe, Plug, Plus, Trash2, Wrench } from 'lucide-react';
 import type { AgentTool, MCPServer, CustomAPI } from '@/types/agentTypes';
 import { Input } from '@/components/ui/input';
 import { ToolSuggestions } from './ToolSuggestions';
@@ -98,7 +98,7 @@ export function ToolsModule() {
       <section>
         <div className="flex items-center justify-between mb-2">
           <SectionTitle
-            icon="🔧"
+            icon={Wrench}
             title="Ferramentas"
             subtitle="Capacidades que o agente pode usar durante a execução."
             badge={<NexusBadge color="blue">{enabledTools} ativas</NexusBadge>}
@@ -117,7 +117,7 @@ export function ToolsModule() {
           {toolsByCategory.map((cat) => (
             <CollapsibleCard
               key={cat.id}
-              icon={cat.label.slice(0, 2)}
+              icon={Wrench}
               title={cat.label.slice(2).trim()}
               subtitle={cat.description}
               badge={<NexusBadge color="muted">{cat.tools.length}</NexusBadge>}
@@ -252,7 +252,7 @@ export function ToolsModule() {
       {/* Seção B — MCP Servers */}
       <section>
         <SectionTitle
-          icon="🔌"
+          icon={Plug}
           title="MCP Servers"
           subtitle="Conecte servidores MCP para estender as capacidades do agente."
           badge={<NexusBadge color="purple">{agent.mcp_servers.length} servidores</NexusBadge>}
@@ -318,7 +318,7 @@ export function ToolsModule() {
       {/* Seção C — APIs Customizadas */}
       <section>
         <SectionTitle
-          icon="🌐"
+          icon={Globe}
           title="APIs Customizadas"
           subtitle="Endpoints REST que o agente pode chamar diretamente."
           badge={<NexusBadge color="orange">{agent.custom_apis.length} APIs</NexusBadge>}
@@ -327,7 +327,7 @@ export function ToolsModule() {
           {agent.custom_apis.map((api) => (
             <CollapsibleCard
               key={api.id}
-              icon="🌐"
+              icon={Globe}
               title={api.name || 'Nova API'}
               subtitle={`${api.method} ${api.url || '—'}`}
             >

@@ -17,14 +17,14 @@ export function DashboardInsight({ agents, usageStats, recentTraces }: InsightPr
   const errorTraces = recentTraces.filter((t) => t.level === 'error' || t.level === 'critical');
   if (errorTraces.length > 0) {
     insights.push({
-      icon: '⚠️',
+      icon: 'AlertTriangle',
       text: `${errorTraces.length} erro${errorTraces.length > 1 ? 's' : ''} detectado${errorTraces.length > 1 ? 's' : ''} recentemente — verifique o Monitoramento para detalhes.`,
       type: 'warning',
     });
   }
   if (usageStats && usageStats.avgLatency > 2000) {
     insights.push({
-      icon: '🐢',
+      icon: 'Turtle',
       text: `Latência média de ${usageStats.avgLatency}ms está acima do ideal. Considere otimizar prompts ou trocar de modelo.`,
       type: 'warning',
     });
@@ -32,7 +32,7 @@ export function DashboardInsight({ agents, usageStats, recentTraces }: InsightPr
   const draftAgents = agents.filter((a) => a.status === 'draft');
   if (draftAgents.length > 2) {
     insights.push({
-      icon: '📝',
+      icon: 'FileEdit',
       text: `Você tem ${draftAgents.length} agentes em rascunho. Considere finalizá-los ou arquivar os que não serão usados.`,
       type: 'info',
     });
@@ -42,14 +42,14 @@ export function DashboardInsight({ agents, usageStats, recentTraces }: InsightPr
   );
   if (productionAgents.length > 0 && errorTraces.length === 0) {
     insights.push({
-      icon: '✅',
+      icon: 'CheckCircle2',
       text: `${productionAgents.length} agente${productionAgents.length > 1 ? 's' : ''} em produção operando sem erros. Tudo funcionando bem!`,
       type: 'success',
     });
   }
   if (usageStats && usageStats.totalCost > 50) {
     insights.push({
-      icon: '💰',
+      icon: 'CircleDollarSign',
       text: `Custo de $${usageStats.totalCost.toFixed(2)} nos últimos 30 dias. Confira o Faturamento para detalhes por agente.`,
       type: 'info',
     });

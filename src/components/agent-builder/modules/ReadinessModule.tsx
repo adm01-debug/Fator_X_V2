@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { computeReadiness } from '@/lib/agentReadinessScore';
 import { SectionTitle, ProgressBar } from '../ui';
 import { Button } from '@/components/ui/button';
-import { ExternalLink } from 'lucide-react';
+import { Ban, BarChart3, ExternalLink, Lightbulb, RefreshCw, Trophy } from 'lucide-react';
 import { NexusRadarChart } from '../ui/NexusRadarChart';
 import { useAgentBuilderStore } from '@/stores/agentBuilderStore';
 import { LIFECYCLE_STAGES } from '@/data/agentBuilderData';
@@ -34,7 +34,7 @@ export function ReadinessModule() {
   return (
     <div className="space-y-8">
       <SectionTitle
-        icon="🏆"
+        icon={Trophy}
         title="Score de Prontidão"
         subtitle="Avaliação completa de produção e maturidade"
       />
@@ -66,7 +66,7 @@ export function ReadinessModule() {
 
       {/* Category Breakdown */}
       <SectionTitle
-        icon="📊"
+        icon={BarChart3}
         title="Score por Categoria"
         subtitle="Detalhamento do score em cada área"
       />
@@ -101,7 +101,7 @@ export function ReadinessModule() {
       {readiness.blockers.length > 0 && (
         <>
           <SectionTitle
-            icon="⛔"
+            icon={Ban}
             title="Blockers"
             subtitle="Itens que impedem deploy em produção"
           />
@@ -119,7 +119,7 @@ export function ReadinessModule() {
       {readiness.recommendations.length > 0 && (
         <>
           <SectionTitle
-            icon="💡"
+            icon={Lightbulb}
             title="Recomendações"
             subtitle="Ações sugeridas para melhorar o score"
           />
@@ -145,7 +145,7 @@ export function ReadinessModule() {
       )}
 
       {/* Lifecycle */}
-      <SectionTitle icon="🔄" title="Ciclo de Vida" subtitle="Estágio atual do agente" />
+      <SectionTitle icon={RefreshCw} title="Ciclo de Vida" subtitle="Estágio atual do agente" />
       <div className="rounded-xl border border-border bg-card p-6">
         <div className="flex flex-wrap gap-2 items-center">
           {LIFECYCLE_STAGES.map((stage, idx) => {

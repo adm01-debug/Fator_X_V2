@@ -78,9 +78,9 @@ export const nodeTypes = {
 
 export const NODE_PALETTE = [
   { type: 'trigger', icon: '▶️', label: 'Trigger', desc: 'Entrada do fluxo' },
-  { type: 'agent', icon: '🤖', label: 'Agente', desc: 'Chamada a um agente' },
-  { type: 'tool', icon: '🔧', label: 'Ferramenta', desc: 'Execução de tool' },
-  { type: 'condition', icon: '🔀', label: 'Condição', desc: 'Branch if/else' },
-  { type: 'transform', icon: '✨', label: 'Transform', desc: 'Transforma dados' },
-  { type: 'output', icon: '🎯', label: 'Output', desc: 'Saída final' },
+  { type: 'agent', icon: 'Bot', label: 'Agente', desc: 'Chamada a um agente' },
+  { type: 'tool', icon: 'Wrench', label: 'Ferramenta', desc: 'Execução de tool' },
+  { type: 'condition', icon: 'Shuffle', label: 'Condição', desc: 'Branch if/else' },
+  { type: 'transform', icon: 'Sparkles', label: 'Transform', desc: 'Transforma dados' },
+  { type: 'output', icon: 'Target', label: 'Output', desc: 'Saída final' },
 ];

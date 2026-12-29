@@ -17,20 +17,20 @@ interface ConsensusMatrixProps {
 const levelConfig = {
   strong: {
     color: 'bg-nexus-emerald/20 text-nexus-emerald border-nexus-emerald/30',
-    icon: '🟢',
+    icon: 'Circle',
     label: 'Forte',
   },
   partial: {
     color: 'bg-nexus-amber/20 text-nexus-amber border-nexus-amber/30',
-    icon: '🟡',
+    icon: 'Circle',
     label: 'Parcial',
   },
   disputed: {
     color: 'bg-nexus-rose/20 text-nexus-rose border-nexus-rose/30',
-    icon: '🔴',
+    icon: 'Circle',
     label: 'Disputado',
   },
-  unique: { color: 'bg-primary/20 text-primary border-primary/30', icon: '🔵', label: 'Único' },
+  unique: { color: 'bg-primary/20 text-primary border-primary/30', icon: 'Circle', label: 'Único' },
 };
 
 const positionIcon: Record<string, string> = {

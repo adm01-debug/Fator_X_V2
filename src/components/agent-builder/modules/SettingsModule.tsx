@@ -8,7 +8,17 @@ import { toast } from 'sonner';
 import { getMaskedSecrets, saveWorkspaceSecret } from '@/services/llmGatewayService';
 import { getWorkspaceId } from '@/lib/agentService';
 import { Button } from '@/components/ui/button';
-import { Check, AlertTriangle, Loader2, ShieldCheck, Lock, ShieldAlert, Key } from 'lucide-react';
+import {
+  AlertTriangle,
+  Check,
+  Key,
+  KeyRound,
+  Loader2,
+  Lock,
+  Settings,
+  ShieldAlert,
+  ShieldCheck,
+} from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { toastError } from '@/lib/feedback';
 
@@ -103,7 +113,7 @@ export function SettingsModule() {
   return (
     <div className="space-y-8">
       <SectionTitle
-        icon="⚙️"
+        icon={Settings}
         title="Configurações"
         subtitle="Preferências do workspace e API keys"
       />
@@ -152,7 +162,7 @@ export function SettingsModule() {
 
       {/* API Keys */}
       <SectionTitle
-        icon="🔑"
+        icon={KeyRound}
         title="API Keys"
         subtitle="Chaves de API para integrações (armazenadas de forma segura)"
       />
@@ -251,7 +261,7 @@ export function SettingsModule() {
       </div>
 
       {/* Danger Zone */}
-      <SectionTitle icon="⚠️" title="Danger Zone" subtitle="Ações irreversíveis" />
+      <SectionTitle icon={AlertTriangle} title="Danger Zone" subtitle="Ações irreversíveis" />
       <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-6 space-y-4">
         <div className="flex items-center justify-between">
           <div>

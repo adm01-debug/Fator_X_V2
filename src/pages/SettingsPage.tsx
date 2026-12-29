@@ -12,17 +12,20 @@ import {
 } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
-  Palette,
-  Globe,
+  Activity,
   Bell,
+  Database,
+  Globe,
   Key,
+  Laptop,
+  Loader2,
+  Moon,
+  Palette,
   Save,
   Server,
   Share2,
-  Database,
-  Activity,
   Shield,
-  Loader2,
+  Sun,
 } from 'lucide-react';
 import { MCPServerManager } from '@/components/integrations/MCPServerManager';
 import { MCPServersPanel } from '@/components/settings/MCPServersPanel';
@@ -312,19 +315,19 @@ export default function SettingsPage() {
                     {
                       value: 'dark',
                       label: 'Modo Escuro (HQ)',
-                      icon: '🌙',
+                      icon: Moon,
                       desc: 'Contraste otimizado para longas sessões',
                     },
                     {
                       value: 'light',
                       label: 'Modo Claro',
-                      icon: '☀️',
+                      icon: Sun,
                       desc: 'Ideal para ambientes externos',
                     },
                     {
                       value: 'system',
                       label: 'Sincronizar OS',
-                      icon: '💻',
+                      icon: Laptop,
                       desc: 'Segue as diretrizes do hardware',
                     },
                   ].map((t) => (
@@ -339,7 +342,7 @@ export default function SettingsPage() {
                       }`}
                     >
                       <div className="flex items-center justify-between mb-3">
-                        <span className="text-2xl">{t.icon}</span>
+                        <t.icon className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
                         {theme === t.value && (
                           <div className="h-2 w-2 rounded-full bg-primary animate-pulse" />
                         )}

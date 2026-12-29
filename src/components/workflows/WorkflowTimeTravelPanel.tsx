@@ -14,24 +14,27 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import type { LucideIcon } from 'lucide-react';
 import {
-  Clock,
-  GitBranch,
-  Play,
-  Eye,
-  DollarSign,
-  Zap,
-  ChevronRight,
   AlertCircle,
-  CheckCircle2,
-  XCircle,
-  Loader2,
+  AlertTriangle,
   ArrowLeftRight,
+  Check,
+  CheckCircle2,
+  ChevronRight,
+  Clock,
+  DollarSign,
   Download,
+  Eye,
   FileText,
-  Printer,
   Filter,
+  GitBranch,
+  Loader2,
+  Play,
+  Printer,
   X,
+  XCircle,
+  Zap,
 } from 'lucide-react';
 import { Toggle } from '@/components/ui/toggle';
 import {
@@ -102,23 +105,23 @@ type KindFilter = 'llm' | 'tool' | 'guardrail' | 'other';
 
 const STATUS_FILTER_META: Record<
   StatusFilter,
-  { label: string; icon: string; color: string; matches: (s: string) => boolean }
+  { label: string; icon: LucideIcon; color: string; matches: (s: string) => boolean }
 > = {
   success: {
     label: 'Sucesso',
-    icon: '✓',
+    icon: Check,
     color: 'hsl(var(--nexus-emerald))',
     matches: (s) => s === 'completed' || s === 'success' || s === 'ok',
   },
   warning: {
     label: 'Atenção',
-    icon: '⚠',
+    icon: AlertTriangle,
     color: 'hsl(var(--nexus-yellow))',
     matches: (s) => s === 'pending' || s === 'running' || s === 'skipped' || s === 'warning',
   },
   error: {
     label: 'Falha',
-    icon: '✗',
+    icon: XCircle,
     color: 'hsl(var(--destructive))',
     matches: (s) => s === 'failed' || s === 'error',
   },
@@ -504,7 +507,11 @@ export function WorkflowTimeTravelPanel({
               className="h-6 px-2 text-meta gap-1 data-[state=on]:bg-primary/15 data-[state=on]:text-foreground border border-border/60 data-[state=on]:border-primary/50"
               aria-label={`Filtrar ${meta.label}`}
             >
-              <span style={{ color: meta.color }}>{meta.icon}</span>
+              <meta.icon
+                className="h-3.5 w-3.5 shrink-0"
+                style={{ color: meta.color }}
+                aria-hidden="true"
+              />
               {meta.label}
               <span className="text-muted-foreground">({count})</span>
             </Toggle>
