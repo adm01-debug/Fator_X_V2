@@ -185,3 +185,113 @@ export async function gerarBlueprint(ideia: string): Promise<ResultadoDoRascunho
     return { rascunho: rascunhoLocal(limpa), pelaIa: false, motivoQueda: motivo };
   }
 }
+/** Um nó do grafo, só com o que descreve o fluxo. */
+export interface NoDoFluxo {
+  id: string;
+  type?: string | null;
+  label?: string | null;
+}
+
+/** Uma ligação do grafo (de → para). */
+export interface LigacaoDoFluxo {
+  source: string;
+  target: string;
+}
+
+export interface FluxoParaDocumentar {
+  nome: string;
+  nos: NoDoFluxo[];
+  ligacoes: LigacaoDoFluxo[];
+}
+
+const INSTRUCAO_DOCUMENTACAO = [
+  'Você documenta workflows de orquestração de agentes.',
+  'Receba o grafo em JSON e devolva SOMENTE um objeto JSON com a chave "documentacao" (string, markdown curto).',
+  'A documentação deve dizer: o que o fluxo faz, quais são os pontos de entrada, a ordem em que os nós rodam e onde há decisão condicional.',
+  'Não invente nós, nomes, integrações ou números que não estejam no grafo.',
+].join('\n');
+
+/**
+ * Documenta o grafo com o modelo. Antes era `setTimeout` + frases montadas
+ * por `includes()`: o texto saía igual para fluxos diferentes e afirmava
+ * coisas que o grafo não dizia.
+ */
+export async function documentarFluxo(fluxo: FluxoParaDocumentar): Promise<{
+  documentacao: string;
+  pelaIa: boolean;
+  motivoQueda?: string;
+}> {
+  const bruto = JSON.stringify(
+    {
+      nome: fluxo.nome,
+      nos: fluxo.nos.map((n) => ({ id: n.id, tipo: n.type, rotulo: n.label })),
+      ligacoes: fluxo.ligacoes.map((l) => `${l.source} -> ${l.target}`),
+    },
+    null,
+    2,
+  );
+  try {
+    const resposta = await perguntarAoModelo({
+      prompt: `Grafo do workflow:\n${bruto}`,
+      system: INSTRUCAO_DOCUMENTACAO,
+      temperature: 0.3,
+      max_tokens: 900,
+    });
+    const documentacao = textoDoModelo(resposta.content);
+    if (!documentacao) throw new Error('O modelo devolveu uma documentação vazia.');
+    return { documentacao, pelaIa: true };
+  } catch (erro) {
+    return {
+      documentacao: documentacaoDoGrafo(fluxo),
+      pelaIa: false,
+      motivoQueda: erro instanceof Error ? erro.message : 'Falha ao consultar o modelo.',
+    };
+  }
+}
+
+/** JSON `{"documentacao": "..."}` ou markdown puro — os dois servem. */
+function textoDoModelo(conteudo: string): string {
+  try {
+    const json = extrairJson(conteudo) as { documentacao?: unknown } | null;
+    if (typeof json?.documentacao === 'string') return json.documentacao.trim();
+  } catch {
+    // Não é JSON: cai para o texto puro.
+  }
+  return conteudo.trim();
+}
+
+/**
+ * Rede de segurança: descreve **só o que o grafo diz** — entradas, sequência e
+ * ramificações. Nenhum adjetivo, nenhuma integração inventada.
+ */
+export function documentacaoDoGrafo(fluxo: FluxoParaDocumentar): string {
+  const alvo = new Set(fluxo.ligacoes.map((l) => l.target));
+  const entradas = fluxo.nos.filter((n) => !alvo.has(n.id));
+  const nome = (id: string) => fluxo.nos.find((n) => n.id === id)?.label || id;
+  const saidas = (id: string) => fluxo.ligacoes.filter((l) => l.source === id).map((l) => l.target);
+
+  const linhas = [`# ${fluxo.nome}`, '', `${fluxo.nos.length} nó(s) e ${fluxo.ligacoes.length} ligação(ões).`, ''];
+  linhas.push(
+    entradas.length
+      ? `**Entradas:** ${entradas.map((n) => nome(n.id)).join(', ')}.`
+      : '**Entradas:** nenhuma — o grafo é um ciclo fechado (sem nó de início).',
+  );
+
+  if (fluxo.nos.length > 0) {
+    linhas.push('', '## Sequência');
+    for (const no of fluxo.nos) {
+      const proximos = saidas(no.id);
+      const rotulo = no.type ? `${nome(no.id)} (\`${no.type}\`)` : nome(no.id);
+      linhas.push(
+        proximos.length > 1
+          ? `- ${rotulo} para ${proximos.map(nome).join(' ou ')}`
+          : proximos.length === 1
+            ? `- ${rotulo} → ${nome(proximos[0])}`
+            : `- ${rotulo} → fim`,
+      );
+    }
+  } else {
+    linhas.push('', 'O grafo está vazio: nenhum nó para documentar.');
+  }
+  return linhas.join('\n');
+}
