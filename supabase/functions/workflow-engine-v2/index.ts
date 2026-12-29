@@ -447,19 +447,19 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
               if (node.type === 'hitl_gate') {
                 await gravar(
                   supabase
-                    .from('workflow_runs')
-                    .update({
-                      status: 'awaiting_approval',
-                      current_step: stepsExecuted,
-                      output: {
-                        state,
-                        pending_approval: {
-                          node_id: node.id,
-                          label: node.label,
-                          context: (state._output as string)?.substring(0, 500),
-                        },
+                  .from('workflow_runs')
+                  .update({
+                    status: 'awaiting_approval',
+                    current_step: stepsExecuted,
+                    output: {
+                      state,
+                      pending_approval: {
+                        node_id: node.id,
+                        label: node.label,
+                        context: (state._output as string)?.substring(0, 500),
                       },
-                    })
+                    },
+                  })
                     .eq('id', runId),
                 );
                 send({ event: 'hitl_paused', node_id: node.id });
@@ -474,13 +474,13 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
               stepsExecuted++;
               await gravar(
                 supabase
-                  .from('workflow_runs')
-                  .update({
-                    current_step: stepsExecuted,
+                .from('workflow_runs')
+                .update({
+                  current_step: stepsExecuted,
                     total_cost_usd: totalCost,
-                    total_tokens: totalTokens,
-                    output: { state: { ...state, _history: state._history.slice(-20) } },
-                  })
+                  total_tokens: totalTokens,
+                  output: { state: { ...state, _history: state._history.slice(-20) } },
+                })
                   .eq('id', runId),
               );
 
@@ -505,7 +505,7 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
 
             await gravar(
               supabase
-                .from('workflow_runs')
+              .from('workflow_runs')
                 .update({ status: 'completed', completed_at: new Date().toISOString() })
                 .eq('id', runId),
             );
@@ -540,14 +540,14 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
       if (node.type === 'hitl_gate') {
         await gravar(
           supabase
-            .from('workflow_runs')
-            .update({
-              status: 'awaiting_approval',
-              current_step: stepsExecuted,
+          .from('workflow_runs')
+          .update({
+            status: 'awaiting_approval',
+            current_step: stepsExecuted,
               total_cost_usd: totalCost,
               total_tokens: totalTokens,
-              output: { state, pending_approval: { node_id: node.id, label: node.label } },
-            })
+            output: { state, pending_approval: { node_id: node.id, label: node.label } },
+          })
             .eq('id', runId),
         );
         return jsonResponse(req, { status: 'awaiting_approval', run_id: runId });
@@ -576,15 +576,15 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
 
     await gravar(
       supabase
-        .from('workflow_runs')
-        .update({
-          status: 'completed',
+      .from('workflow_runs')
+      .update({
+        status: 'completed',
           completed_at: new Date().toISOString(),
           current_step: stepsExecuted,
           total_cost_usd: totalCost,
-          total_tokens: totalTokens,
+        total_tokens: totalTokens,
           output: { state },
-        })
+      })
         .eq('id', runId),
     );
     return jsonResponse(req, {
