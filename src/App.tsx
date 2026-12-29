@@ -1479,7 +1479,9 @@ const App = () => {
                       path="/saude-da-porta"
                       element={
                         <SafePage>
-                          <SaudePortaPage />
+                          <ProtectedRoute permission="monitoring.read">
+                            <SaudePortaPage />
+                          </ProtectedRoute>
                         </SafePage>
                       }
                     />
