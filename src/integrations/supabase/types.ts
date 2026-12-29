@@ -17411,6 +17411,7 @@ export type Database = {
         Returns: string
       }
       ia_credito_portao: { Args: { p_user_id: string }; Returns: Json }
+      ia_credito_ve_painel: { Args: Record<string, never>; Returns: boolean }
       ia_creditos_autorizar: {
         Args: {
           p_dp_colaborador_id?: string

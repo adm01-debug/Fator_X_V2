@@ -45,6 +45,7 @@ const MAPA_ESPERADO: Record<string, string> = {
   '/rbac/roles': 'team.roles',
   '/rbac/roles/:roleKey': 'team.roles',
   '/residency': 'governance.write',
+  '/saude-da-porta': 'monitoring.read',
   '/security': 'security.read',
   '/security/assets': 'security.write',
   '/security/bcp': 'security.write',
