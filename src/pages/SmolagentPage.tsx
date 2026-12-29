@@ -301,7 +301,6 @@ export default function SmolagentPage() {
           )}
           {!result && !loading && (
             <div className="flex flex-col items-center justify-center py-20 text-center">
-              <div className="text-5xl mb-4">🤖</div>
               <h2 className="text-title-sm font-semibold mb-1">Smolagent Runtime</h2>
               <p className="text-body-sm text-muted-foreground max-w-md">
                 Descreva uma tarefa e o agente autônomo irá executá-la.

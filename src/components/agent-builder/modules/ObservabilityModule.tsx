@@ -252,7 +252,7 @@ export function ObservabilityModule() {
             </Button>
           </div>
           <div className="space-y-3">
-            <CollapsibleCard title="📥 Input do Usuário" defaultOpen>
+            <CollapsibleCard title="Input do Usuário" defaultOpen>
               <p className="text-body-sm text-foreground bg-muted/30 rounded-lg p-3">
                 {selected.user_input}
               </p>
@@ -338,14 +338,14 @@ export function ObservabilityModule() {
               </CollapsibleCard>
             )}
 
-            <CollapsibleCard title="📤 Output Final">
+            <CollapsibleCard title="Output Final">
               <p className="text-body-sm text-foreground bg-muted/30 rounded-lg p-3 whitespace-pre-wrap">
                 {selected.final_output}
               </p>
             </CollapsibleCard>
 
             {selected.error_details && (
-              <CollapsibleCard title="❌ Detalhes do Erro">
+              <CollapsibleCard title="Detalhes do Erro">
                 <p className="text-body-sm text-destructive bg-destructive/5 rounded-lg p-3">
                   {selected.error_details}
                 </p>

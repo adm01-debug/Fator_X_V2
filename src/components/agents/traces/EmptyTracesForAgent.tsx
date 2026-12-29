@@ -113,7 +113,6 @@ export function EmptyTracesForAgent({
           className="h-20 w-20 rounded-xl bg-gradient-to-br from-primary/10 to-accent/10 border border-primary/15 flex items-center justify-center shadow-nexus-sm"
           aria-hidden
         >
-          <span className="text-3xl">📭</span>
         </div>
         <div
           className="absolute -bottom-1 -right-1 h-8 w-8 rounded-xl bg-card border border-border flex items-center justify-center shadow-nexus-sm"

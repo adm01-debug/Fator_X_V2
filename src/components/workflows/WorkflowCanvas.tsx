@@ -245,7 +245,6 @@ function WorkflowToolbar({
   return (
     <div className="h-14 bg-background border-b border-border flex items-center justify-between px-4">
       <div className="flex items-center gap-3">
-        <span className="text-title-sm">🔀</span>
         <h2 className="text-title-sm font-bold text-foreground">{name}</h2>
         {isDirty && <span className="text-meta text-nexus-amber">● Não salvo</span>}
       </div>
@@ -599,7 +598,6 @@ export function WorkflowCanvas() {
 
                   </span>
                   <div className="absolute -bottom-2 -right-2 h-8 w-8 rounded-lg bg-card border border-border flex items-center justify-center shadow-nexus-md">
-                    <span className="text-body-sm">➕</span>
                   </div>
                 </div>
                 <h3 className="text-title-sm font-heading font-bold text-foreground mb-2">

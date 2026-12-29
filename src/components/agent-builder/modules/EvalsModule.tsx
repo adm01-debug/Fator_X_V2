@@ -193,7 +193,6 @@ export function EvalsModule() {
           ) : datasets.length === 0 ? (
             <Card>
               <CardContent className="pt-12 pb-12 text-center text-muted-foreground">
-                <div className="text-5xl mb-3">📋</div>
                 <p>Nenhum dataset ainda. Crie um para começar.</p>
               </CardContent>
             </Card>
