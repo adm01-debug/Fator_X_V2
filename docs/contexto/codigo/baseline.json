@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8638c92e37d7263386867657299e5c57527b9015",
+  "commit": "5002b94fedb65da3bb30fe12a9b73730f1e1663c",
   "branch": "main",
-  "data_commit": "2026-12-29T04:37:41-03:00",
+  "data_commit": "2026-12-29T11:10:10Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "5002b94",
+    "data": "2026-12-29",
+    "assunto": "ci: publicação de funções termina em vez de ser cortada pela entrada seguinte (#691)"
+   },
    {
     "sha": "8638c92",
     "data": "2026-12-29",
@@ -126,18 +131,13 @@
     "sha": "ef008cf",
     "data": "2026-12-24",
     "assunto": "fix(slo): não dispara \"SLO violado\" quando a RPC vem sem números (#645)"
-   },
-   {
-    "sha": "2017b55",
-    "data": "2026-12-24",
-    "assunto": "fix(db): recupera as 10 migrations aplicadas em producao e ausentes do repo (#641)"
    }
   ],
-  "arquivos_mudados_7d": 584,
+  "arquivos_mudados_7d": 583,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 60
+    "mudancas": 56
    },
    {
     "pasta": "src/components/agents",
@@ -188,12 +188,12 @@
     "mudancas": 17
    },
    {
-    "pasta": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 16
-   },
-   {
     "pasta": "src/components/skills",
     "mudancas": 15
+   },
+   {
+    "pasta": "docs/migration/MATRIZ_EDGE_TABELA.md",
+    "mudancas": 14
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 235
+    "commits": 222
    },
    {
     "autor": "dependabot[bot]",

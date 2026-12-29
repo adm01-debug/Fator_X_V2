@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "8638c92e37d7263386867657299e5c57527b9015",
+  "sha": "5002b94fedb65da3bb30fe12a9b73730f1e1663c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-29 07:38 UTC",
+  "generated_at": "2026-12-29 11:13 UTC",
   "files_total": 2606,
   "code_files": 2292,
   "code_lines": 447215
@@ -230058,10 +230058,19 @@
   }
  },
  "git": {
-  "sha": "8638c92e37d7263386867657299e5c57527b9015",
+  "sha": "5002b94fedb65da3bb30fe12a9b73730f1e1663c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "5002b94",
+    "date": "2026-12-29",
+    "author": "adm01-debug",
+    "subject": "ci: publicação de funções termina em vez de ser cortada pela entrada seguinte (#691)",
+    "files": [
+     ".github/workflows/edge-deploy.yml"
+    ]
+   },
    {
     "sha": "8638c92",
     "date": "2026-12-29",
@@ -231002,18 +231011,6 @@
     "files": [
      ".github/workflows/inventario-estado-semanal.yml"
     ]
-   },
-   {
-    "sha": "3774ec2",
-    "date": "2026-12-22",
-    "author": "adm01-debug",
-    "subject": "fix(slo): disponibilidade usa uma unica faixa em toda a tela (#604)",
-    "files": [
-     "src/components/agents/detail/agentMetricsHelpers.ts",
-     "src/components/agents/detail/sloReportPdf.ts",
-     "src/hooks/useAgentSLOTargets.ts",
-     "src/test/slo-faixa-unica.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -231090,11 +231087,11 @@
     3
    ],
    [
-    "src/test/busca-score-link.test.ts",
+    ".github/workflows/edge-deploy.yml",
     2
    ],
    [
-    "supabase/functions/code-interpreter-execute/index.ts",
+    "src/test/busca-score-link.test.ts",
     2
    ]
   ]
