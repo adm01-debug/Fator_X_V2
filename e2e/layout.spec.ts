@@ -96,7 +96,7 @@ const TELAS = [
   '/docs/typography',
 ];
 
-const ORIGEM = process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:8301';
+const ORIGEM = process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:8080';
 /** Ref do projeto Supabase, para montar a chave de sessão no localStorage. */
 function refDoProjeto(): string {
   const daEnv = process.env.VITE_SUPABASE_URL;
@@ -321,7 +321,7 @@ async function medir(page: Page) {
         );
         continue;
       }
-      const fundo = paraRgb(fundoDe(el.parentElement));
+      const fundo = fundoDe(el.parentElement);
       const l1 = luminancia(frente);
       const l2 = luminancia(fundo);
       const razao = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
@@ -350,7 +350,6 @@ test.describe('Layout — nenhuma tela rola de lado nem encolhe o texto', () => 
       test(`${tela} em ${largura.nome}`, async ({ page }) => {
         await page.setViewportSize({ width: largura.width, height: largura.height });
         await prepararPagina(page);
-        page.on('pageerror', (e) => console.log('PAGEERROR', tela, (e.stack ?? '').split('\n').slice(0, 4).join(' << ')));
         const origem = ORIGEM.replace(/\/+$/, '');
         await page.goto(origem + tela, { waitUntil: 'networkidle', timeout: 60_000 });
 
@@ -373,16 +372,6 @@ test.describe('Layout — nenhuma tela rola de lado nem encolhe o texto', () => 
         await page.waitForTimeout(600);
 
         const problemas = await medir(page);
-        if (problemas.some((x) => x.includes('titulos h1'))) {
-          const diag = await page.evaluate(() => ({
-            url: location.pathname,
-            h1: document.querySelectorAll('h1').length,
-            h2: [...document.querySelectorAll('h2')].map((e) => e.textContent?.trim().slice(0, 40)),
-            main: document.querySelector('main')?.className?.slice(0, 60),
-            txt: document.body.innerText.slice(0, 160).replace(/\n/g, ' | '),
-          }));
-          console.log('DIAG', tela, JSON.stringify(diag));
-        }
         expect(problemas, `${tela} em ${largura.width}px`).toEqual([]);
       });
     }

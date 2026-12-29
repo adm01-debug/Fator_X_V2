@@ -120,10 +120,10 @@ export function A2APanel() {
           <div>
             <p className="text-meta text-muted-foreground mb-2">
               <Users className="w-3 h-3 inline mr-1" />
-              {card.skills.length} agent(s) publicado(s)
+              {card.skills?.length ?? 0} agent(s) publicado(s)
             </p>
             <div className="space-y-1">
-              {card.skills.slice(0, 5).map((skill) => (
+              {(card.skills ?? []).slice(0, 5).map((skill) => (
                 <div
                   key={skill.id}
                   className="flex items-center justify-between bg-card rounded px-3 py-1.5"
@@ -143,7 +143,7 @@ export function A2APanel() {
                   </div>
                 </div>
               ))}
-              {card.skills.length > 5 && (
+              {(card.skills?.length ?? 0) > 5 && (
                 <p className="text-meta text-muted-foreground text-center">
                   +{card.skills.length - 5} mais
                 </p>

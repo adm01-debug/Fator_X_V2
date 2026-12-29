@@ -83,7 +83,7 @@ export function LightPieChart({ data, height = 180, innerRadius = 40, outerRadiu
               />
               {showLabels && angle > 15 && (
                 <text x={labelPos.x} y={labelPos.y} textAnchor="middle" dominantBaseline="middle"
-                  className="fill-muted-foreground" style={{ fontSize: 9 }}>
+                  className="fill-muted-foreground" style={{ fontSize: 12 }}>
                   {slice.name} {pct}%
                 </text>
               )}

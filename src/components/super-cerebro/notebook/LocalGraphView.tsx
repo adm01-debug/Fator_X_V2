@@ -250,7 +250,7 @@ export function LocalGraphView({ noteId }: { noteId: string }) {
                   y={y + 22}
                   textAnchor="middle"
                   className="fill-foreground"
-                  style={{ fontSize: 9 }}
+                  style={{ fontSize: 12 }}
                 >
                   {n.label.length > 14 ? `${n.label.slice(0, 13)}…` : n.label}
                 </text>
@@ -263,7 +263,7 @@ export function LocalGraphView({ noteId }: { noteId: string }) {
             y={cy + 4}
             textAnchor="middle"
             className="fill-primary-foreground font-bold"
-            style={{ fontSize: 10 }}
+            style={{ fontSize: 12 }}
           >
             Nota
           </text>

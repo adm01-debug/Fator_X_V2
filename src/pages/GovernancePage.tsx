@@ -288,7 +288,7 @@ export default function GovernancePage() {
   const activeFreeze = freezes.find(isActive);
   const enabledCodes = new Set(countries.map((c) => c.country_code));
   const activeIps = ipEntries.filter((i) => i.is_active);
-  const cidrCount = ipEntries.filter((i) => i.ip_address.includes('/')).length;
+  const cidrCount = ipEntries.filter((i) => (i.ip_address ?? '').includes('/')).length;
   const ipProtectionOn = activeIps.length > 0;
   const geoProtectionOn = countries.length > 0;
   const last24hBlocks = blocked.filter(
@@ -751,7 +751,7 @@ export default function GovernancePage() {
                           <code className="text-meta font-mono font-semibold">
                             {entry.ip_address}
                           </code>
-                          {entry.ip_address.includes('/') && (
+                          {(entry.ip_address ?? '').includes('/') && (
                             <Badge variant="outline" className="text-meta px-1">
                               CIDR
                             </Badge>

@@ -56,7 +56,7 @@ export function LightRadarChart({ data, className, height = 280, color }: Props)
     const p = polarToCartesian(cx, cy, maxR + 18, i * angleStep);
     return (
       <text key={i} x={p.x} y={p.y} textAnchor="middle" dominantBaseline="middle"
-        className="fill-muted-foreground" style={{ fontSize: 10 }}>
+        className="fill-muted-foreground" style={{ fontSize: 12 }}>
         {d.subject}
       </text>
     );

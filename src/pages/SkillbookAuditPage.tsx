@@ -331,20 +331,20 @@ export default function SkillbookAuditPage() {
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                 <XAxis
                   dataKey="date"
-                  tick={{ fontSize: 11 }}
+                  tick={{ fontSize: 12 }}
                   stroke="hsl(var(--muted-foreground))"
                 />
                 <YAxis
                   yAxisId="left"
                   domain={[0, 1]}
-                  tick={{ fontSize: 11 }}
+                  tick={{ fontSize: 12 }}
                   stroke="hsl(var(--muted-foreground))"
                   tickFormatter={(v) => `${Math.round(v * 100)}%`}
                 />
                 <YAxis
                   yAxisId="right"
                   orientation="right"
-                  tick={{ fontSize: 11 }}
+                  tick={{ fontSize: 12 }}
                   stroke="hsl(var(--muted-foreground))"
                 />
                 <Tooltip

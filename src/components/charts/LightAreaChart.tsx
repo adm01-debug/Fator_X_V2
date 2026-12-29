@@ -155,7 +155,7 @@ export function LightAreaChart({
                   textAnchor="end"
                   dominantBaseline="middle"
                   className="fill-muted-foreground"
-                  style={{ fontSize: 10 }}
+                  style={{ fontSize: 12 }}
                 >
                   {yFormatter(t)}
                 </text>
@@ -205,7 +205,7 @@ export function LightAreaChart({
                 y={inner.height + 14}
                 textAnchor="middle"
                 className="fill-muted-foreground"
-                style={{ fontSize: 10 }}
+                style={{ fontSize: 12 }}
               >
                 {d[xKey]}
               </text>
