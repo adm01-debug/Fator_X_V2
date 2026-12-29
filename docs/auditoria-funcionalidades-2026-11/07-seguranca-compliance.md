@@ -1,5 +1,8 @@
 # Auditoria 07 — Segurança, Governança & Compliance (HEAD `f58e5b0`, 2026-11-28)
 
+> **Retrato histórico de 28/11/2026.** Os achados não foram reconferidos um a um depois disso; confirme no código e em
+> produção antes de agir. Estado atual: `ESTADO-ATUAL.md`.
+
 Somente leitura. Nenhum banco/API chamado. "Prod" = não verificável daqui; única prova de produção usada:
 `docs/banco/estado-verificado.md` (sonda de 2026-11-27: 0 de 233 tabelas sem RLS, 884 policies,
 migrations até `20261129012000` aplicadas, 0 RPCs executáveis por `anon` após #209).

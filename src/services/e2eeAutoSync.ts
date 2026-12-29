@@ -230,11 +230,6 @@ export function triggerAutoSyncNow(notebookId: string): void {
   }, 0);
 }
 
-export function getAutoSyncStatus(notebookId: string): AutoSyncStatus | null {
-  const e = entries.get(notebookId);
-  return e ? { ...e.status } : null;
-}
-
 export function subscribeAutoSync(
   notebookId: string,
   listener: (s: AutoSyncStatus) => void,
@@ -246,9 +241,3 @@ export function subscribeAutoSync(
     entry.listeners.delete(listener);
   };
 }
-
-export const E2EE_AUTOSYNC_DEFAULTS = {
-  intervalMs: DEFAULT_INTERVAL_MS,
-  baseBackoffMs: BASE_BACKOFF_MS,
-  maxBackoffMs: MAX_BACKOFF_MS,
-};
