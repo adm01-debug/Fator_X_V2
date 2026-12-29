@@ -1,5 +1,8 @@
 # Auditoria 05 — Workflows, Automação e Avaliação (HEAD `f58e5b0`)
 
+> **Retrato histórico de 28/11/2026.** Os achados não foram reconferidos um a um depois disso; confirme no código e em
+> produção antes de agir. Estado atual: `ESTADO-ATUAL.md`.
+
 Método: leitura do código no HEAD (rota → página → service/hook → edge → tabela/RPC → agendador). Somente leitura; banco e APIs não consultados. "Existência em produção" das tabelas não foi verificada: `src/integrations/supabase/types.ts` (gerado do banco por `gen-types.yml`, último commit 2026-11-27) **não contém** `workflow_executions`, `workflow_checkpoints`, `workflow_handoffs`, `credential_vault`, `credential_audit_logs`, `dead_letter_queue`, `automation_templates`, `installed_templates`, `execution_history`, `connector_registry`, `connector_instances`, `batch_jobs`. Todas têm `CREATE TABLE` em migration; `docs/auditoria-estado-2026-08/04-camada-dados.md:60` diz que `credential_vault` existe em prod e falta só no types.ts → divergência NÃO VERIFICADA.
 
 Agendador: nenhuma migration agenda `cron-executor`, `queue-worker`, `synthetic-runner` ou `automation-pipeline` (os `cron.schedule` de `supabase/migrations/` só cobrem custo, retenção, slack-dlq-retry, saúde do banco, partições etc.; os `net.http_post` em migration chamam só `slack-*` e `whatsapp-router`). Nenhum workflow em `.github/workflows/` chama esses edges.

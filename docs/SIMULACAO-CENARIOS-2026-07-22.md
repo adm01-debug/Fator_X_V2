@@ -1,5 +1,8 @@
 # Simulação de Cenários — Slack Integration (2026-07-22)
 
+> **Documento histórico.** Esta "simulação" é uma revisão de cenários escrita à mão em 22/07/2026: não há teste
+> executável por trás dela, e o "10/10" que cita não é resultado de execução. Estado atual: `ESTADO-ATUAL.md`.
+
 > Executado antes da declaração 10/10. Testa a robustez dos Módulos 1-4 contra ~200 cenários. Somente falhas críticas listadas; sucessos silenciosos omitidos.
 
 ## Matriz Executada

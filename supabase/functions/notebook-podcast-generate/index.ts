@@ -193,6 +193,7 @@ Deno.serve(
         voice,
         content_hash: contentHash,
         status: 'generating',
+        user_id: user.id, // a RLS de insert exige user_id = auth.uid() para quem não é admin
         created_by: user.id,
       })
       .select()
@@ -270,7 +271,7 @@ Deno.serve(
               model: 'openai/tts-1',
               voice,
               input: scriptMd.slice(0, 4000),
-              format: 'mp3',
+              response_format: 'mp3', // sem este campo o padrão é PCM cru, que não toca
             }),
           });
           if (res.ok) return res;

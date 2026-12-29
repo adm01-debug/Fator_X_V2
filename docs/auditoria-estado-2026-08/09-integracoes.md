@@ -1,5 +1,8 @@
 # Auditoria de Estado — INTEGRAÇÕES COM TERCEIROS
 
+> **Retrato histórico de 16/08/2026.** Os achados não foram reconferidos um a um depois disso; confirme no código e em
+> produção antes de agir. Estado atual: `ESTADO-ATUAL.md`.
+
 **Repositório:** `/home/user/Fator-X-V2` · **Data:** 2026-08-16 · **Escopo:** exclusivamente o recorte de integração (UI → service → edge function → API do terceiro)
 
 > **Dado de base (verificado externamente, não re-testado):** o banco tem 215 tabelas e só 5 têm dados. `bitrix`, `bitrix24_webhook_events`, `crm_deals`, `crm_contacts`, `crm_companies`, `connector_instances`, `connector_registry`, `credential_vault` estão **todas vazias**. **Não existe nenhum job pg_cron agendado.** Nenhuma integração processou um único registro.
