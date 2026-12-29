@@ -82,7 +82,7 @@ Com os services de automação fechados, o gap de cobertura agora está nos **se
 
 ## 🎯 Recomendação
 
-1. **Rerun do `vitest --coverage`** (~10 min) pra capturar o número real pós-sprint. O valor antigo de 6.33% está obsoleto; os thresholds do `vitest.config.ts` (70/70/60) continuam falhando por design até WAVE 3 do backlog fechar.
+1. **Rerun do `vitest --coverage`** (~10 min) pra capturar o número real pós-sprint. O valor antigo de 6.33% está obsoleto; o piso do `vitest.config.ts` é o medido (42 lines / 39 functions / 36 branches / 40 statements), não uma meta de 70% ou 80%.
 2. **Agrupamento de domínio:** fechar os serviços em grupos que compartilham mocks (ex: `agentsService` + `cerebroService` + `memoryService` usam a mesma tabela `agents` e `workspace_id` — mocks reutilizáveis).
 3. **Paralelizar com wiring de frontend:** cada vez que uma página migra de `supabase.from()` direto pra usar o service (WAVE 4 do `BACKLOG-10-10.md`), já criar/expandir o teste do service no mesmo commit. Commit único = feature + rede de segurança.
 

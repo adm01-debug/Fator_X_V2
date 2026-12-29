@@ -125,7 +125,7 @@ export function toEnrichQueueError(error: unknown, fallback: string): QueueWorke
 }
 
 /** Gera a descrição de UMA skill. Projetada para ser o `worker` da fila. */
-export async function describeSkillWithLlm(
+async function describeSkillWithLlm(
   candidate: EnrichCandidate,
 ): Promise<DescriptionVerdict> {
   const { data, error } = await supabaseExternal.functions.invoke('skill-describe-llm', {

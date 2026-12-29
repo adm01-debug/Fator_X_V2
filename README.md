@@ -6,10 +6,10 @@
 
 - 🔮 **Oráculo** — Multi-LLM Council Engine (conselho de múltiplas IAs deliberando)
 - 🧠 **Super Cérebro** — Enterprise Memory Layer com Knowledge Graph temporal
-- 🗄️ **DataHub** — Cross-database intelligence (5 bancos, 340+ tabelas, 920K+ registros)
+- 🗄️ **DataHub** — Cross-database intelligence (4 conexões Supabase externas)
 - ⚡ **Agent Builder** — 15 tabs de configuração profunda com score de prontidão
 - 🔀 **Workflow Canvas** — Editor visual drag-and-drop com 12 tipos de nó
-- 🌐 **MCP + A2A** — Interoperabilidade com 5.800+ servidores e agentes externos
+- 🌐 **MCP + A2A** — Cliente MCP com cadastro de servidores próprios e servidor A2A
 
 ## Stack
 
@@ -22,32 +22,32 @@ React 18 + TypeScript + Tailwind CSS + Shadcn/UI + Supabase + Zustand
 ```
 ├── src/
 │   ├── components/        # UI components (agent-builder, rbac, workflows, super-cerebro)
-│   ├── services/          # 13 domain services (agents, workflows, oracle, cerebro, ...)
-│   ├── stores/            # 7 Zustand stores
+│   ├── services/          # ~170 services de domínio (agents, workflows, oracle, cerebro, ...)
+│   ├── stores/            # stores Zustand
 │   ├── hooks/             # Custom hooks (useRBAC, useBillingData, useTracesData, useI18n)
 │   ├── lib/mcp/           # MCP Client + Registry
 │   ├── i18n/              # Internationalization (pt-BR, en-US)
-│   └── pages/             # 30+ pages
+│   └── pages/             # ~140 páginas
 ├── supabase/
-│   ├── functions/         # 24 Edge Functions + _shared modules
+│   ├── functions/         # ~90 Edge Functions + _shared modules
 │   │   ├── _shared/       # rate-limiter, cors, auth, validation
-│   │   ├── llm-gateway/   # Multi-provider LLM gateway (771 lines)
-│   │   ├── smolagent-runtime/  # Autonomous ReAct agent (604 lines)
+│   │   ├── llm-gateway/   # Multi-provider LLM gateway
+│   │   ├── smolagent-runtime/  # Autonomous ReAct agent
 │   │   ├── oracle-council/    # Multi-LLM deliberation
 │   │   ├── oracle-research/   # Deep Research iterativo
 │   │   ├── datahub-mcp-server/ # DataHub exposed as MCP server
 │   │   ├── a2a-server/       # Agent-to-Agent Protocol
 │   │   ├── guardrails-engine/ # 4-layer defense-in-depth
 │   │   └── ...
-│   └── migrations/        # 42 SQL migrations (38 original + 4 new)
+│   └── migrations/        # migrations SQL versionadas
 └── .github/workflows/     # CI/CD (lint → typecheck → test → build)
 ```
 
 ## Segurança
 
-- 🔒 CORS whitelist (zero wildcard) em todas as 24 Edge Functions
-- 🛡️ Rate limiting com 7 presets (standard, llm, heavy, auth, webhook, datahub, oracle)
-- 👥 RBAC com 5 roles e 31 permissões
+- 🔒 CORS por lista de origens em `_shared/cors.ts` (`widget-proxy` aceita qualquer origem, por ser widget embarcável)
+- 🛡️ Rate limiting com presets em `_shared/rate-limiter.ts`
+- 👥 RBAC com 5 papéis no código (RBAC de tela é UX; a autorização real é RLS + edge)
 - 🔐 Guardrails 4 camadas (prompt injection, PII, toxicidade, vazamento de secrets)
 - 🔑 API keys com hash SHA-256
 

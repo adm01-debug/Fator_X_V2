@@ -42,7 +42,7 @@ async function gunzip(bytes: Uint8Array): Promise<Uint8Array> {
   return new Uint8Array(await stream.arrayBuffer());
 }
 
-export async function encodeSnapshot(snap: NoteSnapshot): Promise<string> {
+async function encodeSnapshot(snap: NoteSnapshot): Promise<string> {
   const safe: NoteSnapshot = {
     ...snap,
     body_md: snap.body_md.slice(0, MAX_BODY_CHARS),

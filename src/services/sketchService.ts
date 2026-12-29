@@ -15,7 +15,7 @@ export interface SketchData {
 }
 
 const KEY_PREFIX = "sc.sketch.";
-export const SKETCH_EVENT = "cerebro:sketch-changed";
+const SKETCH_EVENT ="cerebro:sketch-changed";
 
 function keyOf(noteId: string) {
   return `${KEY_PREFIX}${noteId}`;
