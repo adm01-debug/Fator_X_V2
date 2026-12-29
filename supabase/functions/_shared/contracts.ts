@@ -103,6 +103,8 @@ export const LLMGatewayContracts = {
     cache: z.boolean().optional(),
     /** Opção por agente (D115): mascara CPF/telefone/e-mail. Segredo e cartão são sempre barrados. */
     mascarar_pii: z.boolean().optional(),
+    /** Etapa 037: só encolhe o teto do tipo da chamada; nunca estica. */
+    timeout_ms: z.number().int().positive().max(90_000).optional(),
   }),
   /** v2: workspace_id and agent_id are required; adds tools and tool_choice */
   v2: z.object({

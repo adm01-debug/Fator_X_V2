@@ -10,6 +10,7 @@ import {
   type LLMCallParams,
   type LLMResult,
 } from './providers.ts';
+import { TETO_POR_TIPO, tipoDaChamada } from './types.ts';
 import {
   getCorsHeaders,
   handleCorsPreflight,
@@ -1099,7 +1100,11 @@ async function callWithFallback(
       // Continue to next provider
     }
   }
-  throw new Error(`Todos os ${chain.length} provedores falharam: ${errors.join(' | ')}`);
+  throw new Error(
+    chain.length > 0
+      ? `Todos os ${chain.length} provedores falharam: ${errors.join(' | ')}`
+      : 'Nenhum provedor configurado para esta chamada',
+  );
 }
 
 // ═══ Main Handler ═══
@@ -1935,6 +1940,21 @@ serveComTelemetria('llm-gateway', async (req) => {
       messages: promptMessages,
       temperature: temperature ?? 0.7,
       max_tokens: max_tokens ?? 4000,
+      // Etapa 037: o teto vem do tipo da chamada, não de um número fixo para tudo.
+      ...(() => {
+        const tipo = tipoDaChamada({
+          model,
+          messages: promptMessages,
+          temperature: temperature ?? 0.7,
+          max_tokens: max_tokens ?? 4000,
+        });
+        const teto = TETO_POR_TIPO[tipo];
+        const pedido = (body as { timeout_ms?: number }).timeout_ms;
+        // O chamador não consegue esticar além do teto do tipo; só encolher.
+        return {
+          timeoutMs: typeof pedido === 'number' && pedido > 0 ? Math.min(pedido, teto) : teto,
+        };
+      })(),
     };
     const {
       result,
