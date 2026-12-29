@@ -23,6 +23,12 @@
 --
 -- Reversao: `supabase/rollbacks/20261229220100_ia_credito_policies_com_inquilino.volta.sql`.
 -- Idempotente e so de leitura: nenhum dado e alterado e nenhum grant muda.
+--
+-- ENTRADA NO BASELINE: enquanto esta migration nao chega a producao, o DB Drift Check
+-- mede as policies ANTIGAS no banco e as cinco ficam registradas em
+-- `scripts/ci/policy-tenant-baseline.json` -> `legado`. Depois do deploy elas ganham o
+-- predicado de dono e o proprio invariante avisa para remover a linha (excecao do
+-- baseline que nao existe mais no banco reprova).
 
 DROP POLICY IF EXISTS ia_credito_colaborador_admin ON public.ia_credito_colaborador;
 CREATE POLICY ia_credito_colaborador_admin ON public.ia_credito_colaborador
