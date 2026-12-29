@@ -17,8 +17,18 @@ vi.mock("@/services/agentEvolutionService", () => ({
 
 const toastSuccess = vi.fn();
 const toastError = vi.fn();
+const toastInfo = vi.fn();
 vi.mock("sonner", () => ({
-  toast: { success: (m: string) => toastSuccess(m), error: (m: string) => toastError(m) },
+  toast: {
+    success: (m: string) => toastSuccess(m),
+    error: (m: string) => toastError(m),
+    info: (m: string) => toastInfo(m),
+  },
+}));
+
+const installSkill = vi.fn();
+vi.mock("@/services/skillsRegistryService", () => ({
+  installSkill: (agentId: string, skillId: string) => installSkill(agentId, skillId),
 }));
 
 // Radix Select depende de APIs de ponteiro que o jsdom não implementa.
@@ -55,14 +65,28 @@ function chain(result: unknown) {
   return o;
 }
 
-vi.mock("@/integrations/supabase/client", () => ({
-  supabase: {
+vi.mock("@/integrations/supabase/externalClient", () => ({
+  supabaseExternal: {
     from: (table: string) => {
       if (table === "agents") return chain({ data: [{ id: "ag-1", name: "Agente Um", avatar_emoji: null }], error: null });
+      if (table === "skill_registry") return chain({ data: [catalogSkill], error: null });
       return chain({ data: [], error: null });
     },
   },
 }));
+
+const catalogSkill = {
+  id: "cat-1",
+  name: "Resumo de reunião",
+  slug: "resumo-reuniao",
+  description: "Resume reuniões",
+  version: "1.0.0",
+  category: "produtividade",
+  tags: [],
+  install_count: 0,
+  rating: 0,
+  is_verified: false,
+};
 
 function renderPage() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -145,5 +169,45 @@ describe("AgentInstalledSkillsPage — skills aprendidas", () => {
     fireEvent.change(await screen.findByRole("combobox"), { target: { value: "ag-1" } });
 
     expect(await screen.findByText(/permission denied/)).toBeInTheDocument();
+  });
+});
+
+describe("AgentInstalledSkillsPage — instalar do catálogo", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    getSkillbook.mockResolvedValue([]);
+  });
+
+  async function instalar() {
+    const user = userEvent.setup();
+    renderPage();
+    fireEvent.change(await screen.findByRole("combobox"), { target: { value: "ag-1" } });
+    await user.click(await screen.findByRole("button", { name: "Instalar skill" }));
+    await user.click(await screen.findByRole("button", { name: /^Instalar$/ }));
+  }
+
+  it("instala pelo serviço de skills (que carimba a linha)", async () => {
+    installSkill.mockResolvedValue(true);
+    await instalar();
+
+    await waitFor(() => expect(toastSuccess).toHaveBeenCalledWith("Skill instalada"));
+    expect(installSkill).toHaveBeenCalledWith("ag-1", "cat-1");
+  });
+
+  it("avisa quando a skill já estava instalada", async () => {
+    installSkill.mockResolvedValue(false);
+    await instalar();
+
+    await waitFor(() =>
+      expect(toastInfo).toHaveBeenCalledWith("Skill já instalada neste agente"),
+    );
+    expect(toastSuccess).not.toHaveBeenCalled();
+  });
+
+  it("mostra a recusa do banco", async () => {
+    installSkill.mockRejectedValue({ message: "row-level security" });
+    await instalar();
+
+    await waitFor(() => expect(toastError).toHaveBeenCalledWith("row-level security"));
   });
 });
