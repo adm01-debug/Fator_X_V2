@@ -413,7 +413,7 @@ export default function PartitioningDocsPage() {
           <SectionTitle
             icon="✅"
             title="Validações pós-conversão"
-            subtitle="Rodar TODAS as consultas abaixo antes de considerar a conversão concluída."
+            subtitle="Execute TODAS as consultas abaixo antes de considerar a conversão concluída."
             badge={
               <Badge variant="secondary" className="text-meta gap-1">
                 <CheckCircle2 className="h-3 w-3" /> obrigatório

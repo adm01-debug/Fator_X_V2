@@ -191,7 +191,7 @@ export function OrchestrationModule() {
                     className="flex-1 rounded-lg border border-border bg-muted/30 px-3 py-2 text-foreground placeholder:text-muted-foreground"
                     value={trigger}
                     onChange={(e) => updateTrigger(idx, e.target.value)}
-                    placeholder="Ex: Enviar email, deletar dados, valor > R$1000"
+                    placeholder="Ex: enviar e-mail, excluir dados, valor acima de R$ 1.000"
                   />
                   <Button
                     variant="ghost"

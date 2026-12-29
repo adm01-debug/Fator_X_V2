@@ -50,8 +50,8 @@ export function SkillSimulationPanel() {
               Simulacao da biblioteca
             </CardTitle>
             <p className="mt-1 text-meta text-muted-foreground">
-              {report.total} cenarios em {report.suites.length} suites -{' '}
-              {report.elapsedMs} ms de execucao local.
+              {report.total} cenarios em {report.suites.length} suites - {report.elapsedMs} ms de
+              execucao local.
             </p>
           </div>
           <Button
@@ -60,7 +60,7 @@ export function SkillSimulationPanel() {
             className="gap-2"
             onClick={() => setReport(runSkillsSimulation())}
           >
-            <RefreshCw className="h-3.5 w-3.5" /> Rodar de novo
+            <RefreshCw className="h-3.5 w-3.5" /> Executar de novo
           </Button>
         </div>
       </CardHeader>
@@ -69,10 +69,7 @@ export function SkillSimulationPanel() {
           {report.suites.map((s) => {
             const gaps = s.gaps;
             return (
-              <div
-                key={s.suite}
-                className="rounded-lg border border-border/60 bg-card/40 p-3"
-              >
+              <div key={s.suite} className="rounded-lg border border-border/60 bg-card/40 p-3">
                 <p className="text-meta uppercase tracking-wide text-muted-foreground">
                   {SUITE_LABEL[s.suite]}
                 </p>
@@ -143,7 +140,6 @@ export function SkillSimulationPanel() {
             Mostrando os {SHOW_GAPS} gaps mais frequentes de {report.gaps.length}.
           </p>
         ) : null}
-
       </CardContent>
     </Card>
   );

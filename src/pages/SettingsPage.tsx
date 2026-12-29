@@ -422,7 +422,7 @@ export default function SettingsPage() {
                     },
                     {
                       key: 'billing',
-                      label: 'Quota & Budget Guardrails',
+                      label: 'Limites de uso e orçamento',
                       desc: 'Notificações proativas ao atingir 80% do limite de tokens mensal',
                     },
                     {

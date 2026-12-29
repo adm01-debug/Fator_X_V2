@@ -171,7 +171,7 @@ function AdminTable({ config }: { config: (typeof TABLE_CONFIG)[0] }) {
       queryClient.invalidateQueries({ queryKey: [config.key] });
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'Erro desconhecido';
-      toast.error(`Erro ao deletar: ${msg}`);
+      toast.error(`Não foi possível excluir: ${msg}`);
     }
   };
 

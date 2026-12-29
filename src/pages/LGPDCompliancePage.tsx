@@ -261,7 +261,7 @@ export default function LGPDCompliancePage() {
                   ) : (
                     <Trash2 className="h-3 w-3 mr-1" />
                   )}
-                  {scope === 'all' ? 'Deletar TUDO' : `Deletar ${scope}`}
+                  {scope === 'all' ? 'Excluir TUDO' : `Excluir ${scope}`}
                 </Button>
               ))}
             </div>
@@ -373,8 +373,8 @@ export default function LGPDCompliancePage() {
             <AlertDialogTitle>Confirmar exclusão de dados</AlertDialogTitle>
             <AlertDialogDescription>
               {pendingScope === 'all'
-                ? 'Isso irá deletar TODOS os seus dados permanentemente. Esta ação é irreversível.'
-                : `Isso irá deletar seus dados de ${pendingScope} permanentemente. Esta ação é irreversível.`}
+                ? 'Isso irá excluir TODOS os seus dados permanentemente. Esta ação é irreversível.'
+                : `Isso irá excluir seus dados de ${pendingScope} permanentemente. Esta ação é irreversível.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -386,7 +386,7 @@ export default function LGPDCompliancePage() {
                 setPendingScope(null);
               }}
             >
-              Deletar permanentemente
+              Excluir permanentemente
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
