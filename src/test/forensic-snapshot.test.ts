@@ -29,7 +29,9 @@ function bancoFalso(opcoes: { falhaAoGravar?: () => boolean; falhaAoLer?: boolea
   const banco: BancoDoRetrato = {
     from: () => ({
       select: () => ({
+        limit: async () => ({ data: null, error: { message: 'mock: sem execucao' } }),
         eq: (_c: string, execucao: string) => ({
+          limit: async () => ({ data: null, error: { message: 'mock: use order' } }),
           order: () => ({
             limit: async (n: number) =>
               opcoes.falhaAoLer

@@ -19,16 +19,20 @@ function trace(id: string, extra: Partial<AgentTraceRow> = {}): AgentTraceRow {
 
 const regra: AlertRule = {
   id: 'r1',
+  agent_id: 'a1',
+  workspace_id: null,
   name: 'Memoria',
   metric: 'memory_mb',
   aggregation: 'max',
   operator: '>',
   threshold: 800,
   window_minutes: 60,
+  severity: 'warning',
   channels: [],
   is_enabled: true,
-  agent_id: 'a1',
-} as AlertRule;
+  created_at: new Date().toISOString(),
+  updated_at: new Date().toISOString(),
+};
 
 describe('metrica de memoria nao e inventada', () => {
   it('sem metadata.memory_mb nao ha valor', () => {

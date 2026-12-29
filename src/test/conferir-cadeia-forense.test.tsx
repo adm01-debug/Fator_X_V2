@@ -22,7 +22,11 @@ async function trilha(passos: number): Promise<RetratoGravado[]> {
     banco: {
       from: () => ({
         select: () => ({
-          eq: () => ({ order: () => ({ limit: async () => ({ data: [], error: null }) }) }),
+          limit: async () => ({ data: [], error: null }),
+          eq: () => ({
+            order: () => ({ limit: async () => ({ data: [], error: null }) }),
+            limit: async () => ({ data: [], error: null }),
+          }),
         }),
         insert: async (l: RetratoGravado) => {
           linhas.push(structuredClone(l));
