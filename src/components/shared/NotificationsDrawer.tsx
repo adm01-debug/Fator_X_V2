@@ -14,6 +14,8 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { toast } from 'sonner';
 import { useNotificationStore } from '@/stores/notificationStore';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { logger } from '@/lib/logger';
+import { marcarAlertasComoLidos } from '@/services/notifications/marcarLidas';
 import {
   avisoPermitido,
   carregarNotificacoes,
@@ -92,7 +94,7 @@ export function NotificationsDrawer() {
       // Fetch warning/error traces
       const { data: traces } = await supabaseExternal
         .from('agent_traces')
-        .select('id, event, level, created_at, metadata')
+        .select('id, event, level, created_at, metadata, acknowledged_at')
         .in('level', ['warning', 'error', 'critical'])
         .order('created_at', { ascending: false })
         .limit(20);
@@ -102,7 +104,8 @@ export function NotificationsDrawer() {
         title: a.event ?? '',
         level: a.level || 'info',
         created_at: a.created_at ?? new Date().toISOString(),
-        read: false,
+        // `acknowledged_at` é a marca de lida que fica gravada no trace.
+        read: a.acknowledged_at != null,
       }));
       // Fetch unresolved alerts (budget, guardrails, etc)
       const { data: alerts } = await supabaseExternal
@@ -308,6 +311,12 @@ export function NotificationsDrawer() {
   const markAllRead = () => {
     setRealtimeNotifs((prev) => prev.map((n) => ({ ...n, read: true })));
     markStoreRead();
+    // Antes isso só valia para o estado local: o alerta do banco voltava como
+    // não lido no próximo carregamento e o sino reacendia sozinho.
+    void marcarAlertasComoLidos(dbAlerts.map((n) => n.id)).then((erro) => {
+      if (erro) logger.warn('[notificacoes] falha ao marcar alertas como lidos', erro);
+      void queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    });
   };
 
   return (

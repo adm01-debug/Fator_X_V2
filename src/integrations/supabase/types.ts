@@ -1027,6 +1027,7 @@ export type Database = {
       }
       agent_traces: {
         Row: {
+          acknowledged_at: string | null
           agent_id: string | null
           cost_usd: number | null
           created_at: string | null
@@ -1046,6 +1047,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          acknowledged_at?: string | null
           agent_id?: string | null
           cost_usd?: number | null
           created_at?: string | null
@@ -1064,6 +1066,7 @@ export type Database = {
           workspace_id?: string | null
         }
         Update: {
+          acknowledged_at?: string | null
           agent_id?: string | null
           cost_usd?: number | null
           created_at?: string | null
@@ -1093,6 +1096,7 @@ export type Database = {
       }
       agent_traces_v2: {
         Row: {
+          acknowledged_at: string | null
           agent_id: string | null
           cost_usd: number | null
           created_at: string
@@ -1109,6 +1113,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          acknowledged_at?: string | null
           agent_id?: string | null
           cost_usd?: number | null
           created_at?: string
@@ -1124,6 +1129,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          acknowledged_at?: string | null
           agent_id?: string | null
           cost_usd?: number | null
           created_at?: string
