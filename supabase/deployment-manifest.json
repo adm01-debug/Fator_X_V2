@@ -305,8 +305,8 @@
     },
     {
       "path": "supabase/functions/datahub-mcp-server/index.ts",
-      "bytes": 19389,
-      "sha256": "84d97ca4f7963009f12a2010d7f4127b498da8877a74737c7ed38e2623f29da9"
+      "bytes": 35599,
+      "sha256": "96b5a2de3d6601e49eb8a78c11f33fdaa07f684e832c2465bf841c479d5fd4ce"
     },
     {
       "path": "supabase/functions/datahub-query/guardas.ts",
@@ -1249,7 +1249,7 @@
       "name": "datahub-mcp-server",
       "entrypoint": "supabase/functions/datahub-mcp-server/index.ts",
       "verify_jwt": true,
-      "source_sha256": "c5b17181ba34e51880abaff8926d7c012e5255ea4eaaac60817ec781cecd7be5",
+      "source_sha256": "09d2657ccd097e16ec5aa6c2eb47f731dc707873d110c79a0b018267413500b8",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -3108,5 +3108,5 @@
       ]
     }
   ],
-  "manifest_sha256": "7235807d3571e3109aa309cdfe0dca6a7db5bbd025358ff6cb386c87c770c0fa"
+  "manifest_sha256": "81432651c1e487e25c0b3ffec2458401c4ac373914637df0c4e06576430dea0c"
 }

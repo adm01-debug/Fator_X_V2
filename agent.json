@@ -8,9 +8,9 @@
   "servers": [
     {
       "type": "url",
-      "url": "https://bitrix24-mcp-server.adm01.workers.dev/mcp",
-      "name": "bitrix24",
-      "description": "CRM Bitrix24 — empresas, contatos, deals, tarefas"
+      "url": "https://datahub-mcp-server.adm01.workers.dev/mcp",
+      "name": "datahub-crm",
+      "description": "CRM nativo do Fator X — negocios, contatos, empresas, tarefas, funil"
     },
     {
       "type": "url",
@@ -32,21 +32,19 @@
       "description": "Busca na web para informações atualizadas"
     }
   ],
-  "skills": [
-    "gradio",
-    "huggingface-gradio"
-  ],
+  "skills": ["gradio", "huggingface-gradio"],
   "metadata": {
     "version": "1.0.0",
     "author": "Promo Brindes",
     "tags": ["commercial", "crm", "promotional-products", "portuguese"],
     "fator_x_integration": {
-      "supabase_project": "pending",
+      "supabase_project": "tdprnylgyrogbbhgdoik",
       "edge_functions": [
-        "llm-gateway",
-        "datahub-query",
-        "product-mockup",
         "audio-transcribe",
+        "datahub-mcp-server",
+        "datahub-query",
+        "llm-gateway",
+        "product-mockup",
         "text-to-speech"
       ]
     }
