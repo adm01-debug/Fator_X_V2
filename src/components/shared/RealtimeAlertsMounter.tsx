@@ -101,7 +101,7 @@ export function RealtimeAlertsMounter() {
         { event: "INSERT", schema: "public", table: "incident_runs" },
         (payload) => {
           const run = payload.new as { id: string; triggered_by?: string };
-          toast("🚨 Playbook disparado", {
+          toast("Playbook disparado", {
             description: `Origem: ${run.triggered_by ?? "sistema"}`,
             action: {
               label: "Ver",

@@ -111,7 +111,7 @@ export function AgentCard({
         <div className="flex items-center gap-4">
           <div className="relative">
             <div className="h-14 w-14 rounded-xl bg-gradient-to-br from-primary/20 to-accent/5 flex items-center justify-center text-2xl shadow-nexus-sm border border-primary/10 group-hover:shadow-nexus-md group-hover:scale-105 transition-all duration-200">
-              {agent.avatar_emoji || '🤖'}
+              {agent.avatar_emoji || ''}
             </div>
             <span
               className={cn(

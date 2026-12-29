@@ -146,10 +146,10 @@ export function GuardrailsConfig({ agentId }: Props = {}) {
                   }
                 >
                   {r.action === 'block'
-                    ? '🚫 Bloqueado'
+                    ? 'Bloqueado'
                     : r.action === 'warn'
-                      ? '⚠️ Alerta'
-                      : '✅ Permitido'}
+                      ? 'Alerta'
+                      : 'Permitido'}
                 </Badge>
               </div>
               <p className="text-muted-foreground mt-1">

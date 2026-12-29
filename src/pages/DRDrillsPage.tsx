@@ -84,9 +84,9 @@ function rtoStatus(
 ): { color: string; label: string; hint: string } {
   if (actual === null) return { color: 'text-muted-foreground', label: '—', hint: '' };
   const ratio = actual / target;
-  if (ratio <= 0.8) return { color: 'text-success', label: '✓', hint: 'dentro da meta' };
-  if (ratio <= 1.0) return { color: 'text-warning', label: '⚠', hint: 'no limite da meta' };
-  return { color: 'text-destructive', label: '✗', hint: 'acima da meta' };
+  if (ratio <= 0.8) return { color: 'text-success', label: '', hint: 'dentro da meta' };
+  if (ratio <= 1.0) return { color: 'text-warning', label: '', hint: 'no limite da meta' };
+  return { color: 'text-destructive', label: '', hint: 'acima da meta' };
 }
 
 export default function DRDrillsPage() {

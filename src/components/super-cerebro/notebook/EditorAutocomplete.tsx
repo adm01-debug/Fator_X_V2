@@ -167,7 +167,7 @@ export function EditorAutocomplete({ textarea, value, notes, onInsert }: Props) 
           }`}
         >
           <span className="truncate">
-            {trigger.mode === "wikilink" ? "📄 " : "🏷️ "}
+            {trigger.mode === "wikilink" ? "" : ""}
             {s.label}
           </span>
           {s.sub && <span className="text-meta opacity-60">{s.sub}</span>}

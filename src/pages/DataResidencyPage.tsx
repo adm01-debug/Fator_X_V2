@@ -162,7 +162,9 @@ export default function DataResidencyPage() {
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <span className="text-meta font-mono font-semibold text-muted-foreground">{r.code}</span>
+                    <span className="text-meta font-mono font-semibold text-muted-foreground">
+                      {r.code}
+                    </span>
                     <div>
                       <div className="text-body-sm font-medium">{r.name}</div>
                       <div className="text-meta text-muted-foreground font-mono">{r.code}</div>

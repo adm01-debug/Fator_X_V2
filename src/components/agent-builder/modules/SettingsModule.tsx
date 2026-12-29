@@ -245,8 +245,8 @@ export function SettingsModule() {
 
         <div className="mt-4 p-3 rounded-lg bg-primary/5 border border-primary/10">
           <p className="text-meta text-muted-foreground">
-             <strong>Dica:</strong> O OpenRouter permite acessar 200+ modelos (Claude, GPT,
-            Gemini, Llama, Mistral...) com uma única API key. Recomendado para o Oráculo (Multi-LLM
+            <strong>Dica:</strong> O OpenRouter permite acessar 200+ modelos (Claude, GPT, Gemini,
+            Llama, Mistral...) com uma única API key. Recomendado para o Oráculo (Multi-LLM
             Council). Obtenha em:{' '}
             <a
               href="https://openrouter.ai"

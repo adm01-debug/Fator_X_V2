@@ -135,7 +135,7 @@ export default function DeploymentsPage() {
                     <div className="flex items-start justify-between mb-5">
                       <div className="flex items-center gap-4">
                         <div className="h-14 w-14 rounded-xl bg-gradient-to-br from-primary/15 to-primary/5 flex items-center justify-center text-2xl shadow-nexus-sm border border-primary/10 group-hover:scale-105 transition-transform duration-200">
-                          {dep.emoji || '🤖'}
+                          {dep.emoji || ''}
                         </div>
                         <div>
                           <h3 className="text-title-sm font-bold text-foreground group-hover:text-primary transition-colors">

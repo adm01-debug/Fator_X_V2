@@ -149,7 +149,7 @@ export const DEFAULT_CONNECTIONS: ConnectionDef[] = [
     desc: 'Colaboradores, ponto, departamentos, cargos',
     status: 'disconnected',
     tables: 6,
-    icon: '👨‍💼',
+    icon: '',
   },
   {
     id: 'backupgiftstore',

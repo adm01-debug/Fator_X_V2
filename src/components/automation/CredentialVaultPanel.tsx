@@ -19,7 +19,24 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Lock, ShieldCheck, AlertTriangle, RotateCcw, Key, Ban, Loader2, Database, KeyRound, Mail, Settings2, Terminal, Ticket, UserCheck, Webhook, type LucideIcon } from 'lucide-react';
+import {
+  Lock,
+  ShieldCheck,
+  AlertTriangle,
+  RotateCcw,
+  Key,
+  Ban,
+  Loader2,
+  Database,
+  KeyRound,
+  Mail,
+  Settings2,
+  Terminal,
+  Ticket,
+  UserCheck,
+  Webhook,
+  type LucideIcon,
+} from 'lucide-react';
 import {
   listCredentials,
   getVaultStats,
@@ -241,7 +258,14 @@ export function CredentialVaultPanel() {
                 className="text-left p-3 rounded-lg bg-background border border-border hover:border-nexus-purple/50 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <div className="flex items-center gap-2 mb-1">
-                  <span>{(() => { const I = TYPE_ICONS[tpl.type]; return I ? <I className="h-4 w-4 text-muted-foreground" aria-hidden="true" /> : null; })()}</span>
+                  <span>
+                    {(() => {
+                      const I = TYPE_ICONS[tpl.type];
+                      return I ? (
+                        <I className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                      ) : null;
+                    })()}
+                  </span>
                   <p className="font-medium text-body-sm">{tpl.label}</p>
                 </div>
                 <p className="text-meta text-muted-foreground">{tpl.fields.join(', ')}</p>
@@ -377,7 +401,14 @@ export function CredentialVaultPanel() {
           {visiveis.map((c) => (
             <Card key={c.id} className="bg-card border-border">
               <CardContent className="p-3 flex items-center gap-3">
-                <span className="text-title-sm">{(() => { const I = TYPE_ICONS[c.credential_type]; return I ? <I className="h-4 w-4 text-muted-foreground" aria-hidden="true" /> : null; })()}</span>
+                <span className="text-title-sm">
+                  {(() => {
+                    const I = TYPE_ICONS[c.credential_type];
+                    return I ? (
+                      <I className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                    ) : null;
+                  })()}
+                </span>
                 <div className="flex-1">
                   <p className="text-body-sm font-medium">{c.name}</p>
                   <p className="text-meta text-muted-foreground">

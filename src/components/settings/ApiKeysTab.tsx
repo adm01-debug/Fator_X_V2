@@ -221,8 +221,8 @@ export function ApiKeysTab() {
 
       <div className="rounded-lg bg-secondary/20 p-3 border border-border/30">
         <p className="text-meta text-muted-foreground">
-           <strong>Dica:</strong> Adicione <code className="font-mono">openrouter_api_key</code>{' '}
-          para usar múltiplos modelos via OpenRouter, ou chaves específicas:{' '}
+          <strong>Dica:</strong> Adicione <code className="font-mono">openrouter_api_key</code> para
+          usar múltiplos modelos via OpenRouter, ou chaves específicas:{' '}
           <code className="font-mono">openai_api_key</code>,{' '}
           <code className="font-mono">anthropic_api_key</code>,{' '}
           <code className="font-mono">google_ai_api_key</code>

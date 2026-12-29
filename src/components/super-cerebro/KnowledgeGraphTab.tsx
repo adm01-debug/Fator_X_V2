@@ -78,7 +78,6 @@ export function KnowledgeGraphTab() {
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2">
             {Object.entries(typeConfig).map(([type, cfg]) => (
               <div key={type} className="text-center py-2 border ${cfg.color}">
-                
                 <p className="text-title-sm font-bold text-foreground">
                   {nodesByType(type).length}
                 </p>
@@ -112,7 +111,9 @@ export function KnowledgeGraphTab() {
                         key={n.id}
                         className="flex items-center gap-2 p-2 rounded-lg bg-secondary/30 border border-border/20"
                       >
-                        <span className="text-body-sm font-semibold text-primary">{n.type.slice(0,1).toUpperCase()}</span>
+                        <span className="text-body-sm font-semibold text-primary">
+                          {n.type.slice(0, 1).toUpperCase()}
+                        </span>
                         <div className="flex-1 min-w-0">
                           <p className="text-meta font-medium text-foreground truncate">
                             {n.label}

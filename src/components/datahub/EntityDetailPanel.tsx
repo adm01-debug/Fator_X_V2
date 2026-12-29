@@ -73,7 +73,7 @@ export function EntityDetailPanel({
 
       {mapping.note && (
         <div className="p-2.5 rounded-lg bg-nexus-amber/10 border border-nexus-amber/20 text-meta text-nexus-amber">
-           {mapping.note}
+          {mapping.note}
         </div>
       )}
       {mapping.group_by && (

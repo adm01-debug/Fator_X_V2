@@ -803,7 +803,7 @@ export default function IRPlaybooksPage() {
                                       )}
                                       {s.automation_hint && (
                                         <Badge variant="outline" className="text-meta">
-                                           {s.automation_hint}
+                                          {s.automation_hint}
                                         </Badge>
                                       )}
                                     </div>

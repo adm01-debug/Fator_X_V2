@@ -228,10 +228,10 @@ export default function AgentAlertsPage() {
           <div className="ml-auto flex items-center gap-2">
             <span className="text-meta text-muted-foreground">Disparariam agora:</span>
             <Badge className="bg-nexus-amber/15 text-nexus-amber border-nexus-amber/30 border">
-               {summary.warnings} warning
+              {summary.warnings} warning
             </Badge>
             <Badge className="bg-destructive/15 text-destructive border-destructive/30 border">
-               {summary.criticals} critical
+              {summary.criticals} critical
             </Badge>
           </div>
         </CardContent>

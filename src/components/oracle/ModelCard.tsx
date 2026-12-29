@@ -17,7 +17,7 @@ export function ModelCard({ response, rank, showThinking }: ModelCardProps) {
   let thinking = response.thinking || '';
   let mainContent = response.content;
 
-  if (!thinking && mainContent.includes('💭')) {
+  if (!thinking && mainContent.includes('')) {
     const parts = mainContent.split(/(?=Resposta:|## Resposta)/);
     if (parts.length > 1) {
       thinking = parts[0];
@@ -66,7 +66,7 @@ export function ModelCard({ response, rank, showThinking }: ModelCardProps) {
             className="flex items-center gap-1 text-meta text-muted-foreground hover:text-foreground transition-colors"
           >
             {expanded ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
-             {expanded ? 'Ocultar raciocínio' : 'Ver raciocínio'}
+            {expanded ? 'Ocultar raciocínio' : 'Ver raciocínio'}
           </button>
           {expanded && (
             <div className="overflow-hidden">

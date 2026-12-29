@@ -174,7 +174,7 @@ export function AgentLivePreviewCard({ form }: Props) {
         {/* Identity row */}
         <div className="flex items-start gap-3 flex-col sm:flex-row">
           <div className="h-14 w-14 rounded-xl bg-primary/15 flex items-center justify-center text-3xl shrink-0 border border-primary/20">
-            {debounced.emoji || '🤖'}
+            {debounced.emoji || ''}
           </div>
           <div className="min-w-0 flex-1 space-y-1">
             <div className="flex items-center gap-2 flex-wrap">

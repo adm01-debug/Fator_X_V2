@@ -1,8 +1,19 @@
-import { Clock, useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Clock, History, Search, Eye, Bot, GitBranch, Hand, Webhook, Zap, type LucideIcon } from 'lucide-react';
+import {
+  Clock,
+  History,
+  Search,
+  Eye,
+  Bot,
+  GitBranch,
+  Hand,
+  Webhook,
+  Zap,
+  type LucideIcon,
+} from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import {
   listExecutions,
@@ -109,7 +120,14 @@ export function ExecutionHistoryPanel() {
               className="bg-card border-border hover:border-primary/40 transition-colors"
             >
               <CardContent className="p-3 flex items-center gap-3">
-                <span className="text-title-sm">{(() => { const I = TYPE_ICONS[e.execution_type]; return I ? <I className="h-4 w-4 text-muted-foreground" aria-hidden="true" /> : null; })()}</span>
+                <span className="text-title-sm">
+                  {(() => {
+                    const I = TYPE_ICONS[e.execution_type];
+                    return I ? (
+                      <I className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                    ) : null;
+                  })()}
+                </span>
                 <div className="flex-1 min-w-0">
                   <p className="text-body-sm font-medium truncate">{e.source_name}</p>
                   <p className="text-meta text-muted-foreground">

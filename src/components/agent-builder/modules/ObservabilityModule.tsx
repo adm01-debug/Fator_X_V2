@@ -259,9 +259,7 @@ export function ObservabilityModule() {
             </CollapsibleCard>
 
             {selected.context_retrieved.length > 0 && (
-              <CollapsibleCard
-                title={`Contexto Recuperado (${selected.context_retrieved.length})`}
-              >
+              <CollapsibleCard title={`Contexto Recuperado (${selected.context_retrieved.length})`}>
                 <div className="space-y-2">
                   {selected.context_retrieved.map((ctx, i) => (
                     <div key={i} className="rounded-lg bg-muted/30 p-3">

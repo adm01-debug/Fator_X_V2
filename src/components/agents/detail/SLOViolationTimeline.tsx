@@ -107,7 +107,7 @@ export function SLOViolationTimeline({ data, daily, onDayClick, onViolationClick
                             aria-label={`${day.p95Violations} violações p95 — abrir drill-down`}
                             title="Detalhar violações p95"
                           >
-                             {day.p95Violations}
+                            {day.p95Violations}
                           </button>
                         )}
                         {day.p99Violations > 0 && (
@@ -118,7 +118,7 @@ export function SLOViolationTimeline({ data, daily, onDayClick, onViolationClick
                             aria-label={`${day.p99Violations} violações p99 — abrir drill-down`}
                             title="Detalhar violações p99"
                           >
-                             {day.p99Violations}
+                            {day.p99Violations}
                           </button>
                         )}
                         {day.errors > 0 && (

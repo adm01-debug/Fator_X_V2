@@ -144,9 +144,9 @@ export default function CodeInterpreterPage() {
             }}
             className={`px-3 py-1.5 rounded-md text-meta font-medium border transition-all ${runtime === r ? 'border-primary bg-primary/10' : 'border-border/40 hover:border-border'}`}
           >
-            {r === 'deno' && '🦕 Deno (real)'}
-            {r === 'python' && '🐍 Python (simulado)'}
-            {r === 'node' && '⬢ Node (simulado)'}
+            {r === 'deno' && 'Deno (real)'}
+            {r === 'python' && 'Python (simulado)'}
+            {r === 'node' && 'Node (simulado)'}
           </button>
         ))}
         <div className="flex-1" />

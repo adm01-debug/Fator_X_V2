@@ -195,7 +195,6 @@ export function CreateAgentWizard() {
         ? 'gpt-4o'
         : 'claude-3.5-sonnet';
 
-
     const tools = [];
     if (
       idea.includes('busca') ||
@@ -266,7 +265,7 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
           persona: magicPreview.type,
           model: magicPreview.model,
           system_prompt: magicPreview.system_prompt,
-          avatar_emoji: magicPreview.emoji || '🤖',
+          avatar_emoji: magicPreview.emoji || '',
           version: 1,
           status: 'draft',
           tags: ['magic-generation'],
@@ -288,7 +287,7 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
           magicPreview
             ? ({
                 name: magicPreview.name,
-                emoji: magicPreview.emoji || '🤖',
+                emoji: magicPreview.emoji || '',
                 mission: magicPreview.mission,
                 description: `Agente gerado magicamente para: ${magicPreview.mission}`,
                 type: magicPreview.type,
@@ -334,7 +333,7 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
               <div className="mt-4 p-5 border rounded-xl bg-background/50 animate-in fade-in slide-in-from-top-2 space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <span className="text-3xl">{magicPreview.emoji || '🤖'}</span>
+                    <span className="text-3xl">{magicPreview.emoji || ''}</span>
                     <div>
                       <p className="font-bold text-title-sm">{magicPreview.name}</p>
                       <p className="text-meta text-muted-foreground uppercase tracking-wider font-semibold">

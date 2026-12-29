@@ -65,8 +65,8 @@ export function ProtectedRoute({
         <div className="text-center max-w-md p-8">
           <h2 className="text-xl font-bold text-foreground mb-2">Acesso Restrito</h2>
           <p className="text-muted-foreground mb-6">
-            Você não tem permissão para acessar esta página.
-            Entre em contato com o administrador do workspace.
+            Você não tem permissão para acessar esta página. Entre em contato com o administrador do
+            workspace.
           </p>
           <a
             href={redirectTo}

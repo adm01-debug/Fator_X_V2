@@ -489,7 +489,7 @@ export default function TracesTimelinePage() {
                     </div>
                     {t.has_error && t.error_message && (
                       <div className="text-meta text-destructive italic mt-1 truncate">
-                         {t.error_message}
+                        {t.error_message}
                       </div>
                     )}
                   </button>

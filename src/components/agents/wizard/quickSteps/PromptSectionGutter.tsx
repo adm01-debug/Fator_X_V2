@@ -56,7 +56,7 @@ export function PromptSectionGutter({ locations, totalLines, activeKey, onJump }
 
           const tooltip =
             loc.status === 'ok'
-              ? `${loc.label}: detectada ✓`
+              ? `${loc.label}: detectada`
               : loc.status === 'thin'
               ? `${loc.label}: ${loc.thinReason ?? 'rasa'} — clique para ir`
               : `${loc.label}: faltando — clique para inserir aqui`;
