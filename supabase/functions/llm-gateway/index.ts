@@ -1086,6 +1086,7 @@ function hermesUrl(): string {
 /** Evita repetir o aviso de provedor ausente em toda requisição da mesma instância. */
 let hermesMissingNoted = false;
 import { getBreaker } from '../_shared/circuitBreaker.ts';
+import { corpoDaReserva, reservaLiberada, ultimoPedido } from '../_shared/reservaLlm.ts';
 import { drainBreakerTransition } from '../_shared/breakerEvents.ts';
 import { loadHfConfig, envDisabled, type HfConfig } from '../_shared/hf-config.ts';
 
@@ -1149,6 +1150,20 @@ async function callWithFallback(
       ? `Todos os ${chain.length} provedores falharam: ${errors.join(' | ')}`
       : 'Nenhum provedor configurado para esta chamada',
   );
+}
+
+/**
+ * Etapa 028: o provedor nao atendeu nenhum da cadeia. Carrega o motivo para o
+ * chamador entregar a reserva local — o sistema continua de pe, sem IA.
+ */
+class SemProvedorDisponivel extends Error {
+  constructor(
+    readonly motivo: string,
+    readonly detalhe: string,
+  ) {
+    super(detalhe);
+    this.name = 'SemProvedorDisponivel';
+  }
 }
 
 // ═══ Saude da porta (etapa 026) ═══
@@ -1293,6 +1308,9 @@ serveComTelemetria('llm-gateway', async (req) => {
     return response;
   };
 
+  /** Mensagens da requisicao: a reserva (etapa 028) cita o pedido mesmo se falhar depois. */
+  let mensagensDaRequisicao: Array<{ role: string; content: string }> = [];
+
   try {
     const authHeader = req.headers.get('Authorization');
     const caller = (
@@ -1355,6 +1373,7 @@ serveComTelemetria('llm-gateway', async (req) => {
 
     const { model, messages, temperature, max_tokens, stream, workspace_id, agent_id, session_id } =
       body;
+    mensagensDaRequisicao = messages as Array<{ role: string; content: string }>;
     const idempotencyKey = (body as { idempotency_key?: string }).idempotency_key;
     const pediuCache = (body as { cache?: boolean }).cache;
     rootSpan.setAttribute('gen_ai.request.model', model);
@@ -2159,13 +2178,9 @@ serveComTelemetria('llm-gateway', async (req) => {
         };
       })(),
     };
-    const {
-      result,
-      provider,
-      model: usedModel,
-      attempt,
-      errors: fallbackErrors,
-    } = await trace.withSpan('provider.call', 'llm', async (span) => {
+    let chamada;
+    try {
+      chamada = await trace.withSpan('provider.call', 'llm', async (span) => {
       span.setAttribute('gen_ai.request.model', model);
       span.setAttribute('llm.fallback_chain_size', chain.length);
       const r = await callWithFallback(chain, callParams, supabaseUrl);
@@ -2176,7 +2191,19 @@ serveComTelemetria('llm-gateway', async (req) => {
       span.setAttribute('llm.fallback_attempt', r.attempt);
       if (r.errors.length > 0) span.setAttribute('llm.fallback_errors', r.errors.length);
       return r;
-    });
+      });
+    } catch (err) {
+      const motivo =
+        chain.length === 0 ? 'nenhum_provedor_configurado' : 'todos_os_provedores_falharam';
+      throw new SemProvedorDisponivel(motivo, err instanceof Error ? err.message : String(err));
+    }
+    const {
+      result,
+      provider,
+      model: usedModel,
+      attempt,
+      errors: fallbackErrors,
+    } = chamada;
 
     const latencyMs = Date.now() - startTime;
     const llmMs = latencyMs; // LLM call time
@@ -2495,6 +2522,26 @@ serveComTelemetria('llm-gateway', async (req) => {
       },
     });
   } catch (error: unknown) {
+    // Etapa 028: nenhum provedor atendeu. Com a reserva ligada, o sistema nao cai:
+    // entrega a contingencia deterministica (custo zero, sem chamar modelo) e segue
+    // de pe. A resposta vai marcada para o chamador saber que nao veio do provedor.
+    if (error instanceof SemProvedorDisponivel && reservaLiberada((k) => Deno.env.get(k))) {
+      console.warn('[llm-gateway] reserva local acionada:', error.motivo);
+      rootSpan.setStatus('error', error.motivo);
+      rootSpan.setAttribute('llm.reserva_local', error.motivo);
+      trace.endSpan(rootSpan, 'error');
+      trace.end('error');
+      const pedido = ultimoPedido(mensagensDaRequisicao);
+      return new Response(JSON.stringify(corpoDaReserva(error.motivo, pedido, trace.traceId)), {
+        status: 200,
+        headers: {
+          ...getCorsHeaders(req),
+          'Content-Type': 'application/json',
+          'x-llm-reserva': error.motivo,
+          'x-trace-id': trace.traceId,
+        },
+      });
+    }
     const msg = error instanceof Error ? error.message : 'Internal error';
     rootSpan.setStatus('error', msg);
     trace.endSpan(rootSpan, 'error');
