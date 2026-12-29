@@ -17,6 +17,7 @@ import { supabaseExternal } from "@/integrations/supabase/externalClient";
 interface HibernatedDb {
   project_ref: string;
   name: string;
+  /** alse quando o banco já era inalcançável antes da última tentativa de acordar. */
   hibernated_since: string | null;
   last_attempt: string | null;
   reachable_after_wake: boolean | null;
@@ -69,7 +70,8 @@ function lerBancosMonitorados(): MonitoredDb[] {
   }
 }
 
-const MONITORED_DATABASES = lerBancosMonitorados();
+// Lido a cada render: alterar a variável de ambiente e recarregar já reflete, e o teste consegue cobrir o painel.
+const MONITORED_DATABASES = lerBancosMonitorados;
 
 export function HibernatedDatabasesPanel() {
   const queryClient = useQueryClient();
@@ -80,16 +82,21 @@ export function HibernatedDatabasesPanel() {
     queryFn: async (): Promise<HibernationReport> => {
       const databases: HibernatedDb[] = [];
 
-      for (const known of MONITORED_DATABASES) {
+      for (const known of MONITORED_DATABASES()) {
         try {
+          // health_check devolve 200 mesmo com o banco fora: o desfecho vem no corpo.
           const { data, error } = await supabaseExternal.functions.invoke('datahub-query', {
             body: { action: 'health_check', project_ref: known.project_ref },
           });
+          const resposta = data as { ok?: boolean; hibernated?: boolean } | null;
+          if (resposta && (resposta.ok === false || resposta.hibernated === true)) {
+            throw new Error(resposta.hibernated ? 'hibernated' : 'unreachable');
+          }
 
           databases.push({
             project_ref: known.project_ref,
             name: known.name,
-            hibernated_since: null,
+            hibernated_since: new Date().toISOString(),
             last_attempt: new Date().toISOString(),
             reachable_after_wake: !error && !!data,
             table_count: typeof (data as Record<string, unknown>)?.table_count === 'number'
@@ -100,7 +107,7 @@ export function HibernatedDatabasesPanel() {
           databases.push({
             project_ref: known.project_ref,
             name: known.name,
-            hibernated_since: null,
+            hibernated_since: new Date().toISOString(),
             last_attempt: new Date().toISOString(),
             reachable_after_wake: false,
             table_count: null,
@@ -188,7 +195,7 @@ export function HibernatedDatabasesPanel() {
         </div>
       ) : (report?.databases ?? []).length === 0 ? (
         <p className="text-center text-meta text-muted-foreground italic py-4">
-          Nenhum banco externo configurado para monitoramento (VITE_DATAHUB_MONITORED_REFS)
+          Nenhum banco externo configurado para monitoramento (VITE_DATAHUB_MONITORED_REFS). Sem essa variável, nenhum banco é verificado ? configure-a no host.
         </p>
       ) : (
         <div className="space-y-2">
@@ -233,11 +240,18 @@ export function HibernatedDatabasesPanel() {
                       ) : (
                         <Power className="h-3 w-3" />
                       )}
-                      Reativar
+                      Acordar
                     </Button>
                   )}
                 </div>
               </div>
+              {!db.reachable_after_wake && db.hibernated_since && (
+                <p className="text-meta text-primary mt-1.5 flex items-center gap-1">
+                  <Snowflake className="h-2.5 w-2.5" />
+                  Inalcançável desde{' '}
+                  {new Date(db.hibernated_since).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
+                </p>
+              )}
               {db.last_attempt && (
                 <p className="text-meta text-muted-foreground mt-1.5 flex items-center gap-1">
                   <Clock className="h-2.5 w-2.5" />
