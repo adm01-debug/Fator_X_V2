@@ -245,6 +245,16 @@ async function medir(page: Page) {
       problemas.push(`texto abaixo de 12px: ${[...pequenos].slice(0, 4).join(' | ')}`);
     }
 
+    // Elementos cujo texto nao e pintado pelo `color`: gradiente recortado,
+    // icone sem rotulo, ou nenhum texto proprio. Medir `color` neles nao diz nada.
+    const semCorPropria = (el: Element) => {
+      const estilo = getComputedStyle(el);
+      return (
+        estilo.webkitTextFillColor === 'rgba(0, 0, 0, 0)' ||
+        `${el.className}`.includes('bg-clip-text')
+      );
+    };
+
     const paraRgb = (cor: string) => {
       const n = cor.match(/[\d.]+/g)?.map(Number) ?? [];
       return { r: n[0] ?? 0, g: n[1] ?? 0, b: n[2] ?? 0, a: n[3] ?? 1 };
@@ -267,6 +277,7 @@ async function medir(page: Page) {
     };
 
     const baixos = new Set<string>();
+    const semTinta = new Set<string>();
     const amostra = [
       ...document.querySelectorAll(
         'body p, body span, body td, body a, body h1, body h2, body h3, body label, body button',
@@ -281,11 +292,10 @@ async function medir(page: Page) {
       // Texto pintado por gradiente (`bg-clip-text text-transparent`) tem
       // `color` transparente: a cor real vem da imagem de fundo, nao daqui.
       // Medir como preto contra fundo escuro dava 1.00:1 falso.
-      if (
-        frente.a < 0.1 ||
-        estilo.webkitTextFillColor === 'rgba(0, 0, 0, 0)' ||
-        `${el.className}`.includes('bg-clip-text')
-      ) {
+      if (frente.a < 0.1 || semCorPropria(el)) {
+        semTinta.add(
+          `${el.tagName.toLowerCase()} "${el.textContent.trim().slice(0, 30)}" color=${estilo.color}`,
+        );
         continue;
       }
       const fundo = paraRgb(fundoDe(el.parentElement));
@@ -302,6 +312,9 @@ async function medir(page: Page) {
     }
     if (baixos.size) {
       problemas.push(`contraste abaixo do minimo: ${[...baixos].slice(0, 4).join(' | ')}`);
+    }
+    if (semTinta.size) {
+      problemas.push(`texto sem cor de tinta: ${[...semTinta].slice(0, 4).join(' | ')}`);
     }
 
     return problemas;
