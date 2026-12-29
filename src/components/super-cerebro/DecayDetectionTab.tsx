@@ -1,227 +1,290 @@
-import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { invokeCerebroBrain } from "@/services/cerebroService";
-import {
-  Loader2,
-  TrendingDown,
-  CheckCircle2,
-  Clock,
-  RefreshCw,
-  Archive,
-  Sparkles,
-} from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Slider } from "@/components/ui/slider";
-import { Label } from "@/components/ui/label";
-import { toast } from "sonner";
-import {
-  detectKnowledgeDecay,
-  archiveDecayedItems,
-  type DecayLevel,
-  type DecayItem,
-} from "@/services/knowledgeDecayService";
-import { AccessControl, DangerousActionDialog } from "@/components/rbac";
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { invokeCerebroBrain } from '@/services/cerebroService';
+import { Loader2, Clock, TrendingUp, Calendar, Activity } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  getTemporalSnapshot,
+  listRecentMemoryEvents,
+  type TemporalWindow,
+} from '@/services/temporalKnowledgeService';
 
-const LEVEL_CONFIG: Record<DecayLevel, { label: string; color: string; bgClass: string; icon: typeof CheckCircle2 }> = {
-  fresh: { label: 'Fresco', color: 'hsl(var(--nexus-emerald))', bgClass: 'bg-nexus-emerald/10 border-nexus-emerald/30', icon: CheckCircle2 },
-  review: { label: 'Revisar', color: 'hsl(var(--nexus-yellow))', bgClass: 'bg-nexus-amber/10 border-nexus-amber/30', icon: Clock },
-  refresh: { label: 'Atualizar', color: 'hsl(var(--nexus-orange))', bgClass: 'bg-nexus-orange/10 border-nexus-orange/30', icon: RefreshCw },
-  archive: { label: 'Arquivar', color: 'hsl(var(--nexus-red))', bgClass: 'bg-destructive/10 border-destructive/30', icon: Archive },
+const WINDOW_LABELS: Record<TemporalWindow, string> = {
+  '1h': 'Última hora',
+  '24h': 'Últimas 24h',
+  '7d': 'Últimos 7 dias',
+  '30d': 'Últimos 30 dias',
+  '90d': 'Últimos 90 dias',
+  all: 'Todo o histórico',
 };
 
-export function DecayDetectionTab() {
-  const queryClient = useQueryClient();
-  const [scanLimit, setScanLimit] = useState(200);
-  const [filterLevel, setFilterLevel] = useState<DecayLevel | 'all'>('all');
+function TimelineSparkline({
+  buckets,
+}: {
+  buckets: Array<{ memories_created: number; chunks_created: number }>;
+}) {
+  if (!buckets || buckets.length === 0) return null;
+  const maxVal = Math.max(...buckets.map((b) => b.memories_created + b.chunks_created), 1);
+  const width = 700;
+  const height = 100;
+  const barWidth = Math.max(2, width / buckets.length - 1);
 
-    const { data: report, isLoading, refetch, isFetching , error} = useQuery({
-    queryKey: ['knowledge-decay', scanLimit],
+  return (
+    <svg
+      width="100%"
+      height={height}
+      viewBox={`0 0 ${width} ${height}`}
+      className="overflow-visible"
+    >
+      {buckets.map((b, i) => {
+        const x = i * (width / buckets.length);
+        const memHeight = (b.memories_created / maxVal) * (height - 10);
+        const chunkHeight = (b.chunks_created / maxVal) * (height - 10);
+        return (
+          <g key={i}>
+            <rect
+              x={x}
+              y={height - memHeight}
+              width={barWidth}
+              height={memHeight}
+              fill="#9B59B6"
+              fillOpacity="0.7"
+              rx="1"
+            />
+            <rect
+              x={x}
+              y={height - memHeight - chunkHeight}
+              width={barWidth}
+              height={chunkHeight}
+              fill="#4D96FF"
+              fillOpacity="0.7"
+              rx="1"
+            />
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+export function TemporalGraphTab() {
+  const [window, setWindow] = useState<TemporalWindow>('7d');
+
+  const {
+    data: snapshot,
+    isLoading: snapLoading,
+    refetch: refetchSnap,
+    error: snapshotError,
+  } = useQuery({
+    queryKey: ['temporal-snapshot', window],
+    queryFn: async () => {
+      // Try to get enhanced temporal data from edge function
+      try {
+        const enhanced = await invokeCerebroBrain({ action: 'temporal_graph' });
+        const legacy = await getTemporalSnapshot(window);
+        return { ...legacy, relations: enhanced?.relations || [] };
+      } catch {
+        return getTemporalSnapshot(window);
+      }
+    },
+  });
+  const erroConsulta = snapshotError;
+  const recarregar = refetchSnap;
+
+  const { data: timeline = [], isLoading: timelineLoading } = useQuery({
+    queryKey: ['temporal-timeline'],
     queryFn: async () => {
       try {
-        await invokeCerebroBrain({ action: 'decay_detection' });
-        return detectKnowledgeDecay(scanLimit);
+        const enhanced = await invokeCerebroBrain({ action: 'temporal_graph' });
+        if (enhanced?.timeline?.length) {
+          return enhanced.timeline.map(
+            (e: { id: string; type: string; info: unknown; agent?: string; time?: string }) => ({
+              id: e.id,
+              content: `${e.type}: ${JSON.stringify(e.info)}`,
+              memory_type: e.type,
+              source: e.agent ?? '',
+              created_at: e.time ?? new Date().toISOString(),
+              relevance_score: 1.0,
+            }),
+          );
+        }
+        return listRecentMemoryEvents(30);
       } catch {
-        return detectKnowledgeDecay(scanLimit);
+        return listRecentMemoryEvents(30);
       }
     },
   });
 
-  const erroConsulta = error;
-  const recarregar = refetch;
-
-  const filteredItems = report?.items.filter(
-    (i) => filterLevel === 'all' || i.level === filterLevel
-  ) ?? [];
-
-  const handleArchiveAll = async () => {
-    const archiveItems = report?.items.filter((i) => i.level === 'archive') ?? [];
-    if (archiveItems.length === 0) return;
-    try {
-      const count = await archiveDecayedItems(archiveItems.map((i) => i.id));
-      toast.success(`${count} memória(s) arquivada(s)`);
-      await queryClient.invalidateQueries({ queryKey: ['knowledge-decay'] });
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao arquivar');
-    }
-  };
-
   return (
     <div className="space-y-4">
-      <div>
-        <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
-          <TrendingDown className="h-4 w-4 text-primary" /> Knowledge Decay Detection
-        </h3>
-        <p className="text-meta text-muted-foreground mt-0.5">
-          Detecta conhecimento envelhecido ou de baixa relevância. Score combina idade (60%) + baixa importância (40%).
-        </p>
-      </div>
-
-      {/* Controls */}
-      <div className="nexus-card space-y-4">
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <Label className="text-meta">Memórias a escanear</Label>
-            <span className="text-meta font-mono font-semibold text-primary">{scanLimit}</span>
-          </div>
-          <Slider
-            value={[scanLimit]}
-            onValueChange={(v) => setScanLimit(v[0])}
-            min={50}
-            max={500}
-            step={50}
-          />
+      <div className="flex items-center justify-between gap-4 flex-wrap">
+        <div>
+          <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
+            <Clock className="h-4 w-4 text-primary" /> Temporal Knowledge Graph
+          </h3>
+          <p className="text-meta text-muted-foreground mt-0.5">
+            Como o conhecimento evoluiu ao longo do tempo — velocidade, frescor e timeline
+          </p>
         </div>
-        <div className="flex items-center justify-end gap-2">
+        <div className="flex items-center gap-2">
+          <Select value={window} onValueChange={(v) => setWindow(v as TemporalWindow)}>
+            <SelectTrigger className="bg-secondary/50 h-8 text-meta w-[160px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {Object.entries(WINDOW_LABELS).map(([k, label]) => (
+                <SelectItem key={k} value={k}>
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           <Button
-            onClick={() => refetch()}
-            disabled={isFetching}
-            size="sm"
             variant="outline"
-            className="gap-1.5"
+            size="sm"
+            onClick={() => refetchSnap()}
+            className="h-8"
+            disabled={snapLoading}
           >
-            {isFetching ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
-            Re-escanear
+            {erroConsulta ? (
+              <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+            ) : snapLoading ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Activity className="h-3.5 w-3.5" />
+            )}
           </Button>
-          {(report?.archive_count ?? 0) > 0 && (
-            <AccessControl permission="knowledge.delete">
-              <DangerousActionDialog
-                trigger={
-                  <Button size="sm" variant="destructive" className="gap-1.5">
-                    <Archive className="h-3.5 w-3.5" />
-                    Arquivar Todos ({report?.archive_count})
-                  </Button>
-                }
-                title="Arquivar memórias decaídas"
-                description={
-                  <>
-                    <p>{report?.archive_count} memórias serão removidas permanentemente da base.</p>
-                    <p>Apenas itens marcados como "Arquivar" (score &gt;= 0.75) serão afetados.</p>
-                  </>
-                }
-                action="bulk_delete"
-                resourceType="agent_memory_decay"
-                resourceName={`${report?.archive_count} memórias`}
-                minReasonLength={10}
-                requirePassword={true}
-                confirmLabel="Arquivar Tudo"
-                metadata={{ count: report?.archive_count }}
-                onConfirm={handleArchiveAll}
-              />
-            </AccessControl>
-          )}
         </div>
       </div>
 
       {/* Stats grid */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        {(['fresh', 'review', 'refresh', 'archive'] as DecayLevel[]).map((level) => {
-          const cfg = LEVEL_CONFIG[level];
-          const Icon = cfg.icon;
-          const count = level === 'fresh' ? report?.fresh_count :
-                        level === 'review' ? report?.review_count :
-                        level === 'refresh' ? report?.refresh_count :
-                        report?.archive_count;
-          return (
-            <button
-              key={level}
-              onClick={() => setFilterLevel(filterLevel === level ? 'all' : level)}
-              className={`nexus-card text-center py-4 transition-all hover:scale-105 ${
-                filterLevel === level ? 'ring-2 ring-primary' : ''
-              }`}
-            >
-              <Icon className="h-5 w-5 mx-auto mb-1" style={{ color: cfg.color }} />
-              <p className="text-xl font-bold mt-1" style={{ color: cfg.color }}>
-                {count ?? 0}
-              </p>
-              <p className="text-meta text-muted-foreground">{cfg.label}</p>
-            </button>
-          );
-        })}
-      </div>
-
-      {filterLevel !== 'all' && (
-        <div className="flex items-center justify-between text-meta text-muted-foreground">
-          <span>Filtrando por: <span className="font-semibold" style={{ color: LEVEL_CONFIG[filterLevel].color }}>{LEVEL_CONFIG[filterLevel].label}</span></span>
-          <button onClick={() => setFilterLevel('all')} className="text-primary hover:underline">
-            Limpar filtro
-          </button>
-        </div>
-      )}
-
-      {/* Items list */}
-      {erroConsulta ? (
-        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
-      ) : isLoading ? (
-        <div className="flex justify-center py-12">
-          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-        </div>
-      ) : filteredItems.length === 0 ? (
-        <div className="nexus-card text-center py-12">
-          <CheckCircle2 className="h-12 w-12 mx-auto text-nexus-emerald/50 mb-3" />
-          <p className="text-body-sm text-muted-foreground">
-            {filterLevel === 'all' ? 'Nenhum item para escanear' : `Nenhum item no nível ${LEVEL_CONFIG[filterLevel].label}`}
+        <div className="nexus-card text-center py-3">
+          <p className="text-meta text-muted-foreground uppercase tracking-wider">Memórias</p>
+          <p className="text-xl font-bold text-nexus-purple mt-1">
+            {snapshot?.total_memories ?? 0}
+            {(snapshot?.parcial ?? false) && (
+              <span className="ml-1 text-nexus-amber" title="O período tem mais registros do que o teto de varredura; os totais são parciais.">
+                ~
+              </span>
+            )}
           </p>
         </div>
-      ) : (
-        <div className="space-y-2 max-h-[500px] overflow-y-auto">
-          {filteredItems.map((item: DecayItem) => {
-            const cfg = LEVEL_CONFIG[item.level];
-            return (
-              <div key={item.id} className={`p-3 rounded-lg border ${cfg.bgClass}`}>
-                <div className="flex items-start justify-between gap-3 mb-2">
+        <div className="nexus-card text-center py-3">
+          <p className="text-meta text-muted-foreground uppercase tracking-wider">Chunks</p>
+          <p className="text-xl font-bold text-primary mt-1">{snapshot?.total_chunks ?? 0}</p>
+        </div>        <div className="nexus-card text-center py-3">
+          <p className="text-meta text-muted-foreground uppercase tracking-wider">Velocidade</p>
+          <p className="text-xl font-bold text-nexus-emerald mt-1 flex items-center justify-center gap-1">
+            <TrendingUp className="h-3.5 w-3.5" />
+            {snapshot?.velocity_per_day ?? 0}
+          </p>
+          <p className="text-meta text-muted-foreground">/dia</p>
+        </div>
+        <div className="nexus-card text-center py-3">
+          <p className="text-meta text-muted-foreground uppercase tracking-wider">Janela</p>
+          <p className="text-body-sm font-semibold text-foreground mt-1">{WINDOW_LABELS[window]}</p>
+          <p className="text-meta text-muted-foreground">
+            {snapshot?.buckets?.length ?? 0} buckets
+          </p>
+        </div>
+      </div>
+
+      {/* Sparkline */}
+      <div className="nexus-card">
+        <div className="flex items-center justify-between mb-3">
+          <h4 className="text-meta font-semibold text-foreground flex items-center gap-1.5">
+            <Activity className="h-3.5 w-3.5" /> Atividade ao longo do tempo
+          </h4>
+          <div className="flex items-center gap-3 text-meta text-muted-foreground">
+            <span className="flex items-center gap-1">
+              <div className="h-2 w-2 rounded bg-nexus-purple" /> Memórias
+            </span>
+            <span className="flex items-center gap-1">
+              <div className="h-2 w-2 rounded bg-primary" /> Chunks
+            </span>
+          </div>
+        </div>
+        {snapLoading ? (
+          <div className="flex justify-center py-8">
+            <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+          </div>
+        ) : (snapshot?.buckets?.length ?? 0) === 0 ? (
+          <p className="text-center text-meta text-muted-foreground py-8 italic">
+            Nenhum dado para esta janela
+          </p>
+        ) : (
+          <TimelineSparkline buckets={snapshot?.buckets ?? []} />
+        )}
+      </div>
+
+      {/* Recent timeline */}
+      <div className="nexus-card">
+        <h4 className="text-meta font-semibold text-foreground mb-3 flex items-center gap-1.5">
+          <Calendar className="h-3.5 w-3.5" /> Eventos Recentes ({timeline.length})
+        </h4>
+        {timelineLoading ? (
+          <div className="flex justify-center py-8">
+            <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+          </div>
+        ) : timeline.length === 0 ? (
+          <p className="text-center text-meta text-muted-foreground py-8 italic">
+            Sem eventos recentes
+          </p>
+        ) : (
+          <div className="space-y-1.5 max-h-[400px] overflow-y-auto">
+            {timeline.map((m: unknown) => {
+              const memory = m as Record<string, unknown>;
+              const content = String(memory.content ?? '');
+              const memType = String(memory.memory_type ?? 'semantic');
+              const source = String(memory.source ?? '');
+              const createdAt = memory.created_at ? new Date(String(memory.created_at)) : null;
+              const relevance =
+                typeof memory.relevance_score === 'number' ? memory.relevance_score : null;
+              return (
+                <div
+                  key={String(memory.id)}
+                  className="flex items-start gap-3 p-2.5 rounded-lg bg-secondary/30 border border-border/20"
+                >
+                  <div className="text-meta text-muted-foreground font-mono shrink-0 w-16 text-right pt-0.5">
+                    {createdAt
+                      ? createdAt.toLocaleString('pt-BR', {
+                          day: '2-digit',
+                          month: '2-digit',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })
+                      : '—'}
+                  </div>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
-                      <Badge variant="outline" className="text-[9px]" style={{ borderColor: cfg.color + '80', color: cfg.color }}>
-                        {cfg.label}
+                    <p className="text-meta text-foreground line-clamp-2">{content}</p>
+                    <div className="flex items-center gap-2 mt-1">
+                      <Badge variant="outline" className="text-[9px] border-border">
+                        {memType}
                       </Badge>
-                      <span className="text-meta text-muted-foreground">
-                        {item.age_days.toFixed(0)}d atrás
-                      </span>
-                      {item.importance != null && (
-                        <span className="text-meta text-muted-foreground">
-                          imp: {(item.importance * 100).toFixed(0)}%
+                      {source && <span className="text-meta text-muted-foreground">{source}</span>}
+                      {relevance != null && (
+                        <span className="text-meta text-nexus-amber">
+                          {(relevance * 100).toFixed(0)}%
                         </span>
                       )}
                     </div>
-                    <p className="text-meta text-foreground line-clamp-2">{item.content_preview}</p>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <p className="text-meta text-muted-foreground uppercase tracking-wider">Decay</p>
-                    <p className="text-body-sm font-bold font-mono" style={{ color: cfg.color }}>
-                      {(item.decay_score * 100).toFixed(0)}%
-                    </p>
                   </div>
                 </div>
-                <p className="text-meta text-muted-foreground italic pl-1 border-l-2 border-border/30 ml-1">
-                  {item.recommendation}
-                </p>
-              </div>
-            );
-          })}
-        </div>
-      )}
+              );
+            })}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

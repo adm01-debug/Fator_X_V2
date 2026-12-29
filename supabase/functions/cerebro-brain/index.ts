@@ -35,7 +35,6 @@ const VALID_ACTIONS = [
   'entity_resolution',
   'decay_detection',
   'memory_manager',
-  'knowledge_decay',
 ] as const;
 type CerebroAction = (typeof VALID_ACTIONS)[number];
 
@@ -72,12 +71,11 @@ const BrainSandboxSchema = z
 
 const GenericActionSchema = z
   .object({
-    // SÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â³ as acoes que de fato tem ramo abaixo. `knowledge_decay` e `decay_detection`
-    // estavam aqui e caÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â­am no "Unknown action" ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â recusa na validacao e melhor que
+    // So as acoes que de fato tem ramo abaixo; recusar na validacao e melhor que
     // 400 generico depois de autenticar.
     action: z.enum(
       VALID_ACTIONS.filter(
-        (a) => a !== 'auto_extract' && a !== 'brain_sandbox' && a !== 'knowledge_decay',
+        (a) => a !== 'auto_extract' && a !== 'brain_sandbox',
       ) as unknown as [CerebroAction, ...CerebroAction[]],
     ),
   })
@@ -389,12 +387,15 @@ serve(
         if (proprio?.workspace_id) workspaceId = proprio.workspace_id;
       }
       if (!workspaceId) {
+        // Mesma ordem de `resolveWorkspaceId` no front: a filiacao mais antiga.
         const { data: filiacao } = await supabase
           .from('workspace_members')
           .select('workspace_id')
           .eq('user_id', user.id)
+          .order('invited_at', { ascending: true, nullsFirst: true })
+          .order('id', { ascending: true })
           .limit(1)
-          .single();
+          .maybeSingle();
         workspaceId = filiacao?.workspace_id ?? null;
       }
 
@@ -715,6 +716,8 @@ serve(
           },
           body: JSON.stringify({
             model: 'google/gemini-2.5-flash',
+            // Sem isto o gateway cobra o consumo de outra filiacao, nao a escolhida na tela.
+            ...(workspaceId && { workspace_id: workspaceId }),
             messages: [
               {
                 role: 'system',
@@ -726,7 +729,15 @@ serve(
             max_tokens: 2000,
           }),
         });
-        const result = await resp.json();
+        const result = await resp.json().catch(() => ({}));
+        // Falha do LLM nao pode voltar como 200 com o texto do erro no lugar da extracao.
+        if (!resp.ok || result.error) {
+          console.error('auto_extract: llm-gateway falhou', resp.status, result.error);
+          return new Response(JSON.stringify({ error: 'Falha ao consultar o modelo' }), {
+            status: resp.ok ? 502 : resp.status,
+            headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+          });
+        }
         const gravacao = await gravarEntidadesExtraidas(
           supabase,
           user.id,
@@ -738,7 +749,7 @@ serve(
 
         return new Response(
           JSON.stringify({
-            extracted: result.content || result.error,
+            extracted: result.content,
             type: extract_type,
             method: 'llm',
             model: 'google/gemini-2.5-flash',
@@ -873,6 +884,8 @@ serve(
           },
           body: JSON.stringify({
             model: 'google/gemini-2.5-flash',
+            // Sem isto o gateway cobra o consumo de outra filiacao, nao a escolhida na tela.
+            ...(workspaceId && { workspace_id: workspaceId }),
             messages: [
               { role: 'system', content: systemPrompt },
               { role: 'user', content: query },
@@ -884,11 +897,19 @@ serve(
             workspace_id: workspaceId,
           }),
         });
-        const result = await resp.json();
+        const result = await resp.json().catch(() => ({}));
+        // Falha do LLM nao pode voltar como 200 com o texto do erro no lugar da resposta.
+        if (!resp.ok || result.error) {
+          console.error('brain_sandbox: llm-gateway falhou', resp.status, result.error);
+          return new Response(JSON.stringify({ error: 'Falha ao consultar o modelo' }), {
+            status: resp.ok ? 502 : resp.status,
+            headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+          });
+        }
 
         return new Response(
           JSON.stringify({
-            response: result.content || result.error,
+            response: result.content,
             context_mode,
             context_size: contextParts.join('').length,
             tokens: result.tokens,
@@ -1051,6 +1072,20 @@ serve(
             escopo(supabase.from('knowledge_entities').select('id', { count: 'exact', head: true })),
             escopo(supabase.from('knowledge_relations').select('id', { count: 'exact', head: true })),
           ]);
+
+        // Contagem que falhou nao pode aparecer como zero na visao geral.
+        const falha = [
+          agents,
+          kbs,
+          chunks,
+          traces,
+          memories,
+          tools,
+          workflows,
+          entities,
+          relations,
+        ].find((r) => r.error)?.error;
+        if (falha) throw falha;
 
         const yesterday = new Date(Date.now() - 86400000).toISOString();
         const { count: todayTraces } = await escopo(
