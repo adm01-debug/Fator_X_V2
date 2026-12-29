@@ -24,7 +24,10 @@ const estado = { erro: null as null | { message: string } };
 
 vi.mock('@/integrations/supabase/externalClient', () => {
   const builder: Record<string, unknown> = {};
-  builder.update = () => Object.assign(Promise.resolve({ error: null, data: null }), builder);
+  // `update(...)` devolve o construtor encadeavel (o await resolve nele), senao
+  // `.eq('version', ...)` depois do `.eq('id', ...)` nao existiria.
+  builder.update = () => builder;
+  builder.is = () => builder;
   builder.insert = () => Object.assign(Promise.resolve({ error: null, data: null }), builder);
   builder.select = () => builder;
   builder.order = () => builder;
