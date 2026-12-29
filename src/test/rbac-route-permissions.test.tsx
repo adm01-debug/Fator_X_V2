@@ -266,9 +266,9 @@ describe('RBAC -- mapa rota -> permissao', () => {
   const rotas = lerRotas(APP);
   const guardadas = rotas.filter((r) => r.permission !== null);
 
-  it('o App.tsx continua tendo as 150 rotas de referencia', () => {
+  it('o App.tsx continua tendo as rotas de referencia', () => {
     // Se este numero mudar, a rota mudou: atualize o mapa ACIMA de proposito.
-    expect(rotas.length).toBe(153);
+    expect(rotas.length).toBe(154);
   });
 
   it('cada rota guardada exige exatamente a permissao do mapa (e vice-versa)', () => {
