@@ -45,6 +45,10 @@ const statusConfig: Record<string, { tone: keyof typeof TONE_CLASS; label: strin
   warning: { tone: 'warning', label: 'Aviso' },
   planned: { tone: 'warning', label: 'Planejado' },
   in_progress: { tone: 'info', label: 'Em andamento' },
+  waiting: { tone: 'warning', label: 'Aguardando' },
+  partial: { tone: 'warning', label: 'Parcial' },
+  skipped: { tone: 'muted', label: 'Ignorado' },
+  ok: { tone: 'success', label: 'Ok' },
   scoping: { tone: 'warning', label: 'Em análise' },
 
   // ── Danger / Error ──

@@ -42,6 +42,7 @@ import { PageHeader } from '@/components/shared/PageHeader';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { toastError } from '@/lib/feedback';
 import { formatNumber } from '@/lib/format';
+import { StatusBadge } from '@/components/shared/StatusBadge';
 
 type State = 'idle' | 'listening' | 'processing' | 'speaking';
 
@@ -389,7 +390,7 @@ export default function VoiceAgentsPage() {
                         variant={h.status === 'ended' ? 'secondary' : 'default'}
                         className="text-meta"
                       >
-                        {h.status}
+                        <StatusBadge status={h.status} />
                       </Badge>
                       <span className="text-body-sm font-medium">
                         {formatNumber(h.duration_ms / 1000, 1)}s · {h.transcript.length} turnos

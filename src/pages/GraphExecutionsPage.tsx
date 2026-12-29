@@ -13,6 +13,7 @@ import { logger } from '@/lib/logger';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { formatNumber } from '@/lib/format';
+import { StatusBadge } from '@/components/shared/StatusBadge';
 
 const PAGE_SIZE = 20;
 
@@ -141,7 +142,7 @@ export default function GraphExecutionsPage() {
                   className="flex flex-col gap-2 sm:flex-row sm:items-center p-3 rounded-md border border-border/40 hover:bg-accent/30 transition-colors"
                 >
                   <Badge variant="outline" className={statusColor[r.status] ?? ''}>
-                    {r.status}
+                    <StatusBadge status={r.status} />
                   </Badge>
                   <div className="flex-1 min-w-0">
                     <div className="text-body-sm font-medium truncate">
@@ -198,7 +199,8 @@ export default function GraphExecutionsPage() {
               <div className="space-y-4 pr-3">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-body-sm">
                   <div>
-                    <span className="text-muted-foreground">Status:</span> {selected.status}
+                    <span className="text-muted-foreground">Status:</span>{' '}
+                    <StatusBadge status={selected.status} />
                   </div>
                   <div>
                     <span className="text-muted-foreground">Duração:</span> {durationOf(selected)}
