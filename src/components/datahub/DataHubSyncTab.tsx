@@ -222,7 +222,7 @@ export function DataHubSyncTab() {
         </div>
       ) : (report?.statuses?.length ?? 0) === 0 ? (
         <div className="nexus-card text-center py-12">
-          <Database className="h-12 w-12 mx-auto text-muted-foreground/30 mb-3" />
+          <Database className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
           <p className="text-body-sm text-muted-foreground">
             Nenhuma tabela configurada para sincronização
           </p>
