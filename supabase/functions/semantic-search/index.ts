@@ -53,8 +53,12 @@ const cache = new Map<string, { ts: number; data: SearchResult[] }>();
  */
 let vectorSearchAvailable = true;
 
-function cacheKey(q: string, kb: string | null, k: number) {
-  return `${kb ?? '*'}::${k}::${q.toLowerCase().trim()}`;
+/**
+ * GUARD: o usuário faz parte da chave. O resultado guardado já passou pela RLS de quem buscou; sem
+ * o dono na chave, a mesma busca feita por outro cliente recebia trechos da base alheia.
+ */
+function cacheKey(userId: string, q: string, kb: string | null, k: number) {
+  return `${userId}::${kb ?? '*'}::${k}::${q.toLowerCase().trim()}`;
 }
 
 serve(
@@ -104,7 +108,7 @@ serve(
       const knowledgeBaseId = knowledge_base_id ?? null;
 
       // ── Cache lookup ─────────────────────────────────────────────
-      const key = cacheKey(query, knowledgeBaseId, topK);
+      const key = cacheKey(user.id, query, knowledgeBaseId, topK);
       const cached = cache.get(key);
       if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
         return new Response(
