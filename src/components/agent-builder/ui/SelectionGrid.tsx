@@ -1,9 +1,10 @@
+import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ConfigCard } from './ConfigCard';
 
 interface SelectionItem {
   id: string;
-  icon?: string;
+  icon?: LucideIcon;
   title: string;
   description?: string;
   badge?: React.ReactNode;

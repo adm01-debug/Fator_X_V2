@@ -1,6 +1,6 @@
 import { Badge } from '@/components/ui/badge';
 import { StatusBadge } from '@/components/shared/StatusBadge';
-import { Link2, Clock, Snowflake, XCircle, AlertTriangle } from 'lucide-react';
+import { AlertTriangle, CircleDollarSign, Clock, Link2, MessageSquare, Package, Snowflake, User, XCircle } from 'lucide-react';
 import { ENTITY_LIST } from '@/config/datahub-entities';
 import { formatNumber } from '@/lib/format';
 
@@ -133,7 +133,7 @@ export const DEFAULT_CONNECTIONS: ConnectionDef[] = [
     desc: 'Companies, customers, contacts, interactions',
     status: 'disconnected',
     tables: 14,
-    icon: '👤',
+    icon: 'User',
   },
   {
     id: 'supabase-fuchsia-kite',
@@ -141,7 +141,7 @@ export const DEFAULT_CONNECTIONS: ConnectionDef[] = [
     desc: 'Products, variants, suppliers, pricing',
     status: 'disconnected',
     tables: 12,
-    icon: '📦',
+    icon: 'Package',
   },
   {
     id: 'gestao_time_promo',
@@ -157,7 +157,7 @@ export const DEFAULT_CONNECTIONS: ConnectionDef[] = [
     desc: 'Contacts, messages, media',
     status: 'disconnected',
     tables: 3,
-    icon: '💬',
+    icon: 'MessageSquare',
   },
   {
     id: 'financeiro_promo',
@@ -165,6 +165,6 @@ export const DEFAULT_CONNECTIONS: ConnectionDef[] = [
     desc: 'Contas a pagar/receber, fluxo de caixa — HIBERNADO',
     status: 'hibernated',
     tables: 0,
-    icon: '💰',
+    icon: 'CircleDollarSign',
   },
 ];

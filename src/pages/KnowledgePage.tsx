@@ -571,7 +571,7 @@ function VectorIndexesStatus() {
               <p className="text-body-sm font-bold text-nexus-emerald">
                 {formatNumber(chunkStats.done)}
               </p>
-              <p className="text-meta text-muted-foreground uppercase">Sincronizados</p>
+              <p className="text-meta text-muted-foreground ">Sincronizados</p>
             </div>
             <div className="h-8 w-8 rounded-full bg-nexus-emerald/10 flex items-center justify-center">
               <Shield className="h-4 w-4 text-nexus-emerald" />
@@ -582,7 +582,7 @@ function VectorIndexesStatus() {
               <p className="text-body-sm font-bold text-nexus-amber">
                 {formatNumber(chunkStats.pending)}
               </p>
-              <p className="text-meta text-muted-foreground uppercase">Na Fila</p>
+              <p className="text-meta text-muted-foreground ">Na Fila</p>
             </div>
             <div className="h-8 w-8 rounded-full bg-nexus-amber/10 flex items-center justify-center animate-pulse">
               <RefreshCcw className="h-4 w-4 text-nexus-amber" />

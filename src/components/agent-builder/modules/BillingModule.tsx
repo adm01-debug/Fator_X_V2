@@ -25,7 +25,7 @@ import {
   type PricedModel,
 } from '@/lib/llmPricing';
 import type { AgentConfig } from '@/types/agentTypes';
-import { Calculator, TrendingDown, Zap, Check } from 'lucide-react';
+import { BarChart3, Calculator, Check, CircleDollarSign, Target, TrendingDown, TrendingUp, Zap } from 'lucide-react';
 import { formatNumber, formatPercent } from '@/lib/format';
 
 // Real data from Supabase via useBillingData hook — no more mocks!
@@ -141,7 +141,7 @@ export function BillingModule() {
   return (
     <div className="space-y-8">
       <SectionTitle
-        icon="💰"
+        icon={CircleDollarSign}
         title="Uso & Custos"
         subtitle="Painel de custos, orçamento e projeções"
       />
@@ -241,7 +241,7 @@ export function BillingModule() {
       </div>
 
       {/* Budget & Alerts */}
-      <SectionTitle icon="🎯" title="Orçamento e alertas" subtitle="Controle de gastos e limites" />
+      <SectionTitle icon={Target} title="Orçamento e alertas" subtitle="Controle de gastos e limites" />
       <div className="rounded-xl border border-border bg-card p-6 space-y-4">
         {/* Etapa 196: nada aqui é gravado em `agents` (as colunas não existem) e nada
             aqui bloqueia chamada. O teto que bloqueia é o do workspace, aplicado por
@@ -304,7 +304,7 @@ export function BillingModule() {
 
       {/* Cost Simulator — Compare models */}
       <SectionTitle
-        icon="🧮"
+        icon={Calculator}
         title="Simulador de Custos"
         subtitle="Compare custo e latência entre modelos para um mesmo input"
       />
@@ -350,7 +350,7 @@ export function BillingModule() {
             <div className="rounded-lg border border-nexus-green/30 bg-nexus-green/5 p-3 flex items-center gap-3">
               <TrendingDown className="h-5 w-5 text-[hsl(var(--nexus-green))]" />
               <div className="flex-1 min-w-0">
-                <p className="text-meta text-muted-foreground uppercase">Mais barato</p>
+                <p className="text-meta text-muted-foreground ">Mais barato</p>
                 <p className="text-body-sm font-semibold truncate">{cheapest.label}</p>
               </div>
               <Badge variant="outline" className="text-meta font-mono">
@@ -360,7 +360,7 @@ export function BillingModule() {
             <div className="rounded-lg border border-nexus-blue/30 bg-nexus-blue/5 p-3 flex items-center gap-3">
               <Zap className="h-5 w-5 text-[hsl(var(--nexus-blue))]" />
               <div className="flex-1 min-w-0">
-                <p className="text-meta text-muted-foreground uppercase">Mais rápido</p>
+                <p className="text-meta text-muted-foreground ">Mais rápido</p>
                 <p className="text-body-sm font-semibold truncate">{fastest.label}</p>
               </div>
               <Badge variant="outline" className="text-meta font-mono">
@@ -425,7 +425,7 @@ export function BillingModule() {
 
       {/* Traffic Simulation & 3-Month Forecast */}
       <SectionTitle
-        icon="📊"
+        icon={BarChart3}
         title="Simulação de Crescimento"
         subtitle="Projeção de custos baseada em volume de tráfego"
       />
@@ -529,7 +529,7 @@ export function BillingModule() {
 
       {/* Existing Projection */}
       <SectionTitle
-        icon="📈"
+        icon={TrendingUp}
         title="Histórico de Tendência"
         subtitle="Uso real vs Tendência nos últimos 7 dias"
       />

@@ -4,17 +4,7 @@ import { SectionTitle, NexusBadge, InputField, TextAreaField } from '../ui';
 import { CollapsibleCard } from '../ui/CollapsibleCard';
 import { CodeBlock } from '../ui/CodeBlock';
 import { Button } from '@/components/ui/button';
-import {
-  Plus,
-  Trash2,
-  Copy,
-  GitBranch,
-  Check,
-  ArrowLeftRight,
-  Play,
-  Wand2,
-  Undo2,
-} from 'lucide-react';
+import { ArrowLeftRight, Check, ClipboardList, Copy, FileEdit, FileText, FlaskConical, GitBranch, MessageSquare, PenLine, Play, Plus, Trash2, Undo2, Upload, Wand2, Wrench } from 'lucide-react';
 import { toast } from 'sonner';
 import type { PromptTechnique, FewShotExample, OutputFormat } from '@/types/agentTypes';
 import { PromptDiff } from '@/components/prompts/PromptDiff';
@@ -92,7 +82,7 @@ const OUTPUT_FORMATS: { value: OutputFormat; label: string; description: string;
       value: 'text',
       label: 'Texto Livre',
       description: 'Resposta em linguagem natural.',
-      icon: '📝',
+      icon: FileEdit,
     },
     {
       value: 'json',
@@ -104,13 +94,13 @@ const OUTPUT_FORMATS: { value: OutputFormat; label: string; description: string;
       value: 'markdown',
       label: 'Markdown Formatado',
       description: 'Formatação rica com headers e listas.',
-      icon: '📄',
+      icon: FileText,
     },
     {
       value: 'structured',
       label: 'Hybrid',
       description: 'Schema definido pelo usuário.',
-      icon: '🔧',
+      icon: Wrench,
     },
   ];
 
@@ -215,7 +205,7 @@ export function PromptModule() {
       {/* System Prompt Editor */}
       <section>
         <SectionTitle
-          icon="✍️"
+          icon={PenLine}
           title="System Prompt"
           subtitle="O prompt principal que define o comportamento do agente."
           badge={<NexusBadge color="blue">v{agent.system_prompt_version}</NexusBadge>}
@@ -249,7 +239,7 @@ export function PromptModule() {
       {/* Prompt Versioning */}
       <section>
         <SectionTitle
-          icon="📋"
+          icon={ClipboardList}
           title="Versionamento de Prompt"
           subtitle="Salve, compare e ative diferentes versões do prompt."
           badge={<NexusBadge color="purple">{promptVersions.length} versões</NexusBadge>}
@@ -427,7 +417,7 @@ export function PromptModule() {
       {/* Técnicas de Prompting */}
       <section>
         <SectionTitle
-          icon="🧪"
+          icon={FlaskConical}
           title="Técnicas de Prompt Engineering"
           subtitle="Ative técnicas que serão incorporadas ao prompt."
           badge={
@@ -467,7 +457,7 @@ export function PromptModule() {
       {/* Few-Shot Examples */}
       <section>
         <SectionTitle
-          icon="💬"
+          icon={MessageSquare}
           title="Few-Shot Examples"
           subtitle="Exemplos de entrada/saída para guiar o comportamento do agente."
           badge={<NexusBadge color="orange">{agent.few_shot_examples.length} exemplos</NexusBadge>}
@@ -476,7 +466,7 @@ export function PromptModule() {
           {agent.few_shot_examples.map((example, idx) => (
             <CollapsibleCard
               key={example.id}
-              icon="💬"
+              icon={MessageSquare}
               title={`Exemplo ${idx + 1}`}
               subtitle={example.input.slice(0, 60) || 'Sem entrada definida'}
             >
@@ -531,7 +521,7 @@ export function PromptModule() {
       {/* Formato de Saída */}
       <section>
         <SectionTitle
-          icon="📤"
+          icon={Upload}
           title="Formato de Saída"
           subtitle="Como o agente deve formatar suas respostas."
         />

@@ -268,7 +268,7 @@ export function AgentLivePreviewCard({ form }: Props) {
         </div>
 
         <div className="space-y-1">
-          <p className="text-meta uppercase tracking-wider text-muted-foreground">Missão</p>
+          <p className="text-meta tracking-wider text-muted-foreground">Missão</p>
           <p className="text-meta text-foreground/90 line-clamp-2">
             {debounced.mission || (
               <span className="text-muted-foreground italic">Sem missão definida</span>

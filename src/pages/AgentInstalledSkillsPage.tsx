@@ -666,7 +666,7 @@ function EvolutionReportCard({ report }: { report: EvolutionReport }) {
             </p>
           </div>
           <div className="rounded-lg border border-border/60 bg-card/40 p-3">
-            <p className="text-meta uppercase tracking-wide text-muted-foreground">Skills novas</p>
+            <p className="text-meta tracking-wide text-muted-foreground">Skills novas</p>
             <p className="mt-1 text-xl font-semibold tabular-nums">
               {report.skills_discovered.length}
             </p>

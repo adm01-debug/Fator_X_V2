@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Loader2, RefreshCw, Database, FileText, Layers, Clock } from 'lucide-react';
+import { BarChart3, CircleDollarSign, ClipboardList, Clock, Database, Factory, FileText, Layers, Loader2, Phone, RefreshCw, Scale, ShoppingCart, Users } from 'lucide-react';
 import { getKnowledgeAreaStats } from '@/services/cerebroService';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
@@ -15,56 +15,56 @@ interface AreaMeta {
 
 const KNOWLEDGE_AREAS: AreaMeta[] = [
   {
-    icon: '📋',
+    icon: ClipboardList,
     title: 'Processos & SOPs',
     desc: 'Procedimentos operacionais padrão da empresa',
     domain: 'processos',
     color: 'hsl(var(--nexus-blue))',
   },
   {
-    icon: '📊',
+    icon: BarChart3,
     title: 'Relatórios & Dados',
     desc: 'Relatórios financeiros, KPIs e dashboards',
     domain: 'dados',
     color: 'hsl(var(--nexus-purple))',
   },
   {
-    icon: '👥',
+    icon: Users,
     title: 'RH & Pessoas',
     desc: 'Políticas de RH, benefícios e cultura',
     domain: 'rh',
     color: 'hsl(var(--nexus-emerald))',
   },
   {
-    icon: '💰',
+    icon: CircleDollarSign,
     title: 'Financeiro',
     desc: 'Orçamentos, projeções e fluxo de caixa',
     domain: 'financeiro',
     color: 'hsl(var(--nexus-yellow))',
   },
   {
-    icon: '🏭',
+    icon: Factory,
     title: 'Fornecedores',
     desc: 'Catálogo, preços e avaliações de fornecedores',
     domain: 'compras',
     color: 'hsl(var(--nexus-orange))',
   },
   {
-    icon: '🛒',
+    icon: ShoppingCart,
     title: 'Produtos & Catálogo',
     desc: 'Produtos, especificações e preços',
     domain: 'produtos',
     color: 'hsl(var(--nexus-red))',
   },
   {
-    icon: '📞',
+    icon: Phone,
     title: 'Clientes & CRM',
     desc: 'Base de clientes, histórico e segmentação',
     domain: 'comercial',
     color: 'hsl(var(--nexus-cyan))',
   },
   {
-    icon: '⚖️',
+    icon: Scale,
     title: 'Jurídico & Compliance',
     desc: 'Contratos, termos e regulamentações',
     domain: 'juridico',

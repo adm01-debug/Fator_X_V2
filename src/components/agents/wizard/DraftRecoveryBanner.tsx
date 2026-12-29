@@ -433,7 +433,7 @@ function DraftPreviewLine({ entry }: { entry: DraftBannerEntry }) {
       aria-label="Prévia do rascunho antes de restaurar"
     >
       <div className="flex items-center gap-1.5 flex-wrap">
-        <span className="text-muted-foreground/70 uppercase tracking-wider text-meta">Prévia</span>
+        <span className="text-muted-foreground/70 tracking-wider text-meta">Prévia</span>
         <span className="text-foreground font-medium truncate max-w-[220px]" title={name}>
           {name}
         </span>

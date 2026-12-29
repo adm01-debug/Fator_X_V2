@@ -277,17 +277,17 @@ export default function GameDayLivePage() {
               </p>
             </div>
             <div>
-              <p className="text-meta text-muted-foreground uppercase">Score</p>
+              <p className="text-meta text-muted-foreground ">Score</p>
               <p className="text-2xl font-bold">{scorecard.score ?? '—'}/10</p>
             </div>
             <div>
-              <p className="text-meta text-muted-foreground uppercase">Runbook</p>
+              <p className="text-meta text-muted-foreground ">Runbook</p>
               <p className="text-2xl font-bold">{scorecard.runbook_followed ? '✓' : '✗'}</p>
             </div>
           </div>
           {scorecard.gaps_found.length > 0 && (
             <div className="mt-4">
-              <p className="text-meta text-muted-foreground uppercase mb-2">Gaps identificados</p>
+              <p className="text-meta text-muted-foreground mb-2">Gaps identificados</p>
               <ul className="text-body-sm space-y-1">
                 {scorecard.gaps_found.map((g, i) => (
                   <li key={i}>• {g}</li>
@@ -297,7 +297,7 @@ export default function GameDayLivePage() {
           )}
           {scorecard.retrospective_notes && (
             <div className="mt-4">
-              <p className="text-meta text-muted-foreground uppercase mb-2">Retrospectiva</p>
+              <p className="text-meta text-muted-foreground mb-2">Retrospectiva</p>
               <p className="text-body-sm">{scorecard.retrospective_notes}</p>
             </div>
           )}

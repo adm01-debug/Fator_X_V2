@@ -3,7 +3,7 @@ import { SectionTitle, NexusBadge, ToggleField, SliderField, InputField } from '
 import { SelectionGrid } from '../ui/SelectionGrid';
 import { CollapsibleCard } from '../ui/CollapsibleCard';
 import { Button } from '@/components/ui/button';
-import { Plus, Trash2 } from 'lucide-react';
+import { BarChart3, Bot, Boxes, Building2, Handshake, Link, Music, Plus, RefreshCw, Target, Timer, Trash2 } from 'lucide-react';
 import type { OrchestrationPattern, SubAgentRef } from '@/types/agentTypes';
 import { Input } from '@/components/ui/input';
 import { HandoffPanel } from '../HandoffPanel';
@@ -17,26 +17,26 @@ const ORCHESTRATION_PATTERNS: {
 }[] = [
   {
     id: 'single',
-    icon: '🎯',
+    icon: Target,
     title: 'Single Agent',
     description: 'Um único agente executa tudo de forma autônoma.',
   },
   {
     id: 'sequential',
-    icon: '🔗',
+    icon: Link,
     title: 'Sequential',
     description: 'Agentes executam em cadeia, passando contexto.',
   },
   {
     id: 'hierarchical',
-    icon: '🏛️',
+    icon: Building2,
     title: 'Hierarchical',
     description: 'Um supervisor delega tarefas a sub-agentes.',
     badge: 'Avançado',
   },
   {
     id: 'swarm',
-    icon: '🐝',
+    icon: Boxes,
     title: 'Swarm',
     description: 'Agentes colaboram em paralelo sem hierarquia.',
   },
@@ -88,7 +88,7 @@ export function OrchestrationModule() {
       {/* Seção A — Padrão de Orquestração */}
       <section>
         <SectionTitle
-          icon="🎼"
+          icon={Music}
           title="Padrão de Orquestração"
           subtitle="Como o agente se organiza para cumprir tarefas complexas."
         />
@@ -107,7 +107,7 @@ export function OrchestrationModule() {
       {isMultiAgent && (
         <section>
           <SectionTitle
-            icon="🤝"
+            icon={Handshake}
             title="Sub-Agentes"
             subtitle="Defina os agentes que participam da orquestração."
             badge={<NexusBadge color="blue">{agent.sub_agents.length} agentes</NexusBadge>}
@@ -116,7 +116,7 @@ export function OrchestrationModule() {
             {agent.sub_agents.map((sub, idx) => (
               <CollapsibleCard
                 key={sub.id}
-                icon="🤖"
+                icon={Bot}
                 title={sub.name || `Sub-Agente ${idx + 1}`}
                 subtitle={sub.role || 'Sem papel definido'}
               >
@@ -219,7 +219,7 @@ export function OrchestrationModule() {
       {/* Seção D — Limites de Execução */}
       <section>
         <SectionTitle
-          icon="⏱️"
+          icon={Timer}
           title="Limites de Execução"
           subtitle="Controles de iteração e timeout para evitar loops infinitos."
         />
@@ -249,7 +249,7 @@ export function OrchestrationModule() {
       {/* Seção E — Resumo */}
       <section>
         <SectionTitle
-          icon="📊"
+          icon={BarChart3}
           title="Resumo da Orquestração"
           subtitle="Visão geral da configuração atual."
         />
@@ -287,7 +287,7 @@ export function OrchestrationModule() {
       {isMultiAgent && (
         <section>
           <SectionTitle
-            icon="🔄"
+            icon={RefreshCw}
             title="Agent Handoff"
             subtitle="Configure handoffs formais entre agentes do time."
           />

@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, ResponsiveContainer } from 'recharts';
-import { Sparkles, Info, CheckCircle2 } from 'lucide-react';
+import { BarChart3, Bot, CheckCircle2, Dna, Drama, GraduationCap, Info, Palette, Sparkles, Target, Triangle, Zap } from 'lucide-react';
 import type { AgentPersona } from '@/types/agentTypes';
 
 const AVATAR_EMOJIS = [
@@ -34,37 +34,37 @@ const AVATAR_EMOJIS = [
 const PERSONA_ITEMS = [
   {
     id: 'assistant' as AgentPersona,
-    icon: '🤖',
+    icon: Bot,
     title: 'Assistente',
     description: 'Responde perguntas e executa tarefas sob demanda',
   },
   {
     id: 'specialist' as AgentPersona,
-    icon: '🎓',
+    icon: GraduationCap,
     title: 'Especialista',
     description: 'Domínio profundo em área específica',
   },
   {
     id: 'coordinator' as AgentPersona,
-    icon: '🎯',
+    icon: Target,
     title: 'Coordenador',
     description: 'Orquestra outros agentes e workflows',
   },
   {
     id: 'analyst' as AgentPersona,
-    icon: '📊',
+    icon: BarChart3,
     title: 'Analista',
     description: 'Processa dados, gera insights e relatórios',
   },
   {
     id: 'creative' as AgentPersona,
-    icon: '🎨',
+    icon: Palette,
     title: 'Criativo',
     description: 'Gera conteúdo, copy, design, ideias',
   },
   {
     id: 'autonomous' as AgentPersona,
-    icon: '⚡',
+    icon: Zap,
     title: 'Autônomo',
     description: 'Opera proativamente com mínima supervisão',
   },
@@ -110,7 +110,7 @@ export function IdentityModule() {
       {/* Seção A — Nome, Missão & Avatar */}
       <section>
         <SectionTitle
-          icon="🧬"
+          icon={Dna}
           title="Nome, Missão & Avatar"
           subtitle="Defina a identidade fundamental do seu agente"
         />
@@ -172,7 +172,7 @@ export function IdentityModule() {
       {/* Seção B — Arquétipo / Persona */}
       <section>
         <SectionTitle
-          icon="🎭"
+          icon={Drama}
           title="Arquétipo / Persona"
           subtitle="Selecione o papel principal do agente"
         />
@@ -187,7 +187,7 @@ export function IdentityModule() {
       {/* Seção C — Personalidade */}
       <section>
         <SectionTitle
-          icon="🎚️"
+          icon={Smile}
           title="Personalidade"
           subtitle="Ajuste o comportamento e tom do agente"
         />
@@ -274,7 +274,7 @@ export function IdentityModule() {
       {/* Seção D — Escopo & Validação */}
       <section>
         <SectionTitle
-          icon="📐"
+          icon={Triangle}
           title="Escopo de Atuação"
           subtitle="Defina os limites do que o agente pode e não pode fazer"
         />

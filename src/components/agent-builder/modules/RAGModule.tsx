@@ -4,7 +4,7 @@ import { SelectionGrid } from '../ui/SelectionGrid';
 import { PipelineFlow } from '../ui/PipelineFlow';
 import { CollapsibleCard } from '../ui/CollapsibleCard';
 import type { RAGArchitecture, VectorDB } from '@/types/agentTypes';
-import { Plus, Trash2, Search, FileText, CheckCircle2, Loader2, Info } from 'lucide-react';
+import { Archive, BarChart3, BookOpen, Bot, Boxes, Brain, Calculator, CheckCircle2, CrystalBall, Database, FileText, FolderOpen, Gem, Inbox, Info, Loader2, Microscope, Palette, Plus, Puzzle, Scissors, Search, Settings, Spider, Trash2, TreePine, Triangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -22,56 +22,56 @@ const RAG_ARCHITECTURES: {
 }[] = [
   {
     id: 'naive',
-    icon: '📄',
+    icon: FileText,
     title: 'Naive RAG',
     description: 'Embed → retrieve → generate. Simples e rápido.',
   },
   {
     id: 'advanced',
-    icon: '🔬',
+    icon: Microscope,
     title: 'Advanced RAG',
     description: 'Com reranking, query expansion e feedback loop.',
   },
   {
     id: 'modular',
-    icon: '🧩',
+    icon: Puzzle,
     title: 'Modular RAG',
     description: 'Pipeline customizável com módulos intercambiáveis.',
   },
   {
     id: 'agentic',
-    icon: '🤖',
+    icon: Bot,
     title: 'Agentic RAG',
     description: 'O agente decide quando e como buscar contexto.',
     badge: 'Recomendado',
   },
   {
     id: 'graph_rag',
-    icon: '🕸️',
+    icon: Spider,
     title: 'Graph RAG',
     description: 'Combina grafos de conhecimento com recuperação vetorial.',
   },
 ];
 
 const VECTOR_DBS: { id: VectorDB; icon: string; title: string; description: string }[] = [
-  { id: 'qdrant', icon: '🔷', title: 'Qdrant', description: 'Alto desempenho, filtros avançados.' },
+  { id: 'qdrant', icon: Gem, title: 'Qdrant', description: 'Alto desempenho, filtros avançados.' },
   {
     id: 'pinecone',
-    icon: '🌲',
+    icon: TreePine,
     title: 'Pinecone',
     description: 'Serverless, escalável e gerenciado.',
   },
-  { id: 'chroma', icon: '🎨', title: 'Chroma', description: 'Open-source, simples de usar.' },
+  { id: 'chroma', icon: Palette, title: 'Chroma', description: 'Open-source, simples de usar.' },
   {
     id: 'pgvector',
-    icon: '🐘',
+    icon: Boxes,
     title: 'pgvector',
     description: 'Extensão PostgreSQL. Sem infra extra.',
   },
-  { id: 'weaviate', icon: '🔮', title: 'Weaviate', description: 'Busca híbrida nativa e GraphQL.' },
+  { id: 'weaviate', icon: CrystalBall, title: 'Weaviate', description: 'Busca híbrida nativa e GraphQL.' },
   {
     id: 'lancedb',
-    icon: '🗄️',
+    icon: Archive,
     title: 'LanceDB',
     description: 'Serverless e embarcado. Zero config.',
   },
@@ -86,14 +86,14 @@ const EMBEDDING_MODELS = [
 ];
 
 const RAG_PIPELINE_STEPS = [
-  { icon: '📥', label: 'Ingestão' },
-  { icon: '✂️', label: 'Chunking' },
-  { icon: '🧮', label: 'Embedding' },
-  { icon: '💾', label: 'Vector Store' },
-  { icon: '🔍', label: 'Query' },
-  { icon: '📊', label: 'Reranking' },
-  { icon: '🧠', label: 'LLM' },
-  { icon: '✅', label: 'Response' },
+  { icon: Inbox, label: 'Ingestão' },
+  { icon: Scissors, label: 'Chunking' },
+  { icon: Calculator, label: 'Embedding' },
+  { icon: Database, label: 'Vector Store' },
+  { icon: Search, label: 'Query' },
+  { icon: BarChart3, label: 'Reranking' },
+  { icon: Brain, label: 'LLM' },
+  { icon: CheckCircle2, label: 'Response' },
 ];
 
 const SOURCE_TYPES = [
@@ -176,7 +176,7 @@ export function RAGModule() {
       {/* Seção A — Arquitetura RAG */}
       <section>
         <SectionTitle
-          icon="📚"
+          icon={BookOpen}
           title="Arquitetura RAG"
           subtitle="Escolha a abordagem de Retrieval-Augmented Generation do agente."
         />
@@ -194,7 +194,7 @@ export function RAGModule() {
       {/* Seção B — Banco Vetorial */}
       <section>
         <SectionTitle
-          icon="🗄️"
+          icon={Archive}
           title="Banco Vetorial"
           subtitle="Onde os embeddings serão armazenados e consultados."
         />
@@ -209,7 +209,7 @@ export function RAGModule() {
       {/* Seção C — Pipeline de Ingestão */}
       <section>
         <SectionTitle
-          icon="⚙️"
+          icon={Settings}
           title="Pipeline de Ingestão"
           subtitle="Configuração de chunking, embedding e indexação."
         />
@@ -247,7 +247,7 @@ export function RAGModule() {
       {/* Seção D — Retrieval Config */}
       <section>
         <SectionTitle
-          icon="🔍"
+          icon={Search}
           title="Configuração de Retrieval"
           subtitle="Como o agente busca e filtra contexto relevante."
         />
@@ -297,7 +297,7 @@ export function RAGModule() {
       {/* Seção E — Fontes de Conhecimento */}
       <section>
         <SectionTitle
-          icon="📂"
+          icon={FolderOpen}
           title="Fontes de Conhecimento"
           subtitle="Documentos, APIs e bases de dados conectadas ao RAG."
           badge={<NexusBadge color="blue">{agent.rag_sources.length} fontes</NexusBadge>}
@@ -306,7 +306,7 @@ export function RAGModule() {
           {agent.rag_sources.map((source) => (
             <CollapsibleCard
               key={source.id}
-              icon="📄"
+              icon={FileText}
               title={source.name || 'Nova Fonte'}
               subtitle={source.location || 'Sem localização definida'}
               badge={
@@ -393,7 +393,7 @@ export function RAGModule() {
       {/* Seção F — Busca real na base do agente */}
       <section>
         <SectionTitle
-          icon="🔍"
+          icon={Search}
           title="Teste de Retrieval"
           subtitle="Busca de verdade na base de conhecimento ligada ao agente."
         />
@@ -469,13 +469,13 @@ export function RAGModule() {
       {/* Seção G — Quality Panel */}
       <section>
         <SectionTitle
-          icon="📊"
+          icon={BarChart3}
           title="Qualidade do RAG"
           subtitle="Resumo da configuração atual do pipeline RAG."
         />
         <div className="grid grid-cols-1 sm:grid-cols-2 sm:grid-cols-4 gap-3">
           <ConfigCard
-            icon="📐"
+            icon={Triangle}
             title="Arquitetura"
             description={
               RAG_ARCHITECTURES.find((a) => a.id === agent.rag_architecture)?.title ??
@@ -483,19 +483,19 @@ export function RAGModule() {
             }
           />
           <ConfigCard
-            icon="🗄️"
+            icon={Archive}
             title="Vector DB"
             description={
               VECTOR_DBS.find((d) => d.id === agent.rag_vector_db)?.title ?? agent.rag_vector_db
             }
           />
           <ConfigCard
-            icon="📄"
+            icon={FileText}
             title="Fontes"
             description={`${agent.rag_sources.filter((s) => s.enabled).length} ativas`}
           />
           <ConfigCard
-            icon="✅"
+            icon={CheckCircle2}
             title="Features"
             description={
               [

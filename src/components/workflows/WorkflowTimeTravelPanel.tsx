@@ -14,25 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import {
-  Clock,
-  GitBranch,
-  Play,
-  Eye,
-  DollarSign,
-  Zap,
-  ChevronRight,
-  AlertCircle,
-  CheckCircle2,
-  XCircle,
-  Loader2,
-  ArrowLeftRight,
-  Download,
-  FileText,
-  Printer,
-  Filter,
-  X,
-} from 'lucide-react';
+import { AlertCircle, AlertTriangle, ArrowLeftRight, Check, CheckCircle2, ChevronRight, Clock, DollarSign, Download, Eye, FileText, Filter, GitBranch, Loader2, Play, Printer, X, XCircle, Zap } from 'lucide-react';
 import { Toggle } from '@/components/ui/toggle';
 import {
   getExecutionTimeline,
@@ -106,19 +88,19 @@ const STATUS_FILTER_META: Record<
 > = {
   success: {
     label: 'Sucesso',
-    icon: '✓',
+    icon: Check,
     color: 'hsl(var(--nexus-emerald))',
     matches: (s) => s === 'completed' || s === 'success' || s === 'ok',
   },
   warning: {
     label: 'Atenção',
-    icon: '⚠',
+    icon: AlertTriangle,
     color: 'hsl(var(--nexus-yellow))',
     matches: (s) => s === 'pending' || s === 'running' || s === 'skipped' || s === 'warning',
   },
   error: {
     label: 'Falha',
-    icon: '✗',
+    icon: '{X}',
     color: 'hsl(var(--destructive))',
     matches: (s) => s === 'failed' || s === 'error',
   },

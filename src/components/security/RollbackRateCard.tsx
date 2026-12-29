@@ -122,19 +122,19 @@ export function RollbackRateCard() {
         {stats && (
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 mt-4 pt-3 border-t border-border/30">
             <div>
-              <p className="text-meta text-muted-foreground uppercase tracking-widest">Commits</p>
+              <p className="text-meta text-muted-foreground tracking-widest">Commits</p>
               <p className="text-body-sm font-bold tabular-nums">
                 {stats.commits.toLocaleString('pt-BR')}
               </p>
             </div>
             <div>
-              <p className="text-meta text-muted-foreground uppercase tracking-widest">Rollbacks</p>
+              <p className="text-meta text-muted-foreground tracking-widest">Rollbacks</p>
               <p className="text-body-sm font-bold tabular-nums">
                 {stats.rollbacks.toLocaleString('pt-BR')}
               </p>
             </div>
             <div>
-              <p className="text-meta text-muted-foreground uppercase tracking-widest">Deadlocks</p>
+              <p className="text-meta text-muted-foreground tracking-widest">Deadlocks</p>
               <p className="text-body-sm font-bold tabular-nums">
                 {stats.deadlocks.toLocaleString('pt-BR')}
               </p>

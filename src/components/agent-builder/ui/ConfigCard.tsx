@@ -1,7 +1,8 @@
+import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface ConfigCardProps {
-  icon?: string;
+  icon?: LucideIcon;
   title: string;
   description?: string;
   selected?: boolean;
@@ -14,7 +15,7 @@ interface ConfigCardProps {
 }
 
 export function ConfigCard({
-  icon,
+  icon: Icon,
   title,
   description,
   selected,
@@ -48,7 +49,7 @@ export function ConfigCard({
       style={selected && accentColor ? { borderColor: accentColor, boxShadow: `0 0 30px -10px ${accentColor}25` } : undefined}
     >
       <div className="flex items-start gap-3">
-        {icon && <span className="text-xl shrink-0 mt-0.5">{icon}</span>}
+        {Icon && <Icon className="h-4 w-4 shrink-0 mt-1 text-muted-foreground" aria-hidden="true" />}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             <span className="text-body-sm font-semibold text-foreground">{title}</span>

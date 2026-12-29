@@ -1,13 +1,4 @@
-import {
-  ArrowRight,
-  Plus,
-  Minus,
-  Settings2,
-  ShieldCheck,
-  ArrowUp,
-  ArrowDown,
-  ChevronDown,
-} from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUp, Ban, ChevronDown, Minus, Plus, Settings, Settings2, Shield, ShieldCheck } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from '@/components/ui/collapsible';
 import {
@@ -34,10 +25,10 @@ interface Props {
 }
 
 const CATEGORY_LABEL: Record<string, { label: string; icon: string }> = {
-  input_validation: { label: 'Validação de entrada', icon: '🛡' },
-  output_safety: { label: 'Segurança de saída', icon: '🚫' },
-  access_control: { label: 'Controle de acesso', icon: '🔐' },
-  operational: { label: 'Operacional', icon: '⚙' },
+  input_validation: { label: 'Validação de entrada', icon: 'Shield' },
+  output_safety: { label: 'Segurança de saída', icon: 'Ban' },
+  access_control: { label: 'Controle de acesso', icon: 'ShieldCheck' },
+  operational: { label: 'Operacional', icon: 'Settings' },
   uncategorized: { label: 'Sem categoria', icon: '·' },
 };
 

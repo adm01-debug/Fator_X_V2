@@ -21,6 +21,8 @@ import { toast } from 'sonner';
 import { useRBAC } from '@/hooks/useRBAC';
 import type { PermissionKey } from '@/services/rbacService';
 
+import { Lock } from 'lucide-react';
+
 interface AccessControlProps {
   /** Required permission(s) */
   permission: PermissionKey | PermissionKey[];
@@ -79,7 +81,7 @@ export function useAccessGuard() {
         } else {
           toast.error('Acesso Negado', {
             description: 'Você não tem permissão para realizar esta ação.',
-            icon: '🔒',
+            icon: 'Lock',
           });
           onDenied?.();
         }

@@ -22,20 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  Loader2,
-  Plus,
-  Play,
-  Pause,
-  CheckCircle,
-  Trash2,
-  Trophy,
-  FlaskConical,
-  Activity,
-  DollarSign,
-  Clock,
-  Star,
-} from 'lucide-react';
+import { Activity, BarChart3, CheckCircle, Clock, DollarSign, FlaskConical, Loader2, Pause, Play, Plus, Star, Trash2, Trophy } from 'lucide-react';
 import {
   useExperiments,
   useExperimentRuns,
@@ -205,7 +192,7 @@ function ExperimentDetail({
   return (
     <section className="space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <SectionTitle icon="📊" title="Detalhes do Experimento" subtitle={experiment.name} />
+        <SectionTitle icon={BarChart3} title="Detalhes do Experimento" subtitle={experiment.name} />
         <div className="flex items-center gap-2">
           {canRun && (
             <Button

@@ -420,7 +420,7 @@ export default function VoiceAgentStudioPage() {
 
               <div className="space-y-4">
                 <div className="flex justify-between text-meta font-bold">
-                  <Label className="uppercase tracking-wider opacity-60">Sensibilidade VAD</Label>
+                  <Label className="tracking-wider opacity-60">Sensibilidade VAD</Label>
                   <span className="text-primary font-mono">{vadThreshold[0].toFixed(2)}</span>
                 </div>
                 <Slider
@@ -443,7 +443,7 @@ export default function VoiceAgentStudioPage() {
 
               <div className="space-y-4">
                 <div className="flex justify-between text-meta font-bold">
-                  <Label className="uppercase tracking-wider opacity-60">Latência Alvo</Label>
+                  <Label className="tracking-wider opacity-60">Latência Alvo</Label>
                   <span className="text-nexus-amber font-mono">{latencyMs}ms</span>
                 </div>
                 <Slider

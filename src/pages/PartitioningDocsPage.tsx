@@ -22,7 +22,7 @@ import {
 } from '@/components/ui/table';
 import { CodeBlock } from '@/components/agent-builder/ui/CodeBlock';
 import { SectionTitle } from '@/components/agent-builder/ui/SectionTitle';
-import { AlertTriangle, CheckCircle2, Database, GitBranch, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, AtSign, CheckCircle2, Clock, Database, GitBranch, Link, Satellite, ShieldCheck, Zap } from 'lucide-react';
 
 interface PartitionRow {
   parent: string;
@@ -258,7 +258,7 @@ export default function PartitioningDocsPage() {
       <Card className="">
         <CardContent className="p-6 space-y-4">
           <SectionTitle
-            icon="⚡"
+            icon={Zap}
             title="Gatilhos para particionar uma nova tabela"
             subtitle="Somente converter quando pelo menos UM destes critérios for atingido. Antes disso, o custo de manutenção supera o ganho."
           />
@@ -287,7 +287,7 @@ export default function PartitioningDocsPage() {
       <Card className="">
         <CardContent className="p-6 space-y-4">
           <SectionTitle
-            icon="🕒"
+            icon={Clock}
             title="Candidatas monitoradas (adiadas)"
             subtitle="Avaliadas em 23/07/2026 — todas vazias. Reavaliação automática quando cruzarem os gatilhos acima."
           />
@@ -353,7 +353,7 @@ export default function PartitioningDocsPage() {
       <Card className="">
         <CardContent className="p-6 space-y-4">
           <SectionTitle
-            icon="📘"
+            icon={AtSign}
             title="Playbook — conversão passo-a-passo"
             subtitle="Executar em janela de manutenção. Todos os passos dentro de uma transação, exceto o backfill (que pode ser em lotes fora do BEGIN/COMMIT se a tabela for muito grande)."
             badge={
@@ -399,7 +399,7 @@ export default function PartitioningDocsPage() {
       <Card className="">
         <CardContent className="p-6 space-y-4">
           <SectionTitle
-            icon="🔗"
+            icon={Link}
             title="Preservando FKs de entrada"
             subtitle="Padrão trigger-based quando não é viável propagar created_at para todas as filhas."
           />
@@ -411,7 +411,7 @@ export default function PartitioningDocsPage() {
       <Card className="">
         <CardContent className="p-6 space-y-4">
           <SectionTitle
-            icon="✅"
+            icon={CheckCircle2}
             title="Validações pós-conversão"
             subtitle="Execute TODAS as consultas abaixo antes de considerar a conversão concluída."
             badge={
@@ -445,7 +445,7 @@ export default function PartitioningDocsPage() {
       {/* Monitoramento */}
       <Card className="">
         <CardContent className="p-6 space-y-3">
-          <SectionTitle icon="📡" title="Monitoramento contínuo" />
+          <SectionTitle icon={Satellite} title="Monitoramento contínuo" />
           <ul className="space-y-2 text-body-sm">
             <li className="flex items-start gap-2">
               <Database className="h-4 w-4 mt-0.5 text-primary shrink-0" />

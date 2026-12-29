@@ -4,7 +4,7 @@ import { SectionTitle, CollapsibleCard, ToggleField, SliderField, SelectField } 
 import { NexusBadge } from '../ui/NexusBadge';
 import { PipelineFlow } from '../ui/PipelineFlow';
 import { ConfigCard } from '../ui/ConfigCard';
-import { Brain, Database, Search, ShieldCheck, Zap, Activity } from 'lucide-react';
+import { Activity, BarChart3, BookOpen, Brain, Building2, CheckCircle2, Database, FileEdit, Globe, Moon, Plug, RefreshCw, Search, Settings, Shield, ShieldCheck, User, Zap } from 'lucide-react';
 import type { ConsolidationStrategy } from '@/types/agentTypes';
 
 // ═══ Governance Panel (reused by each memory layer) ═══
@@ -132,19 +132,19 @@ const CONSOLIDATION_OPTIONS: {
 }[] = [
   {
     id: 'hot_path',
-    icon: '⚡',
+    icon: Zap,
     title: 'Hot Path',
     description: 'Tempo real — o agente decide o que guardar durante a conversa.',
   },
   {
     id: 'background',
-    icon: '🌙',
+    icon: Moon,
     title: 'Background',
     description: 'Batch pós-sessão — processamento mais completo e organizado.',
   },
   {
     id: 'hybrid',
-    icon: '🔄',
+    icon: RefreshCw,
     title: 'Hybrid',
     description: 'Combina ambos: salva urgentes em tempo real, consolida o resto depois.',
     recommended: true,
@@ -152,15 +152,15 @@ const CONSOLIDATION_OPTIONS: {
 ];
 
 const MEMORY_PIPELINE_STEPS = [
-  { icon: '📝', label: 'User Input' },
-  { icon: '⚡', label: 'Working Memory' },
-  { icon: '👤', label: 'Profile' },
-  { icon: '📖', label: 'Episodic' },
-  { icon: '🌐', label: 'Semantic' },
-  { icon: '🔌', label: 'External' },
-  { icon: '🧠', label: 'LLM' },
-  { icon: '✅', label: 'Response' },
-  { icon: '🔄', label: 'Consolidation' },
+  { icon: FileEdit, label: 'User Input' },
+  { icon: Zap, label: 'Working Memory' },
+  { icon: User, label: 'Profile' },
+  { icon: BookOpen, label: 'Episodic' },
+  { icon: Globe, label: 'Semantic' },
+  { icon: Plug, label: 'External' },
+  { icon: Brain, label: 'LLM' },
+  { icon: CheckCircle2, label: 'Response' },
+  { icon: RefreshCw, label: 'Consolidation' },
 ];
 
 export function MemoryModule() {
@@ -222,7 +222,7 @@ export function MemoryModule() {
       {/* Seção A — 6 Camadas */}
       <section>
         <SectionTitle
-          icon="💾"
+          icon={Database}
           title="Camadas de Memória"
           subtitle="A memória é o que diferencia um chatbot de um agente de verdade."
           badge={<NexusBadge color="blue">{activeCount}/6 ativas</NexusBadge>}
@@ -230,7 +230,7 @@ export function MemoryModule() {
         <div className="space-y-3">
           {/* 1. Short-term */}
           <CollapsibleCard
-            icon="⚡"
+            icon={Zap}
             title="Memória de Curto Prazo"
             subtitle="Buffer conversacional — contexto da sessão atual"
             badge={
@@ -300,7 +300,7 @@ export function MemoryModule() {
 
           {/* 2. Episodic */}
           <CollapsibleCard
-            icon="📖"
+            icon={BookOpen}
             title="Memória Episódica"
             subtitle="Lembra experiências — o que funcionou e o que falhou"
             badge={
@@ -367,7 +367,7 @@ export function MemoryModule() {
 
           {/* 3. Semantic */}
           <CollapsibleCard
-            icon="🌐"
+            icon={Globe}
             title="Memória Semântica"
             subtitle="Fatos, regras e relacionamentos generalizados"
             badge={
@@ -445,7 +445,7 @@ export function MemoryModule() {
 
           {/* 4. Procedural */}
           <CollapsibleCard
-            icon="⚙️"
+            icon={Settings}
             title="Memória Procedural"
             subtitle="Skills aprendidas — processos e workflows otimizados"
             badge={
@@ -515,7 +515,7 @@ export function MemoryModule() {
 
           {/* 5. Profile */}
           <CollapsibleCard
-            icon="👤"
+            icon={User}
             title="Memória de Perfil"
             subtitle="Preferências, cargo e contexto do usuário"
             badge={
@@ -580,7 +580,7 @@ export function MemoryModule() {
 
           {/* 6. Shared */}
           <CollapsibleCard
-            icon="🏢"
+            icon={Building2}
             title="Memória Organizacional"
             subtitle="Conhecimento compartilhado entre agentes e equipes"
             badge={
@@ -661,7 +661,7 @@ export function MemoryModule() {
       {/* Seção C — Estratégia de Consolidação */}
       <section>
         <SectionTitle
-          icon="🔄"
+          icon={RefreshCw}
           title="Estratégia de Consolidação"
           subtitle="Como as memórias são processadas e armazenadas a longo prazo."
         />
@@ -700,7 +700,7 @@ export function MemoryModule() {
       */}
       <section>
         <SectionTitle
-          icon="🧠"
+          icon={Brain}
           title="Camadas de memória ligadas"
           subtitle="O que esta configuração ativa. Não é simulação: é o estado salvo do agente."
         />
@@ -727,7 +727,7 @@ export function MemoryModule() {
       {/* Seção E — Diagrama de Fluxo */}
       <section>
         <SectionTitle
-          icon="📊"
+          icon={BarChart3}
           title="Pipeline de Memória"
           subtitle="Visualização do pipeline de memória durante uma interação."
         />
@@ -739,7 +739,7 @@ export function MemoryModule() {
       {/* Seção E — Governança Global */}
       <section>
         <SectionTitle
-          icon="🛡️"
+          icon={Shield}
           title="Governança Global de Memória"
           subtitle="Configurações que se aplicam a todas as camadas de memória."
         />

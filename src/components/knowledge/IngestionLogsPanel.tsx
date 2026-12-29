@@ -106,7 +106,7 @@ export function IngestionLogsPanel({ ingestionId = null, className }: Props) {
         <div className="flex items-center gap-2 min-w-0">
           <Terminal className="h-4 w-4 text-primary shrink-0" />
           <div className="min-w-0">
-            <h3 className="text-meta font-bold uppercase tracking-widest">Eventos de ingestão</h3>
+            <h3 className="text-meta font-bold tracking-widest">Eventos de ingestão</h3>
             {ingestao ? (
               <p className="text-meta text-muted-foreground truncate">{ingestao.filename}</p>
             ) : null}

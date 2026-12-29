@@ -1,14 +1,4 @@
-import {
-  Loader2,
-  Network,
-  Activity,
-  TrendingUp,
-  Database,
-  Zap,
-  GitMerge,
-  TrendingDown,
-  Layers,
-} from 'lucide-react';
+import { Activity, BarChart3, BookOpen, Bot, Brain, Building2, Database, GitMerge, Layers, Link, Loader2, Network, Search, Spider, TrendingDown, TrendingUp, Wrench, Zap } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { invokeCerebroBrain, getHealthScore } from '@/services/cerebroService';
@@ -92,19 +82,19 @@ export function OverviewTab() {
   const isLoading = statsLoading || healthLoading;
 
   const metrics = [
-    { label: 'Agentes', value: stats?.agents ?? 0, icon: '🤖', color: 'text-primary' },
-    { label: 'Bases', value: stats?.knowledge_bases ?? 0, icon: '📚', color: 'text-nexus-emerald' },
-    { label: 'Memórias', value: stats?.memories ?? 0, icon: '💾', color: 'text-nexus-purple' },
-    { label: 'Entidades', value: stats?.entities ?? 0, icon: '🏢', color: 'text-nexus-blue' },
-    { label: 'Relações', value: stats?.relations ?? 0, icon: '🔗', color: 'text-nexus-amber' },
-    { label: 'Traces', value: stats?.traces ?? 0, icon: '📊', color: 'text-nexus-rose' },
+    { label: 'Agentes', value: stats?.agents ?? 0, icon: Bot, color: 'text-primary' },
+    { label: 'Bases', value: stats?.knowledge_bases ?? 0, icon: BookOpen, color: 'text-nexus-emerald' },
+    { label: 'Memórias', value: stats?.memories ?? 0, icon: Database, color: 'text-nexus-purple' },
+    { label: 'Entidades', value: stats?.entities ?? 0, icon: Building2, color: 'text-nexus-blue' },
+    { label: 'Relações', value: stats?.relations ?? 0, icon: Link, color: 'text-nexus-amber' },
+    { label: 'Traces', value: stats?.traces ?? 0, icon: BarChart3, color: 'text-nexus-rose' },
     {
       label: 'Consultas Hoje',
       value: stats?.today_traces ?? 0,
-      icon: '🔍',
+      icon: Search,
       color: 'text-nexus-teal',
     },
-    { label: 'Ferramentas', value: stats?.tools ?? 0, icon: '🔧', color: 'text-nexus-amber' },
+    { label: 'Ferramentas', value: stats?.tools ?? 0, icon: Wrench, color: 'text-nexus-amber' },
   ];
 
   const healthScore = health?.score ?? 0;
@@ -211,14 +201,14 @@ export function OverviewTab() {
             <div className="grid md:grid-cols-3 gap-3">
               {[
                 {
-                  icon: '💾',
+                  icon: Database,
                   title: 'Memória Semântica',
                   desc: 'Embeddings vetoriais de documentos e conhecimento',
                   count: stats?.chunks ?? 0,
                   unit: 'chunks',
                 },
                 {
-                  icon: '🕸️',
+                  icon: Spider,
                   title: 'Grafo de Conhecimento',
                   desc: 'Relações entre agentes, KBs, ferramentas e workflows',
                   count:
@@ -229,7 +219,7 @@ export function OverviewTab() {
                   unit: 'nós',
                 },
                 {
-                  icon: '🧠',
+                  icon: Brain,
                   title: 'Memórias Episódicas',
                   desc: 'Histórico de interações e eventos por agente',
                   count: stats?.memories ?? 0,

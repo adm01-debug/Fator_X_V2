@@ -11,19 +11,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import {
-  Palette,
-  Globe,
-  Bell,
-  Key,
-  Save,
-  Server,
-  Share2,
-  Database,
-  Activity,
-  Shield,
-  Loader2,
-} from 'lucide-react';
+import { Activity, Bell, Database, Globe, Key, Laptop, Loader2, Moon, Palette, Save, Server, Share2, Shield, Sun } from 'lucide-react';
 import { MCPServerManager } from '@/components/integrations/MCPServerManager';
 import { MCPServersPanel } from '@/components/settings/MCPServersPanel';
 import { MigracaoCrmLegado } from '@/components/integrations/MigracaoCrmLegado';
@@ -312,19 +300,19 @@ export default function SettingsPage() {
                     {
                       value: 'dark',
                       label: 'Modo Escuro (HQ)',
-                      icon: '🌙',
+                      icon: Moon,
                       desc: 'Contraste otimizado para longas sessões',
                     },
                     {
                       value: 'light',
                       label: 'Modo Claro',
-                      icon: '☀️',
+                      icon: Sun,
                       desc: 'Ideal para ambientes externos',
                     },
                     {
                       value: 'system',
                       label: 'Sincronizar OS',
-                      icon: '💻',
+                      icon: Laptop,
                       desc: 'Segue as diretrizes do hardware',
                     },
                   ].map((t) => (

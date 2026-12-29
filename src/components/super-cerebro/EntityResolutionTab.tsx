@@ -131,15 +131,15 @@ export function EntityResolutionTab() {
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
         <div className="text-center py-3">
-          <p className="text-meta text-muted-foreground uppercase tracking-wider">Escaneadas</p>
+          <p className="text-meta text-muted-foreground tracking-wider">Escaneadas</p>
           <p className="text-xl font-bold text-primary mt-1">{report?.total_scanned ?? 0}</p>
         </div>
         <div className="text-center py-3">
-          <p className="text-meta text-muted-foreground uppercase tracking-wider">Clusters</p>
+          <p className="text-meta text-muted-foreground tracking-wider">Clusters</p>
           <p className="text-xl font-bold text-nexus-purple mt-1">{report?.cluster_count ?? 0}</p>
         </div>
         <div className="text-center py-3">
-          <p className="text-meta text-muted-foreground uppercase tracking-wider">Duplicatas</p>
+          <p className="text-meta text-muted-foreground tracking-wider">Duplicatas</p>
           <p className="text-xl font-bold text-nexus-amber mt-1">{report?.duplicates_found ?? 0}</p>
         </div>
       </div>

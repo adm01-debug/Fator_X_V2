@@ -26,7 +26,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Save, Play, Trash2, Loader2, BookOpen, Wand2, LayoutDashboard } from 'lucide-react';
+import { BookOpen, LayoutDashboard, Loader2, Palette, Play, Plus, Save, Trash2, Wand2 } from 'lucide-react';
 import { nodeTypes, NODE_PALETTE } from '../orchestrator/nodes/CustomNodes';
 import { toast } from 'sonner';
 import { SectionTitle } from '../ui';
@@ -180,7 +180,7 @@ export function OrchestratorModule() {
   return (
     <div className="space-y-6">
       <SectionTitle
-        icon="🎨"
+        icon={Palette}
         title="Visual Orchestrator"
         subtitle="Construa fluxos multi-agente arrastando blocos."
       />

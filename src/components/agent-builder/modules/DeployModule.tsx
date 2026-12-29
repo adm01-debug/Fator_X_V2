@@ -3,24 +3,7 @@ import { fromTable } from '@/lib/supabaseExtended';
 import { useAgentBuilderStore } from '@/stores/agentBuilderStore';
 import type { AgentConfig } from '@/types/agentTypes';
 import { SectionTitle, NexusBadge, ToggleField } from '../ui';
-import {
-  Globe,
-  MessageSquare,
-  Mail,
-  Hash,
-  Send,
-  Radio,
-  Sparkles,
-  Activity,
-  Map as MapIcon,
-  BarChart3,
-  Rocket,
-  CheckCircle,
-  ShieldCheck,
-  AlertTriangle,
-  Zap,
-  Cloud,
-} from 'lucide-react';
+import { Activity, AlertTriangle, BarChart3, CheckCircle, CheckCircle2, Circle, CircleDollarSign, Cloud, Drama, Globe, Hash, Mail, Map as MapIcon, MessageSquare, Radio, Rocket, Satellite, Send, ShieldCheck, Sparkles, Star, Timer, TrendingUp, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -122,24 +105,24 @@ const DEFAULT_CHANNELS: DeployChannelConfig[] = [
 ];
 
 const DEFAULT_KPIS: MonitoringKPI[] = [
-  { id: 'kpi-latency', name: 'Latência P95', target: '< 3s', icon: '⏱️', enabled: true },
-  { id: 'kpi-success', name: 'Taxa de Sucesso', target: '> 95%', icon: '✅', enabled: true },
+  { id: 'kpi-latency', name: 'Latência P95', target: '< 3s', icon: Timer, enabled: true },
+  { id: 'kpi-success', name: 'Taxa de Sucesso', target: '> 95%', icon: CheckCircle2, enabled: true },
   {
     id: 'kpi-satisfaction',
     name: 'Satisfação do Usuário',
     target: '> 4.0/5',
-    icon: '⭐',
+    icon: Star,
     enabled: true,
   },
-  { id: 'kpi-cost', name: 'Custo por Interação', target: '< $0.05', icon: '💰', enabled: false },
+  { id: 'kpi-cost', name: 'Custo por Interação', target: '< $0.05', icon: CircleDollarSign, enabled: false },
   {
     id: 'kpi-hallucination',
     name: 'Taxa de Alucinação',
     target: '< 5%',
-    icon: '🎭',
+    icon: Drama,
     enabled: true,
   },
-  { id: 'kpi-uptime', name: 'Uptime', target: '99.9%', icon: '🟢', enabled: true },
+  { id: 'kpi-uptime', name: 'Uptime', target: '99.9%', icon: Circle, enabled: true },
 ];
 
 export function DeployModule() {
@@ -260,7 +243,7 @@ export function DeployModule() {
       {/* Ambiente */}
       <section>
         <SectionTitle
-          icon="🚀"
+          icon={Rocket}
           title="Deploy & Canais"
           subtitle="Configure o ambiente de deploy, canais de comunicação e KPIs de monitoramento."
         />
@@ -349,7 +332,7 @@ export function DeployModule() {
       {/* Canais */}
       <section>
         <SectionTitle
-          icon="📡"
+          icon={Satellite}
           title="Canais de Deploy"
           subtitle="Ative os canais onde o agente estará disponível."
           badge={
@@ -419,7 +402,7 @@ export function DeployModule() {
       {/* KPIs */}
       <section>
         <SectionTitle
-          icon="📈"
+          icon={TrendingUp}
           title="KPIs de Monitoramento"
           subtitle="Defina os indicadores que serão acompanhados em produção."
           badge={
@@ -464,7 +447,7 @@ export function DeployModule() {
       {/* Budget */}
       <section>
         <SectionTitle
-          icon="💸"
+          icon={TrendingUp}
           title="Orçamento & Alertas"
           subtitle="Controle de custos e alertas de orçamento."
         />
