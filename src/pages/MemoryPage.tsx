@@ -128,17 +128,21 @@ export default function MemoryPage() {
     },
   });
 
-  const memories = memoryData.memories.filter((entry) => {
-    if (tierFilter === 'all') return true;
-    const raw = entry as {
-      memory_tier?: MemoryTier;
-      pinned?: boolean;
-      relevance_score?: number | null;
-    };
-    const tier =
-      raw.memory_tier ?? computeTier(Number(raw.relevance_score ?? 0), Boolean(raw.pinned));
-    return tier === tierFilter;
-  });
+  // A edge function `memory-tools` pode devolver item sem `content`: sem o
+  // descarte, `entry.content.slice` derruba a pagina no ErrorBoundary.
+  const memories = (memoryData.memories ?? [])
+    .filter((entry) => typeof entry?.content === 'string')
+    .filter((entry) => {
+      if (tierFilter === 'all') return true;
+      const raw = entry as {
+        memory_tier?: MemoryTier;
+        pinned?: boolean;
+        relevance_score?: number | null;
+      };
+      const tier =
+        raw.memory_tier ?? computeTier(Number(raw.relevance_score ?? 0), Boolean(raw.pinned));
+      return tier === tierFilter;
+    });
 
   const handleAdd = async () => {
     const result = memorySchema.safeParse({

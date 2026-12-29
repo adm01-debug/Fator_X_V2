@@ -88,7 +88,7 @@ export default function PublicHelpCenterPage() {
               {hc.title}
             </Link>
           </div>
-          <h1 className="break-words text-hero font-heading font-bold text-foreground mb-3">
+          <h1 className="break-words text-title-lg font-heading font-bold text-foreground mb-3">
             Como podemos ajudar?
           </h1>
           <p className="text-muted-foreground mb-6">{hc.description}</p>

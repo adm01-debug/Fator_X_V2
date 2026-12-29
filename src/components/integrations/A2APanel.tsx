@@ -105,12 +105,12 @@ export function A2APanel() {
           </div>
 
           <div className="flex gap-2">
-            {card.capabilities.streaming && (
+            {card.capabilities?.streaming && (
               <Badge variant="outline" className="text-meta">
                 Streaming
               </Badge>
             )}
-            {card.capabilities.stateTransitionHistory && (
+            {card.capabilities?.stateTransitionHistory && (
               <Badge variant="outline" className="text-meta">
                 History
               </Badge>
@@ -120,10 +120,10 @@ export function A2APanel() {
           <div>
             <p className="text-meta text-muted-foreground mb-2">
               <Users className="w-3 h-3 inline mr-1" />
-              {card.skills.length} agent(s) publicado(s)
+              {card.skills?.length ?? 0} agent(s) publicado(s)
             </p>
             <div className="space-y-1">
-              {card.skills.slice(0, 5).map((skill) => (
+              {(card.skills ?? []).slice(0, 5).map((skill) => (
                 <div
                   key={skill.id}
                   className="flex items-center justify-between bg-card rounded px-3 py-1.5"
@@ -136,14 +136,14 @@ export function A2APanel() {
                   </div>
                   <div className="flex gap-1">
                     {skill.tags?.slice(0, 2).map((tag) => (
-                      <Badge key={tag} variant="outline" className="text-[8px]">
+                      <Badge key={tag} variant="outline" className="text-meta">
                         {tag}
                       </Badge>
                     ))}
                   </div>
                 </div>
               ))}
-              {card.skills.length > 5 && (
+              {(card.skills?.length ?? 0) > 5 && (
                 <p className="text-meta text-muted-foreground text-center">
                   +{card.skills.length - 5} mais
                 </p>

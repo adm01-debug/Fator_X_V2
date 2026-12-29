@@ -609,7 +609,7 @@ export default function MonitoringPage() {
                                     <span className="text-muted-foreground font-mono w-[55px] shrink-0">
                                       {new Date(ev.created_at || '').toLocaleTimeString('pt-BR')}
                                     </span>
-                                    <Badge variant="outline" className="text-[8px] shrink-0">
+                                    <Badge variant="outline" className="text-meta shrink-0">
                                       {ev.event_type}
                                     </Badge>
                                     {ev.data && (

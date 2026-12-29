@@ -119,6 +119,13 @@ const isActive = (w: FreezeWindow) => {
   return new Date(w.starts_at).getTime() <= now && new Date(w.ends_at).getTime() >= now;
 };
 
+/** Data ausente ou invalida vira `—`; `format` de data-fns lanca `Invalid time value`. */
+function formatarData(valor: string | null | undefined) {
+  const data = valor ? new Date(valor) : null;
+  if (!data || Number.isNaN(data.getTime())) return '—';
+  return format(data, 'dd/MM/yyyy HH:mm', { locale: ptBR });
+}
+
 export default function GovernancePage() {
   const { data: workspaceId } = useWorkspaceId();
   const qc = useQueryClient();
@@ -281,7 +288,7 @@ export default function GovernancePage() {
   const activeFreeze = freezes.find(isActive);
   const enabledCodes = new Set(countries.map((c) => c.country_code));
   const activeIps = ipEntries.filter((i) => i.is_active);
-  const cidrCount = ipEntries.filter((i) => i.ip_address.includes('/')).length;
+  const cidrCount = ipEntries.filter((i) => (i.ip_address ?? '').includes('/')).length;
   const ipProtectionOn = activeIps.length > 0;
   const geoProtectionOn = countries.length > 0;
   const last24hBlocks = blocked.filter(
@@ -300,8 +307,7 @@ export default function GovernancePage() {
           <ShieldAlert className="h-4 w-4 text-nexus-amber" />
           <AlertTitle>Janela de congelamento ativa</AlertTitle>
           <AlertDescription>
-            <b>{activeFreeze.name}</b> — encerra em{' '}
-            {format(new Date(activeFreeze.ends_at), 'dd/MM/yyyy HH:mm', { locale: ptBR })}.{' '}
+            <b>{activeFreeze.name}</b> — encerra em {formatarData(activeFreeze.ends_at)}.{' '}
             {activeFreeze.allow_emergency
               ? 'Deploys emergenciais permitidos com aprovação.'
               : 'Deploys totalmente bloqueados.'}
@@ -530,8 +536,7 @@ export default function GovernancePage() {
                   <CardContent className="text-body-sm space-y-1">
                     {w.reason && <p className="text-muted-foreground">{w.reason}</p>}
                     <div className="text-meta text-muted-foreground">
-                      {format(new Date(w.starts_at), 'dd/MM/yyyy HH:mm', { locale: ptBR })} →{' '}
-                      {format(new Date(w.ends_at), 'dd/MM/yyyy HH:mm', { locale: ptBR })}
+                      {formatarData(w.starts_at)} → {formatarData(w.ends_at)}
                     </div>
                   </CardContent>
                 </Card>
@@ -744,7 +749,7 @@ export default function GovernancePage() {
                           <code className="text-meta font-mono font-semibold">
                             {entry.ip_address}
                           </code>
-                          {entry.ip_address.includes('/') && (
+                          {(entry.ip_address ?? '').includes('/') && (
                             <Badge variant="outline" className="text-meta px-1">
                               CIDR
                             </Badge>
@@ -803,10 +808,12 @@ export default function GovernancePage() {
                           </Badge>
                         </div>
                         <p className="text-meta text-muted-foreground">
-                          {formatDistanceToNow(new Date(b.created_at), {
-                            addSuffix: true,
-                            locale: ptBR,
-                          })}
+                          {b.created_at && !Number.isNaN(new Date(b.created_at).getTime())
+                            ? formatDistanceToNow(new Date(b.created_at), {
+                                addSuffix: true,
+                                locale: ptBR,
+                              })
+                            : '—'}
                         </p>
                       </div>
                     </div>

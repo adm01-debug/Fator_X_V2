@@ -873,7 +873,7 @@ function JsonBlock({
       <p className="text-meta uppercase font-semibold text-muted-foreground mb-1 flex items-center gap-1.5">
         {label}
         {hasMatch && (
-          <Badge variant="secondary" className="h-3.5 px-1 text-[8px] font-mono normal-case">
+          <Badge variant="secondary" className="h-3.5 px-1 text-meta font-mono normal-case">
             match
           </Badge>
         )}

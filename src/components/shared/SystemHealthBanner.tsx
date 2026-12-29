@@ -68,7 +68,9 @@ export function SystemHealthBanner() {
   }
 
   const overall = data.status;
-  const checkEntries = Object.entries(data.checks);
+  // Resposta sem `checks` (edge function fora do ar, versao antiga) nao pode
+  // derrubar o painel inteiro no ErrorBoundary.
+  const checkEntries = Object.entries(data.checks ?? {});
 
   return (
     <div className="bg-card rounded-xl border border-border px-4 py-3">

@@ -91,8 +91,11 @@ export function LightLineChart({
 
   return (
     <div ref={ref} className="relative w-full" style={{ height }}>
-      <svg width={width || '100%'} height={inner.height + m.top + m.bottom || height}
-        className="block w-full overflow-visible">
+      <svg
+        width={width || '100%'}
+        height={inner.height + m.top + m.bottom || height}
+        className="block w-full overflow-visible"
+      >
         <g transform={`translate(${m.left},${m.top})`}>
           {showGrid &&
             ticks.map((t, i) => (
@@ -112,7 +115,7 @@ export function LightLineChart({
                   textAnchor="end"
                   dominantBaseline="middle"
                   className="fill-muted-foreground"
-                  style={{ fontSize: 10 }}
+                  style={{ fontSize: 12 }}
                 >
                   {yFormatter(t)}
                 </text>
@@ -169,7 +172,7 @@ export function LightLineChart({
               y={inner.height + 14}
               textAnchor="middle"
               className="fill-muted-foreground"
-              style={{ fontSize: 10 }}
+              style={{ fontSize: 12 }}
             >
               {String(d[xKey] ?? '')}
             </text>

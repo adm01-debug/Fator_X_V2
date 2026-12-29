@@ -96,8 +96,11 @@ export function LightBarChart({
 
   return (
     <div ref={ref} className="relative w-full" style={{ height }}>
-      <svg width={width || '100%'} height={inner.height + m.top + m.bottom || height}
-        className="block w-full overflow-visible">
+      <svg
+        width={width || '100%'}
+        height={inner.height + m.top + m.bottom || height}
+        className="block w-full overflow-visible"
+      >
         <g transform={`translate(${m.left},${m.top})`}>
           {/* Grid + Y axis */}
           {showGrid &&
@@ -118,7 +121,7 @@ export function LightBarChart({
                   textAnchor="end"
                   dominantBaseline="middle"
                   className="fill-muted-foreground"
-                  style={{ fontSize: 10 }}
+                  style={{ fontSize: 12 }}
                 >
                   {yFormatter(t)}
                 </text>
@@ -250,7 +253,7 @@ export function LightBarChart({
                 y={inner.height + 14}
                 textAnchor="middle"
                 className="fill-muted-foreground"
-                style={{ fontSize: 10 }}
+                style={{ fontSize: 12 }}
               >
                 {d[xKey] as React.ReactNode}
               </text>

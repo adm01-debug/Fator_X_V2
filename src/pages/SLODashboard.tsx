@@ -808,7 +808,7 @@ export default function SLODashboard() {
       </div>
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <h1 className="text-hero font-bold tracking-tight text-foreground">
+          <h1 className="text-title-lg font-bold tracking-tight text-foreground">
             Metas de serviço (SLO)
             {sanitizeWindowName(windowName) && (
               <span

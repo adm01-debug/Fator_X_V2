@@ -447,7 +447,8 @@ export default function BudgetsPage() {
                     <div className="flex items-center gap-2 flex-wrap">
                       <Badge
                         variant={
-                          e.event_type.includes('exceed') || e.event_type.includes('hard')
+                          String(e.event_type ?? '').includes('exceed') ||
+                          String(e.event_type ?? '').includes('hard')
                             ? 'destructive'
                             : 'outline'
                         }
@@ -462,7 +463,7 @@ export default function BudgetsPage() {
                     </p>
                   </div>
                   <span className="text-meta text-muted-foreground">
-                    {formatDistanceToNow(new Date(e.triggered_at), {
+                    {formatDistanceToNow(new Date(e.triggered_at || Date.now()), {
                       addSuffix: true,
                       locale: ptBR,
                     })}

@@ -141,9 +141,9 @@ function ChartBlock({
       <ResponsiveContainer width="100%" height={140}>
         <RLineChart data={data} margin={{ top: 4, right: 8, bottom: 0, left: -12 }}>
           <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-          <XAxis dataKey="t" tick={{ fontSize: 10 }} interval="preserveStartEnd" />
-          <YAxis tick={{ fontSize: 10 }} width={40} />
-          <Tooltip contentStyle={{ fontSize: 11, borderRadius: 6 }} labelStyle={{ fontSize: 11 }} />
+          <XAxis dataKey="t" tick={{ fontSize: 12 }} interval="preserveStartEnd" />
+          <YAxis tick={{ fontSize: 12 }} width={40} />
+          <Tooltip contentStyle={{ fontSize: 12, borderRadius: 6 }} labelStyle={{ fontSize: 12 }} />
           <Line
             type="monotone"
             dataKey={dataKey}

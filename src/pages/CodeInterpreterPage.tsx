@@ -357,7 +357,7 @@ export default function CodeInterpreterPage() {
                         <span>·</span>
                         <span>{new Date(h.created_at).toLocaleTimeString('pt-BR')}</span>
                         {h.simulated && (
-                          <Badge variant="outline" className="text-[8px] ml-auto">
+                          <Badge variant="outline" className="text-meta ml-auto">
                             sim
                           </Badge>
                         )}

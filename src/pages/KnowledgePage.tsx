@@ -611,7 +611,7 @@ function VectorIndexesStatus() {
                 </span>
                 <Badge
                   variant="outline"
-                  className="text-[8px] h-4 py-0 border-nexus-emerald/30 text-nexus-emerald"
+                  className="text-meta h-4 py-0 border-nexus-emerald/30 text-nexus-emerald"
                 >
                   Nominal
                 </Badge>
