@@ -59,6 +59,11 @@ verify_jwt = false
 [functions.eventos-inbox]
 verify_jwt = false
 
+# Carteira de tokens de IA para os outros sistemas. Quem chama e o servidor do sistema, autenticando
+# por assinatura HMAC com o segredo dele (IA_CARTEIRA_SEGREDOS), nao por JWT.
+[functions.ia-carteira]
+verify_jwt = false
+
 # Despachante da malha de eventos (kit promo-tarefas, metade de saida). Quem
 # chama e `pg_cron`/operacao com `x-cron-secret`, nao um usuario: sem
 # verify_jwt = false o gateway devolve 401 antes de o handler conferir o segredo
