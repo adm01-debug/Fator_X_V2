@@ -7,15 +7,30 @@ import type { HandoffRecord } from '@/services/types/agentHandoffTypes';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export function WorkflowHandoffVisualizer() {
-  const { data: handoffs = [], isLoading, error, refetch} = useQuery({
+  const {
+    data: handoffs = [],
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['handoff_history'],
     queryFn: () => getHandoffHistory('all', 30), // Fetching all for now
   });
   const erroConsulta = error;
   const recarregar = refetch;
 
-  if (isLoading) return <div className="flex justify-center py-12"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>;
-  if (handoffs.length === 0 && !erroConsulta) return <div className="text-center py-12 text-body-sm text-muted-foreground">Nenhuma transferência entre agentes registrada.</div>;
+  if (isLoading)
+    return (
+      <div className="flex justify-center py-12">
+        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+      </div>
+    );
+  if (handoffs.length === 0 && !erroConsulta)
+    return (
+      <div className="text-center py-12 text-body-sm text-muted-foreground">
+        Nenhuma transferência entre agentes registrada.
+      </div>
+    );
 
   const statusColors: Record<string, string> = {
     pending: 'text-nexus-amber border-nexus-amber/20 bg-nexus-amber/5',
@@ -33,23 +48,28 @@ export function WorkflowHandoffVisualizer() {
             <ArrowRightLeft className="h-5 w-5 text-primary" />
             Fluxo de Handoffs
           </h3>
-          <p className="text-meta text-muted-foreground">Visualização de transferências de contexto e escalonamento</p>
+          <p className="text-meta text-muted-foreground">
+            Visualização de transferências de contexto e escalonamento
+          </p>
         </div>
-        <Badge variant="outline" className="px-3 py-1 font-mono uppercase tracking-widest text-meta bg-primary/5">
+        <Badge
+          variant="outline"
+          className="px-3 py-1 font-mono uppercase tracking-widest text-meta bg-primary/5"
+        >
           {handoffs.length} Eventos Recentes
         </Badge>
       </div>
 
-      {erroConsulta && (
-        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
-      )}
+      {erroConsulta && <QueryErrorState error={erroConsulta} onRetry={recarregar} />}
 
       <div className="grid gap-4">
         {handoffs.map((handoff: HandoffRecord) => {
           const h = handoff;
           return (
-            <Card key={h.id} className="nexus-card border-border/40 hover:border-primary/30 transition-all overflow-hidden">
-
+            <Card
+              key={h.id}
+              className="border-border/40 hover:border-primary/30 transition-all overflow-hidden"
+            >
               <CardContent className="p-0">
                 <div className="flex flex-col md:flex-row items-stretch">
                   {/* Source */}
@@ -58,46 +78,70 @@ export function WorkflowHandoffVisualizer() {
                       <Bot className="h-5 w-5 text-primary" />
                     </div>
                     <div className="space-y-0.5">
-                      <p className="text-meta font-black uppercase text-muted-foreground tracking-tighter">Origem</p>
-                      <p className="text-meta font-bold truncate max-w-[120px]">{h.source_agent_id.split('-')[0]}</p>
+                      <p className="text-meta font-black uppercase text-muted-foreground tracking-tighter">
+                        Origem
+                      </p>
+                      <p className="text-meta font-bold truncate max-w-[120px]">
+                        {h.source_agent_id.split('-')[0]}
+                      </p>
                     </div>
                   </div>
 
                   {/* Connection */}
                   <div className="flex flex-col justify-center items-center px-6 gap-2 bg-background/40 relative">
                     <div className="absolute inset-0 flex items-center justify-center opacity-10">
-                       <ArrowRightLeft className="h-12 w-12" />
+                      <ArrowRightLeft className="h-12 w-12" />
                     </div>
-                    <Badge variant="outline" className={`text-[9px] uppercase font-black tracking-widest z-10 ${statusColors[h.status]}`}>
+                    <Badge
+                      variant="outline"
+                      className={`text-[9px] uppercase font-black tracking-widest z-10 ${statusColors[h.status]}`}
+                    >
                       {h.status}
                     </Badge>
                     <div className="flex flex-col items-center gap-1 z-10">
-                       <p className="text-meta font-bold text-foreground">{h.reason}</p>
-                       <p className="text-[9px] text-muted-foreground">{new Date(h.created_at).toLocaleTimeString()}</p>
+                      <p className="text-meta font-bold text-foreground">{h.reason}</p>
+                      <p className="text-[9px] text-muted-foreground">
+                        {new Date(h.created_at).toLocaleTimeString()}
+                      </p>
                     </div>
                   </div>
 
                   {/* Target */}
                   <div className="flex-1 p-4 bg-muted/10 flex flex-col justify-center items-center text-center gap-2 border-l border-border/20">
                     <div className="h-10 w-10 rounded-full bg-nexus-purple/10 flex items-center justify-center">
-                      {h.reason === 'human_required' ? <User className="h-5 w-5 text-nexus-purple" /> : <Bot className="h-5 w-5 text-nexus-purple" />}
+                      {h.reason === 'human_required' ? (
+                        <User className="h-5 w-5 text-nexus-purple" />
+                      ) : (
+                        <Bot className="h-5 w-5 text-nexus-purple" />
+                      )}
                     </div>
                     <div className="space-y-0.5">
-                      <p className="text-meta font-black uppercase text-muted-foreground tracking-tighter">Destino</p>
-                      <p className="text-meta font-bold truncate max-w-[120px]">{h.target_agent_id.split('-')[0]}</p>
+                      <p className="text-meta font-black uppercase text-muted-foreground tracking-tighter">
+                        Destino
+                      </p>
+                      <p className="text-meta font-bold truncate max-w-[120px]">
+                        {h.target_agent_id.split('-')[0]}
+                      </p>
                     </div>
                   </div>
 
                   {/* Details */}
                   <div className="flex-[2] p-4 bg-secondary/5 space-y-2 border-l border-border/20">
                     <div className="flex items-center gap-2">
-                       {h.status === 'completed' ? <CheckCircle2 className="h-3.5 w-3.5 text-nexus-emerald" /> : <Clock className="h-3.5 w-3.5 text-nexus-amber" />}
-                       <p className="text-meta font-medium text-foreground line-clamp-1">{h.reason_text || 'Transferência de contexto operacional'}</p>
+                      {h.status === 'completed' ? (
+                        <CheckCircle2 className="h-3.5 w-3.5 text-nexus-emerald" />
+                      ) : (
+                        <Clock className="h-3.5 w-3.5 text-nexus-amber" />
+                      )}
+                      <p className="text-meta font-medium text-foreground line-clamp-1">
+                        {h.reason_text || 'Transferência de contexto operacional'}
+                      </p>
                     </div>
                     <div className="bg-background/40 rounded-lg p-2 border border-border/10">
-                       <p className="text-meta text-muted-foreground italic line-clamp-2">
-                         {h.context?.messages?.[h.context.messages.length - 1]?.content || 'Nenhum log de mensagem'}
-                       </p>
+                      <p className="text-meta text-muted-foreground italic line-clamp-2">
+                        {h.context?.messages?.[h.context.messages.length - 1]?.content ||
+                          'Nenhum log de mensagem'}
+                      </p>
                     </div>
                   </div>
                 </div>

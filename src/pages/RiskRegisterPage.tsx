@@ -61,6 +61,7 @@ import {
 } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 import type { DbRow } from '@/types/dbRow';
+import { MetricCard } from '@/components/shared/MetricCard';
 
 const CATEGORIES: RiskCategory[] = [
   'strategic',
@@ -214,27 +215,31 @@ export default function RiskRegisterPage() {
       />
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <StatCard
+        <MetricCard
+          compact
           icon={ShieldAlert}
-          label="Total"
+          title="Total"
           value={summary ? summary.total + summary.closed : stats.total}
-          tone="muted"
+          tone="default"
         />
-        <StatCard
+        <MetricCard
+          compact
           icon={AlertTriangle}
-          label="Abertos"
+          title="Abertos"
           value={summary?.total ?? stats.open}
           tone="warning"
         />
-        <StatCard
+        <MetricCard
+          compact
           icon={TrendingUp}
-          label="Críticos (≥15)"
+          title="Críticos (≥15)"
           value={summary?.critical ?? stats.critical}
           tone="danger"
         />
-        <StatCard
+        <MetricCard
+          compact
           icon={Clock}
-          label="Revisão Atrasada"
+          title="Revisão Atrasada"
           value={summary?.overdue_reviews ?? stats.overdue}
           tone="warning"
         />
@@ -387,35 +392,6 @@ export default function RiskRegisterPage() {
         )}
       </Dialog>
     </div>
-  );
-}
-
-interface StatCardProps {
-  icon: React.ComponentType<{ className?: string }>;
-  label: string;
-  value: number;
-  tone: 'muted' | 'warning' | 'danger' | 'success';
-}
-
-function StatCard({ icon: Icon, label, value, tone }: StatCardProps) {
-  const toneClass = {
-    muted: 'text-muted-foreground',
-    warning: 'text-warning',
-    danger: 'text-destructive',
-    success: 'text-success',
-  }[tone];
-  return (
-    <Card>
-      <CardContent className="pt-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-meta text-muted-foreground">{label}</p>
-            <p className="text-2xl font-bold mt-1">{value}</p>
-          </div>
-          <Icon className={cn('h-8 w-8', toneClass)} />
-        </div>
-      </CardContent>
-    </Card>
   );
 }
 

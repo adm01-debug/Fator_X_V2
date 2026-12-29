@@ -8,6 +8,7 @@
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Table, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 
 interface TokenRow {
   token: string;
@@ -118,55 +119,58 @@ export default function TypographyDocsPage() {
       />
 
       {/* Escala */}
-      <Card className="nexus-card">
+      <Card className="">
         <CardContent className="p-0">
           <div className="overflow-x-auto">
-            <table className="w-full text-body-sm text-numeric">
-              <thead className="bg-secondary/50 border-b border-border">
-                <tr>
-                  <th className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">
+            <Table className="w-full text-body-sm text-numeric">
+              <TableHeader className="bg-secondary/50 border-b border-border">
+                <TableRow>
+                  <TableHead className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">
                     Token
-                  </th>
-                  <th className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">
+                  </TableHead>
+                  <TableHead className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">
                     Tamanho
-                  </th>
-                  <th className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">
+                  </TableHead>
+                  <TableHead className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">
                     Line-height
-                  </th>
-                  <th className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">
+                  </TableHead>
+                  <TableHead className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">
                     Uso recomendado
-                  </th>
-                  <th className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">
+                  </TableHead>
+                  <TableHead className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">
                     Exemplo
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {TOKENS.map((t) => (
-                  <tr key={t.token} className="border-t border-border/40 hover:bg-secondary/20">
-                    <td className="p-3">
+                  <TableRow
+                    key={t.token}
+                    className="border-t border-border/40 hover:bg-secondary/20"
+                  >
+                    <TableCell className="p-3">
                       <code className="text-meta font-mono text-primary">{t.token}</code>
-                    </td>
-                    <td className="p-3">{t.size}</td>
-                    <td className="p-3">{t.lineHeight}</td>
-                    <td className="p-3 text-muted-foreground">{t.usage}</td>
-                    <td className="p-3">
+                    </TableCell>
+                    <TableCell className="p-3">{t.size}</TableCell>
+                    <TableCell className="p-3">{t.lineHeight}</TableCell>
+                    <TableCell className="p-3 text-muted-foreground">{t.usage}</TableCell>
+                    <TableCell className="p-3">
                       <span
                         className={t.token === 'text-numeric' ? 'text-body text-numeric' : t.token}
                       >
                         {t.example}
                       </span>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </CardContent>
       </Card>
 
       {/* Tokens depreciados */}
-      <Card className="nexus-card">
+      <Card className="">
         <CardContent className="p-6 space-y-4">
           <div className="flex items-center gap-2">
             <h2 className="text-title-sm font-heading">Tokens bloqueados</h2>
@@ -178,40 +182,40 @@ export default function TypographyDocsPage() {
             O ESLint bloqueia estes tokens em novos commits. Use sempre a coluna “Substituir por”.
           </p>
           <div className="overflow-x-auto">
-            <table className="w-full text-body-sm">
-              <thead className="bg-secondary/50 border-b border-border">
-                <tr>
-                  <th className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">
+            <Table className="w-full text-body-sm">
+              <TableHeader className="bg-secondary/50 border-b border-border">
+                <TableRow>
+                  <TableHead className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">
                     ❌ Não use
-                  </th>
-                  <th className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">
+                  </TableHead>
+                  <TableHead className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">
                     ✅ Substituir por
-                  </th>
-                  <th className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">
+                  </TableHead>
+                  <TableHead className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">
                     Motivo
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {DEPRECATED.map((d) => (
-                  <tr key={d.bad} className="border-t border-border/40">
-                    <td className="p-3">
+                  <TableRow key={d.bad} className="border-t border-border/40">
+                    <TableCell className="p-3">
                       <code className="text-meta font-mono text-destructive">{d.bad}</code>
-                    </td>
-                    <td className="p-3">
+                    </TableCell>
+                    <TableCell className="p-3">
                       <code className="text-meta font-mono text-primary">{d.good}</code>
-                    </td>
-                    <td className="p-3 text-muted-foreground">{d.why}</td>
-                  </tr>
+                    </TableCell>
+                    <TableCell className="p-3 text-muted-foreground">{d.why}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </CardContent>
       </Card>
 
       {/* Padrões de uso */}
-      <Card className="nexus-card">
+      <Card className="">
         <CardContent className="p-6 space-y-4">
           <h2 className="text-title-sm font-heading">Padrões de uso</h2>
 

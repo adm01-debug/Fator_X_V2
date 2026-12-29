@@ -135,7 +135,7 @@ export function UsageCharts({ data }: UsageChartsProps) {
     return (
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {['Requests & Erros', 'Custo USD', 'Latência média', 'Tokens'].map((title) => (
-          <div key={title} className="nexus-card">
+          <div key={title} className="p-5">
             <h3 className="text-title-sm text-foreground mb-4">
               {title} <span className="text-muted-foreground font-normal">(30 dias)</span>
             </h3>
@@ -182,7 +182,7 @@ export function UsageCharts({ data }: UsageChartsProps) {
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
       {/* Requests & Errors Elevated */}
-      <div className="nexus-card bg-card/50 border-border/40 p-8 rounded-[2.5rem] shadow-nexus-lg shadow-primary/[0.02] hover:shadow-nexus-2xl hover:shadow-primary/[0.05] transition-all duration-500">
+      <div className="bg-card/50 border-border/40 p-8 rounded-[2.5rem] shadow-nexus-lg shadow-primary/[0.02] hover:shadow-nexus-2xl hover:shadow-primary/[0.05] transition-all duration-500">
         <div className="flex items-center justify-between mb-8">
           <div className="space-y-1">
             <h3 className="text-title-sm font-black text-foreground uppercase tracking-tight">
@@ -251,7 +251,7 @@ export function UsageCharts({ data }: UsageChartsProps) {
       </div>
 
       {/* Cost Elevated */}
-      <div className="nexus-card bg-card/50 border-border/40 p-8 rounded-[2.5rem] shadow-nexus-lg shadow-primary/[0.02] hover:shadow-nexus-2xl hover:shadow-primary/[0.05] transition-all duration-500">
+      <div className="bg-card/50 border-border/40 p-8 rounded-[2.5rem] shadow-nexus-lg shadow-primary/[0.02] hover:shadow-nexus-2xl hover:shadow-primary/[0.05] transition-all duration-500">
         <div className="flex items-center justify-between mb-8">
           <div className="space-y-1">
             <h3 className="text-title-sm font-black text-foreground uppercase tracking-tight">
@@ -303,7 +303,7 @@ export function UsageCharts({ data }: UsageChartsProps) {
       </div>
 
       {/* Latency Elevated */}
-      <div className="nexus-card bg-card/50 border-border/40 p-8 rounded-[2.5rem] shadow-nexus-lg shadow-primary/[0.02] hover:shadow-nexus-2xl hover:shadow-primary/[0.05] transition-all duration-500">
+      <div className="bg-card/50 border-border/40 p-8 rounded-[2.5rem] shadow-nexus-lg shadow-primary/[0.02] hover:shadow-nexus-2xl hover:shadow-primary/[0.05] transition-all duration-500">
         <div className="space-y-1 mb-8">
           <h3 className="text-title-sm font-black text-foreground uppercase tracking-tight">
             Latência Média
@@ -334,7 +334,7 @@ export function UsageCharts({ data }: UsageChartsProps) {
       </div>
 
       {/* Tokens Elevated */}
-      <div className="nexus-card bg-card/50 border-border/40 p-8 rounded-[2.5rem] shadow-nexus-lg shadow-primary/[0.02] hover:shadow-nexus-2xl hover:shadow-primary/[0.05] transition-all duration-500">
+      <div className="bg-card/50 border-border/40 p-8 rounded-[2.5rem] shadow-nexus-lg shadow-primary/[0.02] hover:shadow-nexus-2xl hover:shadow-primary/[0.05] transition-all duration-500">
         <div className="space-y-1 mb-8">
           <h3 className="text-title-sm font-black text-foreground uppercase tracking-tight">
             Vazão de Tokens

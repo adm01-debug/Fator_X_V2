@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import type { EvalRun, EvalResult } from '@/hooks/useAgentEvals';
 import { Button } from '@/components/ui/button';
+import { Table, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import { Download, FileJson, CheckCircle2, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
+import { MetricCard } from '@/components/shared/MetricCard';
 
 interface AuditReportProps {
   run: EvalRun;
@@ -64,7 +66,7 @@ export function AuditReportDialog({ run, results }: AuditReportProps) {
             size="sm"
             onClick={generatePDF}
             disabled={exporting}
-            className="gap-2 nexus-gradient-bg"
+            className="gap-2"
           >
             <Download className="h-4 w-4" /> {exporting ? 'Gerando...' : 'Exportar PDF'}
           </Button>
@@ -72,13 +74,18 @@ export function AuditReportDialog({ run, results }: AuditReportProps) {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <StatCard
-          label="Pass Rate"
+        <MetricCard
+          compact
+          title="Pass Rate"
           value={`${((run.passed / (run.total_items || 1)) * 100).toFixed(1)}%`}
         />
-        <StatCard label="Score Médio" value={Number(run.avg_score ?? 0).toFixed(2)} />
-        <StatCard label="Latência Média" value={`${run.avg_latency_ms}ms`} />
-        <StatCard label="Custo Total" value={`$${Number(run.total_cost_usd ?? 0).toFixed(4)}`} />
+        <MetricCard compact title="Score Médio" value={Number(run.avg_score ?? 0).toFixed(2)} />
+        <MetricCard compact title="Latência Média" value={`${run.avg_latency_ms}ms`} />
+        <MetricCard
+          compact
+          title="Custo Total"
+          value={`$${Number(run.total_cost_usd ?? 0).toFixed(4)}`}
+        />
       </div>
 
       <div className="space-y-4">
@@ -86,32 +93,34 @@ export function AuditReportDialog({ run, results }: AuditReportProps) {
           Evidências de Execução
         </h3>
         <div className="border rounded-xl overflow-hidden">
-          <table className="w-full text-meta text-left">
-            <thead className="bg-muted/50 border-b">
-              <tr>
-                <th className="p-3">Status</th>
-                <th className="p-3">Input</th>
-                <th className="p-3">Score</th>
-                <th className="p-3">Latência</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y">
+          <Table className="w-full text-meta text-left">
+            <TableHeader className="bg-muted/50 border-b">
+              <TableRow>
+                <TableHead className="p-3">Status</TableHead>
+                <TableHead className="p-3">Input</TableHead>
+                <TableHead className="p-3">Score</TableHead>
+                <TableHead className="p-3">Latência</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody className="divide-y">
               {results.map((r, i) => (
-                <tr key={i} className="hover:bg-muted/20 transition-colors">
-                  <td className="p-3">
+                <TableRow key={i} className="hover:bg-muted/20 transition-colors">
+                  <TableCell className="p-3">
                     {r.passed ? (
                       <CheckCircle2 className="h-4 w-4 text-nexus-emerald" />
                     ) : (
                       <XCircle className="h-4 w-4 text-destructive" />
                     )}
-                  </td>
-                  <td className="p-3 font-medium max-w-[300px] truncate">{r.input}</td>
-                  <td className="p-3 font-mono">{(r.score * 100).toFixed(0)}%</td>
-                  <td className="p-3 text-muted-foreground">{r.latency_ms}ms</td>
-                </tr>
+                  </TableCell>
+                  <TableCell className="p-3 font-medium max-w-[300px] truncate">
+                    {r.input}
+                  </TableCell>
+                  <TableCell className="p-3 font-mono">{(r.score * 100).toFixed(0)}%</TableCell>
+                  <TableCell className="p-3 text-muted-foreground">{r.latency_ms}ms</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </div>
 
@@ -119,15 +128,6 @@ export function AuditReportDialog({ run, results }: AuditReportProps) {
         Este documento é uma trilha de auditoria digital gerada pelo Oráculo Nexus. Dados
         verificados contra modelos de referência.
       </div>
-    </div>
-  );
-}
-
-function StatCard({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="p-4 rounded-xl border bg-card/50">
-      <p className="text-meta font-bold text-muted-foreground uppercase mb-1">{label}</p>
-      <p className="text-title-sm font-black text-foreground">{value}</p>
     </div>
   );
 }

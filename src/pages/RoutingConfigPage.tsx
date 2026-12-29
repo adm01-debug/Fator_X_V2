@@ -24,6 +24,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
+import { Table, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import { toast } from 'sonner';
 import { useI18n } from '@/hooks/useI18n';
 import {
@@ -162,7 +163,7 @@ export function RoutingConfigPage() {
             <button
               key={s.source}
               onClick={() => setFilterSource(isActive ? null : s.source)}
-              className={`nexus-card text-left transition-all ${isActive ? 'ring-2 ring-primary' : ''}`}
+              className={` text-left transition-all ${isActive ? 'ring-2 ring-primary' : ''}`}
             >
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
@@ -253,7 +254,7 @@ export function RoutingConfigPage() {
       </div>
 
       {/* Unified table */}
-      <div className="nexus-card overflow-hidden p-0">
+      <div className="overflow-hidden p-0">
         <div className="px-4 py-2 border-b border-border/40 bg-secondary/30 flex items-center justify-between">
           <h4 className="text-meta uppercase tracking-wider text-muted-foreground">
             {t('routing.all_routes')} {filterSource ? `· ${getSourceLabel(filterSource)}` : ''}
@@ -272,64 +273,67 @@ export function RoutingConfigPage() {
           </div>
         ) : (
           <div className="max-h-[600px] overflow-y-auto">
-            <table className="w-full text-meta">
-              <thead className="border-b border-border/30 sticky top-0 bg-card z-10">
-                <tr>
-                  <th className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">
+            <Table className="w-full text-meta">
+              <TableHeader className="border-b border-border/30 sticky top-0 bg-card z-10">
+                <TableRow>
+                  <TableHead className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">
                     {t('routing.source')}
-                  </th>
-                  <th className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">
+                  </TableHead>
+                  <TableHead className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">
                     {t('routing.event')}
-                  </th>
-                  <th className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">
+                  </TableHead>
+                  <TableHead className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">
                     {t('routing.agent')}
-                  </th>
-                  <th className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">
+                  </TableHead>
+                  <TableHead className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">
                     {t('routing.updated')}
-                  </th>
-                  <th className="text-center px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">
+                  </TableHead>
+                  <TableHead className="text-center px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">
                     {t('routing.enabled')}
-                  </th>
-                  <th className="px-2 py-2 w-10" />
-                </tr>
-              </thead>
-              <tbody>
+                  </TableHead>
+                  <TableHead className="px-2 py-2 w-10" />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {filteredRoutes.map((r) => {
                   const Icon = SOURCE_ICONS[r.source] ?? Globe;
                   const agent = agents.find((a) => a.id === r.agent_id);
                   return (
-                    <tr key={r.id} className="border-b border-border/20 hover:bg-secondary/20">
-                      <td className="px-3 py-2">
+                    <TableRow
+                      key={r.id}
+                      className="border-b border-border/20 hover:bg-secondary/20"
+                    >
+                      <TableCell className="px-3 py-2">
                         <div className="flex items-center gap-1.5">
                           <Icon className="h-3 w-3 text-primary" />
                           <span className="text-foreground">{getSourceLabel(r.source)}</span>
                         </div>
-                      </td>
-                      <td className="px-3 py-2">
+                      </TableCell>
+                      <TableCell className="px-3 py-2">
                         <code className="text-meta font-mono text-foreground">{r.event_type}</code>
-                      </td>
-                      <td className="px-3 py-2 text-foreground">
+                      </TableCell>
+                      <TableCell className="px-3 py-2 text-foreground">
                         {agent?.name ?? (
                           <span className="text-nexus-amber italic text-meta">
                             {t('routing.orphan_label')}
                           </span>
                         )}
-                      </td>
-                      <td className="px-3 py-2 text-meta text-muted-foreground">
+                      </TableCell>
+                      <TableCell className="px-3 py-2 text-meta text-muted-foreground">
                         {new Date(r.updated_at).toLocaleString('pt-BR', {
                           day: '2-digit',
                           month: '2-digit',
                           hour: '2-digit',
                           minute: '2-digit',
                         })}
-                      </td>
-                      <td className="px-3 py-2 text-center">
+                      </TableCell>
+                      <TableCell className="px-3 py-2 text-center">
                         <Switch
                           checked={r.is_enabled}
                           onCheckedChange={() => handleToggle(r.id, r.is_enabled)}
                         />
-                      </td>
-                      <td className="px-2 py-2">
+                      </TableCell>
+                      <TableCell className="px-2 py-2">
                         <Button
                           variant="ghost"
                           size="sm"
@@ -339,12 +343,12 @@ export function RoutingConfigPage() {
                         >
                           <Trash2 className="h-3 w-3 text-destructive" />
                         </Button>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   );
                 })}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )}
       </div>

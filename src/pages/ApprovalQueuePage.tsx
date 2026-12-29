@@ -89,7 +89,7 @@ export default function ApprovalQueuePage() {
             const isSelected = selectedRun === run.id;
             const workflows = run.workflows as { name?: string } | null;
             return (
-              <div key={run.id} className={`nexus-card ${isSelected ? 'border-primary/30' : ''}`}>
+              <div key={run.id} className="${isSelected ? 'border-primary/30' : ''} p-5">
                 <div
                   role="button"
                   tabIndex={0}
@@ -137,7 +137,7 @@ export default function ApprovalQueuePage() {
                       <Button
                         onClick={() => handleApprove(String(run.id))}
                         disabled={processing}
-                        className="nexus-gradient-bg text-primary-foreground gap-1.5 text-meta"
+                        className="text-primary-foreground gap-1.5 text-meta"
                       >
                         {processing ? (
                           <Loader2 className="h-3 w-3 animate-spin" />

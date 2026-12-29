@@ -25,6 +25,7 @@ import type { ExecutionTrace } from '@/types/agentTypes';
 import { useState } from 'react';
 import { useTracesData } from '@/hooks/useTracesData';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { MetricCard } from '@/components/shared/MetricCard';
 
 // Real data from Supabase via useTracesData hook — no more mocks!
 
@@ -85,10 +86,7 @@ export function ObservabilityModule() {
   const totalCost = traces.reduce((s, t) => s + t.total_cost, 0);
   const successRate =
     traces.length > 0
-      ? Math.round(
-          (traces.filter((t) => t.status === 'success').length / traces.length) *
-            100,
-        )
+      ? Math.round((traces.filter((t) => t.status === 'success').length / traces.length) * 100)
       : 0;
 
   return (
@@ -132,24 +130,28 @@ export function ObservabilityModule() {
           subtitle="Resumo das execuções recentes."
         />
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <MetricBox
+          <MetricCard
+            compact
             icon={<Activity className="h-4 w-4 text-primary" />}
-            label="Execuções"
+            title="Execuções"
             value={String(traces.length)}
           />
-          <MetricBox
+          <MetricCard
+            compact
             icon={<CheckCircle className="h-4 w-4 text-nexus-emerald" />}
-            label="Taxa de Sucesso"
+            title="Taxa de Sucesso"
             value={`${successRate}%`}
           />
-          <MetricBox
+          <MetricCard
+            compact
             icon={<Clock className="h-4 w-4 text-primary" />}
-            label="Latência Média"
+            title="Latência Média"
             value={`${avgLatency}ms`}
           />
-          <MetricBox
+          <MetricCard
+            compact
             icon={<DollarSign className="h-4 w-4 text-nexus-orange" />}
-            label="Custo Total"
+            title="Custo Total"
             value={`$${totalCost.toFixed(4)}`}
           />
         </div>
@@ -356,30 +358,14 @@ export function ObservabilityModule() {
               </span>
               <span>
                 Status:{' '}
-                <strong className="text-foreground">{STATUS_CONFIG[selected.status]?.label ?? STATUS_CONFIG.unknown.label}</strong>
+                <strong className="text-foreground">
+                  {STATUS_CONFIG[selected.status]?.label ?? STATUS_CONFIG.unknown.label}
+                </strong>
               </span>
             </div>
           </div>
         </section>
       )}
-    </div>
-  );
-}
-
-function MetricBox({
-  icon,
-  label,
-  value,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="rounded-xl border border-border bg-card p-4 text-center">
-      <div className="flex justify-center mb-2">{icon}</div>
-      <p className="text-title-sm font-bold text-foreground">{value}</p>
-      <p className="text-meta text-muted-foreground">{label}</p>
     </div>
   );
 }
@@ -391,7 +377,12 @@ function AbTestPanel({ agentId }: { agentId: string; currentVersion?: number }) 
   const [creating, setCreating] = useState(false);
 
   // Load existing A/B tests
-  const { data: tests = [], isLoading, error, refetch} = useQuery({
+  const {
+    data: tests = [],
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['prompt_ab_tests', agentId],
     queryFn: async () => {
       if (!agentId) return [];

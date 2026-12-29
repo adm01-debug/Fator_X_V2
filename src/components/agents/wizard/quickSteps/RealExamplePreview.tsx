@@ -213,7 +213,7 @@ export function RealExamplePreview({
   return (
     <div
       className={cn(
-        'nexus-card border-primary/30 space-y-4 transition-shadow',
+        ' border-primary/30 space-y-4 transition-shadow',
         isValidated && 'ring-1 ring-nexus-emerald/40',
       )}
     >

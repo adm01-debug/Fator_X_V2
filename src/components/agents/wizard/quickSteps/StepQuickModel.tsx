@@ -44,7 +44,7 @@ export function StepQuickModel({ form, errors, update, highlightField }: Props) 
               key={m.id}
               type="button"
               onClick={() => update('model', m.id)}
-              className={`nexus-card text-left transition-all relative ${
+              className={` text-left transition-all relative ${
                 selected ? 'ring-2 ring-primary bg-primary/5' : 'hover:bg-secondary/60'
               }`}
             >
@@ -69,6 +69,7 @@ export function StepQuickModel({ form, errors, update, highlightField }: Props) 
                 <span>
                   Qualidade: <strong className="text-foreground">{m.quality}</strong>
                 </span>
+<<<<<<< HEAD
                 {contextLabel && (
                   <span>
                     Contexto: <strong className="text-foreground">{contextLabel}</strong>
@@ -79,6 +80,8 @@ export function StepQuickModel({ form, errors, update, highlightField }: Props) 
                     Entrada: <strong className="text-foreground">{priceLabel}</strong>/1M
                   </span>
                 )}
+=======
+>>>>>>> 822493b62 (feat(design): unifica os cartoes de numero das paginas e paineis no MetricCard (E062-E064))
               </div>
               {selected && <Check className="h-4 w-4 text-primary absolute top-3 right-3" />}
             </button>

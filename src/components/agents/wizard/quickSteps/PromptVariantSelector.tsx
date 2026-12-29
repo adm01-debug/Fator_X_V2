@@ -33,13 +33,20 @@ const ICONS = {
 
 const ORDER: PromptVariantId[] = ['balanced', 'concise', 'detailed'];
 
-export function PromptVariantSelector({ type, activeVariant, onSelect, customLocked, onUnlock, currentPrompt }: Props) {
+export function PromptVariantSelector({
+  type,
+  activeVariant,
+  onSelect,
+  customLocked,
+  onUnlock,
+  currentPrompt,
+}: Props) {
   const template = QUICK_AGENT_TEMPLATES[type];
   const isCustom = activeVariant === null;
   const showLocked = !!customLocked && isCustom;
 
   return (
-    <div className="nexus-card space-y-2.5">
+    <div className="space-y-2.5 p-5">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="min-w-0">
           <p className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-1.5">
@@ -91,7 +98,8 @@ export function PromptVariantSelector({ type, activeVariant, onSelect, customLoc
                 }
               />
             ) : (
-              showLocked && onUnlock && (
+              showLocked &&
+              onUnlock && (
                 <button
                   type="button"
                   onClick={onUnlock}
@@ -158,9 +166,7 @@ export function PromptVariantSelector({ type, activeVariant, onSelect, customLoc
                   {charCount.toLocaleString('pt-BR')}c
                 </span>
               </div>
-              <p className="text-meta text-muted-foreground leading-snug">
-                {meta.description}
-              </p>
+              <p className="text-meta text-muted-foreground leading-snug">{meta.description}</p>
             </button>
           );
         })}

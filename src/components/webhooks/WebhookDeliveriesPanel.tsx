@@ -49,7 +49,7 @@ export function WebhookDeliveriesPanel() {
   const falhas = linhas.filter((e) => situacaoEntrega(e) !== 'entregue').length;
 
   return (
-    <div className="nexus-card">
+    <div className="p-5">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
           <Send className="h-4 w-4 text-nexus-cyan" /> Entregas de webhook

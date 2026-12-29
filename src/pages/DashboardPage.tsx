@@ -143,7 +143,7 @@ export default function DashboardPage() {
             <AccessControl permission="agents.create">
               <Button
                 onClick={() => navigate('/agents/new')}
-                className="nexus-gradient-bg text-primary-foreground gap-3 h-14 px-8 rounded-2xl shadow-nexus-xl shadow-primary/25 hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 group overflow-hidden relative"
+                className="text-primary-foreground gap-3 h-14 px-8 rounded-2xl shadow-nexus-xl shadow-primary/25 hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 group overflow-hidden relative"
               >
                 <Plus className="h-6 w-6 group-hover:rotate-90 transition-transform duration-300" />
                 <span className="font-bold text-title-sm tracking-tight">Novo Agente</span>

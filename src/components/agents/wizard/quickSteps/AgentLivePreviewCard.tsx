@@ -108,6 +108,7 @@ export function AgentLivePreviewCard({ form }: Props) {
       : tier === 'mid'
         ? 'text-nexus-amber'
         : 'text-destructive';
+<<<<<<< HEAD
 
   /* A prévia era só desenho: nenhuma chamada saía, então "testar" não provava
      nada. Este botão roda uma execução real pela function quick-agent-test. */
@@ -148,6 +149,12 @@ export function AgentLivePreviewCard({ form }: Props) {
   return (
     <TooltipProvider delayDuration={200}>
       <div className="nexus-card space-y-4">
+=======
+
+  return (
+    <TooltipProvider delayDuration={200}>
+      <div className="space-y-4 p-5">
+>>>>>>> 822493b62 (feat(design): unifica os cartoes de numero das paginas e paineis no MetricCard (E062-E064))
         {/* Header */}
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -169,6 +176,7 @@ export function AgentLivePreviewCard({ form }: Props) {
               {pulsing ? 'atualizando' : 'sincronizado'}
             </span>
           </div>
+<<<<<<< HEAD
         </div>
 
         {/* Identity row */}
@@ -384,6 +392,168 @@ export function AgentLivePreviewCard({ form }: Props) {
             </div>
           )}
         </div>
+=======
+        </div>
+
+        {/* Identity row */}
+        <div className="flex items-start gap-3 flex-col sm:flex-row">
+          <div className="h-14 w-14 rounded-xl bg-primary/15 flex items-center justify-center text-3xl shrink-0 border border-primary/20">
+            {debounced.emoji || '🤖'}
+          </div>
+          <div className="min-w-0 flex-1 space-y-1">
+            <div className="flex items-center gap-2 flex-wrap">
+              <p className="font-heading font-semibold text-foreground text-title-sm truncate">
+                {debounced.name || 'Sem nome'}
+              </p>
+              {debounced.type && (
+                <Badge variant="secondary" className="text-meta uppercase tracking-wider">
+                  {debounced.type}
+                </Badge>
+              )}
+            </div>
+            <div className="flex items-center gap-2 text-meta text-muted-foreground font-mono flex-wrap">
+              <span>modelo: {debounced.model}</span>
+              <span className="opacity-50">·</span>
+              <span
+                className={
+                  sectionsCount === sectionsTotal ? 'text-nexus-emerald' : 'text-nexus-amber'
+                }
+              >
+                {sectionsCount}/{sectionsTotal} seções
+              </span>
+              <span className="opacity-50">·</span>
+              <span
+                className={charDanger ? 'text-destructive' : charWarn ? 'text-nexus-amber' : ''}
+              >
+                {charCount.toLocaleString('pt-BR')} chars
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Cost estimate */}
+        <div className="space-y-2 pt-3 border-t border-border/50">
+          <div className="flex items-center gap-1.5">
+            <Coins className="h-3 w-3 text-nexus-amber" />
+            <p className="text-meta uppercase tracking-wider text-muted-foreground">
+              Custo estimado por execução
+            </p>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  className="ml-auto text-muted-foreground hover:text-foreground transition-colors"
+                  aria-label="Sobre a estimativa"
+                >
+                  <Info className="h-3 w-3" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent className="max-w-[260px] text-meta">
+                Estimativa com base no prompt atual + input médio de teste do tipo{' '}
+                <span className="font-mono">"{debounced.type}"</span>. O custo real varia conforme o
+                input do usuário e o tamanho da resposta.
+              </TooltipContent>
+            </Tooltip>
+          </div>
+
+          <div className={`font-mono text-meta ${tierColor}`}>
+            ~{cost.totalTokens.toLocaleString('pt-BR')} tokens ·{' '}
+            {custoConhecido
+              ? `US$ ${(cost.costUsd as number).toFixed(4)} · R$ ${(cost.costBrl as number)
+                  .toFixed(2)
+                  .replace('.', ',')}`
+              : 'sem preço cadastrado'}{' '}
+            · ~{(cost.estLatencyMs / 1000).toFixed(1)}s
+          </div>
+
+          <div className="flex h-1.5 rounded-full overflow-hidden bg-secondary/40" aria-hidden>
+            <div className="bg-primary/70" style={{ width: `${inputPct}%` }} />
+            <div className="bg-nexus-amber/70" style={{ width: `${100 - inputPct}%` }} />
+          </div>
+          <div className="flex justify-between text-meta font-mono text-muted-foreground">
+            <span>entrada {cost.inputTokens.toLocaleString('pt-BR')}</span>
+            <span>saída {cost.outputTokens.toLocaleString('pt-BR')}</span>
+          </div>
+
+          <p className="text-meta text-muted-foreground pt-1.5 border-t border-border/30">
+            Em {dailyExecs} execuções/dia:{' '}
+            {dailyUsd === null || dailyBrl === null ? (
+              <span className="font-mono text-muted-foreground">sem preço cadastrado</span>
+            ) : (
+              <>
+                <span className="font-mono text-foreground/80">US$ {dailyUsd.toFixed(2)}</span>
+                {' · '}
+                <span className="font-mono text-foreground/80">
+                  R$ {dailyBrl.toFixed(2).replace('.', ',')}/dia
+                </span>
+              </>
+            )}
+          </p>
+        </div>
+
+        <div className="space-y-1">
+          <p className="text-meta uppercase tracking-wider text-muted-foreground">Missão</p>
+          <p className="text-meta text-foreground/90 line-clamp-2">
+            {debounced.mission || (
+              <span className="text-muted-foreground italic">Sem missão definida</span>
+            )}
+          </p>
+        </div>
+
+        {/* Prompt summary */}
+        <div className="space-y-2 pt-2 border-t border-border/50">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-meta uppercase tracking-wider text-muted-foreground">
+              Resumo do system prompt
+            </p>
+            {hasPrompt && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setExpanded((v) => !v)}
+                className="h-6 px-2 text-meta gap-1"
+                aria-expanded={expanded}
+              >
+                {expanded ? (
+                  <>
+                    <ChevronUp className="h-3 w-3" /> Ver menos
+                  </>
+                ) : (
+                  <>
+                    <ChevronDown className="h-3 w-3" /> Ver mais
+                  </>
+                )}
+              </Button>
+            )}
+          </div>
+
+          {hasPrompt ? (
+            <div className="relative">
+              <pre
+                className={`bg-secondary/30 rounded-lg p-3 text-meta leading-relaxed font-mono text-foreground/85 overflow-hidden whitespace-pre-wrap break-words ${
+                  expanded ? 'max-h-[480px] overflow-y-auto' : 'max-h-[280px]'
+                }`}
+              >
+                {preview}
+              </pre>
+              {!expanded && hidden > 0 && (
+                <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-12 bg-gradient-to-t from-card to-transparent rounded-b-lg" />
+              )}
+              {hidden > 0 && (
+                <p className="text-meta text-muted-foreground mt-1.5 font-mono">
+                  +{hidden} {hidden === 1 ? 'linha oculta' : 'linhas ocultas'} · {totalLines} no
+                  total
+                </p>
+              )}
+            </div>
+          ) : (
+            <p className="text-meta text-muted-foreground italic py-3">
+              Comece a escrever o prompt para ver a prévia aqui.
+            </p>
+          )}
+        </div>
+>>>>>>> 822493b62 (feat(design): unifica os cartoes de numero das paginas e paineis no MetricCard (E062-E064))
       </div>
     </TooltipProvider>
   );

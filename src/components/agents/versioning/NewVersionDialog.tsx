@@ -240,7 +240,7 @@ export function NewVersionDialog({ open, onOpenChange, agentId, baseVersion }: P
           </Button>
           <Button
             size="sm"
-            className="gap-1.5 nexus-gradient-bg text-primary-foreground hover:opacity-90"
+            className="gap-1.5 text-primary-foreground hover:opacity-90"
             onClick={() => createMut.mutate()}
             disabled={createMut.isPending || !hasChanges}
           >
