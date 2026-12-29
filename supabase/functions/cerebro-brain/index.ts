@@ -63,11 +63,13 @@ const BrainSandboxSchema = z
 
 const GenericActionSchema = z
   .object({
+    // Só as acoes que de fato tem ramo abaixo. `knowledge_decay` e `decay_detection`
+    // estavam aqui e caíam no "Unknown action" — recusa na validacao e melhor que
+    // 400 generico depois de autenticar.
     action: z.enum(
-      VALID_ACTIONS.filter((a) => a !== 'auto_extract' && a !== 'brain_sandbox') as unknown as [
-        CerebroAction,
-        ...CerebroAction[],
-      ],
+      VALID_ACTIONS.filter(
+        (a) => a !== 'auto_extract' && a !== 'brain_sandbox' && a !== 'knowledge_decay',
+      ) as unknown as [CerebroAction, ...CerebroAction[]],
     ),
   })
   .passthrough();
@@ -337,7 +339,7 @@ serve(
           });
         }
 
-        const { data: kbs } = await supabase.from('knowledge_bases').select('id, name, status');
+        const { data: kbs } = await escopo(supabase.from('knowledge_bases').select('id, name, status'));
         for (const kb of kbs || []) {
           nodes.push({ id: kb.id, type: 'knowledge_base', label: kb.name, status: kb.status });
         }
@@ -357,7 +359,7 @@ serve(
           });
         }
 
-        const { data: workflows } = await supabase.from('workflows').select('id, name, status');
+        const { data: workflows } = await escopo(supabase.from('workflows').select('id, name, status'));
         for (const w of workflows || []) {
           nodes.push({ id: w.id, type: 'workflow', label: w.name, status: w.status });
         }
@@ -782,6 +784,9 @@ serve(
             ],
             temperature: 0.3,
             max_tokens: 3000,
+            // O gateway grava `usage_records` por `workspace_id` do corpo. Sem ele
+            // o consumo do sandbox ficava fora do orcamento do inquilino.
+            workspace_id: workspaceId,
           }),
         });
         const result = await resp.json();
@@ -808,7 +813,7 @@ serve(
           .limit(100)
         );
 
-        const { data: agents } = await supabase.from('agents').select('id, name');
+        const { data: agents } = await escopo(supabase.from('agents').select('id, name'));
         const agentMap = Object.fromEntries((agents || []).map((a) => [a.id, a.name]));
 
         const { data: relations } = await escopo(
@@ -941,15 +946,15 @@ serve(
       if (action === 'stats') {
         const [agents, kbs, chunks, traces, memories, tools, workflows, entities, relations] =
           await Promise.all([
-            supabase.from('agents').select('id', { count: 'exact', head: true }),
-            supabase.from('knowledge_bases').select('id', { count: 'exact', head: true }),
-            supabase.from('chunks').select('id', { count: 'exact', head: true }),
-            supabase.from('agent_traces').select('id', { count: 'exact', head: true }),
-            supabase.from('agent_memories').select('id', { count: 'exact', head: true }),
-            supabase.from('tool_integrations').select('id', { count: 'exact', head: true }),
-            supabase.from('workflows').select('id', { count: 'exact', head: true }),
-            supabase.from('knowledge_entities').select('id', { count: 'exact', head: true }),
-            supabase.from('knowledge_relations').select('id', { count: 'exact', head: true }),
+            escopo(supabase.from('agents').select('id', { count: 'exact', head: true })),
+            escopo(supabase.from('knowledge_bases').select('id', { count: 'exact', head: true })),
+            escopo(supabase.from('chunks').select('id', { count: 'exact', head: true })),
+            escopo(supabase.from('agent_traces').select('id', { count: 'exact', head: true })),
+            escopo(supabase.from('agent_memories').select('id', { count: 'exact', head: true })),
+            escopo(supabase.from('tool_integrations').select('id', { count: 'exact', head: true })),
+            escopo(supabase.from('workflows').select('id', { count: 'exact', head: true })),
+            escopo(supabase.from('knowledge_entities').select('id', { count: 'exact', head: true })),
+            escopo(supabase.from('knowledge_relations').select('id', { count: 'exact', head: true })),
           ]);
 
         const yesterday = new Date(Date.now() - 86400000).toISOString();

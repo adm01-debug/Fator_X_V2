@@ -87,18 +87,35 @@ serve(handlerComTelemetria('doc-rechunk', async (req) => {
 
     if (docErr || !doc) return errorResponse(req, 'Documento não encontrado', 404);
 
-    // Verify user has access to the workspace
-    const wsId = (doc as { collections?: { knowledge_bases?: { workspace_id?: string } } })
-      .collections?.knowledge_bases?.workspace_id;
-    if (!wsId) return errorResponse(req, 'Documento sem workspace', 403);
+    // Verify user has access to the workspace. Coleção sem `knowledge_base` não
+    // tem workspace: nesse caso o acesso é do dono do documento (ou do criador
+    // da coleção). Antes esses documentos ficavam inacessíveis para todo mundo.
+    const colecao = (doc as {
+      collections?: {
+        name?: string;
+        workspace_id?: string;
+        created_by?: string;
+        knowledge_bases?: { workspace_id?: string } | null;
+      };
+    }).collections;
+    const wsId =
+      colecao?.knowledge_bases?.workspace_id ??
+      colecao?.workspace_id ??
+      (doc as { workspace_id?: string | null }).workspace_id ??
+      null;
 
-    const { data: membership } = await supabase
-      .from('workspace_members')
-      .select('user_id')
-      .eq('workspace_id', wsId)
-      .eq('user_id', user.id)
-      .maybeSingle();
-    if (!membership) return errorResponse(req, 'Sem permissão para este documento', 403);
+    if (wsId) {
+      const { data: membership } = await supabase
+        .from('workspace_members')
+        .select('user_id')
+        .eq('workspace_id', wsId)
+        .eq('user_id', user.id)
+        .maybeSingle();
+      if (!membership) return errorResponse(req, 'Sem permissão para este documento', 403);
+    } else {
+      const dono = (doc as { user_id?: string | null }).user_id ?? colecao?.created_by ?? null;
+      if (dono !== user.id) return errorResponse(req, 'Sem permissão para este documento', 403);
+    }
 
     if (!doc.parsed_text || doc.parsed_text.length < 20) {
       return errorResponse(
@@ -148,25 +165,32 @@ serve(handlerComTelemetria('doc-rechunk', async (req) => {
     const notebookName = (doc as { collections?: { name?: string } }).collections?.name ?? null;
     const meta = (doc.metadata ?? {}) as Record<string, unknown>;
 
-    const rows = newChunks.map((content, i) => ({
-      document_id: doc.id,
-      content,
-      chunk_index: i,
-      embedding_status: 'pending',
-      token_count: Math.ceil(content.length / 4),
-      chunk_version: nextVersion,
-      is_active: true,
-      metadata: {
-        filename: meta.filename ?? doc.title,
-        extraction_method: meta.extraction_method ?? null,
-        collection_id: doc.collection_id,
-        notebook_name: notebookName,
-        chunk_strategy: nextOpts.strategy,
-        chunk_size: nextOpts.size,
-        chunk_overlap: nextOpts.overlap,
-        rechunked_at: new Date().toISOString(),
-      },
-    }));
+    const rows = newChunks.map((content, i) => {
+      const linha: Record<string, unknown> = {
+        document_id: doc.id,
+        content,
+        chunk_index: i,
+        embedding_status: 'pending',
+        token_count: Math.ceil(content.length / 4),
+        chunk_version: nextVersion,
+        is_active: true,
+        metadata: {
+          filename: meta.filename ?? doc.title,
+          extraction_method: meta.extraction_method ?? null,
+          collection_id: doc.collection_id,
+          notebook_name: notebookName,
+          chunk_strategy: nextOpts.strategy,
+          chunk_size: nextOpts.size,
+          chunk_overlap: nextOpts.overlap,
+          rechunked_at: new Date().toISOString(),
+        },
+      };
+      // Sem workspace e sem dono nos chunks, a busca vetorial não consegue
+      // aplicar RLS e o trecho fica órfão (ou visível para todo mundo).
+      if (wsId) linha.workspace_id = wsId;
+      linha.user_id = user.id;
+      return linha;
+    });
 
     const { error: insErr } = await supabase.from('chunks').insert(rows);
     if (insErr) {
@@ -187,14 +211,15 @@ serve(handlerComTelemetria('doc-rechunk', async (req) => {
         chunk_overlap: nextOpts.overlap,
         chunk_strategy: nextOpts.strategy,
         chunk_version: nextVersion,
-        status: 'processing',
+        status: 'indexed',
       })
       .eq('id', doc.id);
 
-    // Audit event (best-effort)
-    await supabase
-      .from('audit_events')
-      .insert({
+    // Auditoria é best-effort para não derrubar o rechunk, mas a falha precisa
+    // deixar rastro: registro perdido em silêncio é buraco na conformidade
+    // que ninguém detecta.
+    try {
+      const { error: auditErr } = await supabase.from('audit_events').insert({
         user_id: user.id,
         workspace_id: wsId,
         event_type: 'document.rechunk',
@@ -211,14 +236,12 @@ serve(handlerComTelemetria('doc-rechunk', async (req) => {
           to: { ...nextOpts, version: nextVersion },
           chunks_created: rows.length,
         },
-        // Auditoria é best-effort para não derrubar o rechunk, mas a falha
-        // precisa deixar rastro: um registro de auditoria perdido em silêncio
-        // é um buraco na trilha de conformidade que ninguém detecta.
-      })
-      .then(
-        () => {},
-        (e) => console.warn(`[audit] falha ao registrar document.rechunk: ${e?.message ?? e}`),
-      );
+      });
+      if (auditErr) console.warn(`[audit] falha ao registrar document.rechunk: ${auditErr.message}`);
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      console.warn(`[audit] falha ao registrar document.rechunk: ${msg}`);
+    }
 
     // Fire embeddings in background
     supabase.functions
