@@ -236,7 +236,7 @@ dependencies:
                 <div key={f.name} className="flex items-center justify-between">
                   <span>{f.name}</span>
                   <Badge variant={f.on ? 'default' : 'outline'} className="text-meta">
-                    {f.on ? '✓' : 'Em breve'}
+                    {f.on ? null : 'Em breve'}
                   </Badge>
                 </div>
               ))}
@@ -286,7 +286,7 @@ dependencies:
                   <SelectContent>
                     {agents.map((a) => (
                       <SelectItem key={a.id} value={a.id}>
-                        {a.avatar_emoji ?? '🤖'} {a.name}
+                        {a.avatar_emoji ?? null} {a.name}
                       </SelectItem>
                     ))}
                   </SelectContent>

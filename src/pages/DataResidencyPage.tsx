@@ -27,7 +27,6 @@ const REGIONS = [
   {
     code: 'br-sa-east-1',
     name: 'Brasil — São Paulo',
-    flag: '🇧🇷',
     lgpd: true,
     gdpr: false,
     sovereign: true,
@@ -36,7 +35,6 @@ const REGIONS = [
   {
     code: 'us-east-1',
     name: 'EUA — Virginia',
-    flag: '🇺🇸',
     lgpd: false,
     gdpr: false,
     sovereign: false,
@@ -45,7 +43,6 @@ const REGIONS = [
   {
     code: 'eu-west-1',
     name: 'Irlanda — Dublin',
-    flag: '🇮🇪',
     lgpd: false,
     gdpr: true,
     sovereign: false,
@@ -54,7 +51,6 @@ const REGIONS = [
   {
     code: 'eu-central-1',
     name: 'Alemanha — Frankfurt',
-    flag: '🇩🇪',
     lgpd: false,
     gdpr: true,
     sovereign: true,
@@ -63,7 +59,6 @@ const REGIONS = [
   {
     code: 'ap-southeast-1',
     name: 'Singapura',
-    flag: '🇸🇬',
     lgpd: false,
     gdpr: false,
     sovereign: false,
@@ -115,7 +110,7 @@ export default function DataResidencyPage() {
         <Card>
           <CardContent className="p-4">
             <div className="text-meta text-muted-foreground">Região primária</div>
-            <div className="text-title-sm font-bold mt-1">🇧🇷 BR São Paulo</div>
+            <div className="text-title-sm font-bold mt-1">BR São Paulo</div>
           </CardContent>
         </Card>
         <Card>
@@ -167,7 +162,9 @@ export default function DataResidencyPage() {
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <span className="text-2xl">{r.flag}</span>
+                    <span className="text-meta font-mono font-semibold text-muted-foreground">
+                      {r.code}
+                    </span>
                     <div>
                       <div className="text-body-sm font-medium">{r.name}</div>
                       <div className="text-meta text-muted-foreground font-mono">{r.code}</div>
@@ -315,7 +312,7 @@ export default function DataResidencyPage() {
                         <div className="text-meta text-muted-foreground font-mono">{t.id}</div>
                       </TableCell>
                       <TableCell className="py-3 pr-4 text-meta">
-                        {region.flag} {region.name.split(' — ')[1]}
+                        {region.code} · {region.name.split(' — ')[1]}
                       </TableCell>
                       <TableCell className="py-3 pr-4">{t.users}</TableCell>
                       <TableCell className="py-3 pr-4">{t.dataGB} GB</TableCell>

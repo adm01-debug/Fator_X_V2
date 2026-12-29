@@ -252,16 +252,14 @@ export function ObservabilityModule() {
             </Button>
           </div>
           <div className="space-y-3">
-            <CollapsibleCard title="📥 Input do Usuário" defaultOpen>
+            <CollapsibleCard title="Input do Usuário" defaultOpen>
               <p className="text-body-sm text-foreground bg-muted/30 rounded-lg p-3">
                 {selected.user_input}
               </p>
             </CollapsibleCard>
 
             {selected.context_retrieved.length > 0 && (
-              <CollapsibleCard
-                title={`📚 Contexto Recuperado (${selected.context_retrieved.length})`}
-              >
+              <CollapsibleCard title={`Contexto Recuperado (${selected.context_retrieved.length})`}>
                 <div className="space-y-2">
                   {selected.context_retrieved.map((ctx, i) => (
                     <div key={i} className="rounded-lg bg-muted/30 p-3">
@@ -277,7 +275,7 @@ export function ObservabilityModule() {
             )}
 
             {selected.memories_used.length > 0 && (
-              <CollapsibleCard title={`💾 Memórias Utilizadas (${selected.memories_used.length})`}>
+              <CollapsibleCard title={`Memórias Utilizadas (${selected.memories_used.length})`}>
                 <div className="space-y-2">
                   {selected.memories_used.map((mem, i) => (
                     <div key={i} className="rounded-lg bg-muted/30 p-3">
@@ -292,7 +290,7 @@ export function ObservabilityModule() {
             )}
 
             {selected.tool_calls.length > 0 && (
-              <CollapsibleCard title={`🔧 Chamadas de Ferramentas (${selected.tool_calls.length})`}>
+              <CollapsibleCard title={`Chamadas de Ferramentas (${selected.tool_calls.length})`}>
                 <div className="space-y-2">
                   {selected.tool_calls.map((tc, i) => (
                     <div
@@ -319,7 +317,7 @@ export function ObservabilityModule() {
 
             {selected.guardrails_triggered.length > 0 && (
               <CollapsibleCard
-                title={`🛡️ Guardrails Acionados (${selected.guardrails_triggered.length})`}
+                title={`Guardrails Acionados (${selected.guardrails_triggered.length})`}
               >
                 <div className="space-y-2">
                   {selected.guardrails_triggered.map((gr, i) => (
@@ -338,14 +336,14 @@ export function ObservabilityModule() {
               </CollapsibleCard>
             )}
 
-            <CollapsibleCard title="📤 Output Final">
+            <CollapsibleCard title="Output Final">
               <p className="text-body-sm text-foreground bg-muted/30 rounded-lg p-3 whitespace-pre-wrap">
                 {selected.final_output}
               </p>
             </CollapsibleCard>
 
             {selected.error_details && (
-              <CollapsibleCard title="❌ Detalhes do Erro">
+              <CollapsibleCard title="Detalhes do Erro">
                 <p className="text-body-sm text-destructive bg-destructive/5 rounded-lg p-3">
                   {selected.error_details}
                 </p>

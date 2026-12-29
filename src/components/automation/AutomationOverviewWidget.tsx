@@ -100,8 +100,8 @@ export function AutomationOverviewWidget() {
         {data.circuitBreakers.filter((cb) => cb.state === 'open').length > 0 && (
           <div className="mt-3 p-2 rounded bg-destructive/10 border border-destructive/20">
             <p className="text-meta text-destructive">
-              ⚠️ {data.circuitBreakers.filter((cb) => cb.state === 'open').length} circuit
-              breaker(s) aberto(s)
+              {data.circuitBreakers.filter((cb) => cb.state === 'open').length} circuit breaker(s)
+              aberto(s)
             </p>
           </div>
         )}

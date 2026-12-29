@@ -73,12 +73,12 @@ export function EntityDetailPanel({
 
       {mapping.note && (
         <div className="p-2.5 rounded-lg bg-nexus-amber/10 border border-nexus-amber/20 text-meta text-nexus-amber">
-          ⚠️ {mapping.note}
+          {mapping.note}
         </div>
       )}
       {mapping.group_by && (
         <div className="p-2.5 rounded-lg bg-primary/5 border border-primary/20 text-meta text-primary">
-          🏢 Agrupável por: <span className="font-mono">{mapping.group_by}</span>
+          Agrupável por: <span className="font-mono">{mapping.group_by}</span>
           {mapping.exclude_self && (
             <span className="text-muted-foreground ml-2">(exclui a própria empresa no grupo)</span>
           )}
@@ -151,7 +151,7 @@ export function EntityDetailPanel({
                     ))}
                   </div>
                 )}
-                {sec.note && <p className="text-meta text-nexus-amber mt-1">⚠️ {sec.note}</p>}
+                {sec.note && <p className="text-meta text-nexus-amber mt-1">{sec.note}</p>}
               </div>
             ))}
           </div>
@@ -202,7 +202,7 @@ export function EntityDetailPanel({
 
       {mapping.sensitive_fields && mapping.sensitive_fields.length > 0 && (
         <div className="p-2.5 rounded-lg bg-destructive/10 border border-destructive/20 text-meta">
-          <span className="text-destructive font-semibold">🔒 Campos sensíveis (LGPD): </span>
+          <span className="text-destructive font-semibold">Campos sensíveis (LGPD): </span>
           <span className="text-muted-foreground font-mono">
             {mapping.sensitive_fields.join(', ')}
           </span>

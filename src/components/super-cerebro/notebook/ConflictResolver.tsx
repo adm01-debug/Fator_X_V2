@@ -288,7 +288,7 @@ function mergeBodies(local: string, incoming: string): string {
   return [
     local.trimEnd(),
     '',
-    '<!-- ⚠️ Conflito de sync — versão recebida abaixo -->',
+    '<!--  Conflito de sync — versão recebida abaixo -->',
     '',
     incoming.trimStart(),
   ].join('\n');

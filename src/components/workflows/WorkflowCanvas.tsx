@@ -111,9 +111,9 @@ function WorkflowNode({
           <span className="text-meta text-primary animate-pulse">Executando...</span>
         )}
         {data.status === 'success' && (
-          <span className="text-meta text-nexus-emerald">✓ Concluído</span>
+          <span className="text-meta text-nexus-emerald">Concluído</span>
         )}
-        {data.status === 'error' && <span className="text-meta text-destructive">✗ Erro</span>}
+        {data.status === 'error' && <span className="text-meta text-destructive">Erro</span>}
       </div>
 
       {data.type !== 'start' && (
@@ -241,7 +241,6 @@ function WorkflowToolbar({
   return (
     <div className="h-14 bg-background border-b border-border flex items-center justify-between px-4">
       <div className="flex items-center gap-3">
-        <span className="text-title-sm">🔀</span>
         <h2 className="text-title-sm font-bold text-foreground">{name}</h2>
         {isDirty && <span className="text-meta text-nexus-amber">● Não salvo</span>}
       </div>
@@ -259,7 +258,7 @@ function WorkflowToolbar({
           disabled={!isDirty}
           className="px-3 py-1.5 text-meta text-foreground bg-secondary rounded-lg hover:bg-secondary/80 disabled:opacity-50 transition-colors"
         >
-          💾 Salvar
+          Salvar
         </button>
         <Button
           type="button"
@@ -591,12 +590,8 @@ export function WorkflowCanvas() {
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="text-center max-w-sm">
                 <div className="relative mx-auto mb-6 h-24 w-24 rounded-xl bg-gradient-to-br from-primary/10 to-accent/10 border border-dashed border-primary/30 flex items-center justify-center">
-                  <span className="text-5xl" aria-hidden="true">
-                    🔀
-                  </span>
-                  <div className="absolute -bottom-2 -right-2 h-8 w-8 rounded-lg bg-card border border-border flex items-center justify-center shadow-nexus-md">
-                    <span className="text-body-sm">➕</span>
-                  </div>
+                  <span className="text-5xl" aria-hidden="true"></span>
+                  <div className="absolute -bottom-2 -right-2 h-8 w-8 rounded-lg bg-card border border-border flex items-center justify-center shadow-nexus-md"></div>
                 </div>
                 <h3 className="text-title-sm font-heading font-bold text-foreground mb-2">
                   Canvas Vazio
@@ -606,7 +601,7 @@ export function WorkflowCanvas() {
                   para criar seu pipeline de automação.
                 </p>
                 <p className="text-meta text-primary/60 mt-3">
-                  💡 Dica: comece com "Início / Trigger" para definir o ponto de partida
+                  Dica: comece com "Início / Trigger" para definir o ponto de partida
                 </p>
               </div>
             </div>

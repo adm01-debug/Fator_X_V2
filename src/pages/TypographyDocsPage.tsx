@@ -193,10 +193,10 @@ export default function TypographyDocsPage() {
               <TableHeader className="bg-secondary/50 border-b border-border">
                 <TableRow>
                   <TableHead className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">
-                    ❌ Não use
+                    Não use
                   </TableHead>
                   <TableHead className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">
-                    ✅ Substituir por
+                    Substituir por
                   </TableHead>
                   <TableHead className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">
                     Motivo

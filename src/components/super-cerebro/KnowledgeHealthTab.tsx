@@ -181,7 +181,7 @@ export function KnowledgeHealthTab() {
 
           <div className="nexus-card">
             <h4 className="text-meta font-semibold text-foreground mb-3">
-              📋 Inventário de Conhecimento ({data.items?.length || 0})
+              Inventário de Conhecimento ({data.items?.length || 0})
             </h4>
             <div className="space-y-2 max-h-[300px] overflow-y-auto">
               {data.items?.map((item) => (

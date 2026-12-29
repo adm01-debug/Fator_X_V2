@@ -114,7 +114,7 @@ export function AlertRulesList({
                   </Badge>
                   {triggered && (
                     <Badge className="text-[9px] px-1.5 h-4 bg-destructive/15 text-destructive border-destructive/30 border">
-                      🔥 disparando
+                      disparando
                     </Badge>
                   )}
                 </div>

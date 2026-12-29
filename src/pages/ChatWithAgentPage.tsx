@@ -389,7 +389,7 @@ export default function ChatWithAgentPage() {
       setPreviews((p) => ({
         ...p,
         [activeAgent.id]: {
-          lastMessage: attachments.length > 0 ? `📎 ${attachments[0].name}` : text.slice(0, 80),
+          lastMessage: attachments.length > 0 ? `${attachments[0].name}` : text.slice(0, 80),
           lastAt: timestamp,
           unread: 0,
         },
@@ -619,7 +619,7 @@ export default function ChatWithAgentPage() {
                     {messages.length === 0 && !isStreaming ? (
                       <div className="mx-auto my-8 max-w-md rounded-xl bg-muted/50 backdrop-blur-sm border border-border/50 px-4 py-3 text-center text-body-sm text-muted-foreground">
                         Diga olá para{' '}
-                        <span className="text-foreground font-medium">{activeAgent.name}</span> ✨
+                        <span className="text-foreground font-medium">{activeAgent.name}</span>
                       </div>
                     ) : (
                       messagesWithSeparators.map((item) =>

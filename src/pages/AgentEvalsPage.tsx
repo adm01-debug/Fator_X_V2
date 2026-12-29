@@ -165,7 +165,7 @@ export default function AgentEvalsPage() {
             <SelectItem value="all">Todos os agentes</SelectItem>
             {agents.map((a) => (
               <SelectItem key={a.id} value={a.id}>
-                {a.avatar_emoji ?? '🤖'} {a.name}
+                {a.avatar_emoji ?? null} {a.name}
               </SelectItem>
             ))}
           </SelectContent>

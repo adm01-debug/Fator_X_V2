@@ -154,7 +154,7 @@ export function NotificationsDrawer() {
 
           // Show toast for errors/critical
           if ((row.level === 'error' || row.level === 'critical') && permitido('agent.error')) {
-            toast.error(`⚠️ Falha no agente: ${row.event}`, { duration: 5000 });
+            toast.error(`Falha no agente: ${row.event}`, { duration: 5000 });
           }
         },
       )
@@ -190,11 +190,11 @@ export function NotificationsDrawer() {
             setRealtimeNotifs((prev) => [notif, ...prev.slice(0, 49)]);
             if (!permitido('agent.status')) return;
             if (isPromotion) {
-              toast.success(`🚀 "${row.name}" está em ${row.status}!`, { duration: 5000 });
+              toast.success(`"${row.name}" está em ${row.status}!`, { duration: 5000 });
             } else if (isFailure) {
-              toast.warning(`⚠️ "${row.name}" foi ${row.status}`, { duration: 5000 });
+              toast.warning(`"${row.name}" foi ${row.status}`, { duration: 5000 });
             } else {
-              toast.info(`🔄 "${row.name}" → ${row.status}`, { duration: 4000 });
+              toast.info(`"${row.name}" → ${row.status}`, { duration: 4000 });
             }
           }
         },
@@ -230,7 +230,7 @@ export function NotificationsDrawer() {
             };
             setRealtimeNotifs((prev) => [notif, ...prev.slice(0, 49)]);
             if (permitido('eval.completed')) {
-              toast.success(`✅ Avaliação "${row.name}" concluída!`, { duration: 5000 });
+              toast.success(`Avaliação "${row.name}" concluída!`, { duration: 5000 });
             }
           }
         },

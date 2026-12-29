@@ -70,9 +70,7 @@ export function SignedUrlCacheDebugPanel() {
                 className="px-1 text-muted-foreground hover:text-destructive"
                 onClick={clearSignedUrlCache}
                 title="Limpar cache"
-              >
-                ✕
-              </button>
+              ></button>
             </>
           )}
         </div>

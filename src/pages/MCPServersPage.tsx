@@ -270,7 +270,7 @@ export default function MCPServersPage() {
                       </Badge>
                     </div>
                     <p className="text-meta text-muted-foreground font-mono truncate">{srv.url}</p>
-                    {srv.error && <p className="text-meta text-destructive mt-2">⚠️ {srv.error}</p>}
+                    {srv.error && <p className="text-meta text-destructive mt-2">{srv.error}</p>}
                   </div>
                   <ConfirmDialog
                     trigger={

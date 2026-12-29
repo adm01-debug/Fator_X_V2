@@ -440,7 +440,7 @@ export default function SkillComposerPage() {
               />
               <div className="pt-2 border-t border-border/50">
                 {validation.success ? (
-                  <p className="text-meta text-nexus-emerald">✓ Pronto para publicar</p>
+                  <p className="text-meta text-nexus-emerald">Pronto para publicar</p>
                 ) : (
                   <p className="text-meta text-destructive">
                     Corrija os campos obrigatórios da aba <strong>Identidade</strong> para publicar.
@@ -481,7 +481,7 @@ function StatusRow({ label, ok, count, optional, configured }: StatusRowProps) {
         <span
           className={`text-meta ${ok ? 'text-nexus-emerald' : optional ? 'text-muted-foreground' : 'text-destructive'}`}
         >
-          {ok ? '✓' : optional ? '—' : '!'}
+          {ok ? null : optional ? '—' : '!'}
         </span>
       </div>
     </div>

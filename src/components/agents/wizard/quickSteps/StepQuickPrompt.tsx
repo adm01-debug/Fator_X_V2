@@ -429,7 +429,7 @@ export function StepQuickPrompt({
             className="text-meta text-nexus-amber bg-nexus-amber/10 border border-nexus-amber/30 rounded-md px-2.5 py-1 flex items-center justify-between gap-2"
           >
             <span>
-              📍 Ancorado em{' '}
+              Ancorado em{' '}
               <strong>## {pulsedSection.charAt(0).toUpperCase() + pulsedSection.slice(1)}</strong> —
               corrija e clique para sair.
             </span>

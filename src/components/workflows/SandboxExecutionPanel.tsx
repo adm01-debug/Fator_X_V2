@@ -478,7 +478,7 @@ export function SandboxExecutionPanel({
                     <span
                       className={config.shellAccess ? 'text-destructive' : 'text-nexus-emerald'}
                     >
-                      {config.shellAccess ? 'Habilitado ⚠️' : 'Bloqueado'}
+                      {config.shellAccess ? 'Habilitado' : 'Bloqueado'}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">

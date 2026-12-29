@@ -73,9 +73,7 @@ export function EvalsModule() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-semibold flex items-center gap-2">
-          🧪 Avaliação de Qualidade
-        </h2>
+        <h2 className="text-2xl font-semibold flex items-center gap-2">Avaliação de Qualidade</h2>
         <p className="text-body-sm text-muted-foreground mt-1">
           Crie datasets de teste e meça accuracy, latência e custo do seu agente automaticamente.
         </p>
@@ -193,7 +191,6 @@ export function EvalsModule() {
           ) : datasets.length === 0 ? (
             <Card>
               <CardContent className="pt-12 pb-12 text-center text-muted-foreground">
-                <div className="text-5xl mb-3">📋</div>
                 <p>Nenhum dataset ainda. Crie um para começar.</p>
               </CardContent>
             </Card>

@@ -268,7 +268,7 @@ export default function SmolagentPage() {
                       <div className="border-t border-border p-3 bg-muted/20 space-y-2 text-meta">
                         {step.thought && (
                           <div>
-                            <span className="font-semibold text-primary">💭 Thought:</span>
+                            <span className="font-semibold text-primary">Thought:</span>
                             <pre className="whitespace-pre-wrap mt-1 text-muted-foreground">
                               {step.thought}
                             </pre>
@@ -276,7 +276,7 @@ export default function SmolagentPage() {
                         )}
                         {step.action_input && (
                           <div>
-                            <span className="font-semibold text-accent-foreground">⚡ Input:</span>
+                            <span className="font-semibold text-accent-foreground">Input:</span>
                             <pre className="whitespace-pre-wrap mt-1 text-muted-foreground">
                               {step.action_input}
                             </pre>
@@ -285,7 +285,7 @@ export default function SmolagentPage() {
                         {step.observation && (
                           <div>
                             <span className="font-semibold text-secondary-foreground">
-                              👁 Observation:
+                              Observation:
                             </span>
                             <pre className="whitespace-pre-wrap mt-1 text-muted-foreground">
                               {step.observation.substring(0, 1000)}
@@ -301,7 +301,6 @@ export default function SmolagentPage() {
           )}
           {!result && !loading && (
             <div className="flex flex-col items-center justify-center py-20 text-center">
-              <div className="text-5xl mb-4">🤖</div>
               <h2 className="text-title-sm font-semibold mb-1">Smolagent Runtime</h2>
               <p className="text-body-sm text-muted-foreground max-w-md">
                 Descreva uma tarefa e o agente autônomo irá executá-la.

@@ -171,7 +171,7 @@ export function SimulationResultDialog({
               >
                 <span>
                   {usingCustom
-                    ? `✓ Todas as ${count} execuções vão usar este prompt customizado`
+                    ? `Todas as ${count} execuções vão usar este prompt customizado`
                     : 'Sem prompt: usa amostra padrão variada (8 perguntas)'}
                 </span>
                 <span className={overLimit ? 'text-destructive' : ''}>
@@ -390,7 +390,7 @@ export function SimulationResultDialog({
                 className="h-8 gap-1.5 shrink-0"
               >
                 <Save className="h-3.5 w-3.5" />
-                {justSavedId ? 'Salvo ✓' : 'Salvar'}
+                {justSavedId ? 'Salvo' : 'Salvar'}
               </Button>
             </div>
             {justSavedId && (

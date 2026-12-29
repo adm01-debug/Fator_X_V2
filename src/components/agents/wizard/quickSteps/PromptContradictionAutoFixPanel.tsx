@@ -150,7 +150,7 @@ export function PromptContradictionAutoFixPanel({ prompt, onApply }: Props) {
                   className="h-7 gap-1.5 text-meta bg-nexus-amber hover:bg-nexus-amber/90 text-background"
                 >
                   <Sparkles className="h-3 w-3" />
-                  🪄 Resolver tudo ({allAtOnce.resolved})
+                  Resolver tudo ({allAtOnce.resolved})
                 </Button>
               )}
             </div>

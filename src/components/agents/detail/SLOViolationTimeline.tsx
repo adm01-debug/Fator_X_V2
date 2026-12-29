@@ -107,7 +107,7 @@ export function SLOViolationTimeline({ data, daily, onDayClick, onViolationClick
                             aria-label={`${day.p95Violations} violações p95 — abrir drill-down`}
                             title="Detalhar violações p95"
                           >
-                            ⚠ {day.p95Violations}
+                            {day.p95Violations}
                           </button>
                         )}
                         {day.p99Violations > 0 && (
@@ -118,7 +118,7 @@ export function SLOViolationTimeline({ data, daily, onDayClick, onViolationClick
                             aria-label={`${day.p99Violations} violações p99 — abrir drill-down`}
                             title="Detalhar violações p99"
                           >
-                            ✕ {day.p99Violations}
+                            {day.p99Violations}
                           </button>
                         )}
                         {day.errors > 0 && (
@@ -176,7 +176,7 @@ export function SLOViolationTimeline({ data, daily, onDayClick, onViolationClick
                       </p>
                       {day.matchedRules.includes('p95') && (
                         <p className="text-nexus-amber">
-                          ⚠ p95 &gt; {day.thresholds.p95}ms — {day.p95Violations} trace
+                          p95 &gt; {day.thresholds.p95}ms — {day.p95Violations} trace
                           {day.p95Violations !== 1 ? 's' : ''}
                           {day.p95Ms > day.thresholds.p95 && (
                             <span className="text-muted-foreground">
@@ -188,7 +188,7 @@ export function SLOViolationTimeline({ data, daily, onDayClick, onViolationClick
                       )}
                       {day.matchedRules.includes('p99') && (
                         <p className="text-destructive">
-                          ✕ p99 &gt; {day.thresholds.p99}ms — {day.p99Violations} trace
+                          p99 &gt; {day.thresholds.p99}ms — {day.p99Violations} trace
                           {day.p99Violations !== 1 ? 's' : ''}
                           {day.maxLatencyMs > day.thresholds.p99 && (
                             <span className="text-muted-foreground">
@@ -206,7 +206,7 @@ export function SLOViolationTimeline({ data, daily, onDayClick, onViolationClick
                     </div>
                   ) : (
                     <p className="pt-1 border-t border-border/50 text-nexus-emerald">
-                      ✓ dentro dos SLOs
+                      dentro dos SLOs
                     </p>
                   )}
 

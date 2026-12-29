@@ -158,7 +158,7 @@ export default function AgentExperimentsPage() {
             <SelectContent>
               {agents?.map((a) => (
                 <SelectItem key={a.id} value={a.id}>
-                  {a.avatar_emoji ?? '🤖'} {a.name}
+                  {a.avatar_emoji ?? null} {a.name}
                 </SelectItem>
               ))}
             </SelectContent>

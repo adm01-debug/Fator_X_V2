@@ -31,10 +31,10 @@ import {
 } from '@/components/ui/select';
 
 const TEST_CATEGORIES = [
-  { value: 'functional', label: '✅ Funcional' },
-  { value: 'safety', label: '🛡️ Segurança' },
-  { value: 'edge_case', label: '⚡ Edge Case' },
-  { value: 'regression', label: '🔄 Regressão' },
+  { value: 'functional', label: 'Funcional' },
+  { value: 'safety', label: 'Segurança' },
+  { value: 'edge_case', label: 'Edge Case' },
+  { value: 'regression', label: 'Regressão' },
   { value: 'performance', label: '⏱️ Performance' },
 ];
 
@@ -344,8 +344,8 @@ export function TestingModule() {
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="pending">⏳ Pendente</SelectItem>
-                          <SelectItem value="passed">✅ Aprovado</SelectItem>
-                          <SelectItem value="failed">❌ Falhou</SelectItem>
+                          <SelectItem value="passed">Aprovado</SelectItem>
+                          <SelectItem value="failed">Falhou</SelectItem>
                           <SelectItem value="skipped">⏭️ Pulado</SelectItem>
                         </SelectContent>
                       </Select>

@@ -126,7 +126,7 @@ export function NLPAnalysisDialog() {
                   (k) => (result.ner!.structured_order as Record<string, unknown>)[k],
                 ) && (
                   <div className="rounded-lg border border-border bg-card p-3">
-                    <p className="text-meta font-semibold mb-2">📦 Pedido Estruturado</p>
+                    <p className="text-meta font-semibold mb-2">Pedido Estruturado</p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-meta">
                       {Object.entries(result.ner.structured_order).map(([key, val]) =>
                         val ? (

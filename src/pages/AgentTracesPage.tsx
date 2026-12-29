@@ -227,7 +227,7 @@ export default function AgentTracesPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [agentFilter, agents, id]);
 
-  // External clears (badge ✕ in another page or this one) should pull the
+  // External clears (badge  in another page or this one) should pull the
   // local filter back to 'all' so the page reflects reality immediately.
   useEffect(() => {
     if (id) return;
