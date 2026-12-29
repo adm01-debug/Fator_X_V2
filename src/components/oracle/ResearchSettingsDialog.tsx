@@ -176,7 +176,7 @@ export function ResearchSettingsDialog({ trigger }: Props) {
                       : 'bg-secondary/40 text-muted-foreground border-border/50 hover:text-foreground'
                   }`}
                 >
-                  {d === 'quick' ? '⚡ Rápido' : d === 'standard' ? '📊 Padrão' : '🔬 Profundo'}
+                  {d === 'quick' ? 'Rápido' : d === 'standard' ? 'Padrão' : 'Profundo'}
                 </button>
               ))}
             </div>

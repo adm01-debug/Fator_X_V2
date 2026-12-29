@@ -35,7 +35,7 @@ const CATEGORIES: { key: OpenclawTemplateCategory | 'todas'; label: string }[] =
 ];
 
 function difficultyLabel(d: 1 | 2 | 3) {
-  return '⭐'.repeat(d);
+  return ''.repeat(d);
 }
 
 export default function OpenclawTemplatesPage() {

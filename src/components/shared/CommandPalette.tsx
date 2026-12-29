@@ -357,7 +357,7 @@ export function CommandPalette() {
                   keywords={[agent.persona || '', agent.model || '', agent.name]}
                 >
                   <span className="text-body-sm" aria-hidden="true">
-                    {agent.avatar_emoji || '🤖'}
+                    {agent.avatar_emoji || ''}
                   </span>
                   <span>{agent.name}</span>
                   <span className="ml-auto text-meta text-muted-foreground">{agent.model}</span>

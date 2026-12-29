@@ -193,7 +193,7 @@ export function KnowledgeHealthTab() {
                   <div className="flex-1 min-w-0">
                     <p className="text-meta font-medium text-foreground truncate">{item.name}</p>
                     <p className="text-meta text-muted-foreground">
-                      {item.type === 'knowledge_base' ? '📚 Base de Conhecimento' : '🤖 Agente'}
+                      {item.type === 'knowledge_base' ? 'Base de Conhecimento' : 'Agente'}
                       {item.docs != null && ` • ${item.docs} docs`}
                       {item.status && ` • ${item.status}`}
                     </p>

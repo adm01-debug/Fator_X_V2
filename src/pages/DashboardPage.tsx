@@ -323,7 +323,7 @@ export default function DashboardPage() {
                       >
                         <div className="flex items-center gap-5">
                           <div className="h-14 w-14 rounded-xl bg-muted/30 flex items-center justify-center text-2xl group-hover:scale-110 group-hover:rotate-6 transition-all duration-200 shadow-nexus-sm">
-                            {agent.avatar_emoji || '🤖'}
+                            {agent.avatar_emoji || ''}
                           </div>
                           <div>
                             <p className="text-title-sm font-bold text-foreground group-hover:text-primary transition-colors line-clamp-1">
