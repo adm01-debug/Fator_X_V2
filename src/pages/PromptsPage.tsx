@@ -23,6 +23,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export default function PromptsPage() {
   const navigate = useNavigate();
@@ -39,6 +40,8 @@ export default function PromptsPage() {
   const {
     data: prompts = [],
     isLoading,
+    isError,
+    error,
     refetch,
   } = useQuery({
     queryKey: ['prompt_versions'],
@@ -219,7 +222,9 @@ export default function PromptsPage() {
         </div>
 
         <TabsContent value="library" className="m-0 focus-visible:ring-0">
-          {isLoading ? (
+          {isError ? (
+            <QueryErrorState error={error} onRetry={() => refetch()} title="Não foi possível carregar os prompts" />
+          ) : isLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {[1, 2, 3, 4, 5, 6].map((i) => (
                 <div
