@@ -196,7 +196,11 @@ const CAMADA: Record<RailId, 'input' | 'output'> = {
 /** Aplica a regra do usuário à pontuação medida. */
 function decidir(regra: GuardrailRule, text: string): RailResult {
   const { score, reason } = PONTUADORES[regra.rail](text);
-  const disparou = score >= regra.threshold;
+  // `log_only` não é gate: o administrador pediu para registrar toda avaliação
+  // que chegou ao rail, para depois calibrar o threshold. Exigir que o rail
+  // dispare para registrar deixava a tela de auditoria permanentemente vazia —
+  // justamente nos casos que ainda não batem no limite.
+  const disparou = regra.action === 'log_only' || score >= regra.threshold;
   return {
     rail: regra.rail,
     layer: CAMADA[regra.rail],
@@ -292,6 +296,7 @@ serve(
 
     try {
       const interno = ehChamadaInterna(req);
+      let userId: string | null = null;
       let supabase: SupabaseClient;
       if (interno) {
         // Sem rate limit aqui: o gateway já limita por usuário, e um balde único para
@@ -301,6 +306,7 @@ serve(
         const auth = await authenticateRequest(req);
         if (auth.error) return auth.error;
         supabase = auth.supabase;
+        userId = auth.user.id ?? null;
 
         const identifier = getRateLimitIdentifier(req, auth.user.id);
         const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
@@ -354,6 +360,46 @@ serve(
       // `log_only` não escala a decisão: é o que "só registrar" significa.
       const logged = results.filter((r) => r.action === 'log_only');
       const overallAction = blocked.length > 0 ? 'block' : warnings.length > 0 ? 'warn' : 'allow';
+
+      // "Só registrar" sem registrar nada é o mesmo que não ter a regra: o
+      // administrador configura log_only e não encontra nenhum rastro depois.
+      if (logged.length > 0) {
+        try {
+          // O texto avaliado NUNCA é gravado: ele pode conter PII ou segredo,
+          // justamente o que o guardrail está classificando.
+          const wsId = agent_id
+            ? (
+                await supabase
+                  .from('agents')
+                  .select('workspace_id')
+                  .eq('id', agent_id)
+                  .maybeSingle()
+              ).data?.workspace_id ?? null
+            : null;
+          const { error: auditErr } = await supabase.from('audit_events').insert({
+            user_id: userId,
+            workspace_id: wsId,
+            event_type: 'guardrail_log_only',
+            resource_type: 'agent',
+            resource_id: agent_id ?? null,
+            action: logged[0].rail,
+            metadata: {
+              rails: logged.map((r) => ({
+                rail: r.rail,
+                layer: r.layer,
+                score: r.score,
+                threshold: r.threshold,
+                reason: r.reason,
+              })),
+              text_length: text.length,
+            },
+          });
+          if (auditErr) console.warn(`[guardrails] falha ao gravar log_only: ${auditErr.message}`);
+        } catch (e) {
+          const msg = e instanceof Error ? e.message : String(e);
+          console.warn(`[guardrails] falha ao gravar log_only: ${msg}`);
+        }
+      }
 
       return jsonResponse(req, {
         action: overallAction,
