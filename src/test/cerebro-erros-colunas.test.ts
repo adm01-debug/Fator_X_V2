@@ -21,7 +21,7 @@ vi.mock('@/integrations/supabase/externalClient', () => ({
       const q: Consulta = { table, select: '', filters: [] };
       const builder: Record<string, unknown> = {};
       for (const m of ['order', 'limit', 'maybeSingle']) builder[m] = () => builder;
-      for (const m of ['eq', 'in']) {
+      for (const m of ['eq', 'in', 'or']) {
         builder[m] = (column: string) => {
           q.filters.push(column);
           return builder;

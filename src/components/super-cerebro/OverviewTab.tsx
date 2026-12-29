@@ -37,11 +37,26 @@ export function OverviewTab() {
   const handleCompact = async () => {
     setCompacting(true);
     try {
-      await compactMemories('episodic');
-      toast.success('Memórias episódicas compactadas');
+      const r = (await compactMemories('episodic')) as {
+        success?: boolean;
+        compacted?: number;
+        summary_preview?: string;
+      };
+      // A edge responde 200 tambem quando nao compacta nada.
+      if (!r?.success) {
+        // `memory-tools` filtra por agente e este botao nao envia nenhum: nao da
+        // para afirmar que faltam memorias.
+        toast.info('Nada foi compactado: a compactaÃ§Ã£o Ã© por agente e este botÃ£o nÃ£o escolhe um.');
+        return;
+      }
+      if (!r.summary_preview) {
+        toast.error('Nada foi compactado: o resumo nÃ£o foi gerado.');
+        return;
+      }
+      toast.success(`${r.compacted} memÃ³rias episÃ³dicas compactadas`);
       queryClient.invalidateQueries({ queryKey: ['cerebro_stats'] });
     } catch (e: unknown) {
-      toast.error('Erro na compactação: ' + (e instanceof Error ? e.message : String(e)));
+      toast.error('Erro na compactaÃƒÂ§ÃƒÂ£o: ' + (e instanceof Error ? e.message : String(e)));
     } finally {
       setCompacting(false);
     }
@@ -59,7 +74,8 @@ export function OverviewTab() {
     },
   });
   const { data: health, isLoading: healthLoading, error: healthError, refetch: refetchHealth } = useQuery({
-    queryKey: ['cerebro_health'],
+    // Chave propria: `cerebro_health` e da aba Saude, que guarda outro formato no cache.
+    queryKey: ['cerebro_cobertura'],
     queryFn: getHealthScore,
   });
   const erroConsulta = statsError ?? healthError;
@@ -68,27 +84,30 @@ export function OverviewTab() {
   const isLoading = statsLoading || healthLoading;
 
   const metrics = [
-    { label: 'Agentes', value: stats?.agents ?? 0, icon: '🤖', color: 'text-primary' },
-    { label: 'Bases', value: stats?.knowledge_bases ?? 0, icon: '📚', color: 'text-nexus-emerald' },
-    { label: 'Memórias', value: stats?.memories ?? 0, icon: '💾', color: 'text-nexus-purple' },
-    { label: 'Entidades', value: stats?.entities ?? 0, icon: '🏢', color: 'text-nexus-blue' },
-    { label: 'Relações', value: stats?.relations ?? 0, icon: '🔗', color: 'text-nexus-amber' },
-    { label: 'Traces', value: stats?.traces ?? 0, icon: '📊', color: 'text-nexus-rose' },
-    { label: 'Consultas Hoje', value: stats?.today_traces ?? 0, icon: '🔍', color: 'text-nexus-teal' },
-    { label: 'Ferramentas', value: stats?.tools ?? 0, icon: '🔧', color: 'text-nexus-amber' },
+    { label: 'Agentes', value: stats?.agents ?? 0, icon: 'Ã°Å¸Â¤â€“', color: 'text-primary' },
+    { label: 'Bases', value: stats?.knowledge_bases ?? 0, icon: 'Ã°Å¸â€œÅ¡', color: 'text-nexus-emerald' },
+    { label: 'MemÃƒÂ³rias', value: stats?.memories ?? 0, icon: 'Ã°Å¸â€™Â¾', color: 'text-nexus-purple' },
+    { label: 'Entidades', value: stats?.entities ?? 0, icon: 'Ã°Å¸ÂÂ¢', color: 'text-nexus-blue' },
+    { label: 'RelaÃƒÂ§ÃƒÂµes', value: stats?.relations ?? 0, icon: 'Ã°Å¸â€â€”', color: 'text-nexus-amber' },
+    { label: 'Traces', value: stats?.traces ?? 0, icon: 'Ã°Å¸â€œÅ ', color: 'text-nexus-rose' },
+    { label: 'Consultas Hoje', value: stats?.today_traces ?? 0, icon: 'Ã°Å¸â€Â', color: 'text-nexus-teal' },
+    { label: 'Ferramentas', value: stats?.tools ?? 0, icon: 'Ã°Å¸â€Â§', color: 'text-nexus-amber' },
   ];
 
+  const semChunks = health?.score == null;
   const healthScore = health?.score ?? 0;
   const healthColor =
+    semChunks ? 'text-muted-foreground' :
     healthScore >= 80 ? 'text-nexus-emerald' :
     healthScore >= 60 ? 'text-nexus-amber' :
     healthScore >= 40 ? 'text-nexus-orange' :
     'text-destructive';
   const healthLabel =
+    semChunks ? 'Sem chunks para medir' :
     healthScore >= 80 ? 'Excelente' :
-    healthScore >= 60 ? 'Saudável' :
-    healthScore >= 40 ? 'Atenção' :
-    'Crítico';
+    healthScore >= 60 ? 'SaudÃƒÂ¡vel' :
+    healthScore >= 40 ? 'AtenÃƒÂ§ÃƒÂ£o' :
+    'CrÃƒÂ­tico';
 
   return (
     <div className="space-y-4">
@@ -121,25 +140,25 @@ export function OverviewTab() {
                     />
                   </svg>
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <span className={`text-xl font-bold ${healthColor}`}>{healthScore}</span>
+                    <span className={`text-xl font-bold ${healthColor}`}>{semChunks ? 'â€”' : healthScore}</span>
                   </div>
                 </div>
                 <div>
                   <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
-                    <Activity className="h-4 w-4 text-primary" /> Health Score
+                    <Activity className="h-4 w-4 text-primary" /> Cobertura de indexaÃ§Ã£o (%)
                   </h3>
                   <p className={`text-meta font-medium mt-0.5 ${healthColor}`}>{healthLabel}</p>
                   <p className="text-meta text-muted-foreground mt-0.5">
-                    {health?.collections ?? 0} coleções · {health?.docs ?? 0} docs · {health?.chunks ?? 0} chunks
+                    {health?.collections ?? 0} coleÃƒÂ§ÃƒÂµes Ã‚Â· {health?.docs ?? 0} docs Ã‚Â· {health?.chunks ?? 0} chunks
                   </p>
                 </div>
               </div>
               <div className="flex flex-col gap-1.5 text-right">
                 <Badge variant="outline" className="border-nexus-emerald/30 text-nexus-emerald gap-1">
-                  <TrendingUp className="h-3 w-3" /> Cérebro online
+                  <TrendingUp className="h-3 w-3" /> {stats?.knowledge_bases ?? 0} bases ativas
                 </Badge>
                 <span className="text-meta text-muted-foreground">
-                  {stats?.today_traces ?? 0} consultas nas últimas 24h
+                  {stats?.today_traces ?? 0} consultas nas ÃƒÂºltimas 24h
                 </span>
               </div>
             </div>
@@ -159,19 +178,19 @@ export function OverviewTab() {
           {/* Memory architecture */}
           <div className="nexus-card">
             <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3 flex items-center gap-2">
-              <Network className="h-4 w-4 text-primary" /> Arquitetura de Memória
+              <Network className="h-4 w-4 text-primary" /> Arquitetura de MemÃƒÂ³ria
             </h3>
             <div className="grid md:grid-cols-3 gap-3">
               {[
-                { icon: '💾', title: 'Memória Semântica', desc: 'Embeddings vetoriais de documentos e conhecimento', count: stats?.chunks ?? 0, unit: 'chunks' },
-                { icon: '🕸️', title: 'Grafo de Conhecimento', desc: 'Relações entre agentes, KBs, ferramentas e workflows', count: (stats?.agents ?? 0) + (stats?.knowledge_bases ?? 0) + (stats?.tools ?? 0) + (stats?.workflows ?? 0), unit: 'nós' },
-                { icon: '🧠', title: 'Memórias Episódicas', desc: 'Histórico de interações e eventos por agente', count: stats?.memories ?? 0, unit: 'entradas' },
+                { icon: 'Ã°Å¸â€™Â¾', title: 'MemÃƒÂ³ria SemÃƒÂ¢ntica', desc: 'Embeddings vetoriais de documentos e conhecimento', count: stats?.chunks ?? 0, unit: 'chunks' },
+                { icon: 'Ã°Å¸â€¢Â¸Ã¯Â¸Â', title: 'Grafo de Conhecimento', desc: 'RelaÃƒÂ§ÃƒÂµes entre agentes, KBs, ferramentas e workflows', count: (stats?.agents ?? 0) + (stats?.knowledge_bases ?? 0) + (stats?.tools ?? 0) + (stats?.workflows ?? 0), unit: 'nÃƒÂ³s' },
+                { icon: 'Ã°Å¸Â§Â ', title: 'MemÃƒÂ³rias EpisÃƒÂ³dicas', desc: 'HistÃƒÂ³rico de interaÃƒÂ§ÃƒÂµes e eventos por agente', count: stats?.memories ?? 0, unit: 'entradas' },
               ].map((l) => (
                 <div key={l.title} className="p-3 rounded-lg bg-secondary/30 border border-border/30">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="text-title-sm">{l.icon}</span>
                     <span className="text-meta font-semibold text-foreground">{l.title}</span>
-                    <Badge variant="outline" className="text-meta ml-auto border-nexus-emerald/30 text-nexus-emerald">Ativo</Badge>
+                    <Badge variant="outline" className="text-meta ml-auto border-nexus-emerald/30 text-nexus-emerald">{l.count > 0 ? 'Ativo' : 'Vazio'}</Badge>
                   </div>
                   <p className="text-meta text-muted-foreground mb-2">{l.desc}</p>
                   <p className="text-body-sm font-bold text-foreground">
@@ -182,17 +201,17 @@ export function OverviewTab() {
             </div>
           </div>
 
-          {/* Telemetria Neural — Real-time stream */}
+          {/* Telemetria Neural Ã¢â‚¬â€ Real-time stream */}
           <div className="nexus-card">
             <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3 flex items-center gap-2">
-              <Zap className="h-4 w-4 text-nexus-amber" /> Telemetria Neural (Memórias Recentes)
+              <Zap className="h-4 w-4 text-nexus-amber" /> Telemetria Neural (MemÃƒÂ³rias Recentes)
             </h3>
             <div className="space-y-2">
               {stats?.recent_memories && stats.recent_memories.length > 0 ? (
                 stats.recent_memories.map((m) => (
                   <div key={m.id} className="flex items-start gap-3 p-2.5 rounded-lg bg-secondary/30 border border-border/30 animate-pulse-once">
                     <div className="mt-0.5">
-                      {m.memory_type === 'semantic' ? '🧠' : m.memory_type === 'episodic' ? '📽️' : '💾'}
+                      {m.memory_type === 'semantic' ? 'Ã°Å¸Â§Â ' : m.memory_type === 'episodic' ? 'Ã°Å¸â€œÂ½Ã¯Â¸Â' : 'Ã°Å¸â€™Â¾'}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between mb-0.5">
@@ -211,18 +230,19 @@ export function OverviewTab() {
                 ))
               ) : (
                 <div className="text-center py-6 border border-dashed border-border/50 rounded-lg">
-                  <p className="text-meta text-muted-foreground italic">Aguardando novos impulsos sinápticos...</p>
+                  <p className="text-meta text-muted-foreground italic">Aguardando novos impulsos sinÃƒÂ¡pticos...</p>
                 </div>
               )}
             </div>
             <div className="mt-3 pt-3 border-t border-border/30 flex items-center justify-between">
               <div className="flex items-center gap-1.5">
-                <div className="h-1.5 w-1.5 rounded-full bg-nexus-emerald animate-pulse" />
-                <span className="text-meta text-muted-foreground">Monitoramento em tempo real ativo</span>
+                <span className="text-meta text-muted-foreground">
+                  {(stats?.recent_memories?.length ?? 0) > 0
+                    ? 'Últimos impulsos gravados'
+                    : 'Nenhuma memória gravada ainda'}
+                </span>
               </div>
-              <Badge variant="outline" className="text-[9px] border-primary/20 text-primary">
-                v10.0-PROD
-              </Badge>
+              <span className="text-meta text-muted-foreground">{stats?.memories ?? 0} no total</span>
             </div>
           </div>
 
@@ -230,7 +250,7 @@ export function OverviewTab() {
           <div className="grid md:grid-cols-2 gap-4">
             <div className="nexus-card">
               <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3 flex items-center gap-2">
-                <TrendingUp className="h-4 w-4 text-nexus-emerald" /> Insights de Operação
+                <TrendingUp className="h-4 w-4 text-nexus-emerald" /> Insights de OperaÃƒÂ§ÃƒÂ£o
               </h3>
               <div className="grid grid-cols-1 gap-2">
               {(() => {
@@ -243,7 +263,7 @@ export function OverviewTab() {
                   insights.push({ msg: `${stats?.chunks ?? 0} chunks indexados em ${stats?.knowledge_bases ?? 0} bases`, type: 'good' });
                 }
                 if ((stats?.agents ?? 0) === 0) {
-                  insights.push({ msg: 'Nenhum agente criado — comece pela página Agentes', type: 'warn' });
+                  insights.push({ msg: 'Nenhum agente criado Ã¢â‚¬â€ comece pela pÃƒÂ¡gina Agentes', type: 'warn' });
                 } else {
                   insights.push({ msg: `${stats?.agents ?? 0} agentes ativos no workspace`, type: 'good' });
                 }
@@ -269,18 +289,18 @@ export function OverviewTab() {
             
             <div className="nexus-card">
               <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3 flex items-center gap-2">
-                <Zap className="h-4 w-4 text-primary" /> Manutenção de Memória
+                <Zap className="h-4 w-4 text-primary" /> ManutenÃƒÂ§ÃƒÂ£o de MemÃƒÂ³ria
               </h3>
               <div className="space-y-3">
                 <div className="p-3 rounded-lg bg-secondary/30 border border-border/30">
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
                       <Layers className="h-4 w-4 text-nexus-purple" />
-                      <span className="text-meta font-semibold">Compactação Automática</span>
+                      <span className="text-meta font-semibold">CompactaÃƒÂ§ÃƒÂ£o AutomÃƒÂ¡tica</span>
                     </div>
-                    <Badge variant="outline" className="text-meta border-nexus-emerald/30 text-nexus-emerald">Otimizado</Badge>
+                    <Badge variant="outline" className="text-meta">{stats?.memories ? 'Sob demanda' : 'Sem memórias'}</Badge>
                   </div>
-                  <p className="text-meta text-muted-foreground mb-3">Reduza o custo de contexto fundindo memórias episódicas similares em fatos canônicos.</p>
+                  <p className="text-meta text-muted-foreground mb-3">Reduza o custo de contexto fundindo memÃƒÂ³rias episÃƒÂ³dicas similares em fatos canÃƒÂ´nicos.</p>
                   <Button 
                     size="sm" 
                     className="w-full h-8 gap-2 text-meta" 
@@ -289,7 +309,7 @@ export function OverviewTab() {
                     disabled={compacting}
                   >
                     {compacting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <GitMerge className="h-3.5 w-3.5" />}
-                    Compactar Memórias Episódicas
+                    Compactar MemÃƒÂ³rias EpisÃƒÂ³dicas
                   </Button>
                 </div>
 
@@ -301,7 +321,7 @@ export function OverviewTab() {
                     </div>
                     <Badge variant="outline" className="text-meta">Ativo</Badge>
                   </div>
-                  <p className="text-meta text-muted-foreground">O Super Cérebro esquece gradualmente informações irrelevantes para manter a precisão.</p>
+                  <p className="text-meta text-muted-foreground">O Super CÃƒÂ©rebro esquece gradualmente informaÃƒÂ§ÃƒÂµes irrelevantes para manter a precisÃƒÂ£o.</p>
                 </div>
               </div>
             </div>

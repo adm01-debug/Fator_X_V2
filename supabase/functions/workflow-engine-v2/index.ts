@@ -128,7 +128,9 @@ async function executarCrmAction(
       entity_id: entityId,
       dedupe_key: `workflow:${node.id}:${entityId}:${tipo}`,
       payload,
-      status: 'pending',
+      // A coluna e `routing_status`; com `status` o Postgrest recusa a linha
+      // inteira e o evento de automacao nunca era registrado.
+      routing_status: 'pending',
     });
     // Auditoria nao pode derrubar o fluxo de negocio.
     if (error) console.warn(`crm_events insert falhou (${tipo}): ${error.message}`);

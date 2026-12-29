@@ -12,8 +12,17 @@ import {
 } from '../_shared/mod.ts';
 import { parseBody, z } from '../_shared/validation.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import {
+  forcaDaRelacao,
+  ordenarPorRelevancia,
+  paresCoocorrentes,
+  RELACAO_COOCORRENCIA,
+  termosDaPergunta,
+  contextoEmCamadas,
+  type TrechoEmCamadas,
+} from './logica.ts';
 
-// CORS handled by _shared/cors.ts — dynamic origin whitelist
+// CORS handled by _shared/cors.ts ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â dynamic origin whitelist
 
 const VALID_ACTIONS = [
   'knowledge_graph',
@@ -26,11 +35,10 @@ const VALID_ACTIONS = [
   'entity_resolution',
   'decay_detection',
   'memory_manager',
-  'knowledge_decay',
 ] as const;
 type CerebroAction = (typeof VALID_ACTIONS)[number];
 
-// Espelha os tipos oferecidos em AutoExtractionTab.tsx: os quatro primeiros eram os únicos
+// Espelha os tipos oferecidos em AutoExtractionTab.tsx: os quatro primeiros eram os ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Âºnicos
 // aceitos e a tela mandava mais quatro, que o schema recusava com 400.
 const VALID_EXTRACT_TYPES = [
   'entities',
@@ -42,7 +50,7 @@ const VALID_EXTRACT_TYPES = [
   'tasks',
   'risks',
 ] as const;
-const VALID_CONTEXT_MODES = ['facts_only', 'rag_only', 'full', 'no_context'] as const;
+const VALID_CONTEXT_MODES = ['facts_only', 'rag_only', 'full', 'tiered', 'no_context'] as const;
 
 // Discriminated union por action: garante shape correto de cada payload.
 const AutoExtractSchema = z
@@ -63,12 +71,11 @@ const BrainSandboxSchema = z
 
 const GenericActionSchema = z
   .object({
-    // Só as acoes que de fato tem ramo abaixo. `knowledge_decay` e `decay_detection`
-    // estavam aqui e caíam no "Unknown action" — recusa na validacao e melhor que
+    // So as acoes que de fato tem ramo abaixo; recusar na validacao e melhor que
     // 400 generico depois de autenticar.
     action: z.enum(
       VALID_ACTIONS.filter(
-        (a) => a !== 'auto_extract' && a !== 'brain_sandbox' && a !== 'knowledge_decay',
+        (a) => a !== 'auto_extract' && a !== 'brain_sandbox',
       ) as unknown as [CerebroAction, ...CerebroAction[]],
     ),
   })
@@ -88,7 +95,7 @@ interface KnowledgeGraphEdge {
   target: string;
   label: string;
   type: string;
-  /** Só nas arestas de `knowledge_links`, que carregam força da relação (linha do grafo). */
+  /** SÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â³ nas arestas de `knowledge_links`, que carregam forÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§a da relaÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o (linha do grafo). */
   strength?: number | null;
 }
 
@@ -101,10 +108,10 @@ interface HealthItem {
   [key: string]: unknown;
 }
 
-/** Marcadores do BERT-NER em português, para o grafo não guardar 'PER'/'ORG' como tipo. */
+/** Marcadores do BERT-NER em portuguÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Âªs, para o grafo nÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o guardar 'PER'/'ORG' como tipo. */
 const TYPE_LABELS: Record<string, string> = {
   PER: 'Pessoa',
-  ORG: 'Organização',
+  ORG: 'OrganizaÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o',
   LOC: 'Local',
   MISC: 'Outros',
 };
@@ -116,8 +123,8 @@ interface EntidadeExtraida {
 
 /**
  * Converte o retorno do extrator (LISTA do NER, texto do LLM ou objeto por tipo) em
- * entidades graváveis no grafo. Devolve lista vazia quando o formato é inesperado:
- * melhor não gravar nada do que gravar lixo em `knowledge_entities`.
+ * entidades gravÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¡veis no grafo. Devolve lista vazia quando o formato ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â© inesperado:
+ * melhor nÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o gravar nada do que gravar lixo em `knowledge_entities`.
  */
 function entidadesDoExtrator(raw: unknown): EntidadeExtraida[] {
   const saida: EntidadeExtraida[] = [];
@@ -171,7 +178,7 @@ function entidadesDoExtrator(raw: unknown): EntidadeExtraida[] {
     return saida;
   }
 
-  // Texto livre do LLM: só extrai pares "**Tipo:** nome" / "Tipo: nome, nome".
+  // Texto livre do LLM: sÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â³ extrai pares "**Tipo:** nome" / "Tipo: nome, nome".
   if (typeof raw === 'string') {
     const linhas = raw.split(/\r?\n/);
     for (const linha of linhas) {
@@ -199,32 +206,35 @@ async function gravarEntidadesExtraidas(
   texto: string,
   extractType: string,
   bruto: unknown,
-): Promise<{ novas: number; atualizadas: number }> {
+): Promise<{ novas: number; atualizadas: number; relacoes: number }> {
   const entidades = entidadesDoExtrator(bruto).slice(0, 50);
-  if (!entidades.length) return { novas: 0, atualizadas: 0 };
+  if (!entidades.length) return { novas: 0, atualizadas: 0, relacoes: 0 };
 
-  const { data: existentes, error: erroLeitura } = await escopo(
-    supabase
+  const { data: existentes, error: erroLeitura } = await supabase
     .from('knowledge_entities')
     .select('id, name, properties')
     .in(
       'name',
       entidades.map((e) => e.name),
     )
-  );
+    // Antes o filtro de workspace era descartado nesta leitura: entidade de outro
+    // workspace com o mesmo nome era atualizada com o texto deste usuario.
+    .or(`workspace_id.eq.${workspaceId ?? ''},workspace_id.is.null`);
   if (erroLeitura) {
     console.error('knowledge_entities: leitura falhou', erroLeitura.message);
-    return { novas: 0, atualizadas: 0 };
+    return { novas: 0, atualizadas: 0, relacoes: 0 };
   }
 
   const porNome = new Map((existentes ?? []).map((e) => [String(e.name).toLowerCase(), e]));
   const agora = new Date().toISOString();
   let novas = 0;
   let atualizadas = 0;
+  const idPorNome = new Map<string, string>();
 
   for (const e of entidades) {
     const atual = porNome.get(e.name.toLowerCase());
     if (atual) {
+      idPorNome.set(e.name, atual.id);
       const props = (atual.properties ?? {}) as Record<string, unknown>;
       const mencoes = Number(props.mencoes ?? 1) + 1;
       const { error } = await supabase
@@ -239,20 +249,96 @@ async function gravarEntidadesExtraidas(
       else atualizadas += 1;
       continue;
     }
-    const { error } = await supabase.from('knowledge_entities').insert({
-      name: e.name,
-      entity_type: e.entity_type,
-      properties: { mencoes: 1, ultima_extracao: extractType, origem_texto: texto.slice(0, 280) },
+    const { data: criada, error } = await supabase
+      .from('knowledge_entities')
+      .insert({
+        name: e.name,
+        entity_type: e.entity_type,
+        properties: { mencoes: 1, ultima_extracao: extractType, origem_texto: texto.slice(0, 280) },
+        metadata: { fonte: 'auto_extract' },
+        user_id: userId,
+        workspace_id: workspaceId,
+        last_seen_at: agora,
+        updated_at: agora,
+      })
+      .select('id')
+      .single();
+    if (error) console.error('knowledge_entities: insert falhou', error.message);
+    else {
+      novas += 1;
+      idPorNome.set(e.name, criada.id);
+    }
+  }
+  const relacoes = await gravarRelacoes(supabase, userId, workspaceId, texto, idPorNome);
+  return { novas, atualizadas, relacoes };
+}
+
+/** Liga no grafo as entidades citadas na mesma frase; reforca a relacao que ja existe. */
+async function gravarRelacoes(
+  supabase: SupaClient,
+  userId: string,
+  workspaceId: string | null,
+  texto: string,
+  idPorNome: Map<string, string>,
+): Promise<number> {
+  const pares = paresCoocorrentes(texto, [...idPorNome.keys()]);
+  if (!pares.length) return 0;
+
+  const ids = [...idPorNome.values()];
+  const { data: existentes, error: erroLeitura } = await supabase
+    .from('knowledge_relations')
+    .select('id, source_id, target_id, properties')
+    .eq('relation_type', RELACAO_COOCORRENCIA)
+    .in('source_id', ids)
+    .in('target_id', ids);
+  if (erroLeitura) {
+    console.error('knowledge_relations: leitura falhou', erroLeitura.message);
+    return 0;
+  }
+  const porPar = new Map(
+    (existentes ?? []).map((r) => [[r.source_id, r.target_id].sort().join('|'), r]),
+  );
+
+  const agora = new Date().toISOString();
+  let gravadas = 0;
+  const novas: Record<string, unknown>[] = [];
+
+  for (const par of pares) {
+    const [source, target] = [idPorNome.get(par.a)!, idPorNome.get(par.b)!].sort();
+    const atual = porPar.get(`${source}|${target}`);
+    if (atual) {
+      const props = (atual.properties ?? {}) as Record<string, unknown>;
+      const mencoes = Number(props.mencoes ?? 1) + par.frases;
+      const { error } = await supabase
+        .from('knowledge_relations')
+        .update({
+          strength: forcaDaRelacao(mencoes),
+          properties: { ...props, mencoes },
+          updated_at: agora,
+        })
+        .eq('id', atual.id);
+      if (error) console.error('knowledge_relations: update falhou', error.message);
+      else gravadas += 1;
+      continue;
+    }
+    novas.push({
+      source_id: source,
+      target_id: target,
+      relation_type: RELACAO_COOCORRENCIA,
+      strength: forcaDaRelacao(par.frases),
+      properties: { mencoes: par.frases, origem_texto: par.trecho },
       metadata: { fonte: 'auto_extract' },
       user_id: userId,
       workspace_id: workspaceId,
-      last_seen_at: agora,
-      updated_at: agora,
     });
-    if (error) console.error('knowledge_entities: insert falhou', error.message);
-    else novas += 1;
   }
-  return { novas, atualizadas };
+
+  if (novas.length) {
+    const { error } = await supabase.from('knowledge_relations').insert(novas);
+    if (error) console.error('knowledge_relations: insert falhou', error.message);
+    else gravadas += novas.length;
+  }
+  return gravadas;
 }
 
 serve(
@@ -301,12 +387,15 @@ serve(
         if (proprio?.workspace_id) workspaceId = proprio.workspace_id;
       }
       if (!workspaceId) {
+        // Mesma ordem de `resolveWorkspaceId` no front: a filiacao mais antiga.
         const { data: filiacao } = await supabase
           .from('workspace_members')
           .select('workspace_id')
           .eq('user_id', user.id)
+          .order('invited_at', { ascending: true, nullsFirst: true })
+          .order('id', { ascending: true })
           .limit(1)
-          .single();
+          .maybeSingle();
         workspaceId = filiacao?.workspace_id ?? null;
       }
 
@@ -318,7 +407,7 @@ serve(
         return consulta;
       };
 
-      // ═══ ACTION: knowledge_graph ═══
+      // ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â ACTION: knowledge_graph ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â
       if (action === 'knowledge_graph') {
         const nodes: KnowledgeGraphNode[] = [];
         const edges: KnowledgeGraphEdge[] = [];
@@ -412,7 +501,7 @@ serve(
         });
       }
 
-      // ═══ ACTION: knowledge_health ═══
+      // ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â ACTION: knowledge_health ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â
       if (action === 'knowledge_health') {
         const now = new Date();
         const items: HealthItem[] = [];
@@ -499,7 +588,7 @@ serve(
 
         const staleItems = items.filter((i) => i.freshness === 'stale');
         if (staleItems.length > 0)
-          gaps.push(`${staleItems.length} itens desatualizados (>14 dias sem mudança)`);
+          gaps.push(`${staleItems.length} itens desatualizados (>14 dias sem mudanÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§a)`);
 
         return new Response(
           JSON.stringify({
@@ -521,7 +610,7 @@ serve(
         );
       }
 
-      // ═══ ACTION: auto_extract ═══
+      // ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â ACTION: auto_extract ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â
       if (action === 'auto_extract') {
         const text = body.text as string;
         const extract_type = (body.extract_type as string) || 'entities';
@@ -545,7 +634,7 @@ serve(
                 const grouped: Record<string, Set<string>> = {};
                 const typeLabels: Record<string, string> = {
                   PER: 'Pessoa',
-                  ORG: 'Organização',
+                  ORG: 'OrganizaÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o',
                   LOC: 'Local',
                   MISC: 'Outros',
                 };
@@ -568,7 +657,7 @@ serve(
                 const gravacao = await gravarEntidadesExtraidas(
                   supabase,
                   user.id,
-                  _workspaceId ?? null,
+                  workspaceId ?? null,
                   text,
                   extract_type,
                   confiaveis,
@@ -601,16 +690,16 @@ serve(
           entities:
             'Extraia todas as entidades (pessoas, empresas, produtos, locais) do texto. Retorne em formato de lista com tipo e nome.',
           facts:
-            'Extraia todos os fatos e informações concretas do texto. Retorne como lista de afirmações objetivas.',
+            'Extraia todos os fatos e informaÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Âµes concretas do texto. Retorne como lista de afirmaÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Âµes objetivas.',
           rules:
-            'Extraia todas as regras de negócio, políticas e procedimentos do texto. Retorne como lista de regras claras.',
+            'Extraia todas as regras de negÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â³cio, polÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â­ticas e procedimentos do texto. Retorne como lista de regras claras.',
           contacts:
-            'Extraia todos os contatos (telefones, emails, endereços, nomes) do texto. Retorne de forma estruturada.',
+            'Extraia todos os contatos (telefones, emails, endereÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§os, nomes) do texto. Retorne de forma estruturada.',
           dates: 'Extraia todas as datas e prazos do texto, com o que cada um se refere.',
           monetary:
-            'Extraia todos os valores monetários do texto, com a que despesa ou receita se referem.',
+            'Extraia todos os valores monetÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¡rios do texto, com a que despesa ou receita se referem.',
           tasks:
-            'Extraia todas as tarefas e ações do texto, com responsável e prazo quando houver.',
+            'Extraia todas as tarefas e aÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Âµes do texto, com responsÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¡vel e prazo quando houver.',
           risks:
             'Extraia todos os riscos, bloqueios e impedimentos do texto, com o impacto de cada um.',
         };
@@ -627,10 +716,12 @@ serve(
           },
           body: JSON.stringify({
             model: 'google/gemini-2.5-flash',
+            // Sem isto o gateway cobra o consumo de outra filiacao, nao a escolhida na tela.
+            ...(workspaceId && { workspace_id: workspaceId }),
             messages: [
               {
                 role: 'system',
-                content: `Você é um especialista em extração de informações. ${prompt}`,
+                content: `VocÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Âª ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â© um especialista em extraÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o de informaÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Âµes. ${prompt}`,
               },
               { role: 'user', content: text },
             ],
@@ -638,11 +729,19 @@ serve(
             max_tokens: 2000,
           }),
         });
-        const result = await resp.json();
+        const result = await resp.json().catch(() => ({}));
+        // Falha do LLM nao pode voltar como 200 com o texto do erro no lugar da extracao.
+        if (!resp.ok || result.error) {
+          console.error('auto_extract: llm-gateway falhou', resp.status, result.error);
+          return new Response(JSON.stringify({ error: 'Falha ao consultar o modelo' }), {
+            status: resp.ok ? 502 : resp.status,
+            headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+          });
+        }
         const gravacao = await gravarEntidadesExtraidas(
           supabase,
           user.id,
-          _workspaceId ?? null,
+          workspaceId ?? null,
           text,
           extract_type,
           result.content ?? null,
@@ -650,7 +749,7 @@ serve(
 
         return new Response(
           JSON.stringify({
-            extracted: result.content || result.error,
+            extracted: result.content,
             type: extract_type,
             method: 'llm',
             model: 'google/gemini-2.5-flash',
@@ -662,7 +761,7 @@ serve(
         );
       }
 
-      // ═══ ACTION: expert_discovery ═══
+      // ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â ACTION: expert_discovery ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â
       if (action === 'expert_discovery') {
         interface Expert {
           id: string;
@@ -686,7 +785,7 @@ serve(
           if ((config.rag_knowledge_bases as unknown[])?.length) domains.push('RAG');
           if ((config.tools as unknown[])?.length)
             domains.push(`${(config.tools as unknown[]).length} ferramentas`);
-          if ((config.memory_types as unknown[])?.length) domains.push('Memória avançada');
+          if ((config.memory_types as unknown[])?.length) domains.push('MemÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â³ria avanÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ada');
 
           experts.push({
             id: a.id,
@@ -708,7 +807,7 @@ serve(
           experts.push({
             id: m.id,
             name: m.name || m.email?.split('@')[0] || 'Membro',
-            emoji: '👤',
+            emoji: 'ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã‹Å“Ãƒâ€šÃ‚Â¤',
             type: 'human',
             role: m.role,
             domains: [m.role || 'editor'],
@@ -720,7 +819,7 @@ serve(
         });
       }
 
-      // ═══ ACTION: brain_sandbox ═══
+      // ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â ACTION: brain_sandbox ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â
       if (action === 'brain_sandbox') {
         const query = body.query as string;
         const context_mode = (body.context_mode as string) || 'full';
@@ -743,30 +842,37 @@ serve(
           );
         }
 
-        if (context_mode === 'rag_only' || context_mode === 'full') {
-          const { data: chunks } = await escopo(
-            supabase
-            .from('chunks')
-            .select('content')
-            .eq('embedding_status', 'done')
-            .limit(10)
-          );
-          if (chunks?.length) {
-            contextParts.push(
-              'RAG:\n' +
-                chunks
-                  .map((c: { content: string }) => c.content)
-                  .join('\n---\n')
-                  .substring(0, 2000),
-            );
+        if (context_mode === 'rag_only' || context_mode === 'full' || context_mode === 'tiered') {
+          // Busca textual pelos termos da pergunta. Antes vinham os 10 primeiros
+          // trechos que o banco devolvesse, sem relacao nenhuma com o que foi perguntado.
+          const termos = termosDaPergunta(query);
+          let chunks: TrechoEmCamadas[] = [];
+          if (termos.length) {
+            const { data, error: erroBusca } = await escopo(
+              supabase
+                .from('chunks')
+                .select('content, l0_abstract, l1_overview')
+                .eq('embedding_status', 'done'),
+            )
+              .textSearch('bm25_tsvector', termos.join(' | '), { config: 'portuguese' })
+              .limit(50);
+            if (erroBusca) throw erroBusca;
+            chunks = ordenarPorRelevancia(data ?? [], termos).slice(0, 10);
           }
+          contextParts.push(
+            chunks.length && context_mode === 'tiered'
+              ? contextoEmCamadas(chunks)
+              : chunks.length
+                ? 'RAG:\n' + chunks.map((c) => c.content).join('\n---\n').substring(0, 2000)
+                : 'RAG: nenhum trecho da base corresponde a pergunta.',
+          );
         }
 
         if (context_mode === 'no_context') {
           contextParts = ['Sem contexto adicional. Responda apenas com seu conhecimento geral.'];
         }
 
-        const systemPrompt = `Você é o Super Cérebro (modo sandbox). Contexto disponível:\n${contextParts.join('\n\n')}\n\nResponda a pergunta do usuário.`;
+        const systemPrompt = `VocÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Âª ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â© o Super CÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â©rebro (modo sandbox). Contexto disponÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â­vel:\n${contextParts.join('\n\n')}\n\nResponda a pergunta do usuÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¡rio.`;
 
         const gatewayUrl = `${supabaseUrl}/functions/v1/llm-gateway`;
         const resp = await fetchWithTimeout(gatewayUrl, {
@@ -778,6 +884,8 @@ serve(
           },
           body: JSON.stringify({
             model: 'google/gemini-2.5-flash',
+            // Sem isto o gateway cobra o consumo de outra filiacao, nao a escolhida na tela.
+            ...(workspaceId && { workspace_id: workspaceId }),
             messages: [
               { role: 'system', content: systemPrompt },
               { role: 'user', content: query },
@@ -789,11 +897,19 @@ serve(
             workspace_id: workspaceId,
           }),
         });
-        const result = await resp.json();
+        const result = await resp.json().catch(() => ({}));
+        // Falha do LLM nao pode voltar como 200 com o texto do erro no lugar da resposta.
+        if (!resp.ok || result.error) {
+          console.error('brain_sandbox: llm-gateway falhou', resp.status, result.error);
+          return new Response(JSON.stringify({ error: 'Falha ao consultar o modelo' }), {
+            status: resp.ok ? 502 : resp.status,
+            headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+          });
+        }
 
         return new Response(
           JSON.stringify({
-            response: result.content || result.error,
+            response: result.content,
             context_mode,
             context_size: contextParts.join('').length,
             tokens: result.tokens,
@@ -803,7 +919,7 @@ serve(
         );
       }
 
-      // ═══ ACTION: temporal_events ═══
+      // ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â ACTION: temporal_events ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â
       if (action === 'temporal_graph') {
         const { data: events } = await escopo(
           supabase
@@ -841,7 +957,7 @@ serve(
         );
       }
 
-      // ═══ ACTION: entity_resolution ═══
+      // ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â ACTION: entity_resolution ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â
       if (action === 'entity_resolution') {
         const { data: entities } = await escopo(
           supabase
@@ -878,7 +994,7 @@ serve(
         );
       }
 
-      // ═══ ACTION: decay_detection ═══
+      // ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â ACTION: decay_detection ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â
       if (action === 'decay_detection') {
         const { data: memories } = await escopo(
           supabase
@@ -921,7 +1037,7 @@ serve(
         });
       }
 
-      // ═══ ACTION: memory_manager ═══
+      // ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â ACTION: memory_manager ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â
       if (action === 'memory_manager') {
         const { data: memories } = await escopo(
           supabase
@@ -942,7 +1058,7 @@ serve(
         });
       }
 
-      // ═══ ACTION: stats ═══
+      // ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â ACTION: stats ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â
       if (action === 'stats') {
         const [agents, kbs, chunks, traces, memories, tools, workflows, entities, relations] =
           await Promise.all([
@@ -956,6 +1072,20 @@ serve(
             escopo(supabase.from('knowledge_entities').select('id', { count: 'exact', head: true })),
             escopo(supabase.from('knowledge_relations').select('id', { count: 'exact', head: true })),
           ]);
+
+        // Contagem que falhou nao pode aparecer como zero na visao geral.
+        const falha = [
+          agents,
+          kbs,
+          chunks,
+          traces,
+          memories,
+          tools,
+          workflows,
+          entities,
+          relations,
+        ].find((r) => r.error)?.error;
+        if (falha) throw falha;
 
         const yesterday = new Date(Date.now() - 86400000).toISOString();
         const { count: todayTraces } = await escopo(

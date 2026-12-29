@@ -1,5 +1,6 @@
 import type { AgentConfig, AgentPersona, LLMModel, ReasoningPattern, AgentLifecycleStage } from '@/types/agentTypes';
 import { DEFAULT_AGENT } from '@/data/agentBuilderData';
+import { modeloCanonico } from '@/lib/llmModel';
 import type { Json } from '@/integrations/supabase/types';
 
 export function agentToDbRow(agent: AgentConfig, userId: string) {
@@ -30,7 +31,9 @@ export function dbRowToAgent(row: Record<string, unknown>): AgentConfig {
     name: row.name as string,
     mission: (row.mission as string) || '',
     persona: ((row.persona as string) || 'assistant') as AgentPersona,
-    model: ((row.model as string) || 'claude-sonnet-4.6') as LLMModel,
+    // Id de API salvo por template nao casa com o seletor: canonicaliza na leitura.
+    model: (modeloCanonico((config.model as string) || (row.model as string)) ||
+      DEFAULT_AGENT.model) as LLMModel,
     avatar_emoji: (row.avatar_emoji as string) || '🤖',
     reasoning: ((row.reasoning as string) || 'react') as ReasoningPattern,
     status: ((row.status as string) || 'draft') as AgentLifecycleStage,

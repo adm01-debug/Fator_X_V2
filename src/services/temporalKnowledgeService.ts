@@ -210,7 +210,9 @@ export async function listRecentMemoryEvents(limit = 50) {
 
   if (error) {
     logger.error('listRecentMemoryEvents failed', { error: error.message });
-    return [];
+    // Devolver [] faz a tela anunciar "Sem eventos recentes" quando na verdade
+    // a leitura falhou — dado falso vendido como estado real.
+    throw new Error(error.message);
   }
   return data ?? [];
 }
