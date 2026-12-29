@@ -75,8 +75,16 @@ export function EvalsModule() {
           🧪 Avaliação de Qualidade
         </h2>
         <p className="text-body-sm text-muted-foreground mt-1">
-          Crie datasets de teste e meça accuracy, latência e custo do seu agente automaticamente.
+          {agentId
+            ? 'Crie datasets de teste e meça accuracy, latência e custo do seu agente automaticamente.'
+            : 'Datasets sem agente (compartilhados). Abra a avaliação por um agente para executar as runs.'}
         </p>
+        {!agentId && (
+          <p className="text-body-sm text-muted-foreground mt-2">
+            Nenhum agente selecionado: as runs precisam de um agente para medir. Abra /builder/&lt;id-do-agente&gt;
+            para criar datasets e rodar a avaliação.
+          </p>
+        )}
       </div>
 
       <Tabs defaultValue="datasets">
@@ -89,7 +97,7 @@ export function EvalsModule() {
           <div className="flex justify-end">
             <Dialog open={openCreate} onOpenChange={setOpenCreate}>
               <DialogTrigger asChild>
-                <Button>
+                <Button disabled={!agentId}>
                   <Plus className="h-4 w-4 mr-2" /> Novo Dataset
                 </Button>
               </DialogTrigger>

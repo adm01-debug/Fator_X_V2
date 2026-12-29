@@ -4,7 +4,14 @@ import { DEFAULT_AGENT, TABS } from '@/data/agentBuilderData';
 import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { audit } from '@/lib/auditService';
-import { agentToDbRow, dbRowToAgent, generateChangeSummary } from './agentBuilderHelpers';
+import {
+  agentToDbRow,
+  dbRowToAgent,
+  generateChangeSummary,
+  agentDraftKey,
+  agentFromDraft,
+  type AgentDraftStored,
+} from './agentBuilderHelpers';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
 import { getWorkspaceId } from '@/lib/agentService';
@@ -139,8 +146,21 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
       .maybeSingle();
 
     if (!error && data) {
-      const agent = dbRowToAgent(data);
-      set({ agent, isDirty: false, isLoading: false });
+      let agent = dbRowToAgent(data);
+      let isDirty = false;
+      // "Duplicar como rascunho" da tela de versoes grava aqui: sem isto o botao
+      // anunciava "conteudo carregado no Builder" e o Builder abria o banco.
+      try {
+        const bruto = window.sessionStorage.getItem(agentDraftKey(id));
+        if (bruto) {
+          window.sessionStorage.removeItem(agentDraftKey(id));
+          agent = agentFromDraft(agent, JSON.parse(bruto) as AgentDraftStored);
+          isDirty = true;
+        }
+      } catch (erro) {
+        logger.warn('[agentBuilder] rascunho de versao ilegivel, ignorado', { erro });
+      }
+      set({ agent, isDirty, isLoading: false });
     } else {
       set({ isLoading: false });
     }

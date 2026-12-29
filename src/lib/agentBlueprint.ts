@@ -230,14 +230,16 @@ export async function documentarFluxo(fluxo: FluxoParaDocumentar): Promise<{
     null,
     2,
   );
-  let resposta: { content: string };
   try {
-    resposta = await perguntarAoModelo({
+    const resposta = await perguntarAoModelo({
       prompt: `Grafo do workflow:\n${bruto}`,
       system: INSTRUCAO_DOCUMENTACAO,
       temperature: 0.3,
       max_tokens: 900,
     });
+    const documentacao = textoDoModelo(resposta.content);
+    if (!documentacao) throw new Error('O modelo devolveu uma documentação vazia.');
+    return { documentacao, pelaIa: true };
   } catch (erro) {
     return {
       documentacao: documentacaoDoGrafo(fluxo),
@@ -245,13 +247,6 @@ export async function documentarFluxo(fluxo: FluxoParaDocumentar): Promise<{
       motivoQueda: erro instanceof Error ? erro.message : 'Falha ao consultar o modelo.',
     };
   }
-  const documentacao = textoDoModelo(resposta.content);
-  if (documentacao) return { documentacao, pelaIa: true };
-  return {
-    documentacao: documentacaoDoGrafo(fluxo),
-    pelaIa: false,
-    motivoQueda: 'O modelo devolveu uma documentação vazia.',
-  };
 }
 
 /** JSON `{"documentacao": "..."}` ou markdown puro — os dois servem. */

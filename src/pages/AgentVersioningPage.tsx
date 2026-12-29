@@ -36,6 +36,8 @@ import {
 import { loadTimelinePrefs, saveTimelinePrefs } from '@/components/agents/versioning/timelinePrefs';
 import { RunFilter } from '@/components/agents/versioning/RunFilter';
 import { FilteredEmptyState } from '@/components/agents/versioning/FilteredEmptyState';
+import { agentDraftKey, type AgentDraftStored } from '@/stores/agentBuilderHelpers';
+import { logger } from '@/lib/logger';
 
 export default function AgentVersioningPage() {
   const { id, versionId: pathVersionId } = useParams();
@@ -377,20 +379,22 @@ export default function AgentVersioningPage() {
   const handleDuplicateAsDraft = (v: AgentVersion) => {
     try {
       sessionStorage.setItem(
-        `agent-draft:${id}`,
+        agentDraftKey(id!),
         JSON.stringify({
-          model: v.model,
-          persona: v.persona,
-          mission: v.mission,
-          config: v.config,
+          model: v.model ?? undefined,
+          persona: v.persona ?? undefined,
+          mission: v.mission ?? undefined,
+          config: v.config ?? undefined,
           from_version: v.version,
-        }),
+        } satisfies AgentDraftStored),
       );
     } catch (err) {
       // sessionStorage can fail in private mode — non-fatal
-      void err;
+      logger.warn('[versões] rascunho não pôde ser guardado; o Builder abre o conteúdo do banco', { err });
+      toast.error(`Não foi possível abrir v${v.version} no Builder (armazenamento do navegador indisponível).`);
+      return;
     }
-    toast.success(`Conteúdo de v${v.version} carregado no Builder`);
+    toast.success(`Conteúdo de v${v.version} carregado no Builder — ainda não salvo`);
     navigate(`/builder/${id}`);
   };
 

@@ -139,3 +139,44 @@ export function generateChangeSummary(oldAgent: AgentConfig, newAgent: AgentConf
   
   return changes.join(', ');
 }
+
+/**
+ * Chave/schema do "Duplicar como rascunho" da tela de versoes.
+ *
+ * A pagina gravava `agent-draft:<id>` no `sessionStorage` e mandava o usuario
+ * para o Builder — que nunca lia a chave. O botao anunciava "conteudo carregado"
+ * e nada era carregado. Agora o formato e explicito e o Builder o consome.
+ */
+export const AGENT_DRAFT_PREFIX = 'agent-draft:';
+
+export interface AgentDraftStored {
+  model?: string;
+  persona?: string;
+  mission?: string;
+  config?: Record<string, unknown>;
+  from_version?: number;
+}
+
+export function agentDraftKey(agentId: string): string {
+  return `${AGENT_DRAFT_PREFIX}${agentId}`;
+}
+
+/**
+ * Aplica o rascunho guardado sobre o agente carregado do banco.
+ *
+ * O `id`/`version`/`created_at` do agente **nunca** vem do rascunho: duplicar
+ * nao pode trocar a identidade da linha que esta em edicao.
+ */
+export function agentFromDraft(base: AgentConfig, rascunho: AgentDraftStored): AgentConfig {
+  const config = (rascunho.config ?? {}) as Record<string, unknown>;
+  return {
+    ...base,
+    ...config,
+    id: base.id,
+    version: base.version,
+    created_at: base.created_at,
+    model: (rascunho.model || base.model) as LLMModel,
+    persona: (rascunho.persona || base.persona) as AgentPersona,
+    mission: rascunho.mission || base.mission,
+  };
+}

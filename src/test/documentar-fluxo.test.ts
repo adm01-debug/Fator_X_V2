@@ -40,7 +40,7 @@ describe('documentarFluxo', () => {
   });
 
   it('cai para o grafo quando o modelo falha e diz o motivo', async () => {
-    perguntarAoModelo.mockRejectedValue(new Error('429 limite'));
+    perguntarAoModelo.mockRejectedValueOnce(new Error('429 limite'));
     const r = await documentarFluxo(grafo);
     expect(r.pelaIa).toBe(false);
     expect(r.motivoQueda).toBe('429 limite');
