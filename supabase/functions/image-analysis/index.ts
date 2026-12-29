@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { fetchWithTimeout } from "../_shared/retry.ts";
+import { fetchPublic, UrlGuardError } from "../_shared/urlGuard.ts";
 import {
   getCorsHeaders,
   handleCorsPreflight, jsonResponse, errorResponse,
@@ -8,6 +9,26 @@ import {
   parseBody, z,
 } from "../_shared/mod.ts";
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+
+/**
+ * Descobre o MIME pelos bytes. Rotulo fixo `image/jpeg` fazia HEIC/AVIF/PNG
+ * chegarem ao modelo com tipo errado e a analise falhava sem explicar.
+ */
+function detectImageMime(bytes: Uint8Array, declared?: string): string {
+  const at = (i: number) => bytes[i] ?? 0;
+  if (bytes.length >= 12 && at(0) === 0x89 && at(1) === 0x50 && at(2) === 0x4e && at(3) === 0x47) return 'image/png';
+  if (bytes.length >= 3 && at(0) === 0xff && at(1) === 0xd8 && at(2) === 0xff) return 'image/jpeg';
+  if (bytes.length >= 6 && at(0) === 0x47 && at(1) === 0x49 && at(2) === 0x46) return 'image/gif';
+  if (bytes.length >= 12 && at(0) === 0x52 && at(1) === 0x49 && at(2) === 0x46 && at(3) === 0x46 &&
+      at(8) === 0x57 && at(9) === 0x45 && at(10) === 0x42 && at(11) === 0x50) return 'image/webp';
+  // HEIC/HEIF/AVIF: caixa `ftyp` no byte 4
+  if (bytes.length >= 12 && at(4) === 0x66 && at(5) === 0x74 && at(6) === 0x79 && at(7) === 0x70) {
+    if (at(8) === 0x61 && at(9) === 0x76 && at(10) === 0x69 && at(11) === 0x66) return 'image/avif';
+    return 'image/heic';
+  }
+  if (declared && /^image\//i.test(declared)) return declared;
+  return 'image/jpeg';
+}
 
 const ImageInput = z.object({
   action: z.enum(['analyze', 'classify', 'nsfw_check', 'mockup', 'compare']).default('analyze'),
@@ -65,7 +86,17 @@ serve(handlerComTelemetria('image-analysis', async (req) => {
       imageBytes = new Uint8Array(raw.length);
       for (let i = 0; i < raw.length; i++) imageBytes[i] = raw.charCodeAt(i);
     } else if (image_url) {
-      const resp = await fetchWithTimeout(image_url);
+      // A URL vem do usuario: so destino publico, com teto de tamanho.
+      let resp: Response;
+      try {
+        resp = await fetchPublic(image_url, { maxBytes: 10 * 1024 * 1024 });
+      } catch (err) {
+        if (err instanceof UrlGuardError) {
+          const status = err.code === 'too_large' ? 413 : 400;
+          return errorResponse(req, `URL de imagem recusada: ${err.message}`, status);
+        }
+        return errorResponse(req, 'Falha ao baixar a imagem', 400);
+      }
       if (!resp.ok) return errorResponse(req, `Failed to fetch image`, 400);
       imageBytes = new Uint8Array(await resp.arrayBuffer());
     } else {
@@ -114,7 +145,7 @@ serve(handlerComTelemetria('image-analysis', async (req) => {
             model: 'ibm-granite/granite-vision-3.3-2b',
             messages: [{ role: 'user', content: [
               { type: 'text', text: visionPrompt(prompt, categories) },
-              { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${image_base64 || btoa(String.fromCharCode(...imageBytes))}` } },
+              { type: 'image_url', image_url: { url: `data:${detectImageMime(imageBytes)};base64,${image_base64 || btoa(Array.from(imageBytes, (b) => String.fromCharCode(b)).join(''))}` } },
             ]}],
             max_tokens: 2048,
           }),

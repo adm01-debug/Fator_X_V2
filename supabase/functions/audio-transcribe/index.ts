@@ -7,6 +7,7 @@ import {
   parseBody, z,
 } from "../_shared/mod.ts";
 import { withRetry } from "../_shared/retry.ts";
+import { fetchPublic, UrlGuardError } from "../_shared/urlGuard.ts";
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const WHISPER_MODEL = 'openai/whisper-large-v3-turbo';
@@ -48,7 +49,17 @@ serve(handlerComTelemetria('audio-transcribe', async (req) => {
       audioBytes = new Uint8Array(raw.length);
       for (let i = 0; i < raw.length; i++) audioBytes[i] = raw.charCodeAt(i);
     } else if (audio_url) {
-      const resp = await fetch(audio_url);
+      // A URL vem do usuario: so destino publico, com teto de tamanho.
+      let resp: Response;
+      try {
+        resp = await fetchPublic(audio_url, { maxBytes: 25 * 1024 * 1024 });
+      } catch (err) {
+        if (err instanceof UrlGuardError) {
+          const status = err.code === 'too_large' ? 413 : 400;
+          return errorResponse(req, `URL de audio recusada: ${err.message}`, status);
+        }
+        return errorResponse(req, 'Falha ao baixar o audio', 400);
+      }
       if (!resp.ok) return errorResponse(req, `Failed to fetch audio: ${resp.status}`, 400);
       audioBytes = new Uint8Array(await resp.arrayBuffer());
     } else {

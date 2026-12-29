@@ -134,11 +134,13 @@ export default function SkillbookAuditPage() {
   }, [learned, installed, impactQuery.data]);
 
   const isLoading = learnedQuery.isLoading || installedQuery.isLoading || impactQuery.isLoading;
-  const falha = learnedQuery.error ?? installedQuery.error ?? impactQuery.error;
+  const falha =
+    learnedQuery.error ?? installedQuery.error ?? impactQuery.error ?? timelineQuery.error;
   const recarregar = () => {
     void learnedQuery.refetch();
     void installedQuery.refetch();
     void impactQuery.refetch();
+    void timelineQuery.refetch();
   };
 
   const handleExportLearned = () => {
@@ -251,7 +253,10 @@ export default function SkillbookAuditPage() {
         </div>
       </div>
 
-      {/* KPIs */}
+      {/* KPIs — falha de consulta nao vira KPI zerado */}
+      {falha ? (
+        <QueryErrorState error={falha} onRetry={recarregar} title="Não foi possível carregar a auditoria" />
+      ) : (
       <div className="grid gap-4 grid-cols-2 md:grid-cols-4 lg:grid-cols-5">
         <KpiCard
           icon={Brain}
@@ -290,6 +295,7 @@ export default function SkillbookAuditPage() {
           className="col-span-2 md:col-span-1"
         />
       </div>
+      )}
 
       {/* Evolução da confiança */}
       <Card>
@@ -302,9 +308,7 @@ export default function SkillbookAuditPage() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          {(learnedQuery.isError || installedQuery.isError || impactQuery.isError) ? (
-            <QueryErrorState error={falha} onRetry={recarregar} title="Não foi possível carregar a auditoria" />
-         ) : isLoading ? (
+          {isLoading ? (
             <Skeleton className="h-64 w-full" />
           ) : confidenceSeries.length === 0 ? (
             <EmptyState
