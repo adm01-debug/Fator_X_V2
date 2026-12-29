@@ -213,11 +213,11 @@ export function DataHubIdentityResolutionTab() {
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
           <div className="text-center py-3">
             <p className="text-meta text-muted-foreground tracking-wider">Matches</p>
-            <p className="text-xl font-bold text-primary mt-1">{result.total_matches}</p>
+            <p className="text-title font-bold text-primary mt-1">{result.total_matches}</p>
           </div>
           <div className="text-center py-3">
             <p className="text-meta text-muted-foreground tracking-wider">Bancos</p>
-            <p className="text-xl font-bold text-nexus-emerald mt-1">
+            <p className="text-title font-bold text-nexus-emerald mt-1">
               {Object.keys(groupedByDb).length}/{result.databases_searched}
             </p>
           </div>
@@ -252,7 +252,7 @@ export function DataHubIdentityResolutionTab() {
                 <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border/30">
                   <Database className="h-4 w-4" style={{ color: dbCfg.color }} />
                   <p className="text-meta font-semibold">{dbCfg.label}</p>
-                  <code className="text-[9px] text-muted-foreground font-mono">{db}</code>
+                  <code className="text-meta text-muted-foreground font-mono">{db}</code>
                   <Badge variant="outline" className="ml-auto text-meta">
                     {matches.length} match(es)
                   </Badge>
@@ -272,7 +272,7 @@ export function DataHubIdentityResolutionTab() {
                         </div>
                         <Badge
                           variant="outline"
-                          className="text-[9px] shrink-0"
+                          className="text-meta shrink-0"
                           style={{
                             borderColor:
                               m.confidence >= 0.9

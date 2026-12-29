@@ -183,7 +183,7 @@ export default function NLPPipelinePage() {
                     <span className="text-meta font-semibold">Sentimento</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-3xl">{result.sentiment.emoji}</span>
+                    <span className="text-hero">{result.sentiment.emoji}</span>
                     <div>
                       <Badge
                         className={`text-meta ${

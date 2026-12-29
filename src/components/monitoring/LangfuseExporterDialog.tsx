@@ -103,7 +103,7 @@ export function LangfuseExporterDialog() {
           <CloudUpload className="h-3.5 w-3.5" />
           Langfuse
           {active && (
-            <Badge className="bg-nexus-emerald/10 text-nexus-emerald border-nexus-emerald/20 text-[9px]">
+            <Badge className="bg-nexus-emerald/10 text-nexus-emerald border-nexus-emerald/20 text-meta">
               ATIVO
             </Badge>
           )}

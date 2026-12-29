@@ -590,7 +590,7 @@ export function WorkflowCanvas() {
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="text-center max-w-sm">
                 <div className="relative mx-auto mb-6 h-24 w-24 rounded-xl bg-gradient-to-br from-primary/10 to-accent/10 border border-dashed border-primary/30 flex items-center justify-center">
-                  <span className="text-5xl" aria-hidden="true"></span>
+                  <span className="text-hero-lg" aria-hidden="true"></span>
                   <div className="absolute -bottom-2 -right-2 h-8 w-8 rounded-lg bg-card border border-border flex items-center justify-center shadow-nexus-md"></div>
                 </div>
                 <h3 className="text-title-sm font-heading font-bold text-foreground mb-2">

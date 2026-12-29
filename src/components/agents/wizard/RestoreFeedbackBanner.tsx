@@ -115,7 +115,7 @@ export function RestoreFeedbackBanner({
             {typeLabel}
           </span>
           <span className="text-meta text-muted-foreground">no campo</span>
-          <span className="text-[12px] font-mono font-semibold text-foreground bg-secondary/60 px-1.5 py-0.5 rounded border border-border/50">
+          <span className="text-meta font-mono font-semibold text-foreground bg-secondary/60 px-1.5 py-0.5 rounded border border-border/50">
             {fieldLabel}
           </span>
           {info.stepLabel && (

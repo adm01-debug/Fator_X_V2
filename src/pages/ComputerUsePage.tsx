@@ -263,7 +263,7 @@ export default function ComputerUsePage() {
                           >
                             {a.type}
                           </Badge>
-                          <span className="text-[9px] text-muted-foreground font-mono">
+                          <span className="text-meta text-muted-foreground font-mono">
                             {new Date(a.ts).toLocaleTimeString('pt-BR', {
                               hour: '2-digit',
                               minute: '2-digit',

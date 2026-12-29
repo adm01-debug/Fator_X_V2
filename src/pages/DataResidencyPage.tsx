@@ -116,13 +116,15 @@ export default function DataResidencyPage() {
         <Card>
           <CardContent className="p-4">
             <div className="text-meta text-muted-foreground">Tenants ativos</div>
-            <div className="text-2xl font-bold">{TENANTS.length}</div>
+            <div className="text-title-lg font-bold">{TENANTS.length}</div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
             <div className="text-meta text-muted-foreground">Dados armazenados</div>
-            <div className="text-2xl font-bold">{TENANTS.reduce((s, t) => s + t.dataGB, 0)} GB</div>
+            <div className="text-title-lg font-bold">
+              {TENANTS.reduce((s, t) => s + t.dataGB, 0)} GB
+            </div>
           </CardContent>
         </Card>
         <Card>

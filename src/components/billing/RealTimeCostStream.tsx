@@ -182,7 +182,7 @@ export function RealTimeCostStream() {
               Custo (sessão)
             </span>
           </div>
-          <p className="text-xl font-heading font-bold text-foreground tabular-nums">
+          <p className="text-title font-heading font-bold text-foreground tabular-nums">
             ${formatNumber(totals.cost, 4)}
           </p>
         </div>
@@ -191,7 +191,7 @@ export function RealTimeCostStream() {
             <Hash className="h-3.5 w-3.5 text-primary" />
             <span className="text-meta tracking-wider text-muted-foreground">Tokens</span>
           </div>
-          <p className="text-xl font-heading font-bold text-foreground tabular-nums">
+          <p className="text-title font-heading font-bold text-foreground tabular-nums">
             {formatNumber(totals.tokens)}
           </p>
         </div>
@@ -202,7 +202,7 @@ export function RealTimeCostStream() {
               Eventos
             </span>
           </div>
-          <p className="text-xl font-heading font-bold text-foreground tabular-nums">
+          <p className="text-title font-heading font-bold text-foreground tabular-nums">
             {totals.count}
           </p>
         </div>

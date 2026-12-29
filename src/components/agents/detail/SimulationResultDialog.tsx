@@ -247,7 +247,7 @@ export function SimulationResultDialog({
                   Taxa de sucesso
                 </p>
                 <p
-                  className={`text-2xl font-heading font-bold tabular-nums ${successColor(summary.successRate)}`}
+                  className={`text-title-lg font-heading font-bold tabular-nums ${successColor(summary.successRate)}`}
                 >
                   {formatPercent(summary.successRate, 0, 'cem')}
                 </p>

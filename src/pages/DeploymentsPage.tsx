@@ -100,7 +100,9 @@ export default function DeploymentsPage() {
                 <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
                   <Cpu className="h-5 w-5 text-primary" />
                 </div>
-                <h3 className="text-xl font-heading font-bold text-foreground">Agentes ativos</h3>
+                <h3 className="text-title font-heading font-bold text-foreground">
+                  Agentes ativos
+                </h3>
               </div>
               <Badge
                 variant="outline"
@@ -134,7 +136,7 @@ export default function DeploymentsPage() {
                   >
                     <div className="flex items-start justify-between mb-5">
                       <div className="flex items-center gap-4">
-                        <div className="h-14 w-14 rounded-xl bg-gradient-to-br from-primary/15 to-primary/5 flex items-center justify-center text-2xl shadow-nexus-sm border border-primary/10 group-hover:scale-105 transition-transform duration-200">
+                        <div className="h-14 w-14 rounded-xl bg-gradient-to-br from-primary/15 to-primary/5 flex items-center justify-center text-title-lg shadow-nexus-sm border border-primary/10 group-hover:scale-105 transition-transform duration-200">
                           {dep.emoji || ''}
                         </div>
                         <div>
@@ -219,7 +221,9 @@ export default function DeploymentsPage() {
               <div className="h-10 w-10 rounded-xl bg-nexus-purple/10 flex items-center justify-center">
                 <Globe className="h-5 w-5 text-nexus-purple" />
               </div>
-              <h3 className="text-xl font-heading font-bold text-foreground">Orquestração A2A</h3>
+              <h3 className="text-title font-heading font-bold text-foreground">
+                Orquestração A2A
+              </h3>
             </div>
             <p className="text-body-sm text-muted-foreground mb-6 leading-relaxed">
               Protocolo Nexus Agent-to-Agent para comunicação inter-agentes em clusters
@@ -234,7 +238,7 @@ export default function DeploymentsPage() {
                 <div className="h-10 w-10 rounded-xl bg-nexus-cyan/10 flex items-center justify-center">
                   <Shield className="h-5 w-5 text-nexus-cyan" />
                 </div>
-                <h3 className="text-xl font-heading font-bold text-foreground">Saúde & SLA</h3>
+                <h3 className="text-title font-heading font-bold text-foreground">Saúde & SLA</h3>
               </div>
               {health?.status === 'healthy' && (
                 <div className="h-2 w-2 rounded-full bg-nexus-emerald animate-pulse" />
@@ -280,7 +284,7 @@ export default function DeploymentsPage() {
                 >
                   <div className="flex flex-col">
                     <span className="text-meta font-bold text-foreground">{s.label}</span>
-                    <span className="text-[9px] text-muted-foreground uppercase font-bold tracking-widest">
+                    <span className="text-meta text-muted-foreground uppercase font-bold tracking-widest">
                       {s.status}
                     </span>
                   </div>
@@ -349,7 +353,7 @@ function DeploymentInspectorDialog({
       </DialogTrigger>
       <DialogContent className="sm:max-w-xl rounded-xl border-border/40 p-8">
         <DialogHeader>
-          <DialogTitle className="text-xl font-heading font-bold flex items-center gap-3">
+          <DialogTitle className="text-title font-heading font-bold flex items-center gap-3">
             <Terminal className="h-5 w-5 text-primary" /> {agentName}
           </DialogTitle>
         </DialogHeader>
@@ -454,7 +458,7 @@ function EndpointGeneratorButton() {
       </DialogTrigger>
       <DialogContent className="sm:max-w-2xl rounded-xl border-border/40 p-8 shadow-nexus-sm">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-heading font-bold flex items-center gap-3">
+          <DialogTitle className="text-title-lg font-heading font-bold flex items-center gap-3">
             <Terminal className="h-6 w-6 text-primary" /> API Industrial Gateway
           </DialogTitle>
         </DialogHeader>

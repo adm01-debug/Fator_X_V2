@@ -247,7 +247,7 @@ export default function AgentEvalsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Execuções</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold">{summary.totalRuns}</p>
+            <p className="text-title-lg font-bold">{summary.totalRuns}</p>
           </CardContent>
         </Card>
         <Card>
@@ -255,7 +255,7 @@ export default function AgentEvalsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Taxa de aprovação</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold text-nexus-green">
+            <p className="text-title-lg font-bold text-nexus-green">
               {(summary.passRate * 100).toFixed(1)}%
             </p>
           </CardContent>
@@ -268,7 +268,7 @@ export default function AgentEvalsPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold">{formatNumber(summary.avgLatency, 0)}ms</p>
+            <p className="text-title-lg font-bold">{formatNumber(summary.avgLatency, 0)}ms</p>
           </CardContent>
         </Card>
         <Card>
@@ -279,7 +279,7 @@ export default function AgentEvalsPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold">${formatNumber(summary.avgCost, 4)}</p>
+            <p className="text-title-lg font-bold">${formatNumber(summary.avgCost, 4)}</p>
           </CardContent>
         </Card>
       </div>

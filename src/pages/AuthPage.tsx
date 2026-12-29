@@ -173,13 +173,13 @@ export default function AuthPage() {
               <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-nexus-lg shadow-primary/20">
                 <FatorXLogo size={22} className="text-primary-foreground" />
               </div>
-              <span className="text-xl font-heading font-bold text-foreground tracking-tight">
+              <span className="text-title font-heading font-bold text-foreground tracking-tight">
                 Fator X
               </span>
             </div>
           </div>
           <div className="space-y-1.5">
-            <h1 className="text-2xl font-heading font-bold text-foreground tracking-tight">
+            <h1 className="text-title-lg font-heading font-bold text-foreground tracking-tight">
               {isForgotPassword
                 ? 'Recuperar senha'
                 : isLogin

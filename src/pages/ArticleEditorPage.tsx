@@ -146,7 +146,7 @@ export default function ArticleEditorPage() {
               id="articleeditorpage-titulo"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="text-2xl font-heading font-bold border-0 px-0 focus-visible:ring-0"
+              className="text-title-lg font-heading font-bold border-0 px-0 focus-visible:ring-0"
             />
           </div>
           <div>
@@ -194,15 +194,17 @@ export default function ArticleEditorPage() {
           </div>
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
             <div className="text-center p-5">
-              <p className="text-2xl font-bold">{article.view_count}</p>
+              <p className="text-title-lg font-bold">{article.view_count}</p>
               <p className="text-meta text-muted-foreground">Visualizações</p>
             </div>
             <div className="text-center p-5">
-              <p className="text-2xl font-bold text-nexus-emerald">{article.helpful_count}</p>
+              <p className="text-title-lg font-bold text-nexus-emerald">{article.helpful_count}</p>
               <p className="text-meta text-muted-foreground">Úteis</p>
             </div>
             <div className="text-center p-5">
-              <p className="text-2xl font-bold text-destructive">{article.not_helpful_count}</p>
+              <p className="text-title-lg font-bold text-destructive">
+                {article.not_helpful_count}
+              </p>
               <p className="text-meta text-muted-foreground">Não úteis</p>
             </div>
           </div>

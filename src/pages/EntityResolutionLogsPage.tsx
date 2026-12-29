@@ -96,7 +96,7 @@ export default function EntityResolutionLogsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">{periodo}</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{pagination.total}</div>
+            <div className="text-title-lg font-bold">{pagination.total}</div>
           </CardContent>
         </Card>
         <Card>
@@ -104,7 +104,7 @@ export default function EntityResolutionLogsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Confiança média</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{avgConfidence.toFixed(1)}%</div>
+            <div className="text-title-lg font-bold">{avgConfidence.toFixed(1)}%</div>
           </CardContent>
         </Card>
         <Card>
@@ -112,7 +112,7 @@ export default function EntityResolutionLogsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Alta confiança</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-nexus-green">{highConf}</div>
+            <div className="text-title-lg font-bold text-nexus-green">{highConf}</div>
           </CardContent>
         </Card>
         <Card>
@@ -120,7 +120,7 @@ export default function EntityResolutionLogsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Revisar</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-nexus-red">{lowConf}</div>
+            <div className="text-title-lg font-bold text-nexus-red">{lowConf}</div>
           </CardContent>
         </Card>
       </div>

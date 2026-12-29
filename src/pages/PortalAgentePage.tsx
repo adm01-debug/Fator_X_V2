@@ -71,7 +71,7 @@ export default function PortalAgentePage() {
     <div className="container mx-auto max-w-6xl space-y-4 py-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Assistente</h1>
+          <h1 className="text-title-lg font-semibold">Assistente</h1>
           <p className="text-body-sm text-muted-foreground">
             Uma porta só para todos os sistemas falarem com os agentes do Fator X. O agente sugere;
             quem age é o sistema de origem, com aprovação humana.

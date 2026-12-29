@@ -360,7 +360,7 @@ export default function CanaryDeploymentsPage() {
                   {d.status}
                 </Badge>
               </CardTitle>
-              <div className="text-2xl font-bold">{d.traffic}%</div>
+              <div className="text-title-lg font-bold">{d.traffic}%</div>
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 text-meta">

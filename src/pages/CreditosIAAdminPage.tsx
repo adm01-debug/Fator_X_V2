@@ -181,7 +181,7 @@ export default function CreditosIAAdminPage() {
           <Coins className="h-7 w-7 text-primary" />
         </div>
         <div>
-          <h1 className="text-2xl font-heading font-bold text-foreground">
+          <h1 className="text-title-lg font-heading font-bold text-foreground">
             Créditos de IA por cargo
           </h1>
           <p className="text-body-sm text-muted-foreground">

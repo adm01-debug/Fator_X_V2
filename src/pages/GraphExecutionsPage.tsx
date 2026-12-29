@@ -94,7 +94,7 @@ export default function GraphExecutionsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">{periodo}</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{pagination.total}</div>
+            <div className="text-title-lg font-bold">{pagination.total}</div>
           </CardContent>
         </Card>
         <Card>
@@ -102,7 +102,7 @@ export default function GraphExecutionsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Rodando</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-nexus-blue">{running}</div>
+            <div className="text-title-lg font-bold text-nexus-blue">{running}</div>
           </CardContent>
         </Card>
         <Card>
@@ -110,7 +110,7 @@ export default function GraphExecutionsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Falharam</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-nexus-red">{failed}</div>
+            <div className="text-title-lg font-bold text-nexus-red">{failed}</div>
           </CardContent>
         </Card>
         <Card>
@@ -118,7 +118,7 @@ export default function GraphExecutionsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Custo Total</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">${formatNumber(totalCost, 4)}</div>
+            <div className="text-title-lg font-bold">${formatNumber(totalCost, 4)}</div>
           </CardContent>
         </Card>
       </div>

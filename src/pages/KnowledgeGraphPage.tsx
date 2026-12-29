@@ -128,25 +128,25 @@ export default function KnowledgeGraphPage() {
         <Card>
           <CardContent className="pt-6">
             <p className="text-body-sm text-muted-foreground">Entidades</p>
-            <p className="text-2xl font-bold">{nodes.length}</p>
+            <p className="text-title-lg font-bold">{nodes.length}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-6">
             <p className="text-body-sm text-muted-foreground">Relações</p>
-            <p className="text-2xl font-bold">{edges.length}</p>
+            <p className="text-title-lg font-bold">{edges.length}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-6">
             <p className="text-body-sm text-muted-foreground">Tipos</p>
-            <p className="text-2xl font-bold">{Object.keys(counts).length}</p>
+            <p className="text-title-lg font-bold">{Object.keys(counts).length}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-6">
             <p className="text-body-sm text-muted-foreground">Relações por entidade</p>
-            <p className="text-2xl font-bold">{density}</p>
+            <p className="text-title-lg font-bold">{density}</p>
           </CardContent>
         </Card>
       </div>

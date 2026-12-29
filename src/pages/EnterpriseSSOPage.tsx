@@ -328,13 +328,13 @@ export default function EnterpriseSSOPage() {
                         <div className="text-meta text-muted-foreground">
                           Usuários sincronizados
                         </div>
-                        <div className="text-2xl font-bold">0</div>
+                        <div className="text-title-lg font-bold">0</div>
                       </CardContent>
                     </Card>
                     <Card>
                       <CardContent className="p-3">
                         <div className="text-meta text-muted-foreground">Grupos</div>
-                        <div className="text-2xl font-bold">0</div>
+                        <div className="text-title-lg font-bold">0</div>
                       </CardContent>
                     </Card>
                     <Card>

@@ -389,7 +389,7 @@ function ChangeKindBadge({ kind }: { kind: FieldChange['kind'] }) {
   const { Icon, cls, label } = map[kind];
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[9px] font-mono font-semibold uppercase ${cls}`}
+      className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-meta font-mono font-semibold uppercase ${cls}`}
     >
       <Icon className="h-2.5 w-2.5" aria-hidden="true" />
       {label}
@@ -444,7 +444,7 @@ function RiskBadge({
   const { Icon } = meta;
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[9px] font-mono font-semibold uppercase ${meta.cls}`}
+      className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-meta font-mono font-semibold uppercase ${meta.cls}`}
       title={score !== undefined ? `Score de impacto: ${score}/100` : undefined}
     >
       <Icon className="h-2.5 w-2.5" aria-hidden="true" />
@@ -599,7 +599,7 @@ function LiveDiffPreview({
           {/* Top mudanças (ranking) */}
           {topChanges.length > 0 && (
             <div className="rounded-md border border-border/40 bg-background/30 px-2 py-1.5">
-              <p className="text-[9px] uppercase tracking-wider text-muted-foreground mb-1 font-semibold flex items-center gap-1">
+              <p className="text-meta uppercase tracking-wider text-muted-foreground mb-1 font-semibold flex items-center gap-1">
                 <Flame className="h-2.5 w-2.5 text-nexus-amber" aria-hidden="true" />
                 Top {topChanges.length} mudança{topChanges.length === 1 ? '' : 's'} de maior impacto
               </p>
@@ -609,7 +609,7 @@ function LiveDiffPreview({
                     key={`top-${c.group}-${c.field}`}
                     className="flex items-center gap-1.5 text-meta"
                   >
-                    <span className="font-mono text-[9px] text-muted-foreground/70 w-3.5 shrink-0">
+                    <span className="font-mono text-meta text-muted-foreground/70 w-3.5 shrink-0">
                       #{idx + 1}
                     </span>
                     <RiskBadge risk={c.risk} score={c.impact} showScore />
@@ -638,14 +638,14 @@ function LiveDiffPreview({
                   <div className="flex flex-col items-start gap-1 pt-0.5">
                     <ChangeKindBadge kind={c.kind} />
                     <RiskBadge risk={c.risk} score={c.impact} showScore />
-                    <span className="text-[9px] font-mono uppercase text-muted-foreground/70">
+                    <span className="text-meta font-mono uppercase text-muted-foreground/70">
                       {c.group}
                     </span>
                   </div>
                   <div className="min-w-0">
                     <p className="text-meta font-semibold text-foreground flex items-center gap-1.5">
                       {c.label}
-                      <span className="text-[9px] font-normal text-muted-foreground/80 truncate">
+                      <span className="text-meta font-normal text-muted-foreground/80 truncate">
                         · {c.reason}
                       </span>
                     </p>
@@ -672,7 +672,7 @@ function LiveDiffPreview({
       {/* Atalhos para ir direto à configuração no AgentBuilder. Disponíveis
           mesmo sem mudanças, para permitir editar antes de restaurar. */}
       <div className="pt-2 border-t border-border/30 space-y-1.5">
-        <p className="text-[9px] uppercase tracking-wider text-muted-foreground font-semibold">
+        <p className="text-meta uppercase tracking-wider text-muted-foreground font-semibold">
           Editar diretamente no agente
         </p>
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-1.5">

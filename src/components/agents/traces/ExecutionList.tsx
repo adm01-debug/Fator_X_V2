@@ -352,7 +352,7 @@ export function ExecutionList({
                         {tags.map((tag) => (
                           <span
                             key={tag}
-                            className="text-[9px] px-1.5 py-0.5 rounded bg-secondary/60 text-muted-foreground font-mono"
+                            className="text-meta px-1.5 py-0.5 rounded bg-secondary/60 text-muted-foreground font-mono"
                           >
                             #{highlightMatch(tag, localQuery)}
                           </span>

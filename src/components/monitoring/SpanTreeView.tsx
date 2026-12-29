@@ -139,7 +139,7 @@ function SpanRow({ node, traceStart, traceDuration, expanded, onToggle }: SpanRo
           <StatusIcon className={`h-3 w-3 shrink-0 ${statusColor}`} />
           <Badge
             variant="outline"
-            className="text-[9px] font-mono shrink-0"
+            className="text-meta font-mono shrink-0"
             style={{ borderColor: color + '80', color }}
           >
             {node.kind}

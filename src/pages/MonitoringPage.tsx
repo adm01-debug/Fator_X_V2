@@ -341,7 +341,7 @@ export default function MonitoringPage() {
             <>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 mb-8">
                 <div className="bg-card border border-border/40 p-6 rounded-xl flex flex-col items-center justify-center gap-1 group hover:border-primary/20 transition-all">
-                  <p className="text-3xl font-heading font-bold text-foreground group-hover:scale-110 transition-transform duration-200">
+                  <p className="text-hero font-heading font-bold text-foreground group-hover:scale-110 transition-transform duration-200">
                     {stats.total}
                   </p>
                   <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
@@ -349,7 +349,7 @@ export default function MonitoringPage() {
                   </p>
                 </div>
                 <div className="bg-card border border-border/40 p-6 rounded-xl flex flex-col items-center justify-center gap-1 group hover:border-destructive/20 transition-all">
-                  <p className="text-3xl font-heading font-bold text-destructive group-hover:scale-110 transition-transform duration-200">
+                  <p className="text-hero font-heading font-bold text-destructive group-hover:scale-110 transition-transform duration-200">
                     {stats.errors}
                   </p>
                   <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
@@ -357,7 +357,7 @@ export default function MonitoringPage() {
                   </p>
                 </div>
                 <div className="bg-card border border-border/40 p-6 rounded-xl flex flex-col items-center justify-center gap-1 group hover:border-nexus-cyan/20 transition-all">
-                  <p className="text-3xl font-heading font-bold text-foreground group-hover:scale-110 transition-transform duration-200">
+                  <p className="text-hero font-heading font-bold text-foreground group-hover:scale-110 transition-transform duration-200">
                     {stats.avgLatency}ms
                   </p>
                   <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
@@ -365,7 +365,7 @@ export default function MonitoringPage() {
                   </p>
                 </div>
                 <div className="bg-card border border-border/40 p-6 rounded-xl flex flex-col items-center justify-center gap-1 group hover:border-nexus-emerald/20 transition-all">
-                  <p className="text-3xl font-heading font-bold text-nexus-emerald group-hover:scale-110 transition-transform duration-200">
+                  <p className="text-hero font-heading font-bold text-nexus-emerald group-hover:scale-110 transition-transform duration-200">
                     ${formatNumber(stats.totalCost, 3)}
                   </p>
                   <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">

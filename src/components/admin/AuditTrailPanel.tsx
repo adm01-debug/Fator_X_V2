@@ -182,19 +182,19 @@ export function AuditTrailPanel() {
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
           <div className="p-3 rounded-lg bg-background border border-border">
             <p className="text-meta text-muted-foreground tracking-wider">Total</p>
-            <p className="text-xl font-bold text-primary mt-1">{stats.total}</p>
+            <p className="text-title font-bold text-primary mt-1">{stats.total}</p>
           </div>
           <div className="p-3 rounded-lg bg-background border border-border">
             <p className="text-meta text-muted-foreground tracking-wider">Sucessos</p>
-            <p className="text-xl font-bold text-nexus-emerald mt-1">{stats.success}</p>
+            <p className="text-title font-bold text-nexus-emerald mt-1">{stats.success}</p>
           </div>
           <div className="p-3 rounded-lg bg-background border border-border">
             <p className="text-meta text-muted-foreground tracking-wider">Falhas</p>
-            <p className="text-xl font-bold text-destructive mt-1">{stats.failed}</p>
+            <p className="text-title font-bold text-destructive mt-1">{stats.failed}</p>
           </div>
           <div className="p-3 rounded-lg bg-background border border-border">
             <p className="text-meta text-muted-foreground tracking-wider">Negadas</p>
-            <p className="text-xl font-bold text-nexus-amber mt-1">{stats.denied}</p>
+            <p className="text-title font-bold text-nexus-amber mt-1">{stats.denied}</p>
           </div>
         </div>
 

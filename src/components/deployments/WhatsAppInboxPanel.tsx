@@ -164,7 +164,7 @@ export function WhatsAppInboxPanel() {
             <MessageSquare className="h-5 w-5 text-nexus-emerald" />
           </div>
           <div>
-            <h3 className="text-xl font-heading font-bold text-foreground">Inbox WhatsApp</h3>
+            <h3 className="text-title font-heading font-bold text-foreground">Inbox WhatsApp</h3>
             <p className="text-meta text-muted-foreground font-medium uppercase tracking-widest">
               Eventos recebidos em tempo real
             </p>
@@ -195,7 +195,7 @@ export function WhatsAppInboxPanel() {
             className="rounded-xl border border-border/30 bg-secondary/30 p-3 text-center"
           >
             <div className={cn('text-title-sm font-bold font-mono', s.color)}>{s.val}</div>
-            <div className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground">
+            <div className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
               {s.label}
             </div>
           </div>
@@ -318,7 +318,7 @@ export function WhatsAppInboxPanel() {
       <Dialog open={!!selected} onOpenChange={(open) => !open && setSelected(null)}>
         <DialogContent className="sm:max-w-2xl rounded-xl border-border/40 p-8">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-heading font-bold flex items-center gap-3">
+            <DialogTitle className="text-title-lg font-heading font-bold flex items-center gap-3">
               <MessageSquare className="h-6 w-6 text-nexus-emerald" />
               Evento WhatsApp
             </DialogTitle>
@@ -399,7 +399,7 @@ export function WhatsAppInboxPanel() {
 function Field({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   return (
     <div className="p-3 rounded-xl bg-secondary/30 border border-border/30">
-      <p className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground mb-1">
+      <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground mb-1">
         {label}
       </p>
       <p className={cn('text-body-sm text-foreground break-all', mono && 'font-mono text-meta')}>

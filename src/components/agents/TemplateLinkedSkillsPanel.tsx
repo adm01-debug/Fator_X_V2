@@ -192,7 +192,7 @@ export function TemplateLinkedSkillsPanel({
                   {l.origin === 'manual' ? (
                     <Badge
                       variant="outline"
-                      className="gap-1 text-[9px] uppercase font-bold border-nexus-purple/40 text-nexus-purple"
+                      className="gap-1 text-meta uppercase font-bold border-nexus-purple/40 text-nexus-purple"
                     >
                       <Pin className="h-2.5 w-2.5" /> Curadoria
                     </Badge>
@@ -200,7 +200,7 @@ export function TemplateLinkedSkillsPanel({
                     l.isStrongMatch && (
                       <Badge
                         variant="outline"
-                        className="text-[9px] uppercase font-bold border-primary/40 text-primary"
+                        className="text-meta uppercase font-bold border-primary/40 text-primary"
                       >
                         Match forte
                       </Badge>

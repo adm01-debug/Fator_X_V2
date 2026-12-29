@@ -306,7 +306,7 @@ export default function KnowledgePage() {
                               <div className="flex items-center gap-2 mt-0.5">
                                 <Badge
                                   variant="outline"
-                                  className="text-[9px] py-0 px-1.5 border-border/40 font-mono"
+                                  className="text-meta py-0 px-1.5 border-border/40 font-mono"
                                 >
                                   {kb.vector_db}
                                 </Badge>
@@ -616,7 +616,7 @@ function VectorIndexesStatus() {
                   Nominal
                 </Badge>
               </div>
-              <div className="flex items-center gap-2 text-[9px] text-muted-foreground font-mono">
+              <div className="flex items-center gap-2 text-meta text-muted-foreground font-mono">
                 <span className="bg-background/50 px-1 rounded">{idx.provider}</span>
                 <span>{idx.dimensions}d</span>
                 <span className="truncate">{idx.model}</span>

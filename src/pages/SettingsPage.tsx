@@ -557,7 +557,7 @@ export default function SettingsPage() {
                     </div>
                     <Badge
                       variant="outline"
-                      className={`text-[9px] h-5 ${s.status === 'Nominal' ? 'border-nexus-emerald/30 text-nexus-emerald' : 'border-nexus-amber/30 text-nexus-amber'}`}
+                      className={`text-meta h-5 ${s.status === 'Nominal' ? 'border-nexus-emerald/30 text-nexus-emerald' : 'border-nexus-amber/30 text-nexus-amber'}`}
                     >
                       {s.status}
                     </Badge>

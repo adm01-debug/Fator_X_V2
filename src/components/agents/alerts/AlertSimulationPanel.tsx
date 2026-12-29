@@ -200,7 +200,7 @@ function SimulationBody({
                 <span className="font-mono tabular-nums text-destructive">
                   {formatMetricValue(rule.metric, b.value)}
                 </span>
-                <Badge variant="outline" className="text-[9px] h-4">
+                <Badge variant="outline" className="text-meta h-4">
                   {b.trace_ids.length} traces
                 </Badge>
               </li>

@@ -194,7 +194,7 @@ export default function SwarmOrchestrationPage() {
                         <div className="flex items-center justify-between mb-2">
                           <Badge
                             variant="outline"
-                            className="text-[9px] uppercase tracking-tighter h-4"
+                            className="text-meta uppercase tracking-tighter h-4"
                           >
                             {log.type}
                           </Badge>

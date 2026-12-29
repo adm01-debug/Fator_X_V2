@@ -109,7 +109,7 @@ export function PropertiesPanel({ noteId, collectionId }: Props) {
         <p className="text-meta font-semibold uppercase text-muted-foreground tracking-wide">
           Properties
         </p>
-        <Badge variant="outline" className="text-[9px]">
+        <Badge variant="outline" className="text-meta">
           {parsed.present ? 'YAML frontmatter' : 'sem frontmatter'}
         </Badge>
       </div>

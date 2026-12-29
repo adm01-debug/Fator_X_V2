@@ -75,7 +75,7 @@ export function NLPAnalysisDialog() {
                     <span className="text-meta font-semibold">Sentimento</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-2xl">{result.sentiment.emoji}</span>
+                    <span className="text-title-lg">{result.sentiment.emoji}</span>
                     <div>
                       <Badge
                         className={`text-meta ${

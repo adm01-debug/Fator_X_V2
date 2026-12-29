@@ -145,11 +145,11 @@ export function MergeWizardDialog({
                   >
                     <div className="flex items-center gap-2 mb-1">
                       {isSelected ? (
-                        <Badge className="text-[9px] bg-nexus-emerald/20 text-nexus-emerald border-nexus-emerald/50">
+                        <Badge className="text-meta bg-nexus-emerald/20 text-nexus-emerald border-nexus-emerald/50">
                           <Crown className="h-2.5 w-2.5 mr-1" /> Canônica
                         </Badge>
                       ) : (
-                        <Badge variant="outline" className="text-[9px]">
+                        <Badge variant="outline" className="text-meta">
                           Candidata
                         </Badge>
                       )}
@@ -197,7 +197,7 @@ export function MergeWizardDialog({
                         <div className="flex items-center gap-2 mb-1">
                           <Badge
                             variant="outline"
-                            className={`text-[9px] ${
+                            className={`text-meta ${
                               checked ? 'border-destructive/50 text-destructive' : ''
                             }`}
                           >

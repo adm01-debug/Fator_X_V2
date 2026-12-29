@@ -22,10 +22,14 @@ import {
   colorValidNoFalsePositive,
   colorValidTemplate,
   typographyInvalidBasic,
+  typographyInvalidExtended,
   typographyInvalidTemplate,
   typographyValidBasic,
+  typographyValidExtended,
   typographyValidNoFalsePositive,
   typographyValidTemplate,
+  shapeInvalidBasic,
+  shapeValidBasic,
 } from '../../eslint-plugins/fixtures/nexus-design-eslint-cases';
 
 const ruleTester = new RuleTester({
@@ -69,6 +73,20 @@ describe('nexus-design/no-adhoc-typography', () => {
   ruleTester.run('no-adhoc-typography', typoRule, {
     valid: typographyValidNoFalsePositive,
     invalid: [],
+  });
+
+  ruleTester.run('no-adhoc-typography', typoRule, {
+    valid: typographyValidExtended,
+    invalid: typographyInvalidExtended,
+  });
+});
+
+const shapeRule = nexusDesign.rules['no-adhoc-shape'];
+
+describe('nexus-design/no-adhoc-shape', () => {
+  ruleTester.run('no-adhoc-shape', shapeRule, {
+    valid: shapeValidBasic,
+    invalid: shapeInvalidBasic,
   });
 });
 

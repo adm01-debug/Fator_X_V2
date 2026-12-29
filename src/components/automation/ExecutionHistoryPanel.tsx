@@ -81,7 +81,7 @@ export function ExecutionHistoryPanel() {
         ].map((s, i) => (
           <Card key={i} className="bg-card border-border">
             <CardContent className="p-3 text-center">
-              <p className="text-xl font-bold" style={{ color: s.color }}>
+              <p className="text-title font-bold" style={{ color: s.color }}>
                 {s.value}
               </p>
               <p className="text-meta text-muted-foreground">{s.label}</p>

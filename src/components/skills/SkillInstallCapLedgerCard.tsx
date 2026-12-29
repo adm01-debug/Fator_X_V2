@@ -76,7 +76,7 @@ export function SkillInstallCapLedgerCard() {
               ].map((m) => (
                 <div key={m.label} className="rounded-md border border-border/60 p-3">
                   <p className="text-meta text-muted-foreground">{m.label}</p>
-                  <p className="mt-1 text-xl font-semibold tabular-nums tracking-tight">
+                  <p className="mt-1 text-title font-semibold tabular-nums tracking-tight">
                     {m.value.toLocaleString('pt-BR')}
                   </p>
                 </div>

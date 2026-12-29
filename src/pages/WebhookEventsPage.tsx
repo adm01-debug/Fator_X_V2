@@ -144,7 +144,7 @@ export default function WebhookEventsPage() {
         {icon}
       </CardHeader>
       <CardContent>
-        <div className="text-3xl font-bold">{value}</div>
+        <div className="text-hero font-bold">{value}</div>
       </CardContent>
     </Card>
   );

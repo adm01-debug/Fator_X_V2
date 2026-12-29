@@ -339,7 +339,7 @@ export default function GovernancePage() {
             )}
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
+            <div className="text-title-lg font-bold">
               {activeIps.length}
               <span className="text-body-sm font-normal text-muted-foreground">
                 {' '}
@@ -368,7 +368,7 @@ export default function GovernancePage() {
             )}
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{countries.length}</div>
+            <div className="text-title-lg font-bold">{countries.length}</div>
             <p className="text-meta text-muted-foreground mt-1">países permitidos</p>
           </CardContent>
         </Card>
@@ -380,7 +380,9 @@ export default function GovernancePage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className={`text-2xl font-bold ${last24hBlocks > 0 ? 'text-destructive' : ''}`}>
+            <div
+              className={`text-title-lg font-bold ${last24hBlocks > 0 ? 'text-destructive' : ''}`}
+            >
               {last24hBlocks}
             </div>
             <p className="text-meta text-muted-foreground mt-1">

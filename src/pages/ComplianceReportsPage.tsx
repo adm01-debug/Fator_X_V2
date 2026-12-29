@@ -269,25 +269,25 @@ export default function ComplianceReportsPage() {
         <Card>
           <CardContent className="p-4">
             <div className="text-meta text-muted-foreground">Frameworks disponíveis</div>
-            <div className="text-2xl font-bold mt-1">{frameworks.length}</div>
+            <div className="text-title-lg font-bold mt-1">{frameworks.length}</div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
             <div className="text-meta text-muted-foreground">Relatórios gerados</div>
-            <div className="text-2xl font-bold mt-1">{stats.total}</div>
+            <div className="text-title-lg font-bold mt-1">{stats.total}</div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
             <div className="text-meta text-muted-foreground">Publicados</div>
-            <div className="text-2xl font-bold mt-1 text-nexus-green">{stats.published}</div>
+            <div className="text-title-lg font-bold mt-1 text-nexus-green">{stats.published}</div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
             <div className="text-meta text-muted-foreground">Score médio</div>
-            <div className="text-2xl font-bold mt-1">{stats.avgScore}%</div>
+            <div className="text-title-lg font-bold mt-1">{stats.avgScore}%</div>
           </CardContent>
         </Card>
       </div>
@@ -407,13 +407,13 @@ export default function ComplianceReportsPage() {
                 <Card>
                   <CardContent className="p-3">
                     <div className="text-muted-foreground">Score</div>
-                    <div className="text-xl font-bold">{Number(activeReport.score ?? 0)}%</div>
+                    <div className="text-title font-bold">{Number(activeReport.score ?? 0)}%</div>
                   </CardContent>
                 </Card>
                 <Card>
                   <CardContent className="p-3">
                     <div className="text-muted-foreground">Passando</div>
-                    <div className="text-xl font-bold text-nexus-green">
+                    <div className="text-title font-bold text-nexus-green">
                       {activeReport.passed_controls}
                     </div>
                   </CardContent>
@@ -421,7 +421,7 @@ export default function ComplianceReportsPage() {
                 <Card>
                   <CardContent className="p-3">
                     <div className="text-muted-foreground">Falhando</div>
-                    <div className="text-xl font-bold text-nexus-red">
+                    <div className="text-title font-bold text-nexus-red">
                       {activeReport.failed_controls}
                     </div>
                   </CardContent>

@@ -316,7 +316,7 @@ export default function ReplayForkPage() {
                           {agentNames[e.agent_id] ?? 'Agente sem nome'}
                         </span>
                         {forkCount > 0 && (
-                          <Badge variant="outline" className="text-[9px] h-4 px-1 gap-1">
+                          <Badge variant="outline" className="text-meta h-4 px-1 gap-1">
                             <GitBranch className="h-2 w-2" />
                             {forkCount}
                           </Badge>

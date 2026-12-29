@@ -132,15 +132,19 @@ export function EntityResolutionTab() {
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
         <div className="text-center py-3">
           <p className="text-meta text-muted-foreground tracking-wider">Escaneadas</p>
-          <p className="text-xl font-bold text-primary mt-1">{report?.total_scanned ?? 0}</p>
+          <p className="text-title font-bold text-primary mt-1">{report?.total_scanned ?? 0}</p>
         </div>
         <div className="text-center py-3">
           <p className="text-meta text-muted-foreground tracking-wider">Clusters</p>
-          <p className="text-xl font-bold text-nexus-purple mt-1">{report?.cluster_count ?? 0}</p>
+          <p className="text-title font-bold text-nexus-purple mt-1">
+            {report?.cluster_count ?? 0}
+          </p>
         </div>
         <div className="text-center py-3">
           <p className="text-meta text-muted-foreground tracking-wider">Duplicatas</p>
-          <p className="text-xl font-bold text-nexus-amber mt-1">{report?.duplicates_found ?? 0}</p>
+          <p className="text-title font-bold text-nexus-amber mt-1">
+            {report?.duplicates_found ?? 0}
+          </p>
         </div>
       </div>
 
@@ -235,7 +239,7 @@ export function EntityResolutionTab() {
                 <div className="flex items-center gap-2 mb-1">
                   <Badge
                     variant="outline"
-                    className="text-[9px] border-nexus-emerald/50 text-nexus-emerald"
+                    className="text-meta border-nexus-emerald/50 text-nexus-emerald"
                   >
                     Canônico
                   </Badge>
@@ -254,7 +258,7 @@ export function EntityResolutionTab() {
                   <div key={dup.id} className="p-2 rounded bg-secondary/30 border border-border/20">
                     <div className="flex items-center gap-2 mb-1">
                       <Trash2 className="h-2.5 w-2.5 text-destructive" />
-                      <Badge variant="outline" className="text-[9px]">
+                      <Badge variant="outline" className="text-meta">
                         Duplicata
                       </Badge>
                       {dup.source && (
