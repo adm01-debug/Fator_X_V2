@@ -43,26 +43,27 @@ describe('documentarFluxo', () => {
     perguntarAoModelo.mockRejectedValue(new Error('429 limite'));
     const r = await documentarFluxo(grafo);
     expect(r.pelaIa).toBe(false);
-    expect(r.motivoQueda).toContain('429');
-    expect(r.documentacao).toContain('Triagem');
+    expect(r.motivoQueda).toBe('429 limite');
+    expect(r.documentacao).toContain('**Entradas:** Recebe mensagem.');
   });
 
   it('cai para o grafo quando o modelo devolve documentação vazia', async () => {
     perguntarAoModelo.mockResolvedValue({ content: '{"documentacao":"   "}' });
     const r = await documentarFluxo(grafo);
     expect(r.pelaIa).toBe(false);
+    expect(r.motivoQueda).toBe('O modelo devolveu uma documentação vazia.');
   });
 });
 
-describe('documentacaoDoGrafo', () => {
-  it('nomeia a entrada e marca a decisão quando há duas saídas', () => {
+describe('documentacaoDoGrafo (rede de seguranca publica)', () => {
+  it('nomeia a entrada e mostra as duas saidas quando ha bifurcacao', () => {
     const doc = documentacaoDoGrafo(grafo);
     expect(doc).toContain('**Entradas:** Recebe mensagem.');
-    expect(doc).toContain('decisão: Consulta pedido | Humano');
-    expect(doc).toContain('Consulta pedido → fim');
+    expect(doc).toContain('para Consulta pedido ou Humano');
+    expect(doc).toContain('→ fim');
   });
 
-  it('admite grafo vazio em vez de inventar conteúdo', () => {
+  it('admite grafo vazio em vez de inventar conteudo', () => {
     const doc = documentacaoDoGrafo({ nome: 'Vazio', nos: [], ligacoes: [] });
     expect(doc).toContain('nenhum nó para documentar');
     expect(doc).not.toContain('## Sequência');

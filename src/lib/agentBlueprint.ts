@@ -230,17 +230,14 @@ export async function documentarFluxo(fluxo: FluxoParaDocumentar): Promise<{
     null,
     2,
   );
+  let resposta: { content: string };
   try {
-    const resposta = await perguntarAoModelo({
+    resposta = await perguntarAoModelo({
       prompt: `Grafo do workflow:\n${bruto}`,
       system: INSTRUCAO_DOCUMENTACAO,
       temperature: 0.3,
       max_tokens: 900,
     });
-    const json = extrairJson(resposta.content) as { documentacao?: unknown };
-    const documentacao = typeof json?.documentacao === 'string' ? json.documentacao.trim() : '';
-    if (!documentacao) throw new Error('O modelo devolveu uma documentação vazia.');
-    return { documentacao, pelaIa: true };
   } catch (erro) {
     return {
       documentacao: documentacaoDoGrafo(fluxo),
@@ -248,6 +245,24 @@ export async function documentarFluxo(fluxo: FluxoParaDocumentar): Promise<{
       motivoQueda: erro instanceof Error ? erro.message : 'Falha ao consultar o modelo.',
     };
   }
+  const documentacao = textoDoModelo(resposta.content);
+  if (documentacao) return { documentacao, pelaIa: true };
+  return {
+    documentacao: documentacaoDoGrafo(fluxo),
+    pelaIa: false,
+    motivoQueda: 'O modelo devolveu uma documentação vazia.',
+  };
+}
+
+/** JSON `{"documentacao": "..."}` ou markdown puro — os dois servem. */
+function textoDoModelo(conteudo: string): string {
+  try {
+    const json = extrairJson(conteudo) as { documentacao?: unknown } | null;
+    if (typeof json?.documentacao === 'string') return json.documentacao.trim();
+  } catch {
+    // Não é JSON: cai para o texto puro.
+  }
+  return conteudo.trim();
 }
 
 /**
@@ -274,7 +289,7 @@ export function documentacaoDoGrafo(fluxo: FluxoParaDocumentar): string {
       const rotulo = no.type ? `${nome(no.id)} (\`${no.type}\`)` : nome(no.id);
       linhas.push(
         proximos.length > 1
-          ? `- ${rotulo} → decisão: ${proximos.map(nome).join(' | ')}`
+          ? `- ${rotulo} para ${proximos.map(nome).join(' ou ')}`
           : proximos.length === 1
             ? `- ${rotulo} → ${nome(proximos[0])}`
             : `- ${rotulo} → fim`,
