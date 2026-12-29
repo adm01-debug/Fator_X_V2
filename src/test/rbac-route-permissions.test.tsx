@@ -138,6 +138,7 @@ const SEM_GUARDA_CONSCIENTE = new Set<string>([
   '/knowledge-graph',
   '/knowledge-management',
   '/knowledge-management/article/:id',
+  '/saude-da-porta',
   '/llm-cost-by-caller',
   '/marketplace-pro',
   '/mcp-servers',

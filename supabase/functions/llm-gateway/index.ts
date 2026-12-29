@@ -1151,9 +1151,133 @@ async function callWithFallback(
   );
 }
 
+// ═══ Saude da porta (etapa 026) ═══
+// Painel do dono: no ar, taxa de erro e tempo de resposta. Le o consumo gravado
+// (`usage_records`, record_type `llm_call`) e o estado do disjuntor de cada provedor.
+// A leitura usa a chave do servidor e devolve so agregado por provedor - nenhum
+// prompt, resposta ou dado de cliente sai daqui.
+interface SaudeProvedor {
+  provedor: string;
+  chamadas: number;
+  erros: number;
+  taxa_erro: number;
+  latencia_media_ms: number;
+  latencia_p95_ms: number;
+  disjuntor: string;
+}
+
+interface SaudePorta {
+  no_ar: boolean;
+  janela_min: number;
+  gerado_em: string;
+  travas_degradadas: string[];
+  total: { chamadas: number; erros: number; taxa_erro: number; latencia_media_ms: number };
+  provedores: SaudeProvedor[];
+}
+
+async function lerSaude(janelaMin: number): Promise<SaudePorta> {
+  const base = Deno.env.get('SUPABASE_URL')!;
+  const chave = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || Deno.env.get('SUPABASE_ANON_KEY')!;
+  const desde = new Date(Date.now() - janelaMin * 60_000).toISOString();
+  const travas = degradedGuardrails();
+
+  const resposta: SaudePorta = {
+    no_ar: false,
+    janela_min: janelaMin,
+    gerado_em: new Date().toISOString(),
+    travas_degradadas: travas,
+    total: { chamadas: 0, erros: 0, taxa_erro: 0, latencia_media_ms: 0 },
+    provedores: [],
+  };
+
+  try {
+    const url = new URL(`${base}/rest/v1/usage_records`);
+    url.searchParams.set('select', 'metadata,cost_usd,created_at');
+    url.searchParams.set('record_type', 'eq.llm_call');
+    url.searchParams.set('created_at', `gte.${desde}`);
+    url.searchParams.set('limit', '5000');
+    const resp = await fetch(url.toString(), {
+      headers: { apikey: chave, Authorization: `Bearer ${chave}` },
+    });
+    if (!resp.ok) throw new Error(`usage_records ${resp.status}`);
+    const linhas = (await resp.json()) as Array<{
+      metadata?: { provider?: string; latency_ms?: number; erro?: boolean; error?: string } | null;
+      cost_usd?: number | null;
+    }>;
+
+    const porProvedor = new Map<string, { chamadas: number; erros: number; lat: number[] }>();
+    let soma = 0;
+    let erros = 0;
+    let latTotal = 0;
+    let latN = 0;
+    for (const l of linhas) {
+      const prov = l.metadata?.provider || 'desconhecido';
+      const erro = l.metadata?.erro === true || Boolean(l.metadata?.error);
+      const lat = Number(l.metadata?.latency_ms ?? 0) || 0;
+      if (!porProvedor.has(prov)) porProvedor.set(prov, { chamadas: 0, erros: 0, lat: [] });
+      const d = porProvedor.get(prov)!;
+      d.chamadas++;
+      if (erro) d.erros++;
+      if (lat > 0) {
+        d.lat.push(lat);
+        latTotal += lat;
+        latN++;
+      }
+      soma++;
+      if (erro) erros++;
+    }
+    for (const [provedor, d] of porProvedor) {
+      d.lat.sort((a, b) => a - b);
+      const p95 =
+        d.lat.length > 0 ? d.lat[Math.min(d.lat.length - 1, Math.floor(d.lat.length * 0.95))] : 0;
+      const media =
+        d.lat.length > 0 ? Math.round(d.lat.reduce((a, b) => a + b, 0) / d.lat.length) : 0;
+      let disjuntor = 'desconhecido';
+      try {
+        disjuntor = getBreaker(provedor).snapshot().state;
+      } catch {
+        /* provedor ainda sem disjuntor registrado */
+      }
+      resposta.provedores.push({
+        provedor,
+        chamadas: d.chamadas,
+        erros: d.erros,
+        taxa_erro: d.chamadas > 0 ? Math.round((d.erros / d.chamadas) * 1000) / 1000 : 0,
+        latencia_media_ms: media,
+        latencia_p95_ms: p95,
+        disjuntor,
+      });
+    }
+    resposta.provedores.sort((a, b) => b.chamadas - a.chamadas);
+    resposta.total = {
+      chamadas: soma,
+      erros,
+      taxa_erro: soma > 0 ? Math.round((erros / soma) * 1000) / 1000 : 0,
+      latencia_media_ms: latN > 0 ? Math.round(latTotal / latN) : 0,
+    };
+    resposta.no_ar = travas.length === 0;
+  } catch (e) {
+    console.error('lerSaude falhou:', e instanceof Error ? e.message : String(e));
+    resposta.no_ar = false;
+  }
+  return resposta;
+}
+
 // ═══ Main Handler ═══
 serveComTelemetria('llm-gateway', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+
+  // Etapa 026: painel de saude da porta. Publico e so agregado - nao devolve prompt,
+  // resposta nem dado de cliente, entao nao exige pessoa logada.
+  if (req.method === 'GET' && new URL(req.url).pathname.endsWith('/saude')) {
+    const bruto = Number(new URL(req.url).searchParams.get('janela_min') || 60);
+    const janela = Math.min(1440, Math.max(5, Number.isFinite(bruto) ? bruto : 60));
+    const saude = await lerSaude(janela);
+    return new Response(JSON.stringify(saude), {
+      status: saude.no_ar ? 200 : 503,
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+    });
+  }
 
   // ═══ OTel root trace (Sprint 26) — accepts client `traceparent` for cross-tier correlation
   const trace = startEdgeTrace(req, { rootName: 'llm-gateway.handle' });
