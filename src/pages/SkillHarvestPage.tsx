@@ -412,7 +412,7 @@ export default function SkillHarvestPage() {
           <TabsTrigger value="demand">Demanda</TabsTrigger>
         </TabsList>
 
-        {/* --- Fila */}
+        {/* ─── Fila */}
         <TabsContent value="queue" className="space-y-4">
           <div className="flex flex-wrap items-end gap-3">
             <div className="relative flex-1 min-w-[220px]">
@@ -518,7 +518,7 @@ export default function SkillHarvestPage() {
           )}
         </TabsContent>
 
-        {/* --- Varredura */}
+        {/* ─── Varredura */}
         <TabsContent value="harvest">
           <Card>
             <CardHeader>
@@ -696,7 +696,7 @@ export default function SkillHarvestPage() {
           />
         </TabsContent>
 
-        {/* --- Cobertura */}
+        {/* ─── Cobertura */}
         <TabsContent value="coverage">
           <Card>
             <CardHeader>
@@ -726,7 +726,7 @@ export default function SkillHarvestPage() {
           </Card>
         </TabsContent>
 
-        {/* --- Histórico */}
+        {/* ─── Histórico */}
         <TabsContent value="runs">
           <Card>
             <CardHeader>
@@ -769,12 +769,12 @@ export default function SkillHarvestPage() {
           </Card>
         </TabsContent>
 
-        {/* --- Curadoria manual recente */}
+        {/* ─── Curadoria manual recente */}
         <TabsContent value="curation">
           <RecentCurationsPanel />
         </TabsContent>
 
-        {/* --- Demanda por skill (detecção de catálogo ocioso) */}
+        {/* ─── Demanda por skill (detecção de catálogo ocioso) */}
         <TabsContent value="demand">
           <SkillDemandPanel />
         </TabsContent>

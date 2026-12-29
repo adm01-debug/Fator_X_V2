@@ -301,7 +301,7 @@ const computeUsage = (prompt: string): UsageSnapshot => {
   };
 };
 
-// -- Caching layer ───────────────────────────────────────────────────────
+// ── Caching layer ───────────────────────────────────────────────────────
 // 1) An in-memory LRU keyed by prompt identity (works across remounts in
 //    the same session) — instant rehydration when the same text is shown
 //    twice (e.g. switching steps and coming back).

@@ -23,7 +23,7 @@ import { toast } from 'sonner';
 import { isValidCPF, isValidCNPJ } from '@/lib/validations/brazilianDocuments';
 import { isDatahubWriteLocked, datahubWriteLockMessage } from '@/config/datahub-write-lock';
 
-/* -- Field definitions per entity for creation forms -- */
+/* ── Field definitions per entity for creation forms ── */
 
 interface FormField {
   key: string;
@@ -144,7 +144,7 @@ const ENTITY_CREATE_FIELDS: Record<string, FormField[]> = {
   ],
 };
 
-/* -- Extra flags to set based on entity type -- */
+/* ── Extra flags to set based on entity type ── */
 const ENTITY_EXTRA_FIELDS: Record<string, Record<string, unknown>> = {
   cliente: { is_customer: true },
   fornecedor: { is_supplier: true },

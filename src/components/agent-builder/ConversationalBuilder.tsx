@@ -43,7 +43,7 @@ export function ConversationalBuilder({ open, onOpenChange }: ConversationalBuil
         {
           role: 'assistant',
           content:
-            'Oi! Vou te ajudar a montar seu agente em poucos minutos. **Qual é o objetivo principal dele?** (ex: atendimento ao cliente, análise de vendas, escrita criativa…)',
+            'Oi! Vou te ajudar a montar seu agente em poucos minutos. **Qual o objetivo principal dele?** (ex: atendimento ao cliente, análise de vendas, escrita criativa…)',
         },
       ]);
     }

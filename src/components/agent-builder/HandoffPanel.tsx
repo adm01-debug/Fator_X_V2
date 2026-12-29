@@ -134,7 +134,7 @@ export function HandoffPanel({ agentId }: Props) {
             <SelectContent>
               {agents.map((a) => (
                 <SelectItem key={a.id} value={a.id}>
-                  {a.avatar_emoji || ''} {a.name}
+                  {a.avatar_emoji || '🤖'} {a.name}
                 </SelectItem>
               ))}
             </SelectContent>

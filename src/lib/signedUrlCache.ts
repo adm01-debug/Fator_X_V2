@@ -25,7 +25,7 @@ interface CacheEntry {
 const cache = new Map<string, CacheEntry>();
 const inflight = new Map<string, Promise<string | null>>();
 
-// ────────── Telemetria ──────────
+// ---------- Telemetria ----------
 export interface SignedUrlCacheStats {
   hits: number;
   misses: number;
@@ -67,9 +67,7 @@ export function getSignedUrlCacheStats(): SignedUrlCacheStats {
 export function subscribeSignedUrlCacheStats(cb: StatsListener): () => void {
   listeners.add(cb);
   cb(getSignedUrlCacheStats());
-  return () => {
-    listeners.delete(cb);
-  };
+  return () => { listeners.delete(cb); };
 }
 
 export function resetSignedUrlCacheStats(): void {
@@ -98,10 +96,12 @@ const DEBUG =
 function debugLog(event: string, payload: Record<string, unknown>): void {
   if (!DEBUG) return;
   // eslint-disable-next-line no-console
-  console.debug(`%c[signedUrlCache]%c ${event}`, 'color:#8b5cf6;font-weight:600', 'color:inherit', {
-    ...payload,
-    stats: getSignedUrlCacheStats(),
-  });
+  console.debug(
+    `%c[signedUrlCache]%c ${event}`,
+    'color:#8b5cf6;font-weight:600',
+    'color:inherit',
+    { ...payload, stats: getSignedUrlCacheStats() },
+  );
 }
 
 function makeKey(bucket: string, path: string): string {
@@ -119,7 +119,10 @@ function pruneIfNeeded(): void {
   }
 }
 
-export async function getCachedSignedUrl(bucket: string, path: string): Promise<string | null> {
+export async function getCachedSignedUrl(
+  bucket: string,
+  path: string,
+): Promise<string | null> {
   const key = makeKey(bucket, path);
   const now = Date.now();
 
@@ -200,6 +203,8 @@ export async function refetchSignedUrl(bucket: string, path: string): Promise<st
   return getCachedSignedUrl(bucket, path);
 }
 
+
+
 export function invalidateSignedUrl(bucket: string, path: string): void {
   cache.delete(makeKey(bucket, path));
 }
@@ -226,14 +231,10 @@ export async function invalidateSignedUrlForDocument(documentId: string): Promis
   }
 }
 
-// ────────── Prefetch por documento ──────────
+// ---------- Prefetch por documento ----------
 // Cache curto (5 min) do mapeamento documentId -> (bucket, storage_path)
 // para evitar SELECTs repetidos ao passar o mouse sobre a mesma citação.
-interface DocMetaEntry {
-  bucket: string;
-  storagePath: string;
-  expiresAt: number;
-}
+interface DocMetaEntry { bucket: string; storagePath: string; expiresAt: number; }
 const DOC_META_TTL_MS = 300_000;
 const docMetaCache = new Map<string, DocMetaEntry>();
 const docMetaInflight = new Map<string, Promise<DocMetaEntry | null>>();
@@ -299,6 +300,7 @@ export function prefetchSignedUrlForDocument(documentId: string): Promise<void> 
   return p;
 }
 
+
 export function clearSignedUrlCache(): void {
   cache.clear();
   inflight.clear();
@@ -314,3 +316,4 @@ if (typeof window !== 'undefined') {
     subscribe: subscribeSignedUrlCacheStats,
   };
 }
+

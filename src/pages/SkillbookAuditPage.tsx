@@ -509,9 +509,9 @@ export default function SkillbookAuditPage() {
                           <div className="flex items-center justify-between text-meta">
                             <span className="text-muted-foreground">Uso</span>
                             <span className="font-mono">
-                              <span className="text-nexus-emerald">{s.success_count} ok</span>
+                              <span className="text-nexus-emerald">{s.success_count}✓</span>
                               {' / '}
-                              <span className="text-destructive">{s.failure_count} falhas</span>
+                              <span className="text-destructive">{s.failure_count}✗</span>
                             </span>
                           </div>
                         </div>
@@ -732,7 +732,7 @@ function TimelineItem({ event }: { event: SkillbookTimelineEvent }) {
                 {Math.round(event.confidence * 100)}%
               </p>
               <p className="text-meta text-muted-foreground">
-                {event.success_count} ok / {event.failure_count} falhas
+                {event.success_count}✓ / {event.failure_count}✗
               </p>
             </div>
           )}

@@ -34,9 +34,9 @@ import type {
 } from './types/notificationTypes';
 import { asJson } from '@/lib/supabaseExtended';
 
-/* ─────────────────────────────────────────────────────────────────- */
+/* ------------------------------------------------------------------ */
 /*  Template Engine                                                    */
-/* ─────────────────────────────────────────────────────────────────- */
+/* ------------------------------------------------------------------ */
 
 export function renderTemplate(template: string, variables: Record<string, unknown>): string {
   return template.replace(/\{\{(\w+(?:\.\w+)*)\}\}/g, (_match, path: string) => {
@@ -53,9 +53,9 @@ export function renderTemplate(template: string, variables: Record<string, unkno
   });
 }
 
-/* ─────────────────────────────────────────────────────────────────- */
+/* ------------------------------------------------------------------ */
 /*  Send Notifications                                                 */
-/* ─────────────────────────────────────────────────────────────────- */
+/* ------------------------------------------------------------------ */
 
 async function getTemplate(id: string): Promise<NotificationTemplate | null> {
   const { data, error } = await supabaseExternal
@@ -127,9 +127,9 @@ export async function sendMultiChannel(
   return results;
 }
 
-/* ─────────────────────────────────────────────────────────────────- */
+/* ------------------------------------------------------------------ */
 /*  Status Updates                                                     */
-/* ─────────────────────────────────────────────────────────────────- */
+/* ------------------------------------------------------------------ */
 
 export async function markDelivered(id: string): Promise<void> {
   const { error } = await supabaseExternal
@@ -163,9 +163,9 @@ export async function cancelNotification(id: string): Promise<void> {
   if (error) throw error;
 }
 
-/* ─────────────────────────────────────────────────────────────────- */
+/* ------------------------------------------------------------------ */
 /*  Query & Listing                                                    */
-/* ─────────────────────────────────────────────────────────────────- */
+/* ------------------------------------------------------------------ */
 
 export async function listNotifications(
   filters?: {
@@ -221,9 +221,9 @@ export async function markAllRead(userId: string): Promise<number> {
   return data?.length ?? 0;
 }
 
-/* ─────────────────────────────────────────────────────────────────- */
+/* ------------------------------------------------------------------ */
 /*  Templates                                                          */
-/* ─────────────────────────────────────────────────────────────────- */
+/* ------------------------------------------------------------------ */
 
 export async function listTemplates(
   channel?: NotificationChannel,
@@ -251,9 +251,9 @@ export async function createTemplate(
   return data as unknown as NotificationTemplate;
 }
 
-/* ─────────────────────────────────────────────────────────────────- */
+/* ------------------------------------------------------------------ */
 /*  Stats                                                              */
-/* ─────────────────────────────────────────────────────────────────- */
+/* ------------------------------------------------------------------ */
 
 export async function getNotificationStats(): Promise<NotificationStats> {
   const { data, error } = await supabaseExternal
@@ -306,15 +306,15 @@ export async function getNotificationStats(): Promise<NotificationStats> {
   };
 }
 
-/* ─────────────────────────────────────────────────────────────────- */
+/* ------------------------------------------------------------------ */
 /*  Preset Templates                                                   */
-/* ─────────────────────────────────────────────────────────────────- */
+/* ------------------------------------------------------------------ */
 
 export { NOTIFICATION_PRESETS } from './presets/notificationPresets';
 
-/* ─────────────────────────────────────────────────────────────────- */
+/* ------------------------------------------------------------------ */
 /*  Edge Function Invoker                                              */
-/* ─────────────────────────────────────────────────────────────────- */
+/* ------------------------------------------------------------------ */
 
 export async function sendNotificationViaEF(
   input: NotificationSenderInvokeInput,

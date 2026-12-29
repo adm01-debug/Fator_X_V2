@@ -8,6 +8,7 @@ import {
   TableCell,
 } from '@/components/ui/table';
 import { ConsensusPoint } from '@/stores/oracleStore';
+import { CheckCircle2, Circle, MinusCircle, XCircle, type LucideIcon } from 'lucide-react';
 
 interface ConsensusMatrixProps {
   points: ConsensusPoint[];
@@ -33,11 +34,11 @@ const levelConfig = {
   unique: { color: 'bg-primary/20 text-primary border-primary/30', icon: 'Circle', label: 'Único' },
 };
 
-const positionIcon: Record<string, string> = {
-  agree: '',
-  disagree: '',
-  partially_agree: '',
-  not_mentioned: '—',
+const positionIcon: Record<string, LucideIcon> = {
+  agree: CheckCircle2,
+  disagree: XCircle,
+  partially_agree: MinusCircle,
+  not_mentioned: Circle,
 };
 
 export function ConsensusMatrix({ points, overallConsensus }: ConsensusMatrixProps) {
@@ -127,7 +128,10 @@ export function ConsensusMatrix({ points, overallConsensus }: ConsensusMatrixPro
                     return (
                       <TableCell key={m} className="text-center p-2.5" title={pos?.detail}>
                         <span className="text-title-sm">
-                          {positionIcon[pos?.position || 'not_mentioned']}
+                          {(() => {
+                            const Ic = positionIcon[pos?.position || 'not_mentioned'];
+                            return <Ic className="mx-auto h-4 w-4" aria-hidden="true" />;
+                          })()}
                         </span>
                       </TableCell>
                     );

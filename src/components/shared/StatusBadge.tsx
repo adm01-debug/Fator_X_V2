@@ -16,7 +16,7 @@ const TONE_CLASS: Record<'success' | 'warning' | 'danger' | 'info' | 'muted' | '
   };
 
 const statusConfig: Record<string, { tone: keyof typeof TONE_CLASS; label: string }> = {
-  // -- Success / Production --
+  // ── Success / Production ──
   active: { tone: 'success', label: 'Ativo' },
   connected: { tone: 'success', label: 'Conectado' },
   synced: { tone: 'success', label: 'Sincronizado' },
@@ -25,7 +25,7 @@ const statusConfig: Record<string, { tone: keyof typeof TONE_CLASS; label: strin
   production: { tone: 'success', label: 'Produção' },
   monitoring: { tone: 'success', label: 'Monitorando' },
 
-  // -- In-progress / Testing (cyan) --
+  // ── In-progress / Testing (cyan) ──
   testing: { tone: 'info', label: 'Testando' },
   tested: { tone: 'info', label: 'Testado' },
   configured: { tone: 'info', label: 'Configurado' },
@@ -35,7 +35,7 @@ const statusConfig: Record<string, { tone: keyof typeof TONE_CLASS; label: strin
   info: { tone: 'info', label: 'Info' },
   debug: { tone: 'info', label: 'Debug' },
 
-  // -- Warning / Staging (amber) --
+  // ── Warning / Staging (amber) ──
   review: { tone: 'warning', label: 'Revisão' },
   staging: { tone: 'warning', label: 'Homologação' },
   paused: { tone: 'warning', label: 'Pausado' },
@@ -47,7 +47,7 @@ const statusConfig: Record<string, { tone: keyof typeof TONE_CLASS; label: strin
   in_progress: { tone: 'info', label: 'Em andamento' },
   scoping: { tone: 'warning', label: 'Em análise' },
 
-  // -- Danger / Error --
+  // ── Danger / Error ──
   deprecated: { tone: 'danger', label: 'Descontinuado' },
   archived: { tone: 'danger', label: 'Arquivado' },
   error: { tone: 'danger', label: 'Erro' },
@@ -58,7 +58,7 @@ const statusConfig: Record<string, { tone: keyof typeof TONE_CLASS; label: strin
   disabled: { tone: 'danger', label: 'Desabilitado' },
   inactive: { tone: 'danger', label: 'Inativo' },
 
-  // -- Neutral / Draft (muted) --
+  // ── Neutral / Draft (muted) ──
   draft: { tone: 'muted', label: 'Rascunho' },
   published: { tone: 'success', label: 'Publicado' },
   succeeded: { tone: 'success', label: 'Concluído' },

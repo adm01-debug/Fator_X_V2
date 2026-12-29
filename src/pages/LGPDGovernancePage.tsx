@@ -106,7 +106,7 @@ export default function LGPDGovernancePage() {
     },
   });
 
-  // -- Solicitações do titular ───────────────────────────────────-
+  // ── Solicitações do titular ────────────────────────────────────
   const requests = useQuery({
     queryKey: ['lgpd_subject_requests', workspaceId],
     queryFn: () => listSubjectRequests(workspaceId),
@@ -139,7 +139,7 @@ export default function LGPDGovernancePage() {
     onError: (e: Error) => toast.error(e.message || 'Erro ao atualizar'),
   });
 
-  // -- Registro de operações (ROPA) ──────────────────────────────-
+  // ── Registro de operações (ROPA) ───────────────────────────────
   const operations = useQuery({
     queryKey: ['lgpd_processing_register', workspaceId],
     queryFn: () => listProcessingOperations(workspaceId),
@@ -170,13 +170,13 @@ export default function LGPDGovernancePage() {
     onError: (e: Error) => toast.error(e.message || 'Erro ao registrar'),
   });
 
-  // -- Incidentes ─────────────────────────────────────────────----
+  // ── Incidentes ─────────────────────────────────────────────────
   const breaches = useQuery({
     queryKey: ['lgpd_breaches', workspaceId],
     queryFn: () => listBreaches(workspaceId),
   });
 
-  // -- Retenção ──────────────────────────────────────────────────-
+  // ── Retenção ───────────────────────────────────────────────────
   const retention = useQuery({
     queryKey: ['lgpd_retention', workspaceId],
     queryFn: () => listRetentionPolicies(workspaceId),
@@ -199,13 +199,13 @@ export default function LGPDGovernancePage() {
     onError: (e: Error) => toast.error(e.message || 'Erro ao salvar'),
   });
 
-  // -- Inventário de dados pessoais ──────────────────────────────-
+  // ── Inventário de dados pessoais ───────────────────────────────
   const inventory = useQuery({
     queryKey: ['lgpd_inventory', workspaceId],
     queryFn: () => listPersonalDataInventory(workspaceId),
   });
 
-  // -- Configurações ─────────────────────────────────────────────-
+  // ── Configurações ──────────────────────────────────────────────
   const settings = useQuery({
     queryKey: ['lgpd_settings', workspaceId],
     queryFn: () => (workspaceId ? getLgpdSettings(workspaceId) : Promise.resolve(null)),

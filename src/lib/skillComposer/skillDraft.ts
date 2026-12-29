@@ -4,7 +4,7 @@
  */
 import { z } from 'zod/v3';
 
-// ─────---- Inputs ─────----
+// --------- Inputs ---------
 export const inputTypeSchema = z.enum(['string', 'number', 'boolean', 'enum', 'json']);
 export type SkillInputType = z.infer<typeof inputTypeSchema>;
 
@@ -31,7 +31,7 @@ export const skillInputSchema = z.object({
 });
 export type SkillInput = z.infer<typeof skillInputSchema>;
 
-// ─────---- Outputs ─────----
+// --------- Outputs ---------
 export const skillOutputSchema = z.object({
   id: z.string().min(1),
   name: z
@@ -45,14 +45,14 @@ export const skillOutputSchema = z.object({
 });
 export type SkillOutput = z.infer<typeof skillOutputSchema>;
 
-// ─────---- Prompt ─────----
+// --------- Prompt ---------
 export const skillPromptSchema = z.object({
   systemMessage: z.string().trim().max(2000).default(''),
   template: z.string().trim().max(4000).default(''),
 });
 export type SkillPrompt = z.infer<typeof skillPromptSchema>;
 
-// ─────---- Execution (por categoria) ─────----
+// --------- Execution (por categoria) ---------
 export const executionKindSchema = z.enum(['http', 'llm', 'workflow', 'rag', 'integration']);
 export type SkillExecutionKind = z.infer<typeof executionKindSchema>;
 
@@ -114,7 +114,7 @@ export const skillExecutionSchema = z.object({
 });
 export type SkillExecution = z.infer<typeof skillExecutionSchema>;
 
-// ─────---- Draft raiz ─────----
+// --------- Draft raiz ---------
 export const skillCategorySchema = z.enum([
   'tools',
   'knowledge',

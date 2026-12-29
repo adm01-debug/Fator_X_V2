@@ -307,7 +307,7 @@ function fromLocalInput(local: string): string | undefined {
   return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
 }
 
-/* ────────── helpers de filtragem reutilizáveis ────────── */
+/* ---------- helpers de filtragem reutilizáveis ---------- */
 
 export function filterByRange(versions: AgentVersion[], range: TimelineRange): AgentVersion[] {
   if (range.mode === 'off') return versions;

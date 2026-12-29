@@ -110,7 +110,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
 
   return (
     <div className="flex flex-col h-full min-h-0 bg-background">
-      {/* --- HEADER ELEVADO 10/10 --- */}
+      {/* ═══ HEADER ELEVADO 10/10 ═══ */}
       <header
         className="shrink-0 px-6 py-4 flex flex-wrap items-center justify-between gap-2 border-b relative z-30"
         style={{
@@ -266,12 +266,12 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
         </div>
       </header>
 
-      {/* --- NAVEGAÇÃO DE ABAS REFINADA --- */}
+      {/* ═══ NAVEGAÇÃO DE ABAS REFINADA ═══ */}
       <div className="bg-background/80 backdrop-blur-md border-b border-border/30 sticky top-0 z-20">
         <TabNavigation />
       </div>
 
-      {/* --- ÁREA DE CONSTRUÇÃO --- */}
+      {/* ═══ ÁREA DE CONSTRUÇÃO ═══ */}
       <main className="flex-1 overflow-y-auto bg-gradient-to-b from-secondary/5 to-background">
         <div className="max-w-[1200px] mx-auto px-6 py-8 sm:px-8 sm:py-10">
           <div className="bg-card/30 border border-border/40 p-8 rounded-xl shadow-nexus-sm relative overflow-hidden group/content">
@@ -282,7 +282,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
         </div>
       </main>
 
-      {/* --- FOOTER DE ORQUESTRAÇÃO --- */}
+      {/* ═══ FOOTER DE ORQUESTRAÇÃO ═══ */}
       <footer className="shrink-0 px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/40 bg-card/80 backdrop-blur-lg relative z-30">
         <div className="flex items-center gap-4">
           <Button
@@ -337,7 +337,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
         </Button>
       </footer>
 
-      {/* --- OVERLAYS --- */}
+      {/* ═══ OVERLAYS ═══ */}
       <AgentPlayground />
       <VersionDiffDialog
         open={historyOpen}

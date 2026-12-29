@@ -934,9 +934,9 @@ export async function rebuildTemplateSkillLinks(
   return result;
 }
 
-// ───────────────────────────────────────────────────────────────────────────
+// ---------------------------------------------------------------------------
 // Reaproveitamento de curadoria entre a galeria e o wizard rápido
-// ───────────────────────────────────────────────────────────────────────────
+// ---------------------------------------------------------------------------
 
 /** Vínculo agregado a partir de VÁRIOS templates equivalentes. */
 export interface AggregatedSkillLink extends DisplayTemplateSkillLink {
@@ -1067,9 +1067,9 @@ export async function fetchAggregatedTemplateSkillLinks(
   return aggregateTemplateSkillLinks(byTemplate, limit);
 }
 
-// ───────────────────────────────────────────────────────────────────────────
+// ---------------------------------------------------------------------------
 // Feed de curadoria recente (consome o índice parcial idx_tsl_manual_recent)
-// ───────────────────────────────────────────────────────────────────────────
+// ---------------------------------------------------------------------------
 
 /** Entrada crua do feed, como retornada pelo banco. */
 export interface RecentCurationRow {
@@ -1399,9 +1399,9 @@ export async function fetchRecentCurations(
   return days;
 }
 
-/* ─────────────────────────────────────────────────────────────────- *
+/* ------------------------------------------------------------------ *
  * Exportação CSV do feed de curadoria
- * ─────────────────────────────────────────────────────────────────- */
+ * ------------------------------------------------------------------ */
 
 /** Cabeçalho fixo do CSV — a ordem é contrato com planilhas já salvas. */
 export const CURATION_CSV_HEADER = [

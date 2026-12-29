@@ -9,7 +9,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { useUIStore } from '@/stores/uiStore';
 
-// --- JSDOM polyfills ---
+// ═══ JSDOM polyfills ═══
 beforeEach(() => {
   // scrollTo / scrollIntoView polyfills (cmdk chama scrollIntoView ao selecionar item)
   Element.prototype.scrollTo = vi.fn();
@@ -25,7 +25,7 @@ beforeEach(() => {
   }
 });
 
-// --- Mocks ---
+// ═══ Mocks ═══
 // IMPORTANTE: os valores retornados pelos hooks mockados precisam ter identidade
 // ESTÁVEL entre renders. Um objeto literal novo a cada chamada faz o efeito
 // `useEffect(..., [user])` do AppSidebar disparar em todo render → setState →
@@ -193,9 +193,9 @@ function SidebarWrapper({ children, route = '/' }: { children: React.ReactNode; 
   );
 }
 
-// ───────────────────────────────────────────────────────----
+// ═══════════════════════════════════════════════════════════
 // ROUND 1 — Foundational design polish (items 1–15)
-// ───────────────────────────────────────────────────────----
+// ═══════════════════════════════════════════════════════════
 
 describe('Round 1: Foundational Design Polish', () => {
   describe('#2 WCAG Contrast', () => {
@@ -354,9 +354,9 @@ describe('Round 1: Foundational Design Polish', () => {
   });
 });
 
-// ───────────────────────────────────────────────────────----
+// ═══════════════════════════════════════════════════════════
 // ROUND 2 — UX & Interaction (items 16–21)
-// ───────────────────────────────────────────────────────----
+// ═══════════════════════════════════════════════════════════
 
 describe('Round 2: UX & Interaction', () => {
   describe('#16 Command Palette', () => {
@@ -637,9 +637,9 @@ describe('Round 2: UX & Interaction', () => {
   });
 });
 
-// ───────────────────────────────────────────────────────----
+// ═══════════════════════════════════════════════════════════
 // ROUND 3 — Visual & Token (items 22–31)
-// ───────────────────────────────────────────────────────----
+// ═══════════════════════════════════════════════════════════
 
 describe('Round 3: Visual & Token Polish', () => {
   describe('#22 Logo Size', () => {
@@ -855,9 +855,9 @@ describe('Round 3: Visual & Token Polish', () => {
   });
 });
 
-// ───────────────────────────────────────────────────────----
+// ═══════════════════════════════════════════════════════════
 // CROSS-CUTTING CONCERNS
-// ───────────────────────────────────────────────────────----
+// ═══════════════════════════════════════════════════════════
 
 describe('Cross-cutting: Accessibility', () => {
   it('skip-to-content link exists in AppLayout', async () => {

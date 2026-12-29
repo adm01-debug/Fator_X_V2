@@ -348,7 +348,7 @@ export default function AgentDebuggerPage() {
                           )}
                           {atual && (
                             <Badge className="text-meta bg-nexus-amber/20 text-nexus-amber">
-                              aqui
+                              ⏸ aqui
                             </Badge>
                           )}
                         </button>

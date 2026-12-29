@@ -212,7 +212,7 @@ export default function CodeInterpreterPage() {
                 <div className="relative group">
                   <pre className="text-meta bg-muted/30 p-4 rounded font-mono whitespace-pre-wrap min-h-[180px] max-h-[300px] overflow-auto border border-border/40">
                     {liveStdout ||
-                      (running ? 'Inicializando container...' : 'Aguardando execução...')}
+                      (running ? '▶ Inicializando container...' : 'Aguardando execução...')}
                   </pre>
                   {running && (
                     <div className="absolute top-2 right-2 flex gap-1">

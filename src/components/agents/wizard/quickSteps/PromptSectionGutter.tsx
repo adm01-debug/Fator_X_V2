@@ -1,6 +1,11 @@
 import { CheckCircle2, AlertTriangle, Circle } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 import type { SectionLocation } from '@/lib/promptSectionLocator';
 
 interface Props {
@@ -32,35 +37,29 @@ export function PromptSectionGutter({ locations, totalLines, activeKey, onJump }
       >
         {locations.map((loc, idx) => {
           // ok/thin → proportional to heading line; missing → distribute evenly across the rail.
-          const proportional =
-            loc.status === 'missing'
-              ? ((idx + 0.5) / locations.length) * 100
-              : Math.min(95, Math.max(2, (loc.headingLine / denom) * 100));
+          const proportional = loc.status === 'missing'
+            ? ((idx + 0.5) / locations.length) * 100
+            : Math.min(95, Math.max(2, (loc.headingLine / denom) * 100));
 
           const isActive = activeKey === loc.key;
           const Icon =
-            loc.status === 'ok' ? CheckCircle2 : loc.status === 'thin' ? AlertTriangle : Circle;
+            loc.status === 'ok' ? CheckCircle2 :
+            loc.status === 'thin' ? AlertTriangle : Circle;
 
           const colorClass =
-            loc.status === 'ok'
-              ? 'text-nexus-emerald'
-              : loc.status === 'thin'
-                ? 'text-nexus-amber'
-                : 'text-muted-foreground';
+            loc.status === 'ok' ? 'text-nexus-emerald' :
+            loc.status === 'thin' ? 'text-nexus-amber' : 'text-muted-foreground';
 
           const ringClass =
-            loc.status === 'ok'
-              ? 'ring-nexus-emerald/40'
-              : loc.status === 'thin'
-                ? 'ring-nexus-amber/50'
-                : 'ring-border';
+            loc.status === 'ok' ? 'ring-nexus-emerald/40' :
+            loc.status === 'thin' ? 'ring-nexus-amber/50' : 'ring-border';
 
           const tooltip =
             loc.status === 'ok'
               ? `${loc.label}: detectada`
               : loc.status === 'thin'
-                ? `${loc.label}: ${loc.thinReason ?? 'rasa'} -> clique para ir`
-                : `${loc.label}: faltando -> clique para inserir aqui`;
+              ? `${loc.label}: ${loc.thinReason ?? 'rasa'} — clique para ir`
+              : `${loc.label}: faltando — clique para inserir aqui`;
 
           return (
             <li

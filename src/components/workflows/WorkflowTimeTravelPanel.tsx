@@ -58,7 +58,7 @@ import { toast } from 'sonner';
 import { handleKeyboardClick } from '@/lib/a11y';
 import { formatNumber } from '@/lib/format';
 
-// ─────--- Types ─────---
+// ──────── Types ────────
 
 interface TimeTravelPanelProps {
   executionId: string;
@@ -72,7 +72,7 @@ type TimelineEntry = WorkflowCheckpoint & {
   cumulative_duration_ms: number;
 };
 
-// ─────--- Status Helpers ─────---
+// ──────── Status Helpers ────────
 
 const STATUS_CONFIG: Record<string, { icon: typeof CheckCircle2; color: string; label: string }> = {
   completed: { icon: CheckCircle2, color: 'hsl(var(--nexus-emerald))', label: 'Concluído' },
@@ -98,7 +98,7 @@ function formatTokens(tokens: number): string {
   return String(tokens);
 }
 
-// ─────--- Filter Helpers ─────---
+// ──────── Filter Helpers ────────
 
 type StatusFilter = 'success' | 'warning' | 'error';
 type KindFilter = 'llm' | 'tool' | 'guardrail' | 'other';
@@ -150,7 +150,7 @@ function classifyKind(nodeType: string): KindFilter {
   return 'other';
 }
 
-// ─────--- Main Component ─────---
+// ──────── Main Component ────────
 
 export function WorkflowTimeTravelPanel({
   executionId,

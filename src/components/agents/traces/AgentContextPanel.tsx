@@ -150,7 +150,7 @@ export function AgentContextPanel({ agentId, executions, loading }: Props) {
               className="h-10 w-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-title-sm shrink-0"
               aria-hidden
             >
-              {(agent.avatar_emoji as string) || ''}
+              {(agent.avatar_emoji as string) || '🤖'}
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">

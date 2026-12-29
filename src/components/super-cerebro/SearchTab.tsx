@@ -250,7 +250,7 @@ export function SearchTab() {
           </span>
         </Badge>
       </div>
-      {/* -- Context Tiers (Hierarchical Search) -- */}
+      {/* ── Context Tiers (Hierarchical Search) ── */}
       <div className="space-y-4 border-primary/20 bg-primary/5 shadow-nexus-lg p-5">
         <div className="flex items-center justify-between">
           <h3 className="text-title-sm font-heading font-bold text-foreground flex items-center gap-2">
@@ -485,7 +485,7 @@ export function SearchTab() {
         )}
       </div>
 
-      {/* -- Re-Ranking Manual -- */}
+      {/* ── Re-Ranking Manual ── */}
       <div className="space-y-4 p-5">
         <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
           <ArrowUpDown className="h-4 w-4 text-primary" /> Re-Ranking Manual de Chunks

@@ -16,9 +16,9 @@ import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { asJson } from '@/lib/supabaseExtended';
 
-/* ─────────────────────────────────────────────────────────────────- */
+/* ------------------------------------------------------------------ */
 /*  Types                                                              */
-/* ─────────────────────────────────────────────────────────────────- */
+/* ------------------------------------------------------------------ */
 
 export type TemplateCategory =
   | 'vendas'
@@ -80,9 +80,9 @@ export interface InstalledTemplate {
   installed_by: string | null;
 }
 
-/* ─────────────────────────────────────────────────────────────────- */
+/* ------------------------------------------------------------------ */
 /*  CRUD Operations                                                    */
-/* ─────────────────────────────────────────────────────────────────- */
+/* ------------------------------------------------------------------ */
 
 export async function listTemplates(filters?: {
   category?: TemplateCategory;
@@ -166,9 +166,9 @@ export async function uninstallTemplate(installId: string): Promise<void> {
   if (error) throw error;
 }
 
-/* ─────────────────────────────────────────────────────────────────- */
+/* ------------------------------------------------------------------ */
 /*  Built-in Templates (Promo Brindes)                                 */
-/* ─────────────────────────────────────────────────────────────────- */
+/* ------------------------------------------------------------------ */
 
 export const BUILTIN_TEMPLATES: Omit<
   AutomationTemplate,
@@ -605,9 +605,9 @@ export const BUILTIN_TEMPLATES: Omit<
   },
 ];
 
-/* ─────────────────────────────────────────────────────────────────- */
+/* ------------------------------------------------------------------ */
 /*  Stats                                                              */
-/* ─────────────────────────────────────────────────────────────────- */
+/* ------------------------------------------------------------------ */
 
 export async function getTemplateStats(): Promise<{
   total_templates: number;

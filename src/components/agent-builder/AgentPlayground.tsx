@@ -209,7 +209,7 @@ export function AgentPlayground() {
           <SheetHeader className="px-5 pt-5 pb-3 border-b border-border/50 shrink-0">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="text-title-sm">{agent.avatar_emoji || ''}</span>
+                <span className="text-title-sm">{agent.avatar_emoji || '🤖'}</span>
                 <div>
                   <SheetTitle className="text-body-sm font-heading font-bold text-foreground">
                     {agent.name || 'Agente'}
@@ -287,7 +287,7 @@ export function AgentPlayground() {
             </div>
           )}
 
-          {/* --- Live Streaming Metrics Bar --- */}
+          {/* ═══ Live Streaming Metrics Bar ═══ */}
           {(streaming.isStreaming || streaming.isComplete) && (
             <div className="px-5 py-2 border-b border-border/50 bg-secondary/20 shrink-0">
               <div className="flex items-center gap-3 flex-wrap">

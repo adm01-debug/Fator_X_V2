@@ -38,7 +38,10 @@ export function ContradictionWordDiff({ prompt, fix }: Props) {
   // Token-level diff between the joined "before" block and the unified rule.
   // diffWordsWithSpace keeps whitespace as part of unchanged tokens so the
   // visual flow of the sentence is preserved.
-  const parts = useMemo(() => diffWordsWithSpace(beforeText, afterText), [beforeText, afterText]);
+  const parts = useMemo(
+    () => diffWordsWithSpace(beforeText, afterText),
+    [beforeText, afterText],
+  );
 
   return (
     <div className="space-y-3">
@@ -69,7 +72,8 @@ export function ContradictionWordDiff({ prompt, fix }: Props) {
               <span
                 key={i}
                 className={cn(
-                  part.added && 'bg-nexus-emerald/20 text-nexus-emerald rounded px-0.5 font-medium',
+                  part.added &&
+                    'bg-nexus-emerald/20 text-nexus-emerald rounded px-0.5 font-medium',
                 )}
               >
                 {part.value}
@@ -92,9 +96,8 @@ export function ContradictionWordDiff({ prompt, fix }: Props) {
           Operação no prompt
         </p>
         <p>
-          Linha <span className="font-mono text-foreground">{fix.conflict.lineA}</span> substituída
-          pela regra unificada, linha{' '}
-          <span className="font-mono text-foreground">{fix.conflict.lineB}</span> removida.
+          Linha <span className="font-mono text-foreground">{fix.conflict.lineA}</span> substituída pela regra unificada,
+          linha <span className="font-mono text-foreground">{fix.conflict.lineB}</span> removida.
         </p>
         {(lineA.trim() === '' || lineB.trim() === '') && (
           <p className="text-nexus-amber/90">
@@ -106,7 +109,7 @@ export function ContradictionWordDiff({ prompt, fix }: Props) {
   );
 }
 
-/* ─────────────────────────---- subcomponents ─────────────────────────---- */
+/* ----------------------------- subcomponents ----------------------------- */
 
 function DiffPane({
   label,
@@ -121,9 +124,7 @@ function DiffPane({
     <div
       className={cn(
         'rounded-lg border overflow-hidden',
-        tone === 'removed'
-          ? 'border-destructive/30 bg-destructive/5'
-          : 'border-nexus-emerald/30 bg-nexus-emerald/5',
+        tone === 'removed' ? 'border-destructive/30 bg-destructive/5' : 'border-nexus-emerald/30 bg-nexus-emerald/5',
       )}
     >
       <div

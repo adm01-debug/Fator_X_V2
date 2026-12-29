@@ -156,7 +156,7 @@ export function WorkflowCanvasTab() {
                 })}
               </>
             ) : (
-              <span className="opacity-50">Ctrl+S salva · auto-save 3s</span>
+              <span className="opacity-50">⌘S salva · auto-save 3s</span>
             )}
           </span>
         )}

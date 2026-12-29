@@ -207,7 +207,7 @@ export function TemplatesPanel({ workspaceId, collectionId, activeNoteId, userEm
       <div className="pt-2 border-t border-border/50">
         <p className="text-meta text-muted-foreground flex items-center gap-1">
           <Plus className="h-3 w-3" />
-          Dica: use o Command Palette (Ctrl+P) → "Nova Daily Note" para criar a nota do dia.
+          Dica: use o Command Palette (⌘P) → "Nova Daily Note" para criar a nota do dia.
         </p>
       </div>
     </div>

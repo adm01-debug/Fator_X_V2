@@ -25,11 +25,11 @@ interface Props {
   validation?: RestoreValidation | null;
 }
 
-const RISK_EMOJI: Record<FieldChange['risk'], string> = {
-  critical: '',
-  high: '',
-  medium: '',
-  low: '',
+const RISK_LABEL: Record<FieldChange['risk'], string> = {
+  critical: 'Crítico',
+  high: 'Alto',
+  medium: 'Médio',
+  low: 'Baixo',
 };
 
 const KIND_LABEL: Record<FieldChange['kind'], string> = {
@@ -88,7 +88,7 @@ function buildMarkdown({
 
   // Validação
   if (validation && (validation.errors.length || validation.warnings.length)) {
-    lines.push('** Validação:**');
+    lines.push('**Validação:**');
     validation.errors.forEach((e) =>
       lines.push(`-  ${e.title}${e.detail ? ` — ${e.detail}` : ''}`),
     );
@@ -101,11 +101,11 @@ function buildMarkdown({
   // Top riscos (até 5)
   const topRisks = [...diff.changes].sort((a, b) => b.impact - a.impact).slice(0, 5);
   if (topRisks.length > 0) {
-    lines.push('###  Top mudanças por impacto');
+    lines.push('### Top mudanças por impacto');
     lines.push('');
     topRisks.forEach((c, idx) => {
       lines.push(
-        `${idx + 1}. ${RISK_EMOJI[c.risk]} **${c.label}** — ${c.reason} _(impacto ${c.impact}/100)_`,
+        `${idx + 1}. ${RISK_LABEL[c.risk]} **${c.label}** — ${c.reason} _(impacto ${c.impact}/100)_`,
       );
       // Critérios resumidos (até 3)
       c.criteria.slice(0, 3).forEach((cr) => {
@@ -120,7 +120,7 @@ function buildMarkdown({
   lines.push('###  Antes/Depois');
   lines.push('');
   lines.push('| Campo | Antes | Depois |');
-  lines.push('|─────--|─────--|─────---|');
+  lines.push('|-------|-------|--------|');
   diff.changes.forEach((c) => {
     if (c.field === 'tools') {
       const beforeT = diff.toolsRemoved.length

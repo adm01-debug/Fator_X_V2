@@ -14,9 +14,9 @@
 
 import { artifactChecksum } from '@/lib/skills/promptAuditArtifact';
 
-/* ─────────────────────────────────────────────────────────────────- *
+/* ------------------------------------------------------------------ *
  * Tipos
- * ─────────────────────────────────────────────────────────────────- */
+ * ------------------------------------------------------------------ */
 
 /** Linha crua vinda de `audit_log` — tudo opcional de propósito. */
 export interface RawEvidenceRow {
@@ -55,9 +55,9 @@ export interface EvidenceEntry {
   synthetic: boolean;
 }
 
-/* ─────────────────────────────────────────────────────────────────- *
+/* ------------------------------------------------------------------ *
  * Coerção defensiva
- * ─────────────────────────────────────────────────────────────────- */
+ * ------------------------------------------------------------------ */
 
 function asRecord(value: unknown): Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -105,9 +105,9 @@ function asNameList(value: unknown, limit = 25): string[] {
   return out;
 }
 
-/* ─────────────────────────────────────────────────────────────────- *
+/* ------------------------------------------------------------------ *
  * Parsing
- * ─────────────────────────────────────────────────────────────────- */
+ * ------------------------------------------------------------------ */
 
 /**
  * Converte linhas da trilha em entradas tipadas.
@@ -156,9 +156,9 @@ export function parseEvidenceRows(rows: readonly RawEvidenceRow[]): EvidenceEntr
   return entries.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
 }
 
-/* ─────────────────────────────────────────────────────────────────- *
+/* ------------------------------------------------------------------ *
  * Agregação
- * ─────────────────────────────────────────────────────────────────- */
+ * ------------------------------------------------------------------ */
 
 export interface DuplicateChecksum {
   checksum: string;
@@ -227,9 +227,9 @@ export function summarizeEvidenceLedger(entries: readonly EvidenceEntry[]): Evid
   };
 }
 
-/* ─────────────────────────────────────────────────────────────────- *
+/* ------------------------------------------------------------------ *
  * Verificação de artefato
- * ─────────────────────────────────────────────────────────────────- */
+ * ------------------------------------------------------------------ */
 
 export type VerificationStatus =
   /** Conteúdo vazio — nada a verificar. */

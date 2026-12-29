@@ -286,7 +286,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
                     </div>
                     <div className="flex gap-2 mt-2 text-meta text-muted-foreground">
                       <span>${Number(entry.total_cost_usd || 0).toFixed(4)}</span>
-                      <span>{((entry.total_latency_ms || 0) / 1000).toFixed(1)}s</span>
+                      <span>⏱️ {((entry.total_latency_ms || 0) / 1000).toFixed(1)}s</span>
                       <span>{formatNumber(entry.total_tokens)} tokens</span>
                     </div>
                   </div>

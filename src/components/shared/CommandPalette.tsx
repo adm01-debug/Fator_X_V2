@@ -137,7 +137,7 @@ export function CommandPalette() {
     mode: searchMode,
   } = useGlobalSearch(search, open);
 
-  // --- Fetch agents ---
+  // ═══ Fetch agents ═══
   const {
     data: agents = [],
     error,
@@ -157,7 +157,7 @@ export function CommandPalette() {
   const erroConsulta = error;
   const recarregar = refetch;
 
-  // --- Fetch knowledge bases ---
+  // ═══ Fetch knowledge bases ═══
   const { data: knowledgeBases = [] } = useQuery({
     queryKey: ['kb_palette'],
     queryFn: async () => {
@@ -171,7 +171,7 @@ export function CommandPalette() {
     enabled: open,
   });
 
-  // --- Fetch workflows ---
+  // ═══ Fetch workflows ═══
   const { data: workflows = [] } = useQuery({
     queryKey: ['workflows_palette'],
     queryFn: async () => {
@@ -185,7 +185,7 @@ export function CommandPalette() {
     enabled: open,
   });
 
-  // --- Fetch tools ---
+  // ═══ Fetch tools ═══
   const { data: tools = [] } = useQuery({
     queryKey: ['tools_palette'],
     queryFn: async () => {

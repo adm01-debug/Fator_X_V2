@@ -15,9 +15,9 @@
 import { MAX_PROMPT_SKILLS } from '@/lib/skills/promptSimulation';
 import type { InstallCapSeverity } from '@/lib/skills/installCapAudit';
 
-/* ─────────────────────────────────────────────────────────────────- *
+/* ------------------------------------------------------------------ *
  * Tipos
- * ─────────────────────────────────────────────────────────────────- */
+ * ------------------------------------------------------------------ */
 
 /** Linha crua de `audit_log` — tudo opcional de propósito. */
 export interface RawInstallCapRow {
@@ -78,9 +78,9 @@ export interface InstallCapSummary {
   lastAt: string;
 }
 
-/* ─────────────────────────────────────────────────────────────────- *
+/* ------------------------------------------------------------------ *
  * Coerção defensiva
- * ─────────────────────────────────────────────────────────────────- */
+ * ------------------------------------------------------------------ */
 
 function asRecord(value: unknown): Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -134,9 +134,9 @@ function asSeverity(value: unknown): InstallCapSeverity {
     : 'dentro_do_teto';
 }
 
-/* ─────────────────────────────────────────────────────────────────- *
+/* ------------------------------------------------------------------ *
  * Parsing
- * ─────────────────────────────────────────────────────────────────- */
+ * ------------------------------------------------------------------ */
 
 export function parseInstallCapRows(rows: readonly RawInstallCapRow[]): InstallCapEntry[] {
   const out: InstallCapEntry[] = [];
@@ -180,9 +180,9 @@ export function parseInstallCapRows(rows: readonly RawInstallCapRow[]): InstallC
   return out;
 }
 
-/* ─────────────────────────────────────────────────────────────────- *
+/* ------------------------------------------------------------------ *
  * Agregação
- * ─────────────────────────────────────────────────────────────────- */
+ * ------------------------------------------------------------------ */
 
 const EMPTY_SUMMARY: InstallCapSummary = {
   total: 0,

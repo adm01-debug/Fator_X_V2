@@ -477,7 +477,7 @@ export function PromptSectionChecklist({
         <div className="text-meta text-nexus-amber pt-1 border-t border-nexus-amber/20 space-y-0.5">
           {missingCount > 0 && (
             <p>
-              ⚠{''}
+              ⚠{' '}
               {missingCount === 1
                 ? 'Falta 1 seção obrigatória.'
                 : `Faltam ${missingCount} seções obrigatórias.`}
@@ -485,7 +485,7 @@ export function PromptSectionChecklist({
           )}
           {thinCount > 0 && (
             <p>
-              ⚠{''}
+              ⚠{' '}
               {thinCount === 1
                 ? '1 seção com conteúdo insuficiente'
                 : `${thinCount} seções com conteúdo insuficiente`}{' '}

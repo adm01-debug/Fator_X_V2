@@ -102,9 +102,9 @@ export function BehaviorImpactPanel({ agentId, diff, options }: Props) {
   );
 }
 
-/* ─────────────────────────────────────────────────────────────────-- */
+/* ─────────────────────────────────────────────────────────────────── */
 /*  Prompt                                                            */
-/* ─────────────────────────────────────────────────────────────────-- */
+/* ─────────────────────────────────────────────────────────────────── */
 
 function PromptImpactCard({ data, diff }: { data: AgentBehaviorImpact; diff: RestoreDiff }) {
   const promptChanges = diff.changes.filter((c) => c.group === 'prompt');
@@ -167,9 +167,9 @@ function PromptImpactCard({ data, diff }: { data: AgentBehaviorImpact; diff: Res
   );
 }
 
-/* ─────────────────────────────────────────────────────────────────-- */
+/* ─────────────────────────────────────────────────────────────────── */
 /*  Tools — coração do impacto: liga config a etapas reais             */
-/* ─────────────────────────────────────────────────────────────────-- */
+/* ─────────────────────────────────────────────────────────────────── */
 
 function ToolsImpactCard({ data, diff }: { data: AgentBehaviorImpact; diff: RestoreDiff }) {
   // Casa cada tool adicionada/removida com seu uso real para responder
@@ -338,9 +338,9 @@ function ToolImpactRow({
   );
 }
 
-/* ─────────────────────────────────────────────────────────────────-- */
+/* ─────────────────────────────────────────────────────────────────── */
 /*  Model                                                             */
-/* ─────────────────────────────────────────────────────────────────-- */
+/* ─────────────────────────────────────────────────────────────────── */
 
 function ModelImpactCard({ data, diff }: { data: AgentBehaviorImpact; diff: RestoreDiff }) {
   const modelChange = diff.changes.find((c) => c.field === 'model');

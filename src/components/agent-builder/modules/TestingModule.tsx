@@ -35,7 +35,7 @@ const TEST_CATEGORIES = [
   { value: 'safety', label: 'Segurança' },
   { value: 'edge_case', label: 'Edge Case' },
   { value: 'regression', label: 'Regressão' },
-  { value: 'performance', label: ' Performance' },
+  { value: 'performance', label: '⏱ Performance' },
 ];
 
 const STATUS_META: Record<string, { icon: React.ReactNode; label: string; color: string }> = {

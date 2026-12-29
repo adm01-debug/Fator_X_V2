@@ -233,7 +233,7 @@ export default function EnterpriseSSOPage() {
                   </Label>
                   <Textarea
                     id="enterprisessopage-certificate-x-509-pem"
-                    placeholder="─────BEGIN CERTIFICATE─────&#10;..."
+                    placeholder="-----BEGIN CERTIFICATE-----&#10;..."
                     className="font-mono h-24"
                   />
                 </div>

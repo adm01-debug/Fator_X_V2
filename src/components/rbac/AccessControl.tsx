@@ -1,7 +1,7 @@
 /**
- * ────────────────────────────────────────────────────────────---
+ * ═══════════════════════════════════════════════════════════════
  * Nexus Agents Studio — AccessControl Component
- * ────────────────────────────────────────────────────────────---
+ * ═══════════════════════════════════════════════════════════════
  * Conditionally renders children based on user permissions.
  * Pattern: CopilotKit <CopilotGuard> + Dify workspace permissions
  *

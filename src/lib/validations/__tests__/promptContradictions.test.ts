@@ -16,14 +16,12 @@ import {
   getContradictionLines,
 } from '../promptContradictions';
 
-/* ────────────────────────────── helpers ────────────────────────────── */
+/* ------------------------------ helpers ------------------------------ */
 
 const kindsOf = (prompt: string) =>
-  detectPromptContradictions(prompt)
-    .map((c) => c.kind)
-    .sort();
+  detectPromptContradictions(prompt).map((c) => c.kind).sort();
 
-/* ────────────────────────────── polarity ────────────────────────────── */
+/* ------------------------------ polarity ------------------------------ */
 
 describe('polarity contradictions', () => {
   it('detects nunca vs sempre on the same topic (PT)', () => {
@@ -74,12 +72,16 @@ describe('polarity contradictions', () => {
   });
 
   it('does NOT flag markdown headings as rules', () => {
-    const prompt = ['## Sempre', '## Nunca', 'Texto livre sem polaridade explícita.'].join('\n');
+    const prompt = [
+      '## Sempre',
+      '## Nunca',
+      'Texto livre sem polaridade explícita.',
+    ].join('\n');
     expect(countContradictions(prompt)).toBe(0);
   });
 });
 
-/* ────────────────────────────── numeric ────────────────────────────── */
+/* ------------------------------ numeric ------------------------------ */
 
 describe('numeric contradictions', () => {
   it('detects min > max on the same unit (palavras)', () => {
@@ -133,11 +135,14 @@ describe('numeric contradictions', () => {
   });
 });
 
-/* ────────────────────────────── language ────────────────────────────── */
+/* ------------------------------ language ------------------------------ */
 
 describe('language contradictions', () => {
   it('detects português vs inglês mandates', () => {
-    const prompt = ['- Sempre responder em português.', '- Always respond in english.'].join('\n');
+    const prompt = [
+      '- Sempre responder em português.',
+      '- Always respond in english.',
+    ].join('\n');
     const conflicts = detectPromptContradictions(prompt);
     expect(conflicts.some((c) => c.kind === 'language')).toBe(true);
   });
@@ -175,7 +180,7 @@ describe('language contradictions', () => {
   });
 });
 
-/* ─────────────────────────-- mixed / general ─────────────────────────-- */
+/* --------------------------- mixed / general --------------------------- */
 
 describe('mixed prompts and reporting helpers', () => {
   it('reports all three kinds when present together', () => {

@@ -17,7 +17,7 @@ export function ModelCard({ response, rank, showThinking }: ModelCardProps) {
   let thinking = response.thinking || '';
   let mainContent = response.content;
 
-  if (!thinking && (mainContent.includes('Resposta:') || mainContent.includes('## Resposta'))) {
+  if (!thinking && mainContent.includes('')) {
     const parts = mainContent.split(/(?=Resposta:|## Resposta)/);
     if (parts.length > 1) {
       thinking = parts[0];
@@ -86,7 +86,7 @@ export function ModelCard({ response, rank, showThinking }: ModelCardProps) {
       {/* Footer metrics */}
       <div className="flex gap-3 mt-3 pt-2 border-t border-border/30 text-meta text-muted-foreground">
         <span>{response.tokens?.total || 0} tok</span>
-        <span>{(response.latency_ms / 1000).toFixed(1)}s</span>
+        <span>⏱️ {(response.latency_ms / 1000).toFixed(1)}s</span>
         <span>${(response.cost_usd || 0).toFixed(4)}</span>
       </div>
     </div>

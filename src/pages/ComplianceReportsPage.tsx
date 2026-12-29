@@ -450,7 +450,7 @@ export default function ComplianceReportsPage() {
                           <div className={`text-meta mt-1 ${statusColor(ev.status)}`}>
                             {ev.status === 'passed' && `${checkCount} registros encontrados`}
                             {ev.status === 'failed' && `Sem evidências (${checkCount})`}
-                            {ev.status === 'pending' && 'Verificação manual necessária'}
+                            {ev.status === 'pending' && '⏳ Verificação manual necessária'}
                           </div>
                         </div>
                       </div>
