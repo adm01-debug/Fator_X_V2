@@ -19,6 +19,8 @@
  * passa de 28 px). Rodar: `npx playwright test e2e/layout.spec.ts`.
  */
 import { test, expect, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 const SESSAO_FALSA = {
   access_token: 'layout-e2e-token',
@@ -94,16 +96,31 @@ const TELAS = [
   '/docs/typography',
 ];
 
-const ORIGEM = process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:8080';
-const CHAVE_SESSAO = `sb-${(() => {
-  try {
-    return new URL(
-      process.env.VITE_SUPABASE_URL ?? 'https://placeholder.supabase.co',
-    ).hostname.split('.')[0];
-  } catch {
-    return 'placeholder';
+const ORIGEM = process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:8301';
+/** Ref do projeto Supabase, para montar a chave de sessão no localStorage. */
+function refDoProjeto(): string {
+  const daEnv = process.env.VITE_SUPABASE_URL;
+  if (daEnv) {
+    try {
+      return new URL(daEnv).hostname.split('.')[0];
+    } catch {
+      /* segue para o .env.local */
+    }
   }
-})()}-auth-token`;
+  // O processo do Playwright não herda as VITE_* do dev server; lê o mesmo arquivo
+  // que o Vite lê, para a chave de storage nunca divergir da que o app usa.
+  try {
+    const env = readFileSync(join(process.cwd(), '.env.local'), 'utf8');
+    const linha = env.split('\n').find((l) => l.startsWith('VITE_SUPABASE_URL='));
+    const url = linha?.split('=')[1]?.trim();
+    if (url) return new URL(url).hostname.split('.')[0];
+  } catch {
+    /* sem .env.local: usa o fallback */
+  }
+  return 'placeholder';
+}
+
+const CHAVE_SESSAO = `sb-${refDoProjeto()}-auth-token`;
 
 async function prepararPagina(page: Page) {
   await page.addInitScript(
@@ -247,8 +264,10 @@ test.describe('Layout — nenhuma tela rola de lado nem encolhe o texto', () => 
         const origem = ORIGEM.replace(/\/+$/, '');
         await page.goto(origem + tela, { waitUntil: 'networkidle', timeout: 60_000 });
 
-        // Sem sessao real a guarda manda para /auth: nesse caso nao ha o que medir.
-        if (page.url().includes('/auth')) {
+        // Sem sessao valida a guarda manda para /auth: nesse caso nao ha o que medir.
+        // Comparacao por caminho exato: `includes('/auth')` casaria com `/agents`,
+        // `/automation` e `/authoring` e pularia telas que renderizaram normalmente.
+        if (new URL(page.url()).pathname === '/auth') {
           test.skip(
             true,
             'guarda de autenticacao redirecionou; medir exige sessao simulada valida',
