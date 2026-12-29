@@ -26,8 +26,12 @@ vi.mock('../../supabase/functions/_shared/mod.ts', async () => {
     new Response(JSON.stringify(corpo), { status });
   const admin = {
     from(tabela: string) {
+      // Um array de filtros por query: compartilhar entre `from` seguidos fazia
+      // o filtro de `agents` contaminar a leitura de `guardrail_policies`.
       const filtros: Array<[string, unknown]> = [];
-      const q = {
+      // O `insert` volta a própria query (o real é "thenable"), então o
+      // `await ...insert(...)` sem `.select()` precisa resolver aqui.
+      const q: Record<string, unknown> & PromiseLike<{ data: null; error: null }> = {
         select: () => q,
         order: () => q,
         limit: () => q,
@@ -35,6 +39,9 @@ vi.mock('../../supabase/functions/_shared/mod.ts', async () => {
           filtros.push([coluna, valor]);
           return q;
         },
+        insert: () => q,
+        then: (ok: (v: { data: null; error: null }) => unknown) =>
+          Promise.resolve({ data: null, error: null }).then(ok),
         maybeSingle: async () => ({
           data:
             (estado.tabelas[tabela] ?? []).find((l: Linha) =>
