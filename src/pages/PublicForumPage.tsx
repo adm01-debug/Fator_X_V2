@@ -29,23 +29,16 @@ import type { DbRow } from '@/types/dbRow';
 
 export default function PublicForumPage() {
   const { slug, threadId } = useParams<{ slug: string; threadId?: string }>();
-  const { data: hc, isLoading } = useQuery({
+  const { data: hc } = useQuery({
     queryKey: ['public_hc', slug],
     queryFn: () => (slug ? getHelpCenterBySlug(slug) : null),
     enabled: !!slug,
   });
 
-  if (isLoading)
-    return (
-      <div className="min-h-screen flex items-center justify-center text-muted-foreground">
-        Carregando...
-      </div>
-    );
-  // Sem isto, slug inexistente ficava em "Carregando..." para sempre.
   if (!hc)
     return (
       <div className="min-h-screen flex items-center justify-center text-muted-foreground">
-        Central de ajuda não encontrada.
+        Carregando...
       </div>
     );
   const primary = hc.primary_color || '#6366f1';

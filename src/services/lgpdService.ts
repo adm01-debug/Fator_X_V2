@@ -3,8 +3,7 @@
  * All read/write operations MUST go through lgpd-manager Edge Function
  * to ensure consistent RLS enforcement across workspaces.
  */
-import JSZip from 'jszip';
-import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';;
 
 export interface ConsentRecord {
   id: string;
@@ -41,11 +40,11 @@ export async function listDeletionRequests(): Promise<DeletionRequest[]> {
 export interface ExportPayload {
   action: string;
   user_id: string;
-  scope?: string;
   data: Record<string, unknown[]>;
-  counts: Record<string, number>;
-  scope_counts?: Record<string, number>;
+  counts: Partial<Record<string, number>>;
+  /** Fontes que passaram do teto de linhas e saíram incompletas. */
   truncated?: string[];
+  /** Tabelas sem coluna de titular, que a exportação não alcança. */
   not_covered?: string[];
 }
 
@@ -53,43 +52,15 @@ export interface DeletionResult {
   items_deleted: number;
   deleted: Record<string, number>;
   request_id: string | null;
+  /** Fontes que falharam: a exclusão ficou incompleta. */
+  failed?: string[];
 }
 
 export interface AnonymizeResult {
   status: string;
   ref: string;
   anonymized: Record<string, number>;
-}
-
-/**
- * Empacota o retorno de `exportSubject` num ZIP com um JSON por fonte e um
- * manifesto. O manifesto fica dentro do pacote porque e nele que vao os avisos de
- * corte, de fonte nao coberta e de escopo: quem recebe o arquivo le os avisos sem
- * depender do corpo da resposta ter sobrevivido.
- */
-export async function buildExportZip(payload: ExportPayload): Promise<Blob> {
-  const zip = new JSZip();
-  const data = payload.data ?? {};
-  for (const [source, rows] of Object.entries(data)) {
-    zip.file(`${source}.json`, JSON.stringify(rows ?? [], null, 2));
-  }
-  zip.file(
-    'manifesto.json',
-    JSON.stringify(
-      {
-        action: payload.action,
-        user_id: payload.user_id,
-        scope: payload.scope ?? null,
-        gerado_em: new Date().toISOString(),
-        contagens: { ...payload.counts, ...(payload.scope_counts ?? {}) },
-        truncado: payload.truncated ?? [],
-        nao_coberto: payload.not_covered ?? [],
-      },
-      null,
-      2,
-    ),
-  );
-  return zip.generateAsync({ type: 'blob' });
+  failed?: string[];
 }
 
 export async function exportMyData(): Promise<ExportPayload> {
@@ -99,6 +70,28 @@ export async function exportMyData(): Promise<ExportPayload> {
   if (error) throw error;
   const payload = data as ExportPayload;
   return { ...payload, counts: payload?.counts ?? {} };
+}
+
+/** ZIP de portabilidade: um JSON por fonte e um manifesto com o que ficou de fora. */
+export async function buildExportZip(payload: ExportPayload): Promise<Uint8Array> {
+  const { default: JSZip } = await import('jszip');
+  const zip = new JSZip();
+  const { data = {}, ...manifest } = payload;
+  zip.file('manifesto.json', JSON.stringify(manifest, null, 2));
+  for (const [source, rows] of Object.entries(data)) {
+    zip.file(`${source}.json`, JSON.stringify(rows, null, 2));
+  }
+  return zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
+}
+
+export async function downloadExportZip(payload: ExportPayload): Promise<void> {
+  const bytes = await buildExportZip(payload);
+  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/zip' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `meus-dados-${new Date().toISOString().slice(0, 10)}.zip`;
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
 export async function requestDeletion(
@@ -130,6 +123,7 @@ export async function deleteMyData(
     request_id: result?.request_id ?? null,
     deleted: result?.deleted ?? {},
     items_deleted: result?.items_deleted ?? 0,
+    failed: result?.failed ?? [],
   };
 }
 

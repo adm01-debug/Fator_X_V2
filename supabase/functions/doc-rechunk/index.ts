@@ -2,14 +2,14 @@
  * doc-rechunk — Re-chunk and re-embed an existing document with new settings,
  * preserving historical chunks so past citations stay resolvable.
  *
- * Auth: JWT (via authenticateRequest). RLS on documents/chunks + service_role
- *       ownership check via collections → knowledge_bases → workspace_members.
+ * Auth: JWT (via authenticateRequest). service_role + ownership check: workspace da
+ *       knowledge_base, da coleção ou do documento → workspace_members.
  *
  * Behavior:
  *   1. Reads current documents row (must have parsed_text, or storage_path to re-parse fallback).
- *   2. Marks all existing chunks for this document as is_active = false (kept for history).
- *   3. Bumps chunk_version, generates new chunks with the requested strategy/size/overlap.
- *   4. Inserts new active chunks with embedding_status='pending' + is_active=true.
+ *   2. Generates chunks with the requested strategy/size/overlap and inserts them inactive.
+ *   3. Activates the new version, then marks the old chunks is_active = false (kept for history).
+ *   4. Bumps documents.chunk_version; any failure restores the previous version.
  *   5. Fires rag-embed-backfill in the background.
  *
  * Input:
@@ -72,13 +72,10 @@ serve(handlerComTelemetria('doc-rechunk', async (req) => {
       .select(
         `
         id, title, chunk_size, chunk_overlap, chunk_strategy, chunk_version,
-        parsed_text, source_url, mime_type, collection_id, metadata,
-        collections!inner (
-          id, name,
-          knowledge_bases!inner (
-            id, workspace_id,
-            workspace_members:workspaces!inner ( id )
-          )
+        parsed_text, source_url, mime_type, collection_id, metadata, workspace_id, user_id,
+        collections (
+          id, name, workspace_id, knowledge_base_id,
+          knowledge_bases ( workspace_id )
         )
       `,
       )
@@ -87,35 +84,28 @@ serve(handlerComTelemetria('doc-rechunk', async (req) => {
 
     if (docErr || !doc) return errorResponse(req, 'Documento não encontrado', 404);
 
-    // Verify user has access to the workspace. Coleção sem `knowledge_base` não
-    // tem workspace: nesse caso o acesso é do dono do documento (ou do criador
-    // da coleção). Antes esses documentos ficavam inacessíveis para todo mundo.
-    const colecao = (doc as {
-      collections?: {
-        name?: string;
-        workspace_id?: string;
-        created_by?: string;
-        knowledge_bases?: { workspace_id?: string } | null;
-      };
-    }).collections;
+    // Verify user has access to the workspace. Coleção sem knowledge_base é válida.
+    const collection = (
+      doc as {
+        collections?: {
+          name?: string | null;
+          workspace_id?: string | null;
+          knowledge_base_id?: string | null;
+          knowledge_bases?: { workspace_id?: string | null } | null;
+        } | null;
+      }
+    ).collections;
     const wsId =
-      colecao?.knowledge_bases?.workspace_id ??
-      colecao?.workspace_id ??
-      (doc as { workspace_id?: string | null }).workspace_id ??
-      null;
+      collection?.knowledge_bases?.workspace_id ?? collection?.workspace_id ?? doc.workspace_id;
+    if (!wsId) return errorResponse(req, 'Documento sem workspace', 403);
 
-    if (wsId) {
-      const { data: membership } = await supabase
-        .from('workspace_members')
-        .select('user_id')
-        .eq('workspace_id', wsId)
-        .eq('user_id', user.id)
-        .maybeSingle();
-      if (!membership) return errorResponse(req, 'Sem permissão para este documento', 403);
-    } else {
-      const dono = (doc as { user_id?: string | null }).user_id ?? colecao?.created_by ?? null;
-      if (dono !== user.id) return errorResponse(req, 'Sem permissão para este documento', 403);
-    }
+    const { data: membership } = await supabase
+      .from('workspace_members')
+      .select('user_id')
+      .eq('workspace_id', wsId)
+      .eq('user_id', user.id)
+      .maybeSingle();
+    if (!membership) return errorResponse(req, 'Sem permissão para este documento', 403);
 
     if (!doc.parsed_text || doc.parsed_text.length < 20) {
       return errorResponse(
@@ -146,80 +136,114 @@ serve(handlerComTelemetria('doc-rechunk', async (req) => {
 
     const nextVersion = (doc.chunk_version ?? 1) + 1;
 
-    // Archive current active chunks (keep row for historical citations)
-    const { error: archiveErr } = await supabase
-      .from('chunks')
-      .update({ is_active: false })
-      .eq('document_id', doc.id)
-      .eq('is_active', true);
-    if (archiveErr) {
-      console.error('doc-rechunk archive error:', archiveErr);
-      return errorResponse(req, 'Falha ao arquivar chunks anteriores', 500);
-    }
-
+    // Antes de mexer em qualquer chunk: zero blocos não pode deixar o documento vazio.
     const newChunks = chunkText(doc.parsed_text, nextOpts);
     if (newChunks.length === 0) {
       return errorResponse(req, 'Rechunk gerou zero blocos — cheque estratégia/tamanho', 422);
     }
 
-    const notebookName = (doc as { collections?: { name?: string } }).collections?.name ?? null;
+    const notebookName = collection?.name ?? null;
     const meta = (doc.metadata ?? {}) as Record<string, unknown>;
 
-    const rows = newChunks.map((content, i) => {
-      const linha: Record<string, unknown> = {
-        document_id: doc.id,
-        content,
-        chunk_index: i,
-        embedding_status: 'pending',
-        token_count: Math.ceil(content.length / 4),
-        chunk_version: nextVersion,
-        is_active: true,
-        metadata: {
-          filename: meta.filename ?? doc.title,
-          extraction_method: meta.extraction_method ?? null,
-          collection_id: doc.collection_id,
-          notebook_name: notebookName,
-          chunk_strategy: nextOpts.strategy,
-          chunk_size: nextOpts.size,
-          chunk_overlap: nextOpts.overlap,
-          rechunked_at: new Date().toISOString(),
-        },
-      };
-      // Sem workspace e sem dono nos chunks, a busca vetorial não consegue
-      // aplicar RLS e o trecho fica órfão (ou visível para todo mundo).
-      if (wsId) linha.workspace_id = wsId;
-      linha.user_id = user.id;
-      return linha;
-    });
+    const rows = newChunks.map((content, i) => ({
+      document_id: doc.id,
+      workspace_id: wsId,
+      user_id: doc.user_id ?? user.id,
+      knowledge_base_id: collection?.knowledge_base_id ?? null,
+      content,
+      chunk_index: i,
+      embedding_status: 'pending',
+      token_count: Math.ceil(content.length / 4),
+      chunk_version: nextVersion,
+      is_active: false,
+      metadata: {
+        filename: meta.filename ?? doc.title,
+        extraction_method: meta.extraction_method ?? null,
+        collection_id: doc.collection_id,
+        notebook_name: notebookName,
+        chunk_strategy: nextOpts.strategy,
+        chunk_size: nextOpts.size,
+        chunk_overlap: nextOpts.overlap,
+        rechunked_at: new Date().toISOString(),
+      },
+    }));
 
+    // Sem transação no PostgREST: os novos entram inativos, são ativados e só então os
+    // antigos saem. Falha no meio desfaz — o documento nunca fica sem chunk ativo.
     const { error: insErr } = await supabase.from('chunks').insert(rows);
     if (insErr) {
-      // rollback: reactivate previous
-      await supabase
-        .from('chunks')
-        .update({ is_active: true })
-        .eq('document_id', doc.id)
-        .eq('chunk_version', doc.chunk_version);
       console.error('doc-rechunk insert error:', insErr);
       return errorResponse(req, 'Falha ao inserir novos chunks', 500);
     }
 
-    await supabase
+    const { data: previous, error: prevErr } = await supabase
+      .from('chunks')
+      .select('chunk_version')
+      .eq('document_id', doc.id)
+      .eq('is_active', true);
+    const previousVersions = [
+      ...new Set((previous ?? []).map((c: { chunk_version: number }) => c.chunk_version)),
+    ];
+
+    const rollback = async (step: string, cause: unknown) => {
+      console.error(`doc-rechunk ${step} error:`, cause);
+      // Reativa os antigos antes de apagar os novos.
+      if (previousVersions.length > 0) {
+        const { error } = await supabase
+          .from('chunks')
+          .update({ is_active: true })
+          .eq('document_id', doc.id)
+          .in('chunk_version', previousVersions);
+        if (error) {
+          console.error('doc-rechunk rollback error:', error);
+          return errorResponse(req, 'Falha ao trocar a versão dos chunks', 500);
+        }
+      }
+      const { error } = await supabase
+        .from('chunks')
+        .delete()
+        .eq('document_id', doc.id)
+        .eq('chunk_version', nextVersion);
+      if (error) console.error('doc-rechunk rollback error:', error);
+      return errorResponse(req, 'Falha ao trocar a versão dos chunks', 500);
+    };
+
+    if (prevErr) return await rollback('read', prevErr);
+
+    const { error: activateErr } = await supabase
+      .from('chunks')
+      .update({ is_active: true })
+      .eq('document_id', doc.id)
+      .eq('chunk_version', nextVersion);
+    if (activateErr) return await rollback('activate', activateErr);
+
+    // Archive previous chunks (keep rows for historical citations)
+    const { error: archiveErr } = await supabase
+      .from('chunks')
+      .update({ is_active: false })
+      .eq('document_id', doc.id)
+      .eq('is_active', true)
+      .neq('chunk_version', nextVersion);
+    if (archiveErr) return await rollback('archive', archiveErr);
+
+    const { error: docUpdErr } = await supabase
       .from('documents')
       .update({
         chunk_size: nextOpts.size,
         chunk_overlap: nextOpts.overlap,
         chunk_strategy: nextOpts.strategy,
         chunk_version: nextVersion,
+        // Os chunks já estão ativos. Ninguém fecha o status depois (o backfill só
+        // grava o vetor), então 'processing' ficava para sempre. Igual ao doc-parse.
         status: 'indexed',
       })
       .eq('id', doc.id);
+    if (docUpdErr) return await rollback('document', docUpdErr);
 
-    // Auditoria é best-effort para não derrubar o rechunk, mas a falha precisa
-    // deixar rastro: registro perdido em silêncio é buraco na conformidade
-    // que ninguém detecta.
-    try {
-      const { error: auditErr } = await supabase.from('audit_events').insert({
+    // Audit event (best-effort)
+    const { error: auditErr } = await supabase
+      .from('audit_events')
+      .insert({
         user_id: user.id,
         workspace_id: wsId,
         event_type: 'document.rechunk',
@@ -237,10 +261,10 @@ serve(handlerComTelemetria('doc-rechunk', async (req) => {
           chunks_created: rows.length,
         },
       });
-      if (auditErr) console.warn(`[audit] falha ao registrar document.rechunk: ${auditErr.message}`);
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
-      console.warn(`[audit] falha ao registrar document.rechunk: ${msg}`);
+    // Auditoria é best-effort para não derrubar o rechunk, mas a falha precisa deixar
+    // rastro. supabase-js não lança: o erro vem em `{ error }`.
+    if (auditErr) {
+      console.warn(`[audit] falha ao registrar document.rechunk: ${auditErr.message}`);
     }
 
     // Fire embeddings in background

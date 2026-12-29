@@ -8,7 +8,7 @@ import { toast } from 'sonner';
 import {
   anonymizeMyData,
   deleteMyData,
-  buildExportZip,
+  downloadExportZip,
   exportMyData,
   listDeletionRequests,
   requestDeletion,
@@ -31,15 +31,6 @@ function formatDate(value?: string | null) {
   return Number.isNaN(d.getTime()) ? '-' : d.toLocaleString('pt-BR');
 }
 
-function downloadBlob(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  link.click();
-  URL.revokeObjectURL(url);
-}
-
 export function PrivacyRightsPanel() {
   const queryClient = useQueryClient();
   const [scope, setScope] = useState<Scope>('all');
@@ -51,15 +42,21 @@ export function PrivacyRightsPanel() {
   });
 
   const exportData = useMutation({
-    mutationFn: () => exportMyData(),
-    onSuccess: async (payload) => {
-      const nome = `meus-dados-${new Date().toISOString().slice(0, 10)}.zip`;
-      downloadBlob(await buildExportZip(payload), nome);
+    mutationFn: async () => {
+      const payload = await exportMyData();
+      await downloadExportZip(payload);
+      return payload;
+    },
+    onSuccess: (payload) => {
       const total = Object.values(payload.counts ?? {}).reduce(
         (acc: number, n) => acc + (n ?? 0),
         0,
       );
-      toast.success(`Exportacao pronta: ${total} registro(s).`);
+      if (payload.truncated?.length) {
+        toast.warning(`Exportacao incompleta (limite de linhas): ${payload.truncated.join(', ')}`);
+      } else {
+        toast.success(`Exportacao pronta: ${total} registro(s).`);
+      }
     },
     onError: (error: Error) => toast.error(error.message || 'Nao foi possivel exportar seus dados'),
   });
@@ -78,7 +75,11 @@ export function PrivacyRightsPanel() {
   const deleteNow = useMutation({
     mutationFn: () => deleteMyData(scope, reason || undefined),
     onSuccess: (result) => {
-      toast.success(`Exclusao executada: ${result.items_deleted} registro(s) apagado(s).`);
+      if (result.failed?.length) {
+        toast.warning(`Exclusao incompleta. Falhou em: ${result.failed.join(', ')}`);
+      } else {
+        toast.success(`Exclusao executada: ${result.items_deleted} registro(s) apagado(s).`);
+      }
       setReason('');
       void queryClient.invalidateQueries({ queryKey: ['lgpd_deletion_requests'] });
     },
@@ -88,7 +89,11 @@ export function PrivacyRightsPanel() {
   const anonymize = useMutation({
     mutationFn: () => anonymizeMyData(reason || undefined),
     onSuccess: (result) => {
-      toast.success(`Dados anonimizados. Referencia: ${result.ref}`);
+      if (result.failed?.length) {
+        toast.warning(`Anonimizacao incompleta. Falhou em: ${result.failed.join(', ')}`);
+      } else {
+        toast.success(`Dados anonimizados. Referencia: ${result.ref}`);
+      }
       void queryClient.invalidateQueries({ queryKey: ['lgpd_deletion_requests'] });
     },
     onError: (error: Error) =>
@@ -101,9 +106,7 @@ export function PrivacyRightsPanel() {
   return (
     <div className="space-y-3">
       <div className="nexus-card space-y-1">
-        <h3 className="text-body-sm font-semibold text-foreground">
-          Seus direitos como titular
-        </h3>
+        <h3 className="text-body-sm font-semibold text-foreground">Seus direitos como titular</h3>
         <p className="text-meta text-muted-foreground">
           Art. 18 da LGPD: acesso, portabilidade, eliminacao e anonimizacao dos seus dados.
           Anonimizar remove o vinculo com voce e nao pode ser desfeito.
@@ -178,7 +181,15 @@ export function PrivacyRightsPanel() {
             variant="outline"
             className="gap-1"
             disabled={busy}
-            onClick={() => anonymize.mutate()}
+            onClick={() => {
+              if (
+                window.confirm(
+                  'Anonimizar apaga o texto das suas conversas, anexos, rastros e execucoes, sem volta. Confirma?',
+                )
+              ) {
+                anonymize.mutate();
+              }
+            }}
           >
             {anonymize.isPending ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -228,9 +239,7 @@ export function PrivacyRightsPanel() {
             </p>
           </div>
         ) : (requests.data ?? []).length === 0 ? (
-          <p className="text-meta text-muted-foreground/60">
-            Nenhuma solicitacao registrada.
-          </p>
+          <p className="text-meta text-muted-foreground/60">Nenhuma solicitacao registrada.</p>
         ) : (
           <div className="space-y-2">
             {(requests.data ?? []).map((item) => (
@@ -240,7 +249,7 @@ export function PrivacyRightsPanel() {
               >
                 <div className="flex-1 min-w-[200px]">
                   <p className="text-meta font-medium text-foreground">
-                    {item.scope ? SCOPE_LABELS[item.scope as Scope] ?? item.scope : 'Tudo'}
+                    {item.scope ? (SCOPE_LABELS[item.scope as Scope] ?? item.scope) : 'Tudo'}
                   </p>
                   <p className="text-meta text-muted-foreground/60">
                     Solicitado em {formatDate(item.requested_at)}

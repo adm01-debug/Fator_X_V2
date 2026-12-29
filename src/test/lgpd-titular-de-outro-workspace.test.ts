@@ -7,7 +7,19 @@ import { z } from 'zod';
  */
 const ADMIN = '11111111-1111-4111-8111-111111111111';
 const TITULAR = '22222222-2222-4222-8222-222222222222';
-const TABELAS_DE_DADOS = ['agent_memories', 'sessions', 'traces', 'agent_eval_runs'];
+const TABELAS_DE_DADOS = [
+  'agent_memories',
+  'chat_messages',
+  'chat_threads',
+  'session_traces',
+  'sessions',
+  'traces',
+  'spans',
+  'agent_traces',
+  'workflow_runs',
+  'workflow_executions',
+  'agent_eval_runs',
+];
 
 const h = vi.hoisted(() => ({
   handler: null as null | ((req: Request) => Promise<Response>),
@@ -21,14 +33,11 @@ const h = vi.hoisted(() => ({
 }));
 
 const admin = {
-  // A exportacao do proprio titular inclui a conta de acesso.
+  // Conta de acesso: o próprio titular a exporta e a anonimiza.
   auth: {
     admin: {
-      getUserById: async () => ({
-        data: { user: { email: 'titular@exemplo.com', created_at: null, last_sign_in_at: null, user_metadata: {} } },
-        error: null,
-      }),
-      updateUserById: async () => ({ data: { user: {} }, error: null }),
+      getUserById: async () => ({ data: { user: {} }, error: null }),
+      updateUserById: async () => ({ error: null }),
     },
   },
   from: (table: string) => {
@@ -54,8 +63,7 @@ const admin = {
       match: (f: Record<string, unknown>) => (Object.assign(filtros, f), builder),
       neq: (_c: string, v: unknown) => ((filtros.neq = v), builder),
       limit: () => builder,
-      // Exportacao pagina com .range(from, to); sem isso a leitura quebrava em 500.
-      range: (_de: number, ate: number) => ((filtros._ate = ate), builder),
+      range: () => builder,
       maybeSingle: async () => ({ data: columns === 'role' ? { role: 'admin' } : null }),
       then: (ok: (v: unknown) => unknown) =>
         ok(

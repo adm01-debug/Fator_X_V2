@@ -76,6 +76,16 @@ describe('cerebroService — erros e colunas reais', () => {
     });
   });
 
+  it('conta a base marcada com a área, não só a de nome igual ao domínio', async () => {
+    const filtrosDeBase: string[] = [];
+    db.responder = (q) => {
+      if (q.table === 'knowledge_bases') filtrosDeBase.push(...q.filters);
+      return producaoComUmaBase(q);
+    };
+    await getKnowledgeAreaStats();
+    expect(filtrosDeBase).toContain('name.ilike.rh,metadata->>domain.eq.rh');
+  });
+
   it.each(['knowledge_bases', 'documents', 'chunks'])(
     'áreas: erro em %s não vira zero',
     async (table) => {
