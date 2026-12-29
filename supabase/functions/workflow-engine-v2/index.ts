@@ -68,6 +68,332 @@ function safeEvalCondition(condition: string, state: WorkflowState): boolean {
   return false;
 }
 
+type StepDeps = {
+  supabaseUrl: string;
+  authHeader: string;
+  supabaseKey: string;
+  workspaceId: string | null;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinamica (Supabase/HTTP).
+  supabase: any;
+  hfToken?: string | null;
+};
+
+// `crm_action`: grava no CRM nativo e emite o evento de automacao. Espelha
+// `executeCrmAction` do agent-workflow-runner (o runner exige `workflow_id`
+// persistido e nao expoe leitura de run, entao nao da para delega-lo por HTTP).
+const CRM_CAMPOS: Record<string, string[]> = {
+  deal_create: ['title', 'amount', 'currency', 'stage_id', 'pipeline_id', 'contact_id', 'company_id', 'owner_id', 'expected_close_at', 'external_ref'],
+  deal_update: ['title', 'amount', 'currency', 'stage_id', 'pipeline_id', 'contact_id', 'company_id', 'owner_id', 'status', 'expected_close_at', 'external_ref'],
+  contact_create: ['full_name', 'email', 'phone', 'job_title', 'company_id'],
+  contact_update: ['full_name', 'email', 'phone', 'job_title', 'company_id'],
+  company_create: ['name', 'domain', 'industry', 'country', 'size_band', 'external_ref'],
+};
+
+function onlyFields(src: Record<string, unknown>, keys: string[]): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const k of keys) if (src[k] !== undefined) out[k] = src[k];
+  return out;
+}
+
+async function executarCrmAction(
+  node: GraphNode,
+  state: WorkflowState,
+  deps: StepDeps,
+): Promise<Record<string, unknown>> {
+  const cfg = node.config || {};
+  const operacao = String(cfg.operation || 'deal.create');
+  const workspace = String(cfg.workspace_id || deps.workspaceId || '');
+  if (!workspace) throw new Error(`"${node.label}": workspace_id ausente para crm_action`);
+
+  const campos: Record<string, unknown> = { ...(cfg.fields ?? cfg.params ?? {}) };
+  // Herda o resultado do no anterior quando os campos nao forem explicitos.
+  const anterior = state._output;
+  if (anterior && typeof anterior === 'object' && !Array.isArray(anterior)) {
+    for (const [k, v] of Object.entries(anterior as Record<string, unknown>)) {
+      if (campos[k] === undefined) campos[k] = v;
+    }
+  }
+
+  const [entidade, acao] = operacao.split('.');
+  const chave = `${entidade}_${acao}`;
+  const tabela =
+    entidade === 'deal' ? 'crm_deals' : entidade === 'contact' ? 'crm_contacts' : entidade === 'company' ? 'crm_companies' : '';
+  if (!tabela) throw new Error(`"${node.label}": entidade CRM nao suportada (${entidade})`);
+
+  const emitir = async (tipo: string, entityType: string, entityId: string, payload: unknown) => {
+    const { error } = await deps.supabase.from('crm_events').insert({
+      workspace_id: workspace,
+      event_type: tipo,
+      entity_type: entityType,
+      entity_id: entityId,
+      dedupe_key: `workflow:${node.id}:${entityId}:${tipo}`,
+      payload,
+      status: 'pending',
+    });
+    // Auditoria nao pode derrubar o fluxo de negocio.
+    if (error) console.warn(`crm_events insert falhou (${tipo}): ${error.message}`);
+  };
+
+  if (acao === 'create') {
+    const linha: Record<string, unknown> = {
+      ...onlyFields(campos, CRM_CAMPOS[chave] || []),
+      workspace_id: workspace,
+    };
+    if (entidade === 'deal') linha.status = 'open';
+    if (entidade === 'deal' && !linha.title) throw new Error(`"${node.label}": title obrigatorio para deal.create`);
+    if (entidade === 'contact' && !linha.full_name) throw new Error(`"${node.label}": full_name obrigatorio para contact.create`);
+    if (entidade === 'company' && !linha.name) throw new Error(`"${node.label}": name obrigatorio para company.create`);
+    const { data, error } = await deps.supabase.from(tabela).insert(linha).select('id').single();
+    if (error) throw new Error(`"${node.label}": ${error.message}`);
+    const id = String(data?.id ?? '');
+    await emitir(`${entidade}.created`, entidade, id, linha);
+    return { ok: true, entity: entidade, id, operation: operacao };
+  }
+
+  if (acao === 'update' || acao === 'move_stage') {
+    const id = String(campos.id ?? campos[`${entidade}_id`] ?? '');
+    if (!id) throw new Error(`"${node.label}": id obrigatorio para ${operacao}`);
+    const linha =
+      acao === 'move_stage'
+        ? onlyFields(campos, ['stage_id', 'pipeline_id', 'status'])
+        : onlyFields(campos, CRM_CAMPOS[chave] || []);
+    if (!Object.keys(linha).length) throw new Error(`"${node.label}": nenhum campo para ${operacao}`);
+    if (acao === 'move_stage' && !linha.stage_id) throw new Error(`"${node.label}": stage_id obrigatorio para deal.move_stage`);
+    const { error } = await deps.supabase.from(tabela).update(linha).eq('id', id).eq('workspace_id', workspace);
+    if (error) throw new Error(`"${node.label}": ${error.message}`);
+    await emitir(acao === 'move_stage' ? `${entidade}.stage_changed` : `${entidade}.updated`, entidade, id, linha);
+    if (entidade === 'deal' && (linha.status === 'won' || linha.status === 'lost')) {
+      await emitir(`deal.${linha.status}`, entidade, id, linha);
+    }
+    return { ok: true, entity: entidade, id, operation: operacao };
+  }
+
+  throw new Error(`"${node.label}": operacao CRM nao suportada (${operacao})`);
+}
+
+// ═══ Cliente MCP (JSON-RPC sobre Streamable HTTP) ═══
+// Mesmo protocolo do `NexusMCPClient` do front (`src/lib/mcp/mcpClient.ts`):
+// `initialize` + `notifications/initialized` + `tools/call`, com sessao em
+// `Mcp-Session-Id`. O motor roda no servidor, entao o servidor MCP e resolvido
+// em `mcp_servers` (por id, nome ou exibicao) e nao no browser.
+type ServidorMCP = { url: string; headers: Record<string, string> };
+
+async function resolverServidorMCP(deps: StepDeps, referencia: string): Promise<ServidorMCP> {
+  const ehUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(referencia);
+  const { data, error } = await (ehUuid
+    ? deps.supabase
+        .from('mcp_servers')
+        .select('id, url, endpoint, auth_config')
+        .eq('id', referencia)
+        .maybeSingle()
+    : deps.supabase
+        .from('mcp_servers')
+        .select('id, url, endpoint, auth_config')
+        .or(`name.eq.${referencia},display_name.eq.${referencia}`)
+        .limit(1)
+        .maybeSingle());
+  if (error) throw new Error(`mcp_servers: ${error.message}`);
+  const alvo = data?.url || data?.endpoint;
+  if (!alvo) throw new Error(`servidor MCP "${referencia}" nao encontrado em mcp_servers`);
+
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    Accept: 'application/json',
+  };
+  const auth = (data?.auth_config || {}) as Record<string, unknown>;
+  if (auth.token) headers.Authorization = `Bearer ${String(auth.token)}`;
+  if (auth.api_key) headers['X-API-Key'] = String(auth.api_key);
+  return { url: String(alvo).replace(/\/$/, ''), headers };
+}
+
+async function chamarFerramentaMCP(
+  server: ServidorMCP,
+  ferramenta: string,
+  argumentos: Record<string, unknown>,
+): Promise<string> {
+  let sessao: string | null = null;
+
+  const enviar = async (
+    method: string,
+    params: Record<string, unknown>,
+    comId: boolean,
+  ): Promise<Record<string, unknown>> => {
+    const headers = { ...server.headers };
+    if (sessao) headers['Mcp-Session-Id'] = sessao;
+    const resp = await fetch(server.url, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        ...(comId ? { id: crypto.randomUUID() } : {}),
+        method,
+        params,
+      }),
+      signal: AbortSignal.timeout(STEP_TIMEOUT_MS),
+    });
+    const novo = resp.headers.get('Mcp-Session-Id');
+    if (novo) sessao = novo;
+    if (!resp.ok) throw new Error(`MCP ${method} respondeu HTTP ${resp.status}`);
+
+    const texto = await resp.text();
+    if (!texto.trim()) return {};
+    const corpo = JSON.parse(texto);
+    if (corpo?.error) {
+      throw new Error(`MCP ${method}: ${corpo.error.message || JSON.stringify(corpo.error)}`);
+    }
+    return corpo?.result ?? {};
+  };
+
+  await enviar(
+    'initialize',
+    {
+      protocolVersion: '2025-03-26',
+      capabilities: { tools: {} },
+      clientInfo: { name: 'workflow-engine-v2', version: '1.0.0' },
+    },
+    true,
+  );
+  await enviar('notifications/initialized', {}, false);
+
+  const resultado = (await enviar(
+    'tools/call',
+    { name: ferramenta, arguments: argumentos },
+    true,
+  )) as { content?: { type?: string; text?: string }[]; isError?: boolean };
+
+  const texto =
+    resultado?.content
+      ?.filter((c) => c?.type === 'text' && typeof c.text === 'string')
+      .map((c) => c.text)
+      .join('\n') || JSON.stringify(resultado);
+
+  if (resultado?.isError) {
+    throw new Error(`MCP tools/call (${ferramenta}): ${texto.slice(0, 300)}`);
+  }
+  return texto;
+}
+
+// Nos `tool` e `api_connector`: executa a ferramenta externa declarada na config.
+// Cobre os destinos que a UI oferece em `NODE_DEFAULTS.tool` (mcp/http) mais os
+// modos que o motor ja suportava (webhook, edge_function, hf_inference).
+async function executarFerramentaExterna(
+  node: GraphNode,
+  state: WorkflowState,
+  deps: StepDeps,
+): Promise<string> {
+  const cfg = node.config || {};
+  const entrada =
+    typeof state._output === 'string' ? state._output : JSON.stringify(state._output ?? state.input);
+  const modo = String(
+    cfg.tool_type || cfg.connector_type || (cfg.connector_slug ? 'api_connector' : 'http'),
+  );
+
+
+  const chamarEdge = async (nome: string, corpo: unknown): Promise<string> => {
+    const resp = await fetch(`${deps.supabaseUrl}/functions/v1/${nome}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: deps.authHeader,
+        apikey: deps.supabaseKey,
+      },
+      body: JSON.stringify(corpo),
+      signal: AbortSignal.timeout(STEP_TIMEOUT_MS),
+    });
+    const texto = await resp.text();
+    if (!resp.ok) throw new Error(`"${node.label}": ${nome} respondeu HTTP ${resp.status}: ${texto.slice(0, 300)}`);
+    return texto;
+  };
+
+  // `api_connector` da UI traz `connector_slug`/`operation_id`/`params`. Nao
+  // existe edge `api-connector-executor` no projeto, entao o conector e
+  // resolvido como o servidor MCP de mesmo slug/URL — o caminho de integracao
+  // que o sistema realmente tem.
+  if (modo === 'api_connector') {
+    const slug = String(cfg.connector_slug || '');
+    if (!slug) throw new Error(`"${node.label}": connector_slug ausente`);
+    if (!cfg.operation_id) throw new Error(`"${node.label}": operation_id ausente`);
+    const server = await resolverServidorMCP(deps, slug);
+    return chamarFerramentaMCP(
+      server,
+      String(cfg.operation_id),
+      (cfg.params as Record<string, unknown>) ?? { input: entrada },
+    );
+  }
+
+  // `mcp` e o default do no na UI: delega ao executor de ferramentas MCP.
+  if (modo === 'mcp') {
+    const toolName = cfg.tool_name || cfg.mcp_tool;
+    const referencia = cfg.mcp_server || cfg.server_id;
+    if (!toolName) throw new Error(`"${node.label}": tool_name ausente para tool_type mcp`);
+    if (!referencia) throw new Error(`"${node.label}": mcp_server ausente para tool_type mcp`);
+    const server = await resolverServidorMCP(deps, String(referencia));
+    return chamarFerramentaMCP(
+      server,
+      String(toolName),
+      (cfg.params as Record<string, unknown>) ??
+        (cfg.arguments as Record<string, unknown>) ?? { input: entrada },
+    );
+  }
+
+  if (modo === 'edge_function') {
+    const fn = cfg.function_name || cfg.tool_name;
+    if (!fn) throw new Error(`"${node.label}": function_name ausente`);
+    return chamarEdge(String(fn), cfg.arguments ?? { input: entrada });
+  }
+
+  if (modo === 'hf_inference') {
+    if (!deps.hfToken) throw new Error(`"${node.label}": HF_API_TOKEN nao configurado`);
+    const modelo = cfg.hf_model || 'dslim/bert-base-NER';
+    const resp = await fetch(`https://router.huggingface.co/hf-inference/models/${modelo}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${deps.hfToken}` },
+      body: JSON.stringify({ inputs: entrada.slice(0, 2000) }),
+      signal: AbortSignal.timeout(STEP_TIMEOUT_MS),
+    });
+    return JSON.stringify(await resp.json());
+  }
+
+  const url = cfg.url || cfg.endpoint || cfg.webhook_url;
+  if (!url) throw new Error(`"${node.label}": url ausente para connector ${modo}`);
+  const metodo = String(cfg.method || 'POST').toUpperCase();
+
+  // `webhook`: entrega assinada com retry, mesmo caminho dos demais nos.
+  if (modo === 'webhook') {
+    const entrega = await deliverWebhook({
+      url: String(url),
+      secret: cfg.webhook_secret as string | undefined,
+      event: 'workflow.webhook',
+      payload: {
+        event: 'workflow.webhook',
+        timestamp: new Date().toISOString(),
+        data: { input: entrada, node_id: node.id, run_id: node.id },
+      },
+      timeoutMs: STEP_TIMEOUT_MS,
+      retries: 2,
+    });
+    if (!entrega.success) throw new Error(`"${node.label}": webhook falhou (${entrega.error})`);
+    return JSON.stringify({ delivered: true, attempts: entrega.attempts });
+  }
+
+  // `http`/`api_connector`: chamada direta com os headers da config.
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (cfg.headers && typeof cfg.headers === 'object') {
+    for (const [k, v] of Object.entries(cfg.headers as Record<string, unknown>)) {
+      headers[k] = String(v);
+    }
+  }
+  const resp = await fetch(String(url), {
+    method: metodo,
+    headers,
+    body: metodo === 'GET' || metodo === 'HEAD' ? undefined : JSON.stringify(cfg.body ?? { input: entrada }),
+    signal: AbortSignal.timeout(STEP_TIMEOUT_MS),
+  });
+  const texto = await resp.text();
+  if (!resp.ok) throw new Error(`"${node.label}": ${url} respondeu HTTP ${resp.status}: ${texto.slice(0, 300)}`);
+  return texto;
+}
+
 serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
@@ -447,7 +773,6 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
               if (node.type === 'hitl_gate') {
                 await gravar(
                   supabase
-<<<<<<< HEAD
                   .from('workflow_runs')
                   .update({
                     status: 'awaiting_approval',
@@ -461,21 +786,6 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
                       },
                     },
                   })
-=======
-                    .from('workflow_runs')
-                    .update({
-                      status: 'awaiting_approval',
-                      current_step: stepsExecuted,
-                      output: {
-                        state,
-                        pending_approval: {
-                          node_id: node.id,
-                          label: node.label,
-                          context: (state._output as string)?.substring(0, 500),
-                        },
-                      },
-                    })
->>>>>>> b78474e2e (fix(edge): busca visual, idempotência, motor de workflow e áudio do podcast)
                     .eq('id', runId),
                 );
                 send({ event: 'hitl_paused', node_id: node.id });
@@ -490,7 +800,6 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
               stepsExecuted++;
               await gravar(
                 supabase
-<<<<<<< HEAD
                 .from('workflow_runs')
                 .update({
                   current_step: stepsExecuted,
@@ -498,15 +807,6 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
                   total_tokens: totalTokens,
                   output: { state: { ...state, _history: state._history.slice(-20) } },
                 })
-=======
-                  .from('workflow_runs')
-                  .update({
-                    current_step: stepsExecuted,
-                    total_cost_usd: totalCost,
-                    total_tokens: totalTokens,
-                    output: { state: { ...state, _history: state._history.slice(-20) } },
-                  })
->>>>>>> b78474e2e (fix(edge): busca visual, idempotência, motor de workflow e áudio do podcast)
                   .eq('id', runId),
               );
 
@@ -531,11 +831,7 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
 
             await gravar(
               supabase
-<<<<<<< HEAD
               .from('workflow_runs')
-=======
-                .from('workflow_runs')
->>>>>>> b78474e2e (fix(edge): busca visual, idempotência, motor de workflow e áudio do podcast)
                 .update({ status: 'completed', completed_at: new Date().toISOString() })
                 .eq('id', runId),
             );
@@ -570,7 +866,6 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
       if (node.type === 'hitl_gate') {
         await gravar(
           supabase
-<<<<<<< HEAD
           .from('workflow_runs')
           .update({
             status: 'awaiting_approval',
@@ -579,16 +874,6 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
               total_tokens: totalTokens,
             output: { state, pending_approval: { node_id: node.id, label: node.label } },
           })
-=======
-            .from('workflow_runs')
-            .update({
-              status: 'awaiting_approval',
-              current_step: stepsExecuted,
-              total_cost_usd: totalCost,
-              total_tokens: totalTokens,
-              output: { state, pending_approval: { node_id: node.id, label: node.label } },
-            })
->>>>>>> b78474e2e (fix(edge): busca visual, idempotência, motor de workflow e áudio do podcast)
             .eq('id', runId),
         );
         return jsonResponse(req, { status: 'awaiting_approval', run_id: runId });
@@ -617,7 +902,6 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
 
     await gravar(
       supabase
-<<<<<<< HEAD
       .from('workflow_runs')
       .update({
         status: 'completed',
@@ -627,17 +911,6 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
         total_tokens: totalTokens,
           output: { state },
       })
-=======
-        .from('workflow_runs')
-        .update({
-          status: 'completed',
-          completed_at: new Date().toISOString(),
-          current_step: stepsExecuted,
-          total_cost_usd: totalCost,
-          total_tokens: totalTokens,
-          output: { state },
-        })
->>>>>>> b78474e2e (fix(edge): busca visual, idempotência, motor de workflow e áudio do podcast)
         .eq('id', runId),
     );
     return jsonResponse(req, {
