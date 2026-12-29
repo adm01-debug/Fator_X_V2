@@ -278,6 +278,16 @@ async function medir(page: Page) {
       if (estilo.display === 'none' || estilo.visibility === 'hidden') continue;
       if (Number(estilo.opacity) < 0.5) continue;
       const frente = paraRgb(estilo.color);
+      // Texto pintado por gradiente (`bg-clip-text text-transparent`) tem
+      // `color` transparente: a cor real vem da imagem de fundo, nao daqui.
+      // Medir como preto contra fundo escuro dava 1.00:1 falso.
+      if (
+        frente.a < 0.1 ||
+        estilo.webkitTextFillColor === 'rgba(0, 0, 0, 0)' ||
+        `${el.className}`.includes('bg-clip-text')
+      ) {
+        continue;
+      }
       const fundo = paraRgb(fundoDe(el.parentElement));
       const l1 = luminancia(frente);
       const l2 = luminancia(fundo);
