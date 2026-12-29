@@ -1,4 +1,4 @@
-mport { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -148,7 +148,7 @@ export default function SettingsPage() {
     uso.isError || (uso.data && uso.data.disponibilidade !== 'ok')
       ? 'Indisponível'
       : tokens30d === undefined
-        ? 'Carregando�?�'
+        ? 'Carregando…'
         : tokens30d.toLocaleString('pt-BR');
   const plano = typeof workspace?.plan === 'string' ? workspace.plan : null;
   const nomePlano = plano ? plano.charAt(0).toUpperCase() + plano.slice(1) : null;
@@ -247,11 +247,10 @@ export default function SettingsPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <Label htmlFor="nome-da-organizacao" className="text-meta font-medium uppercase tracking-tight text-muted-foreground">
+                    <Label className="text-meta font-medium uppercase tracking-tight text-muted-foreground">
                       Nome da Organização
                     </Label>
                     <Input
-                      id="nome-da-organizacao"
                       aria-label="Nome da Organização"
                       value={orgName ?? workspace?.name ?? ''}
                       onChange={(e) => setOrgName(e.target.value)}
@@ -349,19 +348,19 @@ export default function SettingsPage() {
                     {
                       value: 'dark',
                       label: 'Modo Escuro (HQ)',
-                      icon: '�YOT',
+                      icon: '🌙',
                       desc: 'Contraste otimizado para longas sessões',
                     },
                     {
                       value: 'light',
                       label: 'Modo Claro',
-                      icon: '�~?️',
+                      icon: '☀️',
                       desc: 'Ideal para ambientes externos',
                     },
                     {
                       value: 'system',
                       label: 'Sincronizar OS',
-                      icon: '�Y'�',
+                      icon: '💻',
                       desc: 'Segue as diretrizes do hardware',
                     },
                   ].map((t) => (

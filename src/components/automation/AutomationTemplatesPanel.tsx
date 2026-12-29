@@ -14,9 +14,6 @@ import {
 
 type Receita = Omit<AutomationTemplate, 'id' | 'installs' | 'rating' | 'created_at' | 'updated_at'>;
 
-// Tabelas que este banco realmente tem (src/integrations/supabase/types.ts).
-const TABELAS_DO_BANCO = new Set(['agents']);
-
 const DIFFICULTY_COLORS: Record<string, string> = {
   beginner: 'bg-nexus-emerald/20 text-nexus-emerald',
   intermediate: 'bg-nexus-amber/20 text-nexus-amber',
@@ -67,12 +64,12 @@ export function AutomationTemplatesPanel() {
       const resultado = await instalarReceita(comoReceita(tpl), ehDoCatalogo(tpl) ? tpl.id : undefined);
       setInstalados((antes) => new Set(antes).add(chave));
       toast.success('Template instalado: workflow criado como rascunho.', {
-        action: { label: 'Abrir automa�f§�fµes', onClick: () => navigate('/workflows') },
+        action: { label: 'Abrir automações', onClick: () => navigate('/workflows') },
       });
       if (dbTemplates.length === 0) void carregar();
       return resultado;
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'N�f£o foi poss�f­vel instalar o template');
+      toast.error(e instanceof Error ? e.message : 'Não foi possível instalar o template');
     } finally {
       setInstalando(null);
     }
@@ -90,16 +87,16 @@ export function AutomationTemplatesPanel() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h3 className="text-title-sm font-semibold">Templates de Automa�f§�f£o â�,��?� Promo Brindes</h3>
+        <h3 className="text-title-sm font-semibold">Templates de Automação — Promo Brindes</h3>
         <Badge variant="outline" className="border-border">
-          {templates.length} dispon�f­veis
+          {templates.length} disponíveis
         </Badge>
       </div>
 
       {erroCatalogo && (
         <div className="flex items-center justify-between gap-3 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2">
           <p className="text-meta text-destructive">
-            N�f£o foi poss�f­vel ler os templates salvos ({erroCatalogo}). Mostrando o cat�f¡logo embutido; o que voc�fª instalar aqui �f© gravado no banco.
+            Não foi possível ler os templates salvos ({erroCatalogo}). Mostrando o catálogo embutido; o que você instalar aqui é gravado no banco.
           </p>
           <Button variant="outline" size="sm" onClick={() => void carregar()}>
             <RefreshCw size={12} className="mr-1" />
@@ -109,13 +106,7 @@ export function AutomationTemplatesPanel() {
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {templates.map((tpl) => {
-          // Templates de catalogo citam tabelas do ERP; so o que existe aqui pode rodar.
-          const externos = tpl.steps
-            .map((step) => step.config?.table)
-            .filter((d): d is string => typeof d === 'string')
-            .filter((tabela) => !TABELAS_DO_BANCO.has(tabela));
-          return (
+        {templates.map((tpl) => (
           <Card key={tpl.slug} className="bg-card border-border hover:border-primary/50 transition-colors">
             <CardContent className="p-5">
               <div className="flex items-center gap-3 mb-3">
@@ -159,8 +150,7 @@ export function AutomationTemplatesPanel() {
               <Button
                 className="w-full mt-4"
                 size="sm"
-                // Etapa que consulta tabela fora deste banco nao pode ser instalada como se funcionasse.
-                disabled={instalando === tpl.slug || externos.length > 0}
+                disabled={instalando === tpl.slug}
                 onClick={() => void usar(tpl)}
               >
                 {instalando === tpl.slug ? (
@@ -178,18 +168,12 @@ export function AutomationTemplatesPanel() {
                   onClick={() => navigate('/workflows')}
                 >
                   <ExternalLink size={12} className="mr-1" />
-                  Ver no editor de automa�f§�fµes
+                  Ver no editor de automações
                 </Button>
-              )}
-              {externos.length > 0 && (
-                <p className="mt-3 text-meta text-nexus-amber">
-                  Depende de dados que ainda nao chegam a este sistema: {externos.join(', ')}.
-                </p>
               )}
             </CardContent>
           </Card>
-          );
-        })}
+        ))}
       </div>
     </div>
   );

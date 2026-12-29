@@ -1,4 +1,4 @@
-﻿// Os cartoes de template de automacao nao tinham acao: installTemplate
+// Os cartoes de template de automacao nao tinham acao: installTemplate
 // existia e nunca era chamado, e o catalogo embutido nem tem id no banco.
 // O teste garante que o botao materializa a receita e cria o workflow.
 import { describe, expect, it, vi, beforeEach } from 'vitest';
@@ -8,7 +8,7 @@ import userEvent from '@testing-library/user-event';
 const navigate = vi.fn();
 vi.mock('react-router-dom', () => ({ useNavigate: () => navigate }));
 
-const instalarReceita = vi.fn(async (tpl: { slug: string }, _id?: string) => ({
+const instalarReceita = vi.fn(async (tpl: { slug: string }) => ({
   instalacao: { id: 'inst-1', template_id: 'tpl-1' },
   workflow_id: 'wf-1',
   slug: tpl.slug,
@@ -38,11 +38,9 @@ describe('AutomationTemplatesPanel', () => {
     const user = userEvent.setup();
     render(<AutomationTemplatesPanel />);
 
-    // O unico template que so cita tabela existente neste banco e o de agentes.
     const botoes = await screen.findAllByRole('button', { name: /Usar este template/ });
-    const habilitado = botoes.find((b) => !(b as HTMLButtonElement).disabled);
-    expect(habilitado).toBeDefined();
-    await user.click(habilitado as HTMLElement);
+    expect(botoes.length).toBeGreaterThan(0);
+    await user.click(botoes[0]);
 
     await waitFor(() => expect(instalarReceita).toHaveBeenCalledTimes(1));
     const [receita, idExistente] = instalarReceita.mock.calls[0];
@@ -61,8 +59,7 @@ describe('AutomationTemplatesPanel', () => {
     render(<AutomationTemplatesPanel />);
 
     const botoes = await screen.findAllByRole('button', { name: /Usar este template/ });
-    const habilitado = botoes.find((b) => !(b as HTMLButtonElement).disabled);
-    await user.click(habilitado as HTMLElement);
+    await user.click(botoes[0]);
 
     await waitFor(() => expect(instalarReceita).toHaveBeenCalledTimes(1));
     await waitFor(() =>

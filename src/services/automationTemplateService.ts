@@ -1,5 +1,5 @@
 /**
- * Nexus Agents Studio �?" Automation Template Library
+ * Nexus Agents Studio — Automation Template Library
  *
  * Pre-built automation recipes covering common business scenarios.
  * Templates include trigger, steps, integrations, and can be
@@ -8,7 +8,7 @@
  * Inspired by: n8n Template Library, Activepieces Templates,
  * Zapier Zap Templates, Make Scenarios.
  *
- * Gap 6/10 �?" automation topic analysis
+ * Gap 6/10 — automation topic analysis
  */
 
 import { rpcCall } from '@/lib/supabaseExtended';
@@ -268,7 +268,7 @@ export const BUILTIN_TEMPLATES: Omit<
   'id' | 'installs' | 'rating' | 'created_at' | 'updated_at'
 >[] = [
   {
-    name: 'Lead �?' Orçamento Automático',
+    name: 'Lead → Orçamento Automático',
     slug: 'lead-to-quote',
     description:
       'Quando um lead entra pelo WhatsApp, cria oportunidade no CRM nativo e envia orçamento automático.',
@@ -277,7 +277,7 @@ export const BUILTIN_TEMPLATES: Omit<
     category: 'vendas',
     difficulty: 'intermediate',
     tags: ['whatsapp', 'crm', 'orcamento', 'lead'],
-    icon: '�Y'�',
+    icon: '💰',
     color: '#4D96FF',
     trigger_type: 'webhook:whatsapp_message',
     steps: [
@@ -348,7 +348,7 @@ export const BUILTIN_TEMPLATES: Omit<
     version: '1.0.0',
   },
   {
-    name: 'Pedido Aprovado �?' Compras',
+    name: 'Pedido Aprovado → Compras',
     slug: 'deal-approved-to-purchase',
     description:
       'Quando o cliente aprova o orçamento, cria automaticamente o pedido de compra para o setor de Compras.',
@@ -357,7 +357,7 @@ export const BUILTIN_TEMPLATES: Omit<
     category: 'compras',
     difficulty: 'intermediate',
     tags: ['crm', 'compras', 'pedido', 'fornecedor'],
-    icon: '�Y"�',
+    icon: '📦',
     color: '#9B59B6',
     trigger_type: 'crm:deal.stage_changed',
     steps: [
@@ -425,7 +425,7 @@ export const BUILTIN_TEMPLATES: Omit<
     version: '1.0.0',
   },
   {
-    name: 'Rastreamento �?' Notificação Cliente',
+    name: 'Rastreamento → Notificação Cliente',
     slug: 'tracking-to-notification',
     description:
       'Monitora atualizações de rastreamento e notifica o cliente via WhatsApp a cada mudança de status.',
@@ -434,7 +434,7 @@ export const BUILTIN_TEMPLATES: Omit<
     category: 'logistica',
     difficulty: 'beginner',
     tags: ['logistica', 'rastreamento', 'whatsapp', 'cliente'],
-    icon: '�Yss',
+    icon: '🚚',
     color: '#6BCB77',
     trigger_type: 'webhook:delivery_tracking',
     steps: [
@@ -484,7 +484,7 @@ export const BUILTIN_TEMPLATES: Omit<
     version: '1.0.0',
   },
   {
-    name: 'Briefing Arte �?' Aprovação',
+    name: 'Briefing Arte → Aprovação',
     slug: 'art-briefing-to-approval',
     description:
       'Recebe briefing do comercial, cria tarefa para o time de Arte, e gerencia o ciclo de aprovação com o cliente.',
@@ -493,7 +493,7 @@ export const BUILTIN_TEMPLATES: Omit<
     category: 'arte',
     difficulty: 'intermediate',
     tags: ['arte', 'briefing', 'aprovacao', 'crm'],
-    icon: '�YZ�',
+    icon: '🎨',
     color: '#E67E22',
     trigger_type: 'webhook:form_submission',
     steps: [
@@ -561,7 +561,7 @@ export const BUILTIN_TEMPLATES: Omit<
     category: 'financeiro',
     difficulty: 'advanced',
     tags: ['financeiro', 'relatorio', 'diario', 'fluxo-caixa'],
-    icon: '�Y'�',
+    icon: '💰',
     color: '#FFD93D',
     trigger_type: 'cron:0 18 * * 1-5',
     steps: [
@@ -638,7 +638,7 @@ export const BUILTIN_TEMPLATES: Omit<
     category: 'monitoramento',
     difficulty: 'beginner',
     tags: ['monitoramento', 'health-check', 'agentes', 'alerta'],
-    icon: '�Y��',
+    icon: '🏥',
     color: '#FF6B6B',
     trigger_type: 'cron:*/5 * * * *',
     steps: [
