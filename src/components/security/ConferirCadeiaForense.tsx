@@ -60,7 +60,7 @@ export function ConferirCadeiaForense({ executionId }: { executionId: string }) 
       )}
       {r?.integra && r.total > 0 && (
         <p className="text-body-sm text-nexus-green">
-          Íntegra: {r.total} decisão(ões) conferida(s), nada foi alterado.
+          {`Íntegra: ${r.total} decisão(ões) conferida(s), nada foi alterado.`}
         </p>
       )}
       {r && r.total === 0 && (

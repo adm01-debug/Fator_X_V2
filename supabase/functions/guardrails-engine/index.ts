@@ -119,8 +119,8 @@ function pontuarPromptInjection(text: string): Pontuacao {
 
   const matches = injectionPatterns.filter((p) => p.test(text));
   // Pontuação = fração dos padrões de injeção que casaram (0/10 … 10/10).
-  // Foi para uma escala aditiva (1 casamento = 0.7) e o contrato quebrou: um
-  // "jailbreak" citado de passagem passava a bloquear com o threshold padrão.
+  // Uma escala aditiva (1 casamento = 0.7) foi tentada e quebrou o contrato dos
+  // DEFAULT_RULES: um "jailbreak" citado de passagem passava a bloquear.
   return {
     score: matches.length / injectionPatterns.length,
     reason:
