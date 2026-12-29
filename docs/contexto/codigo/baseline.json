@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5d4d13eb4c236597348ebfe891b28fb01ceb51bc",
+  "commit": "df68a4d0f4653e0da7dbc292110fa29d9b14d0d0",
   "branch": "main",
-  "data_commit": "2026-12-29T03:29:06-03:00",
+  "data_commit": "2026-12-29T07:01:14Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "df68a4d",
+    "data": "2026-12-29",
+    "assunto": "fix(seguranca): painel de alertas ouve o schema public e limita a listagem (#703)"
+   },
    {
     "sha": "5d4d13e",
     "data": "2026-12-29",
@@ -126,14 +131,9 @@
     "sha": "73cd3dd",
     "data": "2026-12-23",
     "assunto": "feat(crm): eventos nativos substituem o webhook do Bitrix24 (#614)"
-   },
-   {
-    "sha": "c2ff49c",
-    "data": "2026-12-22",
-    "assunto": "chore(deps): sonner v2 e lucide-react v1 (resgate de bumps major orfaos) (#612)"
    }
   ],
-  "arquivos_mudados_7d": 575,
+  "arquivos_mudados_7d": 577,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -161,7 +161,7 @@
    },
    {
     "pasta": "src/components/security",
-    "mudancas": 22
+    "mudancas": 24
    },
    {
     "pasta": "src/components/workflows",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 2593,
   "arquivos_codigo": 1831,
-  "linhas_codigo": 393478,
+  "linhas_codigo": 393487,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -528,7 +528,7 @@
   },
   "src/components": {
    "arquivos": 577,
-   "linhas": 112609
+   "linhas": 112618
   },
   "src/config": {
    "arquivos": 11,

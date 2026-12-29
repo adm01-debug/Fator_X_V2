@@ -4890,7 +4890,7 @@
     "SecurityMonitoringPanel"
    ],
    "export_default": null,
-   "linhas": 236,
+   "linhas": 240,
    "dominio": "components/security",
    "hooks_locais": [],
    "tabelas": [

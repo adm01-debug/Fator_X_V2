@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `5d4d13eb4c236597348ebfe891b28fb01ceb51bc` (2026-12-29T03:29:06-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `df68a4d0f4653e0da7dbc292110fa29d9b14d0d0` (2026-12-29T07:01:14Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2593 |
 | arquivos_codigo | 1831 |
-| linhas_codigo | 393478 |
+| linhas_codigo | 393487 |
 | rotas | 153 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -449,7 +449,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 20480 nós · 50520 arestas · 1658 comunidades · grafo do commit `5d4d13eb`
+- 20480 nós · 50520 arestas · 1658 comunidades · grafo do commit `df68a4d0`
 - comunidades maiores: react (354), sonner (334), App.tsx (307), card.tsx (266), mod.ts (243), vitest (227), authenticateRequest (185), fetchWithTimeout (162), logger.ts (161), ref_path (153), 7. Achados por tela (143), ref_node_url (143)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), useWorkspaceId() (src/hooks/use-data.ts), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCerebroStore (src/stores/cerebroStore.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -606,6 +606,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-29 `df68a4d` fix(seguranca): painel de alertas ouve o schema public e limita a listagem (#703)
 - 2026-12-29 `5d4d13e` fix(workflow-engine): resgata motor de workflows que nao executava (#702)
 - 2026-12-28 `b1bafe0` fix(telas): execução de código, servidores MCP e instalação de skill (#679)
 - 2026-12-28 `bcdbf25` fix(db): ajuste de funções internas de acesso [banco] (#690)
@@ -620,7 +621,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-26 `a2a3fca` fix(edge): executor de workflows restrito ao workspace do chamador (#669)
 - 2026-12-26 `6139e86` chore: atualiza o grafo do Graphify [auto] (#668)
 - 2026-12-25 `d341078` fix(ui): aplica a Onda 1 do plano de auditoria de design (E001-E023) (#655)
-- 2026-12-25 `dd191c1` feat: resgata o lote orfao de agentes e liga cada peca ao produto (#649)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

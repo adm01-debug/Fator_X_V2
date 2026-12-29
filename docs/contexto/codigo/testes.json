@@ -493,7 +493,7 @@
   {
    "arquivo": "src/components/security/SecurityMonitoringPanel.test.tsx",
    "tipo": "unit",
-   "linhas": 77,
+   "linhas": 82,
    "testa": [
     "src/components/security/SecurityMonitoringPanel.tsx",
     "src/integrations/supabase/externalClient.ts",

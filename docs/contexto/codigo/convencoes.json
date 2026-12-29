@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(seguranca): painel de alertas ouve o schema public e limita a listagem (#703)",
    "fix(workflow-engine): resgata motor de workflows que nao executava (#702)",
    "fix(telas): execução de código, servidores MCP e instalação de skill (#679)",
    "fix(db): ajuste de funções internas de acesso [banco] (#690)",
-   "chore: inventario do estado real [auto] (#698)",
-   "chore: atualiza o grafo do Graphify [auto] (#697)"
+   "chore: inventario do estado real [auto] (#698)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

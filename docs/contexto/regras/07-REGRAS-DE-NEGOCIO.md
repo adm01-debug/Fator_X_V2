@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5d4d13eb4c` · branch `main` · 2026-12-29 06:30 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `df68a4d0f4` · branch `main` · 2026-12-29 07:08 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3612,6 +3612,7 @@ _nenhum item encontrado_
 | 300 | `src/components/agents/versioning/RunFilter.tsx` |
 | 100 | `src/components/prompts/CreateExperimentDialog.tsx` |
 | 100 | `src/components/security/OpenclawEventsPanel.tsx` |
+| 200 | `src/components/security/SecurityMonitoringPanel.tsx` |
 | 10 | `src/components/shared/CommandPalette.tsx` |
 | 8 | `src/components/shared/CommandPalette.tsx` |
 | 20 | `src/components/shared/NotificationsDrawer.tsx` |
