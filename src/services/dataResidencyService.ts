@@ -89,6 +89,8 @@ export async function salvarResidencia(config: Omit<ResidenciaConfig, 'applied' 
  * configuracao de residencia quando existe; sem configuracao, fica a padrao do sistema.
  */
 export async function listarTenants(): Promise<TenantResidencia[]> {
+  // workspace-members: uso legitimo — a tela lista todos os workspaces da sessao,
+  // nao escolhe o "ativo"; por isso nao passa pelo resolvedor unico.
   const { data: vinculos, error: erroVinculo } = await supabaseExternal
     .from('workspace_members')
     .select('workspace_id');

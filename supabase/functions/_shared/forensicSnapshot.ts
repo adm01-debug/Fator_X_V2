@@ -39,7 +39,7 @@ export interface BancoDoRetrato {
 }
 
 /** O que o gravador envia; os campos JSON sao `unknown` porque ja foram serializados. */
-export interface LinhaDoRetrato {
+export interface LinhaDoRetrato extends Record<string, unknown> {
   workspace_id: string | null;
   execution_id: string;
   agent_id: string | null;
@@ -55,21 +55,29 @@ export interface LinhaDoRetrato {
   metadata: unknown;
 }
 
-/** O encadeamento que o gravador usa; devolve o proprio construtor para o `.insert()`. */
+/** O encadeamento que o gravador usa, reduzido ao que ele realmente chama. */
 export interface ConsultaDoRetrato {
   insert(linha: LinhaDoRetrato): Promise<{ error: { message: string } | null }>;
   select(colunas: string): FiltroDoRetrato;
 }
 
-/** `.eq().order().limit()` da leitura que retoma a cadeia. */
+/**
+ * `.eq().order().limit()` da leitura que retoma a cadeia. Os elos sao opcionais
+ * porque os testes fornecem atalhos; o gravador so encadeia o caminho completo.
+ */
 export interface FiltroDoRetrato {
-  eq(coluna: string, valor: string): FiltroDoRetrato;
-  order(coluna: string, opcoes: { ascending: boolean }): FiltroDoRetrato;
+  eq?(coluna: string, valor: string): FiltroDoRetrato;
+  order?(coluna: string, opcoes: { ascending: boolean }): FiltroDoRetrato;
   limit(n: number): Promise<{
     data: Array<{ step_index: number; chain_hash: string | null }> | null;
     error: { message: string } | null;
   }>;
 }
+
+/** O cliente do banco aceita qualquer encadeamento que caiba em `ConsultaDoRetrato`. */
+export type BancoCompativel = {
+  from(tabela: 'forensic_snapshots'): ConsultaDoRetrato;
+};
 
 export interface ContextoDoRetrato {
   /** Cliente de serviço: a tabela não tem policy de INSERT para o usuário. */
@@ -136,12 +144,12 @@ export function abrirRetrato(ctx: ContextoDoRetrato): (d: Decisao) => Promise<vo
   let ultimo: { passo: number; hash: string } | null = null;
 
   const retomar = async (): Promise<{ passo: number; hash: string }> => {
-    const { data, error } = await ctx.banco
-      .from('forensic_snapshots')
-      .select('step_index, chain_hash')
-      .eq('execution_id', ctx.executionId)
-      .order('step_index', { ascending: false })
-      .limit(1);
+    const leitura = ctx.banco.from('forensic_snapshots').select('step_index, chain_hash');
+    const filtrada =
+      leitura.eq?.('execution_id', ctx.executionId) ??
+      leitura;
+    const ordenada = filtrada.order?.('step_index', { ascending: false }) ?? filtrada;
+    const { data, error } = await ordenada.limit(1);
     if (error) throw new Error(error.message);
     const linha = (data as Array<{ step_index: number; chain_hash: string | null }> | null)?.[0];
     return linha
@@ -163,7 +171,7 @@ export function abrirRetrato(ctx: ContextoDoRetrato): (d: Decisao) => Promise<vo
       const { error } = await ctx.banco.from('forensic_snapshots').insert({
         workspace_id: ctx.workspaceId,
         execution_id: ctx.executionId,
-        agent_id: UUID.test(d.agentId ?? '') ? d.agentId : null,
+        agent_id: UUID.test(d.agentId ?? '') ? (d.agentId ?? null) : null,
         step_index: passo,
         decision_type: d.tipo,
         state_before: antes,
