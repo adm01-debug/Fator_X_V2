@@ -387,6 +387,46 @@ export const RagEmbedBackfillContracts = {
 };
 
 /**
+ * `ia-carteira` — porta da carteira de tokens para os outros sistemas. `autorizar` antes de chamar a
+ * IA; `consumir` depois, com a mesma `referencia` (repetir não cobra de novo). Ou se diz quem pediu
+ * (`dp_colaborador_id` ou `email_corporativo`), ou se marca `rotina: true`.
+ */
+const TOKENS = z.number().int().min(0).max(100_000_000);
+export const IaCarteiraContracts = {
+  v1: z
+    .object({
+      acao: z.enum(['autorizar', 'consumir']),
+      sistema: z.string().regex(/^[a-z0-9_]{2,40}$/),
+      funcao: z.string().trim().min(1).max(80),
+      dp_colaborador_id: z.string().min(1).max(80).optional(),
+      email_corporativo: z.string().email().max(200).optional(),
+      rotina: z.boolean().optional(),
+      referencia: z.string().trim().min(8).max(120),
+      tokens_entrada: TOKENS.optional(),
+      tokens_saida: TOKENS.optional(),
+      modelo: z.string().min(1).max(120).optional(),
+    })
+    .strict()
+    .superRefine((p, ctx) => {
+      const pessoa = Boolean(p.dp_colaborador_id || p.email_corporativo);
+      if (pessoa === Boolean(p.rotina)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['dp_colaborador_id'],
+          message: 'Informe quem pediu ou marque rotina, nunca os dois',
+        });
+      }
+      if (p.acao === 'consumir') {
+        for (const campo of ['tokens_entrada', 'tokens_saida', 'modelo'] as const) {
+          if (p[campo] === undefined) {
+            ctx.addIssue({ code: 'custom', path: [campo], message: 'Obrigatório em consumir' });
+          }
+        }
+      }
+    }),
+};
+
+/**
  * `eventos-inbox` — envelope da malha de eventos do kit promo-tarefas
  * (`_shared/promo-tarefas/eventos.ts`, `lerEnvelope`).
  *

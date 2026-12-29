@@ -58,6 +58,12 @@ Deno.test('assunto longo e cortado para nao virar despejo de texto', () => {
 });
 
 Deno.test('a reserva vem ligada e so desliga por variavel explicita', () => {
-  assert(reservaLiberada(() => undefined), 'padrao deveria ser ligada');
-  assert(!reservaLiberada((k) => (k === 'LLM_RESERVE_DISABLED' ? 'true' : undefined)), 'desliga explicitamente');
+  assert(
+    reservaLiberada(() => undefined),
+    'padrao deveria ser ligada',
+  );
+  assert(
+    !reservaLiberada((k) => (k === 'LLM_RESERVE_DISABLED' ? 'true' : undefined)),
+    'desliga explicitamente',
+  );
 });

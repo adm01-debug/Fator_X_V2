@@ -150,6 +150,7 @@ const AgentSessionsPage = lazy(() => import('./pages/AgentSessionsPage'));
 const GraphExecutionsPage = lazy(() => import('./pages/GraphExecutionsPage'));
 const EntityResolutionLogsPage = lazy(() => import('./pages/EntityResolutionLogsPage'));
 const LlmCostByCallerPage = lazy(() => import('./pages/LlmCostByCallerPage'));
+const SaudePortaPage = lazy(() => import('./pages/SaudePortaPage'));
 const AgentExperimentsPage = lazy(() => import('./pages/AgentExperimentsPage'));
 const CreatorPayoutsPage = lazy(() => import('./pages/CreatorPayoutsPage'));
 const SLODashboard = lazy(() => import('./pages/SLODashboard'));
@@ -1471,6 +1472,16 @@ const App = () => {
                       element={
                         <SafePage>
                           <EntityResolutionLogsPage />
+                        </SafePage>
+                      }
+                    />
+                    <Route
+                      path="/saude-da-porta"
+                      element={
+                        <SafePage>
+                          <ProtectedRoute permission="monitoring.read">
+                            <SaudePortaPage />
+                          </ProtectedRoute>
                         </SafePage>
                       }
                     />

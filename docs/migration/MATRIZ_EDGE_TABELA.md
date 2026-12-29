@@ -52,7 +52,7 @@
 | `kb-analyze-gaps` | `kb_query_gaps`, `knowledge_bases`, `oracle_history`, `workspace_members` |
 | `kb-translate-article` | `kb_articles`, `kb_translations` |
 | `lgpd-manager` | `agent_eval_runs`, `agent_memories`, `consent_records`, `data_deletion_requests`, `security_events`, `sessions`, `traces`, `workspace_members`, `workspaces` |
-| `llm-gateway` | `agent_traces`, `agent_usage`, `agents`, `audit_events`, `budgets`, `model_pricing`, `session_traces`, `sessions`, `trace_events`, `usage_records`, `workspace_members` |
+| `llm-gateway` | `agent_memories`, `agent_traces`, `agent_usage`, `agents`, `audit_events`, `budgets`, `idempotency_keys`, `model_pricing`, `session_traces`, `sessions`, `trace_events`, `usage_records`, `workspace_members` |
 | `memory-manager` | `agent_memories` |
 | `memory-tools` | `agent_memories`, `workspace_members` |
 | `nlp-pipeline` | — |
@@ -110,7 +110,7 @@
 | `agent_eval_results` | `agent-eval-runner` |
 | `agent_eval_runs` | `agent-eval-runner`, `lgpd-manager` |
 | `agent_graphs` | `graph-execute` |
-| `agent_memories` | `cerebro-brain`, `lgpd-manager`, `memory-manager`, `memory-tools` |
+| `agent_memories` | `cerebro-brain`, `lgpd-manager`, `llm-gateway`, `memory-manager`, `memory-tools` |
 | `agent_memories_v2` | `rag-embed-backfill`, `slack-rag-sync` |
 | `agent_routing_config` | `crm-event-dispatch`, `whatsapp-webhook` |
 | `agent_traces` | `agent-invoke`, `cerebro-brain`, `cerebro-query`, `hf-autotrain`, `llm-gateway`, `smolagent-runtime` |
@@ -151,6 +151,7 @@
 | `geo_allowed_countries` | `validate-access` |
 | `graph_executions` | `graph-execute` |
 | `guardrail_policies` | `guardrails-engine` |
+| `idempotency_keys` | `llm-gateway` |
 | `incident_playbooks` | `incident-orchestrator` |
 | `ip_whitelist` | `validate-access` |
 | `kb_articles` | `global-search`, `kb-translate-article` |

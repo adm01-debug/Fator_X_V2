@@ -749,9 +749,9 @@ export async function recordTrace(
  * HTTP a resposta é recusada, porque gastar sem trilha é pior que não responder.
  */
 async function recordUsage(
-// Irmãos do bloco de sessão, não filhos: o registro de consumo exige `workspaceId`
-// e o agregado diário exige `userId`. Estavam dentro do `if (sessionId && userId)`,
-// então uma chamada sem sessão não gravava custo nenhum.
+  // Irmãos do bloco de sessão, não filhos: o registro de consumo exige `workspaceId`
+  // e o agregado diário exige `userId`. Estavam dentro do `if (sessionId && userId)`,
+  // então uma chamada sem sessão não gravava custo nenhum.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
   supabase: any,
   p: {
@@ -1190,7 +1190,7 @@ interface SaudePorta {
   provedores: SaudeProvedor[];
 }
 
-async function lerSaude(janelaMin: number): Promise<SaudePorta> {
+async function lerSaude(janelaMin: number, workspaceId: string): Promise<SaudePorta> {
   const base = Deno.env.get('SUPABASE_URL')!;
   const chave = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || Deno.env.get('SUPABASE_ANON_KEY')!;
   const desde = new Date(Date.now() - janelaMin * 60_000).toISOString();
@@ -1209,6 +1209,8 @@ async function lerSaude(janelaMin: number): Promise<SaudePorta> {
     const url = new URL(`${base}/rest/v1/usage_records`);
     url.searchParams.set('select', 'metadata,cost_usd,created_at');
     url.searchParams.set('record_type', 'eq.llm_call');
+    // So o consumo do workspace de quem pediu: o painel nunca soma chamada de outro cliente.
+    url.searchParams.set('workspace_id', `eq.${workspaceId}`);
     url.searchParams.set('created_at', `gte.${desde}`);
     url.searchParams.set('limit', '5000');
     const resp = await fetch(url.toString(), {
@@ -1281,18 +1283,6 @@ async function lerSaude(janelaMin: number): Promise<SaudePorta> {
 // ═══ Main Handler ═══
 serveComTelemetria('llm-gateway', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
-
-  // Etapa 026: painel de saude da porta. Publico e so agregado - nao devolve prompt,
-  // resposta nem dado de cliente, entao nao exige pessoa logada.
-  if (req.method === 'GET' && new URL(req.url).pathname.endsWith('/saude')) {
-    const bruto = Number(new URL(req.url).searchParams.get('janela_min') || 60);
-    const janela = Math.min(1440, Math.max(5, Number.isFinite(bruto) ? bruto : 60));
-    const saude = await lerSaude(janela);
-    return new Response(JSON.stringify(saude), {
-      status: saude.no_ar ? 200 : 503,
-      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
-    });
-  }
 
   // ═══ OTel root trace (Sprint 26) — accepts client `traceparent` for cross-tier correlation
   const trace = startEdgeTrace(req, { rootName: 'llm-gateway.handle' });
@@ -1419,6 +1409,28 @@ serveComTelemetria('llm-gateway', async (req) => {
       workspaceId = member?.workspace_id ?? undefined;
     }
 
+    // Etapa 026: painel de saude da porta. Fica DEPOIS da sessao e da filiacao de proposito:
+    // os numeros sao de um workspace, e quem nao e gestor daquele workspace nao recebe nada.
+    // O papel vem de `ia_credito_ve_painel()`, chamado com o client da propria pessoa — nao
+    // com a chave de servico, que responderia por qualquer um.
+    if (req.method === 'GET' && new URL(req.url).pathname.endsWith('/saude')) {
+      if (!workspaceId) return refuse(errorResponse(req, 'Unauthorized', 403), 'health_no_workspace');
+      const { data: podeVer, error: papelErro } = await supabase.rpc('ia_credito_ve_painel');
+      if (papelErro) {
+        return refuse(errorResponse(req, 'Forbidden', 403), 'health_role_check_failed');
+      }
+      if (podeVer !== true) {
+        return refuse(errorResponse(req, 'Forbidden', 403), 'health_not_manager');
+      }
+      const bruto = Number(new URL(req.url).searchParams.get('janela_min') || 60);
+      const janela = Math.min(1440, Math.max(5, Number.isFinite(bruto) ? bruto : 60));
+      const saude = await lerSaude(janela, workspaceId);
+      return new Response(JSON.stringify(saude), {
+        status: saude.no_ar ? 200 : 503,
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+      });
+    }
+
     // ═══ TRAVAS DEGRADADAS (etapa 030 / D242) ═══
     // Antes de gastar com o provedor: sem a trava no ar, a resposta é recusada. Recusar aqui,
     // e não depois, evita cobrar uma chamada que seria descartada.
@@ -1456,12 +1468,7 @@ serveComTelemetria('llm-gateway', async (req) => {
     let chaveCache: string | null = null;
     if (!stream) {
       if (idempotencyKey) {
-        chaveCache = await chaveDeCache(
-          `idem:${user.id}`,
-          model,
-          messages,
-          temperature ?? 0.7,
-        );
+        chaveCache = await chaveDeCache(`idem:${user.id}`, model, messages, temperature ?? 0.7);
       } else if (cachePermitido(pediuCache, temperature ?? 0.7, messages) && workspaceId) {
         chaveCache = await chaveDeCache(`ws:${workspaceId}`, model, messages, temperature ?? 0.7);
       }
@@ -2181,29 +2188,23 @@ serveComTelemetria('llm-gateway', async (req) => {
     let chamada;
     try {
       chamada = await trace.withSpan('provider.call', 'llm', async (span) => {
-      span.setAttribute('gen_ai.request.model', model);
-      span.setAttribute('llm.fallback_chain_size', chain.length);
-      const r = await callWithFallback(chain, callParams, supabaseUrl);
-      span.setAttribute('gen_ai.response.model', r.model);
-      span.setAttribute('gen_ai.response.provider', r.provider);
-      span.setAttribute('gen_ai.usage.input_tokens', r.result.usage.prompt_tokens);
-      span.setAttribute('gen_ai.usage.output_tokens', r.result.usage.completion_tokens);
-      span.setAttribute('llm.fallback_attempt', r.attempt);
-      if (r.errors.length > 0) span.setAttribute('llm.fallback_errors', r.errors.length);
-      return r;
+        span.setAttribute('gen_ai.request.model', model);
+        span.setAttribute('llm.fallback_chain_size', chain.length);
+        const r = await callWithFallback(chain, callParams, supabaseUrl);
+        span.setAttribute('gen_ai.response.model', r.model);
+        span.setAttribute('gen_ai.response.provider', r.provider);
+        span.setAttribute('gen_ai.usage.input_tokens', r.result.usage.prompt_tokens);
+        span.setAttribute('gen_ai.usage.output_tokens', r.result.usage.completion_tokens);
+        span.setAttribute('llm.fallback_attempt', r.attempt);
+        if (r.errors.length > 0) span.setAttribute('llm.fallback_errors', r.errors.length);
+        return r;
       });
     } catch (err) {
       const motivo =
         chain.length === 0 ? 'nenhum_provedor_configurado' : 'todos_os_provedores_falharam';
       throw new SemProvedorDisponivel(motivo, err instanceof Error ? err.message : String(err));
     }
-    const {
-      result,
-      provider,
-      model: usedModel,
-      attempt,
-      errors: fallbackErrors,
-    } = chamada;
+    const { result, provider, model: usedModel, attempt, errors: fallbackErrors } = chamada;
 
     const latencyMs = Date.now() - startTime;
     const llmMs = latencyMs; // LLM call time

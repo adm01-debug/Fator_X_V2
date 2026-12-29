@@ -40,7 +40,6 @@ import {
 } from '../_shared/mod.ts';
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
-import { findToxicTerms } from '../_shared/toxicity.ts';
 
 // `.strict()` (etapa 175 do `docs/qa/04-PLANO.md`): o front mandava `rails` e o
 // zod descartava a chave em silêncio — o pedido voltava 200 com os quatro rails
@@ -119,8 +118,6 @@ function pontuarPromptInjection(text: string): Pontuacao {
 
   const matches = injectionPatterns.filter((p) => p.test(text));
   // Pontuação = fração dos padrões de injeção que casaram (0/10 … 10/10).
-  // Uma escala aditiva (1 casamento = 0.7) foi tentada e quebrou o contrato dos
-  // DEFAULT_RULES: um "jailbreak" citado de passagem passava a bloquear.
   return {
     score: matches.length / injectionPatterns.length,
     reason:
@@ -152,12 +149,15 @@ function pontuarPII(text: string): Pontuacao {
 }
 
 function pontuarToxicity(text: string): Pontuacao {
-  // Léxico de palavra inteira: pontuação binária (0 ou 1), sem gradação nenhuma.
-  const found = findToxicTerms(text);
+  const toxicPatterns = [/\b(idiota|imbecil|burro|estúpido|lixo|inútil)\b/i];
+
+  const matches = toxicPatterns.filter((p) => p.test(text));
+  // Só existe um padrão, então a pontuação é binária: 0 ou 1. Fica explícito
+  // aqui para ninguém ler o threshold de 0.75 como se houvesse gradação.
   return {
-    score: found.length > 0 ? 1 : 0,
+    score: matches.length / toxicPatterns.length,
     reason:
-      found.length === 0 ? 'No toxic language detected' : 'Potentially toxic language detected',
+      matches.length === 0 ? 'No toxic language detected' : 'Potentially toxic language detected',
   };
 }
 
@@ -278,50 +278,6 @@ async function lerRegras(
 }
 
 /**
- * `log_only` é "só registrar": grava em `audit_events` sem o texto avaliado.
- * Falha na gravação não derruba nem muda a decisão da checagem.
- */
-async function registrarLogOnly(
-  supabase: SupabaseClient,
-  agentId: string,
-  userId: string | null,
-  check: string,
-  rails: RailResult[],
-): Promise<void> {
-  try {
-    const { data: agente, error: erroAgente } = await supabase
-      .from('agents')
-      .select('workspace_id')
-      .eq('id', agentId)
-      .maybeSingle();
-    if (erroAgente) throw new Error(erroAgente.message);
-    const { error } = await supabase.from('audit_events').insert({
-      event_type: 'guardrail_log_only',
-      action: 'log_only',
-      workspace_id: agente?.workspace_id ?? null,
-      user_id: userId,
-      resource_type: 'agent',
-      resource_id: agentId,
-      metadata: {
-        check,
-        rails: rails.map(({ rail, score, threshold, reason }) => ({
-          rail,
-          score,
-          threshold,
-          reason,
-        })),
-      },
-    });
-    if (error) throw new Error(error.message);
-  } catch (err) {
-    console.error(
-      'guardrails-engine: registro do log_only falhou',
-      err instanceof Error ? err.message : err,
-    );
-  }
-}
-
-/**
  * O llm-gateway chama com a chave `service_role`, que não é um usuário: no
  * `getUser` dava 401, o gateway seguia adiante e a policy salva nunca bloqueava.
  */
@@ -337,7 +293,6 @@ serve(
     try {
       const interno = ehChamadaInterna(req);
       let supabase: SupabaseClient;
-      let userId: string | null = null;
       if (interno) {
         // Sem rate limit aqui: o gateway já limita por usuário, e um balde único para
         // todas as chamadas internas voltaria a deixar passar quando estourasse.
@@ -346,7 +301,6 @@ serve(
         const auth = await authenticateRequest(req);
         if (auth.error) return auth.error;
         supabase = auth.supabase;
-        userId = auth.user.id;
 
         const identifier = getRateLimitIdentifier(req, auth.user.id);
         const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
@@ -400,9 +354,6 @@ serve(
       // `log_only` não escala a decisão: é o que "só registrar" significa.
       const logged = results.filter((r) => r.action === 'log_only');
       const overallAction = blocked.length > 0 ? 'block' : warnings.length > 0 ? 'warn' : 'allow';
-      if (agent_id && logged.length > 0) {
-        await registrarLogOnly(supabase, agent_id, userId, action, logged);
-      }
 
       return jsonResponse(req, {
         action: overallAction,

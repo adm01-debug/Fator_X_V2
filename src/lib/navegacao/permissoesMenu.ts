@@ -29,6 +29,7 @@ export const PERMISSAO_POR_ROTA: Record<string, PermissionKey | PermissionKey[]>
   '/creator-payouts': 'payouts.manage',
   '/monitoring': 'monitoring.read',
   '/monitoring/metrics': 'monitoring.read',
+  '/saude-da-porta': 'monitoring.read',
   '/traces': 'monitoring.traces',
   '/observability': 'monitoring.read',
   '/observability/slo': 'monitoring.read',
