@@ -9,6 +9,7 @@ import {
   parseBody, z,
 } from "../_shared/mod.ts";
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { sharedRateLimitResponse } from '../_shared/rate-limiter-db.ts';
 
 /**
  * Descobre o MIME pelos bytes. Rotulo fixo `image/jpeg` fazia HEIC/AVIF/PNG
@@ -72,6 +73,15 @@ serve(handlerComTelemetria('image-analysis', async (req) => {
     const identifier = getRateLimitIdentifier(req, user.id);
     const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
     if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
+    // Teto global: o contador acima vive no isolate.
+    const limited = await sharedRateLimitResponse(
+      auth.supabase,
+      user.id,
+      'image-analysis',
+      RATE_LIMITS.standard,
+      getCorsHeaders(req),
+    );
+    if (limited) return limited;
 
     const parsed = await parseBody(req, ImageInput);
     if (parsed.error) return parsed.error;

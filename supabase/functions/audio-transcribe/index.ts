@@ -9,6 +9,7 @@ import {
 import { withRetry } from "../_shared/retry.ts";
 import { fetchPublic, UrlGuardError } from "../_shared/urlGuard.ts";
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { sharedRateLimitResponse } from '../_shared/rate-limiter-db.ts';
 
 const WHISPER_MODEL = 'openai/whisper-large-v3-turbo';
 const WHISPER_TIMEOUT_MS = 30000;
@@ -85,6 +86,15 @@ serve(handlerComTelemetria('audio-transcribe', async (req) => {
     const identifier = getRateLimitIdentifier(req, user.id);
     const rateCheck = checkRateLimit(identifier, RATE_LIMITS.heavy);
     if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
+    // Teto global: o contador acima vive no isolate.
+    const limited = await sharedRateLimitResponse(
+      auth.supabase,
+      user.id,
+      'audio-transcribe',
+      RATE_LIMITS.heavy,
+      getCorsHeaders(req),
+    );
+    if (limited) return limited;
 
     const parsed = await parseBody(req, TranscribeInput);
     if (parsed.error) return parsed.error;

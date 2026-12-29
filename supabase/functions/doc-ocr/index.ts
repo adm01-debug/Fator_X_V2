@@ -8,6 +8,7 @@ import {
 } from "../_shared/mod.ts";
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 import { fetchPublic, UrlGuardError } from '../_shared/urlGuard.ts';
+import { sharedRateLimitResponse } from '../_shared/rate-limiter-db.ts';
 
 const OCR_MODEL = 'ibm-granite/granite-vision-3.3-2b';
 const OCR_TIMEOUT_MS = 30000;
@@ -44,6 +45,15 @@ serve(handlerComTelemetria('doc-ocr', async (req) => {
     const identifier = getRateLimitIdentifier(req, user.id);
     const rateCheck = checkRateLimit(identifier, RATE_LIMITS.heavy);
     if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
+    // Teto global: o contador acima vive no isolate.
+    const limited = await sharedRateLimitResponse(
+      auth.supabase,
+      user.id,
+      'doc-ocr',
+      RATE_LIMITS.heavy,
+      getCorsHeaders(req),
+    );
+    if (limited) return limited;
 
     const parsed = await parseBody(req, OcrInput);
     if (parsed.error) return parsed.error;

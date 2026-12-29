@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { useWorkspaceId } from '@/hooks/use-data';
 import {
   listIpWhitelist,
@@ -194,7 +194,7 @@ export default function GovernancePage() {
       if (opts.enabled) {
         await addAllowedCountry(workspaceId, opts.code as string, opts.name as string | undefined);
       } else {
-        const { data: existing } = await supabase
+        const { data: existing } = await supabaseExternal
           .from('geo_allowed_countries')
           .select('id')
           .eq('workspace_id', workspaceId)

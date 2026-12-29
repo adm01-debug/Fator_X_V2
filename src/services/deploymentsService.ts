@@ -89,10 +89,11 @@ export async function listDeployedAgents() {
   if (!data) return [];
 
   const agentIds = data.map((a) => a.id);
-  const { data: connections } = await supabaseExternal
+  const { data: connections, error: connError } = await supabaseExternal
     .from('deploy_connections')
     .select('agent_id, channel, status, message_count, last_message_at, error_message')
     .in('agent_id', agentIds);
+  if (connError) throw connError;
 
   const connMap = new Map<string, Array<Record<string, unknown>>>();
   for (const c of connections || []) {

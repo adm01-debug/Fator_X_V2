@@ -2,7 +2,6 @@
  * Nexus Agents Studio — SLO Service
  * Fetches SLO summary from Supabase RPC.
  */
-import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 export interface SLOTopAgent {
@@ -54,7 +53,7 @@ export interface SLOSummary {
 
 export async function fetchSLOSummary(windowHours = 24): Promise<SLOSummary> {
   // RPC name not in generated types yet — cast through unknown
-  const client = supabase as unknown as {
+  const client = supabaseExternal as unknown as {
     rpc: (
       name: string,
       args: Record<string, unknown>,
@@ -93,7 +92,7 @@ export interface SLOToolFailureSummary {
 
 /** Falhas por ferramenta (`agent_traces` com `event = 'tool.call'`). */
 export async function fetchToolFailureSummary(windowHours = 24): Promise<SLOToolFailureSummary> {
-  const client = supabase as unknown as {
+  const client = supabaseExternal as unknown as {
     rpc: (
       name: string,
       args: Record<string, unknown>,
@@ -130,7 +129,7 @@ export interface SLOEdgeSummary {
 
 /** SLO por edge function (RPC `get_edge_slo_summary`, que lê `edge_invocations`). */
 export async function fetchEdgeSloSummary(windowHours = 24): Promise<SLOEdgeSummary> {
-  const client = supabase as unknown as {
+  const client = supabaseExternal as unknown as {
     rpc: (
       name: string,
       args: Record<string, unknown>,

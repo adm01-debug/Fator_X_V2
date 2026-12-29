@@ -22,8 +22,11 @@ export interface OracleQuery {
 
 export async function queryOracle(params: {
   query: string;
-  preset?: string;
-  models?: string[];
+  /** Contrato da `oracle-council`: de 2 a 10 membros. */
+  members: Array<{ model: string; persona?: string }>;
+  mode?: 'council' | 'researcher' | 'validator' | 'executor' | 'advisor';
+  chairman_model?: string;
+  preset_id?: string;
 }): Promise<Record<string, unknown>> {
   const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
   const { data: { session } } = await supabase.auth.getSession();

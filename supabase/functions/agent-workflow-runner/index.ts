@@ -28,6 +28,7 @@ import {
   AI_CHAT_COMPLETIONS_URL,
   AI_CHAT_DEFAULTS,
 } from '../_shared/ai-provider.ts';
+import { sharedRateLimitResponse } from '../_shared/rate-limiter-db.ts';
 const WorkflowRunSchema = z.object({
   workflow_id: z.string().uuid(),
   input: z
@@ -412,6 +413,16 @@ Deno.serve(
         data: { user },
       } = await userClient.auth.getUser();
       if (!user) throw new Error('Unauthorized');
+
+      // Teto global: o contador acima vive no isolate.
+      const limited = await sharedRateLimitResponse(
+        supa,
+        user.id,
+        'agent-workflow-runner',
+        RATE_LIMITS.heavy,
+        corsHeaders,
+      );
+      if (limited) return limited;
 
       const parsed = await parseBody(req, WorkflowRunSchema);
       if (parsed.error) return parsed.error;

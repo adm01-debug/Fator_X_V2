@@ -13,6 +13,8 @@ const INSTRUMENTADAS = [
   'visual-search',
   'voice-transcribe',
   'voice-synthesize',
+  'image-analysis',
+  'rag-embed-v2',
 ];
 
 function fonte(edge: string): string {

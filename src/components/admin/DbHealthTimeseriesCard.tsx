@@ -5,7 +5,7 @@
  */
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { LineChart, TrendingUp } from 'lucide-react';
@@ -44,7 +44,7 @@ export function DbHealthTimeseriesCard() {
     queryKey: ['db-health-timeseries', hours],
     refetchInterval: 60_000,
     queryFn: async (): Promise<Sample[]> => {
-      const { data, error } = await supabase.rpc(
+      const { data, error } = await supabaseExternal.rpc(
         'get_db_health_timeseries' as never,
         { _hours: hours } as never,
       );

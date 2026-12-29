@@ -45,7 +45,11 @@ export default function AgentOrchestrationPage() {
 
   function gravarGrafo(id: string, patch: Parameters<typeof agentGraphService.updateGraph>[1]) {
     const proxima = filaDeGravacao.current
-      .catch(() => undefined)
+      .catch((erro) => {
+        // GUARD: a falha anterior não pode travar a fila, mas também não some —
+        // quem chamou `gravarGrafo` recebe o erro na promise desta chamada.
+        console.warn('gravação anterior do grafo falhou:', erro);
+      })
       .then(() => agentGraphService.updateGraph(id, patch));
     filaDeGravacao.current = proxima;
     return proxima;

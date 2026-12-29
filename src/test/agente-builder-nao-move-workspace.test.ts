@@ -36,6 +36,7 @@ vi.mock('@/integrations/supabase/externalClient', () => {
     const self = () => api;
     api.select = self;
     api.eq = self;
+    api.is = self;
     api.upsert = self;
     api.update = (row: Record<string, unknown>) => {
       if (tabela === 'agents') chamadas.update.push(row);
@@ -48,7 +49,7 @@ vi.mock('@/integrations/supabase/externalClient', () => {
     api.maybeSingle = () => Promise.resolve({ data: linhaAtual, error: null });
     api.single = () =>
       Promise.resolve({ data: { id: 'ag-novo', workspace_id: 'ws-chamador' }, error: null });
-    api.then = (resolve: (v: unknown) => unknown) => Promise.resolve({ error: null }).then(resolve);
+    api.then = (resolve: (v: unknown) => unknown) => Promise.resolve({ data: [{ id: 'ag-1' }], error: null }).then(resolve);
     return api;
   };
   return { supabaseExternal: { from: (tabela: string) => cadeia(tabela) } };

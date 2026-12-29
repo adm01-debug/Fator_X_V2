@@ -107,7 +107,10 @@ export default function EntityResolutionLogsPage() {
           {loading ? (
             <div className="text-body-sm text-muted-foreground py-8 text-center">Carregando…</div>
           ) : rows.length === 0 ? (
-            <div className="text-body-sm text-muted-foreground py-8 text-center">Nenhum merge registrado.</div>
+            <div className="text-body-sm text-muted-foreground py-8 text-center">
+              Nenhum merge registrado. Nenhum processo grava merges de entidades do grafo ainda, e a
+              mesclagem de memórias do Super Cérebro não aparece nesta lista.
+            </div>
           ) : (
             <div className="space-y-2">
               {rows.map((r) => (

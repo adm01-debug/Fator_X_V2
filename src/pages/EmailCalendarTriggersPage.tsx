@@ -11,6 +11,7 @@ import { PageHeader } from "@/components/shared/PageHeader";
 import { SharedEmptyState } from "@/components/shared/SharedEmptyState";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { supabaseExternal } from "@/integrations/supabase/externalClient";
 import { useWorkspaceId } from "@/hooks/use-data";
 
 type TriggerType = "email" | "calendar";
@@ -46,7 +47,7 @@ export default function EmailCalendarTriggersPage() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    const { data, error } = await supabase
+    const { data, error } = await supabaseExternal
       .from("automation_rules")
       .select("*")
       .in("trigger_type", [EMAIL_TRIGGER, CALENDAR_TRIGGER])
@@ -66,7 +67,7 @@ export default function EmailCalendarTriggersPage() {
   const toggle = async (rule: AutomationRule) => {
     const next = !rule.is_active;
     setRules((rs) => rs.map((r) => (r.id === rule.id ? { ...r, is_active: next } : r)));
-    const { error } = await supabase
+    const { error } = await supabaseExternal
       .from("automation_rules")
       .update({ is_active: next })
       .eq("id", rule.id);
@@ -82,7 +83,7 @@ export default function EmailCalendarTriggersPage() {
     if (!confirm(`Remover trigger "${rule.name}"?`)) return;
     const previous = rules;
     setRules((rs) => rs.filter((r) => r.id !== rule.id));
-    const { error } = await supabase.from("automation_rules").delete().eq("id", rule.id);
+    const { error } = await supabaseExternal.from("automation_rules").delete().eq("id", rule.id);
     if (error) {
       toast.error("Falha ao remover", { description: error.message });
       setRules(previous);
@@ -108,7 +109,7 @@ export default function EmailCalendarTriggersPage() {
       setCreating(false);
       return;
     }
-    const { error } = await supabase.from("automation_rules").insert({
+    const { error } = await supabaseExternal.from("automation_rules").insert({
       workspace_id: workspaceId,
       name: form.name.trim(),
       description: null,

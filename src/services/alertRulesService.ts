@@ -140,8 +140,10 @@ export const alertRulesService = {
       .eq('agent_id', agentId)
       .order('created_at', { ascending: false });
     if (error) {
-      // Sem rede ou RLS negando: serve o cache em vez de esconder as regras.
-      return readCache(workspaceId, agentId);
+      // RLS negando precisa aparecer; sem cache não há o que mostrar.
+      const cached = readCache(workspaceId, agentId);
+      if (cached.length === 0) throw error;
+      return cached;
     }
     const rules = (data ?? []).map((r) => fromRow(r as Record<string, unknown>));
     writeCache(workspaceId, agentId, rules);
