@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -61,10 +61,10 @@ export default function SettingsPage() {
     ...PADRAO_NOTIFICACOES,
   });
   const [savingNotifications, setSavingNotifications] = useState(false);
-  // `null` = campo não editado: mostra o nome gravado no workspace.
+  // `null` = campo nÃ£o editado: mostra o nome gravado no workspace.
   const [orgName, setOrgName] = useState<string | null>(null);
   const { locale: idiomaAplicado, setLocale: aplicarIdioma } = useI18n();
-  // `null` = não editado: acompanha o idioma aplicado (a barra lateral também o troca).
+  // `null` = nÃ£o editado: acompanha o idioma aplicado (a barra lateral tambÃ©m o troca).
   const [locale, setLocale] = useState<Locale | null>(null);
   const fusoDoNavegador = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const [savingGeneral, setSavingGeneral] = useState(false);
@@ -103,7 +103,7 @@ export default function SettingsPage() {
   const handleSaveGeneral = async () => {
     const nome = orgName?.trim();
     if (nome === '') {
-      toast.error('Informe o nome da organização');
+      toast.error('Informe o nome da organizaÃ§Ã£o');
       return;
     }
     setSavingGeneral(true);
@@ -114,9 +114,9 @@ export default function SettingsPage() {
         void queryClient.invalidateQueries({ queryKey: ['user-workspaces'] });
       }
       if (locale) aplicarIdioma(locale);
-      toast.success('Configurações aplicadas');
+      toast.success('ConfiguraÃ§Ãµes aplicadas');
     } catch (e) {
-      toast.error('Não foi possível salvar as configurações', {
+      toast.error('NÃ£o foi possÃ­vel salvar as configuraÃ§Ãµes', {
         description: e instanceof Error ? e.message : undefined,
       });
     } finally {
@@ -138,7 +138,7 @@ export default function SettingsPage() {
     },
   });
 
-  // Pelo id ativo, não por `workspace.id`: a RLS só entrega a linha de `workspaces` ao dono.
+  // Pelo id ativo, nÃ£o por `workspace.id`: a RLS sÃ³ entrega a linha de `workspaces` ao dono.
   const uso = useQuery({
     queryKey: ['settings_uso_tokens'],
     queryFn: async () => getUsoDiario(await getWorkspaceId(), 30),
@@ -146,9 +146,9 @@ export default function SettingsPage() {
   const tokens30d = uso.data?.linhas.reduce((soma, l) => soma + l.total_tokens, 0);
   const textoTokens =
     uso.isError || (uso.data && uso.data.disponibilidade !== 'ok')
-      ? 'Indisponível'
+      ? 'IndisponÃ­vel'
       : tokens30d === undefined
-        ? 'Carregando…'
+        ? 'Carregandoâ€¦'
         : tokens30d.toLocaleString('pt-BR');
   const plano = typeof workspace?.plan === 'string' ? workspace.plan : null;
   const nomePlano = plano ? plano.charAt(0).toUpperCase() + plano.slice(1) : null;
@@ -174,8 +174,8 @@ export default function SettingsPage() {
                 </div>
               </div>
               <p className="text-title-sm text-muted-foreground max-w-xl font-medium leading-relaxed">
-                Orquestração global do seu ecossistema neural. Gerencie o workspace, infraestrutura
-                e governança de IA.
+                OrquestraÃ§Ã£o global do seu ecossistema neural. Gerencie o workspace, infraestrutura
+                e governanÃ§a de IA.
               </p>
             </div>
           </div>
@@ -199,13 +199,13 @@ export default function SettingsPage() {
               <Globe className="h-3.5 w-3.5" /> Geral
             </TabsTrigger>
             <TabsTrigger value="appearance" className="text-meta gap-1.5 px-3 py-2">
-              <Palette className="h-3.5 w-3.5" /> Aparência
+              <Palette className="h-3.5 w-3.5" /> AparÃªncia
             </TabsTrigger>
             <TabsTrigger value="apikeys" className="text-meta gap-1.5 px-3 py-2">
               <Key className="h-3.5 w-3.5" /> API Keys
             </TabsTrigger>
             <TabsTrigger value="security" className="text-meta gap-1.5 px-3 py-2">
-              <Shield className="h-3.5 w-3.5" /> Segurança
+              <Shield className="h-3.5 w-3.5" /> SeguranÃ§a
             </TabsTrigger>
             <TabsTrigger value="notifications" className="text-meta gap-1.5 px-3 py-2">
               <Bell className="h-3.5 w-3.5" /> Alertas
@@ -220,7 +220,7 @@ export default function SettingsPage() {
               <Server className="h-3.5 w-3.5" /> MCP Servers
             </TabsTrigger>
             <TabsTrigger value="integrations" className="text-meta gap-1.5 px-3 py-2">
-              <Share2 className="h-3.5 w-3.5" /> Conexões
+              <Share2 className="h-3.5 w-3.5" /> ConexÃµes
             </TabsTrigger>
           </TabsList>
         </div>
@@ -235,7 +235,7 @@ export default function SettingsPage() {
                       Identidade do Workspace
                     </h3>
                     <p className="text-meta text-muted-foreground">
-                      Configurações globais e identificação da organização
+                      ConfiguraÃ§Ãµes globais e identificaÃ§Ã£o da organizaÃ§Ã£o
                     </p>
                   </div>
                   {nomePlano && (
@@ -247,11 +247,12 @@ export default function SettingsPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <Label className="text-meta font-medium uppercase tracking-tight text-muted-foreground">
-                      Nome da Organização
+                    <Label htmlFor="nome-da-organizacao" className="text-meta font-medium uppercase tracking-tight text-muted-foreground">
+                      Nome da OrganizaÃ§Ã£o
                     </Label>
                     <Input
-                      aria-label="Nome da Organização"
+                      id="nome-da-organizacao"
+                      aria-label="Nome da OrganizaÃ§Ã£o"
                       value={orgName ?? workspace?.name ?? ''}
                       onChange={(e) => setOrgName(e.target.value)}
                       placeholder="Nexus Intelligence"
@@ -265,7 +266,7 @@ export default function SettingsPage() {
                     </Label>
                     <Input
                       aria-label="Status do Plano"
-                      value={nomePlano ? `Plano ${nomePlano}` : 'Não informado'}
+                      value={nomePlano ? `Plano ${nomePlano}` : 'NÃ£o informado'}
                       disabled
                       className="bg-background/30 border-border/20 text-foreground font-medium"
                     />
@@ -282,20 +283,20 @@ export default function SettingsPage() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="pt-BR">Português (BR)</SelectItem>
+                        <SelectItem value="pt-BR">PortuguÃªs (BR)</SelectItem>
                         <SelectItem value="en-US">English (US)</SelectItem>
                       </SelectContent>
                     </Select>
                     <p className="text-meta text-muted-foreground">
-                      Vale para este navegador. Hoje só a tela de Roteamento está traduzida.
+                      Vale para este navegador. Hoje sÃ³ a tela de Roteamento estÃ¡ traduzida.
                     </p>
                   </div>
                   <div className="space-y-2">
                     <Label className="text-meta font-medium uppercase tracking-tight text-muted-foreground">
-                      Fuso Horário Operacional
+                      Fuso HorÃ¡rio Operacional
                     </Label>
                     <Input
-                      aria-label="Fuso Horário Operacional"
+                      aria-label="Fuso HorÃ¡rio Operacional"
                       value={fusoDoNavegador}
                       disabled
                       className="bg-background/30 border-border/20 text-foreground"
@@ -313,7 +314,7 @@ export default function SettingsPage() {
                     onClick={handleResetGeneral}
                     className="text-meta text-muted-foreground hover:text-foreground"
                   >
-                    Resetar Alterações
+                    Resetar AlteraÃ§Ãµes
                   </Button>
                   <Button
                     size="sm"
@@ -326,7 +327,7 @@ export default function SettingsPage() {
                     ) : (
                       <Save className="h-3.5 w-3.5" />
                     )}
-                    Aplicar Configurações
+                    Aplicar ConfiguraÃ§Ãµes
                   </Button>
                 </div>
               </div>
@@ -336,10 +337,10 @@ export default function SettingsPage() {
               <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-6">
                 <div>
                   <h3 className="text-title-sm font-semibold text-foreground">
-                    Motor de Renderização e Temas
+                    Motor de RenderizaÃ§Ã£o e Temas
                   </h3>
                   <p className="text-meta text-muted-foreground">
-                    Personalize a interface para máxima eficiência visual
+                    Personalize a interface para mÃ¡xima eficiÃªncia visual
                   </p>
                 </div>
 
@@ -348,19 +349,19 @@ export default function SettingsPage() {
                     {
                       value: 'dark',
                       label: 'Modo Escuro (HQ)',
-                      icon: '🌙',
-                      desc: 'Contraste otimizado para longas sessões',
+                      icon: 'ðŸŒ™',
+                      desc: 'Contraste otimizado para longas sessÃµes',
                     },
                     {
                       value: 'light',
                       label: 'Modo Claro',
-                      icon: '☀️',
+                      icon: 'â˜€ï¸',
                       desc: 'Ideal para ambientes externos',
                     },
                     {
                       value: 'system',
                       label: 'Sincronizar OS',
-                      icon: '💻',
+                      icon: 'ðŸ’»',
                       desc: 'Segue as diretrizes do hardware',
                     },
                   ].map((t) => (
@@ -401,10 +402,10 @@ export default function SettingsPage() {
                     <Palette className="h-4 w-4 text-primary" />
                   </div>
                   <div className="space-y-1">
-                    <p className="text-meta font-semibold">Customização Avançada</p>
+                    <p className="text-meta font-semibold">CustomizaÃ§Ã£o AvanÃ§ada</p>
                     <p className="text-meta text-muted-foreground leading-relaxed">
-                      Você pode injetar CSS customizado e definir paletas de cores específicas para
-                      sua marca através do módulo de White-label nas configurações de administrador.
+                      VocÃª pode injetar CSS customizado e definir paletas de cores especÃ­ficas para
+                      sua marca atravÃ©s do mÃ³dulo de White-label nas configuraÃ§Ãµes de administrador.
                     </p>
                   </div>
                 </div>
@@ -431,10 +432,10 @@ export default function SettingsPage() {
               <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-6">
                 <div>
                   <h3 className="text-title-sm font-semibold text-foreground">
-                    Matriz de Notificações e Alertas
+                    Matriz de NotificaÃ§Ãµes e Alertas
                   </h3>
                   <p className="text-meta text-muted-foreground">
-                    Defina a prioridade e canais de resposta para eventos críticos
+                    Defina a prioridade e canais de resposta para eventos crÃ­ticos
                   </p>
                 </div>
 
@@ -442,13 +443,13 @@ export default function SettingsPage() {
                   {[
                     {
                       key: 'errors',
-                      label: 'Fail-Safe & Erros Críticos',
+                      label: 'Fail-Safe & Erros CrÃ­ticos',
                       desc: 'Alertas imediatos quando um agente ou workflow atinge o estado terminal',
                     },
                     {
                       key: 'email',
-                      label: 'Digest de Operações',
-                      desc: 'Resumo periódico de performance via email para stakeholders',
+                      label: 'Digest de OperaÃ§Ãµes',
+                      desc: 'Resumo periÃ³dico de performance via email para stakeholders',
                     },
                     {
                       key: 'slack',
@@ -458,12 +459,12 @@ export default function SettingsPage() {
                     {
                       key: 'billing',
                       label: 'Quota & Budget Guardrails',
-                      desc: 'Notificações proativas ao atingir 80% do limite de tokens mensal',
+                      desc: 'NotificaÃ§Ãµes proativas ao atingir 80% do limite de tokens mensal',
                     },
                     {
                       key: 'webhooks',
                       label: 'External Service Callbacks',
-                      desc: 'Aciona URLs externas para automação de resposta a incidentes',
+                      desc: 'Aciona URLs externas para automaÃ§Ã£o de resposta a incidentes',
                     },
                   ].map((n) => (
                     <div
@@ -493,7 +494,7 @@ export default function SettingsPage() {
                     className="nexus-gradient-bg text-primary-foreground gap-1.5 px-8"
                   >
                     <Save className="h-3.5 w-3.5" />{' '}
-                    {savingNotifications ? 'Salvando...' : 'Salvar Preferências'}
+                    {savingNotifications ? 'Salvando...' : 'Salvar PreferÃªncias'}
                   </Button>
                 </div>
               </div>
@@ -525,7 +526,7 @@ export default function SettingsPage() {
                   </p>
                 </div>
                 <Button variant="outline" size="sm" onClick={() => navigate('/settings/slack')}>
-                  Abrir configuração do Slack
+                  Abrir configuraÃ§Ã£o do Slack
                 </Button>
               </div>
             </TabsContent>
@@ -536,12 +537,12 @@ export default function SettingsPage() {
               <div className="flex items-center gap-2">
                 <Shield className="h-4 w-4 text-primary" />
                 <h4 className="text-meta font-bold uppercase tracking-widest text-primary">
-                  Segurança
+                  SeguranÃ§a
                 </h4>
               </div>
               <p className="text-meta text-muted-foreground leading-relaxed">
-                Não há pontuação de segurança calculada para o workspace. Os dados usam criptografia
-                AES-256 em repouso e políticas de RLS.
+                NÃ£o hÃ¡ pontuaÃ§Ã£o de seguranÃ§a calculada para o workspace. Os dados usam criptografia
+                AES-256 em repouso e polÃ­ticas de RLS.
               </p>
               <Button
                 variant="outline"
@@ -558,7 +559,7 @@ export default function SettingsPage() {
                 Status do Cluster
               </h4>
               <p className="text-meta text-muted-foreground leading-relaxed">
-                Latência e status por componente não são medidos nesta tela.
+                LatÃªncia e status por componente nÃ£o sÃ£o medidos nesta tela.
               </p>
               <Button
                 variant="outline"
@@ -575,12 +576,12 @@ export default function SettingsPage() {
                 Uso de Recursos
               </h4>
               <div className="flex justify-between text-meta">
-                <span>Tokens (últimos 30 dias)</span>
+                <span>Tokens (Ãºltimos 30 dias)</span>
                 <span className="font-mono">{textoTokens}</span>
               </div>
               <div className="flex justify-between text-meta">
                 <span>Storage (RAG)</span>
-                <span className="text-muted-foreground">Não medido</span>
+                <span className="text-muted-foreground">NÃ£o medido</span>
               </div>
             </div>
           </div>
