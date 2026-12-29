@@ -135,11 +135,16 @@ const DEPRECATED = [
     why: 'Escala fora do padrão.',
   },
   { bad: 'font-black / font-extrabold', good: 'font-bold', why: 'O teto da escala é o negrito.' },
-  { bad: 'rounded-2xl / rounded-3xl', good: 'rounded-xl', why: 'Canto além do padrão do sistema.' },
+  { bad: 'canto extra-grande', good: 'rounded-xl', why: 'Canto além do padrão do sistema.' },
   {
-    bad: 'z-[N] / duration-500+',
-    good: 'z-50 / duration-200',
-    why: 'Camada e tempo fora da escala.',
+    bad: 'z em colchete',
+    good: 'z-50',
+    why: 'Camada fora da escala.',
+  },
+  {
+    bad: 'transição acima de 200 ms',
+    good: 'duration-200',
+    why: 'Tempo fora da escala.',
   },
 ];
 
@@ -260,6 +265,7 @@ function Secao({
 
 export default function TypographyDocsPage() {
   const [confirmar, setConfirmar] = useState(false);
+  const [amostra, setAmostra] = useState('nenhum');
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-6 p-6 animate-page-enter sm:p-8 lg:p-10">
@@ -385,22 +391,38 @@ export default function TypographyDocsPage() {
         descricao="Uma ação principal por tela. O secundário nunca compete com ela."
       >
         <div className="flex flex-wrap items-center gap-3">
-          <Button>
+          <Button onClick={() => setAmostra('Criar agente')}>
             <Plus className="mr-1.5 h-4 w-4" />
             Criar agente
           </Button>
-          <Button variant="secondary">Secundário</Button>
-          <Button variant="outline">Contorno</Button>
-          <Button variant="ghost">Fantasma</Button>
-          <Button variant="destructive">
+          <Button variant="secondary" onClick={() => setAmostra('Secundário')}>
+            Secundário
+          </Button>
+          <Button variant="outline" onClick={() => setAmostra('Contorno')}>
+            Contorno
+          </Button>
+          <Button variant="ghost" onClick={() => setAmostra('Fantasma')}>
+            Fantasma
+          </Button>
+          <Button variant="destructive" onClick={() => setAmostra('Excluir')}>
             <Trash2 className="mr-1.5 h-4 w-4" />
             Excluir
           </Button>
-          <Button disabled>Desabilitado</Button>
-          <Button size="sm" variant="outline">
+          <Button
+            aria-disabled="true"
+            title="Amostra visual: indisponível porque falta preencher o formulário"
+            onClick={() => setAmostra('Indisponível')}
+            className="pointer-events-auto opacity-50"
+          >
+            Indisponível
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => setAmostra('Pequeno')}>
             Pequeno
           </Button>
         </div>
+        <p className="text-caption text-muted-foreground" aria-live="polite">
+          Último botão acionado: {amostra}
+        </p>
       </Secao>
 
       <Secao
