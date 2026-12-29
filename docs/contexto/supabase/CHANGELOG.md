@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-29 17:17 UTC
+
+- **functions** alterado (6): `public.create_api_key_bcrypt(p_workspace_id uuid, p_name text, p_scopes text[], p_agent_id uuid, p_created_by uuid)`, `public.hash_api_key_bcrypt(p_raw_key text)`, `public.is_workspace_admin(_user_id uuid)`, `public.is_workspace_admin(_user_id uuid, _workspace_id uuid)`, `public.verify_api_key(p_raw_key text)`, `public.verify_api_key_bcrypt(p_raw_key text, p_stored_hash text)`
+
 ## 2026-12-29 15:19 UTC
 
 - **colunas** adicionado (22): `public.ia_credito_acerto_de_venda.acerto`, `public.ia_credito_acerto_de_venda.criado_em`, `public.ia_credito_acerto_de_venda.dp_colaborador_id`, `public.ia_credito_acerto_de_venda.evento_id`, `public.ia_credito_acerto_de_venda.lancado`, `public.ia_credito_acerto_de_venda.papel`, `public.ia_credito_acerto_de_venda.pedido_id`, `public.ia_credito_colaborador.dp_atualizado_em`, `public.ia_credito_colaborador.tipo`, `public.ia_credito_lancamento.feito_por`, `public.ia_credito_lancamento.motivo`, `public.ia_credito_papel.concedido_em`, `public.ia_credito_papel.concedido_por`, `public.ia_credito_papel.id`, `public.ia_credito_papel.motivo`, `public.ia_credito_papel.papel`, `public.ia_credito_papel.revogado_em`, `public.ia_credito_papel.revogado_motivo`, `public.ia_credito_papel.revogado_por`, `public.ia_credito_papel.user_id`, `public.ia_credito_regra.bloqueia`, `public.ia_credito_regra.venda_por`

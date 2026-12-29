@@ -74658,10 +74658,10 @@
         },
         "comment": null,
         "config": [
-          "search_path=public"
+          "search_path=public, extensions"
         ],
         "definition": null,
-        "definition_sha": "9eb35b9e6f3a6222",
+        "definition_sha": "40fb868c18bb5315",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -77505,10 +77505,10 @@
         },
         "comment": null,
         "config": [
-          "search_path=public"
+          "search_path=public, extensions"
         ],
         "definition": null,
-        "definition_sha": "9f13cd651f804cba",
+        "definition_sha": "081bdc78c6db7047",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -79625,7 +79625,6 @@
             "public.close_risk",
             "public.complete_dr_drill",
             "public.complete_game_day",
-            "public.create_api_key_bcrypt",
             "public.create_pentest_engagement",
             "public.create_sbom_snapshot",
             "public.decide_change",
@@ -79842,7 +79841,6 @@
             "public.close_risk",
             "public.complete_dr_drill",
             "public.complete_game_day",
-            "public.create_api_key_bcrypt",
             "public.create_pentest_engagement",
             "public.create_sbom_snapshot",
             "public.decide_change",
@@ -84018,10 +84016,10 @@
         },
         "comment": "Verificacao legada de API key em SQL (bcrypt + fallback sha256). Sem chamador no repo; a validacao vive em supabase/functions/_shared/auth.ts. Somente service_role.",
         "config": [
-          "search_path=public"
+          "search_path=public, extensions"
         ],
         "definition": null,
-        "definition_sha": "ebaa2ee8834eb663",
+        "definition_sha": "f57f4f5c87f36b8f",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -84059,10 +84057,10 @@
         },
         "comment": null,
         "config": [
-          "search_path=public"
+          "search_path=public, extensions"
         ],
         "definition": null,
-        "definition_sha": "4c218d026d227d04",
+        "definition_sha": "fe915113558291bd",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
