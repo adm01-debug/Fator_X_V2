@@ -1,6 +1,18 @@
 # P1 · Int-005 — .env.example documenta segredo que nenhuma linha le
 
-**Regra**: RN-6 · **Status**: **RESOLVIDA** (metade ja estava; a outra metade nesta PR) · **Tipo**: docs/config · **Regra 8**: nao
+**Regra**: RN-6 · **Status**: **REABERTA** (27/12/2026) · **Tipo**: docs/config · **Regra 8**: nao
+
+## Medicao de 27/12/2026
+
+- O fantasma Bitrix segue fora; das 4 variaveis abaixo so `BITRIX24_DOMAIN` continua no `.env.example` (as edges que
+  liam as outras tres foram removidas).
+- **Faltam no `.env.example`** nomes lidos pelo codigo: `OPENCLAW_URL` e `OPENCLAW_API_TOKEN`
+  (`supabase/functions/openclaw-proxy/index.ts:75-76`), `OPENCLAW_WEBHOOK_SECRET` (`openclaw-webhook/index.ts:83`),
+  `WHATSAPP_ROUTER_TOKEN` (`whatsapp-router/index.ts:44`) e `SLACK_NOTIFY_SECRET` (`slack-agent-notify/index.ts:63`).
+- **Sobram no `.env.example`** 7 variaveis sem nenhum leitor em `src/`, `scripts/`, `supabase/`, `.github/` ou
+  `vite.config.ts`: `VITE_LANGFUSE_PUBLIC_KEY`, `VITE_LANGFUSE_SECRET_KEY`, `VITE_LANGFUSE_HOST`,
+  `VITE_OTEL_EXPORTER_OTLP_ENDPOINT`, `VITE_OTEL_SERVICE_NAME`, `VITE_APP_URL` e `VITE_APP_ENV`. Um "secret" com
+  prefixo `VITE_` iria para o bundle publico se alguem o preenchesse.
 
 ## Medicao de 02/12/2026
 

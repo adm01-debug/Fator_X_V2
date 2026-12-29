@@ -71,27 +71,34 @@ function toTier(
   c: Record<string, unknown>,
   incluirConteudo: boolean,
 ): ContextTier {
-  const content = (c.content as string) ?? '';
   return {
     chunk_id: String(c.id ?? ''),
     document_id: (c.document_id as string) ?? '',
     collection_id: ((c.metadata as Record<string, unknown>)?.collection_id as string) ?? '',
-    l0_abstract: content.substring(0, 200),
-    l1_overview: content.substring(0, 2000),
-    l2_content: incluirConteudo ? content : '',
+    // Colunas preenchidas por trg_chunks_fill_context_tiers: os tiers vêm do banco.
+    l0_abstract: (c.l0_abstract as string) ?? '',
+    l1_overview: (c.l1_overview as string) ?? '',
+    l2_content: incluirConteudo ? ((c.content as string) ?? '') : '',
     token_count: (c.token_count as number) ?? 0,
   };
 }
 
 // Phase 2: Load L1 overviews for top-K results (planning phase)
 export async function loadL1(chunkIds: string[]): Promise<ContextTier[]> {
-  const rows = await fetchChunksByIds(chunkIds, 'id, document_id, token_count, content, metadata');
+  // Sem `content`: o L1 é o resumo, não o chunk inteiro cortado no navegador.
+  const rows = await fetchChunksByIds(
+    chunkIds,
+    'id, document_id, token_count, metadata, l0_abstract, l1_overview',
+  );
   return rows.map((c) => toTier(c, false));
 }
 
 // Phase 3: Load L2 full content for final context (only what's needed)
 export async function loadL2(chunkIds: string[]): Promise<ContextTier[]> {
-  const rows = await fetchChunksByIds(chunkIds, 'id, document_id, content, token_count, metadata');
+  const rows = await fetchChunksByIds(
+    chunkIds,
+    'id, document_id, content, token_count, metadata, l0_abstract, l1_overview',
+  );
   return rows.map((c) => toTier(c, true));
 }
 

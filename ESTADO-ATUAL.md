@@ -5,6 +5,12 @@
 > **Método:** medição direta. Nenhuma afirmação de documento foi herdada como fato.
 > **Branch:** `claude/system-status-roadmap-bowcbc`
 
+> **Atualização de 27/12/2026 (somente leitura).** Os números do corpo são o retrato de agosto. Medido hoje em produção:
+> **280** tabelas em `public`, **todas com RLS**; **904** policies; **245** funções; **132** triggers; **25** jobs ativos no
+> `pg_cron`; cerca de **33** tabelas com linhas (estimativa de `pg_stat_user_tables`); **2** buckets; **12** usuários.
+> Riscos de segurança: §4. Deploy: merge em `main` publica o front na Vercel (`docs/agentes/deploy.md`) e as edge functions
+> (`.github/workflows/edge-deploy.yml`). Fora de §4, das notas datadas e das linhas marcadas, **nada foi reconferido**.
+
 ---
 
 ## 1. Veredito em uma tela
@@ -15,7 +21,7 @@ O código é de qualidade acima da média — 6.222 testes passam, `tsc --noEmit
 
 Isso não é um sistema "quase pronto com pendências". É um sistema onde a camada de apresentação e a de aplicação foram concluídas e a camada de dados parou no meio — e onde a documentação afirma o contrário.
 
-**Além disso, há três exposições de segurança que precisam de decisão hoje**, independentes de qualquer roadmap (§4).
+As três exposições de segurança que esta auditoria apontou em agosto estão fechadas (§4); o que segue aberto lá é decisão do dono sobre o repositório público.
 
 ---
 
@@ -129,74 +135,27 @@ Distribuição de nomes, para contexto: das 326 migrations, 288 têm nome-UUID (
 
 ## 4. Riscos de segurança, por gravidade
 
-> ## ✅ Atualização medida em 02/12/2026 — os três riscos vermelhos de agosto estão fechados
->
-> Esta seção foi escrita com medições de **2026-08-16**. Remedi os três riscos 🔴 hoje, por consulta SQL
-> direta ao banco de produção `qdlnzopxrlsoljcrcmzv` (workflow `schema-probe`, Management API):
->
-> | Risco de agosto                                          | Medição de 02/12/2026                                                                                                                     | Veredito    |
-> | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-> | 🔴 1. `exec_sql` com `EXECUTE` para `anon`               | A função existe e é `SECURITY DEFINER`, mas `has_function_privilege('anon', …, 'EXECUTE')` = **false** e para `authenticated` = **false** | **Fechado** |
-> | 🔴 2. `user_roles` com RLS desligado e `anon` escrevendo | **0 tabelas** do schema `public` com RLS desligado; **0 tabelas** com `INSERT/UPDATE/DELETE/TRUNCATE` para `anon`                         | **Fechado** |
-> | 🔴 3. 176 de 215 tabelas sem RLS                         | **267 de 267** tabelas com RLS ligado; 889 policies                                                                                       | **Fechado** |
->
-> Outras medições da mesma consulta, para dimensionar o quanto o sistema andou desde agosto: **203 RPCs**
-> em `public` (eram 21), **139 triggers** (eram 2), **25 tabelas com linhas** (eram 5), **26 jobs ativos**
-> no `pg_cron` (eram 0). A §2.2 ("210 de 215 tabelas vazias") e a §3.1 ("106 RPCs declaradas que não
-> existem") **não valem mais** nesses números.
->
-> O que **não** foi medido como fechado: a chave de serviço exposta no histórico público do Git (risco
-> separado, decisão do dono), e o repositório segue **público** — medido hoje: a API devolve
-> `"private": false`.
+Situação medida em **27/12/2026** (consulta somente leitura em `qdlnzopxrlsoljcrcmzv` e código da `main`). O texto
+original de agosto descrevia cada risco como aberto; ele segue no histórico do Git deste arquivo e, em detalhe, em
+`docs/auditoria-estado-2026-08/`.
 
-### 🔴 1. Execução de SQL arbitrário exposta ao público
+| Risco apontado em 16/08/2026                                         | Hoje                                                                                                                  | Estado      |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ----------- |
+| 1. `public.exec_sql` com `EXECUTE` para `anon` (SQL arbitrário)      | A função existe; `has_function_privilege` dá **false** para `anon` e para `authenticated`                             | **Fechado** |
+| 2. `user_roles` sem RLS e com escrita para `anon`                    | **0** tabelas de `public` sem RLS                                                                                     | **Fechado** |
+| 3. 176 de 215 tabelas sem RLS                                        | **280 de 280** com RLS, 904 policies                                                                                  | **Fechado** |
+| 4. Policies escritas em tabela com RLS desligado                     | Não há tabela com RLS desligado                                                                                       | **Fechado** |
+| 5. `rag-embed-backfill` pública e sem autenticação, com service_role | Segue com `verify_jwt = false`, mas exige `x-cron-secret` ou usuário (`rag-embed-backfill/index.ts`, `identifyCaller`) | **Fechado** |
+| 6. Triggers postando para outro projeto Supabase                     | **0** funções e **0** jobs no banco citam os três refs antigos; as migrations antigas ainda os contêm no texto        | **Fechado** |
 
-`public.exec_sql(query text)` existe em produção: `SECURITY DEFINER`, owner `postgres`, e **`anon` tem `EXECUTE`** (`has_function_privilege` = true). O ramo final da função (`EXECUTE query; RETURN '[]'`) aceita qualquer comando, inclusive DDL. Uma chamada bem-sucedida executa SQL com os privilégios do owner e ignora todo o RLS.
+As demais edges que usavam `service_role` sem checar identidade passaram a autenticar no código
+(`docs/qa/06-REVALIDACAO.md` §8, 12/12/2026).
 
-> **Limite desta verificação:** confirmei a exposição na **camada de privilégio do banco**. Não exercitei o caminho HTTP — não emiti requisição a `/rest/v1/rpc/exec_sql` com a chave anônima, porque isso seria executar um exploit contra produção. A configuração do PostgREST (schemas expostos) não é legível via SQL. Portanto: _"`anon` tem EXECUTE sobre uma função `SECURITY DEFINER` que roda SQL arbitrário"_ é **medido**; _"logo é explorável pela internet"_ é **inferência forte, não testada**. Trate como crítico até que alguém confirme o contrário — o custo de estar errado é assimétrico.
+**Segue aberto (decisão do dono):** o repositório é **público** (a API do GitHub devolve `"private": false`) e a chave
+de serviço que esteve no código continua no histórico do Git; a rotação não é verificável a partir do repositório
+(`docs/qa/06-REVALIDACAO.md` §1.1).
 
-**Nuance importante:** **nenhuma migration do repositório cria essa função** (0 ocorrências em 326 arquivos). Ela nasceu fora do versionamento — o gateway MCP de operação faz _bootstrap_ dela. É ferramenta de administração que ficou ligada em produção com grant público.
-
-> **Correção de um achado de subagente:** o lote de Edge Functions reportou "`exec_sql` não existe". Está **correto quanto ao repositório** e **incorreto quanto ao banco**. Verifiquei diretamente: a função existe. Registro ainda que a assinatura viva é `exec_sql(query text)` enquanto `datahub-query/index.ts:844` chama `rpc('exec_sql', { sql })` — nome de parâmetro divergente, o que faz essa chamada específica falhar mesmo com a função presente.
-
-### 🔴 2. Escalação de privilégio via `user_roles`
-
-`user_roles`: **RLS desligado** + `anon` com `SELECT, INSERT, UPDATE, DELETE, TRUNCATE`. Qualquer visitante insere o próprio papel como `workspace_admin`. E `useRBAC.ts:102-103` faz `if (role === 'workspace_admin') return true` — libera a aplicação inteira.
-
-Mesma exposição em `credential_vault`, `api_keys`, `roles` e `workspace_members`.
-
-### 🔴 3. 176 das 215 tabelas sem RLS, todas legíveis por `anon`
-
-Confirmei o grant: `anon` tem `SELECT` nas 176. Hoje o impacto é baixo porque estão vazias — **no dia em que houver dado, é vazamento total**. Inclui `crm_deals`, `crm_contacts`, `documents`, `chat_messages`, `consent_records`, `data_subject_requests`.
-
-**Origem:** não há um `GRANT ALL TO anon` no repositório — a busca é vazia, e há inclusive 10 `REVOKE ... FROM anon`. A origem é o _default privilege_ da plataforma Supabase, herdado por toda tabela criada via Dashboard. **O achado não tem uma linha de origem; tem a ausência de uma.** RLS é a única defesa nesse modelo, e as migrations que a ligariam nunca executaram (§3.1).
-
-### 🟠 4. Policies inertes — falsa sensação de proteção
-
-5 tabelas têm policies escritas **com RLS desligado**, portanto sem efeito: `prompt_versions` (4 policies), `workspace_members` (1), e 3 tabelas `*_old`.
-
-### 🟠 5. Edge function pública com `service_role`
-
-`rag-embed-backfill` está em `config.toml:9-10` com `verify_jwt = false`, não tem checagem de auth no código (`:53-64`), usa `SERVICE_ROLE_KEY` e ainda a repassa como bearer a outra function (`:89`). Qualquer requisição da internet dispara escritas privilegiadas e consumo de cota de embedding.
-
-Outras 16 functions usam `SERVICE_ROLE_KEY` sem checagem de identidade própria, dependendo apenas do `verify_jwt` da plataforma — incluindo `validate-access` e `cron-executor`.
-
-### 🟡 6. Quatro project IDs de Supabase circulando no repositório
-
-| ID                     | Onde                                | Papel                           |
-| ---------------------- | ----------------------------------- | ------------------------------- |
-| `qdlnzopxrlsoljcrcmzv` | `config.toml:1`, `.env.example`     | **o real**                      |
-| `tdprnylgyrogbbhgdoik` | removido do código (PR #80)         | "banco externo" abandonado      |
-| `tifbqkyumdxzmxyyoqlu` | `MIGRATION-COLAR-NO-SUPABASE.sql:4` | alvo de um SQL para colar à mão |
-| `fqdohnmgmtaycfwsioik` | 3 migrations de trigger             | destino de alertas e WhatsApp   |
-
-Migrations de trigger postam alertas de segurança e mensagens de WhatsApp para o **projeto errado**, com o JWT anônimo desse projeto embutido. Risco hoje é latente: verifiquei que existem **apenas 2 triggers** no banco (ambos `update_updated_at_column`), então esses triggers nunca foram criados.
-
-### ✅ O que está protegido
-
-`workspace_secrets` — verifiquei diretamente: **RLS ligado**, 4 policies restringindo ao dono do workspace, coluna `key_value` presente.
-
-> **Correção de dois achados de subagente:** o lote de Integrações reportou (a) que `workspace_secrets.key_value` havia sido dropada e (b) uma policy órfã que deixaria a tabela permissiva. **Nenhum dos dois se confirma em produção.** A coluna existe e a única policy de `SELECT` é restrita ao dono. O que existe de real é um descompasso de tipos: `src/integrations/supabase/types.ts:13673` declara `encrypted_value` e não `key_value` — então o código TypeScript aponta para uma coluna que o banco não tem, sob esse nome. O efeito prático sobre as integrações é o mesmo relatado, mas a causa é outra e a correção também.
+`workspace_secrets`: RLS ligado e coluna `key_value` presente.
 
 ---
 
@@ -222,7 +181,7 @@ Procurei ativamente. Estes são os casos onde o sistema **mostra número inventa
 | `settings/HuggingFaceTab.tsx:3-10`         | 7 features com selo verde "Ativo" sem verificação; claim "99.9% precisão"                                                            |
 | `pages/DeploymentsPage.tsx:195-196`        | Uptime `'99.99%'` literal; latência com fallback `142ms` exibido em verde                                                            |
 | `computer-use-execute/index.ts:87-120`     | Teatro completo: dorme 1500ms e devolve **uma foto do Unsplash como "screenshot"**                                                   |
-| `notification-sender/index.ts:185-193`     | Retorna `{success:true}` sem enviar e-mail                                                                                           |
+| `notification-sender/index.ts`             | **Corrigido para e-mail** (envia pela Resend, exige `RESEND_API_KEY`). Canal desconhecido ainda responde `success` sem enviar nada  |
 
 ### 5.3 Bug que zera métrica de segurança
 
@@ -260,7 +219,9 @@ Procurei ativamente. Estes são os casos onde o sistema **mostra número inventa
 
 Observação sobre o histórico: o commit `5875f6d` — _"fix(e2e): refresh visual baselines on CI before comparison"_ — foi exatamente o que cegou a regressão visual, para deixar o CI verde.
 
-**Não há job de deploy.** As 86 edge functions são validadas a cada PR e não têm publicação automatizada; `scripts/deploy-edge-functions.sh` não é referenciado por nada.
+**Deploy (27/12/2026):** existe. `.github/workflows/edge-deploy.yml` publica as edge functions em todo push na `main` que toque `supabase/functions/`, `supabase/config.toml` ou `scripts/deploy-edge-functions.sh`.
+
+**Gates da tabela acima, reconferidos em 27/12/2026:** nenhum workflow roda `--update-snapshots`; `codeql.yml` não tem mais `continue-on-error` nem upload desligado; `RLS Tests` roda no `ci.yml` e é check obrigatório da `main`; `tests/e2e/` continua fora do `testDir` (`./e2e`). Carga (k6) e `nexus-design` não foram reconferidos.
 
 ---
 
@@ -371,6 +332,8 @@ Declarado, não escondido.
 ---
 
 ## 12. Próximos passos
+
+> Lista de agosto. Já feitos (27/12/2026): 4 (o botão de simular saiu de `PromptExperimentsPage.tsx`), 5, A e B (§4) e há 25 jobs ativos (G). O item 2 perdeu metade do objeto: `bitrix24-webhook` não existe mais. Os demais não foram reconferidos.
 
 ### 12.1 Barato e seguro — posso fazer sozinho
 
