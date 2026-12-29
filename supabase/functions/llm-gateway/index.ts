@@ -193,6 +193,21 @@ function degradedGuardrails(): string[] {
   return degradados;
 }
 
+/**
+ * Etapa 030 / D242: trava degradada **barra** a resposta, em vez de deixar passar em silêncio.
+ *
+ * O passo antigo só avisava no corpo (`guardrails_degraded`) e entregava. Quem precisar rodar
+ * sem a trava para diagnóstico liga `GUARDRAILS_FAIL_OPEN=true`; o padrão é fechar.
+ * Chamada marcada como `modo: 'diagnostico'` também passa — é o ensaio do próprio dono.
+ */
+function travaDegradadaBarra(modoDiagnostico: boolean): string[] | null {
+  const degradados = degradedGuardrails();
+  if (degradados.length === 0) return null;
+  if (modoDiagnostico) return null;
+  if (Deno.env.get('GUARDRAILS_FAIL_OPEN') === 'true') return null;
+  return degradados;
+}
+
 // ═══ Prompt Injection Detection (ML — HuggingFace ProtectAI) ═══
 const HF_INJECTION_TIMEOUT_MS = 3000;
 
@@ -1261,7 +1276,37 @@ serveComTelemetria('llm-gateway', async (req) => {
       workspaceId = member?.workspace_id ?? undefined;
     }
 
-    // ═══ Cache e idempotência (etapas 032 e 056) ═══
+    // ═══ TRAVAS DEGRADADAS (etapa 030 / D242) ═══
+    // Antes de gastar com o provedor: sem a trava no ar, a resposta é recusada. Recusar aqui,
+    // e não depois, evita cobrar uma chamada que seria descartada.
+    const travadas = travaDegradadaBarra((body as { modo?: string }).modo === 'diagnostico');
+    if (travadas && travadas.length > 0) {
+      rootSpan.setAttribute('guardrails.degraded', travadas.join(','));
+      return refuse(
+        new Response(
+          JSON.stringify({
+            error: 'guardrails_unavailable',
+            message:
+              'A trava de segurança está fora do ar; a chamada não foi enviada ao provedor para nenhum texto passar sem checagem.',
+            travas_fora_do_ar: travadas,
+            como_liberar:
+              'Configure HF_API_TOKEN, ou ligue GUARDRAILS_FAIL_OPEN=true apenas para diagnóstico.',
+            trace_id: trace.traceId,
+          }),
+          {
+            status: 503,
+            headers: {
+              ...getCorsHeaders(req),
+              'Content-Type': 'application/json',
+              'x-trace-id': trace.traceId,
+            },
+          },
+        ),
+        'guardrails_unavailable',
+      );
+    }
+
+    // ═══ CACHE E IDEMPOTÊNCIA (etapas 032 e 056) ═══
     // Antes de qualquer chamada paga ao provedor: se a mesma pergunta já foi respondida,
     // devolve a resposta guardada. `chaveDeCache` é null quando não pode haver cache
     // (streaming, temperatura alta, conversa com histórico).
