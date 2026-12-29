@@ -360,7 +360,7 @@ export default function VoiceAgentStudioPage() {
                           {t.ms > 0 && (
                             <Badge
                               variant="outline"
-                              className="h-4 text-[8px] border-nexus-amber/20 text-nexus-amber"
+                              className="h-4 text-meta border-nexus-amber/20 text-nexus-amber"
                             >
                               {t.ms}ms
                             </Badge>

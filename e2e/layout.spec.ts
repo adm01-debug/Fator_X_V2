@@ -122,6 +122,37 @@ function refDoProjeto(): string {
 
 const CHAVE_SESSAO = `sb-${refDoProjeto()}-auth-token`;
 
+const WORKSPACE_E2E = '00000000-0000-4000-8000-00000000e2e0';
+
+/** Permissoes que o app conhece (`PermissionKey` em `services/rbacService`). */
+const PERMISSOES_E2E = [
+  'agents.create', 'agents.read', 'agents.update', 'agents.delete', 'agents.deploy', 'agents.test',
+  'workflows.create', 'workflows.read', 'workflows.update', 'workflows.delete', 'workflows.execute',
+  'knowledge.read', 'knowledge.write', 'knowledge.delete', 'knowledge.manage',
+  'oracle.query', 'oracle.configure', 'oracle.history', 'oracle.write',
+  'datahub.read', 'datahub.write', 'datahub.connections',
+  'team.read', 'team.invite', 'team.remove', 'team.roles',
+  'settings.read', 'settings.write', 'settings.api_keys', 'settings.billing',
+  'monitoring.read', 'monitoring.traces', 'monitoring.audit',
+  'tools.read', 'tools.write', 'integrations.read', 'integrations.write',
+  'security.read', 'security.write', 'compliance.read', 'compliance.manage',
+  'governance.write', 'code.execute', 'payouts.manage',
+];
+
+/**
+ * Traduz a tabela consultada pelo RBAC na resposta que o guarda espera.
+ * Devolve `null` para qualquer outra tabela, que cai na resposta generica.
+ */
+function respostaRbac(url: string): unknown[] | null {
+  const tabela = new URL(url).pathname.split('/').pop() ?? '';
+  if (tabela === 'workspace_members') return [{ workspace_id: WORKSPACE_E2E }];
+  if (tabela === 'user_roles') return [{ role_key: 'workspace_admin', workspace_id: WORKSPACE_E2E }];
+  if (tabela === 'roles') return [{ id: 'papel-admin-e2e', key: 'workspace_admin' }];
+  if (tabela === 'role_permissions') return PERMISSOES_E2E.map((_, i) => ({ permission_id: `perm-${i}` }));
+  if (tabela === 'permissions') return PERMISSOES_E2E.map((key) => ({ key }));
+  return null;
+}
+
 async function prepararPagina(page: Page) {
   await page.addInitScript(
     ([chave, sessao]) => {
@@ -138,6 +169,18 @@ async function prepararPagina(page: Page) {
     const corpo = aceitaObjeto ? (LINHAS[0] ?? null) : LINHAS;
     if (url.includes('rpc/')) {
       await rota.fulfill({ status: 200, contentType: 'application/json', body: 'null' });
+      return;
+    }
+    // Sem isto 44 rotas caem em "Acesso Restrito": o guarda RBAC precisa de
+    // workspace, papel e permissoes. A sessao simulada e administradora.
+    const rbac = respostaRbac(url);
+    if (rbac) {
+      await rota.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(rbac),
+        headers: { 'content-range': `0-${rbac.length - 1}/${rbac.length}` },
+      });
       return;
     }
     await rota.fulfill({

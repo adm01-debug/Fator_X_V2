@@ -138,7 +138,7 @@ export function ExpertDiscoveryTab() {
                       )}
                       <div className="flex flex-wrap gap-1 mt-1.5">
                         {expert.domains?.map((d, i) => (
-                          <Badge key={i} variant="outline" className="text-[8px] px-1.5">
+                          <Badge key={i} variant="outline" className="text-meta px-1.5">
                             {d}
                           </Badge>
                         ))}
@@ -186,7 +186,7 @@ export function ExpertDiscoveryTab() {
                       <p className="text-meta font-semibold text-foreground">{expert.name}</p>
                       <div className="flex gap-1 mt-1">
                         {expert.domains?.map((d, i) => (
-                          <Badge key={i} variant="outline" className="text-[8px] px-1.5 capitalize">
+                          <Badge key={i} variant="outline" className="text-meta px-1.5 capitalize">
                             {d}
                           </Badge>
                         ))}

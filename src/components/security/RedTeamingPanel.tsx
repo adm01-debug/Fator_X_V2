@@ -169,7 +169,7 @@ export function RedTeamingPanel() {
                   <span className="truncate text-foreground">{r.attack}</span>
                 </div>
                 <Badge
-                  className={`ml-2 text-[8px] ${r.blocked ? 'bg-nexus-emerald/20 text-nexus-emerald' : 'bg-destructive/20 text-destructive'}`}
+                  className={`ml-2 text-meta ${r.blocked ? 'bg-nexus-emerald/20 text-nexus-emerald' : 'bg-destructive/20 text-destructive'}`}
                 >
                   {r.blocked ? 'BLOQUEADO' : 'VULNERÁVEL'}
                 </Badge>
