@@ -76,7 +76,11 @@ export default function SaudePortaPage() {
         /403|Forbidden/.test(msg)
           ? 'So administrador ve a saude da porta'
           : 'Falha ao consultar a saude da porta',
-        { description: /403|Forbidden/.test(msg) ? 'Peca acesso de gestao ao administrador do workspace.' : msg },
+        {
+          description: /403|Forbidden/.test(msg)
+            ? 'Peca acesso de gestao ao administrador do workspace.'
+            : msg,
+        },
       );
       setSaude(null);
     }

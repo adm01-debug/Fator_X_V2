@@ -1414,7 +1414,8 @@ serveComTelemetria('llm-gateway', async (req) => {
     // O papel vem de `ia_credito_ve_painel()`, chamado com o client da propria pessoa — nao
     // com a chave de servico, que responderia por qualquer um.
     if (req.method === 'GET' && new URL(req.url).pathname.endsWith('/saude')) {
-      if (!workspaceId) return refuse(errorResponse(req, 'Unauthorized', 403), 'health_no_workspace');
+      if (!workspaceId)
+        return refuse(errorResponse(req, 'Unauthorized', 403), 'health_no_workspace');
       const { data: podeVer, error: papelErro } = await supabase.rpc('ia_credito_ve_painel');
       if (papelErro) {
         return refuse(errorResponse(req, 'Forbidden', 403), 'health_role_check_failed');
