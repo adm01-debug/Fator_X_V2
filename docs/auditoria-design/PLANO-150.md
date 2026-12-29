@@ -2340,7 +2340,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `npx playwright test e2e/layout.spec.ts` passa; reintroduzir `text-5xl` no `PageHeader` faz o teste falhar.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E001, E038, E138
-- **Status:** [ ]
+- **Status:** [x]
+- **Situação:** concluída em 29/12/2026 — **69/69 verde** em `localhost:8080` (23 telas × 3 larguras), aceite provado (reintroduzir `text-5xl` faz o teste falhar com `h1 com 48px`) e 6 telas quebradas consertadas no caminho.
 
 ---
 
