@@ -361,7 +361,7 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
                 <span className="text-muted-foreground italic">(resposta vazia)</span>
               )}
             </pre>
-            <p className="text-meta font-mono text-muted-foreground/70 pt-1 border-t border-nexus-emerald/15">
+            <p className="text-meta font-mono text-muted-foreground/80 pt-1 border-t border-nexus-emerald/15">
               servido por: {result.model_used}
             </p>
           </div>

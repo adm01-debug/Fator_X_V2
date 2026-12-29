@@ -459,7 +459,7 @@ export function SkillDemandPanel() {
                       {row.isMetaCollection && (
                         <Badge
                           variant="outline"
-                          className="text-meta border-nexus-slate/60 text-muted-foreground"
+                          className="text-meta border-muted-foreground/60 text-muted-foreground"
                           title="Coletânea (lista curada, curso ou roadmap): não é uma skill instalável, por isso não entra na fila de revisão de departamento"
                         >
                           Coletânea

@@ -303,19 +303,35 @@ const KNOWN_NEXUS = [
   'surface-2',
   'surface-3',
 ];
-const KNOWN_SUFFIXES = ['foreground', 'background', 'primary', 'accent', 'border', 'ring'];
+const KNOWN_SUFFIXES = [
+  'foreground',
+  'background',
+  'primary',
+  'primary-foreground',
+  'accent',
+  'accent-foreground',
+  'border',
+  'ring',
+];
 const KNOWN_TOKENS = new Set(KNOWN_FAMILIES);
-for (const family of ['card', 'popover', 'primary', 'secondary', 'muted', 'accent', 'destructive']) {
+for (const family of [
+  'card',
+  'popover',
+  'primary',
+  'secondary',
+  'muted',
+  'accent',
+  'destructive',
+]) {
   KNOWN_TOKENS.add(`${family}-foreground`);
 }
 for (const family of ['success', 'warning', 'info']) KNOWN_TOKENS.add(`${family}-foreground`);
-for (const suffix of KNOWN_SUFFIXES) {
-  KNOWN_TOKENS.add(`sidebar-${suffix}`);
-  if (suffix.endsWith('ground')) KNOWN_TOKENS.add(`sidebar-${suffix}`);
-}
+for (const suffix of KNOWN_SUFFIXES) KNOWN_TOKENS.add(`sidebar-${suffix}`);
+// `shadow-nexus-*` é elevação, não cor: a escala fica em SHADOW_MAP.
 for (const nome of KNOWN_NEXUS) KNOWN_TOKENS.add(`nexus-${nome}`);
 
-const TOKEN_PREFIXES = '(?:bg|text|border|from|to|via|ring|fill|stroke|shadow|decoration|outline|divide|placeholder|caret|accent)';
+const TOKEN_PREFIXES =
+  '(?:bg|text|border|from|to|via|ring|fill|stroke|decoration|outline|divide|placeholder|caret|accent)';
 // Só olha famílias que o projeto nomeia; `border-2`, `text-center` e `bg-cover`
 // ficam de fora porque não são cores.
 const CANDIDATE_REGEX = new RegExp(
@@ -582,5 +598,6 @@ export default {
     'no-adhoc-typography': noAdhocTypography,
     'no-adhoc-shadows': noAdhocShadows,
     'no-adhoc-shape': noAdhocShape,
+    'no-unknown-token': noUnknownToken,
   },
 };

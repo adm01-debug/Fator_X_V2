@@ -211,7 +211,7 @@ export function TemplateLinkedSkillsPanel({
                 {(() => {
                   const trilha = formatCurationTrail(l, currentUser.data);
                   return trilha ? (
-                    <span className="block text-meta text-muted-foreground/70">{trilha}</span>
+                    <span className="block text-meta text-muted-foreground/80">{trilha}</span>
                   ) : null;
                 })()}
               </label>

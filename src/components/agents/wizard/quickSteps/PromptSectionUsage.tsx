@@ -396,7 +396,7 @@ function PromptSectionUsageImpl({ prompt, onJumpToSection }: Props) {
             Uso por seção
             {isPending && (
               <span
-                className="text-meta font-mono uppercase tracking-wider text-muted-foreground/70"
+                className="text-meta font-mono uppercase tracking-wider text-muted-foreground/80"
                 title="Recalculando após pausa na digitação"
               >
                 · atualizando…
@@ -515,7 +515,7 @@ function PromptSectionUsageImpl({ prompt, onJumpToSection }: Props) {
                   </div>
                 )}
                 {!isMissing && (
-                  <div className="text-meta font-mono text-muted-foreground/70">
+                  <div className="text-meta font-mono text-muted-foreground/80">
                     {formatPercent(r.pctOfLimit, 1, 'cem')} do limite
                   </div>
                 )}
@@ -532,7 +532,7 @@ function PromptSectionUsageImpl({ prompt, onJumpToSection }: Props) {
             <p className="text-meta font-heading font-semibold text-foreground">
               Reduções recomendadas
             </p>
-            <span className="text-meta font-mono uppercase tracking-wider text-muted-foreground/70">
+            <span className="text-meta font-mono uppercase tracking-wider text-muted-foreground/80">
               top {suggestions.length}
             </span>
           </div>
@@ -564,7 +564,7 @@ function PromptSectionUsageImpl({ prompt, onJumpToSection }: Props) {
                             {s.title}
                           </p>
                           <p className="text-meta text-muted-foreground leading-snug mt-0.5">
-                            <span className="text-foreground/70">{s.sectionLabel}</span>
+                            <span className="text-foreground/80">{s.sectionLabel}</span>
                             {' · '}
                             {s.rationale}
                           </p>

@@ -316,7 +316,7 @@ export function KPIDeepInsightsPanel({ daily, traces, agentName }: Props) {
                           </span>
                         ) : (
                           <span
-                            className="text-meta font-mono text-muted-foreground/70"
+                            className="text-meta font-mono text-muted-foreground/80"
                             title={`Δ ${i.cmp.deltaPct >= 0 ? '+' : ''}${i.cmp.deltaPct.toFixed(digits)}${unit} < limiar ≥${threshold}${unit === 'pp' ? 'pp' : '%'}`}
                           >
                             —
@@ -357,7 +357,7 @@ export function KPIDeepInsightsPanel({ daily, traces, agentName }: Props) {
                       </span>
                     );
                   })()}
-                <span className="ml-1.5 text-muted-foreground/70">· {windowLabel}</span>
+                <span className="ml-1.5 text-muted-foreground/80">· {windowLabel}</span>
               </p>
             </div>
           </div>

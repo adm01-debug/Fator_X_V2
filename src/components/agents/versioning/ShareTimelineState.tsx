@@ -150,7 +150,7 @@ export function ShareTimelineState({
           </span>
         )}
         {hasTypes && (
-          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-meta border border-nexus-violet/40 bg-nexus-violet/10 text-nexus-violet">
+          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-meta border border-nexus-purple/40 bg-nexus-purple/10 text-nexus-purple">
             <Tag className="h-2.5 w-2.5" /> {typesLabels!.join(' · ')}
           </span>
         )}

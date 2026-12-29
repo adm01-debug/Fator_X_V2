@@ -70,7 +70,7 @@ const STATUS_BADGE: Record<string, string> = {
 const KIND_HEAT_COLOR: Record<string, string> = {
   llm: 'bg-nexus-blue/70',
   tool: 'bg-nexus-amber/70',
-  rag: 'bg-nexus-violet/70',
+  rag: 'bg-nexus-purple/70',
   guardrail: 'bg-destructive/70',
   workflow: 'bg-primary/70',
   http: 'bg-nexus-emerald/70',

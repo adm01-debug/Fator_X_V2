@@ -211,7 +211,7 @@ export function SimulationResultDialog({
                     </button>
                   );
                 })}
-                <span className="text-meta text-muted-foreground/70 ml-1.5 pr-1">
+                <span className="text-meta text-muted-foreground/80 ml-1.5 pr-1">
                   Mais runs = estatísticas mais estáveis
                 </span>
               </div>

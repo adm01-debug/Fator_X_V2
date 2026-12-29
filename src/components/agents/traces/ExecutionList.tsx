@@ -209,7 +209,7 @@ export function ExecutionList({
             onChange={(e) => setLocalQuery(e.target.value)}
             placeholder="Filtrar por mensagem, endpoint ou tag…"
             aria-label="Filtrar execuções carregadas por mensagem, endpoint ou tag"
-            className="w-full h-7 pl-7 pr-7 text-meta rounded-md bg-card border border-border focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-muted-foreground/70"
+            className="w-full h-7 pl-7 pr-7 text-meta rounded-md bg-card border border-border focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-muted-foreground/80"
           />
           {localQuery && (
             <button

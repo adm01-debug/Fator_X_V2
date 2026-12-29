@@ -2308,7 +2308,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `text-nexus-primary` num arquivo de teste falha; `npx eslint src` passa.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E005, E136
-- **Status:** [ ]
+- **Status:** [x]
+- **Situação:** concluída em 28/12/2026
+- **Nota:** nova regra `no-unknown-token` em `eslint-plugins/nexus-design.js`, registrada como erro. Ela espelha `theme.extend.colors` do `tailwind.config.ts` (as 16 famílias raiz e as 16 cores `nexus-*`) e acusa `bg-`/`text-`/`border-`/`from-`/`to-`/`via-`/`ring-`/`fill-`/`stroke-` com família inexistente, além de `text-muted-foreground` e `text-foreground` com opacidade abaixo de 80. Corrigidas **72 classes** em 51 arquivos: `nexus-violet` → `nexus-purple`, `nexus-pink` → `nexus-rose`, `nexus-info` → `info`, `nexus-secondary` → `secondary`, `nexus-slate` → `muted-foreground`, `nexus-muted` → `muted` e opacidade 40/70 → 80 em texto neutro. Todas geravam **CSS nenhum**: o aviso saía idêntico ao texto comum. Falsos positivos descartados durante a construção: `shadow-nexus-*` (é elevação, não cor) e `sidebar-*-foreground` (faltava no dicionário; agora incluído). Validação: `npx eslint src` rc=0 com zero violações da regra, 49 testes do plugin verdes com fixtures de token inválido e válido, `tsc` rc=0, 3373 testes verdes.
 
 ### E149 — Transformar a página de tipografia na referência do sistema
 

@@ -185,7 +185,7 @@ export function PreflightReviewSummary({
           Variáveis ({compiled.detectedVariables.length})
         </p>
         {compiled.detectedVariables.length === 0 ? (
-          <p className="text-meta text-muted-foreground/70 italic">
+          <p className="text-meta text-muted-foreground/80 italic">
             Nenhuma variável detectada no prompt.
           </p>
         ) : (

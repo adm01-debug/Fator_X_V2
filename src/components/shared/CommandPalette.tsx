@@ -302,7 +302,7 @@ export function CommandPalette() {
                         </span>
                       )}
                     </div>
-                    <span className="ml-auto text-meta uppercase tracking-wide text-muted-foreground/70 shrink-0">
+                    <span className="ml-auto text-meta uppercase tracking-wide text-muted-foreground/80 shrink-0">
                       {meta.label}
                     </span>
                   </CommandItem>

@@ -32,8 +32,8 @@ export const NOTEBOOK_PALETTE = [
   { name: 'Azul Nexus', value: 'nexus-primary' },
   { name: 'Esmeralda', value: 'nexus-emerald' },
   { name: 'Âmbar', value: 'nexus-amber' },
-  { name: 'Violeta', value: 'nexus-violet' },
-  { name: 'Rosa', value: 'nexus-pink' },
+  { name: 'Violeta', value: 'nexus-purple' },
+  { name: 'Rosa', value: 'nexus-rose' },
   { name: 'Ciano', value: 'nexus-cyan' },
 ];
 
@@ -75,7 +75,7 @@ export const NOTEBOOK_SUGGESTIONS: NotebookInput[] = [
     name: 'RH',
     description: 'Políticas, colaboradores, treinamentos.',
     icon: 'Users',
-    color: 'nexus-violet',
+    color: 'nexus-purple',
   },
   {
     name: 'Produto',

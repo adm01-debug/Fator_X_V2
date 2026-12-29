@@ -102,7 +102,7 @@ export function RestoreFeedbackBanner({
         <div className="flex items-center gap-1.5 flex-wrap">
           <span
             id={titleId}
-            className="text-meta uppercase tracking-wider text-muted-foreground/70"
+            className="text-meta uppercase tracking-wider text-muted-foreground/80"
           >
             Restaurado{info.mode === 'partial' ? ' (parcial)' : ''} — primeiro item a corrigir
           </span>

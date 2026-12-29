@@ -30,6 +30,8 @@ import {
   typographyValidTemplate,
   shapeInvalidBasic,
   shapeValidBasic,
+  tokenInvalidBasic,
+  tokenValidBasic,
 } from '../../eslint-plugins/fixtures/nexus-design-eslint-cases';
 
 const ruleTester = new RuleTester({
@@ -87,6 +89,15 @@ describe('nexus-design/no-adhoc-shape', () => {
   ruleTester.run('no-adhoc-shape', shapeRule, {
     valid: shapeValidBasic,
     invalid: shapeInvalidBasic,
+  });
+});
+
+const tokenRule = nexusDesign.rules['no-unknown-token'];
+
+describe('nexus-design/no-unknown-token', () => {
+  ruleTester.run('no-unknown-token', tokenRule, {
+    valid: tokenValidBasic,
+    invalid: tokenInvalidBasic,
   });
 });
 

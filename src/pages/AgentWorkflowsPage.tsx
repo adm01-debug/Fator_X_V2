@@ -57,7 +57,7 @@ const STATUS_COLOR: Record<string, string> = {
 };
 
 const RUN_STATUS_ICON: Record<string, JSX.Element> = {
-  running: <Clock className="h-4 w-4 text-nexus-info animate-pulse" />,
+  running: <Clock className="h-4 w-4 text-info animate-pulse" />,
   completed: <CheckCircle2 className="h-4 w-4 text-success" />,
   failed: <XCircle className="h-4 w-4 text-destructive" />,
 };

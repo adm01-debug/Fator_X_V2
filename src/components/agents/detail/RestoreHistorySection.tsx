@@ -643,7 +643,7 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
                         <span className="font-mono text-foreground">
                           v{undoTarget?.versionNumber}
                           {undoTarget?.meta.restored_from_version !== undefined && (
-                            <span className="text-muted-foreground/70">
+                            <span className="text-muted-foreground/80">
                               {' '}
                               (restaurado de v{undoTarget.meta.restored_from_version})
                             </span>
