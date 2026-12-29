@@ -1086,6 +1086,7 @@ function hermesUrl(): string {
 /** Evita repetir o aviso de provedor ausente em toda requisição da mesma instância. */
 let hermesMissingNoted = false;
 import { getBreaker } from '../_shared/circuitBreaker.ts';
+import { corpoDaReserva, reservaLiberada, ultimoPedido } from '../_shared/reservaLlm.ts';
 import { drainBreakerTransition } from '../_shared/breakerEvents.ts';
 import { loadHfConfig, envDisabled, type HfConfig } from '../_shared/hf-config.ts';
 
@@ -1149,6 +1150,20 @@ async function callWithFallback(
       ? `Todos os ${chain.length} provedores falharam: ${errors.join(' | ')}`
       : 'Nenhum provedor configurado para esta chamada',
   );
+}
+
+/**
+ * Etapa 028: o provedor nao atendeu nenhum da cadeia. Carrega o motivo para o
+ * chamador entregar a reserva local — o sistema continua de pe, sem IA.
+ */
+class SemProvedorDisponivel extends Error {
+  constructor(
+    readonly motivo: string,
+    readonly detalhe: string,
+  ) {
+    super(detalhe);
+    this.name = 'SemProvedorDisponivel';
+  }
 }
 
 // ═══ Saude da porta (etapa 026) ═══
@@ -2159,13 +2174,9 @@ serveComTelemetria('llm-gateway', async (req) => {
         };
       })(),
     };
-    const {
-      result,
-      provider,
-      model: usedModel,
-      attempt,
-      errors: fallbackErrors,
-    } = await trace.withSpan('provider.call', 'llm', async (span) => {
+    let chamada;
+    try {
+      chamada = await trace.withSpan('provider.call', 'llm', async (span) => {
       span.setAttribute('gen_ai.request.model', model);
       span.setAttribute('llm.fallback_chain_size', chain.length);
       const r = await callWithFallback(chain, callParams, supabaseUrl);
@@ -2176,7 +2187,19 @@ serveComTelemetria('llm-gateway', async (req) => {
       span.setAttribute('llm.fallback_attempt', r.attempt);
       if (r.errors.length > 0) span.setAttribute('llm.fallback_errors', r.errors.length);
       return r;
-    });
+      });
+    } catch (err) {
+      const motivo =
+        chain.length === 0 ? 'nenhum_provedor_configurado' : 'todos_os_provedores_falharam';
+      throw new SemProvedorDisponivel(motivo, err instanceof Error ? err.message : String(err));
+    }
+    const {
+      result,
+      provider,
+      model: usedModel,
+      attempt,
+      errors: fallbackErrors,
+    } = chamada;
 
     const latencyMs = Date.now() - startTime;
     const llmMs = latencyMs; // LLM call time
