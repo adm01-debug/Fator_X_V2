@@ -1,5 +1,8 @@
 # Auditoria de Estado — Lote `src/services/`
 
+> **Retrato histórico de 16/08/2026.** Os achados não foram reconferidos um a um depois disso; confirme no código e em
+> produção antes de agir. Estado atual: `ESTADO-ATUAL.md`.
+
 **Repositório:** `/home/user/Fator-X-V2`
 **Escopo:** exclusivamente `src/services/` — 166 arquivos, 31.177 linhas (`wc -l`)
 **Data:** 2026-08-16

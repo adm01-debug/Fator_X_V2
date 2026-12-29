@@ -1,5 +1,8 @@
 # Auditoria de Estado — Lote `src/lib` + Estado Compartilhado
 
+> **Retrato histórico de 16/08/2026.** Os achados não foram reconferidos um a um depois disso; confirme no código e em
+> produção antes de agir. Estado atual: `ESTADO-ATUAL.md`.
+
 **Escopo:** `src/lib/` (92 arq / 15.218 linhas), `src/hooks/` (44 / 4.331), `src/stores/` (12 / 1.682), `src/config/` (10 / 1.241), `src/contexts/` (1 / 154), `src/data/` (5 / 2.613), `src/i18n/` (2 / 876), `src/types/` (4 / 526). **Total real medido: 26.641 linhas.**
 **Excluído:** `src/integrations/supabase/types.ts` (gerado).
 **Método:** leitura de arquivo + contagem de importadores por módulo + consultas SQL ao banco real (`qdlnzopxrlsoljcrcmzv`, 215 tabelas — confirma o fato do auditor-mor).

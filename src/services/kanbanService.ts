@@ -13,7 +13,7 @@ import {
 } from "@/lib/frontmatter";
 
 export const UNSTATUSED = "__none__";
-export const DEFAULT_COLUMNS = ["backlog", "doing", "review", "done"] as const;
+const DEFAULT_COLUMNS =["backlog", "doing", "review", "done"] as const;
 
 export interface KanbanColumn {
   key: string;
@@ -83,7 +83,7 @@ function labelize(key: string): string {
 }
 
 /** Atualiza (ou remove) a propriedade de status no frontmatter da nota. */
-export async function moveNoteToColumn(
+async function moveNoteToColumn(
   note: NotebookNote,
   property: string,
   targetKey: string,

@@ -1,5 +1,8 @@
 # Auditoria de Estado — CAMADA DE DADOS (Fator X V2)
 
+> **Retrato histórico de 16/08/2026.** Os achados não foram reconferidos um a um depois disso; confirme no código e em
+> produção antes de agir. Estado atual: `ESTADO-ATUAL.md`.
+
 **Data:** 2026-08-16
 **Escopo:** `supabase/migrations/` (326 arquivos, 27.844 linhas), `MIGRATION-COLAR-NO-SUPABASE.sql`, `src/integrations/supabase/types.ts`, `docs/DATA-DICTIONARY.md`, `docs/architecture/partitioning*.md`
 **Auditor:** análise estática por objeto (sem acesso ao banco). Fatos de produção fornecidos pelo solicitante e tratados como verdade medida.
