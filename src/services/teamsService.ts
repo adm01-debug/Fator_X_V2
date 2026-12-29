@@ -62,6 +62,28 @@ async function listMemberEmails(workspaceId: string): Promise<Map<string, string
 }
 
 /**
+ * Chave do catálogo (`user_roles.role_key`) por usuário. É o papel que decide o acesso;
+ * `workspace_members.role` só comporta o vocabulário legado e não distingue, por
+ * exemplo, `auditor` de `viewer`.
+ */
+async function listMemberRoleKeys(workspaceId: string): Promise<Map<string, string>> {
+  const { data, error } = await supabaseExternal
+    .from('user_roles')
+    .select('user_id, role_key')
+    .eq('workspace_id', workspaceId)
+    .limit(1000);
+
+  // Sem leitura de `user_roles` a tela continua com o papel de `workspace_members`.
+  if (error) return new Map();
+
+  return new Map(
+    ((data ?? []) as Array<{ user_id: string; role_key: string | null }>)
+      .filter((row) => !!row.role_key)
+      .map((row) => [row.user_id, row.role_key as string]),
+  );
+}
+
+/**
  * Leitura da tela de time: nomes e papéis vêm da view `workspace_members_safe`
  * e os e-mails da tabela isolada, cujo RLS decide quem vê o quê. A RPC
  * `get_workspace_members_full` é anterior à tabela isolada e lê a coluna
@@ -70,9 +92,11 @@ async function listMemberEmails(workspaceId: string): Promise<Map<string, string
 export async function listMembersForTeam(workspaceId: string): Promise<WorkspaceMemberRow[]> {
   const members = await listMembers(workspaceId);
   const emails = await listMemberEmails(workspaceId);
+  const roleKeys = await listMemberRoleKeys(workspaceId);
 
   return members.map((member) => ({
     ...member,
+    role: (member.user_id ? roleKeys.get(member.user_id) : undefined) ?? member.role,
     email: emails.get(member.id) ?? member.email ?? null,
   }));
 }
@@ -155,6 +179,18 @@ export async function updateMemberRole(
 }
 
 /**
+ * `workspace_members.role` tem CHECK (`admin`, `editor`, `viewer`, `operator`, medido em
+ * produção): chaves do catálogo fora dessa lista precisam ser traduzidas. `admin` é
+ * também o que `is_workspace_admin(user, workspace)` reconhece nas policies.
+ */
+const MEMBER_ROLE_BY_ROLE_KEY: Record<string, string> = {
+  workspace_admin: 'admin',
+  agent_editor: 'editor',
+  agent_viewer: 'viewer',
+  auditor: 'viewer',
+};
+
+/**
  * Etapa 057 do docs/qa/04-PLANO.md — atribuir papel a um membro.
  *
  * Por que escreve nas DUAS tabelas: existem dois registros de papel e eles tem
@@ -199,13 +235,9 @@ export async function setMemberRole(
   );
   if (roleError) throw roleError;
 
-  // `workspace_members.role` e texto livre (sem CHECK e sem FK, medido nas 329
-  // migrations), entao recebe a mesma chave do catalogo que foi gravada em
-  // `user_roles.role_key`. Assim os dois registros passam a falar o mesmo
-  // vocabulario, que e o pre-requisito das etapas 079-081.
   const { error: memberError } = await supabaseExternal
     .from('workspace_members')
-    .update({ role: newRole })
+    .update({ role: MEMBER_ROLE_BY_ROLE_KEY[newRole] ?? newRole })
     .eq('workspace_id', workspaceId)
     .eq('user_id', userId);
   if (memberError) throw memberError;

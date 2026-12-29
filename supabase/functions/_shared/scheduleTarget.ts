@@ -1,7 +1,7 @@
 // deno-lint-ignore-file
 
 // Roda no runtime Deno (edge function) e e importado por teste Vitest.
-declare const Deno: { readTextFile(path: URL | string): Promise<string> };
+import { EDGE_FUNCTION_NAMES } from './edgeFunctionNames.ts';
 
 /**
  * Etapa 038 do docs/qa/04-PLANO.md: o cron-executor montava o destino da requisicao
@@ -46,9 +46,9 @@ export function isPrivateHost(hostname: string): boolean {
 }
 
 /**
- * `true` quando `targetId` e o nome de uma function que o manifesto de deploy
- * conhece. O manifesto e a fonte da verdade versionada (etapa 032); nome fora
- * dele nao pode ser alvo, nem agora nem depois de um rename.
+ * `true` quando `targetId` e o nome de uma function que o repositorio publica.
+ * A lista segue o manifesto de deploy (etapa 032); nome fora dela nao pode ser
+ * alvo, nem agora nem depois de um rename.
  */
 export function isKnownEdgeFunction(
   targetId: string,
@@ -89,12 +89,9 @@ export function webhookTargetError(rawUrl: string, supabaseUrl: string | undefin
 }
 
 /**
- * Nomes de function conhecidos, lidos do manifesto de deploy.
+ * Nomes de function conhecidos. A lista vai dentro do pacote da edge: o manifesto de
+ * deploy fica fora de `supabase/functions/` e não é publicado junto.
  */
-export async function loadKnownFunctions(
-  manifestUrl = new URL('../../deployment-manifest.json', import.meta.url),
-): Promise<Set<string>> {
-  const raw = await Deno.readTextFile(manifestUrl);
-  const parsed = JSON.parse(raw) as { functions?: Array<{ name?: string }> };
-  return new Set((parsed.functions ?? []).map((f) => f.name ?? '').filter(Boolean));
+export async function loadKnownFunctions(): Promise<Set<string>> {
+  return new Set(EDGE_FUNCTION_NAMES);
 }

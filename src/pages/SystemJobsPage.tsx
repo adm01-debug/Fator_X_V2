@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -103,7 +103,7 @@ export default function SystemJobsPage() {
   const retention = useQuery({
     queryKey: ['system-jobs', 'retention', limites.retention],
     queryFn: async () => {
-      const { data, error, count } = await supabase
+      const { data, error, count } = await supabaseExternal
         .from('retention_job_runs' as never)
         .select('*', { count: 'exact' })
         .order('started_at', { ascending: false })
@@ -117,7 +117,7 @@ export default function SystemJobsPage() {
   const automation = useQuery({
     queryKey: ['system-jobs', 'automation', limites.automation],
     queryFn: async () => {
-      const { data, error, count } = await supabase
+      const { data, error, count } = await supabaseExternal
         .from('automation_logs' as never)
         .select('*', { count: 'exact' })
         .order('created_at', { ascending: false })
@@ -131,7 +131,7 @@ export default function SystemJobsPage() {
   const pgnet = useQuery({
     queryKey: ['system-jobs', 'pgnet', limites.pgnet],
     queryFn: async () => {
-      const { data, error, count } = await supabase
+      const { data, error, count } = await supabaseExternal
         .from('pg_net_smoke_runs' as never)
         .select('*', { count: 'exact' })
         .order('run_at', { ascending: false })
@@ -145,7 +145,7 @@ export default function SystemJobsPage() {
   const entity = useQuery({
     queryKey: ['system-jobs', 'entity', limites.entity],
     queryFn: async () => {
-      const { data, error, count } = await supabase
+      const { data, error, count } = await supabaseExternal
         .from('entity_resolution_logs' as never)
         .select('*', { count: 'exact' })
         .order('created_at', { ascending: false })
@@ -159,7 +159,7 @@ export default function SystemJobsPage() {
   const cron = useQuery({
     queryKey: ['system-jobs', 'cron'],
     queryFn: async () => {
-      const { data, error } = await supabase.rpc('get_cron_job_health' as never);
+      const { data, error } = await supabaseExternal.rpc('get_cron_job_health' as never);
       if (error) throw error;
       return (data ?? []) as unknown as CronJobHealth[];
     },

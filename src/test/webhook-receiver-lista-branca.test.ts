@@ -64,3 +64,15 @@ describe('webhook-receiver — lista branca de auth_type', () => {
     );
   });
 });
+
+describe('webhook-receiver — sem despacho, sem "processed"', () => {
+  it('não marca o evento como processado enquanto o alvo não é disparado', () => {
+    const fonte = readFileSync(
+      resolve(process.cwd(), 'supabase/functions/webhook-receiver/index.ts'),
+      'utf8',
+    );
+
+    expect(fonte).not.toContain("status: 'processed'");
+    expect(fonte).toContain('dispatched: false');
+  });
+});

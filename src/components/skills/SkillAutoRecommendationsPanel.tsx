@@ -11,6 +11,7 @@
 import { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import {
   Select,
   SelectContent,
@@ -52,18 +53,23 @@ export function SkillAutoRecommendationsPanel() {
   const { data: agents } = useAgents();
   const activeAgent = agents?.find((a) => a.id === agentId);
 
-  const { data: registry } = useQuery({
+  const registryQuery = useQuery({
     queryKey: ['skills_all_for_auto_recs'],
     queryFn: () => listSkills({ limit: 100 }),
     staleTime: 60_000,
   });
 
-  const { data: installed } = useQuery({
+  const installedQuery = useQuery({
     queryKey: ['installed_skills', agentId],
     queryFn: () => getInstalledSkills(agentId!),
     enabled: !!agentId,
     staleTime: 30_000,
   });
+
+  const registry = registryQuery.data;
+  const installed = installedQuery.data;
+  // Sem o catálogo ou as instaladas, "sugestões" seriam calculadas sobre lista vazia.
+  const erroConsulta = registryQuery.error ?? installedQuery.error;
 
   const installedIds = useMemo(() => new Set((installed ?? []).map((s) => s.id)), [installed]);
 
@@ -226,7 +232,17 @@ export function SkillAutoRecommendationsPanel() {
           </Select>
         </div>
 
-        {agentId ? (
+        {erroConsulta ? (
+          <QueryErrorState
+            variant="inline"
+            title="Não foi possível carregar as skills"
+            error={erroConsulta}
+            onRetry={() => {
+              void registryQuery.refetch();
+              if (agentId) void installedQuery.refetch();
+            }}
+          />
+        ) : agentId ? (
           <>
             {pendingIds.length > 0 && (
               <div className="space-y-3">

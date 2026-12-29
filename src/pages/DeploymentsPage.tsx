@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { listDeployedAgents, getApiEndpoint } from '@/services/deploymentsService';
-import { getSystemHealth } from '@/services/healthService';
+import { getSystemHealth, statusLabel } from '@/services/healthService';
 import { getDashboardMetrics } from '@/services/monitoringService';
 import { toast } from 'sonner';
 import {
@@ -43,7 +43,12 @@ export default function DeploymentsPage() {
   const [selectedAgent, setSelectedAgent] = useState<{ id: string; name: string } | null>(null);
 
   const queryClient = useQueryClient();
-  const { data: deployments = [], isLoading } = useQuery({
+  const {
+    data: deployments = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ['deployments'],
     queryFn: listDeployedAgents,
   });
@@ -116,12 +121,20 @@ export default function DeploymentsPage() {
                 variant="outline"
                 className="h-8 px-4 rounded-xl text-meta font-bold border-border/40 bg-card/50"
               >
-                {deployments.length} Ativos
+                {isError ? '—' : deployments.length} Ativos
               </Badge>
             </div>
 
             {isLoading ? (
               <CardGridSkeleton count={6} cols={2} />
+            ) : isError ? (
+              <EmptyState
+                icon={Rocket}
+                title="Não foi possível carregar as implantações"
+                description="A consulta de agentes ou de canais falhou. Isso não significa que não há canais conectados."
+                actionLabel="Tentar de novo"
+                onAction={() => void refetch()}
+              />
             ) : deployments.length === 0 ? (
               <EmptyState
                 icon={Rocket}
@@ -247,16 +260,19 @@ export default function DeploymentsPage() {
             <div className="space-y-3">
               {[
                 {
-                  label: 'Gateway Neural',
-                  status: health?.status || 'Online',
-                  val: '99.99%',
+                  label: 'Backend',
+                  status: 'Health check',
+                  val: health ? statusLabel(health.status) : '—',
                   color: health?.status === 'healthy' ? 'text-nexus-emerald' : 'text-nexus-amber',
                 },
                 {
-                  label: 'Latência Global',
-                  status: 'P95',
-                  val: `${health?.checks?.gateway?.latency_ms || 142}ms`,
-                  color: 'text-nexus-emerald',
+                  label: 'Latência do Banco',
+                  status: 'Última checagem',
+                  val:
+                    health?.checks?.database?.latency_ms != null
+                      ? `${health.checks.database.latency_ms}ms`
+                      : '—',
+                  color: 'text-foreground',
                 },
                 {
                   label: 'Consultas 24h',

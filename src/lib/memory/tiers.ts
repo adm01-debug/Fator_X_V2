@@ -16,6 +16,19 @@ export function computeTier(relevance: number, pinned = false): MemoryTier {
   return "archive";
 }
 
+/**
+ * Tier de uma linha de `agent_memories`: vale o gravado na coluna `tier`; o default
+ * do banco (`short_term`) não é um tier desta escala, então cai no cálculo.
+ */
+export function tierOfMemory(row: {
+  tier?: string | null;
+  pinned?: boolean;
+  relevance_score?: number | null;
+}): MemoryTier {
+  const salvo = MEMORY_TIERS.find((t) => t === row.tier);
+  return salvo ?? computeTier(Number(row.relevance_score ?? 0), Boolean(row.pinned));
+}
+
 export const TIER_LABEL_PT: Record<MemoryTier | "all", string> = {
   all: "Todos os tiers",
   core: "Núcleo",

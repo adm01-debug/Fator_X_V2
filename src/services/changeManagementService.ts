@@ -94,6 +94,24 @@ export async function listFreezeWindows(workspaceId: string): Promise<FreezeWind
   return (data ?? []) as FreezeWindow[];
 }
 
+/**
+ * Janela de freeze em vigor agora. Mesmo recorte do trigger `enforce_freeze_window`
+ * (workspace + intervalo), aplicado ao que muda a versao no ar de um agente.
+ */
+export async function activeFreezeWindow(workspaceId: string): Promise<FreezeWindow | null> {
+  const now = new Date().toISOString();
+  const { data, error } = await supabaseExternal
+    .from('freeze_windows')
+    .select('*')
+    .eq('workspace_id', workspaceId)
+    .lte('starts_at', now)
+    .gte('ends_at', now)
+    .order('ends_at', { ascending: false })
+    .limit(1);
+  if (error) throw error;
+  return ((data ?? []) as FreezeWindow[])[0] ?? null;
+}
+
 export async function listApprovals(changeId: string): Promise<ChangeApproval[]> {
   const { data, error } = await supabaseExternal
     .from('change_approvals')
@@ -181,7 +199,8 @@ export async function createFreezeWindow(input: {
   if (!user) throw new Error('Não autenticado');
   const { data, error } = await supabaseExternal
     .from('freeze_windows')
-    .insert(asJson({ ...input, created_by: user.id }))
+    // `title` é NOT NULL sem default no banco; a tela só pede o nome.
+    .insert(asJson({ ...input, title: input.name, created_by: user.id }))
     .select()
     .single();
   if (error) throw error;

@@ -38,6 +38,7 @@ import { toast } from 'sonner';
 import { StateDiff } from '@/components/replay/StateDiff';
 import { ForkHistoryPanel } from '@/components/replay/ForkHistoryPanel';
 import { replayForkService, type ReplayFork } from '@/services/replayForkService';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 type Snapshot = {
   id: string;
@@ -69,6 +70,7 @@ export default function ReplayForkPage() {
 
   const [forks, setForks] = useState<ReplayFork[]>([]);
   const [forksLoading, setForksLoading] = useState(true);
+  const [forksError, setForksError] = useState<unknown>(null);
   const [selectedFork, setSelectedFork] = useState<ReplayFork | null>(null);
 
   const [forkDialog, setForkDialog] = useState(false);
@@ -110,9 +112,14 @@ export default function ReplayForkPage() {
 
   const loadForks = useCallback(async () => {
     setForksLoading(true);
-    const list = await replayForkService.list();
-    setForks(list);
-    setForksLoading(false);
+    try {
+      setForks(await replayForkService.list());
+      setForksError(null);
+    } catch (e) {
+      setForksError(e);
+    } finally {
+      setForksLoading(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -483,14 +490,20 @@ export default function ReplayForkPage() {
 
         {/* RIGHT: forks panel */}
         <div className="space-y-4">
-          <ForkHistoryPanel
-            forks={selectedExec ? forksForExec : forks}
-            loading={forksLoading}
-            onExecute={handleExecuteFork}
-            onDelete={handleDeleteFork}
-            onSelect={setSelectedFork}
-            selectedId={selectedFork?.id ?? null}
-          />
+          {forksError ? (
+            <QueryErrorState error={forksError} onRetry={loadForks} variant="inline" />
+          ) : null}
+          {/* Falha sem nada carregado não é "nenhum fork": fica só o aviso de erro. */}
+          {forksError && forks.length === 0 ? null : (
+            <ForkHistoryPanel
+              forks={selectedExec ? forksForExec : forks}
+              loading={forksLoading}
+              onExecute={handleExecuteFork}
+              onDelete={handleDeleteFork}
+              onSelect={setSelectedFork}
+              selectedId={selectedFork?.id ?? null}
+            />
+          )}
           {selectedFork && (
             <Card>
               <CardHeader className="pb-3">
