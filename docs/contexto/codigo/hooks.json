@@ -911,13 +911,11 @@
    "hooks_exportados": [
     "useCostEstimate"
    ],
-   "linhas": 135,
+   "linhas": 139,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
-   "edges": [
-    "cost-calculator"
-   ],
+   "edges": [],
    "hooks_internos": [
     "useDebounce",
     "useEffect"
@@ -2007,7 +2005,7 @@
    "hooks_exportados": [
     "useUIStore"
    ],
-   "linhas": 43,
+   "linhas": 23,
    "dominio": "stores",
    "tabelas": [],
    "rpcs": [],
@@ -2019,7 +2017,7 @@
     "src/components/shared/OnboardingTour.tsx",
     "src/stores/index.ts"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/stores/workflowStore.ts",

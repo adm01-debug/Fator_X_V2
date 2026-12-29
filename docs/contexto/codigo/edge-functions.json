@@ -580,7 +580,6 @@
     "mod.ts"
    ],
    "chamada_pelo_front": [
-    "src/hooks/useCostEstimate.ts",
     "src/lib/llmPricing.ts",
     "src/lib/otel-genai.ts",
     "src/services/costCalculatorService.ts"
@@ -2440,9 +2439,7 @@
     "mod.ts",
     "retry.ts"
    ],
-   "chamada_pelo_front": [
-    "src/services/searchService.ts"
-   ],
+   "chamada_pelo_front": [],
    "chamada_por_edges": [
     "visual-search"
    ],

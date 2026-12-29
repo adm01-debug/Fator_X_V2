@@ -1150,7 +1150,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 111
+   "arquivos_puxados": 112
   },
   {
    "protegida": false,
@@ -1678,7 +1678,6 @@
     "product-mockup",
     "queue-worker",
     "rag-rerank",
-    "semantic-search",
     "text-to-speech",
     "validate-access",
     "visual-search",
@@ -2242,7 +2241,6 @@
     "openclaw-proxy",
     "quick-agent-test",
     "rag-rerank",
-    "semantic-search",
     "skill-classify-llm",
     "smart-model-router",
     "test-runner",
@@ -2263,7 +2261,7 @@
     "tablist",
     "user"
    ],
-   "arquivos_puxados": 162
+   "arquivos_puxados": 163
   },
   {
    "protegida": true,
@@ -4095,7 +4093,6 @@
     "rag-ingest",
     "rag-rerank",
     "rag-rerank-v2",
-    "semantic-search",
     "text-to-speech",
     "visual-search"
    ],
@@ -4113,7 +4110,7 @@
     "toolbar",
     "workspace_admin"
    ],
-   "arquivos_puxados": 64
+   "arquivos_puxados": 65
   },
   {
    "protegida": false,
@@ -6608,13 +6605,12 @@
    "tabelas": [],
    "rpcs": [],
    "edges": [
-    "semantic-search",
     "visual-search"
    ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 15
+   "arquivos_puxados": 16
   },
   {
    "protegida": true,

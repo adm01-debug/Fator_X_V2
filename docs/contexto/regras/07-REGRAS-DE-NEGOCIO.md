@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `aa76e08d8e` · branch `main` · 2026-12-29 12:00 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5ae32406b5` · branch `main` · 2026-12-29 13:07 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1610,7 +1610,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | IRPlaybookStatus | draft \| active \| archived | `src/services/irPlaybookService.ts` |
 | IRPhase | detect \| contain \| eradicate \| recover \| postmortem | `src/services/irPlaybookService.ts` |
 | IRTabletopOutcome | pass \| partial \| fail \| scheduled | `src/services/irPlaybookService.ts` |
-| DEFAULT_COLUMNS | "backlog", "doing", "review", "done" | `src/services/kanbanService.ts` |
 | DecayLevel | fresh \| review \| refresh \| archive | `src/services/knowledgeDecayService.ts` |
 | SubjectRequestType | access \| rectification \| deletion \| portability \| information \| consent_revocation \| objection | `src/services/lgpdGovernanceService.ts` |
 | SubjectRequestStatus | received \| processing \| completed \| denied \| partial | `src/services/lgpdGovernanceService.ts` |
@@ -2424,7 +2423,7 @@ _nenhum item encontrado_
   ```
 - **calculate()** — `src/hooks/useCostEstimate.ts`
   ```
-  const sysTokens = estimateTokens(debouncedSystemPrompt); const userTokens = estimateTokens(debouncedUserInput); const toolsOverhead = (input.toolsCount ?? 0) * 50; const inputTokens = sysTokens + userTokens + toolsOverhead; const outputTokens = Math.max(100, Math.floor((input.maxTokens ?? 1000) * 0.6)); const model = input.model || 'google/gemini-2.5-flash'; setResult((prev) => ({ ...prev, loading: true })); try { const { data, error } = await supabaseExternal.functions.invoke('cost-calculator', …
+  const sysTokens = estimateTokens(debouncedSystemPrompt); const userTokens = estimateTokens(debouncedUserInput); const toolsOverhead = (input.toolsCount ?? 0) * 50; const inputTokens = sysTokens + userTokens + toolsOverhead; const outputTokens = Math.max(100, Math.floor((input.maxTokens ?? 1000) * 0.6)); const model = input.model || 'google/gemini-2.5-flash'; setResult((prev) => ({ ...prev, loading: true })); try { // Só calcula (não grava nem chama LLM): repetir em falha transitória é seguro. co …
   ```
 - **shouldRefreshCurationFeed(evento: CurationRealtimeEvent, filtro: CurationFeedFilter,)** — `src/hooks/useCurationRealtime.ts`
   ```
@@ -4072,12 +4071,11 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4645 testes em 469 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4613 testes em 479 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
 | `src/test/design-improvements.test.tsx` | 80 | Round 1: Foundational Design Polish · #2 WCAG Contrast · CSS defines muted-foreground with adequate contrast values · #4 Typography Hierarchy … |
-| `src/test/llm-gateway-providers.test.ts` | 80 | normalizeOpenAIResponse · normaliza resposta completa OpenAI · resposta vazia sem choices · extrai mensagem de erro … |
 | `src/tests/automation-services.test.ts` | 80 | CronSchedulerService · parseCronExpression · deve parsear expressão a cada minuto · deve parsear expressão a cada 5 minutos … |
 | `src/tests/nexus-complete-test-suite.test.ts` | 74 | A. Exports Validation · cronSchedulerService: 10 presets + core functions · webhookTriggerService: 7 templates + HMAC + transform · retryEngineService: 6 presets + retry + circuit breaker … |
 | `src/test/template-skill-links-restore-all.test.ts` | 56 | groupRemovalsByTemplate · ignora vínculos ativos e agrupa apenas remoções · deduplica a mesma skill repetida em dias diferentes · descarta ids vazios ou só com espaços … |
@@ -4133,6 +4131,7 @@ _nenhum item encontrado_
 | `src/test/curation-pending-by-filter.test.ts` | 18 | applyCurationPendingEventByFilter — identidade preservada · devolve o MESMO objeto quando o evento é irrelevante · devolve o MESMO objeto em evento repetido (dedup por dupla) · preserva o Set dos recortes que não mudaram … |
 | `src/test/fatos-institucionais.test.ts` | 18 | fatos institucionais · substitui {value} pelo número medido e mantém o template quando não há medição · sem contagem em lote, usa a contagem real do DataHub entidade por entidade · marca indisponível com o erro medido em vez de inventar número … |
 | `src/test/guardrails-policy-contract.test.ts` | 18 | guardrails-engine — a policy salva chega ao motor · o motor lê guardrail_policies · agent_id é usado, não só declarado no schema · a decisão compara pontuação com o threshold da regra … |
+| `src/test/llm-gateway-providers.test.ts` | 18 | normalizeOpenAIResponse · normaliza a resposta completa · soma o total quando ausente e remove o bloco de raciocínio · erro sem choices chega a quem chamou … |
 | `src/test/maintenance-routines.test.tsx` | 18 | registro de rotinas · só expõe função declarada no types.ts e sem DDL · toda rotina que apaga dado está marcada · nenhum rpc repetido … |
 | `src/test/notification-engine.test.ts` | 18 | notificationEngineService — renderTemplate · replaces simple variables · replaces multiple variables · handles nested dot-notation paths … |
 | `src/test/queue-manager.test.ts` | 18 | queueManagerService — QUEUE_PRESETS · exposes 4 named presets · high_priority uses priority strategy with high concurrency · standard uses fifo with conservative defaults … |
@@ -4254,6 +4253,7 @@ _nenhum item encontrado_
 | `src/test/cofre-credencial-com-dono.test.ts` | 8 | autorização das funções do cofre · criar exige administrador de workspace · ler exige vínculo com o workspace da credencial · sobrescrever exige administrador do workspace da credencial … |
 | `src/test/curated-skills.test.ts` | 8 | curatedSkills · não possui slugs duplicados · usa slugs kebab-case prefixados com nexus- · referencia apenas departamentos da taxonomia canônica … |
 | `src/test/deep-link-sources.test.ts` | 8 | sourceIdsSync · parse vazio/nulo · filtra IDs inválidos · deduplica … |
+| `src/test/docs-fatos-g7.test.ts` | 8 | documentação x repositório · a revalidação dá veredito aos 12 achados que faltavam · o dicionário de dados explica as tabelas com RLS e sem política · páginas e services citados no mapa de funcionalidades existem … |
 | `src/test/edge-datahub-resumo-singu.test.ts` | 8 | datahub-query: resumo institucional do Singu · chama a RPC do Singu pelo nome literal (o schema-contract enxerga a chamada) · list_entities e read_config em paralelo esperam a mesma chamada ao Singu · read_config devolve o motivo da falha do Singu … |
 | `src/test/hf-config.test.ts` | 8 | getHfConfig · sem linha no workspace devolve os defaults do backend · preenche o que faltou na linha com os defaults · propaga erro de leitura em vez de fingir configuração … |
 | `src/test/i18n.test.ts` | 8 | i18n translations · has pt-BR and en-US locales · default locale is pt-BR · both locales have same keys … |
@@ -4281,7 +4281,7 @@ _nenhum item encontrado_
 | `src/test/busca-rag-e-hibernacao.test.tsx` | 7 | RAGModule busca na base real · mostra os trechos retornados pelo semantic-search · mostra vazio e erro em vez de inventar trechos · não tem mais mockResults, setTimeout nem o rótulo de simulação … |
 | `src/test/busca-vetorial-real.test.tsx` | 7 | VectorSearchResults — busca de verdade, não maquete · não renderiza nada antes de alguém buscar · busca o termo digitado e mostra o resultado que o serviço devolveu · mostra estado vazio quando a busca não acha nada … |
 | `src/test/cobertura-embedding-sem-cron.test.ts` | 7 | EmbeddingCoverageCard — nenhuma promessa de agendamento · não afirma periodicidade do backfill · os rótulos descrevem estado, não processo em curso · o toast não promete  … |
-| `src/test/context-tiers-lotes.test.ts` | 7 | loadL1 / loadL2 — fatiamento do .in() · pede mais de 200 ids em lotes separados e devolve todos os itens · loadL1 não devolve conteúdo completo (o tier L2 é que carrega) · lista vazia ou com ids repetidos não gera requisição inútil … |
+| `src/test/context-tiers-lotes.test.ts` | 7 | loadL1 / loadL2 — fatiamento do .in() · pede mais de 200 ids em lotes separados e devolve todos os itens · loadL1 lê os tiers das colunas do banco e não baixa o conteúdo · lista vazia ou com ids repetidos não gera requisição inútil … |
 | `src/test/draft-store-skills.test.ts` | 7 | draftStore — selectedSkillIds · persiste e recarrega os IDs selecionados · preserva a seleção existente quando o campo é omitido no upsert · sobrescreve com lista vazia quando explicitamente informado … |
 | `src/test/embedding-dimension-contract.test.ts` | 7 | contrato de dimensão de embeddings · o embedder declara 1536 como dimensão canônica · nenhum consumidor usa o nome de campo errado ( · os consumidores pedem exatamente a dimensão canônica … |
 | `src/test/frontmatter.test.ts` | 7 | frontmatter · returns empty state when no fence · parses scalars, booleans, numbers, null and inline lists · parses block lists … |
@@ -4325,6 +4325,7 @@ _nenhum item encontrado_
 | `src/test/consumo-llm-fora-do-gateway.test.ts` | 6 | gravação de consumo no caminho do ai-provider (etapa 126) · o módulo compartilhado expõe a gravação · %s grava o consumo da chamada paga · %s passa o workspace ao registro … |
 | `src/test/cors-sem-curinga-subdominio.test.ts` | 6 | CORS — origens · não há regex com subdomínio curinga sobre domínio compartilhado · o próprio projeto em supabase.co é a origem exata aceita · as origens de preview vêm de variável de ambiente, não do código … |
 | `src/test/cost-baseline-panel.test.tsx` | 6 | CostBaselinePanel · mostra escopo, janela e custo médio da baseline · recalcula as baselines pelo admin · esconde o recálculo de quem não é admin … |
+| `src/test/cost-estimate-debounce.test.ts` | 6 | useCostEstimate — digitação não dispara requisição por tecla · 10 caracteres digitados em 100 ms geram uma única invocação · trocar o modelo reage imediatamente (seletor, não digitação) · useCostEstimate — o preço vem só da edge … |
 | `src/test/cron-rag-embed-backfill.test.ts` | 6 | rag-embed-backfill — agendamento declarado em migration · existe exatamente uma migration que agenda o job · o job usa x-cron-secret lido de internal.cron_tokens, nao GUC inexistente · o token do job nasce no banco … |
 | `src/test/db-posture-panel.test.tsx` | 6 | DbPosturePanel · destaca as funções sem search_path como achado a revisar · view ausente é dita pelo nome, nunca como  · guard de admin aparece como acesso negado, não como ausência … |
 | `src/test/edge-erro-e-sanitizacao.test.ts` | 6 | tags em texto plano de edge · ${edge} remove tag ate estabilizar · ${edge} passa o conteudo por removerTags · whatsapp-outbound … |
@@ -4374,9 +4375,7 @@ _nenhum item encontrado_
 | `src/test/workspace-selecao.test.ts` | 6 | escolha do workspace ativo · ordena por nome, entao o padrao nao varia entre consultas · sem escolha salva, usa o primeiro da ordem estavel · respeita o workspace escolhido pelo usuario … |
 | `src/test/workspace-sem-filtro-usuario.test.ts` | 6 | serviços — ninguém mais resolve workspace por conta própria · ${caminho} não consulta workspace_members direto · o resolvedor usado é o canônico, do arquivo que 17 outros consomem · sem workspace, a escrita falha em vez de gravar nulo … |
 | `supabase/functions/_shared/alternation.test.ts` | 6 | colapsa runs consecutivos de user · mantém alternation válida intacta · remove leading assistant e trailing assistant · descarta vazios e system fica no topo … |
-| `e2e/visual.spec.ts` | 5 | Visual regression — public screens · auth page — desktop 1280x720 · auth page — mobile 375x667 · auth page — signup variant … |
-| `src/test/a2a-card-inquilino.test.ts` | 5 | a2a-server — Agent Card por workspace · não lista agente nenhum %s · lista só os agentes do workspace do membro · agent_id de outro workspace não devolve o agente … |
-| … +169 linhas — lista completa em `context.json` | | |
+| … +179 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4449,7 +4448,6 @@ _nenhum item encontrado_
 | `invoke(` | `src/hooks/useAgentWorkflows.ts` |
 | `invoke(` | `src/hooks/useAutomationRules.ts` |
 | `notify` | `src/hooks/useAutomationRules.ts` |
-| `invoke(` | `src/hooks/useCostEstimate.ts` |
 | `invoke(` | `src/hooks/useGlobalSearch.ts` |
 | `invoke(` | `src/hooks/useSlackConfig.ts` |
 | `notify_on` | `src/hooks/useSlackConfig.ts` |

@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1320,
- "arestas": 5937,
+ "nos": 1321,
+ "arestas": 5941,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -81,12 +81,12 @@
    "importado_por": 60
   },
   {
-   "arquivo": "src/components/ui/scroll-area.tsx",
+   "arquivo": "src/components/shared/QueryErrorState.tsx",
    "importado_por": 59
   },
   {
-   "arquivo": "src/components/shared/QueryErrorState.tsx",
-   "importado_por": 58
+   "arquivo": "src/components/ui/scroll-area.tsx",
+   "importado_por": 59
   },
   {
    "arquivo": "src/components/ui/switch.tsx",

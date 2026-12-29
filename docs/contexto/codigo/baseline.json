@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "aa76e08d8e0d3e5cd72d50cdb14f14348fc64091",
+  "commit": "5ae32406b5224d85550209378d967bac70a8fd24",
   "branch": "main",
-  "data_commit": "2026-12-29T11:57:26Z",
+  "data_commit": "2026-12-29T13:04:59Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "5ae3240",
+    "data": "2026-12-29",
+    "assunto": "chore(docs): lote de documentos e testes (#681, #683, #686) (#700)"
+   },
    {
     "sha": "aa76e08",
     "data": "2026-12-29",
@@ -126,18 +131,17 @@
     "sha": "91637b1",
     "data": "2026-12-25",
     "assunto": "chore: atualiza o grafo do Graphify [auto] (#651)"
-   },
-   {
-    "sha": "5289250",
-    "data": "2026-12-25",
-    "assunto": "chore(graphify): atualiza o grafo e destrava o Guards em PR de graphify-out (#647)"
    }
   ],
-  "arquivos_mudados_7d": 585,
+  "arquivos_mudados_7d": 666,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
     "mudancas": 56
+   },
+   {
+    "pasta": "src/components/super-cerebro",
+    "mudancas": 48
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -145,10 +149,6 @@
    },
    {
     "pasta": "src/components/agents",
-    "mudancas": 47
-   },
-   {
-    "pasta": "src/components/super-cerebro",
     "mudancas": 47
    },
    {
@@ -189,7 +189,7 @@
    },
    {
     "pasta": "src/components/skills",
-    "mudancas": 15
+    "mudancas": 16
    },
    {
     "pasta": "docs/migration/MATRIZ_EDGE_TABELA.md",
@@ -206,20 +206,20 @@
     "mudancas": 21
    },
    {
-    "arquivo": "package-lock.json",
-    "mudancas": 19
-   },
-   {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
     "mudancas": 18
    },
    {
-    "arquivo": "package.json",
-    "mudancas": 16
+    "arquivo": "package-lock.json",
+    "mudancas": 18
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 16
+   },
+   {
+    "arquivo": "package.json",
+    "mudancas": 15
    },
    {
     "arquivo": ".github/workflows/ci.yml",
@@ -231,7 +231,7 @@
    },
    {
     "arquivo": "scripts/automation.config.json",
-    "mudancas": 12
+    "mudancas": 13
    },
    {
     "arquivo": "supabase/functions/datahub-query/index.ts",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2598,
-  "arquivos_codigo": 1836,
-  "linhas_codigo": 394035,
+  "arquivos_total": 2614,
+  "arquivos_codigo": 1850,
+  "linhas_codigo": 394125,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,15 +328,19 @@
   "tabelas": 307,
   "migrations": 452,
   "cron_jobs": 48,
-  "testes": 516,
+  "testes": 529,
   "workflows": 16,
-  "scripts": 67,
-  "docs_md": 201
+  "scripts": 68,
+  "docs_md": 203
  },
  "por_pasta": {
   "e2e/agent-builder.spec.ts": {
    "arquivos": 1,
    "linhas": 56
+  },
+  "e2e/agent-lifecycle.spec.ts": {
+   "arquivos": 1,
+   "linhas": 69
   },
   "e2e/auth-flows.spec.ts": {
    "arquivos": 1,
@@ -346,13 +350,17 @@
    "arquivos": 1,
    "linhas": 66
   },
+  "e2e/browser-agent.spec.ts": {
+   "arquivos": 1,
+   "linhas": 77
+  },
   "e2e/critical-flows.spec.ts": {
    "arquivos": 1,
    "linhas": 56
   },
   "e2e/helpers": {
-   "arquivos": 2,
-   "linhas": 167
+   "arquivos": 3,
+   "linhas": 385
   },
   "e2e/navigation.spec.ts": {
    "arquivos": 1,
@@ -365,6 +373,10 @@
   "e2e/visual.spec.ts": {
    "arquivos": 1,
    "linhas": 64
+  },
+  "e2e/voice-agents.spec.ts": {
+   "arquivos": 1,
+   "linhas": 63
   },
   "eslint-plugins/fixtures": {
    "arquivos": 1,
@@ -419,8 +431,8 @@
    "linhas": 42
   },
   "scripts/ci": {
-   "arquivos": 55,
-   "linhas": 10590
+   "arquivos": 58,
+   "linhas": 10765
   },
   "scripts/components-orphans.d.mts": {
    "arquivos": 1,
@@ -528,7 +540,7 @@
   },
   "src/components": {
    "arquivos": 577,
-   "linhas": 112618
+   "linhas": 112645
   },
   "src/config": {
    "arquivos": 11,
@@ -544,7 +556,7 @@
   },
   "src/hooks": {
    "arquivos": 46,
-   "linhas": 4990
+   "linhas": 4994
   },
   "src/i18n": {
    "arquivos": 2,
@@ -572,15 +584,15 @@
   },
   "src/services": {
    "arquivos": 187,
-   "linhas": 38157
+   "linhas": 38145
   },
   "src/stores": {
    "arquivos": 12,
-   "linhas": 1948
+   "linhas": 1928
   },
   "src/test": {
-   "arquivos": 441,
-   "linhas": 53840
+   "arquivos": 448,
+   "linhas": 53329
   },
   "src/tests": {
    "arquivos": 2,
@@ -727,7 +739,7 @@
  ],
  "qualidade": {
   "any": 74,
-  "console_log": 180,
+  "console_log": 183,
   "ts_ignore": 0,
   "eslint_disable": 10,
   "todos": 21,

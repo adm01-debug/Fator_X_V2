@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 67,
+ "total": 68,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -189,7 +189,7 @@
   {
    "arquivo": "scripts/ci/check-edge-zod-pin.mjs",
    "descricao": "Etapa 062 do docs/qa/04-PLANO.md (achado CI-01). As edges não usam o `node_modules`: importam por URL do esm.sh. O `npm audit`",
-   "linhas": 108,
+   "linhas": 110,
    "env": [],
    "npm_scripts": [],
    "workflows": [
@@ -376,6 +376,15 @@
    "workflows": [
     "guards.yml"
    ],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/ci/unsafe-cast-ratchet.mjs",
+   "descricao": "Ratchet: o número de `as unknown as` em `src/` (fora de teste) só pode descer. O cast duplo desliga a checagem de tipos no ponto em que é usado; o gate de `no-explicit-any` não o enxerga.",
+   "linhas": 71,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
    "orfao": false
   },
   {

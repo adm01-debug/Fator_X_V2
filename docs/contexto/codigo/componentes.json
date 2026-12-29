@@ -5495,7 +5495,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 57,
+   "usado_por": 58,
    "orfao": false
   },
   {
@@ -5943,7 +5943,7 @@
     "SkillPromptSimulator"
    ],
    "export_default": null,
-   "linhas": 349,
+   "linhas": 378,
    "dominio": "components/skills",
    "hooks_locais": [],
    "tabelas": [],
@@ -6523,7 +6523,7 @@
     "AdvancedSearchPanel"
    ],
    "export_default": null,
-   "linhas": 318,
+   "linhas": 316,
    "dominio": "components/super-cerebro",
    "hooks_locais": [
     "useCerebroStore",

@@ -1640,8 +1640,9 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 1,
+   "usado_por": 3,
    "usado_por_modulos": [
+    "hooks",
     "services"
    ],
    "coberto_por_testes": 1,
@@ -1756,7 +1757,7 @@
     "hooks",
     "services"
    ],
-   "coberto_por_testes": 2,
+   "coberto_por_testes": 3,
    "orfao": false
   },
   {
@@ -4657,14 +4658,13 @@
    "camada": "services",
    "exports": [
     "DraftVersion",
-    "clearDraftVersions",
     "deleteDraftVersion",
     "getDraftVersion",
     "listDraftVersions",
     "saveDraftVersion"
    ],
    "export_default": null,
-   "linhas": 93,
+   "linhas": 87,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -5411,7 +5411,6 @@
     "SortDir",
     "applyView",
     "defaultView",
-    "discoverColumns",
     "evalRule",
     "getCell",
     "loadViews",
@@ -6089,7 +6088,7 @@
     "tieredSearch"
    ],
    "export_default": null,
-   "linhas": 126,
+   "linhas": 133,
    "tabelas": [
     "chunks"
    ],
@@ -6855,15 +6854,13 @@
    "exports": [
     "AutoSyncPhase",
     "AutoSyncStatus",
-    "E2EE_AUTOSYNC_DEFAULTS",
-    "getAutoSyncStatus",
     "startAutoSync",
     "stopAutoSync",
     "subscribeAutoSync",
     "triggerAutoSyncNow"
    ],
    "export_default": null,
-   "linhas": 255,
+   "linhas": 244,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -7586,12 +7583,10 @@
    "arquivo": "src/services/kanbanService.ts",
    "camada": "services",
    "exports": [
-    "DEFAULT_COLUMNS",
     "KanbanColumn",
     "UNSTATUSED",
     "buildColumns",
     "getGroupValue",
-    "moveNoteToColumn",
     "useKanbanColumns",
     "useMoveNote"
    ],
@@ -8375,7 +8370,6 @@
     "DiffLine",
     "NoteVersion",
     "diffAgainstCurrent",
-    "listVersions",
     "restoreVersion",
     "useRestoreVersion",
     "useVersions"
@@ -9314,12 +9308,11 @@
     "SavedTestRun",
     "deleteRun",
     "listSavedRuns",
-    "renameRun",
     "saveRun",
     "subscribeSavedRuns"
    ],
    "export_default": null,
-   "linhas": 91,
+   "linhas": 83,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -9423,11 +9416,10 @@
     "visualSearch"
    ],
    "export_default": null,
-   "linhas": 83,
+   "linhas": 89,
    "tabelas": [],
    "rpcs": [],
    "edges": [
-    "semantic-search",
     "visual-search"
    ],
    "env": [],
@@ -9443,7 +9435,7 @@
     "pages",
     "services"
    ],
-   "coberto_por_testes": 0,
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
@@ -9612,8 +9604,7 @@
    "exports": [
     "NoteSnapshot",
     "buildShareUrl",
-    "decodeSnapshot",
-    "encodeSnapshot"
+    "decodeSnapshot"
    ],
    "export_default": null,
    "linhas": 87,
@@ -9637,7 +9628,6 @@
    "arquivo": "src/services/sketchService.ts",
    "camada": "services",
    "exports": [
-    "SKETCH_EVENT",
     "SketchData",
     "SketchPoint",
     "SketchStroke",
@@ -9810,7 +9800,6 @@
     "EnrichQueueResult",
     "applyDescriptions",
     "classifyApplyError",
-    "describeSkillWithLlm",
     "fetchEnrichCandidates",
     "runDescriptionEnrichQueue",
     "toEnrichQueueError"
@@ -9900,7 +9889,6 @@
    "camada": "services",
    "exports": [
     "DepartmentSource",
-    "REVIEW_CONFIDENCE_THRESHOLD",
     "SkillLibraryOverview",
     "curationHealth",
     "fetchSkillLibraryOverview",
@@ -9960,7 +9948,6 @@
    "exports": [
     "FetchReviewsOptions",
     "MAX_DECISION_REASON",
-    "REVIEW_ERROR_LABEL",
     "ReclassificationReview",
     "ReviewErrorKind",
     "ReviewOperationError",
@@ -10003,8 +9990,6 @@
     "ReclassifyFailureKind",
     "ReclassifyOutcome",
     "applyReclassification",
-    "classifyReclassifyError",
-    "classifySkillWithLlm",
     "runLlmFallbackQueue"
    ],
    "export_default": null,
@@ -11649,7 +11634,7 @@
     "useUIStore"
    ],
    "export_default": null,
-   "linhas": 43,
+   "linhas": 23,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -11665,7 +11650,7 @@
     "components/shared",
     "stores"
    ],
-   "coberto_por_testes": 1,
+   "coberto_por_testes": 2,
    "orfao": false
   },
   {

@@ -3,11 +3,11 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1738)",
-   "SQL (457)",
-   "Markdown (201)",
-   "JavaScript (94)",
-   "JSON (35)",
+   "TypeScript (1749)",
+   "SQL (458)",
+   "Markdown (203)",
+   "JavaScript (97)",
+   "JSON (36)",
    "YAML (22)",
    "Shell (11)",
    "Python (5)"
@@ -30,8 +30,8 @@
    "react-query",
    "zustand"
   ],
-  "gerenciador_pacotes": "bun",
-  "node": null,
+  "gerenciador_pacotes": "npm",
+  "node": "22",
   "python": null,
   "deploy": [
    "vercel"
@@ -122,6 +122,7 @@
   ".github/dependabot.yml",
   ".husky/commit-msg",
   ".husky/pre-commit",
+  ".nvmrc",
   ".prettierrc",
   "ai-context.config.json",
   "components.json",
@@ -732,12 +733,12 @@
   {
    "arquivo": "ESTADO-ATUAL.md",
    "titulo": "ESTADO ATUAL DO SISTEMA — Fator X V2 / Nexus Agents Studio",
-   "linhas": 488
+   "linhas": 451
   },
   {
    "arquivo": "FUNCIONALIDADES-DO-SISTEMA.md",
    "titulo": "🚀 Nexus Agents Studio — Funcionalidades do Sistema",
-   "linhas": 712
+   "linhas": 710
   },
   {
    "arquivo": "GAP-ANALYSIS-GITHUB-TOPICS-AGENT-2026-04-05.md",
@@ -866,8 +867,8 @@
   },
   {
    "arquivo": "docs/DATA-DICTIONARY.md",
-   "titulo": "Data Dictionary (Core Tables)",
-   "linhas": 24
+   "titulo": "Data Dictionary",
+   "linhas": 1894
   },
   {
    "arquivo": "docs/EDGE-FUNCTIONS-AUDIT-2026-07-21.md",
@@ -942,7 +943,7 @@
   {
    "arquivo": "docs/FUNCIONALIDADES-SISTEMA-COMPLETO.md",
    "titulo": "🚀 Nexus Agents Studio — Análise Exaustiva de Funcionalidades",
-   "linhas": 366
+   "linhas": 365
   },
   {
    "arquivo": "docs/GAP-ANALYSIS-CLASSE-MUNDIAL-2026.md",
@@ -980,29 +981,34 @@
    "linhas": 1195
   },
   {
+   "arquivo": "docs/SECURITY-REVIEW-CALENDAR.md",
+   "titulo": "Calendário de revisão de segurança",
+   "linhas": 16
+  },
+  {
    "arquivo": "docs/SIMULACAO-CENARIOS-2026-07-22.md",
    "titulo": "Simulação de Cenários — Slack Integration (2026-07-22)",
-   "linhas": 51
+   "linhas": 54
   },
   {
    "arquivo": "docs/SIMULACAO-CENARIOS-FASE6.md",
    "titulo": "🧪 Simulação Fase 6 — 200 cenários auditados",
-   "linhas": 84
+   "linhas": 87
   },
   {
    "arquivo": "docs/SIMULACAO-CENARIOS-FASE7.md",
    "titulo": "🧪 Simulação Fase 7 — 120 cenários pós-10/10",
-   "linhas": 63
+   "linhas": 66
   },
   {
    "arquivo": "docs/SIMULACAO-SUPER-CEREBRO-2026-07-22.md",
    "titulo": "🧪 Simulação — Super Cérebro NotebookLM + Obsidian (2026-07-22)",
-   "linhas": 107
+   "linhas": 110
   },
   {
    "arquivo": "docs/SIMULACAO-SUPER-CEREBRO-V1.5-2026-07-22.md",
    "titulo": "Simulação — Super Cérebro v1.5.0",
-   "linhas": 102
+   "linhas": 105
   },
   {
    "arquivo": "docs/SKILLS-10-10-2026-07-23.md",
@@ -1020,9 +1026,19 @@
    "linhas": 54
   },
   {
+   "arquivo": "docs/TROUBLESHOOTING.md",
+   "titulo": "Solução de problemas",
+   "linhas": 19
+  },
+  {
    "arquivo": "docs/TYPOGRAPHY-MIGRATION-REPORT.md",
    "titulo": "Relatório da Migração de Tipografia — Fator X",
    "linhas": 79
+  },
+  {
+   "arquivo": "docs/auditoria-src-lib.md",
+   "titulo": "Auditoria de `src/lib` (consumo, testes e varredura de riscos)",
+   "linhas": 152
   },
   {
    "arquivo": "docs/prod-readiness.md",
@@ -1085,10 +1101,6 @@
   },
   {
    "pasta": "docs/banco",
-   "arquivos_md": 1
-  },
-  {
-   "pasta": "docs/garimpo",
    "arquivos_md": 1
   }
  ],
@@ -1293,7 +1305,7 @@
   "hosts_externos": [
    {
     "host": "router.huggingface.co",
-    "arquivos": 17
+    "arquivos": 16
    },
    {
     "host": "exemplo.com",
@@ -1340,10 +1352,6 @@
     "arquivos": 3
    },
    {
-    "host": "generativelanguage.googleapis.com",
-    "arquivos": 3
-   },
-   {
     "host": "slack.com",
     "arquivos": 3
    },
@@ -1354,10 +1362,6 @@
    {
     "host": "x.test",
     "arquivos": 3
-   },
-   {
-    "host": "ai.gateway.lovable.dev",
-    "arquivos": 2
    },
    {
     "host": "api.cohere.ai",
@@ -1384,7 +1388,15 @@
     "arquivos": 2
    },
    {
+    "host": "exemplo.invalid",
+    "arquivos": 2
+   },
+   {
     "host": "fator-x-v2.vercel.app",
+    "arquivos": 2
+   },
+   {
+    "host": "generativelanguage.googleapis.com",
     "arquivos": 2
    },
    {
@@ -1422,6 +1434,10 @@
    {
     "host": "superagent-lab.lovable.app",
     "arquivos": 2
+   },
+   {
+    "host": "ai.gateway.lovable.dev",
+    "arquivos": 1
    },
    {
     "host": "api.duckduckgo.com",
@@ -1493,10 +1509,6 @@
    },
    {
     "host": "duckduckgo.com",
-    "arquivos": 1
-   },
-   {
-    "host": "exemplo.invalid",
     "arquivos": 1
    },
    {
@@ -1728,15 +1740,15 @@
    },
    {
     "papel": "assistant",
-    "ocorrencias": 15
+    "ocorrencias": 14
+   },
+   {
+    "papel": "admin",
+    "ocorrencias": 11
    },
    {
     "papel": "group",
     "ocorrencias": 11
-   },
-   {
-    "papel": "admin",
-    "ocorrencias": 10
    },
    {
     "papel": "radio",
@@ -1784,6 +1796,10 @@
    },
    {
     "papel": "anon",
+    "ocorrencias": 2
+   },
+   {
+    "papel": "authenticated",
     "ocorrencias": 2
    },
    {
@@ -1835,10 +1851,6 @@
     "ocorrencias": 1
    },
    {
-    "papel": "authenticated",
-    "ocorrencias": 1
-   },
-   {
     "papel": "banner",
     "ocorrencias": 1
    },
@@ -1883,15 +1895,15 @@
     "ocorrencias": 1
    },
    {
+    "papel": "root",
+    "ocorrencias": 1
+   },
+   {
     "papel": "sales",
     "ocorrencias": 1
    },
    {
     "papel": "separator",
-    "ocorrencias": 1
-   },
-   {
-    "papel": "string",
     "ocorrencias": 1
    },
    {
@@ -1908,10 +1920,6 @@
    },
    {
     "papel": "switch",
-    "ocorrencias": 1
-   },
-   {
-    "papel": "tool",
     "ocorrencias": 1
    },
    {

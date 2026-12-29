@@ -5,25 +5,25 @@
   "vitest",
   "playwright"
  ],
- "total": 516,
+ "total": 529,
  "por_tipo": {
   "contrato": 5,
-  "e2e": 10,
+  "e2e": 14,
   "pytest": 2,
-  "unit": 499
+  "unit": 508
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 452
+   "arquivos": 459
   },
   {
    "padrao": "outro",
-   "arquivos": 43
+   "arquivos": 45
   },
   {
    "padrao": "e2e/",
-   "arquivos": 9
+   "arquivos": 13
   },
   {
    "padrao": "co-localizado (__tests__)",
@@ -45,6 +45,15 @@
    "casos": 5
   },
   {
+   "arquivo": "e2e/agent-lifecycle.spec.ts",
+   "tipo": "e2e",
+   "linhas": 69,
+   "testa": [
+    "playwright-fixture.ts"
+   ],
+   "casos": 2
+  },
+  {
    "arquivo": "e2e/auth-flows.spec.ts",
    "tipo": "e2e",
    "linhas": 114,
@@ -61,6 +70,15 @@
     "playwright-fixture.ts"
    ],
    "casos": 8
+  },
+  {
+   "arquivo": "e2e/browser-agent.spec.ts",
+   "tipo": "e2e",
+   "linhas": 77,
+   "testa": [
+    "playwright-fixture.ts"
+   ],
+   "casos": 2
   },
   {
    "arquivo": "e2e/critical-flows.spec.ts",
@@ -82,6 +100,13 @@
    "arquivo": "e2e/helpers/auth-fixtures.ts",
    "tipo": "e2e",
    "linhas": 94,
+   "testa": [],
+   "casos": 0
+  },
+  {
+   "arquivo": "e2e/helpers/backend-simulado.ts",
+   "tipo": "e2e",
+   "linhas": 218,
    "testa": [],
    "casos": 0
   },
@@ -111,6 +136,15 @@
     "playwright-fixture.ts"
    ],
    "casos": 4
+  },
+  {
+   "arquivo": "e2e/voice-agents.spec.ts",
+   "tipo": "e2e",
+   "linhas": 63,
+   "testa": [
+    "playwright-fixture.ts"
+   ],
+   "casos": 2
   },
   {
    "arquivo": "eslint-plugins/fixtures/nexus-design-eslint-cases.ts",
@@ -225,11 +259,11 @@
   {
    "arquivo": "scripts/ci/check-edge-zod-pin.unit.mjs",
    "tipo": "unit",
-   "linhas": 36,
+   "linhas": 66,
    "testa": [
     "scripts/ci/check-edge-zod-pin.mjs"
    ],
-   "casos": 5
+   "casos": 6
   },
   {
    "arquivo": "scripts/ci/check-env-vars.unit.mjs",
@@ -371,6 +405,13 @@
    "casos": 6
   },
   {
+   "arquivo": "scripts/ci/node-version.unit.mjs",
+   "tipo": "unit",
+   "linhas": 20,
+   "testa": [],
+   "casos": 1
+  },
+  {
    "arquivo": "scripts/ci/rbac-permissoes-etapa-122.unit.mjs",
    "tipo": "unit",
    "linhas": 115,
@@ -392,6 +433,13 @@
    "linhas": 148,
    "testa": [],
    "casos": 10
+  },
+  {
+   "arquivo": "scripts/ci/unsafe-cast-ratchet.unit.mjs",
+   "tipo": "unit",
+   "linhas": 52,
+   "testa": [],
+   "casos": 4
   },
   {
    "arquivo": "scripts/edge-deploy/manifest.unit.mjs",
@@ -1069,6 +1117,15 @@
    "casos": 7
   },
   {
+   "arquivo": "src/test/busca-avancada-sem-roubar-foco.test.tsx",
+   "tipo": "unit",
+   "linhas": 26,
+   "testa": [
+    "src/components/super-cerebro/notebook/AdvancedSearchPanel.tsx"
+   ],
+   "casos": 1
+  },
+  {
    "arquivo": "src/test/busca-rag-e-hibernacao.test.tsx",
    "tipo": "unit",
    "linhas": 133,
@@ -1083,6 +1140,15 @@
    "linhas": 132,
    "testa": [],
    "casos": 3
+  },
+  {
+   "arquivo": "src/test/busca-semantica-retry.test.ts",
+   "tipo": "unit",
+   "linhas": 34,
+   "testa": [
+    "src/services/searchService.ts"
+   ],
+   "casos": 2
   },
   {
    "arquivo": "src/test/busca-vetorial-real.test.tsx",
@@ -1269,7 +1335,7 @@
   {
    "arquivo": "src/test/context-tiers-lotes.test.ts",
    "tipo": "unit",
-   "linhas": 138,
+   "linhas": 147,
    "testa": [
     "src/services/contextTiersService.ts",
     "src/services/temporalKnowledgeService.ts"
@@ -1348,11 +1414,12 @@
   {
    "arquivo": "src/test/cost-estimate-debounce.test.ts",
    "tipo": "unit",
-   "linhas": 76,
+   "linhas": 118,
    "testa": [
-    "src/hooks/useCostEstimate.ts"
+    "src/hooks/useCostEstimate.ts",
+    "src/lib/llmPricing.ts"
    ],
-   "casos": 2
+   "casos": 4
   },
   {
    "arquivo": "src/test/creator-payouts-pagina.test.tsx",
@@ -1627,6 +1694,13 @@
    "linhas": 223,
    "testa": [],
    "casos": 8
+  },
+  {
+   "arquivo": "src/test/docs-fatos-g7.test.ts",
+   "tipo": "unit",
+   "linhas": 76,
+   "testa": [],
+   "casos": 7
   },
   {
    "arquivo": "src/test/document-ingestion-service.test.ts",
@@ -2282,9 +2356,9 @@
   {
    "arquivo": "src/test/llm-gateway-providers.test.ts",
    "tipo": "unit",
-   "linhas": 1012,
+   "linhas": 204,
    "testa": [],
-   "casos": 130
+   "casos": 13
   },
   {
    "arquivo": "src/test/llm-gateway-service.test.ts",
@@ -2312,6 +2386,13 @@
     "src/components/super-cerebro/notebook/LocalGraphView.tsx"
    ],
    "casos": 5
+  },
+  {
+   "arquivo": "src/test/lockfile-unico.test.ts",
+   "tipo": "unit",
+   "linhas": 19,
+   "testa": [],
+   "casos": 1
   },
   {
    "arquivo": "src/test/logs-ingestao-reais.test.tsx",
@@ -3316,6 +3397,13 @@
    "casos": 4
   },
   {
+   "arquivo": "src/test/services-exports-mortos.test.ts",
+   "tipo": "unit",
+   "linhas": 34,
+   "testa": [],
+   "casos": 1
+  },
+  {
    "arquivo": "src/test/services.test.ts",
    "tipo": "unit",
    "linhas": 226,
@@ -3690,6 +3778,15 @@
     "src/lib/skills/promptSimulation.ts"
    ],
    "casos": 14
+  },
+  {
+   "arquivo": "src/test/skill-prompt-simulator-erro.test.tsx",
+   "tipo": "unit",
+   "linhas": 44,
+   "testa": [
+    "src/components/skills/SkillPromptSimulator.tsx"
+   ],
+   "casos": 2
   },
   {
    "arquivo": "src/test/skill-reclassification-review.test.ts",
@@ -4164,6 +4261,15 @@
     "src/lib/tracing.ts"
    ],
    "casos": 16
+  },
+  {
+   "arquivo": "src/test/ui-store-preferencias.test.ts",
+   "tipo": "unit",
+   "linhas": 13,
+   "testa": [
+    "src/stores/uiStore.ts"
+   ],
+   "casos": 1
   },
   {
    "arquivo": "src/test/upload-sem-upsert.test.ts",
@@ -4658,7 +4764,7 @@
  "sql": [],
  "cobertura_por_arquivo": {
   "eslint-plugins/nexus-design.js": 1,
-  "playwright-fixture.ts": 7,
+  "playwright-fixture.ts": 10,
   "scripts/automation.mjs": 1,
   "scripts/ci/adr006-ratchet.mjs": 1,
   "scripts/ci/audit-gate.mjs": 1,
@@ -4758,11 +4864,13 @@
   "src/components/shared/StatusBadge.tsx": 2,
   "src/components/shared/StreamingChat.tsx": 1,
   "src/components/shared/WorkspaceSwitcher.tsx": 1,
+  "src/components/skills/SkillPromptSimulator.tsx": 1,
   "src/components/slack/SlackOnboardingWizard.tsx": 1,
   "src/components/slo/SloHourlySeriesPanel.tsx": 1,
   "src/components/slo/SloToolFailuresPanel.tsx": 1,
   "src/components/super-cerebro/AutoFactsTab.tsx": 1,
   "src/components/super-cerebro/KnowledgeHealthTab.tsx": 1,
+  "src/components/super-cerebro/notebook/AdvancedSearchPanel.tsx": 1,
   "src/components/super-cerebro/notebook/LocalGraphView.tsx": 1,
   "src/components/ui/alert.tsx": 1,
   "src/components/ui/badge.tsx": 1,
@@ -4821,7 +4929,7 @@
   "src/lib/invokeWithRetry.ts": 1,
   "src/lib/llm-price-table.generated.ts": 2,
   "src/lib/llmModel.ts": 1,
-  "src/lib/llmPricing.ts": 2,
+  "src/lib/llmPricing.ts": 3,
   "src/lib/logger.ts": 1,
   "src/lib/mcp/mcpClient.ts": 1,
   "src/lib/mcp/mcpRegistry.ts": 1,
@@ -4980,6 +5088,7 @@
   "src/services/retryEngineService.ts": 3,
   "src/services/riskService.ts": 1,
   "src/services/sbomService.ts": 1,
+  "src/services/searchService.ts": 1,
   "src/services/securityService.ts": 3,
   "src/services/skillDemandService.ts": 1,
   "src/services/skillDepartmentClassifier.ts": 4,
@@ -5006,7 +5115,7 @@
   "src/services/workspaceContextService.ts": 1,
   "src/stores/agentBuilderStore.ts": 6,
   "src/stores/oracleStore.ts": 2,
-  "src/stores/uiStore.ts": 1,
+  "src/stores/uiStore.ts": 2,
   "src/stores/workflowStore.ts": 1,
   "src/types/agentTypes.ts": 4,
   "src/types/cerebroCitations.ts": 1,
@@ -5343,7 +5452,6 @@
    "src/services/restorePresetsService.ts",
    "src/services/savedTestRunsStore.ts",
    "src/services/schemaDictionaryService.ts",
-   "src/services/searchService.ts",
    "src/services/secretsRotationService.ts",
    "src/services/settingsService.ts",
    "src/services/shareService.ts",

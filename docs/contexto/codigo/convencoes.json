@@ -21,19 +21,19 @@
    "src/stores (12)"
   ],
   "testes": [
-   "co-localizado (*.test) (452)",
-   "outro (43)",
-   "e2e/ (9)"
+   "co-localizado (*.test) (459)",
+   "outro (45)",
+   "e2e/ (13)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
   "scripts": [
-   "scripts/ci (25)",
+   "scripts/ci (26)",
    "scripts/inventario (4)",
    "scripts/maintenance (4)"
   ],
   "docs": [
-   "docs (44)",
+   "docs (47)",
    "(raiz) (24)",
    ".github (2)"
   ]
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "chore(docs): lote de documentos e testes (#681, #683, #686) (#700)",
    "chore: lote com prévia da Vercel, limite do Vitest e prova ao vivo (#674, #678, #682, #688) (#699)",
    "ci: publicação de funções termina em vez de ser cortada pela entrada seguinte (#691)",
    "fix(edge): resgata 5 correcoes de seguranca presas em 2 branches orfas (#701)",
-   "fix(seguranca): painel de alertas ouve o schema public e limita a listagem (#703)",
-   "fix(workflow-engine): resgata motor de workflows que nao executava (#702)"
+   "fix(seguranca): painel de alertas ouve o schema public e limita a listagem (#703)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

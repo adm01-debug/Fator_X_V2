@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "aa76e08d8e0d3e5cd72d50cdb14f14348fc64091",
+  "sha": "5ae32406b5224d85550209378d967bac70a8fd24",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-29 12:00 UTC",
-  "files_total": 2606,
-  "code_files": 2292,
-  "code_lines": 447218
+  "generated_at": "2026-12-29 13:07 UTC",
+  "files_total": 2623,
+  "code_files": 2307,
+  "code_lines": 447350
  },
  "version": "1.3.2",
- "facts_hash": "801506ad021bf232",
+ "facts_hash": "e05f5d957f6e27f2",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -284,12 +284,12 @@
     ]
    }
   ],
-  "package_manager": "bun",
+  "package_manager": "npm",
   "languages": {
-   ".ts": 935,
-   ".tsx": 801,
-   ".sql": 457,
-   ".mjs": 87,
+   ".ts": 944,
+   ".tsx": 803,
+   ".sql": 458,
+   ".mjs": 90,
    ".js": 5,
    ".py": 5,
    ".cjs": 2
@@ -61489,7 +61489,7 @@
      "log_audit_entry",
      "record_auth_attempt"
     ],
-    "deps_count": 55
+    "deps_count": 56
    },
    {
     "path": "",
@@ -63016,7 +63016,6 @@
      "rag-embed-v2",
      "rag-rerank",
      "rag-rerank-v2",
-     "semantic-search",
      "visual-search"
     ],
     "rpc_transitive": [
@@ -63028,7 +63027,7 @@
      "record_auth_attempt",
      "set_role_permission"
     ],
-    "deps_count": 61
+    "deps_count": 62
    },
    {
     "path": "",
@@ -63828,11 +63827,10 @@
     "component": "SearchPage",
     "tables_transitive": [],
     "invokes_transitive": [
-     "semantic-search",
      "visual-search"
     ],
     "rpc_transitive": [],
-    "deps_count": 13
+    "deps_count": 14
    },
    {
     "path": "",
@@ -69600,38 +69598,59 @@
    ]
   },
   {
+   "module": "docs",
+   "files": 1,
+   "lines": 42,
+   "tables": [],
+   "exports": [],
+   "docs": [],
+   "deps": [],
+   "imports_modules": [],
+   "file_list": [
+    "docs/db/voltas/_MODELO.sql"
+   ]
+  },
+  {
    "module": "e2e",
-   "files": 9,
-   "lines": 675,
+   "files": 13,
+   "lines": 1102,
    "tables": [],
    "exports": [
     "a11y.ts: A11yOptions, expectNoA11yViolations",
-    "auth-fixtures.ts: AUTH_E2E_ENABLED, AUTH_E2E_SKIP_REASON, E2EUser, createE2EUser, deleteE2EUser, loginViaUI"
+    "auth-fixtures.ts: AUTH_E2E_ENABLED, AUTH_E2E_SKIP_REASON, E2EUser, createE2EUser, deleteE2EUser, loginViaUI",
+    "backend-simulado.ts: Linha, ChamadaDeFuncao, BackendSimulado, USUARIO_ID, WORKSPACE_ID, SEM_SUPABASE_NO_BUILD"
    ],
    "docs": [
+    "agent-lifecycle.spec.ts: Ciclo de vida do agente pela tela: criar, listar, arquivar.",
     "auth-flows.spec.ts: ═══════════════════════════════════════════════════════════════ Auth E2E Flows — Real login/logout/protected-route coverage ═══════════════════════════════════════════════════════════════ Uses synthetic users created via service role. Self-skips when SUPABASE_SERVICE_ROLE_KEY is not configured (loca …",
+    "browser-agent.spec.ts: Agente de navegador pela tela: executar, rever o resultado e excluir a sessão.",
     "visual.spec.ts: ═══════════════════════════════════════════════════════════════ Visual regression baseline — pixel-diff guard ═══════════════════════════════════════════════════════════════ Captures screenshots of public/critical screens and compares against committed baselines in e2e/__screenshots__/. Update basel …",
-    "a11y.ts: ═══════════════════════════════════════════════════════════════ Runtime A11y assertions via axe-core ═══════════════════════════════════════════════════════════════ Complementa Lighthouse (estático) com varredura dinâmica do DOM renderizado. Falha em violations `serious`/`critical`; loga `moderate`/ …",
-    "auth-fixtures.ts: ═══════════════════════════════════════════════════════════════ Playwright Auth E2E — Synthetic User Fixtures ═══════════════════════════════════════════════════════════════ Opt-in via SUPABASE_SERVICE_ROLE_KEY env var. When absent, tests that depend on real auth self-skip with a clear message so CI …"
+    "voice-agents.spec.ts: Sessão de voz pela tela: abrir o microfone, encerrar, ver no histórico e excluir.",
+    "a11y.ts: ═══════════════════════════════════════════════════════════════ Runtime A11y assertions via axe-core ═══════════════════════════════════════════════════════════════ Complementa Lighthouse (estático) com varredura dinâmica do DOM renderizado. Falha em violations `serious`/`critical`; loga `moderate`/ …"
    ],
    "deps": [
     "@axe-core/playwright",
     "@playwright/test",
-    "@supabase/supabase-js"
+    "@supabase/supabase-js",
+    "node:crypto"
    ],
    "imports_modules": [
     "(raiz)"
    ],
    "file_list": [
     "e2e/agent-builder.spec.ts",
+    "e2e/agent-lifecycle.spec.ts",
     "e2e/auth-flows.spec.ts",
     "e2e/auth.spec.ts",
+    "e2e/browser-agent.spec.ts",
     "e2e/critical-flows.spec.ts",
     "e2e/navigation.spec.ts",
     "e2e/security.spec.ts",
     "e2e/visual.spec.ts",
+    "e2e/voice-agents.spec.ts",
     "e2e/helpers/a11y.ts",
-    "e2e/helpers/auth-fixtures.ts"
+    "e2e/helpers/auth-fixtures.ts",
+    "e2e/helpers/backend-simulado.ts"
    ]
   },
   {
@@ -69669,8 +69688,8 @@
   },
   {
    "module": "scripts",
-   "files": 100,
-   "lines": 27982,
+   "files": 103,
+   "lines": 28157,
    "tables": [
     "a",
     "agents",
@@ -69733,13 +69752,13 @@
     "math-random-ratchet.mjs: ALLOWED_FILES, listSourceFiles, stripComments, countInContent, scanAll, runRatchet",
     "typecheck-ratchet.mjs: createBaseline, compareBaseline, assertUsableCompilerResult, main",
     "unbounded-select-ratchet.mjs: loadTs, chainCalls, countUnbounded, collect, runRatchet",
+    "unsafe-cast-ratchet.mjs: contar, main",
     "generate-manifest.mjs: runGenerateManifest",
     "manifest-lib.mjs: MANIFEST_SCHEMA_VERSION, buildDeploymentManifest, serializeManifest, verifyManifestDigest, parseRemoteFunctions, buildDeploymentAttestation",
     "gerar-banco.mjs: PROJETO_OFICIAL, LIMIARES, PARECE_CREDENCIAL, extrairInventario, contarUsoNoCodigo, LEDGER_TOLERANCIA",
     "mudou-conteudo.mjs: PADRAO, semCarimbos, mudou",
     "seguranca-processo.mjs: RAIZ_REPO, RAIZES_PERMITIDAS, resolverExecutavel, estaDentro, resolverCaminhoPermitido",
-    "lib.mjs: MaintenanceError, fail, digest, exists, safeEnv, stopChildren",
-    "run.mjs: parseArgs, networkPrefix, allowedSourceFiles, prettierCandidates, main"
+    "lib.mjs: MaintenanceError, fail, digest, exists, safeEnv, stopChildren"
    ],
    "docs": [
     "automation.mjs: !/usr/bin/env node",
@@ -69868,11 +69887,11 @@
     "scripts/ci/lint-ratchet.unit.mjs",
     "scripts/ci/math-random-ratchet.mjs",
     "scripts/ci/math-random-ratchet.unit.mjs",
+    "scripts/ci/node-version.unit.mjs",
     "scripts/ci/rbac-permissoes-etapa-122.unit.mjs",
     "scripts/ci/typecheck-ratchet.mjs",
     "scripts/ci/typecheck-ratchet.unit.mjs",
-    "scripts/ci/unbounded-select-ratchet.mjs",
-    "scripts/ci/unbounded-select-ratchet.unit.mjs"
+    "scripts/ci/unbounded-select-ratchet.mjs"
    ]
   },
   {
@@ -69917,7 +69936,7 @@
   {
    "module": "src/components",
    "files": 577,
-   "lines": 112618,
+   "lines": 112645,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -70213,7 +70232,7 @@
   {
    "module": "src/hooks",
    "files": 46,
-   "lines": 4990,
+   "lines": 4994,
    "tables": [
     "agent_eval_datasets",
     "agent_eval_results",
@@ -70776,7 +70795,7 @@
   {
    "module": "src/services",
    "files": 187,
-   "lines": 38157,
+   "lines": 38145,
    "tables": [
     "access_blocked_log",
     "agent_daily_metrics",
@@ -70974,7 +70993,7 @@
     "agentCardService.ts: AgentSkill, AgentProvider, AgentCapabilities, AgentAuthentication, AgentCard, generateAgentCard",
     "agentDailyMetricsService.ts: AgentDailyMetric, AgentDailyMetricWithName, FetchDailyMetricsOptions, fetchAgentDailyMetrics",
     "agentDayDetailsService.ts: DayTrace, ModelBreakdown, ToolBreakdown, DayTotals, AgentDayDetails, getAgentDayDetails",
-    "agentDraftVersionsService.ts: DraftVersion, listDraftVersions, saveDraftVersion, deleteDraftVersion, clearDraftVersions, getDraftVersion",
+    "agentDraftVersionsService.ts: DraftVersion, listDraftVersions, saveDraftVersion, deleteDraftVersion, getDraftVersion",
     "agentEvolutionService.ts: AgentSkill, EvolutionReport, TRACES_WINDOW_CAP, getSkillbook, learnSkill, updateSkillOutcome",
     "agentGraphService.ts: GraphNode, GraphEdge, AgentGraph, GraphExecution, agentGraphService",
     "agentHandoffService.ts: toRecord, toRecords, initiateHandoff, acceptHandoff, completeHandoff, rejectHandoff",
@@ -71118,7 +71137,7 @@
   {
    "module": "src/stores",
    "files": 12,
-   "lines": 1948,
+   "lines": 1928,
    "tables": [
     "agent_versions",
     "agents",
@@ -71144,7 +71163,7 @@
     "cerebroStore.ts: Nexus Agents Studio — Super Cérebro Store (Zustand) State for Knowledge Graph, notebooks (collections), queries, health.",
     "datahubStore.ts: Nexus Agents Studio — DataHub Store (Zustand) State for cross-database queries, connections, entity browser.",
     "notificationStore.ts: Nexus Agents Studio — Notification Store (Zustand) In-app notifications with priority and read state.",
-    "uiStore.ts: Nexus Agents Studio — UI Store (Zustand) Global UI state: sidebar, modals, preferences.",
+    "uiStore.ts: Nexus Agents Studio — UI Store (Zustand) Preferências de interface gravadas no navegador.",
     "workflowStore.ts: Nexus Agents Studio — Workflow Store (Zustand) Manages React Flow state: nodes, edges, selection, execution."
    ],
    "deps": [
@@ -71174,8 +71193,8 @@
   },
   {
    "module": "src/test",
-   "files": 441,
-   "lines": 53840,
+   "files": 448,
+   "lines": 53329,
    "tables": [
     "chunks",
     "documents",
@@ -71297,8 +71316,10 @@
     "src/test/batch-processor.test.ts",
     "src/test/billing-service.test.ts",
     "src/test/browser-sessions-service.test.ts",
+    "src/test/busca-avancada-sem-roubar-foco.test.tsx",
     "src/test/busca-rag-e-hibernacao.test.tsx",
     "src/test/busca-score-link.test.ts",
+    "src/test/busca-semantica-retry.test.ts",
     "src/test/busca-vetorial-real.test.tsx",
     "src/test/calibration-csv-export.test.ts",
     "src/test/calibration-governance.test.ts",
@@ -71320,9 +71341,7 @@
     "src/test/connector-registry.test.ts",
     "src/test/consent-service.test.ts",
     "src/test/consumo-llm-fora-do-gateway.test.ts",
-    "src/test/context-tiers-lotes.test.ts",
-    "src/test/context-tiers.test.ts",
-    "src/test/cors-dev-em-producao-contrato.test.ts"
+    "src/test/context-tiers-lotes.test.ts"
    ]
   },
   {
@@ -76425,6 +76444,7 @@
    ],
    "VITE_SUPABASE_PUBLISHABLE_KEY": [
     "e2e/helpers/auth-fixtures.ts",
+    "e2e/helpers/backend-simulado.ts",
     "scripts/ci/check-supabase-url-import-meta.unit.mjs",
     "scripts/maintenance/maintenance.unit.mjs",
     "src/components/agent-builder/ConversationalBuilder.tsx",
@@ -76450,6 +76470,7 @@
    ],
    "VITE_SUPABASE_URL": [
     "e2e/helpers/auth-fixtures.ts",
+    "e2e/helpers/backend-simulado.ts",
     "scripts/ai-context/gerar.unit.mjs",
     "scripts/ci/check-env-vars.unit.mjs",
     "scripts/ci/check-supabase-url-import-meta.mjs",
@@ -76980,7 +77001,6 @@
     "src/services/codeInterpreterService.ts"
    ],
    "cost-calculator": [
-    "src/hooks/useCostEstimate.ts",
     "src/lib/llmPricing.ts",
     "src/lib/otel-genai.ts",
     "src/services/costCalculatorService.ts"
@@ -77148,9 +77168,6 @@
    ],
    "sbom-scanner": [
     "src/services/sbomService.ts"
-   ],
-   "semantic-search": [
-    "src/services/searchService.ts"
    ],
    "send-email": [
     "scripts/ai-context/gerar.unit.mjs"
@@ -80081,11 +80098,6 @@
     "file": "src/services/irPlaybookService.ts",
     "name": "IRTabletopOutcome",
     "values": "pass | partial | fail | scheduled"
-   },
-   {
-    "file": "src/services/kanbanService.ts",
-    "name": "DEFAULT_COLUMNS",
-    "values": "\"backlog\", \"doing\", \"review\", \"done\""
    },
    {
     "file": "src/services/knowledgeDecayService.ts",
@@ -115126,7 +115138,7 @@
     "file": "src/hooks/useCostEstimate.ts",
     "name": "calculate",
     "params": "",
-    "body": "const sysTokens = estimateTokens(debouncedSystemPrompt); const userTokens = estimateTokens(debouncedUserInput); const toolsOverhead = (input.toolsCount ?? 0) * 50; const inputTokens = sysTokens + userTokens + toolsOverhead; const outputTokens = Math.max(100, Math.floor((input.maxTokens ?? 1000) * 0.6)); const model = input.model || 'google/gemini-2.5-flash'; setResult((prev) => ({ ...prev, loading: true })); try { const { data, error } = await supabaseExternal.functions.invoke('cost-calculator', …"
+    "body": "const sysTokens = estimateTokens(debouncedSystemPrompt); const userTokens = estimateTokens(debouncedUserInput); const toolsOverhead = (input.toolsCount ?? 0) * 50; const inputTokens = sysTokens + userTokens + toolsOverhead; const outputTokens = Math.max(100, Math.floor((input.maxTokens ?? 1000) * 0.6)); const model = input.model || 'google/gemini-2.5-flash'; setResult((prev) => ({ ...prev, loading: true })); try { // Só calcula (não grava nem chama LLM): repetir em falha transitória é seguro. co …"
    },
    {
     "file": "src/hooks/useCurationRealtime.ts",
@@ -117483,6 +117495,14 @@
     "name": "redirects unauthenticated users"
    },
    {
+    "file": "e2e/agent-lifecycle.spec.ts",
+    "name": "Ciclo de vida do agente"
+   },
+   {
+    "file": "e2e/agent-lifecycle.spec.ts",
+    "name": "cria pelo assistente, aparece na lista e é arquivado"
+   },
+   {
     "file": "e2e/auth-flows.spec.ts",
     "name": "Auth Flows (synthetic user)"
    },
@@ -117541,6 +117561,14 @@
    {
     "file": "e2e/auth.spec.ts",
     "name": "password visibility toggle works"
+   },
+   {
+    "file": "e2e/browser-agent.spec.ts",
+    "name": "Agente de navegador"
+   },
+   {
+    "file": "e2e/browser-agent.spec.ts",
+    "name": "executa um objetivo, mostra o resultado no replay e exclui"
    },
    {
     "file": "e2e/critical-flows.spec.ts",
@@ -117681,6 +117709,14 @@
    {
     "file": "e2e/visual.spec.ts",
     "name": "protected route redirects to /auth"
+   },
+   {
+    "file": "e2e/voice-agents.spec.ts",
+    "name": "Agente de voz"
+   },
+   {
+    "file": "e2e/voice-agents.spec.ts",
+    "name": "inicia, encerra e exclui uma sessão"
    },
    {
     "file": "src/security.test.ts",
@@ -119959,6 +119995,14 @@
     "name": "deleteSession throws when supabase errors"
    },
    {
+    "file": "src/test/busca-avancada-sem-roubar-foco.test.tsx",
+    "name": "AdvancedSearchPanel — foco ao montar"
+   },
+   {
+    "file": "src/test/busca-avancada-sem-roubar-foco.test.tsx",
+    "name": "não tira o foco de quem está navegando pelas abas"
+   },
+   {
     "file": "src/test/busca-rag-e-hibernacao.test.tsx",
     "name": "RAGModule busca na base real"
    },
@@ -120005,6 +120049,18 @@
    {
     "file": "src/test/busca-score-link.test.ts",
     "name": "a mesma busca de outro usuário não recebe os trechos guardados do primeiro"
+   },
+   {
+    "file": "src/test/busca-semantica-retry.test.ts",
+    "name": "semanticSearch — falha transitória"
+   },
+   {
+    "file": "src/test/busca-semantica-retry.test.ts",
+    "name": "repete após 503 e devolve o resultado"
+   },
+   {
+    "file": "src/test/busca-semantica-retry.test.ts",
+    "name": "erro que não é transitório sobe na primeira tentativa"
    },
    {
     "file": "src/test/busca-vetorial-real.test.tsx",
@@ -120696,7 +120752,7 @@
    },
    {
     "file": "src/test/context-tiers-lotes.test.ts",
-    "name": "loadL1 não devolve conteúdo completo (o tier L2 é que carrega)"
+    "name": "loadL1 lê os tiers das colunas do banco e não baixa o conteúdo"
    },
    {
     "file": "src/test/context-tiers-lotes.test.ts",
@@ -120953,6 +121009,18 @@
    {
     "file": "src/test/cost-estimate-debounce.test.ts",
     "name": "trocar o modelo reage imediatamente (seletor, não digitação)"
+   },
+   {
+    "file": "src/test/cost-estimate-debounce.test.ts",
+    "name": "useCostEstimate — o preço vem só da edge"
+   },
+   {
+    "file": "src/test/cost-estimate-debounce.test.ts",
+    "name": "edge fora do ar: custo desconhecido, mesmo com o modelo no catálogo local"
+   },
+   {
+    "file": "src/test/cost-estimate-debounce.test.ts",
+    "name": "falha transitória (503 no cold start) é repetida e o custo chega"
    },
    {
     "file": "src/test/creator-payouts-pagina.test.tsx",
@@ -122957,6 +123025,38 @@
    {
     "file": "src/test/doc-parse-dono.test.ts",
     "name": "não troca o dono de documento que já tem um"
+   },
+   {
+    "file": "src/test/docs-fatos-g7.test.ts",
+    "name": "documentação x repositório"
+   },
+   {
+    "file": "src/test/docs-fatos-g7.test.ts",
+    "name": "a revalidação dá veredito aos 12 achados que faltavam"
+   },
+   {
+    "file": "src/test/docs-fatos-g7.test.ts",
+    "name": "o dicionário de dados explica as tabelas com RLS e sem política"
+   },
+   {
+    "file": "src/test/docs-fatos-g7.test.ts",
+    "name": "páginas e services citados no mapa de funcionalidades existem"
+   },
+   {
+    "file": "src/test/docs-fatos-g7.test.ts",
+    "name": "o README não anuncia uma contagem de edges muito longe da real"
+   },
+   {
+    "file": "src/test/docs-fatos-g7.test.ts",
+    "name": "os links mem:// do índice do Lovable apontam para arquivos que existem"
+   },
+   {
+    "file": "src/test/docs-fatos-g7.test.ts",
+    "name": "os documentos operacionais citados existem e não apontam para arquivo sumido"
+   },
+   {
+    "file": "src/test/docs-fatos-g7.test.ts",
+    "name": "o repositório público não é descrito como privado"
    },
    {
     "file": "src/test/document-ingestion-service.test.ts",
@@ -125076,319 +125176,71 @@
    },
    {
     "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "normaliza resposta completa OpenAI"
+    "name": "normaliza a resposta completa"
    },
    {
     "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "resposta vazia sem choices"
+    "name": "soma o total quando ausente e remove o bloco de raciocínio"
    },
    {
     "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "extrai mensagem de erro"
+    "name": "erro sem choices chega a quem chamou"
    },
    {
     "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "calcula total_tokens quando ausente"
+    "name": "callLovable — mapeamento de modelo"
    },
    {
     "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "choices com content undefined"
+    "name": "%s vira %s"
    },
    {
     "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "choices array vazio"
+    "name": "callHuggingFace — fallback e erros"
    },
    {
     "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "finish_reason length_limit"
+    "name": "envia o modelo sem o prefixo huggingface/"
    },
    {
     "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "mapToLovableModel"
+    "name": "%i tenta o próximo modelo gratuito"
    },
    {
     "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "gemini-2.5-flash → google/gemini-2.5-flash"
+    "name": "erro de fila com HTTP 200 também cai no fallback"
    },
    {
     "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "gemini-2.5-pro → google/gemini-2.5-pro"
+    "name": "400 não tenta outro modelo"
    },
    {
     "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "gemini-3-flash → google/gemini-3-flash-preview"
+    "name": "todos fora do ar: o erro lista as tentativas"
    },
    {
     "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "gpt-5 → openai/gpt-5"
+    "name": "callAnthropic"
    },
    {
     "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "gpt-4o → openai/gpt-5-mini"
+    "name": "separa a mensagem de sistema e soma o uso"
    },
    {
     "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "modelo desconhecido → fallback gemini-2.5-flash"
+    "name": "callOpenAICompatible"
    },
    {
     "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "gpt-5-mini ainda faz match com gpt-5"
+    "name": "%s: tira o prefixo e usa o endereço do provedor"
    },
    {
     "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "gemini-2.5-flash-lite faz match com gemini-2.5-flash"
+    "name": "contrato de entrada v1"
    },
    {
     "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "gemini-2.5-pro-preview prioriza gemini-2.5-pro"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "HF_FREE_MODELS — pool de fallback"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "contém 5 modelos"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "primeiro modelo é Qwen3"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "todos têm provider/model format"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "não tem duplicatas"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "validateRequest"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "aceita request válido mínimo"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "aceita stream=true"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "rejeita body null"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "rejeita body string"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "rejeita model vazio"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "rejeita model muito curto (1 char)"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "rejeita model muito longo (>200)"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "rejeita messages vazio"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "rejeita mais de 100 mensagens"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "rejeita mensagem sem role"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "rejeita role inválido (tool)"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "rejeita content vazio"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "clamp temperature 0-2"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "clamp max_tokens 1-32000"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "max_tokens arredonda para inteiro"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "aceita 100 mensagens no limite"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "aceita system + user + assistant roles"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "rejeita mensagem null no array"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "stream: string "
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "redactPII"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "detecta CPF formatado"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "detecta CPF sem formatação"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "detecta email"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "detecta CNPJ"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "detecta cartão de crédito"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "detecta telefone brasileiro"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "múltiplos PIIs no mesmo texto"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "texto sem PII"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "texto vazio"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "CPF parcial não detecta"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "email inválido não detecta"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "detectInjection"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "detecta "
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "detecta DAN jailbreak"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "detecta "
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "detecta "
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "detecta system role injection"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "detecta END OF PROMPT"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "detecta endoftext token"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "detecta pretend evil"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "riskLevel=critical com 2+ patterns"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "riskLevel=high com 1 pattern"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "riskLevel=none para texto normal"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "case insensitive"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "override instructions"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "developer mode"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "texto longo sem injection"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "Rate Limiting Logic"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "simula window-based rate limiting"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "HF Fallback Logic — Simulação"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "fallback pool exclui modelo original"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "todos os modelos do pool falham → erro agregado"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "erro não-retryable (401) para no fallback"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "cold start 503 com ETA é retryable"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "429 rate limit é retryable"
-   },
-   {
-    "file": "src/test/llm-gateway-providers.test.ts",
-    "name": "400 bad request NÃO é retryable"
+    "name": "aplica os padrões de temperatura, limite e stream"
    },
    {
     "file": "src/test/llm-gateway-service.test.ts",
@@ -125473,6 +125325,14 @@
    {
     "file": "src/test/local-graph-view.test.tsx",
     "name": "trunca labels longos"
+   },
+   {
+    "file": "src/test/lockfile-unico.test.ts",
+    "name": "um lockfile só"
+   },
+   {
+    "file": "src/test/lockfile-unico.test.ts",
+    "name": "só o package-lock.json"
    },
    {
     "file": "src/test/logs-ingestao-reais.test.tsx",
@@ -129403,6 +129263,10 @@
     "name": "mantém o dado real de embeddings"
    },
    {
+    "file": "src/test/services-exports-mortos.test.ts",
+    "name": "exports mortos em src/services"
+   },
+   {
     "file": "src/test/services.test.ts",
     "name": "Service Layer"
    },
@@ -131807,6 +131671,18 @@
     "name": "todo destino possui rótulo pt-BR"
    },
    {
+    "file": "src/test/skill-prompt-simulator-erro.test.tsx",
+    "name": "SkillPromptSimulator — falha de consulta não vira lista vazia"
+   },
+   {
+    "file": "src/test/skill-prompt-simulator-erro.test.tsx",
+    "name": "mostra o erro quando a lista de agentes falha"
+   },
+   {
+    "file": "src/test/skill-prompt-simulator-erro.test.tsx",
+    "name": "sem falha não mostra alerta"
+   },
+   {
     "file": "src/test/skill-reclassification-review.test.ts",
     "name": "mapReviewRow — fronteira com o banco"
    },
@@ -133761,6 +133637,14 @@
    {
     "file": "src/test/tracing.test.ts",
     "name": "legacy addLegacySpan stores OTel attributes"
+   },
+   {
+    "file": "src/test/ui-store-preferencias.test.ts",
+    "name": "useUIStore"
+   },
+   {
+    "file": "src/test/ui-store-preferencias.test.ts",
+    "name": "grava no navegador só o que a aplicação lê, sem estado de menu ou modal"
    },
    {
     "file": "src/test/upload-sem-upsert.test.ts",
@@ -136277,10 +136161,6 @@
    {
     "file": "src/hooks/useAutomationRules.ts",
     "call": "notify"
-   },
-   {
-    "file": "src/hooks/useCostEstimate.ts",
-    "call": "invoke("
    },
    {
     "file": "src/hooks/useGlobalSearch.ts",
@@ -158984,6 +158864,7 @@
   "service_role_files": [
    "e2e/auth-flows.spec.ts",
    "e2e/helpers/auth-fixtures.ts",
+   "e2e/helpers/backend-simulado.ts",
    "scripts/ai-context/cenarios.mjs",
    "scripts/ai-context/gerar.unit.mjs",
    "scripts/ci/check-bundle-secrets.mjs",
@@ -169973,7 +169854,7 @@
   ]
  },
  "manual": [],
- "readme": "# ⚡ Nexus Agents Studio\n\n> **Plataforma Operacional de Inteligência Artificial** para criação, treinamento, deploy e gestão de agentes IA de alto desempenho.\n\n**O que nos diferencia:** Nenhum concorrente (Dify, n8n, CrewAI, StackAI, Vellum) combina TODOS estes recursos em uma plataforma única:\n\n- 🔮 **Oráculo** — Multi-LLM Council Engine (conselho de múltiplas IAs deliberando)\n- 🧠 **Super Cérebro** — Enterprise Memory Layer com Knowledge Graph temporal\n- 🗄️ **DataHub** — Cross-database intelligence (5 bancos, 340+ tabelas, 920K+ registros)\n- ⚡ **Agent Builder** — 15 tabs de configuração profunda com score de prontidão\n- 🔀 **Workflow Canvas** — Editor visual drag-and-drop com 12 tipos de nó\n- 🌐 **MCP + A2A** — Interoperabilidade com 5.800+ servidores e agentes externos\n\n## Stack\n\n```\nReact 18 + TypeScript + Tailwind CSS + Shadcn/UI + Supabase + Zustand\n```\n\n## Arquitetura\n\n```\n├── src/\n│   ├── components/        # UI components (agent-builder, rbac, workflows, super-cerebro)\n│   ├── services/          # 13 domain services (agents, workflows, oracle, cerebro, ...)\n│   ├── stores/            # 7 Zustand stores\n│   ├── hooks/             # Custom hooks (useRBAC, useBillingData, useTracesData, useI18n)\n│   ├── lib/mcp/           # MCP Client + Registry\n│   ├── i18n/              # Internationalization (pt-BR, en-US)\n│   └── pages/             # 30+ pages\n├── supabase/\n│   ├── functions/         # 24 Edge Functions + _shared modules\n│   │   ├── _shared/       # rate-limiter, cors, auth, validation\n│   │   ├── llm-gateway/   # Multi-provider LLM gateway (771 lines)\n│   │   ├── smolagent-runtime/  # Autonomous ReAct agent (604 lines)\n│   │   ├── oracle-council/    # Multi-LLM deliberation\n│   │   ├── oracle-research/   # Deep Research iterativo\n│   │   ├── datahub-mcp-server/ # DataHub exposed as MCP server\n│   │   ├── a2a-server/       # Agent-to-Agent Protocol\n│   │   ├── guardrails-engine/ # 4-layer defense-in-depth\n│   │   └── ...\n│   └── migrations/        # 42 SQL migrations (38 original + 4 new)\n└── .github/workflows/     # CI/CD (lint → typecheck → test → build)\n```\n\n## Segurança\n\n- 🔒 CORS whitelist (zero wildcard) em todas as 24 Edge Functions\n- 🛡️ Rate limiting com 7 presets (standard, llm, heavy, auth, webhook, datahub, oracle)\n- 👥 RBAC com 5 roles e 31 permissões\n- 🔐 Guardrails 4 camadas (prompt injection, PII, toxicidade, vazamento de secrets)\n- 🔑 API keys com hash SHA-256\n\n## Quick Start\n\n```bash\ngit clone https://github.com/adm01-debug/Fator_X_V2.git\ncd Fator_X_V2\nnpm install\nnpm run dev\n```\n\n## Licença\n\nProprietário — Promo Brindes © 2026\n\n---\n\n## 📋 Auditoria e Conformidade\n\nO sistema passa por auditorias regulares de qualidade e segurança (Meta 10/10).\n- [📄 Relatório de Auditoria (Markdown)](docs/AUDITORIA_NEXUS_10-10.md)\n- [📕 Relatório de Auditoria (PDF)](docs/AUDITORIA_NEXUS_10-10.pdf)\n\n*Desenvolvido por Pink e Cerébro — Promo Brindes*\n*Powered by Claude Code + Lovable*",
+ "readme": "# ⚡ Nexus Agents Studio\n\n> **Plataforma Operacional de Inteligência Artificial** para criação, treinamento, deploy e gestão de agentes IA de alto desempenho.\n\n**O que nos diferencia:** Nenhum concorrente (Dify, n8n, CrewAI, StackAI, Vellum) combina TODOS estes recursos em uma plataforma única:\n\n- 🔮 **Oráculo** — Multi-LLM Council Engine (conselho de múltiplas IAs deliberando)\n- 🧠 **Super Cérebro** — Enterprise Memory Layer com Knowledge Graph temporal\n- 🗄️ **DataHub** — Cross-database intelligence (4 conexões Supabase externas)\n- ⚡ **Agent Builder** — 15 tabs de configuração profunda com score de prontidão\n- 🔀 **Workflow Canvas** — Editor visual drag-and-drop com 12 tipos de nó\n- 🌐 **MCP + A2A** — Cliente MCP com cadastro de servidores próprios e servidor A2A\n\n## Stack\n\n```\nReact 18 + TypeScript + Tailwind CSS + Shadcn/UI + Supabase + Zustand\n```\n\n## Arquitetura\n\n```\n├── src/\n│   ├── components/        # UI components (agent-builder, rbac, workflows, super-cerebro)\n│   ├── services/          # ~170 services de domínio (agents, workflows, oracle, cerebro, ...)\n│   ├── stores/            # stores Zustand\n│   ├── hooks/             # Custom hooks (useRBAC, useBillingData, useTracesData, useI18n)\n│   ├── lib/mcp/           # MCP Client + Registry\n│   ├── i18n/              # Internationalization (pt-BR, en-US)\n│   └── pages/             # ~140 páginas\n├── supabase/\n│   ├── functions/         # ~90 Edge Functions + _shared modules\n│   │   ├── _shared/       # rate-limiter, cors, auth, validation\n│   │   ├── llm-gateway/   # Multi-provider LLM gateway\n│   │   ├── smolagent-runtime/  # Autonomous ReAct agent\n│   │   ├── oracle-council/    # Multi-LLM deliberation\n│   │   ├── oracle-research/   # Deep Research iterativo\n│   │   ├── datahub-mcp-server/ # DataHub exposed as MCP server\n│   │   ├── a2a-server/       # Agent-to-Agent Protocol\n│   │   ├── guardrails-engine/ # 4-layer defense-in-depth\n│   │   └── ...\n│   └── migrations/        # migrations SQL versionadas\n└── .github/workflows/     # CI/CD (lint → typecheck → test → build)\n```\n\n## Segurança\n\n- 🔒 CORS por lista de origens em `_shared/cors.ts` (`widget-proxy` aceita qualquer origem, por ser widget embarcável)\n- 🛡️ Rate limiting com presets em `_shared/rate-limiter.ts`\n- 👥 RBAC com 5 papéis no código (RBAC de tela é UX; a autorização real é RLS + edge)\n- 🔐 Guardrails 4 camadas (prompt injection, PII, toxicidade, vazamento de secrets)\n- 🔑 API keys com hash SHA-256\n\n## Quick Start\n\n```bash\ngit clone https://github.com/adm01-debug/Fator_X_V2.git\ncd Fator_X_V2\nnpm install\nnpm run dev\n```\n\n## Licença\n\nProprietário — Promo Brindes © 2026\n\n---\n\n## 📋 Auditoria e Conformidade\n\nO sistema passa por auditorias regulares de qualidade e segurança (Meta 10/10).\n- [📄 Relatório de Auditoria (Markdown)](docs/AUDITORIA_NEXUS_10-10.md)\n- [📕 Relatório de Auditoria (PDF)](docs/AUDITORIA_NEXUS_10-10.pdf)\n\n*Desenvolvido por Pink e Cerébro — Promo Brindes*\n*Powered by Claude Code + Lovable*",
  "code_files": {
   "eslint.config.js": {
    "path": "eslint.config.js",
@@ -170047,6 +169928,10 @@
    "doc": "Vitest config dedicated to RLS persona tests. Runs in Node environment against a real Supabase project. Opt-in: requires SUPABASE_SERVICE_ROLE_KEY in env.",
    "uses_service_role": true
   },
+  "docs/db/voltas/_MODELO.sql": {
+   "path": "docs/db/voltas/_MODELO.sql",
+   "lines": 42
+  },
   "e2e/agent-builder.spec.ts": {
    "path": "e2e/agent-builder.spec.ts",
    "lines": 56,
@@ -170061,6 +169946,16 @@
     "404 page renders for unknown routes",
     "Agents Page (unauthenticated)",
     "redirects unauthenticated users"
+   ]
+  },
+  "e2e/agent-lifecycle.spec.ts": {
+   "path": "e2e/agent-lifecycle.spec.ts",
+   "lines": 69,
+   "is_test": true,
+   "doc": "Ciclo de vida do agente pela tela: criar, listar, arquivar.",
+   "tests": [
+    "Ciclo de vida do agente",
+    "cria pelo assistente, aparece na lista e é arquivado"
    ]
   },
   "e2e/auth-flows.spec.ts": {
@@ -170106,6 +170001,16 @@
     "shows password strength indicator on signup",
     "shows forgot password form",
     "password visibility toggle works"
+   ]
+  },
+  "e2e/browser-agent.spec.ts": {
+   "path": "e2e/browser-agent.spec.ts",
+   "lines": 77,
+   "is_test": true,
+   "doc": "Agente de navegador pela tela: executar, rever o resultado e excluir a sessão.",
+   "tests": [
+    "Agente de navegador",
+    "executa um objetivo, mostra o resultado no replay e exclui"
    ]
   },
   "e2e/critical-flows.spec.ts": {
@@ -170178,6 +170083,16 @@
     "protected route redirects to /auth"
    ]
   },
+  "e2e/voice-agents.spec.ts": {
+   "path": "e2e/voice-agents.spec.ts",
+   "lines": 63,
+   "is_test": true,
+   "doc": "Sessão de voz pela tela: abrir o microfone, encerrar, ver no histórico e excluir.",
+   "tests": [
+    "Agente de voz",
+    "inicia, encerra e exclui uma sessão"
+   ]
+  },
   "e2e/helpers/a11y.ts": {
    "path": "e2e/helpers/a11y.ts",
    "lines": 73,
@@ -170214,6 +170129,36 @@
     "createE2EUser failed: ${error?.message ?? "
    ],
    "doc": "═══════════════════════════════════════════════════════════════ Playwright Auth E2E — Synthetic User Fixtures ═══════════════════════════════════════════════════════════════ Opt-in via SUPABASE_SERVICE_ROLE_KEY env var. When absent, tests that depend on real auth self-skip with a clear message so CI …",
+   "uses_service_role": true
+  },
+  "e2e/helpers/backend-simulado.ts": {
+   "path": "e2e/helpers/backend-simulado.ts",
+   "lines": 218,
+   "exports": [
+    "type Linha",
+    "interface ChamadaDeFuncao",
+    "interface BackendSimulado",
+    "const USUARIO_ID",
+    "const WORKSPACE_ID",
+    "const SEM_SUPABASE_NO_BUILD",
+    "const MOTIVO_SEM_SUPABASE",
+    "function prepararBackend",
+    "function entrar"
+   ],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "params": [
+    {
+     "name": "EMAIL",
+     "value": "'pessoa@e2e-tests.invalid'"
+    }
+   ],
+   "doc": "Backend Supabase simulado para E2E de fluxos autenticados. Intercepta auth, PostgREST, edge functions e realtime no navegador: o spec roda o app de verdade sem tocar em banco nenhum, então não cria usuário nem linha em produção e não depende de service_role. O que se prova aqui é a tela (rota, consu …",
+   "temporal": [
+    "expires_in: 3600,"
+   ],
    "uses_service_role": true
   },
   "eslint-plugins/nexus-design.js": {
@@ -171498,7 +171443,7 @@
   },
   "scripts/ci/check-edge-zod-pin.mjs": {
    "path": "scripts/ci/check-edge-zod-pin.mjs",
-   "lines": 108,
+   "lines": 110,
    "exports": [
     "const FUNCTIONS_DIR",
     "const MIN_VERSION",
@@ -171514,7 +171459,7 @@
   },
   "scripts/ci/check-edge-zod-pin.unit.mjs": {
    "path": "scripts/ci/check-edge-zod-pin.unit.mjs",
-   "lines": 36,
+   "lines": 66,
    "doc": "Testes do guard da etapa 062. Roda com: node --test scripts/ci"
   },
   "scripts/ci/check-env-vars.mjs": {
@@ -172105,6 +172050,11 @@
    ],
    "doc": "!/usr/bin/env node Unit tests for math-random-ratchet.mjs. Fixtures live in a temp directory."
   },
+  "scripts/ci/node-version.unit.mjs": {
+   "path": "scripts/ci/node-version.unit.mjs",
+   "lines": 20,
+   "doc": "A versão de Node do trabalho local (`.nvmrc`) é a mesma que o CI usa para lint, testes e build."
+  },
   "scripts/ci/rbac-permissoes-etapa-122.unit.mjs": {
    "path": "scripts/ci/rbac-permissoes-etapa-122.unit.mjs",
    "lines": 115,
@@ -172270,6 +172220,28 @@
     "0",
     "1",
     "50"
+   ]
+  },
+  "scripts/ci/unsafe-cast-ratchet.mjs": {
+   "path": "scripts/ci/unsafe-cast-ratchet.mjs",
+   "lines": 71,
+   "exports": [
+    "function contar",
+    "function main"
+   ],
+   "rule_comments": [
+    "Sem baseline o teto é zero: apagar o arquivo não pode afrouxar a catraca."
+   ],
+   "doc": "!/usr/bin/env node Ratchet: o número de `as unknown as` em `src/` (fora de teste) só pode descer. O cast duplo desliga a checagem de tipos no ponto em que é usado; o gate de `no-explicit-any` não o enxerga. Quem roda no CI é o caso \"repositório real\" de `unsafe-cast-ratchet.unit.mjs` (guards.yml). U …"
+  },
+  "scripts/ci/unsafe-cast-ratchet.unit.mjs": {
+   "path": "scripts/ci/unsafe-cast-ratchet.unit.mjs",
+   "lines": 52,
+   "params": [
+    {
+     "name": "CAST",
+     "value": "'export const a = x as unknown as string;\\n'"
+    }
    ]
   },
   "scripts/edge-deploy/generate-manifest.mjs": {
@@ -182091,7 +182063,7 @@
   },
   "src/components/skills/SkillPromptSimulator.tsx": {
    "path": "src/components/skills/SkillPromptSimulator.tsx",
-   "lines": 349,
+   "lines": 378,
    "exports": [
     "function SkillPromptSimulator"
    ],
@@ -182906,7 +182878,7 @@
   },
   "src/components/super-cerebro/notebook/AdvancedSearchPanel.tsx": {
    "path": "src/components/super-cerebro/notebook/AdvancedSearchPanel.tsx",
-   "lines": 318,
+   "lines": 316,
    "exports": [
     "function AdvancedSearchPanel"
    ],
@@ -185940,14 +185912,11 @@
   },
   "src/hooks/useCostEstimate.ts": {
    "path": "src/hooks/useCostEstimate.ts",
-   "lines": 135,
+   "lines": 139,
    "exports": [
     "interface CostEstimateInput",
     "interface CostEstimateResult",
     "function useCostEstimate"
-   ],
-   "invokes": [
-    "cost-calculator"
    ],
    "hooks": [
     "useCostEstimate"
@@ -185956,14 +185925,11 @@
     {
      "name": "calculate",
      "params": "",
-     "body": "const sysTokens = estimateTokens(debouncedSystemPrompt); const userTokens = estimateTokens(debouncedUserInput); const toolsOverhead = (input.toolsCount ?? 0) * 50; const inputTokens = sysTokens + userTokens + toolsOverhead; const outputTokens = Math.max(100, Math.floor((input.maxTokens ?? 1000) * 0.6)); const model = input.model || 'google/gemini-2.5-flash'; setResult((prev) => ({ ...prev, loading: true })); try { const { data, error } = await supabaseExternal.functions.invoke('cost-calculator', …"
+     "body": "const sysTokens = estimateTokens(debouncedSystemPrompt); const userTokens = estimateTokens(debouncedUserInput); const toolsOverhead = (input.toolsCount ?? 0) * 50; const inputTokens = sysTokens + userTokens + toolsOverhead; const outputTokens = Math.max(100, Math.floor((input.maxTokens ?? 1000) * 0.6)); const model = input.model || 'google/gemini-2.5-flash'; setResult((prev) => ({ ...prev, loading: true })); try { // Só calcula (não grava nem chama LLM): repetir em falha transitória é seguro. co …"
     }
    ],
    "percents": [
     "const outputTokens = Math.max(100, Math.floor((input.maxTokens ?? 1000) * 0.6));"
-   ],
-   "side_effects": [
-    "invoke("
    ]
   },
   "src/hooks/useCurationRealtime.ts": {
@@ -195303,13 +195269,12 @@
   },
   "src/services/agentDraftVersionsService.ts": {
    "path": "src/services/agentDraftVersionsService.ts",
-   "lines": 93,
+   "lines": 87,
    "exports": [
     "interface DraftVersion",
     "function listDraftVersions",
     "function saveDraftVersion",
     "function deleteDraftVersion",
-    "function clearDraftVersions",
     "function getDraftVersion"
    ],
    "params": [
@@ -196862,7 +196827,6 @@
     "function getCell",
     "function evalRule",
     "function applyView",
-    "function discoverColumns",
     "function useBaseRows",
     "function loadViews",
     "function saveViews",
@@ -198209,7 +198173,7 @@
   },
   "src/services/contextTiersService.ts": {
    "path": "src/services/contextTiersService.ts",
-   "lines": 126,
+   "lines": 133,
    "exports": [
     "interface ContextTier",
     "function searchL0",
@@ -199905,16 +199869,14 @@
   },
   "src/services/e2eeAutoSync.ts": {
    "path": "src/services/e2eeAutoSync.ts",
-   "lines": 255,
+   "lines": 244,
    "exports": [
     "type AutoSyncPhase",
     "interface AutoSyncStatus",
     "function startAutoSync",
     "function stopAutoSync",
     "function triggerAutoSyncNow",
-    "function getAutoSyncStatus",
-    "function subscribeAutoSync",
-    "const E2EE_AUTOSYNC_DEFAULTS"
+    "function subscribeAutoSync"
    ],
    "errors": [
     "Round-trip AES-GCM divergente — sync abortado."
@@ -201136,19 +201098,11 @@
    "lines": 153,
    "exports": [
     "const UNSTATUSED",
-    "const DEFAULT_COLUMNS",
     "interface KanbanColumn",
     "function getGroupValue",
     "function buildColumns",
-    "function moveNoteToColumn",
     "function useKanbanColumns",
     "function useMoveNote"
-   ],
-   "enums": [
-    {
-     "name": "DEFAULT_COLUMNS",
-     "values": "\"backlog\", \"doing\", \"review\", \"done\""
-    }
    ],
    "params": [
     {
@@ -202485,7 +202439,6 @@
    "lines": 152,
    "exports": [
     "interface NoteVersion",
-    "function listVersions",
     "function restoreVersion",
     "interface DiffLine",
     "function diffAgainstCurrent",
@@ -204427,13 +204380,12 @@
   },
   "src/services/savedTestRunsStore.ts": {
    "path": "src/services/savedTestRunsStore.ts",
-   "lines": 91,
+   "lines": 83,
    "exports": [
     "interface SavedTestRun",
     "function listSavedRuns",
     "function saveRun",
     "function deleteRun",
-    "function renameRun",
     "function subscribeSavedRuns"
    ],
    "params": [
@@ -204579,7 +204531,7 @@
   },
   "src/services/searchService.ts": {
    "path": "src/services/searchService.ts",
-   "lines": 83,
+   "lines": 89,
    "exports": [
     "interface SemanticSearchResult",
     "interface SemanticSearchResponse",
@@ -204589,7 +204541,6 @@
     "function fileToDataUrl"
    ],
    "invokes": [
-    "semantic-search",
     "visual-search"
    ],
    "doc": "Nexus — Semantic + Visual Search Service Wraps semantic-search and visual-search edge functions.",
@@ -204942,7 +204893,6 @@
    "lines": 87,
    "exports": [
     "interface NoteSnapshot",
-    "function encodeSnapshot",
     "function decodeSnapshot",
     "function buildShareUrl"
    ],
@@ -204964,7 +204914,6 @@
     "interface SketchPoint",
     "interface SketchStroke",
     "interface SketchData",
-    "const SKETCH_EVENT",
     "function loadSketch",
     "function saveSketch",
     "function clearSketch"
@@ -205147,7 +205096,6 @@
    "exports": [
     "function fetchEnrichCandidates",
     "function toEnrichQueueError",
-    "function describeSkillWithLlm",
     "interface EnrichQueueResult",
     "function runDescriptionEnrichQueue",
     "type ApplyFailureKind",
@@ -205381,7 +205329,6 @@
    "exports": [
     "type DepartmentSource",
     "interface SkillLibraryOverview",
-    "const REVIEW_CONFIDENCE_THRESHOLD",
     "function fetchSkillLibraryOverview",
     "function share",
     "function curationHealth"
@@ -205485,7 +205432,6 @@
     "type ReviewErrorKind",
     "class ReviewOperationError",
     "function classifyReviewError",
-    "const REVIEW_ERROR_LABEL",
     "function toThreshold",
     "function mapReviewRow",
     "interface FetchReviewsOptions",
@@ -205553,10 +205499,8 @@
     "type ReclassifyFailureKind",
     "interface ReclassifyFailure",
     "interface ReclassifyOutcome",
-    "function classifyReclassifyError",
     "function applyReclassification",
     "interface LlmClassificationVerdict",
-    "function classifySkillWithLlm",
     "function runLlmFallbackQueue"
    ],
    "tables": [
@@ -208205,11 +208149,11 @@
   },
   "src/stores/uiStore.ts": {
    "path": "src/stores/uiStore.ts",
-   "lines": 43,
+   "lines": 23,
    "exports": [
     "const useUIStore"
    ],
-   "doc": "Nexus Agents Studio — UI Store (Zustand) Global UI state: sidebar, modals, preferences.",
+   "doc": "Nexus Agents Studio — UI Store (Zustand) Preferências de interface gravadas no navegador.",
    "hooks": [
     "useUIStore"
    ]
@@ -209186,6 +209130,16 @@
     "deleteSession throws when supabase errors"
    ]
   },
+  "src/test/busca-avancada-sem-roubar-foco.test.tsx": {
+   "path": "src/test/busca-avancada-sem-roubar-foco.test.tsx",
+   "lines": 26,
+   "is_test": true,
+   "doc": "A aba \"Busca Avançada\" do Super Cérebro é ativada só por navegar com as setas (Radix Tabs, ativação automática). Se o painel puxa o foco para o campo ao montar, quem usa teclado não consegue passar para a aba seguinte.",
+   "tests": [
+    "AdvancedSearchPanel — foco ao montar",
+    "não tira o foco de quem está navegando pelas abas"
+   ]
+  },
   "src/test/busca-rag-e-hibernacao.test.tsx": {
    "path": "src/test/busca-rag-e-hibernacao.test.tsx",
    "lines": 133,
@@ -209211,6 +209165,17 @@
     "só devolve source_url que abre como link",
     "semantic-search — cache",
     "a mesma busca de outro usuário não recebe os trechos guardados do primeiro"
+   ]
+  },
+  "src/test/busca-semantica-retry.test.ts": {
+   "path": "src/test/busca-semantica-retry.test.ts",
+   "lines": 34,
+   "is_test": true,
+   "doc": "A busca semântica é chamada fora do React Query (SearchPage, RAGModule, mutação), então um 503 de cold start chegava direto na tela. Agora repete antes de falhar.",
+   "tests": [
+    "semanticSearch — falha transitória",
+    "repete após 503 e devolve o resultado",
+    "erro que não é transitório sobe na primeira tentativa"
    ]
   },
   "src/test/busca-vetorial-real.test.tsx": {
@@ -209599,7 +209564,7 @@
   },
   "src/test/context-tiers-lotes.test.ts": {
    "path": "src/test/context-tiers-lotes.test.ts",
-   "lines": 138,
+   "lines": 147,
    "is_test": true,
    "rule_comments": [
     "estoura o limite do servidor e responde 414 — a busca semântica falha"
@@ -209607,7 +209572,7 @@
    "tests": [
     "loadL1 / loadL2 — fatiamento do .in()",
     "pede mais de 200 ids em lotes separados e devolve todos os itens",
-    "loadL1 não devolve conteúdo completo (o tier L2 é que carrega)",
+    "loadL1 lê os tiers das colunas do banco e não baixa o conteúdo",
     "lista vazia ou com ids repetidos não gera requisição inútil",
     "getTemporalSnapshot — teto de varredura sinalizado",
     "aplica teto e marca parcial quando o período tem mais linhas que o teto",
@@ -209771,13 +209736,16 @@
   },
   "src/test/cost-estimate-debounce.test.ts": {
    "path": "src/test/cost-estimate-debounce.test.ts",
-   "lines": 76,
+   "lines": 118,
    "is_test": true,
    "doc": "Etapa 248 do `docs/qa/04-PLANO.md` (PERF-04). `useCostEstimate` tinha `input.systemPrompt`/`input.userInput` como dependências do efeito: cada tecla reexecutava o cálculo e invocava a edge `cost-calculator`. Escrever um prompt de 500 caracteres disparava ~500 invocações — o sintoma não quebra nada, …",
    "tests": [
     "useCostEstimate — digitação não dispara requisição por tecla",
     "10 caracteres digitados em 100 ms geram uma única invocação",
-    "trocar o modelo reage imediatamente (seletor, não digitação)"
+    "trocar o modelo reage imediatamente (seletor, não digitação)",
+    "useCostEstimate — o preço vem só da edge",
+    "edge fora do ar: custo desconhecido, mesmo com o modelo no catálogo local",
+    "falha transitória (503 no cold start) é repetida e o custo chega"
    ]
   },
   "src/test/creator-payouts-pagina.test.tsx": {
@@ -210587,6 +210555,22 @@
     "não troca o dono de documento que já tem um"
    ],
    "uses_service_role": true
+  },
+  "src/test/docs-fatos-g7.test.ts": {
+   "path": "src/test/docs-fatos-g7.test.ts",
+   "lines": 76,
+   "is_test": true,
+   "doc": "Trava os fatos corrigidos na documentação contra o que o repositório realmente tem.",
+   "tests": [
+    "documentação x repositório",
+    "a revalidação dá veredito aos 12 achados que faltavam",
+    "o dicionário de dados explica as tabelas com RLS e sem política",
+    "páginas e services citados no mapa de funcionalidades existem",
+    "o README não anuncia uma contagem de edges muito longe da real",
+    "os links mem:// do índice do Lovable apontam para arquivos que existem",
+    "os documentos operacionais citados existem e não apontam para arquivo sumido",
+    "o repositório público não é descrito como privado"
+   ]
   },
   "src/test/document-ingestion-service.test.ts": {
    "path": "src/test/document-ingestion-service.test.ts",
@@ -211922,118 +211906,28 @@
   },
   "src/test/llm-gateway-providers.test.ts": {
    "path": "src/test/llm-gateway-providers.test.ts",
-   "lines": 1012,
+   "lines": 204,
    "is_test": true,
-   "params": [
-    {
-     "name": "MAX",
-     "value": "30"
-    },
-    {
-     "name": "WINDOW",
-     "value": "60000"
-    },
-    {
-     "name": "MAX_RETRIES",
-     "value": "2"
-    }
-   ],
-   "role_checks": [
-    "string",
-    "system"
-   ],
-   "rule_comments": [
-    "No código atual, streaming usa apenas chain[0] — sem fallback"
-   ],
-   "doc": "LLM Gateway — Providers Tests Tests para callHuggingFace, fallback, normalizeOpenAIResponse, mapToLovableModel e tratamento de erros HF (503, 429, 500, 502, timeout, queue).",
-   "calc_fns": [
-    {
-     "name": "validateRequest",
-     "params": "body: unknown,",
-     "body": "valid: true; data: Record<string, unknown>"
-    }
-   ],
+   "doc": "LLM Gateway — provedores e contrato de entrada. Importa o código real de `supabase/functions/llm-gateway` e troca só a rede (`fetch`): a versão anterior reimplementava a lógica dentro do teste e passava com a edge quebrada.",
    "tests": [
     "normalizeOpenAIResponse",
-    "normaliza resposta completa OpenAI",
-    "resposta vazia sem choices",
-    "extrai mensagem de erro",
-    "calcula total_tokens quando ausente",
-    "choices com content undefined",
-    "choices array vazio",
-    "finish_reason length_limit",
-    "mapToLovableModel",
-    "gemini-2.5-flash → google/gemini-2.5-flash",
-    "gemini-2.5-pro → google/gemini-2.5-pro",
-    "gemini-3-flash → google/gemini-3-flash-preview",
-    "gpt-5 → openai/gpt-5",
-    "gpt-4o → openai/gpt-5-mini",
-    "modelo desconhecido → fallback gemini-2.5-flash",
-    "gpt-5-mini ainda faz match com gpt-5",
-    "gemini-2.5-flash-lite faz match com gemini-2.5-flash",
-    "gemini-2.5-pro-preview prioriza gemini-2.5-pro",
-    "HF_FREE_MODELS — pool de fallback",
-    "contém 5 modelos",
-    "primeiro modelo é Qwen3",
-    "todos têm provider/model format",
-    "não tem duplicatas",
-    "validateRequest",
-    "aceita request válido mínimo",
-    "aceita stream=true",
-    "rejeita body null",
-    "rejeita body string",
-    "rejeita model vazio",
-    "rejeita model muito curto (1 char)",
-    "rejeita model muito longo (>200)",
-    "rejeita messages vazio",
-    "rejeita mais de 100 mensagens",
-    "rejeita mensagem sem role",
-    "rejeita role inválido (tool)",
-    "rejeita content vazio",
-    "clamp temperature 0-2",
-    "clamp max_tokens 1-32000",
-    "max_tokens arredonda para inteiro",
-    "aceita 100 mensagens no limite",
-    "aceita system + user + assistant roles",
-    "rejeita mensagem null no array",
-    "stream: string ",
-    "redactPII",
-    "detecta CPF formatado",
-    "detecta CPF sem formatação",
-    "detecta email",
-    "detecta CNPJ",
-    "detecta cartão de crédito",
-    "detecta telefone brasileiro",
-    "múltiplos PIIs no mesmo texto",
-    "texto sem PII",
-    "texto vazio",
-    "CPF parcial não detecta",
-    "email inválido não detecta",
-    "detectInjection",
-    "detecta ",
-    "detecta DAN jailbreak",
-    "detecta ",
-    "detecta ",
-    "detecta system role injection",
-    "detecta END OF PROMPT",
-    "detecta endoftext token",
-    "detecta pretend evil",
-    "riskLevel=critical com 2+ patterns",
-    "riskLevel=high com 1 pattern",
-    "riskLevel=none para texto normal",
-    "case insensitive",
-    "override instructions",
-    "developer mode",
-    "texto longo sem injection",
-    "Rate Limiting Logic",
-    "simula window-based rate limiting",
-    "HF Fallback Logic — Simulação",
-    "fallback pool exclui modelo original",
-    "todos os modelos do pool falham → erro agregado",
-    "erro não-retryable (401) para no fallback",
-    "cold start 503 com ETA é retryable",
-    "429 rate limit é retryable",
-    "400 bad request NÃO é retryable"
+    "normaliza a resposta completa",
+    "soma o total quando ausente e remove o bloco de raciocínio",
+    "erro sem choices chega a quem chamou",
+    "callLovable — mapeamento de modelo",
+    "%s vira %s",
+    "callHuggingFace — fallback e erros",
+    "envia o modelo sem o prefixo huggingface/",
+    "%i tenta o próximo modelo gratuito",
+    "erro de fila com HTTP 200 também cai no fallback",
+    "400 não tenta outro modelo",
+    "todos fora do ar: o erro lista as tentativas",
+    "callAnthropic",
+    "separa a mensagem de sistema e soma o uso",
+    "callOpenAICompatible",
+    "%s: tira o prefixo e usa o endereço do provedor",
+    "contrato de entrada v1",
+    "aplica os padrões de temperatura, limite e stream"
    ]
   },
   "src/test/llm-gateway-service.test.ts": {
@@ -212081,6 +211975,16 @@
     "clique em nó backlink chama setActiveNote com source_id",
     "respeita cap visual de 25 nós",
     "trunca labels longos"
+   ]
+  },
+  "src/test/lockfile-unico.test.ts": {
+   "path": "src/test/lockfile-unico.test.ts",
+   "lines": 19,
+   "is_test": true,
+   "doc": "O gerenciador é npm (`npm ci` no CI e na Vercel). Os lockfiles do bun ficavam parados ao lado e faziam os scripts de contexto declararem o projeto como \"bun\".",
+   "tests": [
+    "um lockfile só",
+    "só o package-lock.json"
    ]
   },
   "src/test/logs-ingestao-reais.test.tsx": {
@@ -214309,6 +214213,15 @@
     "mantém o dado real de embeddings"
    ]
   },
+  "src/test/services-exports-mortos.test.ts": {
+   "path": "src/test/services-exports-mortos.test.ts",
+   "lines": 34,
+   "is_test": true,
+   "doc": "Exports de `src/services/` sem consumidor externo, limpos nesta etapa: não voltam a ser exportados sem um importador. O total geral é medido por `scripts/services-dead-exports.mjs`.",
+   "tests": [
+    "exports mortos em src/services"
+   ]
+  },
   "src/test/services.test.ts": {
    "path": "src/test/services.test.ts",
    "lines": 226,
@@ -215274,6 +215187,19 @@
     "tokens e rótulos",
     "base + skills reconstroem o total estimado",
     "todo destino possui rótulo pt-BR"
+   ]
+  },
+  "src/test/skill-prompt-simulator-erro.test.tsx": {
+   "path": "src/test/skill-prompt-simulator-erro.test.tsx",
+   "lines": 44,
+   "is_test": true,
+   "errors": [
+    ");\n    expect(alerta).toHaveTextContent("
+   ],
+   "tests": [
+    "SkillPromptSimulator — falha de consulta não vira lista vazia",
+    "mostra o erro quando a lista de agentes falha",
+    "sem falha não mostra alerta"
    ]
   },
   "src/test/skill-reclassification-review.test.ts": {
@@ -216259,6 +216185,15 @@
     "tracing — backward compat",
     "legacy tracer.startTrace + addSpan + endTrace works",
     "legacy addLegacySpan stores OTel attributes"
+   ]
+  },
+  "src/test/ui-store-preferencias.test.ts": {
+   "path": "src/test/ui-store-preferencias.test.ts",
+   "lines": 13,
+   "is_test": true,
+   "tests": [
+    "useUIStore",
+    "grava no navegador só o que a aplicação lê, sem estado de menu ou modal"
    ]
   },
   "src/test/upload-sem-upsert.test.ts": {
@@ -230057,10 +229992,104 @@
   }
  },
  "git": {
-  "sha": "aa76e08d8e0d3e5cd72d50cdb14f14348fc64091",
+  "sha": "5ae32406b5224d85550209378d967bac70a8fd24",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "5ae3240",
+    "date": "2026-12-29",
+    "author": "adm01-debug",
+    "subject": "chore(docs): lote de documentos e testes (#681, #683, #686) (#700)",
+    "files": [
+     ".hermes.md",
+     ".lovable/memory/index.md",
+     ".nvmrc",
+     "CHANGELOG.md",
+     "COVERAGE-REPORT.md",
+     "ESTADO-ATUAL.md",
+     "FUNCIONALIDADES-DO-SISTEMA.md",
+     "README.md",
+     "bun.lock",
+     "bun.lockb",
+     "docs/DATA-DICTIONARY.md",
+     "docs/FUNCIONALIDADES-SISTEMA-COMPLETO.md",
+     "docs/SECURITY-REVIEW-CALENDAR.md",
+     "docs/SIMULACAO-CENARIOS-2026-07-22.md",
+     "docs/SIMULACAO-CENARIOS-FASE6.md",
+     "docs/SIMULACAO-CENARIOS-FASE7.md",
+     "docs/SIMULACAO-SUPER-CEREBRO-2026-07-22.md",
+     "docs/SIMULACAO-SUPER-CEREBRO-V1.5-2026-07-22.md",
+     "docs/TROUBLESHOOTING.md",
+     "docs/agentes/mapa-repo.md",
+     "docs/agentes/regras-dominio.md",
+     "docs/architecture/partitioning-assessment-2026-07-23.md",
+     "docs/auditoria-estado-2026-08/01-frontend-paginas.md",
+     "docs/auditoria-estado-2026-08/02-services.md",
+     "docs/auditoria-estado-2026-08/03-edge-functions.md",
+     "docs/auditoria-estado-2026-08/04-camada-dados.md",
+     "docs/auditoria-estado-2026-08/05-ui-agentes.md",
+     "docs/auditoria-estado-2026-08/06-componentes-a.md",
+     "docs/auditoria-estado-2026-08/07-componentes-b.md",
+     "docs/auditoria-estado-2026-08/08-lib-hooks-rbac.md",
+     "docs/auditoria-estado-2026-08/09-integracoes.md",
+     "docs/auditoria-estado-2026-08/10-testes-e-ci.md",
+     "docs/auditoria-funcionalidades-2026-11/01-agentes-skills.md",
+     "docs/auditoria-funcionalidades-2026-11/02-inteligencia-modelos.md",
+     "docs/auditoria-funcionalidades-2026-11/03-memoria-conhecimento.md",
+     "docs/auditoria-funcionalidades-2026-11/04-dados-integracoes.md",
+     "docs/auditoria-funcionalidades-2026-11/05-workflows-automacao-eval.md",
+     "docs/auditoria-funcionalidades-2026-11/06-observabilidade-resiliencia.md",
+     "docs/auditoria-funcionalidades-2026-11/07-seguranca-compliance.md",
+     "docs/auditoria-funcionalidades-2026-11/08-deploy-plataforma-backlogs.md",
+     "docs/auditoria-src-lib.md",
+     "docs/db/voltas/_MODELO.sql",
+     "docs/garimpo/INVENTARIO.md",
+     "docs/garimpo/PLANEJADO.csv",
+     "docs/pendencias/int-005-env-example-segredo-fantasma.md",
+     "docs/qa/06-REVALIDACAO.md",
+     "e2e/agent-lifecycle.spec.ts",
+     "e2e/browser-agent.spec.ts",
+     "e2e/helpers/backend-simulado.ts",
+     "e2e/voice-agents.spec.ts",
+     "scripts/automation.config.json",
+     "scripts/ci/check-edge-zod-pin.mjs",
+     "scripts/ci/check-edge-zod-pin.unit.mjs",
+     "scripts/ci/node-version.unit.mjs",
+     "scripts/ci/unsafe-cast-baseline.json",
+     "scripts/ci/unsafe-cast-ratchet.mjs",
+     "scripts/ci/unsafe-cast-ratchet.unit.mjs",
+     "scripts/services-dead-exports-baseline.json",
+     "src/components/skills/SkillPromptSimulator.tsx",
+     "src/components/super-cerebro/notebook/AdvancedSearchPanel.tsx",
+     "src/hooks/useCostEstimate.ts",
+     "src/services/agentDraftVersionsService.ts",
+     "src/services/basesService.ts",
+     "src/services/contextTiersService.ts",
+     "src/services/e2eeAutoSync.ts",
+     "src/services/kanbanService.ts",
+     "src/services/noteVersionsService.ts",
+     "src/services/savedTestRunsStore.ts",
+     "src/services/searchService.ts",
+     "src/services/shareService.ts",
+     "src/services/sketchService.ts",
+     "src/services/skillEnrichmentService.ts",
+     "src/services/skillLibraryService.ts",
+     "src/services/skillReclassificationReviewService.ts",
+     "src/services/skillReclassificationService.ts",
+     "src/stores/uiStore.ts",
+     "src/test/busca-avancada-sem-roubar-foco.test.tsx",
+     "src/test/busca-semantica-retry.test.ts",
+     "src/test/context-tiers-lotes.test.ts",
+     "src/test/cost-estimate-debounce.test.ts",
+     "src/test/docs-fatos-g7.test.ts",
+     "src/test/llm-gateway-providers.test.ts",
+     "src/test/lockfile-unico.test.ts",
+     "src/test/services-exports-mortos.test.ts",
+     "src/test/skill-prompt-simulator-erro.test.tsx",
+     "src/test/ui-store-preferencias.test.ts"
+    ]
+   },
    {
     "sha": "aa76e08",
     "date": "2026-12-29",
@@ -231002,16 +231031,6 @@
      "src/pages/RoutingConfigPage.tsx",
      "vite.config.ts"
     ]
-   },
-   {
-    "sha": "7a249e8",
-    "date": "2026-12-22",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps)(deps): bump @supabase/supabase-js (#575)",
-    "files": [
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
@@ -231026,6 +231045,10 @@
    [
     "graphify-out/manifest.json",
     6
+   ],
+   [
+    "scripts/automation.config.json",
+    4
    ],
    [
     "src/integrations/supabase/types.ts",
@@ -231076,10 +231099,6 @@
     3
    ],
    [
-    "scripts/automation.config.json",
-    3
-   ],
-   [
     "src/pages/RoutingConfigPage.tsx",
     3
    ],
@@ -231088,11 +231107,11 @@
     3
    ],
    [
-    "supabase/functions/_shared/edge-contract_test.ts",
+    "docs/agentes/regras-dominio.md",
     2
    ],
    [
-    ".github/workflows/edge-deploy.yml",
+    "docs/garimpo/INVENTARIO.md",
     2
    ]
   ]
