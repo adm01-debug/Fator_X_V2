@@ -52,7 +52,8 @@ em uma base de conhecimento. Foque em:
 
 Retorne APENAS a descrição (1-3 frases), sem prefixos.`;
 
-serve(handlerComTelemetria('visual-search', async (req) => {
+serve(
+  handlerComTelemetria('visual-search', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
@@ -93,9 +94,8 @@ serve(handlerComTelemetria('visual-search', async (req) => {
     const knowledgeBaseId = body.knowledge_base_id ?? null;
     const topK = Math.min(Math.max(Number(body.top_k ?? 10), 1), 50);
 
-    // A busca abaixo e feita com SERVICE_KEY e recebe `knowledge_base_id` do payload:
-    // sem este filtro, o uuid da base seria a credencial para buscar na base de outro
-    // cliente. `knowledge_bases` tem workspace_id (ao contrario de `kb_articles`).
+      // A busca abaixo recebe `knowledge_base_id` do payload: sem este filtro, o uuid da
+      // base de outro workspace entraria na busca. `knowledge_bases` tem workspace_id (ao contrario de `kb_articles`).
     if (knowledgeBaseId) {
       const { data: kb } = await admin
         .from('knowledge_bases')
@@ -178,10 +178,13 @@ serve(handlerComTelemetria('visual-search', async (req) => {
     const description = String(visionData?.choices?.[0]?.message?.content ?? '').trim();
 
     if (!description) {
-      return new Response(JSON.stringify({ error: 'Não foi possível gerar descrição da imagem' }), {
+        return new Response(
+          JSON.stringify({ error: 'Não foi possível gerar descrição da imagem' }),
+          {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+          },
+        );
     }
 
     // ── 2. Forward to semantic-search ────────────────────────────
@@ -193,7 +196,9 @@ serve(handlerComTelemetria('visual-search', async (req) => {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${SERVICE_KEY}`,
+          // O semantic-search exige um usuário (`auth.getUser`) e recusa a chave de serviço;
+          // o token de quem chamou também aplica a RLS dele aos trechos.
+          Authorization: req.headers.get('Authorization')!,
         apikey: SERVICE_KEY,
       },
       body: JSON.stringify({
@@ -202,6 +207,14 @@ serve(handlerComTelemetria('visual-search', async (req) => {
         top_k: topK,
       }),
     });
+
+      if (!searchResp.ok) {
+        console.error('visual-search: semantic-search respondeu', searchResp.status);
+        return new Response(JSON.stringify({ error: 'Falha ao buscar na base de conhecimento' }), {
+          status: 502,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
 
     const searchData = await searchResp.json();
 
@@ -217,7 +230,9 @@ serve(handlerComTelemetria('visual-search', async (req) => {
     if (e instanceof DOMException && e.name === 'TimeoutError') {
       console.error('visual-search: tempo-limite na análise da imagem ou na busca semântica');
       return new Response(
-        JSON.stringify({ error: 'A busca visual demorou demais para responder. Tente novamente.' }),
+          JSON.stringify({
+            error: 'A busca visual demorou demais para responder. Tente novamente.',
+          }),
         { status: 504, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
       );
     }
@@ -227,4 +242,5 @@ serve(handlerComTelemetria('visual-search', async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-}));
+  }),
+);

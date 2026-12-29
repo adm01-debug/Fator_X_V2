@@ -63,8 +63,8 @@ const TARGETS: Target[] = [
   { name: 'webhook-receiver', invalidBody: { event_type: '' } },
   // entry deve ser array segundo WhatsAppWebhookContracts.v2
   { name: 'whatsapp-webhook', invalidBody: { entry: 'not-an-array' } },
-  // v1 usa passthrough; qualquer objeto é válido → apenas CORS
-  { name: 'bitrix24-webhook', invalidBody: {}, corsOnly: true },
+  // `bitrix24-webhook` saiu daqui: foi aposentada (#649) e deixa de responder em
+  // produção. O contrato dela segue coberto offline em `contract-schemas_test.ts`.
   // type: "" viola z.string() em OpenclawWebhookContracts.v1 (string vazia é inválida no v2 min(1))
   { name: 'openclaw-webhook', invalidBody: { type: '' } },
   // "unknown_type" não pertence ao enum ['url_verification','event_callback']
