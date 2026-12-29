@@ -82,12 +82,19 @@
 | public.game_day_scorecards | game_day_id | public.game_days | id | CASCADE | NO ACTION |
 | public.graph_executions | graph_id | public.agent_graphs | id | CASCADE | NO ACTION |
 | public.help_centers | knowledge_base_id | public.knowledge_bases | id | SET NULL | NO ACTION |
+| public.ia_credito_acerto_de_venda | dp_colaborador_id | public.ia_credito_colaborador | dp_colaborador_id | NO ACTION | NO ACTION |
+| public.ia_credito_acerto_de_venda | evento_id | public.ia_credito_evento_processado | evento_id | NO ACTION | NO ACTION |
 | public.ia_credito_colaborador | user_id | auth.users | id | SET NULL | NO ACTION |
 | public.ia_credito_lancamento | dp_colaborador_id | public.ia_credito_colaborador | dp_colaborador_id | RESTRICT | NO ACTION |
+| public.ia_credito_lancamento | feito_por | auth.users | id | NO ACTION | NO ACTION |
+| public.ia_credito_papel | concedido_por | auth.users | id | NO ACTION | NO ACTION |
+| public.ia_credito_papel | revogado_por | auth.users | id | NO ACTION | NO ACTION |
+| public.ia_credito_papel | user_id | auth.users | id | NO ACTION | NO ACTION |
 | public.ia_credito_pedido_extra | decidido_por | auth.users | id | NO ACTION | NO ACTION |
 | public.ia_credito_pedido_extra | dp_colaborador_id | public.ia_credito_colaborador | dp_colaborador_id | RESTRICT | NO ACTION |
 | public.ia_credito_pedido_extra | lancamento_id | public.ia_credito_lancamento | id | NO ACTION | NO ACTION |
 | public.ia_credito_regra | criado_por | auth.users | id | NO ACTION | NO ACTION |
+| public.ia_credito_regra | venda_por | auth.users | id | NO ACTION | NO ACTION |
 | public.incident_runs | playbook_id | public.incident_playbooks | id | CASCADE | NO ACTION |
 | public.installed_templates | installed_by | auth.users | id | NO ACTION | NO ACTION |
 | public.installed_templates | template_id | public.automation_templates | id | CASCADE | NO ACTION |

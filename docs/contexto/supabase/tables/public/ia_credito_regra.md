@@ -32,6 +32,8 @@
 | 12 | `criado_por` | `uuid` | sim |  |  |  |
 | 13 | `criado_em` | `timestamp with time zone` | não | `now()` |  |  |
 | 14 | `motivo` | `text` | não | `'versao inicial'::text` |  |  |
+| 15 | `bloqueia` | `boolean` | não | `false` |  | false = só mede; true = sem saldo ou sem vínculo a IA para. Só tem efeito com carteira_ativa. |
+| 16 | `venda_por` | `uuid` | sim |  |  | Quem definiu os valores de venda vigentes. Eles não valem para a venda dessa pessoa. |
 
 
 ## Constraints
@@ -43,6 +45,7 @@
 | ia_credito_regra_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | ia_credito_regra_teto_acumulo_tokens_check | CHECK | `CHECK (teto_acumulo_tokens IS NULL OR teto_acumulo_tokens >= 0)` |  |  | sim |
 | ia_credito_regra_venda_closer_tokens_check | CHECK | `CHECK (venda_closer_tokens >= 0)` |  |  | sim |
+| ia_credito_regra_venda_por_fkey | FOREIGN KEY | `FOREIGN KEY (venda_por) REFERENCES auth.users(id)` | NO ACTION | NO ACTION | sim |
 | ia_credito_regra_venda_sdr_tokens_check | CHECK | `CHECK (venda_sdr_tokens >= 0)` |  |  | sim |
 | ia_credito_regra_venda_x_reais_check | CHECK | `CHECK (venda_x_reais >= 0::numeric)` |  |  | sim |
 
@@ -64,13 +67,16 @@
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `is_workspace_admin(auth.uid())` |
+| USING | `( SELECT ia_credito_ve_painel() AS ia_credito_ve_painel)` |
 | WITH CHECK |  |
 
 
 ## Triggers
 
-_nenhum_
+| nome | timing | eventos | nível | status | função |
+|---|---|---|---|---|---|
+| trg_nao_esvazia | BEFORE | TRUNCATE | STATEMENT | enabled | public.ia_credito_so_acrescimo |
+| trg_so_acrescimo | BEFORE | DELETE OR UPDATE | ROW | enabled | public.ia_credito_so_acrescimo |
 
 
 ## Grants

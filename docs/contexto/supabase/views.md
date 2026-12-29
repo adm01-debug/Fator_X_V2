@@ -492,7 +492,7 @@ SELECT id,
 
 ```sql
 SELECT dp_colaborador_id,
-    sum(tokens)::bigint AS saldo_tokens,
+    COALESCE(sum(tokens) FILTER (WHERE tipo <> 'medicao'::text), 0::numeric)::bigint AS saldo_tokens,
     max(criado_em) AS ultimo_lancamento_em
    FROM ia_credito_lancamento
   GROUP BY dp_colaborador_id;

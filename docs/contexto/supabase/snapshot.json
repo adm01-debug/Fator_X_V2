@@ -30288,6 +30288,97 @@
         "generated": null,
         "identity": null,
         "is_enum": false,
+        "name": "evento_id",
+        "nullable": false,
+        "position": 1,
+        "schema": "public",
+        "table": "ia_credito_acerto_de_venda",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "pedido_id",
+        "nullable": false,
+        "position": 2,
+        "schema": "public",
+        "table": "ia_credito_acerto_de_venda",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "papel",
+        "nullable": false,
+        "position": 3,
+        "schema": "public",
+        "table": "ia_credito_acerto_de_venda",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "dp_colaborador_id",
+        "nullable": false,
+        "position": 4,
+        "schema": "public",
+        "table": "ia_credito_acerto_de_venda",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "acerto",
+        "nullable": false,
+        "position": 5,
+        "schema": "public",
+        "table": "ia_credito_acerto_de_venda",
+        "type": "bigint"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "lancado",
+        "nullable": false,
+        "position": 6,
+        "schema": "public",
+        "table": "ia_credito_acerto_de_venda",
+        "type": "bigint"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "criado_em",
+        "nullable": false,
+        "position": 7,
+        "schema": "public",
+        "table": "ia_credito_acerto_de_venda",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
         "name": "dp_colaborador_id",
         "nullable": false,
         "position": 1,
@@ -30315,7 +30406,7 @@
         "identity": null,
         "is_enum": false,
         "name": "email_corporativo",
-        "nullable": false,
+        "nullable": true,
         "position": 3,
         "schema": "public",
         "table": "ia_credito_colaborador",
@@ -30395,6 +30486,32 @@
         "name": "atualizado_em",
         "nullable": false,
         "position": 9,
+        "schema": "public",
+        "table": "ia_credito_colaborador",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": "pessoa = colaborador do DP; rotina = automação sem pessoa, com dp_colaborador_id \"rotina:<sistema>:<função>\".",
+        "default": "'pessoa'::text",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "tipo",
+        "nullable": false,
+        "position": 10,
+        "schema": "public",
+        "table": "ia_credito_colaborador",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "dp_atualizado_em",
+        "nullable": true,
+        "position": 11,
         "schema": "public",
         "table": "ia_credito_colaborador",
         "type": "timestamp with time zone"
@@ -30645,6 +30762,149 @@
         "schema": "public",
         "table": "ia_credito_lancamento",
         "type": "timestamp with time zone"
+      },
+      {
+        "comment": "Quem fez, quando o lançamento é ajuste manual.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "feito_por",
+        "nullable": true,
+        "position": 16,
+        "schema": "public",
+        "table": "ia_credito_lancamento",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "motivo",
+        "nullable": true,
+        "position": 17,
+        "schema": "public",
+        "table": "ia_credito_lancamento",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "id",
+        "nullable": false,
+        "position": 1,
+        "schema": "public",
+        "table": "ia_credito_papel",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "user_id",
+        "nullable": false,
+        "position": 2,
+        "schema": "public",
+        "table": "ia_credito_papel",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "papel",
+        "nullable": false,
+        "position": 3,
+        "schema": "public",
+        "table": "ia_credito_papel",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "motivo",
+        "nullable": false,
+        "position": 4,
+        "schema": "public",
+        "table": "ia_credito_papel",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "concedido_por",
+        "nullable": false,
+        "position": 5,
+        "schema": "public",
+        "table": "ia_credito_papel",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "concedido_em",
+        "nullable": false,
+        "position": 6,
+        "schema": "public",
+        "table": "ia_credito_papel",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "revogado_por",
+        "nullable": true,
+        "position": 7,
+        "schema": "public",
+        "table": "ia_credito_papel",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "revogado_em",
+        "nullable": true,
+        "position": 8,
+        "schema": "public",
+        "table": "ia_credito_papel",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "revogado_motivo",
+        "nullable": true,
+        "position": 9,
+        "schema": "public",
+        "table": "ia_credito_papel",
+        "type": "text"
       },
       {
         "comment": null,
@@ -30957,6 +31217,32 @@
         "schema": "public",
         "table": "ia_credito_regra",
         "type": "text"
+      },
+      {
+        "comment": "false = só mede; true = sem saldo ou sem vínculo a IA para. Só tem efeito com carteira_ativa.",
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "bloqueia",
+        "nullable": false,
+        "position": 15,
+        "schema": "public",
+        "table": "ia_credito_regra",
+        "type": "boolean"
+      },
+      {
+        "comment": "Quem definiu os valores de venda vigentes. Eles não valem para a venda dessa pessoa.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "venda_por",
+        "nullable": true,
+        "position": 16,
+        "schema": "public",
+        "table": "ia_credito_regra",
+        "type": "uuid"
       },
       {
         "comment": null,
@@ -65519,10 +65805,83 @@
       },
       {
         "columns": [
+          "dp_colaborador_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (dp_colaborador_id) REFERENCES ia_credito_colaborador(dp_colaborador_id)",
+        "name": "ia_credito_acerto_de_venda_dp_colaborador_id_fkey",
+        "on_delete": "NO ACTION",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "dp_colaborador_id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "ia_credito_colaborador",
+        "schema": "public",
+        "table": "ia_credito_acerto_de_venda",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "evento_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (evento_id) REFERENCES ia_credito_evento_processado(evento_id)",
+        "name": "ia_credito_acerto_de_venda_evento_id_fkey",
+        "on_delete": "NO ACTION",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "evento_id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "ia_credito_evento_processado",
+        "schema": "public",
+        "table": "ia_credito_acerto_de_venda",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "papel"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (papel = ANY (ARRAY['closer'::text, 'sdr'::text]))",
+        "name": "ia_credito_acerto_de_venda_papel_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "ia_credito_acerto_de_venda",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "evento_id",
+          "papel"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (evento_id, papel)",
+        "name": "ia_credito_acerto_de_venda_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "ia_credito_acerto_de_venda",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
           "identificado_por"
         ],
         "deferrable": false,
-        "definition": "CHECK (identificado_por = ANY (ARRAY['evento_email'::text, 'manual'::text]))",
+        "definition": "CHECK (identificado_por = ANY (ARRAY['evento_email'::text, 'manual'::text, 'evento_venda'::text, 'rotina'::text]))",
         "name": "ia_credito_colaborador_identificado_por_check",
         "on_delete": null,
         "on_update": null,
@@ -65549,6 +65908,24 @@
         "schema": "public",
         "table": "ia_credito_colaborador",
         "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "dp_colaborador_id",
+          "tipo"
+        ],
+        "deferrable": false,
+        "definition": "CHECK ((tipo = ANY (ARRAY['pessoa'::text, 'rotina'::text])) AND (tipo = 'rotina'::text) = (dp_colaborador_id ~~ 'rotina:%'::text))",
+        "name": "ia_credito_colaborador_tipo_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "ia_credito_colaborador",
+        "type": "CHECK",
         "validated": true
       },
       {
@@ -65608,6 +65985,25 @@
       },
       {
         "columns": [
+          "feito_por"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (feito_por) REFERENCES auth.users(id)",
+        "name": "ia_credito_lancamento_feito_por_fkey",
+        "on_delete": "NO ACTION",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "auth",
+        "ref_table": "users",
+        "schema": "public",
+        "table": "ia_credito_lancamento",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
           "id"
         ],
         "deferrable": false,
@@ -65645,7 +66041,7 @@
           "tipo"
         ],
         "deferrable": false,
-        "definition": "CHECK (tipo = ANY (ARRAY['renovacao_mensal'::text, 'venda'::text, 'estorno_venda'::text, 'consumo'::text, 'credito_extra'::text, 'ajuste'::text]))",
+        "definition": "CHECK (tipo = ANY (ARRAY['renovacao_mensal'::text, 'venda'::text, 'estorno_venda'::text, 'consumo'::text, 'credito_extra'::text, 'ajuste'::text, 'medicao'::text]))",
         "name": "ia_credito_lancamento_tipo_check",
         "on_delete": null,
         "on_update": null,
@@ -65655,6 +66051,115 @@
         "schema": "public",
         "table": "ia_credito_lancamento",
         "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "revogado_por",
+          "revogado_em"
+        ],
+        "deferrable": false,
+        "definition": "CHECK ((revogado_em IS NULL) = (revogado_por IS NULL))",
+        "name": "ia_credito_papel_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "ia_credito_papel",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "concedido_por"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (concedido_por) REFERENCES auth.users(id)",
+        "name": "ia_credito_papel_concedido_por_fkey",
+        "on_delete": "NO ACTION",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "auth",
+        "ref_table": "users",
+        "schema": "public",
+        "table": "ia_credito_papel",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "papel"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (papel = ANY (ARRAY['gestor_ti'::text, 'gestor_venda'::text]))",
+        "name": "ia_credito_papel_papel_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "ia_credito_papel",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (id)",
+        "name": "ia_credito_papel_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "ia_credito_papel",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "revogado_por"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (revogado_por) REFERENCES auth.users(id)",
+        "name": "ia_credito_papel_revogado_por_fkey",
+        "on_delete": "NO ACTION",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "auth",
+        "ref_table": "users",
+        "schema": "public",
+        "table": "ia_credito_papel",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "user_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id)",
+        "name": "ia_credito_papel_user_id_fkey",
+        "on_delete": "NO ACTION",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "auth",
+        "ref_table": "users",
+        "schema": "public",
+        "table": "ia_credito_papel",
+        "type": "FOREIGN KEY",
         "validated": true
       },
       {
@@ -65850,6 +66355,25 @@
         "schema": "public",
         "table": "ia_credito_regra",
         "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "venda_por"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (venda_por) REFERENCES auth.users(id)",
+        "name": "ia_credito_regra_venda_por_fkey",
+        "on_delete": "NO ACTION",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "auth",
+        "ref_table": "users",
+        "schema": "public",
+        "table": "ia_credito_regra",
+        "type": "FOREIGN KEY",
         "validated": true
       },
       {
@@ -77193,19 +77717,63 @@
         "volatility": "stable"
       },
       {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
+              "hits": 5
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.ia_credito_ve_painel",
+            "public.ia_creditos_decidir_pedido",
+            "public.ia_creditos_definir_papel",
+            "public.ia_creditos_painel",
+            "public.ia_creditos_salvar_regra"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "04e7c9aab850bc62",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "ia_credito_admin_da_plataforma",
+        "owner": "postgres",
+        "returns": "boolean",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
         "args": "p_user_id uuid",
         "callers": {
           "code": [
             {
               "file": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
-            "public.ia_credito_portao",
-            "public.ia_creditos_consumir"
+            "public.ia_credito_portao"
           ],
           "triggers": [],
           "views": []
@@ -77229,20 +77797,20 @@
         "volatility": "stable"
       },
       {
-        "args": "p_dp_colaborador_id text",
+        "args": "p_assunto text, p_texto text, p_origem text",
         "callers": {
           "code": [
             {
-              "file": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+              "file": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
               "hits": 3
             }
           ],
           "code_total_files": 1,
           "cron": [],
           "db": [
-            "public.ia_creditos_meus",
-            "public.ia_creditos_painel",
-            "public.ia_creditos_renovar_mensal"
+            "public.ia_creditos_ajustar",
+            "public.ia_creditos_decidir_pedido",
+            "public.ia_creditos_salvar_regra"
           ],
           "triggers": [],
           "views": []
@@ -77252,7 +77820,206 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "22ccf59a1069e607",
+        "definition_sha": "35a1df8b292a880e",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "ia_credito_avisar_dono",
+        "owner": "postgres",
+        "returns": "void",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_assunto text, p_texto text, p_origem text",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.ia_creditos_autorizar",
+            "public.ia_creditos_pedir_extra"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "3586e13c6180ff59",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "ia_credito_avisar_gestor",
+        "owner": "postgres",
+        "returns": "integer",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_carteira text, p_excedente bigint, p_origem text",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.ia_creditos_registrar"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "aed0a13ba99cc6de",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "ia_credito_avisar_pessoa",
+        "owner": "postgres",
+        "returns": "void",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_user_id uuid, p_dp_colaborador_id text, p_email text",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
+              "hits": 7
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.ia_creditos_ajustar",
+            "public.ia_creditos_autorizar",
+            "public.ia_creditos_decidir_pedido",
+            "public.ia_creditos_meus",
+            "public.ia_creditos_pedir_extra",
+            "public.ia_creditos_registrar",
+            "public.ia_creditos_salvar_regra"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "38250085d2c1fb05",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "ia_credito_carteira_de",
+        "owner": "postgres",
+        "returns": "text",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "p_sistema text, p_funcao text",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.ia_creditos_autorizar",
+            "public.ia_creditos_registrar"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "3edba505a8a03815",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "ia_credito_carteira_de_rotina",
+        "owner": "postgres",
+        "returns": "text",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_dp_colaborador_id text",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+              "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
+              "hits": 3
+            }
+          ],
+          "code_total_files": 2,
+          "cron": [],
+          "db": [
+            "public.ia_credito_renovar_carteira",
+            "public.ia_creditos_meus",
+            "public.ia_creditos_painel"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "622e3ed9182ad9fd",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -77268,21 +78035,19 @@
         "volatility": "stable"
       },
       {
-        "args": "p_dp_colaborador_id text, p_tipo text, p_tokens bigint, p_referencia text, p_sistema_origem text, p_funcao text, p_agente_id uuid, p_modelo text, p_custo_usd numeric, p_competencia date",
+        "args": "p_dp_colaborador_id text, p_regra ia_credito_regra",
         "callers": {
           "code": [
             {
-              "file": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
-              "hits": 5
+              "file": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
+              "hits": 3
             }
           ],
           "code_total_files": 1,
           "cron": [],
           "db": [
-            "public.ia_creditos_consumir",
-            "public.ia_creditos_decidir_pedido",
-            "public.ia_creditos_processar_evento",
-            "public.ia_creditos_renovar_mensal"
+            "public.ia_credito_cota_do_colaborador",
+            "public.ia_creditos_salvar_regra"
           ],
           "triggers": [],
           "views": []
@@ -77292,12 +78057,205 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "84bd672929dab5df",
+        "definition_sha": "9beb05df9ab6db7f",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
         "language": "plpgsql",
+        "leakproof": false,
+        "name": "ia_credito_cota_na_regra",
+        "owner": "postgres",
+        "returns": "bigint",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "p_carteiras text[]",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.ia_creditos_ajustar",
+            "public.ia_creditos_salvar_regra"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "2f96e65d9c42ba5e",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "ia_credito_eu_promovi",
+        "owner": "postgres",
+        "returns": "boolean",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.ia_creditos_salvar_regra"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "db96dba94e477ced",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "ia_credito_eu_vendo",
+        "owner": "postgres",
+        "returns": "boolean",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "p_pedido text, p_itens jsonb",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.ia_creditos_processar_evento"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "5f0126c3b659afe6",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "ia_credito_fracao_do_pedido",
+        "owner": "postgres",
+        "returns": "numeric",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "l ia_credito_lancamento",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.ia_credito_lancar_com_autor"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "bc9c5cfe6a3b82ea",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "ia_credito_hash",
+        "owner": "postgres",
+        "returns": "text",
+        "schema": "public",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "p_dp_colaborador_id text, p_tipo text, p_tokens bigint, p_referencia text, p_sistema_origem text, p_funcao text, p_agente_id uuid, p_modelo text, p_custo_usd numeric, p_competencia date",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+              "hits": 5
+            },
+            {
+              "file": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
+              "hits": 5
+            }
+          ],
+          "code_total_files": 2,
+          "cron": [],
+          "db": [
+            "public.ia_credito_renovar_carteira",
+            "public.ia_creditos_decidir_pedido",
+            "public.ia_creditos_processar_evento",
+            "public.ia_creditos_registrar"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "db0c253ac0bf2391",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
         "leakproof": false,
         "name": "ia_credito_lancar",
         "owner": "postgres",
@@ -77308,15 +78266,206 @@
         "volatility": "volatile"
       },
       {
-        "args": "p_user_id uuid",
+        "args": "p_dp_colaborador_id text, p_tipo text, p_tokens bigint, p_referencia text, p_sistema_origem text, p_funcao text, p_agente_id uuid, p_modelo text, p_custo_usd numeric, p_competencia date, p_feito_por uuid, p_motivo text",
         "callers": {
           "code": [
             {
-              "file": "supabase/functions/llm-gateway/index.ts",
-              "hits": 1
+              "file": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
+              "hits": 5
             }
           ],
           "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.ia_credito_lancar",
+            "public.ia_credito_retirar",
+            "public.ia_creditos_ajustar",
+            "public.ia_creditos_processar_evento"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "5a898224837a9bb3",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "ia_credito_lancar_com_autor",
+        "owner": "postgres",
+        "returns": "uuid",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_carteira text",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
+              "hits": 4
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.ia_credito_eu_promovi",
+            "public.ia_credito_papel_recente",
+            "public.ia_creditos_processar_evento",
+            "public.ia_creditos_salvar_regra"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "2472e886e27bc6de",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "ia_credito_logins_da_carteira",
+        "owner": "postgres",
+        "returns": "SETOF uuid",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "p_mapa jsonb",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.ia_creditos_salvar_regra"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "0c16ea3e2a2d1d5a",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "ia_credito_mapa_de_cotas_valido",
+        "owner": "postgres",
+        "returns": "boolean",
+        "schema": "public",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "immutable"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
+              "hits": 6
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.ia_credito_eu_vendo",
+            "public.ia_creditos_ajustar",
+            "public.ia_creditos_decidir_pedido",
+            "public.ia_creditos_salvar_regra"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "c504f1b94cc54e80",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "ia_credito_minhas_carteiras",
+        "owner": "postgres",
+        "returns": "SETOF text",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "p_carteiras text[]",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
+              "hits": 3
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.ia_creditos_ajustar",
+            "public.ia_creditos_decidir_pedido",
+            "public.ia_creditos_salvar_regra"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "99b13c78bb614293",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "ia_credito_papel_recente",
+        "owner": "postgres",
+        "returns": "text",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "p_user_id uuid",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -77327,7 +78476,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "01212d894effedd0",
+        "definition_sha": "7bf152325fe1c186",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -77340,18 +78489,213 @@
         "schema": "public",
         "security_definer": true,
         "strict": false,
-        "volatility": "stable"
+        "volatility": "volatile"
       },
       {
-        "args": "p_user_id uuid, p_tokens bigint, p_referencia text, p_sistema_origem text, p_funcao text, p_agente_id uuid, p_modelo text, p_custo_usd numeric",
+        "args": "p_carteira text, p_competencia date, p_desde date",
         "callers": {
           "code": [
             {
-              "file": "supabase/functions/llm-gateway/index.ts",
-              "hits": 1
+              "file": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
+              "hits": 2
             }
           ],
           "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.ia_creditos_processar_evento",
+            "public.ia_creditos_renovar_mensal"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "041aced4714c469b",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "ia_credito_renovar_carteira",
+        "owner": "postgres",
+        "returns": "boolean",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_carteira text, p_tokens bigint, p_tipo text, p_referencia text, p_funcao text, p_autor uuid, p_motivo text",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.ia_creditos_ajustar",
+            "public.ia_creditos_processar_evento"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "456eac87cc267e04",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "ia_credito_retirar",
+        "owner": "postgres",
+        "returns": "bigint",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.ia_credito_acerto_de_venda.trg_nao_esvazia",
+            "public.ia_credito_acerto_de_venda.trg_so_acrescimo",
+            "public.ia_credito_evento_processado.trg_nao_esvazia",
+            "public.ia_credito_evento_processado.trg_so_acrescimo",
+            "public.ia_credito_lancamento.trg_nao_esvazia",
+            "public.ia_credito_lancamento.trg_so_acrescimo",
+            "public.ia_credito_papel.trg_nao_esvazia",
+            "public.ia_credito_papel.trg_so_acrescimo",
+            "public.ia_credito_regra.trg_nao_esvazia",
+            "public.ia_credito_regra.trg_so_acrescimo"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "a4b9b43d5e9870ef",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "ia_credito_so_acrescimo",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_papel text",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
+              "hits": 10
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.ia_credito_ve_painel",
+            "public.ia_creditos_ajustar",
+            "public.ia_creditos_decidir_pedido",
+            "public.ia_creditos_painel",
+            "public.ia_creditos_salvar_regra"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "7dce10ad8dfc4c9f",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "ia_credito_tem_papel",
+        "owner": "postgres",
+        "returns": "boolean",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
+              "hits": 7
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.ia_creditos_painel"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "bf60089964035501",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "ia_credito_ve_painel",
+        "owner": "postgres",
+        "returns": "boolean",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "p_dp_colaborador_id text, p_tokens bigint, p_motivo text, p_referencia text",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -77362,7 +78706,82 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "6584ef84510ba312",
+        "definition_sha": "0e75de95f4d435ea",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "ia_creditos_ajustar",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_sistema text, p_funcao text, p_user_id uuid, p_dp_colaborador_id text, p_email text, p_rotina boolean",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/functions/ia-carteira/porta.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/functions/llm-gateway/carteira.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 3,
+          "cron": [],
+          "db": [
+            "public.ia_credito_portao"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "114f1abfe0f2ac28",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "ia_creditos_autorizar",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_user_id uuid, p_tokens bigint, p_referencia text, p_sistema_origem text, p_funcao text, p_agente_id uuid, p_modelo text, p_custo_usd numeric",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "b03d6d3b766b9e3a",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -77392,7 +78811,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "fe8a3eee5dae06bb",
+        "definition_sha": "8e5a51a14de711cc",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -77400,6 +78819,36 @@
         "language": "plpgsql",
         "leakproof": false,
         "name": "ia_creditos_decidir_pedido",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_email text, p_papel text, p_conceder boolean, p_motivo text",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "95dc46168d542b57",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "ia_creditos_definir_papel",
         "owner": "postgres",
         "returns": "jsonb",
         "schema": "public",
@@ -77422,7 +78871,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "a00e3b8741bba9f8",
+        "definition_sha": "945ac7370a7615fd",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -77452,7 +78901,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "aaac17eb2a2649ce",
+        "definition_sha": "216063f812b4a0a9",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -77482,7 +78931,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "c26711faa302d43f",
+        "definition_sha": "cc3cc4ce4320e614",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -77508,9 +78957,13 @@
             {
               "file": "supabase/migrations/20261224201000_ia_creditos_processar_inbox_colunas_reais.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "public.ia_creditos_processar_inbox"
@@ -77523,7 +78976,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "548382574ecd4620",
+        "definition_sha": "cfbadd9d4225efc0",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -77560,7 +79013,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "c62164a7f2aa116d",
+        "definition_sha": "29f3f4aa1a9c5690",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -77576,19 +79029,27 @@
         "volatility": "volatile"
       },
       {
-        "args": "p_competencia date",
+        "args": "p_sistema text, p_funcao text, p_referencia text, p_tokens bigint, p_user_id uuid, p_dp_colaborador_id text, p_email text, p_rotina boolean, p_modelo text, p_agente_id uuid, p_custo_usd numeric",
         "callers": {
           "code": [
             {
-              "file": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+              "file": "supabase/functions/ia-carteira/porta.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/functions/llm-gateway/carteira.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
-          "cron": [
-            "178:ia-creditos-renovacao-mensal"
+          "code_total_files": 3,
+          "cron": [],
+          "db": [
+            "public.ia_creditos_consumir"
           ],
-          "db": [],
           "triggers": [],
           "views": []
         },
@@ -77597,7 +79058,50 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "c963725c7f850b6d",
+        "definition_sha": "b21428668288acf1",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "ia_creditos_registrar",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_competencia date",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
+          "cron": [
+            "178:ia-creditos-renovacao-mensal"
+          ],
+          "db": [
+            "public.ia_creditos_salvar_regra"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "15ab87b9824e735e",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -77627,7 +79131,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "9d5298203f16b601",
+        "definition_sha": "ea0256a274dd19db",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -78141,9 +79645,6 @@
             "public.get_slow_query_alerts_history",
             "public.get_wal_generation_rate",
             "public.get_workspace_members_full",
-            "public.ia_creditos_decidir_pedido",
-            "public.ia_creditos_painel",
-            "public.ia_creditos_salvar_regra",
             "public.invite_workspace_member",
             "public.mark_secret_retired",
             "public.mark_vulnerability_fixed",
@@ -78361,9 +79862,6 @@
             "public.get_slow_query_alerts_history",
             "public.get_wal_generation_rate",
             "public.get_workspace_members_full",
-            "public.ia_creditos_decidir_pedido",
-            "public.ia_creditos_painel",
-            "public.ia_creditos_salvar_regra",
             "public.invite_workspace_member",
             "public.mark_secret_retired",
             "public.mark_vulnerability_fixed",
@@ -86701,6 +88199,36 @@
       },
       {
         "columns": [
+          "evento_id",
+          "papel"
+        ],
+        "definition": "CREATE UNIQUE INDEX ia_credito_acerto_de_venda_pkey ON public.ia_credito_acerto_de_venda USING btree (evento_id, papel)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "ia_credito_acerto_de_venda_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "ia_credito_acerto_de_venda"
+      },
+      {
+        "columns": [
+          "pedido_id",
+          "papel"
+        ],
+        "definition": "CREATE INDEX ix_ia_credito_acerto_de_venda_pedido ON public.ia_credito_acerto_de_venda USING btree (pedido_id, papel)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "ix_ia_credito_acerto_de_venda_pedido",
+        "predicate": null,
+        "schema": "public",
+        "table": "ia_credito_acerto_de_venda"
+      },
+      {
+        "columns": [
           "dp_colaborador_id"
         ],
         "definition": "CREATE UNIQUE INDEX ia_credito_colaborador_pkey ON public.ia_credito_colaborador USING btree (dp_colaborador_id)",
@@ -86827,6 +88355,35 @@
         "predicate": "(referencia IS NOT NULL)",
         "schema": "public",
         "table": "ia_credito_lancamento"
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "definition": "CREATE UNIQUE INDEX ia_credito_papel_pkey ON public.ia_credito_papel USING btree (id)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "ia_credito_papel_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "ia_credito_papel"
+      },
+      {
+        "columns": [
+          "user_id",
+          "papel"
+        ],
+        "definition": "CREATE UNIQUE INDEX ux_ia_credito_papel_ativo ON public.ia_credito_papel USING btree (user_id, papel) WHERE (revogado_em IS NULL)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "ux_ia_credito_papel_ativo",
+        "predicate": "(revogado_em IS NULL)",
+        "schema": "public",
+        "table": "ia_credito_papel"
       },
       {
         "columns": [
@@ -90689,6 +92246,30 @@
       },
       {
         "code": "fk_without_index",
+        "detail": "FK sem índice nas colunas ['dp_colaborador_id']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
+        "object": "public.ia_credito_acerto_de_venda.ia_credito_acerto_de_venda_dp_colaborador_id_fkey",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "fk_without_index",
+        "detail": "FK sem índice nas colunas ['feito_por']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
+        "object": "public.ia_credito_lancamento.ia_credito_lancamento_feito_por_fkey",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "fk_without_index",
+        "detail": "FK sem índice nas colunas ['concedido_por']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
+        "object": "public.ia_credito_papel.ia_credito_papel_concedido_por_fkey",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "fk_without_index",
+        "detail": "FK sem índice nas colunas ['revogado_por']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
+        "object": "public.ia_credito_papel.ia_credito_papel_revogado_por_fkey",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "fk_without_index",
         "detail": "FK sem índice nas colunas ['decidido_por']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
         "object": "public.ia_credito_pedido_extra.ia_credito_pedido_extra_decidido_por_fkey",
         "severity": "BAIXA"
@@ -90709,6 +92290,12 @@
         "code": "fk_without_index",
         "detail": "FK sem índice nas colunas ['criado_por']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
         "object": "public.ia_credito_regra.ia_credito_regra_criado_por_fkey",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "fk_without_index",
+        "detail": "FK sem índice nas colunas ['venda_por']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
+        "object": "public.ia_credito_regra.ia_credito_regra_venda_por_fkey",
         "severity": "BAIXA"
       },
       {
@@ -92040,19 +93627,7 @@
       {
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
-        "object": "public.ia_credito_colaborador.ia_credito_colaborador_admin",
-        "severity": "BAIXA"
-      },
-      {
-        "code": "policy_auth_fn_not_wrapped",
-        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.ia_credito_colaborador.ia_credito_colaborador_self",
-        "severity": "BAIXA"
-      },
-      {
-        "code": "policy_auth_fn_not_wrapped",
-        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
-        "object": "public.ia_credito_lancamento.ia_credito_lancamento_admin",
         "severity": "BAIXA"
       },
       {
@@ -92064,19 +93639,7 @@
       {
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
-        "object": "public.ia_credito_pedido_extra.ia_credito_pedido_extra_admin",
-        "severity": "BAIXA"
-      },
-      {
-        "code": "policy_auth_fn_not_wrapped",
-        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.ia_credito_pedido_extra.ia_credito_pedido_extra_self",
-        "severity": "BAIXA"
-      },
-      {
-        "code": "policy_auth_fn_not_wrapped",
-        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
-        "object": "public.ia_credito_regra.ia_credito_regra_admin",
         "severity": "BAIXA"
       },
       {
@@ -95995,6 +97558,12 @@
         "statements": 1,
         "statements_sha": "692c2380a3f4383b",
         "version": "20261227155955"
+      },
+      {
+        "name": "carteira_de_ia_conforme_decisoes",
+        "statements": 80,
+        "statements_sha": "740c3d0ba87473d1",
+        "version": "20261229100000"
       }
     ],
     "policies": [
@@ -101126,6 +102695,18 @@
       },
       {
         "cmd": "SELECT",
+        "name": "ia_credito_acerto_de_venda_painel",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "ia_credito_acerto_de_venda",
+        "using": "( SELECT ia_credito_ve_painel() AS ia_credito_ve_painel)",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
         "name": "ia_credito_colaborador_admin",
         "permissive": "PERMISSIVE",
         "roles": [
@@ -101133,7 +102714,7 @@
         ],
         "schema": "public",
         "table": "ia_credito_colaborador",
-        "using": "is_workspace_admin(auth.uid())",
+        "using": "( SELECT ia_credito_ve_painel() AS ia_credito_ve_painel)",
         "with_check": null
       },
       {
@@ -101169,7 +102750,7 @@
         ],
         "schema": "public",
         "table": "ia_credito_lancamento",
-        "using": "is_workspace_admin(auth.uid())",
+        "using": "( SELECT ia_credito_ve_painel() AS ia_credito_ve_painel)",
         "with_check": null
       },
       {
@@ -101186,6 +102767,18 @@
       },
       {
         "cmd": "SELECT",
+        "name": "ia_credito_papel_leitura",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "ia_credito_papel",
+        "using": "((user_id = ( SELECT auth.uid() AS uid)) OR ( SELECT ia_credito_ve_painel() AS ia_credito_ve_painel))",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
         "name": "ia_credito_pedido_extra_admin",
         "permissive": "PERMISSIVE",
         "roles": [
@@ -101193,7 +102786,7 @@
         ],
         "schema": "public",
         "table": "ia_credito_pedido_extra",
-        "using": "is_workspace_admin(auth.uid())",
+        "using": "( SELECT ia_credito_ve_painel() AS ia_credito_ve_painel)",
         "with_check": null
       },
       {
@@ -101217,7 +102810,7 @@
         ],
         "schema": "public",
         "table": "ia_credito_regra",
-        "using": "is_workspace_admin(auth.uid())",
+        "using": "( SELECT ia_credito_ve_painel() AS ia_credito_ve_painel)",
         "with_check": null
       },
       {
@@ -109644,6 +111237,21 @@
         "schema": "public"
       },
       {
+        "comment": null,
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "ia_credito_acerto_de_venda",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "public"
+      },
+      {
         "comment": "Vinculo colaborador (dono: Departamento Pessoal) -> usuario. Casado pelo e-mail corporativo do evento colaborador.*.",
         "from_extension": false,
         "is_partition": false,
@@ -109679,6 +111287,21 @@
         "is_partition": false,
         "kind": "table",
         "name": "ia_credito_lancamento",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "public"
+      },
+      {
+        "comment": "Quem administra a carteira de IA. gestor_ti: tudo; gestor_venda: só a regra de venda. Nada é apagado: revogar preenche revogado_em.",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "ia_credito_papel",
         "owner": "postgres",
         "parent": null,
         "partition_bound": null,
@@ -112570,6 +114193,116 @@
         "timing": "BEFORE"
       },
       {
+        "definition": "CREATE TRIGGER trg_nao_esvazia BEFORE TRUNCATE ON ia_credito_acerto_de_venda FOR EACH STATEMENT EXECUTE FUNCTION ia_credito_so_acrescimo()",
+        "events": "TRUNCATE",
+        "function": "public.ia_credito_so_acrescimo",
+        "level": "STATEMENT",
+        "name": "trg_nao_esvazia",
+        "schema": "public",
+        "status": "enabled",
+        "table": "ia_credito_acerto_de_venda",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_so_acrescimo BEFORE DELETE OR UPDATE ON ia_credito_acerto_de_venda FOR EACH ROW EXECUTE FUNCTION ia_credito_so_acrescimo()",
+        "events": "DELETE OR UPDATE",
+        "function": "public.ia_credito_so_acrescimo",
+        "level": "ROW",
+        "name": "trg_so_acrescimo",
+        "schema": "public",
+        "status": "enabled",
+        "table": "ia_credito_acerto_de_venda",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_nao_esvazia BEFORE TRUNCATE ON ia_credito_evento_processado FOR EACH STATEMENT EXECUTE FUNCTION ia_credito_so_acrescimo()",
+        "events": "TRUNCATE",
+        "function": "public.ia_credito_so_acrescimo",
+        "level": "STATEMENT",
+        "name": "trg_nao_esvazia",
+        "schema": "public",
+        "status": "enabled",
+        "table": "ia_credito_evento_processado",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_so_acrescimo BEFORE DELETE OR UPDATE ON ia_credito_evento_processado FOR EACH ROW EXECUTE FUNCTION ia_credito_so_acrescimo()",
+        "events": "DELETE OR UPDATE",
+        "function": "public.ia_credito_so_acrescimo",
+        "level": "ROW",
+        "name": "trg_so_acrescimo",
+        "schema": "public",
+        "status": "enabled",
+        "table": "ia_credito_evento_processado",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_nao_esvazia BEFORE TRUNCATE ON ia_credito_lancamento FOR EACH STATEMENT EXECUTE FUNCTION ia_credito_so_acrescimo()",
+        "events": "TRUNCATE",
+        "function": "public.ia_credito_so_acrescimo",
+        "level": "STATEMENT",
+        "name": "trg_nao_esvazia",
+        "schema": "public",
+        "status": "enabled",
+        "table": "ia_credito_lancamento",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_so_acrescimo BEFORE DELETE OR UPDATE ON ia_credito_lancamento FOR EACH ROW EXECUTE FUNCTION ia_credito_so_acrescimo()",
+        "events": "DELETE OR UPDATE",
+        "function": "public.ia_credito_so_acrescimo",
+        "level": "ROW",
+        "name": "trg_so_acrescimo",
+        "schema": "public",
+        "status": "enabled",
+        "table": "ia_credito_lancamento",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_nao_esvazia BEFORE TRUNCATE ON ia_credito_papel FOR EACH STATEMENT EXECUTE FUNCTION ia_credito_so_acrescimo()",
+        "events": "TRUNCATE",
+        "function": "public.ia_credito_so_acrescimo",
+        "level": "STATEMENT",
+        "name": "trg_nao_esvazia",
+        "schema": "public",
+        "status": "enabled",
+        "table": "ia_credito_papel",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_so_acrescimo BEFORE DELETE OR UPDATE ON ia_credito_papel FOR EACH ROW EXECUTE FUNCTION ia_credito_so_acrescimo()",
+        "events": "DELETE OR UPDATE",
+        "function": "public.ia_credito_so_acrescimo",
+        "level": "ROW",
+        "name": "trg_so_acrescimo",
+        "schema": "public",
+        "status": "enabled",
+        "table": "ia_credito_papel",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_nao_esvazia BEFORE TRUNCATE ON ia_credito_regra FOR EACH STATEMENT EXECUTE FUNCTION ia_credito_so_acrescimo()",
+        "events": "TRUNCATE",
+        "function": "public.ia_credito_so_acrescimo",
+        "level": "STATEMENT",
+        "name": "trg_nao_esvazia",
+        "schema": "public",
+        "status": "enabled",
+        "table": "ia_credito_regra",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_so_acrescimo BEFORE DELETE OR UPDATE ON ia_credito_regra FOR EACH ROW EXECUTE FUNCTION ia_credito_so_acrescimo()",
+        "events": "DELETE OR UPDATE",
+        "function": "public.ia_credito_so_acrescimo",
+        "level": "ROW",
+        "name": "trg_so_acrescimo",
+        "schema": "public",
+        "status": "enabled",
+        "table": "ia_credito_regra",
+        "timing": "BEFORE"
+      },
+      {
         "definition": "CREATE TRIGGER update_incident_playbooks_updated_at BEFORE UPDATE ON incident_playbooks FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -113951,7 +115684,7 @@
       },
       {
         "comment": null,
-        "definition": " SELECT dp_colaborador_id,\n    sum(tokens)::bigint AS saldo_tokens,\n    max(criado_em) AS ultimo_lancamento_em\n   FROM ia_credito_lancamento\n  GROUP BY dp_colaborador_id;",
+        "definition": " SELECT dp_colaborador_id,\n    COALESCE(sum(tokens) FILTER (WHERE tipo <> 'medicao'::text), 0::numeric)::bigint AS saldo_tokens,\n    max(criado_em) AS ultimo_lancamento_em\n   FROM ia_credito_lancamento\n  GROUP BY dp_colaborador_id;",
         "depends_on": [
           "public.ia_credito_lancamento"
         ],

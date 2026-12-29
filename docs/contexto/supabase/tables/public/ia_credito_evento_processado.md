@@ -29,6 +29,13 @@
 | ia_credito_evento_processado_pkey | PRIMARY KEY | `PRIMARY KEY (evento_id)` |  |  | sim |
 
 
+## Referenciada por (FKs de outras tabelas)
+
+| tabela | constraint | colunas | on delete |
+|---|---|---|---|
+| public.ia_credito_acerto_de_venda | ia_credito_acerto_de_venda_evento_id_fkey | evento_id | NO ACTION |
+
+
 ## Índices
 
 | nome | método | colunas | único | válido | predicado | definição |
@@ -51,7 +58,10 @@
 
 ## Triggers
 
-_nenhum_
+| nome | timing | eventos | nível | status | função |
+|---|---|---|---|---|---|
+| trg_nao_esvazia | BEFORE | TRUNCATE | STATEMENT | enabled | public.ia_credito_so_acrescimo |
+| trg_so_acrescimo | BEFORE | DELETE OR UPDATE | ROW | enabled | public.ia_credito_so_acrescimo |
 
 
 ## Grants

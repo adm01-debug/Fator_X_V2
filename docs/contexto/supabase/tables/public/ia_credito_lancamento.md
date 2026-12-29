@@ -34,6 +34,8 @@
 | 13 | `hash_anterior` | `text` | sim |  |  |  |
 | 14 | `hash` | `text` | sim |  |  |  |
 | 15 | `criado_em` | `timestamp with time zone` | não | `now()` |  |  |
+| 16 | `feito_por` | `uuid` | sim |  |  | Quem fez, quando o lançamento é ajuste manual. |
+| 17 | `motivo` | `text` | sim |  |  |  |
 
 
 ## Constraints
@@ -41,9 +43,10 @@
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
 | ia_credito_lancamento_dp_colaborador_id_fkey | FOREIGN KEY | `FOREIGN KEY (dp_colaborador_id) REFERENCES ia_credito_colaborador(dp_colaborador_id) ON DELETE RESTRICT` | RESTRICT | NO ACTION | sim |
+| ia_credito_lancamento_feito_por_fkey | FOREIGN KEY | `FOREIGN KEY (feito_por) REFERENCES auth.users(id)` | NO ACTION | NO ACTION | sim |
 | ia_credito_lancamento_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | ia_credito_lancamento_seq_key | UNIQUE | `UNIQUE (seq)` |  |  | sim |
-| ia_credito_lancamento_tipo_check | CHECK | `CHECK (tipo = ANY (ARRAY['renovacao_mensal'::text, 'venda'::text, 'estorno_venda'::text, 'consumo'::text, 'credito_extra'::text, 'ajuste'::text]))` |  |  | sim |
+| ia_credito_lancamento_tipo_check | CHECK | `CHECK (tipo = ANY (ARRAY['renovacao_mensal'::text, 'venda'::text, 'estorno_venda'::text, 'consumo'::text, 'credito_extra'::text, 'ajuste'::text, 'medicao'::text]))` |  |  | sim |
 
 
 ## Referenciada por (FKs de outras tabelas)
@@ -73,7 +76,7 @@
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `is_workspace_admin(auth.uid())` |
+| USING | `( SELECT ia_credito_ve_painel() AS ia_credito_ve_painel)` |
 | WITH CHECK |  |
 
 ### `ia_credito_lancamento_self`
@@ -89,7 +92,10 @@
 
 ## Triggers
 
-_nenhum_
+| nome | timing | eventos | nível | status | função |
+|---|---|---|---|---|---|
+| trg_nao_esvazia | BEFORE | TRUNCATE | STATEMENT | enabled | public.ia_credito_so_acrescimo |
+| trg_so_acrescimo | BEFORE | DELETE OR UPDATE | ROW | enabled | public.ia_credito_so_acrescimo |
 
 
 ## Grants

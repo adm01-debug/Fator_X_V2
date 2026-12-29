@@ -432,14 +432,16 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.hf_config | hf_config_member_insert | INSERT | PERMISSIVE | authenticated |  | `((workspace_id IN ( SELECT get_user_workspace_ids(auth.uid()) AS get_user_workspace_ids)) AND ((user_id = auth.uid()) OR is_workspace_admin(auth.uid(), workspace_id)))` |
 | public.hf_config | hf_config_member_select | SELECT | PERMISSIVE | authenticated | `((workspace_id IN ( SELECT get_user_workspace_ids(( SELECT auth.uid() AS uid)) AS get_user_workspace_ids)) OR (user_id = ( SELECT auth.uid() AS uid)))` |  |
 | public.hf_config | hf_config_member_update | UPDATE | PERMISSIVE | authenticated | `((user_id = auth.uid()) OR is_workspace_admin(auth.uid(), workspace_id))` | `((workspace_id IN ( SELECT get_user_workspace_ids(auth.uid()) AS get_user_workspace_ids)) OR ((workspace_id IS NULL) AND (user_id = auth.uid())))` |
-| public.ia_credito_colaborador | ia_credito_colaborador_admin | SELECT | PERMISSIVE | authenticated | `is_workspace_admin(auth.uid())` |  |
+| public.ia_credito_acerto_de_venda | ia_credito_acerto_de_venda_painel | SELECT | PERMISSIVE | authenticated | `( SELECT ia_credito_ve_painel() AS ia_credito_ve_painel)` |  |
+| public.ia_credito_colaborador | ia_credito_colaborador_admin | SELECT | PERMISSIVE | authenticated | `( SELECT ia_credito_ve_painel() AS ia_credito_ve_painel)` |  |
 | public.ia_credito_colaborador | ia_credito_colaborador_self | SELECT | PERMISSIVE | authenticated | `(user_id = auth.uid())` |  |
 | public.ia_credito_evento_processado | ia_credito_evento_processado_nada | SELECT | PERMISSIVE | authenticated | `false` |  |
-| public.ia_credito_lancamento | ia_credito_lancamento_admin | SELECT | PERMISSIVE | authenticated | `is_workspace_admin(auth.uid())` |  |
+| public.ia_credito_lancamento | ia_credito_lancamento_admin | SELECT | PERMISSIVE | authenticated | `( SELECT ia_credito_ve_painel() AS ia_credito_ve_painel)` |  |
 | public.ia_credito_lancamento | ia_credito_lancamento_self | SELECT | PERMISSIVE | authenticated | `(EXISTS ( SELECT 1    FROM ia_credito_colaborador c   WHERE ((c.dp_colaborador_id = ia_credito_lancamento.dp_colaborador_id) AND (c.user_id = auth.uid()))))` |  |
-| public.ia_credito_pedido_extra | ia_credito_pedido_extra_admin | SELECT | PERMISSIVE | authenticated | `is_workspace_admin(auth.uid())` |  |
+| public.ia_credito_papel | ia_credito_papel_leitura | SELECT | PERMISSIVE | authenticated | `((user_id = ( SELECT auth.uid() AS uid)) OR ( SELECT ia_credito_ve_painel() AS ia_credito_ve_painel))` |  |
+| public.ia_credito_pedido_extra | ia_credito_pedido_extra_admin | SELECT | PERMISSIVE | authenticated | `( SELECT ia_credito_ve_painel() AS ia_credito_ve_painel)` |  |
 | public.ia_credito_pedido_extra | ia_credito_pedido_extra_self | SELECT | PERMISSIVE | authenticated | `(EXISTS ( SELECT 1    FROM ia_credito_colaborador c   WHERE ((c.dp_colaborador_id = ia_credito_pedido_extra.dp_colaborador_id) AND (c.user_id = auth.uid()))))` |  |
-| public.ia_credito_regra | ia_credito_regra_admin | SELECT | PERMISSIVE | authenticated | `is_workspace_admin(auth.uid())` |  |
+| public.ia_credito_regra | ia_credito_regra_admin | SELECT | PERMISSIVE | authenticated | `( SELECT ia_credito_ve_painel() AS ia_credito_ve_painel)` |  |
 | public.idempotency_keys | idempotency_keys_member_delete | DELETE | PERMISSIVE | authenticated | `((user_id = ( SELECT auth.uid() AS uid)) OR is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id))` |  |
 | public.idempotency_keys | idempotency_keys_member_insert | INSERT | PERMISSIVE | authenticated |  | `((workspace_id IN ( SELECT get_user_workspace_ids(auth.uid()) AS get_user_workspace_ids)) AND ((user_id = auth.uid()) OR is_workspace_admin(auth.uid(), workspace_id)))` |
 | public.idempotency_keys | idempotency_keys_member_select | SELECT | PERMISSIVE | authenticated | `((workspace_id IN ( SELECT get_user_workspace_ids(( SELECT auth.uid() AS uid)) AS get_user_workspace_ids)) OR (user_id = ( SELECT auth.uid() AS uid)))` |  |

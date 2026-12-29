@@ -62,10 +62,15 @@ Verificações objetivas feitas no catálogo. Um agente deve ler isto antes de p
 | BAIXA | fk_without_index | public.forum_threads.forum_threads_help_center_id_fkey | FK sem índice nas colunas ['help_center_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
 | BAIXA | fk_without_index | public.graph_executions.graph_executions_graph_id_fkey | FK sem índice nas colunas ['graph_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
 | BAIXA | fk_without_index | public.help_centers.help_centers_knowledge_base_id_fkey | FK sem índice nas colunas ['knowledge_base_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
+| BAIXA | fk_without_index | public.ia_credito_acerto_de_venda.ia_credito_acerto_de_venda_dp_colaborador_id_fkey | FK sem índice nas colunas ['dp_colaborador_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
+| BAIXA | fk_without_index | public.ia_credito_lancamento.ia_credito_lancamento_feito_por_fkey | FK sem índice nas colunas ['feito_por']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
+| BAIXA | fk_without_index | public.ia_credito_papel.ia_credito_papel_concedido_por_fkey | FK sem índice nas colunas ['concedido_por']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
+| BAIXA | fk_without_index | public.ia_credito_papel.ia_credito_papel_revogado_por_fkey | FK sem índice nas colunas ['revogado_por']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
 | BAIXA | fk_without_index | public.ia_credito_pedido_extra.ia_credito_pedido_extra_decidido_por_fkey | FK sem índice nas colunas ['decidido_por']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
 | BAIXA | fk_without_index | public.ia_credito_pedido_extra.ia_credito_pedido_extra_dp_colaborador_id_fkey | FK sem índice nas colunas ['dp_colaborador_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
 | BAIXA | fk_without_index | public.ia_credito_pedido_extra.ia_credito_pedido_extra_lancamento_id_fkey | FK sem índice nas colunas ['lancamento_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
 | BAIXA | fk_without_index | public.ia_credito_regra.ia_credito_regra_criado_por_fkey | FK sem índice nas colunas ['criado_por']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
+| BAIXA | fk_without_index | public.ia_credito_regra.ia_credito_regra_venda_por_fkey | FK sem índice nas colunas ['venda_por']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
 | BAIXA | fk_without_index | public.incident_runs.incident_runs_playbook_id_fkey | FK sem índice nas colunas ['playbook_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
 | BAIXA | fk_without_index | public.installed_templates.installed_templates_installed_by_fkey | FK sem índice nas colunas ['installed_by']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
 | BAIXA | fk_without_index | public.installed_templates.installed_templates_template_id_fkey | FK sem índice nas colunas ['template_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
@@ -287,13 +292,9 @@ Verificações objetivas feitas no catálogo. Um agente deve ler isto antes de p
 | BAIXA | policy_auth_fn_not_wrapped | public.help_centers.help_centers_member_update | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | public.hf_config.hf_config_member_insert | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | public.hf_config.hf_config_member_update | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
-| BAIXA | policy_auth_fn_not_wrapped | public.ia_credito_colaborador.ia_credito_colaborador_admin | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | public.ia_credito_colaborador.ia_credito_colaborador_self | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
-| BAIXA | policy_auth_fn_not_wrapped | public.ia_credito_lancamento.ia_credito_lancamento_admin | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | public.ia_credito_lancamento.ia_credito_lancamento_self | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
-| BAIXA | policy_auth_fn_not_wrapped | public.ia_credito_pedido_extra.ia_credito_pedido_extra_admin | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | public.ia_credito_pedido_extra.ia_credito_pedido_extra_self | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
-| BAIXA | policy_auth_fn_not_wrapped | public.ia_credito_regra.ia_credito_regra_admin | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | public.idempotency_keys.idempotency_keys_member_insert | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | public.idempotency_keys.idempotency_keys_member_update | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | public.incident_playbooks.incident_playbooks_member_insert | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |

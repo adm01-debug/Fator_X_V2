@@ -456,3 +456,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261227155900 | [rotinas_internas_e_limite_de_login](migrations/20261227155900_rotinas_internas_e_limite_de_login.sql) | 24 |
 | 20261227155950 | [administrador_da_plataforma](migrations/20261227155950_administrador_da_plataforma.sql) | 3 |
 | 20261227155955 | [plano_de_consulta_com_a_permissao_de_quem_pede](migrations/20261227155955_plano_de_consulta_com_a_permissao_de_quem_pede.sql) | 1 |
+| 20261229100000 | [carteira_de_ia_conforme_decisoes](migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql) | 80 |

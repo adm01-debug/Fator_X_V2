@@ -57,7 +57,7 @@
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `is_workspace_admin(auth.uid())` |
+| USING | `( SELECT ia_credito_ve_painel() AS ia_credito_ve_painel)` |
 | WITH CHECK |  |
 
 ### `ia_credito_pedido_extra_self`

@@ -278,6 +278,8 @@ Uso e tamanho em `stats.md`.
 | public.hf_config | hf_config_pkey | btree | id | sim | sim |  |
 | public.hf_config | hf_config_workspace_uidx | btree | workspace_id | sim | sim |  |
 | public.hf_config | idx_hf_config_workspace_id | btree | workspace_id | não | sim |  |
+| public.ia_credito_acerto_de_venda | ia_credito_acerto_de_venda_pkey | btree | evento_id, papel | sim | sim |  |
+| public.ia_credito_acerto_de_venda | ix_ia_credito_acerto_de_venda_pedido | btree | pedido_id, papel | não | sim |  |
 | public.ia_credito_colaborador | ia_credito_colaborador_pkey | btree | dp_colaborador_id | sim | sim |  |
 | public.ia_credito_colaborador | ux_ia_credito_colaborador_email_ativo | btree |  | sim | sim | `ativo` |
 | public.ia_credito_colaborador | ux_ia_credito_colaborador_user | btree | user_id | sim | sim | `(user_id IS NOT NULL)` |
@@ -287,6 +289,8 @@ Uso e tamanho em `stats.md`.
 | public.ia_credito_lancamento | ix_ia_credito_lancamento_extrato | btree | dp_colaborador_id, criado_em | não | sim |  |
 | public.ia_credito_lancamento | ix_ia_credito_lancamento_sistema | btree | sistema_origem, funcao, criado_em | não | sim |  |
 | public.ia_credito_lancamento | ux_ia_credito_lancamento_idempotencia | btree | tipo, dp_colaborador_id, referencia | sim | sim | `(referencia IS NOT NULL)` |
+| public.ia_credito_papel | ia_credito_papel_pkey | btree | id | sim | sim |  |
+| public.ia_credito_papel | ux_ia_credito_papel_ativo | btree | user_id, papel | sim | sim | `(revogado_em IS NULL)` |
 | public.ia_credito_pedido_extra | ia_credito_pedido_extra_pkey | btree | id | sim | sim |  |
 | public.ia_credito_pedido_extra | ix_ia_credito_pedido_extra_pendente | btree | situacao, criado_em | não | sim |  |
 | public.ia_credito_regra | ia_credito_regra_pkey | btree | id | sim | sim |  |
