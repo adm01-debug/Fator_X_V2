@@ -2338,6 +2338,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Mudança:** criar `e2e/layout.spec.ts` com respostas simuladas, que abre as 23 telas mais usadas em 375, 1366 e 1920 px, com dado normal e extremo, e confere: sem rolagem lateral, `h1` de até 28 px, um `h1`, nenhum texto abaixo de 12 px e contraste mínimo.
 - **Arquivos:** `e2e/layout.spec.ts`, `e2e/helpers/`
 - **Aceite:** `npx playwright test e2e/layout.spec.ts` passa; reintroduzir `text-5xl` no `PageHeader` faz o teste falhar.
+- **Onde roda:** `npx playwright test e2e/layout.spec.ts` local (precisa de Chromium instalado); na automa??o entra sozinho pelo job `E2E Tests` do `.github/workflows/ci.yml`, cujo `npx playwright test` varre todo `e2e/**`.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E001, E038, E138
 - **Status:** [x]
