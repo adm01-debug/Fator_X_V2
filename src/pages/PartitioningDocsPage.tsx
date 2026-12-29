@@ -22,7 +22,18 @@ import {
 } from '@/components/ui/table';
 import { CodeBlock } from '@/components/agent-builder/ui/CodeBlock';
 import { SectionTitle } from '@/components/agent-builder/ui/SectionTitle';
-import { AlertTriangle, AtSign, CheckCircle2, Clock, Database, GitBranch, Link, Satellite, ShieldCheck, Zap } from 'lucide-react';
+import {
+  AlertTriangle,
+  AtSign,
+  CheckCircle2,
+  Clock,
+  Database,
+  GitBranch,
+  Link,
+  Satellite,
+  ShieldCheck,
+  Zap,
+} from 'lucide-react';
 
 interface PartitionRow {
   parent: string;

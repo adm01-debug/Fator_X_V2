@@ -5,7 +5,20 @@ import { cn } from '@/lib/utils';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, ResponsiveContainer } from 'recharts';
-import { BarChart3, Bot, CheckCircle2, Dna, Drama, GraduationCap, Info, Palette, Sparkles, Target, Triangle, Zap } from 'lucide-react';
+import {
+  BarChart3,
+  Bot,
+  CheckCircle2,
+  Dna,
+  Drama,
+  GraduationCap,
+  Info,
+  Palette,
+  Sparkles,
+  Target,
+  Triangle,
+  Zap,
+} from 'lucide-react';
 import { Smile } from 'lucide-react';
 import type { AgentPersona } from '@/types/agentTypes';
 
@@ -123,8 +136,8 @@ export function IdentityModule() {
                 Sugestão de Preenchimento
               </p>
               <p className="text-meta text-muted-foreground leading-relaxed mt-0.5">
-                Utilize <strong>IA Forge</strong> no cabeçalho para gerar nome, missão e prompt
-                a partir de uma ideia simples.
+                Utilize <strong>IA Forge</strong> no cabeçalho para gerar nome, missão e prompt a
+                partir de uma ideia simples.
               </p>
             </div>
           </div>

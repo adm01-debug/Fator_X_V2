@@ -1,6 +1,6 @@
 import { Badge } from '@/components/ui/badge';
 import { StatusBadge } from '@/components/shared/StatusBadge';
-import { AlertTriangle, CircleDollarSign, Clock, Link2, MessageSquare, Package, Snowflake, User, XCircle } from 'lucide-react';
+import { AlertTriangle, Clock, Link2, Snowflake, XCircle } from 'lucide-react';
 import { ENTITY_LIST } from '@/config/datahub-entities';
 import { formatNumber } from '@/lib/format';
 

@@ -5,7 +5,25 @@ import { SectionTitle, NexusBadge, ToggleField, SliderField } from '../ui';
 import { GuardrailsPolicyEditor } from '../GuardrailsPolicyEditor';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { AlertTriangle, Ban, Brain, CheckCircle2, Globe, Loader2, Lock, Plus, Ruler, Settings2, Shield, ShieldAlert, ShieldCheck, Skull, Trash2, Wand2, XCircle } from 'lucide-react';
+import {
+  AlertTriangle,
+  Ban,
+  Brain,
+  CheckCircle2,
+  Globe,
+  Loader2,
+  Lock,
+  Plus,
+  Ruler,
+  Settings2,
+  Shield,
+  ShieldAlert,
+  ShieldCheck,
+  Skull,
+  Trash2,
+  Wand2,
+  XCircle,
+} from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import type { GuardrailConfig } from '@/types/agentTypes';
 import type { GuardrailResponse } from '@/services/guardrailsMLService';
@@ -157,9 +175,9 @@ const CATEGORY_META: Record<string, { icon: React.ReactNode; label: string; colo
 };
 
 const SEVERITY_OPTIONS = [
-  { value: 'block', label: '🚫 Bloquear' },
-  { value: 'warn', label: '⚠️ Alertar' },
-  { value: 'log', label: '📝 Registrar' },
+  { value: 'block', label: 'Bloquear' },
+  { value: 'warn', label: 'Alertar' },
+  { value: 'log', label: 'Registrar' },
 ];
 
 export function GuardrailsModule() {

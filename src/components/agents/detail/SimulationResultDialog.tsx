@@ -171,7 +171,7 @@ export function SimulationResultDialog({
               >
                 <span>
                   {usingCustom
-                    ? `✓ Todas as ${count} execuções vão usar este prompt customizado`
+                    ? `Todas as ${count} execuções vão usar este prompt customizado`
                     : 'Sem prompt: usa amostra padrão variada (8 perguntas)'}
                 </span>
                 <span className={overLimit ? 'text-destructive' : ''}>

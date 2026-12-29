@@ -1,4 +1,13 @@
-import { ArrowDown, ArrowRight, ArrowUp, Ban, ChevronDown, Minus, Plus, Settings, Settings2, Shield, ShieldCheck } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUp,
+  ChevronDown,
+  Minus,
+  Plus,
+  Settings2,
+  ShieldCheck,
+} from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from '@/components/ui/collapsible';
 import {

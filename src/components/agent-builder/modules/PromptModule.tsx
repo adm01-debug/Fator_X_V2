@@ -5,7 +5,26 @@ import { CollapsibleCard } from '../ui/CollapsibleCard';
 import { CodeBlock } from '../ui/CodeBlock';
 import { Button } from '@/components/ui/button';
 import type { LucideIcon } from 'lucide-react';
-import { ArrowLeftRight, Braces, Check, ClipboardList, Copy, FileEdit, FileText, FlaskConical, GitBranch, MessageSquare, PenLine, Play, Plus, Trash2, Undo2, Upload, Wand2, Wrench } from 'lucide-react';
+import {
+  ArrowLeftRight,
+  Braces,
+  Check,
+  ClipboardList,
+  Copy,
+  FileEdit,
+  FileText,
+  FlaskConical,
+  GitBranch,
+  MessageSquare,
+  PenLine,
+  Play,
+  Plus,
+  Trash2,
+  Undo2,
+  Upload,
+  Wand2,
+  Wrench,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import type { PromptTechnique, FewShotExample, OutputFormat } from '@/types/agentTypes';
 import { PromptDiff } from '@/components/prompts/PromptDiff';
@@ -77,33 +96,37 @@ const IMPACT_COLORS: Record<string, 'blue' | 'green' | 'red'> = {
   Crítico: 'red',
 };
 
-const OUTPUT_FORMATS: { value: OutputFormat; label: string; description: string; icon: LucideIcon }[] =
-  [
-    {
-      value: 'text',
-      label: 'Texto Livre',
-      description: 'Resposta em linguagem natural.',
-      icon: FileEdit,
-    },
-    {
-      value: 'json',
-      label: 'JSON Estruturado',
-      description: 'Saída estruturada em JSON.',
-      icon: '{ }',
-    },
-    {
-      value: 'markdown',
-      label: 'Markdown Formatado',
-      description: 'Formatação rica com headers e listas.',
-      icon: FileText,
-    },
-    {
-      value: 'structured',
-      label: 'Hybrid',
-      description: 'Schema definido pelo usuário.',
-      icon: Wrench,
-    },
-  ];
+const OUTPUT_FORMATS: {
+  value: OutputFormat;
+  label: string;
+  description: string;
+  icon: LucideIcon;
+}[] = [
+  {
+    value: 'text',
+    label: 'Texto Livre',
+    description: 'Resposta em linguagem natural.',
+    icon: FileEdit,
+  },
+  {
+    value: 'json',
+    label: 'JSON Estruturado',
+    description: 'Saída estruturada em JSON.',
+    icon: Braces,
+  },
+  {
+    value: 'markdown',
+    label: 'Markdown Formatado',
+    description: 'Formatação rica com headers e listas.',
+    icon: FileText,
+  },
+  {
+    value: 'structured',
+    label: 'Hybrid',
+    description: 'Schema definido pelo usuário.',
+    icon: Wrench,
+  },
+];
 
 export function PromptModule() {
   const {

@@ -16,7 +16,9 @@ interface PipelineFlowProps {
 
 export function PipelineFlow({ steps, className }: PipelineFlowProps) {
   return (
-    <div className={cn('flex items-center gap-1 overflow-x-auto py-3 px-1 scrollbar-hide', className)}>
+    <div
+      className={cn('flex items-center gap-1 overflow-x-auto py-3 px-1 scrollbar-hide', className)}
+    >
       {steps.map((step, i) => (
         <div key={i} className="flex items-center gap-1 shrink-0">
           <div

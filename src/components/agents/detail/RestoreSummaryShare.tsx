@@ -33,9 +33,9 @@ const RISK_EMOJI: Record<FieldChange['risk'], string> = {
 };
 
 const KIND_LABEL: Record<FieldChange['kind'], string> = {
-  added: '➕ Adicionado',
-  removed: '➖ Removido',
-  modified: '✏️ Alterado',
+  added: 'Adicionado',
+  removed: 'Removido',
+  modified: 'Alterado',
 };
 
 function trunc(v: unknown, max = 80): string {

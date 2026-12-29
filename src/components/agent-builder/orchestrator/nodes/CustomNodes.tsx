@@ -1,8 +1,6 @@
 import { Handle, Position } from 'reactflow';
 import { cn } from '@/lib/utils';
 
-import { Bot, Shuffle, Sparkles, Target, Wrench } from 'lucide-react';
-
 interface NodeProps {
   data: { label?: string; [key: string]: unknown };
   selected?: boolean;

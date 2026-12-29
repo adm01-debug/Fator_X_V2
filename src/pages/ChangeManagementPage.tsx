@@ -630,7 +630,7 @@ export default function ChangeManagementPage() {
                                 }
                               >
                                 {new Date(c.scheduled_for).toLocaleString('pt-BR')}
-                                {inFreeze && ' ⚠ freeze'}
+                                {inFreeze && 'freeze'}
                               </span>
                             ) : (
                               <span className="text-muted-foreground">—</span>

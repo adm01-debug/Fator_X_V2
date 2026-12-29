@@ -11,7 +11,22 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Activity, Bell, Database, Globe, Key, Laptop, Loader2, Moon, Palette, Save, Server, Share2, Shield, Sun } from 'lucide-react';
+import {
+  Activity,
+  Bell,
+  Database,
+  Globe,
+  Key,
+  Laptop,
+  Loader2,
+  Moon,
+  Palette,
+  Save,
+  Server,
+  Share2,
+  Shield,
+  Sun,
+} from 'lucide-react';
 import { MCPServerManager } from '@/components/integrations/MCPServerManager';
 import { MCPServersPanel } from '@/components/settings/MCPServersPanel';
 import { MigracaoCrmLegado } from '@/components/integrations/MigracaoCrmLegado';
@@ -327,7 +342,7 @@ export default function SettingsPage() {
                       }`}
                     >
                       <div className="flex items-center justify-between mb-3">
-                        <span className="text-2xl">{t.icon}</span>
+                        <t.icon className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
                         {theme === t.value && (
                           <div className="h-2 w-2 rounded-full bg-primary animate-pulse" />
                         )}

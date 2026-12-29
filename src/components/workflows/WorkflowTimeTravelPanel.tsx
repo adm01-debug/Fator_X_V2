@@ -15,7 +15,27 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import type { LucideIcon } from 'lucide-react';
-import { AlertCircle, AlertTriangle, ArrowLeftRight, Check, CheckCircle2, ChevronRight, Clock, DollarSign, Download, Eye, FileText, Filter, GitBranch, Loader2, Play, Printer, X, XCircle, Zap } from 'lucide-react';
+import {
+  AlertCircle,
+  AlertTriangle,
+  ArrowLeftRight,
+  Check,
+  CheckCircle2,
+  ChevronRight,
+  Clock,
+  DollarSign,
+  Download,
+  Eye,
+  FileText,
+  Filter,
+  GitBranch,
+  Loader2,
+  Play,
+  Printer,
+  X,
+  XCircle,
+  Zap,
+} from 'lucide-react';
 import { Toggle } from '@/components/ui/toggle';
 import {
   getExecutionTimeline,
@@ -101,7 +121,7 @@ const STATUS_FILTER_META: Record<
   },
   error: {
     label: 'Falha',
-    icon: '{X}',
+    icon: XCircle,
     color: 'hsl(var(--destructive))',
     matches: (s) => s === 'failed' || s === 'error',
   },
@@ -487,7 +507,11 @@ export function WorkflowTimeTravelPanel({
               className="h-6 px-2 text-meta gap-1 data-[state=on]:bg-primary/15 data-[state=on]:text-foreground border border-border/60 data-[state=on]:border-primary/50"
               aria-label={`Filtrar ${meta.label}`}
             >
-              <span style={{ color: meta.color }}>{meta.icon}</span>
+              <meta.icon
+                className="h-3.5 w-3.5 shrink-0"
+                style={{ color: meta.color }}
+                aria-hidden="true"
+              />
               {meta.label}
               <span className="text-muted-foreground">({count})</span>
             </Toggle>

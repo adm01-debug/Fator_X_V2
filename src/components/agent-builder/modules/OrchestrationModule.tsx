@@ -4,7 +4,21 @@ import { SelectionGrid } from '../ui/SelectionGrid';
 import { CollapsibleCard } from '../ui/CollapsibleCard';
 import { Button } from '@/components/ui/button';
 import type { LucideIcon } from 'lucide-react';
-import { BarChart3, Bot, Boxes, Building2, Handshake, Link, Music, Plus, RefreshCw, Target, Timer, Trash2, Users } from 'lucide-react';
+import {
+  BarChart3,
+  Bot,
+  Boxes,
+  Building2,
+  Handshake,
+  Link,
+  Music,
+  Plus,
+  RefreshCw,
+  Target,
+  Timer,
+  Trash2,
+  Users,
+} from 'lucide-react';
 import type { OrchestrationPattern, SubAgentRef } from '@/types/agentTypes';
 import { Input } from '@/components/ui/input';
 import { HandoffPanel } from '../HandoffPanel';
@@ -171,7 +185,7 @@ export function OrchestrationModule() {
       {/* Seção C — Human-in-the-Loop */}
       <section>
         <SectionTitle
-          icon="🧑‍💼"
+          icon={Users}
           title="Human-in-the-Loop"
           subtitle="Quando o agente deve solicitar aprovação humana."
         />
@@ -258,7 +272,9 @@ export function OrchestrationModule() {
           <div className="rounded-xl border border-border bg-card p-4 text-center">
             <div className="mb-1 flex justify-center">
               {(() => {
-                const PadraoIcone = ORCHESTRATION_PATTERNS.find((p) => p.id === agent.orchestration_pattern)?.icon;
+                const PadraoIcone = ORCHESTRATION_PATTERNS.find(
+                  (p) => p.id === agent.orchestration_pattern,
+                )?.icon;
                 return PadraoIcone ? (
                   <PadraoIcone className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
                 ) : null;

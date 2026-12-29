@@ -1,4 +1,22 @@
-import { Activity, BarChart3, BookOpen, Bot, Brain, Building2, Database, GitMerge, Layers, Link, Loader2, Network, Search, Network, TrendingDown, TrendingUp, Wrench, Zap } from 'lucide-react';
+import {
+  Activity,
+  BarChart3,
+  BookOpen,
+  Bot,
+  Brain,
+  Building2,
+  Database,
+  GitMerge,
+  Layers,
+  Link,
+  Loader2,
+  Network,
+  Search,
+  TrendingDown,
+  TrendingUp,
+  Wrench,
+  Zap,
+} from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { invokeCerebroBrain, getHealthScore } from '@/services/cerebroService';
@@ -83,7 +101,12 @@ export function OverviewTab() {
 
   const metrics = [
     { label: 'Agentes', value: stats?.agents ?? 0, icon: Bot, color: 'text-primary' },
-    { label: 'Bases', value: stats?.knowledge_bases ?? 0, icon: BookOpen, color: 'text-nexus-emerald' },
+    {
+      label: 'Bases',
+      value: stats?.knowledge_bases ?? 0,
+      icon: BookOpen,
+      color: 'text-nexus-emerald',
+    },
     { label: 'Memórias', value: stats?.memories ?? 0, icon: Database, color: 'text-nexus-purple' },
     { label: 'Entidades', value: stats?.entities ?? 0, icon: Building2, color: 'text-nexus-blue' },
     { label: 'Relações', value: stats?.relations ?? 0, icon: Link, color: 'text-nexus-amber' },
@@ -186,7 +209,9 @@ export function OverviewTab() {
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
             {metrics.map((m) => (
               <div key={m.label} className="text-center py-4">
-                <p className="text-2xl mb-1">{m.icon}</p>
+                <p className="mb-1 flex justify-center">
+                  <m.icon className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
+                </p>
                 <p className={`text-xl font-heading font-bold ${m.color}`}>{m.value}</p>
                 <p className="text-meta text-muted-foreground">{m.label}</p>
               </div>
@@ -231,7 +256,7 @@ export function OverviewTab() {
                   className="p-3 rounded-lg bg-secondary/30 border border-border/30"
                 >
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="text-title-sm">{l.icon}</span>
+                    <l.icon className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden="true" />
                     <span className="text-meta font-semibold text-foreground">{l.title}</span>
                     <Badge
                       variant="outline"

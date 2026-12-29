@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, CircleDollarSign, FileEdit, Sparkles, Turtle } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 
 interface InsightProps {
   agents: Array<{ status: string | null; name: string }>;

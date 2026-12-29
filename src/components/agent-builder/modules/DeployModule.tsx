@@ -3,7 +3,32 @@ import { fromTable } from '@/lib/supabaseExtended';
 import { useAgentBuilderStore } from '@/stores/agentBuilderStore';
 import type { AgentConfig } from '@/types/agentTypes';
 import { SectionTitle, NexusBadge, ToggleField } from '../ui';
-import { Activity, AlertTriangle, BarChart3, CheckCircle, CheckCircle2, Circle, CircleDollarSign, Cloud, Drama, Globe, Hash, Mail, Map as MapIcon, MessageSquare, Radio, Rocket, Satellite, Send, ShieldCheck, Sparkles, Star, Timer, TrendingUp, Zap } from 'lucide-react';
+import {
+  Activity,
+  AlertTriangle,
+  BarChart3,
+  CheckCircle,
+  CheckCircle2,
+  Circle,
+  CircleDollarSign,
+  Cloud,
+  Drama,
+  Globe,
+  Hash,
+  Mail,
+  Map as MapIcon,
+  MessageSquare,
+  Radio,
+  Rocket,
+  Satellite,
+  Send,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  Timer,
+  TrendingUp,
+  Zap,
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -21,15 +46,15 @@ import type { DeployChannelConfig, MonitoringKPI, DeployChannel } from '@/types/
 const ENVIRONMENT_OPTIONS = [
   {
     value: 'cloud_api',
-    label: '☁️ Cloud API',
+    label: 'Cloud API',
     description: 'API gerenciada na nuvem com auto-scaling.',
   },
   {
     value: 'self_hosted',
-    label: '🏠 Self-Hosted',
+    label: 'Self-Hosted',
     description: 'Deploy em infraestrutura própria.',
   },
-  { value: 'hybrid', label: '🔄 Híbrido', description: 'Combinação de cloud e on-premises.' },
+  { value: 'hybrid', label: 'Híbrido', description: 'Combinação de cloud e on-premises.' },
 ];
 
 const CHANNEL_META: Record<DeployChannel, { icon: React.ReactNode; label: string }> = {
@@ -106,7 +131,13 @@ const DEFAULT_CHANNELS: DeployChannelConfig[] = [
 
 const DEFAULT_KPIS: MonitoringKPI[] = [
   { id: 'kpi-latency', name: 'Latência P95', target: '< 3s', icon: Timer, enabled: true },
-  { id: 'kpi-success', name: 'Taxa de Sucesso', target: '> 95%', icon: CheckCircle2, enabled: true },
+  {
+    id: 'kpi-success',
+    name: 'Taxa de Sucesso',
+    target: '> 95%',
+    icon: CheckCircle2,
+    enabled: true,
+  },
   {
     id: 'kpi-satisfaction',
     name: 'Satisfação do Usuário',
@@ -114,7 +145,13 @@ const DEFAULT_KPIS: MonitoringKPI[] = [
     icon: Star,
     enabled: true,
   },
-  { id: 'kpi-cost', name: 'Custo por Interação', target: '< $0.05', icon: CircleDollarSign, enabled: false },
+  {
+    id: 'kpi-cost',
+    name: 'Custo por Interação',
+    target: '< $0.05',
+    icon: CircleDollarSign,
+    enabled: false,
+  },
   {
     id: 'kpi-hallucination',
     name: 'Taxa de Alucinação',

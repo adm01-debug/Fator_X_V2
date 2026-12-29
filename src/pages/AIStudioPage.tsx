@@ -376,10 +376,10 @@ function DocOCRTab() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="ocr">📄 OCR</SelectItem>
-                <SelectItem value="describe">📊 VDU (descrição)</SelectItem>
-                <SelectItem value="table_extract">📋 Tabelas</SelectItem>
-                <SelectItem value="extract_fields">🧩 Campos</SelectItem>
+                <SelectItem value="ocr">OCR</SelectItem>
+                <SelectItem value="describe">VDU (descrição)</SelectItem>
+                <SelectItem value="table_extract">Tabelas</SelectItem>
+                <SelectItem value="extract_fields">Campos</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -460,10 +460,10 @@ function ImageAnalysisTab() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="classify">🏷️ Classificar</SelectItem>
-                <SelectItem value="detect_objects">🔍 Detectar Objetos</SelectItem>
-                <SelectItem value="nsfw_check">🛡️ NSFW Check</SelectItem>
-                <SelectItem value="remove_bg">✂️ Remover Fundo</SelectItem>
+                <SelectItem value="classify">Classificar</SelectItem>
+                <SelectItem value="detect_objects">Detectar Objetos</SelectItem>
+                <SelectItem value="nsfw_check">NSFW Check</SelectItem>
+                <SelectItem value="remove_bg">Remover Fundo</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -517,7 +517,7 @@ function ImageAnalysisTab() {
               {resultado.is_nsfw !== undefined && (
                 <div className="p-3 rounded bg-background border">
                   <p className="font-medium text-body-sm">
-                    {resultado.is_nsfw ? '⚠️ NSFW' : '✅ Seguro'}
+                    {resultado.is_nsfw ? 'NSFW' : 'Seguro'}
                   </p>
                 </div>
               )}
@@ -617,10 +617,10 @@ function ProductMockupTab() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="generate_mockup">🎨 Mockup</SelectItem>
-                <SelectItem value="upscale">🔍 Upscale</SelectItem>
-                <SelectItem value="inpaint">✏️ Inpaint</SelectItem>
-                <SelectItem value="segment">✂️ Segmentar</SelectItem>
+                <SelectItem value="generate_mockup">Mockup</SelectItem>
+                <SelectItem value="upscale">Upscale</SelectItem>
+                <SelectItem value="inpaint">Inpaint</SelectItem>
+                <SelectItem value="segment">Segmentar</SelectItem>
               </SelectContent>
             </Select>
           </div>

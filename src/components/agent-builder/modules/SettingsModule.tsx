@@ -8,7 +8,17 @@ import { toast } from 'sonner';
 import { getMaskedSecrets, saveWorkspaceSecret } from '@/services/llmGatewayService';
 import { getWorkspaceId } from '@/lib/agentService';
 import { Button } from '@/components/ui/button';
-import { AlertTriangle, Check, Key, KeyRound, Loader2, Lock, Settings, ShieldAlert, ShieldCheck } from 'lucide-react';
+import {
+  AlertTriangle,
+  Check,
+  Key,
+  KeyRound,
+  Loader2,
+  Lock,
+  Settings,
+  ShieldAlert,
+  ShieldCheck,
+} from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { toastError } from '@/lib/feedback';
 

@@ -5,7 +5,26 @@ import { NexusBadge } from '../ui/NexusBadge';
 import { PipelineFlow } from '../ui/PipelineFlow';
 import { ConfigCard } from '../ui/ConfigCard';
 import type { LucideIcon } from 'lucide-react';
-import { Activity, BarChart3, BookOpen, Brain, Building2, CheckCircle2, Database, FileEdit, Globe, Moon, Plug, RefreshCw, Search, Settings, Shield, ShieldCheck, User, Zap } from 'lucide-react';
+import {
+  Activity,
+  BarChart3,
+  BookOpen,
+  Brain,
+  Building2,
+  CheckCircle2,
+  Database,
+  FileEdit,
+  Globe,
+  Moon,
+  Plug,
+  RefreshCw,
+  Search,
+  Settings,
+  Shield,
+  ShieldCheck,
+  User,
+  Zap,
+} from 'lucide-react';
 import type { ConsolidationStrategy } from '@/types/agentTypes';
 
 // ═══ Governance Panel (reused by each memory layer) ═══

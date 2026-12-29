@@ -202,7 +202,7 @@ export function EntityDetailPanel({
 
       {mapping.sensitive_fields && mapping.sensitive_fields.length > 0 && (
         <div className="p-2.5 rounded-lg bg-destructive/10 border border-destructive/20 text-meta">
-          <span className="text-destructive font-semibold">🔒 Campos sensíveis (LGPD): </span>
+          <span className="text-destructive font-semibold">Campos sensíveis (LGPD): </span>
           <span className="text-muted-foreground font-mono">
             {mapping.sensitive_fields.join(', ')}
           </span>

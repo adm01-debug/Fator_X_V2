@@ -26,7 +26,17 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { BookOpen, LayoutDashboard, Loader2, Palette, Play, Plus, Save, Trash2, Wand2 } from 'lucide-react';
+import {
+  BookOpen,
+  LayoutDashboard,
+  Loader2,
+  Palette,
+  Play,
+  Plus,
+  Save,
+  Trash2,
+  Wand2,
+} from 'lucide-react';
 import { nodeTypes, NODE_PALETTE } from '../orchestrator/nodes/CustomNodes';
 import { toast } from 'sonner';
 import { SectionTitle } from '../ui';

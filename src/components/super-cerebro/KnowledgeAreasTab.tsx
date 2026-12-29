@@ -2,7 +2,22 @@ import { useQuery } from '@tanstack/react-query';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { LucideIcon } from 'lucide-react';
-import { BarChart3, CircleDollarSign, ClipboardList, Clock, Database, Factory, FileText, Layers, Loader2, Phone, RefreshCw, Scale, ShoppingCart, Users } from 'lucide-react';
+import {
+  BarChart3,
+  CircleDollarSign,
+  ClipboardList,
+  Clock,
+  Database,
+  Factory,
+  FileText,
+  Layers,
+  Loader2,
+  Phone,
+  RefreshCw,
+  Scale,
+  ShoppingCart,
+  Users,
+} from 'lucide-react';
 import { getKnowledgeAreaStats } from '@/services/cerebroService';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
@@ -167,7 +182,9 @@ export function KnowledgeAreasTab() {
                 className="cursor-pointer hover:border-primary/30 transition-colors p-5"
                 style={{ borderLeftColor: area.color, borderLeftWidth: '3px' }}
               >
-                <div className="text-3xl mb-3">{area.icon}</div>
+                <div className="mb-3">
+                  <area.icon className="h-7 w-7" aria-hidden="true" />
+                </div>
                 <h3 className="text-body-sm font-semibold text-foreground">{area.title}</h3>
                 <p className="text-meta text-muted-foreground mt-1 mb-3 line-clamp-2">
                   {area.desc}

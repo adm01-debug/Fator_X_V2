@@ -43,7 +43,9 @@ export function CollapsibleCard({
             className="flex items-center justify-between w-full px-4 py-3 text-left hover:bg-muted/20 rounded-xl transition-colors"
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              {Icon && <Icon className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden="true" />}
+              {Icon && (
+                <Icon className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden="true" />
+              )}
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="text-body-sm font-semibold text-foreground">{title}</span>

@@ -25,16 +25,25 @@ import {
   type PricedModel,
 } from '@/lib/llmPricing';
 import type { AgentConfig } from '@/types/agentTypes';
-import { BarChart3, Calculator, Check, CircleDollarSign, Target, TrendingDown, TrendingUp, Zap } from 'lucide-react';
+import {
+  BarChart3,
+  Calculator,
+  Check,
+  CircleDollarSign,
+  Target,
+  TrendingDown,
+  TrendingUp,
+  Zap,
+} from 'lucide-react';
 import { formatNumber, formatPercent } from '@/lib/format';
 
 // Real data from Supabase via useBillingData hook — no more mocks!
 
 const COST_CATEGORIES = [
-  { key: 'llm', label: '🧠 LLM Tokens', color: 'hsl(var(--nexus-blue))' },
-  { key: 'embedding', label: '🔢 Embeddings', color: 'hsl(var(--nexus-green))' },
-  { key: 'tools', label: '🔧 Tool Calls', color: 'hsl(var(--nexus-yellow))' },
-  { key: 'storage', label: '💾 Storage', color: 'hsl(var(--nexus-purple))' },
+  { key: 'llm', label: 'LLM Tokens', color: 'hsl(var(--nexus-blue))' },
+  { key: 'embedding', label: 'Embeddings', color: 'hsl(var(--nexus-green))' },
+  { key: 'tools', label: 'Tool Calls', color: 'hsl(var(--nexus-yellow))' },
+  { key: 'storage', label: 'Storage', color: 'hsl(var(--nexus-purple))' },
 ];
 
 // Classes Tailwind estaticas por cor: uma classe arbitraria montada via
@@ -241,7 +250,11 @@ export function BillingModule() {
       </div>
 
       {/* Budget & Alerts */}
-      <SectionTitle icon={Target} title="Orçamento e alertas" subtitle="Controle de gastos e limites" />
+      <SectionTitle
+        icon={Target}
+        title="Orçamento e alertas"
+        subtitle="Controle de gastos e limites"
+      />
       <div className="rounded-xl border border-border bg-card p-6 space-y-4">
         {/* Etapa 196: nada aqui é gravado em `agents` (as colunas não existem) e nada
             aqui bloqueia chamada. O teto que bloqueia é o do workspace, aplicado por

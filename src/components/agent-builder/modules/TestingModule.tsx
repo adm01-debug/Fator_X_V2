@@ -4,7 +4,20 @@ import { SectionTitle, NexusBadge, InputField, TextAreaField, SelectField } from
 import { CollapsibleCard } from '../ui/CollapsibleCard';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { BarChart3, CheckCircle2, ClipboardList, Clock, FlaskConical, Plus, ShieldCheck, SkipForward, Target, Trash2, TrendingUp, XCircle } from 'lucide-react';
+import {
+  BarChart3,
+  CheckCircle2,
+  ClipboardList,
+  Clock,
+  FlaskConical,
+  Plus,
+  ShieldCheck,
+  SkipForward,
+  Target,
+  Trash2,
+  TrendingUp,
+  XCircle,
+} from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
 import type { TestCase, EvalMetric } from '@/types/agentTypes';
 import { TestExecutionPanel } from './TestExecutionPanel';
@@ -18,11 +31,11 @@ import {
 } from '@/components/ui/select';
 
 const TEST_CATEGORIES = [
-  { value: 'functional', label: '✅ Funcional' },
-  { value: 'safety', label: '🛡️ Segurança' },
-  { value: 'edge_case', label: '⚡ Edge Case' },
-  { value: 'regression', label: '🔄 Regressão' },
-  { value: 'performance', label: '⏱️ Performance' },
+  { value: 'functional', label: 'Funcional' },
+  { value: 'safety', label: 'Segurança' },
+  { value: 'edge_case', label: 'Edge Case' },
+  { value: 'regression', label: 'Regressão' },
+  { value: 'performance', label: 'Performance' },
 ];
 
 const STATUS_META: Record<string, { icon: React.ReactNode; label: string; color: string }> = {
@@ -232,10 +245,10 @@ export function TestingModule() {
                   <p className="text-meta font-bold">Pronto para produção?</p>
                   <p className="text-meta text-muted-foreground">
                     {statusCounts.failed > 0
-                      ? '⛔ Bloqueado por falhas críticas.'
+                      ? 'Bloqueado por falhas críticas.'
                       : agent.test_cases.length < 5
-                        ? '⚠️ Mínimo de 5 testes recomendado.'
-                        : '✅ Pronto para deploy.'}
+                        ? 'Mínimo de 5 testes recomendado.'
+                        : 'Pronto para deploy.'}
                   </p>
                 </div>
               </div>
@@ -330,10 +343,10 @@ export function TestingModule() {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="pending">⏳ Pendente</SelectItem>
-                          <SelectItem value="passed">✅ Aprovado</SelectItem>
-                          <SelectItem value="failed">❌ Falhou</SelectItem>
-                          <SelectItem value="skipped">⏭️ Pulado</SelectItem>
+                          <SelectItem value="pending">Pendente</SelectItem>
+                          <SelectItem value="passed">Aprovado</SelectItem>
+                          <SelectItem value="failed">Falhou</SelectItem>
+                          <SelectItem value="skipped">Pulado</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>

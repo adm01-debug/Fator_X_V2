@@ -22,7 +22,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Activity, BarChart3, CheckCircle, Clock, DollarSign, FlaskConical, Loader2, Pause, Play, Plus, Star, Trash2, Trophy } from 'lucide-react';
+import {
+  Activity,
+  BarChart3,
+  CheckCircle,
+  Clock,
+  DollarSign,
+  FlaskConical,
+  Loader2,
+  Pause,
+  Play,
+  Plus,
+  Star,
+  Trash2,
+  Trophy,
+} from 'lucide-react';
 import {
   useExperiments,
   useExperimentRuns,

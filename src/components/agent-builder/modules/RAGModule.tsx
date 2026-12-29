@@ -5,7 +5,35 @@ import { PipelineFlow } from '../ui/PipelineFlow';
 import { CollapsibleCard } from '../ui/CollapsibleCard';
 import type { RAGArchitecture, VectorDB } from '@/types/agentTypes';
 import type { LucideIcon } from 'lucide-react';
-import { Archive, BarChart3, BookOpen, Bot, Boxes, Brain, Calculator, CheckCircle2, Sparkles, Database, FileText, FolderOpen, Gem, Inbox, Info, Loader2, Microscope, Palette, Plus, Puzzle, Scissors, Search, Settings, Network, Trash2, TreePine, Triangle } from 'lucide-react';
+import {
+  Archive,
+  BarChart3,
+  BookOpen,
+  Bot,
+  Boxes,
+  Brain,
+  Calculator,
+  CheckCircle2,
+  Sparkles,
+  Database,
+  FileText,
+  FolderOpen,
+  Gem,
+  Inbox,
+  Info,
+  Loader2,
+  Microscope,
+  Palette,
+  Plus,
+  Puzzle,
+  Scissors,
+  Search,
+  Settings,
+  Network,
+  Trash2,
+  TreePine,
+  Triangle,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -69,7 +97,12 @@ const VECTOR_DBS: { id: VectorDB; icon: LucideIcon; title: string; description: 
     title: 'pgvector',
     description: 'Extensão PostgreSQL. Sem infra extra.',
   },
-  { id: 'weaviate', icon: Sparkles, title: 'Weaviate', description: 'Busca híbrida nativa e GraphQL.' },
+  {
+    id: 'weaviate',
+    icon: Sparkles,
+    title: 'Weaviate',
+    description: 'Busca híbrida nativa e GraphQL.',
+  },
   {
     id: 'lancedb',
     icon: Archive,

@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { invokeGuardrailsEngine } from '@/services/llmGatewayService';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { AlertTriangle, KeyRound, Loader2, Lock, Play, Shield } from 'lucide-react';
+import { Loader2, Play, Shield } from 'lucide-react';
 
 const RAILS = [
   {
@@ -146,10 +146,10 @@ export function GuardrailsConfig({ agentId }: Props = {}) {
                   }
                 >
                   {r.action === 'block'
-                    ? '🚫 Bloqueado'
+                    ? 'Bloqueado'
                     : r.action === 'warn'
-                      ? '⚠️ Alerta'
-                      : '✅ Permitido'}
+                      ? 'Alerta'
+                      : 'Permitido'}
                 </Badge>
               </div>
               <p className="text-muted-foreground mt-1">

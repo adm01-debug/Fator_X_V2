@@ -49,8 +49,8 @@ export function TracesFilters({
         <SelectContent>
           <SelectItem value="all">Todos níveis</SelectItem>
           <SelectItem value="info">ℹ Info</SelectItem>
-          <SelectItem value="warning">⚠ Warning</SelectItem>
-          <SelectItem value="error">✗ Error</SelectItem>
+          <SelectItem value="warning">Warning</SelectItem>
+          <SelectItem value="error">Error</SelectItem>
         </SelectContent>
       </Select>
 

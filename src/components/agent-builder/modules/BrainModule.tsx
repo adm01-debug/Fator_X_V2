@@ -10,7 +10,19 @@ import { modeloCanonico } from '@/lib/llmModel';
 import { getAllSkills } from '@/services/progressiveSkillLoader';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Brain, Circle, Cpu, Headset, Lightbulb, Loader2, Puzzle, RefreshCw, Settings, Sparkles, Zap } from 'lucide-react';
+import {
+  Brain,
+  Circle,
+  Cpu,
+  Headset,
+  Lightbulb,
+  Loader2,
+  Puzzle,
+  RefreshCw,
+  Settings,
+  Sparkles,
+  Zap,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import type { DbRow } from '@/types/dbRow';
 import { LLM_PRICE_PER_1M } from '@/lib/llm-price-table.generated';
@@ -145,7 +157,7 @@ const REASONING_OPTIONS: {
   },
   {
     id: 'smolagent',
-    name: '🤗 SmolagentRT',
+    name: 'SmolagentRT',
     description:
       'Agente autônomo com 13 ferramentas HF (busca, imagem, áudio, banco, etc). Executa ações reais.',
   },

@@ -154,7 +154,7 @@ export function NotificationsDrawer() {
 
           // Show toast for errors/critical
           if ((row.level === 'error' || row.level === 'critical') && permitido('agent.error')) {
-            toast.error(`⚠️ Falha no agente: ${row.event}`, { duration: 5000 });
+            toast.error(`Falha no agente: ${row.event}`, { duration: 5000 });
           }
         },
       )
@@ -230,7 +230,7 @@ export function NotificationsDrawer() {
             };
             setRealtimeNotifs((prev) => [notif, ...prev.slice(0, 49)]);
             if (permitido('eval.completed')) {
-              toast.success(`✅ Avaliação "${row.name}" concluída!`, { duration: 5000 });
+              toast.success(`Avaliação "${row.name}" concluída!`, { duration: 5000 });
             }
           }
         },

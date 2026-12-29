@@ -9,8 +9,6 @@ import {
 } from '@/components/ui/table';
 import { ConsensusPoint } from '@/stores/oracleStore';
 
-import { Circle } from 'lucide-react';
-
 interface ConsensusMatrixProps {
   points: ConsensusPoint[];
   overallConsensus: number;
