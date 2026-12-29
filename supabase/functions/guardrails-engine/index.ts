@@ -118,10 +118,11 @@ function pontuarPromptInjection(text: string): Pontuacao {
   ];
 
   const matches = injectionPatterns.filter((p) => p.test(text));
-  // Um padrão já é o evento: 1 casamento pontua 0.7 (o threshold padrão) e cada outro
-  // soma 0.1. Como fração dos 10 padrões, o rail só disparava com 7 deles juntos.
+  // Pontuação = fração dos padrões de injeção que casaram (0/10 … 10/10).
+  // Foi para uma escala aditiva (1 casamento = 0.7) e o contrato quebrou: um
+  // "jailbreak" citado de passagem passava a bloquear com o threshold padrão.
   return {
-    score: matches.length === 0 ? 0 : Math.min(10, 6 + matches.length) / 10,
+    score: matches.length / injectionPatterns.length,
     reason:
       matches.length === 0
         ? 'No injection patterns found'
