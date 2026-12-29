@@ -18,9 +18,11 @@ on:
 permissions:
   contents: read
 
+# Publica todas as funcoes, uma a uma: cancelar no meio deixa parte na versao nova e parte na velha.
+# Quem esta publicando termina; no maximo um run espera, e e sempre o mais novo.
 concurrency:
   group: edge-deploy-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
