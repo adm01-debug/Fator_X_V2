@@ -1,4 +1,4 @@
-﻿{
+{
   "_doc": "Grau 1 = arquivo de src/components ou src/pages sem consumidor de producao. Ver scripts/components-orphans.mjs. Baixar o baseline a cada limpeza; subir nao e caminho.",
   "grau1": 14,
   "grau1Arquivos": [
