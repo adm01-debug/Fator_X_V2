@@ -31,6 +31,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import {
   listAgentsForDashboard,
   getUsageInRange,
@@ -62,7 +63,12 @@ export default function DashboardPage() {
   const { user } = useAuth();
   const [dateRange, setDateRange] = useState<DateRange>('30d');
 
-  const { data: agents = [], isLoading } = useQuery({
+  const {
+    data: agents = [],
+    isLoading,
+    error: erroAgentes,
+    refetch: recarregarAgentes,
+  } = useQuery({
     queryKey: ['agents'],
     queryFn: listAgentsForDashboard,
     retry: 2,
@@ -103,6 +109,10 @@ export default function DashboardPage() {
   };
 
   if (isLoading) return <DashboardLoadingSkeleton />;
+  // Sem isto, uma consulta que falhou se apresentava como dashboard sem agentes.
+  if (erroAgentes) {
+    return <QueryErrorState error={erroAgentes} onRetry={() => void recarregarAgentes()} />;
+  }
 
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-10 max-w-[1440px] mx-auto animate-page-enter">

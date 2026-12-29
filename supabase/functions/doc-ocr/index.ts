@@ -7,9 +7,21 @@ import {
   parseBody, z,
 } from "../_shared/mod.ts";
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { fetchPublic, UrlGuardError } from '../_shared/urlGuard.ts';
 
 const OCR_MODEL = 'ibm-granite/granite-vision-3.3-2b';
 const OCR_TIMEOUT_MS = 30000;
+const IMAGE_FETCH_TIMEOUT_MS = 15000;
+const IMAGE_MAX_BYTES = 10 * 1024 * 1024;
+
+/** Base64 em blocos: espalhar a imagem inteira em `fromCharCode` estoura a pilha. */
+function toBase64(bytes: Uint8Array): string {
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(binary);
+}
 
 const OcrInput = z.object({
   action: z.enum(['ocr', 'describe', 'extract_table', 'extract_fields']).default('ocr'),
@@ -40,6 +52,15 @@ serve(handlerComTelemetria('doc-ocr', async (req) => {
     const hfToken = Deno.env.get('HF_API_TOKEN');
     if (!hfToken) return errorResponse(req, 'HF_API_TOKEN not configured', 503);
 
+    // Chamada paga: respeita o hard stop do orçamento do workspace (mesma RPC do llm-gateway).
+    const { data: budget, error: budgetError } = await auth.supabase.rpc('check_budget', {
+      p_workspace_id: auth.workspaceId,
+    });
+    if (budgetError) console.error('doc-ocr: check_budget falhou', budgetError.message);
+    if (budget?.configured && !budget.allowed) {
+      return errorResponse(req, `Budget exceeded: ${budget.reason}`, 402);
+    }
+
     // Build prompt based on action
     let systemPrompt = '';
     switch (action) {
@@ -62,10 +83,20 @@ serve(handlerComTelemetria('doc-ocr', async (req) => {
     if (image_base64) {
       imageContent = image_base64;
     } else if (image_url) {
-      const resp = await fetch(image_url);
-      if (!resp.ok) return errorResponse(req, `Failed to fetch image: ${resp.status}`, 400);
-      const buffer = await resp.arrayBuffer();
-      imageContent = btoa(String.fromCharCode(...new Uint8Array(buffer)));
+      // URL vem do usuário: só pelo guarda anti-SSRF, com teto de tempo e de bytes.
+      try {
+        const resp = await fetchPublic(image_url, {
+          timeoutMs: IMAGE_FETCH_TIMEOUT_MS,
+          maxBytes: IMAGE_MAX_BYTES,
+        });
+        if (!resp.ok) return errorResponse(req, `Failed to fetch image: ${resp.status}`, 400);
+        imageContent = toBase64(new Uint8Array(await resp.arrayBuffer()));
+      } catch (error) {
+        if (error instanceof UrlGuardError) {
+          return errorResponse(req, `Failed to fetch image: ${error.message}`, 400);
+        }
+        throw error;
+      }
     } else {
       return errorResponse(req, 'No image provided', 400);
     }
@@ -102,6 +133,24 @@ serve(handlerComTelemetria('doc-ocr', async (req) => {
       }
 
       const result = await resp.json();
+      // Consumo da chamada paga. Sem preço publicado para o modelo: custo fica nulo.
+      const usage = (result as { usage?: Record<string, number> }).usage;
+      const { error: usageError } = await auth.supabaseAdmin.from('usage_records').insert({
+        workspace_id: auth.workspaceId,
+        user_id: user.id,
+        record_type: 'llm_call',
+        tokens: usage?.total_tokens ?? null,
+        cost_usd: null,
+        metadata: {
+          model: OCR_MODEL,
+          provider: 'huggingface',
+          caller: 'doc-ocr',
+          action,
+          prompt_tokens: usage?.prompt_tokens ?? null,
+          completion_tokens: usage?.completion_tokens ?? null,
+        },
+      });
+      if (usageError) console.error('doc-ocr: falha ao gravar usage_records', usageError.message);
       const text = (result as Record<string, unknown[]>).choices?.[0] &&
         ((result as Record<string, Array<Record<string, Record<string, string>>>>).choices[0].message?.content || '');
 

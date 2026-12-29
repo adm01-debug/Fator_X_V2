@@ -123,9 +123,10 @@ export async function listAuditEntries(limit = 100): Promise<AuditLogEntry[]> {
     .order('created_at', { ascending: false })
     .limit(limit);
 
+  // Erro relatado: [] fazia a trilha parecer vazia quando a consulta falhou.
   if (error) {
     logger.error('list audit entries failed', { error: error.message });
-    return [];
+    throw error;
   }
   return (data ?? []) as unknown as AuditLogEntry[];
 }
@@ -147,7 +148,7 @@ export async function listAuditEntriesByAction(
 
   if (error) {
     logger.error('list audit entries by action failed', { error: error.message });
-    return [];
+    throw error;
   }
   return (data ?? []) as unknown as AuditLogEntry[];
 }
