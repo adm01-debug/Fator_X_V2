@@ -3,7 +3,8 @@
  * All read/write operations MUST go through lgpd-manager Edge Function
  * to ensure consistent RLS enforcement across workspaces.
  */
-import { supabaseExternal } from '@/integrations/supabase/externalClient';;
+import JSZip from 'jszip';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 export interface ConsentRecord {
   id: string;
@@ -40,8 +41,12 @@ export async function listDeletionRequests(): Promise<DeletionRequest[]> {
 export interface ExportPayload {
   action: string;
   user_id: string;
+  scope?: string;
   data: Record<string, unknown[]>;
-  counts: Partial<Record<'memories' | 'sessions' | 'traces' | 'evaluations', number>>;
+  counts: Record<string, number>;
+  scope_counts?: Record<string, number>;
+  truncated?: string[];
+  not_covered?: string[];
 }
 
 export interface DeletionResult {
@@ -54,6 +59,37 @@ export interface AnonymizeResult {
   status: string;
   ref: string;
   anonymized: Record<string, number>;
+}
+
+/**
+ * Empacota o retorno de `exportSubject` num ZIP com um JSON por fonte e um
+ * manifesto. O manifesto fica dentro do pacote porque e nele que vao os avisos de
+ * corte, de fonte nao coberta e de escopo: quem recebe o arquivo le os avisos sem
+ * depender do corpo da resposta ter sobrevivido.
+ */
+export async function buildExportZip(payload: ExportPayload): Promise<Blob> {
+  const zip = new JSZip();
+  const data = payload.data ?? {};
+  for (const [source, rows] of Object.entries(data)) {
+    zip.file(`${source}.json`, JSON.stringify(rows ?? [], null, 2));
+  }
+  zip.file(
+    'manifesto.json',
+    JSON.stringify(
+      {
+        action: payload.action,
+        user_id: payload.user_id,
+        scope: payload.scope ?? null,
+        gerado_em: new Date().toISOString(),
+        contagens: { ...payload.counts, ...(payload.scope_counts ?? {}) },
+        truncado: payload.truncated ?? [],
+        nao_coberto: payload.not_covered ?? [],
+      },
+      null,
+      2,
+    ),
+  );
+  return zip.generateAsync({ type: 'blob' });
 }
 
 export async function exportMyData(): Promise<ExportPayload> {

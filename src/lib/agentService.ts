@@ -3,35 +3,16 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import type { Tables, Database } from '@/integrations/supabase/types';
 import type { AgentConfig } from '@/types/agentTypes';
 import { DEFAULT_AGENT } from '@/data/agentBuilderData';
+import { readStoredWorkspaceId, storeWorkspaceId } from '@/lib/activeWorkspace';
 import { resolveWorkspaceId } from '@/hooks/useCurrentWorkspace';
 import type { Json } from '@/integrations/supabase/types';
 import { archiveAgent } from '@/services/agentsService';
-
-const ACTIVE_WORKSPACE_KEY = 'nexus.activeWorkspaceId';
 
 let cachedWorkspaceId: string | null = null;
 
 export interface WorkspaceOption {
   id: string;
   name: string;
-}
-
-function readStoredWorkspaceId(): string | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    return window.localStorage.getItem(ACTIVE_WORKSPACE_KEY);
-  } catch {
-    return null;
-  }
-}
-
-function storeWorkspaceId(workspaceId: string) {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(ACTIVE_WORKSPACE_KEY, workspaceId);
-  } catch {
-    // storage indisponivel (modo privado): o workspace segue valido na sessao
-  }
 }
 
 /**
