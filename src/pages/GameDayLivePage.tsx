@@ -42,6 +42,7 @@ import {
 import { logger } from '@/lib/logger';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { toastError } from '@/lib/feedback';
+import { StatusBadge } from '@/components/shared/StatusBadge';
 
 const EVENT_META: Record<GameDayEventType, { label: string; icon: typeof Eye; color: string }> = {
   fault_injected: { label: 'Falha injetada', icon: AlertTriangle, color: 'text-destructive' },
@@ -229,7 +230,7 @@ export default function GameDayLivePage() {
           <h1 className="text-2xl font-heading font-bold">{gameDay.title}</h1>
           <div className="flex items-center gap-2 mt-1">
             <Badge variant={isRunning ? 'default' : isCompleted ? 'secondary' : 'outline'}>
-              {gameDay.status}
+              <StatusBadge status={gameDay.status} />
             </Badge>
             <Badge variant="outline">{SCENARIO_LABELS[gameDay.scenario]}</Badge>
           </div>

@@ -58,6 +58,7 @@ import type { DbRow } from '@/types/dbRow';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { toastError } from '@/lib/feedback';
 import { EmptyState } from '@/components/shared/EmptyState';
+import { StatusBadge } from '@/components/shared/StatusBadge';
 
 export default function KnowledgeManagementPage() {
   const navigate = useNavigate();
@@ -324,9 +325,7 @@ export default function KnowledgeManagementPage() {
                         <ThumbsUp className="h-3 w-3" />
                         {a.helpful_count}
                       </span>
-                      <Badge variant={a.status === 'published' ? 'default' : 'secondary'}>
-                        {a.status}
-                      </Badge>
+                      <StatusBadge status={a.status ?? 'draft'} />
                       <ConfirmDialog
                         trigger={
                           <Button
@@ -420,9 +419,7 @@ export default function KnowledgeManagementPage() {
                         </div>
                       )}
                     </div>
-                    <Badge variant={g.status === 'resolved' ? 'default' : 'secondary'}>
-                      {g.status}
-                    </Badge>
+                    <StatusBadge status={g.status} />
                   </div>
                   <div className="flex gap-2 mt-3">
                     <Button

@@ -49,6 +49,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { StatusBadge } from '@/components/shared/StatusBadge';
 
 const TRIGGER_LABELS: Record<TriggerType, string> = {
   slo_breach: 'SLO violado',
@@ -432,7 +433,7 @@ export default function IncidentPlaybooksPage() {
                                   : 'secondary'
                             }
                           >
-                            {r.status}
+                            <StatusBadge status={r.status} />
                           </Badge>
                           <span className="text-meta text-muted-foreground">
                             {formatDistanceToNow(new Date(r.started_at), {

@@ -2258,7 +2258,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Script que procura emoji em `src/**/*.tsx` só encontra a lista de avatares.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** E066
-- **Status:** [ ]
+- **Status:** [x]
+- **Situação:** concluída em 28/12/2026
+- **Nota:** contrato icon?: LucideIcon nos cards base (SectionTitle, ConfigCard, SelectionGrid, CollapsibleCard, PipelineFlow) cobre ~179 sítios; MonitoringKPI.icon, makeNode(icon), TYPE_ICONS de ExecutionHistoryPanel e CredentialVaultPanel, positionIcon de ConsensusMatrix e KnowledgeGraphTab migrados para o tipo. Restam apenas emoji de avatar/seletor (escolha do usuário). Verificado: sc 0 erros, 16/16 ratchets, 3332 testes verdes.
 
 ### E146 — Traduzir a situação que sai crua do banco
 
