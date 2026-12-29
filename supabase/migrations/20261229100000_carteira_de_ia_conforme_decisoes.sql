@@ -1205,14 +1205,16 @@ BEGIN
           ('closer', v_ids->>'dp_colaborador_id'), ('sdr', v_ids->>'dp_sdr_colaborador_id')) AS t(papel, pessoa)
       LOOP
         CONTINUE WHEN COALESCE(r.pessoa, '') = '' OR r.pessoa LIKE 'rotina:%';
-        -- Para quem definiu os valores de venda, valem os últimos definidos por outra pessoa.
-        SELECT * INTO v_regra FROM public.ia_credito_regra g
-         WHERE g.venda_por IS NULL OR g.venda_por NOT IN (SELECT public.ia_credito_logins_da_carteira(r.pessoa))
-         ORDER BY g.criado_em DESC LIMIT 1;
-        CONTINUE WHEN NOT FOUND OR v_regra.venda_x_reais <= 0;
-        v_cheio := floor(v_valor / v_regra.venda_x_reais
-          * CASE r.papel WHEN 'closer' THEN v_regra.venda_closer_tokens ELSE v_regra.venda_sdr_tokens END)::bigint;
-        CONTINUE WHEN v_cheio <= 0;
+        -- Vale o menor entre os valores em vigor e os últimos definidos por outra pessoa. Sem estes, não há crédito.
+        SELECT CASE WHEN count(*) = 2 THEN min(CASE WHEN g.venda_x_reais > 0 THEN floor(v_valor / g.venda_x_reais
+                 * CASE r.papel WHEN 'closer' THEN g.venda_closer_tokens ELSE g.venda_sdr_tokens END) ELSE 0 END) END::bigint
+          INTO v_cheio
+          FROM ((SELECT * FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1)
+                UNION ALL
+                (SELECT * FROM public.ia_credito_regra o
+                  WHERE o.venda_por IS NULL OR o.venda_por NOT IN (SELECT public.ia_credito_logins_da_carteira(r.pessoa))
+                  ORDER BY o.criado_em DESC LIMIT 1)) g;
+        CONTINUE WHEN COALESCE(v_cheio, 0) <= 0;
         v_tokens := floor(v_cheio * v_fracao)::bigint;
         -- O crédito é da pessoa mesmo que o evento dela ainda não tenha chegado do DP.
         INSERT INTO public.ia_credito_colaborador (dp_colaborador_id, identificado_por, origem_evento_id)

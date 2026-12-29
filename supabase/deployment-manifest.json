@@ -445,8 +445,8 @@
     },
     {
       "path": "supabase/functions/llm-gateway/index.ts",
-      "bytes": 78345,
-      "sha256": "b6567fbe585599230b7b3ae6ad721bddc77634f540662da6cf9ddf7719fe446d"
+      "bytes": 78950,
+      "sha256": "5cc65f9952a89beb897ba4567387bb301e187845cee0c06c22a174915dfa4c93"
     },
     {
       "path": "supabase/functions/llm-gateway/providers.ts",
@@ -1869,7 +1869,7 @@
       "name": "llm-gateway",
       "entrypoint": "supabase/functions/llm-gateway/index.ts",
       "verify_jwt": true,
-      "source_sha256": "bfe81d6c5ae0dbfbd2922982dd88f097984cdd3aa30a016c18fba060daefa16c",
+      "source_sha256": "e624a3239a7058944112b319179175c582bc19b8c644c1c42aaf0a3cb76d1f30",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -3152,5 +3152,5 @@
       ]
     }
   ],
-  "manifest_sha256": "71854b49a3c32b78861da67cdb188745baf8b6af49f42be0e7ad33c942a18bc3"
+  "manifest_sha256": "594025ff6312112de455f7e2f8d836ede425b249b7bc00a72b642b869acd1a66"
 }
