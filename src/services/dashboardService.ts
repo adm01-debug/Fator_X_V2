@@ -30,20 +30,17 @@ export interface UsageRecord {
  * Lists agents for the dashboard view (most recently updated first).
  */
 export async function listAgentsForDashboard(): Promise<AgentSummary[]> {
-  try {
-    const { data, error } = await supabaseExternal
-      .from('agents')
-      .select('id, name, mission, avatar_emoji, status, model, tags, version, updated_at')
-      .order('updated_at', { ascending: false });
-    if (error) {
-      logger.error('Failed to list dashboard agents', { error: error.message });
-      return [];
-    }
-    return (data ?? []) as AgentSummary[];
-  } catch (e) {
-    logger.error('Dashboard agents fetch crashed', { error: String(e) });
-    return [];
+  const { data, error } = await supabaseExternal
+    .from('agents')
+    .select('id, name, mission, avatar_emoji, status, model, tags, version, updated_at')
+    .order('updated_at', { ascending: false });
+  // Erro relatado: devolver [] aqui fazia a tela dizer "nenhum agente" quando a
+  // consulta tinha falhado (rede, RLS). Quem chama ja tem `error` na query.
+  if (error) {
+    logger.error('Failed to list dashboard agents', { error: error.message });
+    throw error;
   }
+  return (data ?? []) as AgentSummary[];
 }
 
 /**

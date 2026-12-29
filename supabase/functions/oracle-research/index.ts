@@ -9,6 +9,7 @@
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
+import { pickRandomRecall } from '../_shared/memory-tiers.ts';
 import {
   getCorsHeaders,
   handleCorsPreflight,
@@ -106,6 +107,9 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
   let depthForCatch: 'quick' | 'standard' | 'deep' = 'standard';
   let strategyForCatch: 'broad' | 'balanced' | 'focused' = 'balanced';
   const failureStartTime = Date.now();
+  // Fora do `try`: uma falha no meio da pesquisa grava o que já foi gasto, não zero.
+  let totalTokens = 0;
+  let totalCost = 0;
 
   try {
     const auth = await authenticateRequest(req);
@@ -165,8 +169,6 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
     const steps: ResearchStep[] = [];
     let allFindings = '';
     const allSources: string[] = [];
-    let totalTokens = 0;
-    let totalCost = 0;
     let stoppedReason:
       'completed' | 'no_gaps' | 'budget_tokens' | 'budget_time' | 'budget_sources' | 'budget_cost' =
       'completed';
@@ -194,9 +196,14 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
             timeoutMs: 5_000,
           });
           if (embedResp.ok) {
-            const embedData = (await embedResp.json()) as { embeddings?: number[][] };
+            const embedData = (await embedResp.json()) as {
+              embeddings?: number[][];
+              degraded?: boolean;
+            };
             const first = embedData.embeddings?.[0];
             if (
+              // `degraded` = vetor de hash, sem significado: busca só textual.
+              !embedData.degraded &&
               Array.isArray(first) &&
               first.length === 1536 &&
               first.every((n) => Number.isFinite(n))
@@ -245,18 +252,37 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
             );
           }
         }
+        // Random recall: só para agentes do workspace com a flag ligada na tela de memória.
+        const { data: recallAgents } = await supabase
+          .from('agents')
+          .select('id, name')
+          .eq('workspace_id', auth.workspaceId)
+          .eq('config->>random_recall_enabled', 'true')
+          .limit(50);
+        if (recallAgents?.length) {
+          const agent = recallAgents[Math.floor(Math.random() * recallAgents.length)];
+          const recall = await pickRandomRecall(supabase, agent.id, 0.05, {
+            workspaceId: auth.workspaceId,
+            userId: user.id,
+            agentName: agent.name,
+            source: 'oracle-research',
+          });
+          if (recall) allFindings += `\n\n--- Internal Knowledge ---\n${recall.content}`;
+        }
       } catch {
         /* internal search optional */
       }
     }
 
     // ═══ Research Loop ═══
+    // O teto de tempo é conferido também dentro da iteração: cada chamada espera até 30 s.
+    const timeUp = () => Date.now() - startTime > maxLatencyMs;
     let currentQuery = query;
     for (let i = 0; i < max_iterations; i++) {
       const iterStart = Date.now();
 
       // Budget guards
-      if (Date.now() - startTime > maxLatencyMs) {
+      if (timeUp()) {
         stoppedReason = 'budget_time';
         break;
       }
@@ -264,7 +290,8 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
         stoppedReason = 'budget_tokens';
         break;
       }
-      if (allSources.length > maxSources) {
+      // `>=`: no teto nenhuma busca nova roda, então outra iteração só gastaria LLM.
+      if (allSources.length >= maxSources) {
         stoppedReason = 'budget_sources';
         break;
       }
@@ -305,11 +332,20 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
         searchQueries = [currentQuery];
       }
       searchQueries = searchQueries.slice(0, queries_per_iteration);
+      if (timeUp()) {
+        stoppedReason = 'budget_time';
+        break;
+      }
 
       // Step 2: Search (DuckDuckGo) — cap by max_sources remaining
       const searchResults: string[] = [];
+      let searchCut = false;
       for (const sq of searchQueries) {
         if (allSources.length >= maxSources) break;
+        if (timeUp()) {
+          searchCut = true;
+          break;
+        }
         try {
           const searchResp = await fetchWithTimeout(
             `https://api.duckduckgo.com/?q=${encodeURIComponent(sq)}&format=json&no_html=1`,
@@ -320,13 +356,20 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
             (searchData as Record<string, Array<Record<string, string>>>).RelatedTopics || []
           )
             .slice(0, 3)
-            .map((t) => t.Text || '')
-            .filter(Boolean);
+            .filter((t) => t.Text);
 
           if (abstract) searchResults.push(abstract);
-          searchResults.push(...relatedTopics);
-          const url = String((searchData as Record<string, string>).AbstractURL || sq);
-          if (url && !allSources.includes(url)) allSources.push(url);
+          searchResults.push(...relatedTopics.map((t) => t.Text));
+          // Fonte é só URL que a busca devolveu; a consulta em si nunca conta como fonte.
+          const urls = [
+            String((searchData as Record<string, string>).AbstractURL || ''),
+            ...relatedTopics.map((t) => t.FirstURL || ''),
+          ];
+          for (const url of urls) {
+            if (url && allSources.length < maxSources && !allSources.includes(url)) {
+              allSources.push(url);
+            }
+          }
         } catch {
           /* skip failed searches */
         }
@@ -379,6 +422,10 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
         timestamp: Date.now() - iterStart,
       });
 
+      if (searchCut) {
+        stoppedReason = 'budget_time';
+        break;
+      }
       if (depth === 'quick') break;
       if (stop_on_no_gaps && gaps.length === 0) {
         stoppedReason = 'no_gaps';
@@ -476,8 +523,8 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
               depth: depthForCatch,
               failed_at: new Date().toISOString(),
             },
-            total_tokens: 0,
-            total_cost_usd: 0,
+            total_tokens: totalTokens,
+            total_cost_usd: totalCost,
             total_latency_ms: Date.now() - failureStartTime,
           });
       }

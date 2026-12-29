@@ -150,7 +150,27 @@ export async function getUserRole(userId: string, workspaceId: string): Promise<
     .maybeSingle();
 
   if (error) throw error;
-  return data as UserRole | null;
+  if (data) return data as UserRole;
+
+  // Sem linha em `user_roles`, vale `workspace_members.role` (ADR-007), que e o que o
+  // servidor consulta: `admin`/`owner` ali ja sao admin para `is_workspace_admin`.
+  // Antes, o usuario era membro ativo e ficava sem nenhuma permissao no app.
+  const { data: member, error: memberError } = await supabaseExternal
+    .from('workspace_members')
+    .select('role')
+    .eq('user_id', userId)
+    .eq('workspace_id', workspaceId)
+    .maybeSingle();
+  if (memberError) throw memberError;
+  const role = (member as { role: string | null } | null)?.role;
+  // `workspace_admin` escrito so na equipe nao e admin no servidor: nao promove aqui.
+  if (!role || role === 'workspace_admin') return null;
+  return {
+    ...(data as UserRole | null),
+    user_id: userId,
+    workspace_id: workspaceId,
+    role_key: role === 'admin' || role === 'owner' ? 'workspace_admin' : role,
+  } as UserRole;
 }
 
 export async function getUserPermissions(

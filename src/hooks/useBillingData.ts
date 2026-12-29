@@ -52,6 +52,12 @@ export function useBillingData(agentId?: string): BillingData {
   useEffect(() => {
     let cancelled = false;
 
+    // Sem agente salvo nao ha consumo a atribuir: consultar em branco somava o gasto de todos os agentes do workspace para este cartao.
+    if (!agentId) {
+      setData((prev) => ({ ...prev, loading: false, error: null }));
+      return;
+    }
+
     async function fetchData() {
       try {
         const now = new Date();
@@ -107,10 +113,12 @@ export function useBillingData(agentId?: string): BillingData {
         const avgDaily = totalWeek / 7;
         const projectedMonth = avgDaily * 30;
 
-        // Count interactions per day (sessions or traces)
+        // Interacoes do AGENTE: 	race_events nao tem gent_id, entao contava o
+        // movimento do workspace inteiro. gent_traces e a tabela por agente.
         const { count: traceCount } = await supabaseExternal
-          .from('trace_events')
+          .from('agent_traces')
           .select('*', { count: 'exact', head: true })
+          .eq('agent_id', agentId as string)
           .gte('created_at', weekAgo.toISOString());
 
         const interactionsPerDay = Math.round((traceCount || 0) / 7);
