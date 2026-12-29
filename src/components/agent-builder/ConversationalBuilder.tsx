@@ -160,7 +160,7 @@ export function ConversationalBuilder({ open, onOpenChange }: ConversationalBuil
       if (!assistantText && !inToolCall) {
         setMessages((prev) => {
           const copy = [...prev];
-          copy[copy.length - 1] = { role: 'assistant', content:null };
+          copy[copy.length - 1] = { role: 'assistant', content: '' };
           return copy;
         });
       }

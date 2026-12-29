@@ -21,7 +21,7 @@ vi.mock('@/hooks/useRBAC', () => ({
     role: 'admin',
     permissions: new Set(),
     loading: false,
-    error: '',
+    error: null,
     isAdmin: true,
   }),
 }));

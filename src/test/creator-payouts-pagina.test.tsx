@@ -63,7 +63,7 @@ describe('CreatorPayoutsPage (etapa 184)', () => {
   });
 
   it('erro de consulta mostra o motivo e o botão de recarregar', async () => {
-    select.mockReturnValue(Promise.resolve({ data: '', error: new Error('permission denied') }));
+    select.mockReturnValue(Promise.resolve({ data: null, error: new Error('permission denied') }));
     renderPage();
     expect(await screen.findByText(/Não foi possível carregar os payouts/i)).toBeTruthy();
     expect(screen.getByText(/permission denied/)).toBeTruthy();

@@ -47,7 +47,7 @@ vi.mock('@/hooks/useRBAC', () => ({
     role: 'admin',
     permissions: new Set(),
     loading: false,
-    error: '',
+    error: null,
     isAdmin: true,
   }),
 }));
@@ -107,8 +107,8 @@ vi.mock('@/integrations/supabase/externalClient', () => {
         Promise.resolve(resolve({ data: [], error: null })),
       catch: () => Promise.resolve({ data: [], error: null }),
       finally: () => Promise.resolve({ data: [], error: null }),
-      maybeSingle: () => Promise.resolve({ data: '', error: null }),
-      single: () => Promise.resolve({ data: '', error: null }),
+      maybeSingle: () => Promise.resolve({ data: null, error: null }),
+      single: () => Promise.resolve({ data: null, error: null }),
       csv: () => Promise.resolve({ data: '', error: null }),
     };
     const proxy: Record<string, unknown> = new Proxy(target, {
@@ -140,7 +140,7 @@ vi.mock('@/integrations/supabase/externalClient', () => {
         onAuthStateChange: () => ({ data: { subscription: { unsubscribe: vi.fn() } } }),
       },
       storage: { from: () => makeBuilder() },
-      functions: { invoke: () => Promise.resolve({ data: '', error: null }) },
+      functions: { invoke: () => Promise.resolve({ data: null, error: null }) },
     },
   };
 });
@@ -149,7 +149,7 @@ vi.mock('@/hooks/useGlobalSearch', () => ({
   useGlobalSearch: () => ({
     results: [],
     isLoading: false,
-    error: '',
+    error: null,
     query: '',
     setQuery: vi.fn(),
   }),

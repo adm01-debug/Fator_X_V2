@@ -472,7 +472,7 @@ export function CompiledPromptPreview({
                     )}
                     title={unresolved ? 'Sem valor — ficará literal' : 'Substituída ao salvar'}
                   >
-                    {unresolved ? '⚠' :null } {`{{${v}}}`}
+                    {unresolved ? null : null} {`{{${v}}}`}
                   </span>
                 );
               })

@@ -44,7 +44,7 @@ function rpcFixture({ mfaValido }: { mfaValido: boolean | Error }) {
       return Promise.resolve({ data: [{ enabled: false }], error: null });
     if (fn === 'is_mfa_valid_for_role') {
       return mfaValido instanceof Error
-        ? Promise.resolve({ data: '', error: { message: mfaValido.message } })
+        ? Promise.resolve({ data: null, error: { message: mfaValido.message } })
         : Promise.resolve({ data: mfaValido, error: null });
     }
     return Promise.resolve({ data: 'id', error: null });
@@ -64,7 +64,7 @@ async function signInAs(role: string) {
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.signInWithPassword.mockResolvedValue({
-    error: '',
+    error: null,
     data: { user: { id: 'user-admin', email: EMAIL } },
   });
 });

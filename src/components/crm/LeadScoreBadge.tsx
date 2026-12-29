@@ -32,13 +32,13 @@ interface ParsedReason {
 
 /** O JSONB é escrito pelo serviço, mas pode vir de uma versão anterior — nunca confie na forma. */
 function parseReason(raw: unknown): ParsedReason {
-  const empty: ParsedReason = { tier: '', criteria: [], missing: [] };
+  const empty: ParsedReason = { tier: null, criteria: [], missing: [] };
   if (!raw || typeof raw !== 'object') return empty;
   const obj = raw as Record<string, unknown>;
   const tier = obj.tier;
   return {
     tier:
-      tier === 'hot' || tier === 'qualified' || tier === 'nurture' || tier === 'cold' ? tier : '',
+      tier === 'hot' || tier === 'qualified' || tier === 'nurture' || tier === 'cold' ? tier : null,
     criteria: Array.isArray(obj.criteria)
       ? (obj.criteria as Array<Record<string, unknown>>)
           .filter((c) => typeof c?.label === 'string')

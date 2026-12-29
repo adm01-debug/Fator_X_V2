@@ -36,7 +36,7 @@ vi.mock("@/services/knowledgeManagementService", async () => {
         chunk_index: 4,
         embed_attempts: 5,
         embed_last_error: "provedor sem chave",
-        embed_last_attempt_at: '',
+        embed_last_attempt_at: null,
         content: "Trecho orfao da busca",
       },
     ]),

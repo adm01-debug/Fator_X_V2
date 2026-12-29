@@ -11,7 +11,7 @@ import { SpanTreeView, type SpanLike } from '@/components/monitoring/SpanTreeVie
 
 const baseSpan = (overrides: Partial<SpanLike>): SpanLike => ({
   span_id: 'sp-x',
-  parent_span_id: '',
+  parent_span_id: null,
   name: 'span',
   kind: 'custom',
   start_time: 1000,

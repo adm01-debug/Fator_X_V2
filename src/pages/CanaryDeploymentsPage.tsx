@@ -115,7 +115,7 @@ export default function CanaryDeploymentsPage() {
               csat: estavel.csat,
             },
           )
-        : '',
+        : null,
     [canary, estavel],
   );
   const semAmostraSuficiente = Boolean(

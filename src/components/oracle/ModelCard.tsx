@@ -51,7 +51,7 @@ export function ModelCard({ response, rank, showThinking }: ModelCardProps) {
           )}
         </div>
         <Badge variant={response.success ? 'default' : 'destructive'} className="text-meta">
-          {response.success ? '✓' :null }
+          {response.success ? null : null}
         </Badge>
       </div>
 

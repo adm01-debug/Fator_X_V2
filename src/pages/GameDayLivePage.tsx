@@ -282,7 +282,7 @@ export default function GameDayLivePage() {
             </div>
             <div>
               <p className="text-meta text-muted-foreground ">Runbook</p>
-              <p className="text-2xl font-bold">{scorecard.runbook_followed ? '✓' :null }</p>
+              <p className="text-2xl font-bold">{scorecard.runbook_followed ? null : null}</p>
             </div>
           </div>
           {scorecard.gaps_found.length > 0 && (

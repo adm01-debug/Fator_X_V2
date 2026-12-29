@@ -152,11 +152,11 @@ export default function AgentInstalledSkillsPage() {
     queryFn: async () => {
       try {
         const skills = await getSkillbook(agentId);
-        return { skills, report: '', error: null };
+        return { skills, report: null, error: null };
       } catch (e) {
         return {
           skills: [],
-          report: '',
+          report: null,
           error: e instanceof Error ? e.message : 'Falha ao carregar o skillbook',
         };
       }
@@ -170,7 +170,7 @@ export default function AgentInstalledSkillsPage() {
       qc.setQueryData<SkillbookState>(['agent_skillbook', agentId], (prev) => ({
         skills: prev?.skills ?? [],
         report,
-        error: '',
+        error: null,
       }));
       return report;
     },
@@ -319,7 +319,7 @@ export default function AgentInstalledSkillsPage() {
               <SelectContent>
                 {agents?.map((a) => (
                   <SelectItem key={a.id} value={a.id}>
-                    {a.avatar_emoji ?? '🤖'} {a.name}
+                    {a.avatar_emoji ?? null} {a.name}
                   </SelectItem>
                 ))}
               </SelectContent>

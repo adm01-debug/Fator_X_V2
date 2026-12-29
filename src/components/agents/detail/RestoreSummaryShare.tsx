@@ -26,10 +26,10 @@ interface Props {
 }
 
 const RISK_EMOJI: Record<FieldChange['risk'], string> = {
-  critical: '',
-  high: '',
-  medium: '',
-  low: '',
+  critical: '🔴',
+  high: '🟠',
+  medium: '🟡',
+  low: '🟢',
 };
 
 const KIND_LABEL: Record<FieldChange['kind'], string> = {

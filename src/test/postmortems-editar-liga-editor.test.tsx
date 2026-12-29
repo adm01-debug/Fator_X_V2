@@ -13,7 +13,7 @@ const PM = {
   summary: "resumo",
   root_cause: "",
   lessons_learned: "",
-  published_at: '',
+  published_at: null,
   created_at: "2026-12-01T10:00:00.000Z",
 };
 

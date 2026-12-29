@@ -425,7 +425,7 @@ export default function PromptEditorPage() {
                     }`}
                   >
                     <div className="flex items-center gap-2 font-bold">
-                      <span>{ok ? '✓' : '!'}</span>
+                      <span>{ok ? null : '!'}</span>
                       <span className="capitalize">{key}</span>
                     </div>
                     <p className="mt-1 text-muted-foreground">{ok ? 'Critério atendido.' : hint}</p>

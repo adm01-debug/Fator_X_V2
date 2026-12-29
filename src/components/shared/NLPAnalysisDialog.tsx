@@ -134,7 +134,7 @@ export function NLPAnalysisDialog() {
                             <span className="text-muted-foreground">{key}: </span>
                             <span className="font-medium">{String(val)}</span>
                           </div>
-                        ) : '',
+                        ) : null,
                       )}
                     </div>
                   </div>

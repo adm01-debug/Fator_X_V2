@@ -52,7 +52,7 @@ export function TemplatesPanel({ workspaceId, collectionId, activeNoteId, userEm
         workspace_id: workspaceId,
         collection_id: collectionId,
         name: name.trim(),
-        description: '',
+        description: null,
         title_pattern: '{{title}}',
         body_md: activeNote.body_md,
         tags: activeNote.tags ?? [],

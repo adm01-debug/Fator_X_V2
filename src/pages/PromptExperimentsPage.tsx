@@ -447,7 +447,7 @@ function ExperimentDetail({ experimentId }: { experimentId: string }) {
                       <TableCell>
                         {r.quality_score != null ? Number(r.quality_score).toFixed(2) : '—'}
                       </TableCell>
-                      <TableCell>{r.success ? '✓' :null }</TableCell>
+                      <TableCell>{r.success ? null : null}</TableCell>
                     </TableRow>
                   ))
                 )}

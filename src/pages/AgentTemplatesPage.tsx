@@ -55,7 +55,7 @@ function buildAgentFromTemplate(t: AgentTemplate): AgentConfig {
     persona: t.config.persona,
     model: t.config.model,
     avatar_emoji: t.emoji,
-    reasoning: '',
+    reasoning: null,
     status: 'draft',
     version: 1,
     tags: t.tags ?? [],

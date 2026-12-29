@@ -291,7 +291,7 @@ export function OrchestrationModule() {
             <p className="text-meta text-muted-foreground">Sub-agentes</p>
           </div>
           <div className="rounded-xl border border-border bg-card p-4 text-center">
-            <p className="text-2xl mb-1">{agent.human_in_loop ? '✅' :null }</p>
+            <p className="text-2xl mb-1">{agent.human_in_loop ? null : null}</p>
             <p className="text-meta font-medium text-foreground">
               {agent.human_in_loop ? 'Ativo' : 'Inativo'}
             </p>

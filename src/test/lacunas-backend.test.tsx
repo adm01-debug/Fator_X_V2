@@ -69,7 +69,7 @@ const passo = (over: Partial<PassoDeExecucao> = {}): PassoDeExecucao => ({
   latency_ms: 120,
   tokens_used: 300,
   cost_usd: 0.0012,
-  error: '',
+  error: null,
   started_at: '2026-12-17T01:00:00Z',
   completed_at: '2026-12-17T01:00:02Z',
   ...over,
@@ -208,7 +208,7 @@ describe('painéis', () => {
     responder([
       {
         id: 'e1',
-        agent_id: '',
+        agent_id: null,
         metric_type: 'fidelidade',
         sample_count: 3,
         scores: [1, 1, 0.4],
@@ -216,7 +216,7 @@ describe('painéis', () => {
       },
       {
         id: 'e2',
-        agent_id: '',
+        agent_id: null,
         metric_type: 'tom',
         sample_count: 1,
         scores: 'inconclusivo',
@@ -237,7 +237,7 @@ describe('painéis', () => {
         source_id: 'aaaa1111-0000-0000-0000-000000000000',
         target_id: 'bbbb2222-0000-0000-0000-000000000000',
         strength: 0.9,
-        created_at: '',
+        created_at: null,
       },
     ];
     const entidades = [

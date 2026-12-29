@@ -14,10 +14,10 @@ const PMS = [
 ].map((p) => ({
   ...p,
   incident_source: 'manual',
-  summary: '',
-  root_cause: '',
-  lessons_learned: '',
-  published_at: '',
+  summary: null,
+  root_cause: null,
+  lessons_learned: null,
+  published_at: null,
   created_at: '2026-12-01T10:00:00.000Z',
 }));
 
@@ -62,7 +62,7 @@ describe('postmortems: gerar e filtrar', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     svc.incidentes.mockResolvedValue([
-      { id: 'inc-1', started_at: '', status: 'succeeded', triggered_by: 'alerta de custo' },
+      { id: 'inc-1', started_at: null, status: 'succeeded', triggered_by: 'alerta de custo' },
     ]);
     svc.gamedays.mockResolvedValue([]);
     svc.gerar.mockResolvedValue('pm-9');

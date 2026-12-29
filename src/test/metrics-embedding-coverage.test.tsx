@@ -27,7 +27,7 @@ describe('EmbeddingCoverageCard', () => {
   it('mostra a cobertura dos chunks de documentos junto da cobertura de memórias', async () => {
     db.setRpcResult('get_embedding_coverage', {
       data: [{ total: 10, embedded: 9, dead_letter: 0, pct: 90 }],
-      error: '',
+      error: null,
     });
     db.setRpcResult('get_chunk_embedding_coverage', {
       data: [
@@ -39,7 +39,7 @@ describe('EmbeddingCoverageCard', () => {
           distinct_models: 1,
         },
       ],
-      error: '',
+      error: null,
     });
 
     render(<EmbeddingCoverageCard workspaceId="ws1" />);
@@ -56,10 +56,10 @@ describe('EmbeddingCoverageCard', () => {
   it('não derruba o card quando a cobertura de chunks falha', async () => {
     db.setRpcResult('get_embedding_coverage', {
       data: [{ total: 10, embedded: 10, dead_letter: 0, pct: 100 }],
-      error: '',
+      error: null,
     });
     db.setRpcResult('get_chunk_embedding_coverage', {
-      data: '',
+      data: null,
       error: { message: 'permission denied' },
     });
 
@@ -73,7 +73,7 @@ describe('EmbeddingCoverageCard', () => {
   it('não mostra a seção de chunks quando o workspace não tem chunks', async () => {
     db.setRpcResult('get_embedding_coverage', {
       data: [{ total: 1, embedded: 1, dead_letter: 0, pct: 100 }],
-      error: '',
+      error: null,
     });
     db.setRpcResult('get_chunk_embedding_coverage', {
       data: [
@@ -85,7 +85,7 @@ describe('EmbeddingCoverageCard', () => {
           distinct_models: 0,
         },
       ],
-      error: '',
+      error: null,
     });
 
     render(<EmbeddingCoverageCard workspaceId="ws1" />);

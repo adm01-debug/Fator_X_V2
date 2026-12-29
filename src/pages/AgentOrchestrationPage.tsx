@@ -110,7 +110,7 @@ export default function AgentOrchestrationPage() {
       id,
       label: 'Novo Agente',
       role: '',
-      agent_id: '',
+      agent_id: null,
       position: { x: 100 + activeGraph.nodes.length * 60, y: 100 + activeGraph.nodes.length * 40 },
     };
     const nodes = [...activeGraph.nodes, newNode];

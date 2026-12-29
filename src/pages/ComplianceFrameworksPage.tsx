@@ -514,7 +514,7 @@ function ControlDialog({
               category: category || '',
               description: description || null,
               evidence_type: evidenceType,
-              auto_check_query: '',
+              auto_check_query: null,
             })
           }
           loading={pending}

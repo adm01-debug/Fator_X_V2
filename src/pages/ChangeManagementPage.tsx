@@ -182,7 +182,7 @@ export default function ChangeManagementPage() {
           .split(',')
           .map((s) => s.trim())
           .filter(Boolean),
-        scheduled_for: form.scheduled_for ? new Date(form.scheduled_for).toISOString() : '',
+        scheduled_for: form.scheduled_for ? new Date(form.scheduled_for).toISOString() : null,
         rollback_plan: form.rollback_plan.trim() || null,
         validation_steps: form.validation_steps.trim() || null,
       });

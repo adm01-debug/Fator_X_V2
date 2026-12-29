@@ -130,15 +130,15 @@ describe('deliveryFailuresService', () => {
   it('situacaoEntrega usa delivered_at, depois status_code, depois tentativas', () => {
     const base: EntregaWebhook = {
       id: 'e1',
-      webhook_endpoint_id: '',
+      webhook_endpoint_id: null,
       event: 'agent.done',
-      status: '',
-      status_code: '',
+      status: null,
+      status_code: null,
       attempts: 1,
-      duration_ms: '',
-      error_message: '',
-      delivered_at: '',
-      created_at: '',
+      duration_ms: null,
+      error_message: null,
+      delivered_at: null,
+      created_at: null,
     };
     expect(situacaoEntrega({ ...base, delivered_at: '2026-12-17T00:00:00Z' })).toBe('entregue');
     expect(situacaoEntrega({ ...base, status_code: 204 })).toBe('entregue');
@@ -152,11 +152,11 @@ describe('dataDeletionRequestsService', () => {
     id: 's1',
     scope: 'traces',
     status: 'pending',
-    items_deleted: '',
-    error: '',
-    reason: '',
+    items_deleted: null,
+    error: null,
+    reason: null,
     requested_at: '2026-12-10T00:00:00Z',
-    completed_at: '',
+    completed_at: null,
     created_at: '2026-12-10T00:00:00Z',
   };
 
@@ -184,7 +184,7 @@ describe('dataDeletionRequestsService', () => {
     const agora = new Date('2026-12-17T00:00:00Z');
     expect(diasEmAberto(base, agora)).toBe(7);
     expect(diasEmAberto({ ...base, completed_at: '2026-12-11T00:00:00Z' }, agora)).toBeNull();
-    expect(diasEmAberto({ ...base, requested_at: '', created_at: null }, agora)).toBeNull();
+    expect(diasEmAberto({ ...base, requested_at: null, created_at: null }, agora)).toBeNull();
   });
 });
 
@@ -215,7 +215,7 @@ describe('rateLimitInsightsService', () => {
     expect(r).toEqual({
       objeto: 'rate_limit_entries',
       disponibilidade: 'ausente',
-      total: '',
+      total: null,
     });
   });
 
@@ -236,7 +236,7 @@ describe('telas', () => {
         attempts: 3,
         error: 'channel_not_found',
         next_retry_at: '2026-12-17T03:00:00Z',
-        resolved_at: '',
+        resolved_at: null,
         created_at: '2026-12-17T01:00:00Z',
       },
     ]);
@@ -272,25 +272,25 @@ describe('telas', () => {
     responder([
       {
         id: 'e1',
-        webhook_endpoint_id: '',
+        webhook_endpoint_id: null,
         event: 'agent.done',
         status: 'failed',
         status_code: 500,
         attempts: 1,
         duration_ms: 120,
         error_message: 'upstream 500',
-        delivered_at: '',
+        delivered_at: null,
         created_at: '2026-12-17T01:00:00Z',
       },
       {
         id: 'e2',
-        webhook_endpoint_id: '',
+        webhook_endpoint_id: null,
         event: 'agent.start',
         status: 'ok',
         status_code: 200,
         attempts: 1,
         duration_ms: 40,
-        error_message: '',
+        error_message: null,
         delivered_at: '2026-12-17T01:00:01Z',
         created_at: '2026-12-17T01:00:00Z',
       },
@@ -311,7 +311,7 @@ describe('telas', () => {
         scope: 'all',
         status: 'completed',
         items_deleted: 42,
-        error: '',
+        error: null,
         reason: 'pedido do titular',
         requested_at: '2026-12-10T00:00:00Z',
         completed_at: '2026-12-11T00:00:00Z',

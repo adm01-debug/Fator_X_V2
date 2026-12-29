@@ -43,7 +43,7 @@ describe('RestoreFeedbackBanner — navegação por teclado', () => {
         value: vi.fn().mockImplementation((query: string) => ({
           matches: false,
           media: query,
-          onchange: '',
+          onchange: null,
           addListener: vi.fn(),
           removeListener: vi.fn(),
           addEventListener: vi.fn(),
@@ -169,7 +169,7 @@ describe('RestoreFeedbackBanner — navegação por teclado', () => {
       window.matchMedia = vi.fn().mockImplementation((query: string) => ({
         matches: /max-width:\s*\d+px/.test(query),
         media: query,
-        onchange: '',
+        onchange: null,
         addListener: vi.fn(),
         removeListener: vi.fn(),
         addEventListener: vi.fn(),

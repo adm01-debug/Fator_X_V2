@@ -170,7 +170,7 @@ describe('AgentSandboxTab — execucao', () => {
       memory_mb: 36,
       status: 'completed',
       simulated: false,
-      error_message: '',
+      error_message: null,
       created_at: '2026-12-08T12:00:00.000Z',
     });
 

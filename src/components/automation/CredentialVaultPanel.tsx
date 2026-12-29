@@ -44,15 +44,15 @@ import {
 import { toast } from 'sonner';
 
 const TYPE_ICONS: Record<string, string> = {
-  api_key: '',
-  oauth2: '',
-  basic_auth: '',
-  bearer_token: '',
-  ssh_key: '',
-  database: '',
-  smtp: '',
-  webhook_secret: '',
-  custom: '',
+  api_key: '🔑',
+  oauth2: '🔐',
+  basic_auth: '👤',
+  bearer_token: '🎫',
+  ssh_key: '🖥️',
+  database: '🗄️',
+  smtp: '📧',
+  webhook_secret: '🔗',
+  custom: '⚙️',
 };
 
 type Credencial = Omit<CredentialEntry, 'encrypted_data'>;
@@ -241,7 +241,7 @@ export function CredentialVaultPanel() {
                 className="text-left p-3 rounded-lg bg-background border border-border hover:border-nexus-purple/50 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <div className="flex items-center gap-2 mb-1">
-                  <span>{TYPE_ICONS[tpl.type] ?? '🔑'}</span>
+                  <span>{TYPE_ICONS[tpl.type] ?? null}</span>
                   <p className="font-medium text-body-sm">{tpl.label}</p>
                 </div>
                 <p className="text-meta text-muted-foreground">{tpl.fields.join(', ')}</p>
@@ -377,7 +377,7 @@ export function CredentialVaultPanel() {
           {visiveis.map((c) => (
             <Card key={c.id} className="bg-card border-border">
               <CardContent className="p-3 flex items-center gap-3">
-                <span className="text-title-sm">{TYPE_ICONS[c.credential_type] ?? '🔑'}</span>
+                <span className="text-title-sm">{TYPE_ICONS[c.credential_type] ?? null}</span>
                 <div className="flex-1">
                   <p className="text-body-sm font-medium">{c.name}</p>
                   <p className="text-meta text-muted-foreground">

@@ -15,12 +15,12 @@ const evento = (i: number) => ({
   body_preview: `texto ${i}`,
   raw_payload: {},
   signature_valid: true,
-  routed_agent_id: '',
+  routed_agent_id: null,
   routing_status: 'routed',
-  routing_error: '',
-  trace_id: '',
+  routing_error: null,
+  trace_id: null,
   received_at: new Date(2026, 0, 1, 0, 0, i).toISOString(),
-  processed_at: '',
+  processed_at: null,
 });
 
 // Builder de count: PostgREST com `head: true` devolve só o count.
@@ -29,7 +29,7 @@ const evento = (i: number) => ({
 // helpers precisam nascer dentro de `vi.hoisted`.
 const { supabaseMock } = vi.hoisted(() => {
   const contador = (count: number): unknown => {
-    const p = Promise.resolve({ data: '', error: '', count }) as unknown as Record<
+    const p = Promise.resolve({ data: null, error: null, count }) as unknown as Record<
       string,
       unknown
     >;
@@ -55,7 +55,7 @@ const { supabaseMock } = vi.hoisted(() => {
               limit: () =>
                 Promise.resolve({
                   data: Array.from({ length: JANELA }, (_, i) => evento(i)),
-                  error: '',
+                  error: null,
                   count: TOTAL,
                 }),
             }),

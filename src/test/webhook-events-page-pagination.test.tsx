@@ -31,9 +31,9 @@ vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     from: (table: string) => {
       if (table === 'webhook_events') {
-        return builder(table, { data: eventsRows, error: '', count: eventsTotal });
+        return builder(table, { data: eventsRows, error: null, count: eventsTotal });
       }
-      return builder(table, { data: [], error: '', count: 0 });
+      return builder(table, { data: [], error: null, count: 0 });
     },
   },
 }));
@@ -53,9 +53,9 @@ const evento = (id: string, code: number) => ({
   id,
   webhook_id: 'wh-12345678',
   method: 'POST',
-  headers: '',
-  query_params: '',
-  body: '',
+  headers: null,
+  query_params: null,
+  body: null,
   source_ip: '1.2.3.4',
   response_code: code,
   status: 'delivered',

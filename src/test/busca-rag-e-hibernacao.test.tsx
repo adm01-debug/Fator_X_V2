@@ -60,7 +60,7 @@ describe('RAGModule busca na base real', () => {
           chunk_id: 'c1',
           document_id: 'd1',
           document_title: 'Manual do Cliente',
-          source_url: '',
+          source_url: null,
           content: 'Trecho real sobre cancelamento.',
           similarity: 0.91,
           matched_via: 'vector',

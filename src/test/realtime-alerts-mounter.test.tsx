@@ -114,7 +114,7 @@ describe('RealtimeAlertsMounter (etapa 271)', () => {
     montar();
     disparar('cost_alerts', {
       severity: 'warning',
-      scope_label: '',
+      scope_label: null,
       observed_cost_usd: 5,
       baseline_cost_usd: 1,
       z_score: 2,

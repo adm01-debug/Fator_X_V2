@@ -71,7 +71,7 @@ describe('DataHub — cadastro no Fator X segue valido com CNPJ', () => {
   beforeEach(() => {
     invoke.mockReset();
     toastError.mockReset();
-    invoke.mockResolvedValue({ data: '', error: null });
+    invoke.mockResolvedValue({ data: null, error: null });
   });
 
   it('entidade com dono externo e somente leitura: o cadastro nao envia', async () => {

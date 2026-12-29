@@ -289,10 +289,10 @@ export function OverviewTab() {
                   >
                     <div className="mt-0.5">
                       {m.memory_type === 'semantic'
-                        ? '🧠'
+                        ? null
                         : m.memory_type === 'episodic'
-                          ? '📽️'
-                          :null }
+                          ? null
+                          : null}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between mb-0.5">

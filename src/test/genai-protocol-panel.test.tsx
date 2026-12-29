@@ -59,7 +59,7 @@ describe('GenAIProtocolPanel', () => {
   });
 
   it('cai na tabela local quando a edge cost-calculator esta indisponivel', async () => {
-    invoke.mockResolvedValue({ data: '', error: new Error('edge indisponivel') });
+    invoke.mockResolvedValue({ data: null, error: new Error('edge indisponivel') });
     render(<GenAIProtocolPanel />);
 
     fireEvent.click(screen.getByRole('button', { name: /Estimar custo/i }));

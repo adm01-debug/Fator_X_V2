@@ -84,12 +84,12 @@ async function perguntar(
     if (payload.error) throw new Error(String(payload.error));
     return {
       texto: String(payload.response ?? '') || null,
-      erro: '',
+      erro: null,
       latenciaMs: Number(payload.latency_ms ?? latenciaMs),
     };
   } catch (err) {
     return {
-      texto: '',
+      texto: null,
       erro: err instanceof Error ? err.message : 'Falha ao chamar o modelo',
       latenciaMs: Date.now() - inicio,
     };

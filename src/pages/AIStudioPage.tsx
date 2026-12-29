@@ -47,7 +47,7 @@ type AnyData = Record<string, any>;
 type ToolResult = { data: AnyData | null; loading: boolean; error: string | null };
 
 function useEdgeFunction() {
-  const [result, setResult] = useState<ToolResult>({ data: '', loading: false, error: null });
+  const [result, setResult] = useState<ToolResult>({ data: null, loading: false, error: null });
   // Chamada de IA falha por soluço transitória do provedor com frequência: sem
   // retry cada falha dessas virava erro na tela. O hook já aplica política com
   // backoff e circuit breaker por serviço.
@@ -67,7 +67,7 @@ function useEdgeFunction() {
   );
 
   const invoke = async (fnName: string, body: AnyData) => {
-    setResult({ data: '', loading: true, error: null });
+    setResult({ data: null, loading: true, error: null });
     try {
       const data = await execute(fnName, body);
       if (data === null) throw new Error('Não foi possível concluir após as tentativas.');
@@ -90,14 +90,14 @@ function useEdgeFunction() {
       return data;
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Erro desconhecido';
-      setResult({ data: '', loading: false, error: msg });
+      setResult({ data: null, loading: false, error: msg });
       toast.error('Erro', { description: msg });
       return null;
     }
   };
   // Envia já no contrato da edge (a tela pede URL, a edge espera o arquivo).
   const enviar = async (pedido: PedidoEdge) => invoke(pedido.fn, pedido.body);
-  const limpar = () => setResult({ data: '', loading: false, error: null });
+  const limpar = () => setResult({ data: null, loading: false, error: null });
   return { ...result, loading: result.loading || loading, enviar, limpar, erro: result.error };
 }
 

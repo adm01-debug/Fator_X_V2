@@ -69,7 +69,7 @@ function renderizar(ui: React.ReactElement) {
 
 const bucket = (over: Partial<BucketHorario>): BucketHorario => ({
   bucket_hour: '2026-12-17T01:00:00Z',
-  agent_id: '',
+  agent_id: null,
   total_traces: 10,
   error_count: 0,
   success_rate: 1,
@@ -142,7 +142,7 @@ describe('getUsoDiario', () => {
   it('chama a RPC com workspace e janela', async () => {
     mocks.rpc.mockResolvedValue({
       data: [{ usage_date: '2026-12-16', total_tokens: 10, total_cost_usd: 0.02 }],
-      error: '',
+      error: null,
     });
 
     const r = await getUsoDiario(WS, 7);
@@ -155,7 +155,7 @@ describe('getUsoDiario', () => {
   });
 
   it('RPC inexistente vira ausente em vez de erro de tela', async () => {
-    mocks.rpc.mockResolvedValue({ data: '', error: { code: 'PGRST202' } });
+    mocks.rpc.mockResolvedValue({ data: null, error: { code: 'PGRST202' } });
     const r = await getUsoDiario(WS);
     expect(r.disponibilidade).toBe('ausente');
   });
@@ -195,7 +195,7 @@ describe('telas', () => {
         { usage_date: '2026-12-15', total_tokens: 100, total_cost_usd: 0.1 },
         { usage_date: '2026-12-16', total_tokens: 900, total_cost_usd: 1.4 },
       ],
-      error: '',
+      error: null,
     });
 
     renderizar(<DailyUsagePanel />);

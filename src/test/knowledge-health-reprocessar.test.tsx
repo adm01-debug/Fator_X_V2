@@ -65,7 +65,7 @@ describe('KnowledgeHealthTab — reprocessar pendências', () => {
   });
 
   it('mostra o erro devolvido pela edge, sem anunciar sucesso', async () => {
-    mocks.invoke.mockResolvedValue({ data: '', error: new Error('falhou na edge') });
+    mocks.invoke.mockResolvedValue({ data: null, error: new Error('falhou na edge') });
     abrir();
     fireEvent.click(await botao());
 

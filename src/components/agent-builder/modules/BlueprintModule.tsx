@@ -173,7 +173,7 @@ export function BlueprintModule() {
         {checks.map((check) => (
           <div key={check.label} className="flex items-center gap-3 text-body-sm">
             <span className={`text-title-sm ${check.ok ? '' : 'opacity-50'}`}>
-              {check.ok ? '✅' :null }
+              {check.ok ? null : null}
             </span>
             <span className={check.ok ? 'text-muted-foreground' : 'text-foreground'}>
               {check.label}

@@ -242,10 +242,10 @@ export default function BCPPage() {
         scenario: testForm.scenario.trim(),
         actual_rto_minutes: testForm.actual_rto_minutes
           ? Number(testForm.actual_rto_minutes)
-          : '',
+          : null,
         actual_rpo_minutes: testForm.actual_rpo_minutes
           ? Number(testForm.actual_rpo_minutes)
-          : '',
+          : null,
         success: testForm.success,
         gaps: testForm.gaps
           .split(',')

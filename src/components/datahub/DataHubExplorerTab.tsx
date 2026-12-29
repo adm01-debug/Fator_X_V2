@@ -58,7 +58,7 @@ const PAGE_SIZE = 25;
 
 function formatValue(v: DbRow): string {
   if (v == null) return '—';
-  if (typeof v === 'boolean') return v ? '✓' : '✗';
+  if (typeof v === 'boolean') return v ? 'Sim' : 'Não';
   if (typeof v === 'object') return JSON.stringify(v);
   const s = String(v);
   return s.length > 80 ? s.slice(0, 77) + '…' : s;

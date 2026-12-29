@@ -481,7 +481,7 @@ function StatusRow({ label, ok, count, optional, configured }: StatusRowProps) {
         <span
           className={`text-meta ${ok ? 'text-nexus-emerald' : optional ? 'text-muted-foreground' : 'text-destructive'}`}
         >
-          {ok ? '✓' : optional ? '—' : '!'}
+          {ok ? null : optional ? '—' : '!'}
         </span>
       </div>
     </div>

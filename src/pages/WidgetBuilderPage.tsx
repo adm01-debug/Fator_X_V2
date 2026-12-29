@@ -111,7 +111,7 @@ export default function WidgetBuilderPage() {
                   <SelectContent>
                     {agents.map((a) => (
                       <SelectItem key={a.id} value={a.id}>
-                        {a.avatar_emoji ?? '🤖'} {a.name}
+                        {a.avatar_emoji ?? null} {a.name}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -282,7 +282,7 @@ export default function WidgetBuilderPage() {
                       >
                         <div className="flex items-center gap-3">
                           <div className="h-10 w-10 rounded-full bg-white/20 flex items-center justify-center text-xl">
-                            {selectedAgent?.avatar_emoji ?? '🤖'}
+                            {selectedAgent?.avatar_emoji ?? null}
                           </div>
                           <div>
                             <p className="font-bold text-body-sm">{title}</p>
@@ -293,7 +293,7 @@ export default function WidgetBuilderPage() {
                       <div className="p-4 bg-background max-h-64 overflow-y-auto space-y-2">
                         <div className="flex gap-2">
                           <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center text-body-sm shrink-0">
-                            {selectedAgent?.avatar_emoji ?? '🤖'}
+                            {selectedAgent?.avatar_emoji ?? null}
                           </div>
                           <div className="bg-muted rounded-xl rounded-tl-sm p-3 text-body-sm max-w-[80%]">
                             {greeting}

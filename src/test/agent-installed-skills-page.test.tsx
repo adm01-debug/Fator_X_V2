@@ -70,7 +70,7 @@ vi.mock('@/integrations/supabase/externalClient', () => ({
       if (table === 'agents')
         return chain({
           data: [{ id: 'ag-1', name: 'Agente Um', avatar_emoji: null }],
-          error: '',
+          error: null,
         });
       if (table === 'skill_registry') return chain({ data: [catalogSkill], error: null });
       return chain({ data: [], error: null });

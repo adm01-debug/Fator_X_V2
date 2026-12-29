@@ -176,7 +176,7 @@ export default function PostmortemEditorPage() {
       const created = await createActionItem({
         postmortem_id: pm.id,
         description: newActDesc.trim(),
-        owner_id: '',
+        owner_id: null,
         owner_name: newActOwner.trim() || null,
         due_date: newActDue || null,
         priority: newActPrio,

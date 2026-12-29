@@ -10,12 +10,12 @@ const trace = (id: string, session_id: string | null, event: string) => ({
   session_id,
   level: 'info',
   event,
-  input: '',
-  output: '',
-  metadata: '',
-  latency_ms: '',
-  tokens_used: '',
-  cost_usd: '',
+  input: null,
+  output: null,
+  metadata: null,
+  latency_ms: null,
+  tokens_used: null,
+  cost_usd: null,
   created_at: '2026-01-01T00:00:00Z',
 });
 

@@ -14,7 +14,7 @@ const makeRows = (n: number) =>
     chain_hash: `h${i}`,
     previous_hash: i === 0 ? null : `h${i - 1}`,
     created_at: new Date(2026, 0, 1, 0, 0, i).toISOString(),
-    metadata: '',
+    metadata: null,
   }));
 
 vi.mock('@/integrations/supabase/client', () => ({
@@ -24,7 +24,7 @@ vi.mock('@/integrations/supabase/client', () => ({
         order: () => ({
           limit: (n: number) => {
             limits.push(n);
-            return Promise.resolve({ data: makeRows(n), error: '', count: TOTAL });
+            return Promise.resolve({ data: makeRows(n), error: null, count: TOTAL });
           },
         }),
       }),

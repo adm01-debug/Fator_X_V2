@@ -22,12 +22,12 @@ const STATUS_COLORS: Record<string, string> = {
   waiting: 'bg-nexus-amber/20 text-nexus-amber',
 };
 const TYPE_ICONS: Record<string, string> = {
-  workflow: '',
-  agent: '',
-  automation: '',
-  webhook: '',
+  workflow: '🔄',
+  agent: '🤖',
+  automation: '⚡',
+  webhook: '🔗',
   schedule: '⏰',
-  manual: '',
+  manual: '👤',
 };
 
 export function ExecutionHistoryPanel() {
@@ -109,7 +109,7 @@ export function ExecutionHistoryPanel() {
               className="bg-card border-border hover:border-primary/40 transition-colors"
             >
               <CardContent className="p-3 flex items-center gap-3">
-                <span className="text-title-sm">{TYPE_ICONS[e.execution_type] ?? '⚡'}</span>
+                <span className="text-title-sm">{TYPE_ICONS[e.execution_type] ?? null}</span>
                 <div className="flex-1 min-w-0">
                   <p className="text-body-sm font-medium truncate">{e.source_name}</p>
                   <p className="text-meta text-muted-foreground">
