@@ -15,6 +15,7 @@ import { toast } from 'sonner';
 import { useNotificationStore } from '@/stores/notificationStore';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { logger } from '@/lib/logger';
+import { marcarAlertasComoLidos } from '@/services/notifications/marcarLidas';
 import {
   avisoPermitido,
   carregarNotificacoes,
@@ -312,18 +313,10 @@ export function NotificationsDrawer() {
     markStoreRead();
     // Antes isso só valia para o estado local: o alerta do banco voltava como
     // não lido no próximo carregamento e o sino reacendia sozinho.
-    supabaseExternal
-      .from('agent_traces')
-      .update({ acknowledged_at: new Date().toISOString() })
-      .in(
-        'id',
-        dbAlerts.map((n) => n.id).filter((id) => !id.startsWith('alert-')),
-      )
-      .is('acknowledged_at', null)
-      .then(({ error }) => {
-        if (error) logger.warn('[notificacoes] falha ao marcar alertas como lidos', error.message);
-        void queryClient.invalidateQueries({ queryKey: ['notifications'] });
-      });
+    void marcarAlertasComoLidos(dbAlerts.map((n) => n.id)).then((erro) => {
+      if (erro) logger.warn('[notificacoes] falha ao marcar alertas como lidos', erro);
+      void queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    });
   };
 
   return (

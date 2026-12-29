@@ -7,6 +7,8 @@ const svc = vi.hoisted(() => ({
   incidentes: vi.fn(),
   gamedays: vi.fn(),
   gerar: vi.fn(),
+  listar: vi.fn(),
+  acoes: vi.fn(),
 }));
 const PMS = [
   { id: 'pm-1', title: 'Queda do gateway', severity: 'SEV1', status: 'draft' },
@@ -27,17 +29,10 @@ vi.mock('@/services/postmortemService', () => ({
   listRecentGameDays: svc.gamedays,
   generateFromIncident: svc.gerar,
   generateFromGameday: vi.fn(),
-}));
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
-    from: (tabela: string) => {
-      const c: Record<string, unknown> = {};
-      for (const m of ['select', 'eq', 'in', 'order']) c[m] = () => c;
-      c.then = (ok: (v: unknown) => unknown) =>
-        Promise.resolve({ data: tabela === 'postmortems' ? PMS : [], error: null }).then(ok);
-      return c;
-    },
-  },
+  listPostmortems: svc.listar,
+  listActionItems: svc.acoes,
+  createManualPostmortem: vi.fn(),
+  updatePostmortem: vi.fn(),
 }));
 
 import PostmortemsPage from '@/pages/PostmortemsPage';
@@ -66,6 +61,8 @@ describe('postmortems: gerar e filtrar', () => {
     ]);
     svc.gamedays.mockResolvedValue([]);
     svc.gerar.mockResolvedValue('pm-9');
+    svc.listar.mockResolvedValue(PMS);
+    svc.acoes.mockResolvedValue([]);
   });
 
   it('gera a partir do incidente e abre o editor', async () => {

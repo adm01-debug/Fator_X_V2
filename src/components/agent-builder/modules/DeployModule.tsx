@@ -19,10 +19,19 @@ import {
   AlertTriangle,
   Zap,
   Cloud,
+  Eye,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { toast } from 'sonner';
 
 import { getWorkspaceId } from '@/lib/agentService';
@@ -136,11 +145,20 @@ export function DeployModule() {
   const agent = useAgentBuilderStore((s) => s.agent);
   const updateAgent = useAgentBuilderStore((s) => s.updateAgent);
   const [publishing, setPublishing] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   const channels = agent.deploy_channels.length > 0 ? agent.deploy_channels : DEFAULT_CHANNELS;
   const kpis = agent.monitoring_kpis.length > 0 ? agent.monitoring_kpis : DEFAULT_KPIS;
 
   const readiness = useMemo(() => computeReadiness(agent), [agent]);
+  // O manifesto é o que realmente vai para o OpenClaw; a prévia é o próprio.
+  const manifesto = useMemo(() => {
+    try {
+      return compileAgentForOpenclaw(agent);
+    } catch (e) {
+      return { error: (e as Error).message } as unknown as ReturnType<typeof compileAgentForOpenclaw>;
+    }
+  }, [agent]);
   const notProductionReady = readiness.total < PRODUCTION_READY_THRESHOLD;
 
   const handlePublishToOpenclaw = async () => {
@@ -644,13 +662,47 @@ export function DeployModule() {
                 <Cloud className="h-4 w-4" />
                 {publishing ? 'Publicando no OpenClaw…' : 'Publicar no OpenClaw'}
               </Button>
-              <div className="flex items-center gap-1.5 text-[9px] font-bold text-muted-foreground uppercase tracking-tighter">
-                <Activity className="h-3 w-3" /> Transição segura com rollback automático
-              </div>
+              <p className="text-[10px] text-muted-foreground leading-snug">
+                Publicar envia o manifesto compilado ao OpenClaw. Desfazer = publicar de novo a
+                versão anterior (ver Histórico de versões).
+              </p>
             </div>
           </div>
         </div>
       </section>
+
+      <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Manifesto que será publicado no OpenClaw</DialogTitle>
+            <DialogDescription>
+              É exatamente este conteúdo que a publicação envia; nada é gerado no momento do envio.
+            </DialogDescription>
+          </DialogHeader>
+          <pre className="max-h-[55vh] overflow-auto rounded-lg border border-border/60 bg-muted/30 p-3 text-[11px] leading-relaxed">
+            {JSON.stringify(manifesto, null, 2)}
+          </pre>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setPreviewOpen(false)}>
+              Fechar
+            </Button>
+            <Button
+              onClick={() => {
+                setPreviewOpen(false);
+                void handlePublishToOpenclaw();
+              }}
+              disabled={notProductionReady || publishing}
+              title={
+                notProductionReady
+                  ? `Score de prontidão ${readiness.total}/100 — mínimo ${PRODUCTION_READY_THRESHOLD} para publicar`
+                  : undefined
+              }
+            >
+              <Cloud className="mr-2 h-4 w-4" /> Publicar no OpenClaw
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

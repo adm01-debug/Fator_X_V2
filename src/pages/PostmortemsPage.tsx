@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
 import { useWorkspaceId } from "@/hooks/use-data";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { GerarPostmortemDialog } from "@/components/postmortems/GerarPostmortemDialog";
@@ -29,10 +28,20 @@ import { toast } from "sonner";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { handleKeyboardClick } from "@/lib/a11y";
+import {
+  listPostmortems,
+  createManualPostmortem,
+  listActionItems,
+  updatePostmortem,
+  type ActionStatus,
+  type PostmortemSource,
+  type PostmortemStatus,
+  type PostmortemSeverity,
+} from "@/services/postmortemService";
 
-type Severity = "SEV1" | "SEV2" | "SEV3" | "SEV4";
-type PMStatus = "draft" | "review" | "published";
-type Source = "incident_run" | "game_day" | "dr_drill" | "manual";
+type Severity = PostmortemSeverity;
+type PMStatus = PostmortemStatus;
+type Source = PostmortemSource;
 
 type Postmortem = {
   id: string;
@@ -54,9 +63,8 @@ type ActionItem = {
   owner_name: string | null;
   due_date: string | null;
   priority: "P0" | "P1" | "P2";
-  status: "open" | "in_progress" | "done" | "cancelled";
+  status: ActionStatus;
 };
-
 const SEV_META: Record<Severity, { label: string; variant: "destructive" | "default" | "secondary" | "outline" }> = {
   SEV1: { label: "SEV1 — Crítico", variant: "destructive" },
   SEV2: { label: "SEV2 — Alto", variant: "destructive" },
@@ -110,29 +118,23 @@ export default function PostmortemsPage() {
     lessons_learned: "",
   });
 
+  /**
+   * Passa pelo `postmortemService` (e pelo client externo) em vez de falar com
+   * o banco por fora: a página era o último caminho que ignorava o serviço.
+   */
   const load = useCallback(async () => {
     if (!workspaceId) return;
     setLoading(true);
-    const { data: pm, error } = await supabase
-      .from("postmortems")
-      .select("id,title,incident_source,severity,status,summary,root_cause,lessons_learned,published_at,created_at")
-      .eq("workspace_id", workspaceId)
-      .order("created_at", { ascending: false });
-    if (error) toast.error("Erro ao carregar post-mortems");
-    else {
-      setItems((pm ?? []) as Postmortem[]);
-      const ids = (pm ?? []).map((p) => p.id);
-      if (ids.length > 0) {
-        const { data: ai } = await supabase
-          .from("postmortem_action_items")
-          .select("id,postmortem_id,description,owner_name,due_date,priority,status")
-          .in("postmortem_id", ids);
-        setActions((ai ?? []) as ActionItem[]);
-      } else {
-        setActions([]);
-      }
+    try {
+      const pm = await listPostmortems(workspaceId);
+      setItems(pm as unknown as Postmortem[]);
+      const porPostmortem = await Promise.all(pm.map((p) => listActionItems(p.id)));
+      setActions(porPostmortem.flat() as unknown as ActionItem[]);
+    } catch (e) {
+      toast.error(`Erro ao carregar post-mortems: ${(e as Error).message}`);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   }, [workspaceId]);
 
   useEffect(() => {
@@ -145,39 +147,45 @@ export default function PostmortemsPage() {
       toast.error("Título obrigatório");
       return;
     }
-    const { data: userData } = await supabase.auth.getUser();
-    if (!userData.user) return;
-    const { error } = await supabase.from("postmortems").insert({
-      workspace_id: workspaceId,
-      title: form.title.trim(),
-      incident_source: form.incident_source,
-      severity: form.severity,
-      status: "draft",
-      summary: form.summary.trim() || null,
-      root_cause: form.root_cause.trim() || null,
-      lessons_learned: form.lessons_learned.trim() || null,
-      author_id: userData.user.id,
-    });
-    if (error) {
-      toast.error(`Falha: ${error.message}`);
-      return;
+    try {
+      const id = await createManualPostmortem({
+        workspace_id: workspaceId,
+        title: form.title.trim(),
+        severity: form.severity,
+        summary: form.summary.trim() || undefined,
+      });
+      // O serviço só grava origem/título/resumo (nasce "manual"); os campos
+      // livres vão por `updatePostmortem` para não perder o que foi digitado.
+      if (form.incident_source !== "manual" || form.root_cause.trim() || form.lessons_learned.trim()) {
+        await updatePostmortem(id, {
+          incident_source: form.incident_source,
+          root_cause: form.root_cause.trim() || null,
+          lessons_learned: form.lessons_learned.trim() || null,
+        });
+      }
+      toast.success("Post-mortem criado");
+      setDialogOpen(false);
+      setForm({ title: "", incident_source: "manual", severity: "SEV3", summary: "", root_cause: "", lessons_learned: "" });
+      void load();
+    } catch (e) {
+      toast.error(`Falha: ${(e as Error).message}`);
     }
-    toast.success("Post-mortem criado");
-    setDialogOpen(false);
-    setForm({ title: "", incident_source: "manual", severity: "SEV3", summary: "", root_cause: "", lessons_learned: "" });
-    void load();
   };
 
-  const publish = async (id: string) => {
-    const { error } = await supabase
-      .from("postmortems")
-      .update({ status: "published", published_at: new Date().toISOString() })
-      .eq("id", id);
-    if (error) toast.error(`Falha: ${error.message}`);
-    else {
-      toast.success("Publicado");
-      void load();
+  /**
+   * `publish_postmortem` exige resumo e root cause com 10+ caracteres e ao menos
+   * uma ação. Aqui a lista apenas encaminha para o editor — antes ela escrevia
+   * `status='published'` direto e publicava documento vazio, sem auditoria.
+   */
+  const publish = (pm: Postmortem) => {
+    const faltas: string[] = [];
+    if (!pm.summary || pm.summary.trim().length < 10) faltas.push("resumo (10+ caracteres)");
+    if (!pm.root_cause || pm.root_cause.trim().length < 10) faltas.push("causa raiz (10+ caracteres)");
+    if (actionsFor(pm.id).length === 0) faltas.push("ao menos 1 ação");
+    if (faltas.length > 0) {
+      toast.info(`Complete no editor: ${faltas.join(", ")}`);
     }
+    navigate(`/observability/postmortems/${pm.id}`);
   };
 
   const [filtros, setFiltros] = useState<Filtros>(SEM_FILTRO);
@@ -337,7 +345,7 @@ export default function PostmortemsPage() {
                         variant="secondary"
                         onClick={(e) => {
                           e.stopPropagation();
-                          void publish(pm.id);
+                          publish(pm);
                         }}
                       >
                         Publicar

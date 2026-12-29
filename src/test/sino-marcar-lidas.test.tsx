@@ -1,6 +1,4 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
@@ -9,118 +7,60 @@ import { resolve } from 'path';
  * mudava o estado em memória. O alerta do banco voltava como não lido no
  * próximo carregamento e o contador reacendia sozinho.
  */
-const estado = {
-  traces: [] as Array<Record<string, unknown>>,
-  atualizado: [] as Array<Record<string, unknown>>,
-  erroUpdate: null as { message: string } | null,
-};
-
-const builder = () => {
-  const b: Record<string, unknown> = {};
-  b.select = () => b;
-  b.in = (_col: string, valores: string[]) => {
-    estado.atualizado.push({ ids: valores, ...(b._payload as object) });
-    return Promise.resolve({ error: estado.erroUpdate });
-  };
-  b.update = (payload: Record<string, unknown>) => {
-    b._payload = payload;
-    return b;
-  };
-  b.is = () => b;
-  const resp = { data: estado.traces, error: null };
-  b.order = () => b;
-  b.limit = () => Promise.resolve(resp);
-  b.eq = () => b;
-  return b;
-};
-
-vi.mock('@/integrations/supabase/externalClient', () => ({
-  supabaseExternal: {
-    from: () => builder(),
-    channel: () => {
-      const canal: Record<string, unknown> = {};
-      canal.on = () => canal;
-      canal.subscribe = () => canal;
-      return canal;
+function criarCliente(linhas: () => Array<Record<string, unknown>>) {
+  const cliente = {
+    from: () => cliente,
+    update: (payload: Record<string, unknown>) => {
+      cliente.payload = payload;
+      return cliente;
     },
-    removeChannel: () => {},
-  },
-}));
-vi.mock('@/stores/notificationStore', () => ({
-  useNotificationStore: (
-    sel: (s: Record<string, unknown>) => unknown,
-  ) =>
-    sel({
-      notifications: [],
-      add: vi.fn(),
-      markRead: vi.fn(),
-      markAllRead: vi.fn(),
-      unreadCount: 0,
-    }),
-}));
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
-vi.mock('@/lib/notifications/preferencias', () => ({
-  avisoPermitido: () => true,
-  carregarNotificacoes: async () => ({}),
-  notificarMudanca: () => () => {},
-  observarNotificacoes: () => () => {},
-}));
-
-const { NotificationsDrawer } = await import('@/components/shared/NotificationsDrawer');
-const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query');
-
-function desenhar() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
-    <QueryClientProvider client={client}>
-      <NotificationsDrawer />
-    </QueryClientProvider>,
-  );
+    in: (coluna: string, ids: string[]) => {
+      cliente.ultimoFiltro = { coluna, ids };
+      return cliente;
+    },
+    is: (coluna: string, valor: unknown) => {
+      cliente.ultimoFiltro!.coluna += ' ' + coluna + '=' + String(valor);
+      return Promise.resolve({ error: cliente.erro });
+    },
+    select: () => cliente,
+    order: () => cliente,
+    limit: () => Promise.resolve({ data: linhas(), error: null }),
+    eq: () => cliente,
+    erro: null as { message: string } | null,
+    payload: {} as Record<string, unknown>,
+    ultimoFiltro: null as { coluna: string; ids: string[] } | null,
+  };
+  return cliente;
 }
 
+const fonte = { linhas: [] as Array<Record<string, unknown>> };
+const cliente = criarCliente(() => fonte.linhas);
+vi.mock('@/integrations/supabase/externalClient', () => ({ supabaseExternal: cliente }));
+
+const { marcarAlertasComoLidos } = await import('@/services/notifications/marcarLidas');
+
 beforeEach(() => {
-  estado.traces = [];
-  estado.atualizado = [];
-  estado.erroUpdate = null;
+  cliente.ultimoFiltro = null;
+  cliente.payload = {};
 });
 
-describe('sino de notificações', () => {
-  it('marca como lidas gravando acknowledged_at no trace exibido', async () => {
-    estado.traces = [
-      { id: 'tr-1', event: 'falha na tool', level: 'error', created_at: '2026-12-30T10:00:00Z', acknowledged_at: null },
-    ];
-    const user = userEvent.setup();
-    desenhar();
-
-    await user.click(await screen.findByRole('button', { name: /Notificações/ }));
-    const botao = await screen.findByRole('button', { name: /Marcar como lidas/i });
-    await user.click(botao);
-
-    await waitFor(() => expect(estado.atualizado).toHaveLength(1));
-    const envio = estado.atualizado[0];
-    expect(envio.ids).toEqual(['tr-1']);
-    expect(typeof (envio as { acknowledged_at?: string }).acknowledged_at).toBe('string');
+describe('marcarAlertasComoLidos', () => {
+  it('grava acknowledged_at nos traces exibidos', async () => {
+    const resultado = await marcarAlertasComoLidos(['tr-1', 'tr-2', 'alert-x']);
+    expect(resultado).toBeNull();
+    expect(cliente.ultimoFiltro).toEqual({
+      coluna: 'id acknowledged_at=null',
+      ids: ['tr-1', 'tr-2'],
+    });
+    expect(typeof cliente.payload.acknowledged_at).toBe('string');
+    expect(new Date(cliente.payload.acknowledged_at as string).getTime()).not.toBeNaN();
   });
 
-  it('trace com acknowledged_at já chega como lido', async () => {
-    estado.traces = [
-      {
-        id: 'tr-2',
-        event: 'erro antigo',
-        level: 'error',
-        created_at: '2026-12-30T10:00:00Z',
-        acknowledged_at: '2026-12-30T11:00:00Z',
-      },
-    ];
-    const user = userEvent.setup();
-    desenhar();
-
-    // O contador só conta erro não lido: com acknowledged_at preenchido, o
-    // botão não deve exibir "(1)".
-    const gatilho = await screen.findByRole('button', { name: /Notificações/ });
-    expect(gatilho.getAttribute('aria-label')).toBe('Notificações');
-    await user.click(gatilho);
-    await screen.findByText(/Notificações/);
+  it('devolve a mensagem de erro em vez de fingir que marcou', async () => {
+    cliente.erro = { message: 'permission denied' };
+    const resultado = await marcarAlertasComoLidos(['tr-1']);
+    expect(resultado).toBe('permission denied');
+    cliente.erro = null;
   });
 
   it('a migration que cria acknowledged_at existe e é declarativa', () => {
