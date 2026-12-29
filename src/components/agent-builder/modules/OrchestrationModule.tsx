@@ -3,40 +3,55 @@ import { SectionTitle, NexusBadge, ToggleField, SliderField, InputField } from '
 import { SelectionGrid } from '../ui/SelectionGrid';
 import { CollapsibleCard } from '../ui/CollapsibleCard';
 import { Button } from '@/components/ui/button';
-import { Plus, Trash2 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import {
+  BarChart3,
+  Bot,
+  Boxes,
+  Building2,
+  Handshake,
+  Link,
+  Music,
+  Plus,
+  RefreshCw,
+  Target,
+  Timer,
+  Trash2,
+  Users,
+} from 'lucide-react';
 import type { OrchestrationPattern, SubAgentRef } from '@/types/agentTypes';
 import { Input } from '@/components/ui/input';
 import { HandoffPanel } from '../HandoffPanel';
 
 const ORCHESTRATION_PATTERNS: {
   id: OrchestrationPattern;
-  icon: string;
+  icon: LucideIcon;
   title: string;
   description: string;
   badge?: string;
 }[] = [
   {
     id: 'single',
-    icon: '🎯',
+    icon: Target,
     title: 'Single Agent',
     description: 'Um único agente executa tudo de forma autônoma.',
   },
   {
     id: 'sequential',
-    icon: '🔗',
+    icon: Link,
     title: 'Sequential',
     description: 'Agentes executam em cadeia, passando contexto.',
   },
   {
     id: 'hierarchical',
-    icon: '🏛️',
+    icon: Building2,
     title: 'Hierarchical',
     description: 'Um supervisor delega tarefas a sub-agentes.',
     badge: 'Avançado',
   },
   {
     id: 'swarm',
-    icon: '🐝',
+    icon: Boxes,
     title: 'Swarm',
     description: 'Agentes colaboram em paralelo sem hierarquia.',
   },
@@ -88,7 +103,7 @@ export function OrchestrationModule() {
       {/* Seção A — Padrão de Orquestração */}
       <section>
         <SectionTitle
-          icon="🎼"
+          icon={Music}
           title="Padrão de Orquestração"
           subtitle="Como o agente se organiza para cumprir tarefas complexas."
         />
@@ -107,7 +122,7 @@ export function OrchestrationModule() {
       {isMultiAgent && (
         <section>
           <SectionTitle
-            icon="🤝"
+            icon={Handshake}
             title="Sub-Agentes"
             subtitle="Defina os agentes que participam da orquestração."
             badge={<NexusBadge color="blue">{agent.sub_agents.length} agentes</NexusBadge>}
@@ -116,7 +131,7 @@ export function OrchestrationModule() {
             {agent.sub_agents.map((sub, idx) => (
               <CollapsibleCard
                 key={sub.id}
-                icon="🤖"
+                icon={Bot}
                 title={sub.name || `Sub-Agente ${idx + 1}`}
                 subtitle={sub.role || 'Sem papel definido'}
               >
@@ -170,7 +185,7 @@ export function OrchestrationModule() {
       {/* Seção C — Human-in-the-Loop */}
       <section>
         <SectionTitle
-          icon="🧑‍💼"
+          icon={Users}
           title="Human-in-the-Loop"
           subtitle="Quando o agente deve solicitar aprovação humana."
         />
@@ -219,7 +234,7 @@ export function OrchestrationModule() {
       {/* Seção D — Limites de Execução */}
       <section>
         <SectionTitle
-          icon="⏱️"
+          icon={Timer}
           title="Limites de Execução"
           subtitle="Controles de iteração e timeout para evitar loops infinitos."
         />
@@ -249,15 +264,22 @@ export function OrchestrationModule() {
       {/* Seção E — Resumo */}
       <section>
         <SectionTitle
-          icon="📊"
+          icon={BarChart3}
           title="Resumo da Orquestração"
           subtitle="Visão geral da configuração atual."
         />
         <div className="grid grid-cols-1 sm:grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="rounded-xl border border-border bg-card p-4 text-center">
-            <p className="text-2xl mb-1">
-              {ORCHESTRATION_PATTERNS.find((p) => p.id === agent.orchestration_pattern)?.icon}
-            </p>
+            <div className="mb-1 flex justify-center">
+              {(() => {
+                const PadraoIcone = ORCHESTRATION_PATTERNS.find(
+                  (p) => p.id === agent.orchestration_pattern,
+                )?.icon;
+                return PadraoIcone ? (
+                  <PadraoIcone className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
+                ) : null;
+              })()}
+            </div>
             <p className="text-meta font-medium text-foreground">
               {ORCHESTRATION_PATTERNS.find((p) => p.id === agent.orchestration_pattern)?.title}
             </p>
@@ -287,7 +309,7 @@ export function OrchestrationModule() {
       {isMultiAgent && (
         <section>
           <SectionTitle
-            icon="🔄"
+            icon={RefreshCw}
             title="Agent Handoff"
             subtitle="Configure handoffs formais entre agentes do time."
           />

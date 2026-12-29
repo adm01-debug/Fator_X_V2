@@ -1,9 +1,10 @@
+import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ConfigCard } from './ConfigCard';
 
 interface SelectionItem {
   id: string;
-  icon?: string;
+  icon?: LucideIcon;
   title: string;
   description?: string;
   badge?: React.ReactNode;
@@ -18,13 +19,19 @@ interface SelectionGridProps {
   className?: string;
 }
 
-export function SelectionGrid({ items, value, onChange, columns = 3, className }: SelectionGridProps) {
+export function SelectionGrid({
+  items,
+  value,
+  onChange,
+  columns = 3,
+  className,
+}: SelectionGridProps) {
   return (
     <div
       className={cn(
         'grid gap-3',
         columns === 3 ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2',
-        className
+        className,
       )}
     >
       {items.map((item) => (
