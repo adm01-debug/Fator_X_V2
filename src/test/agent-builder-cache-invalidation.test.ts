@@ -23,27 +23,36 @@ vi.mock('@/lib/audit', () => ({
 const estado = { erro: null as null | { message: string } };
 
 vi.mock('@/integrations/supabase/externalClient', () => {
-  const builder: Record<string, unknown> = {};
-  // `update(...)` devolve o construtor encadeavel (o await resolve nele), senao
-  // `.eq('version', ...)` depois do `.eq('id', ...)` nao existiria.
-  builder.update = () => builder;
-  builder.is = () => builder;
-  builder.insert = () => Object.assign(Promise.resolve({ error: null, data: null }), builder);
-  builder.select = () => builder;
-  builder.order = () => builder;
-  builder.limit = () => builder;
-  builder.upsert = () => Promise.resolve({ error: estado.erro });
-  builder.eq = () => {
-    // `tool_policies` faz `.select('id').eq(...).eq(...)` e espera `data`;
-    // sem `data`, o `for` de tools trava no primeiro item.
-    const p = Promise.resolve({ data: [], error: estado.erro });
-    return Object.assign(p, {
-      maybeSingle: () => Promise.resolve({ data: { id: 'ag-1', version: 3 }, error: estado.erro }),
-      order: () => builder,
-      limit: () => Promise.resolve({ data: [], error: estado.erro }),
-    });
+  const novoBuilder = (): Record<string, unknown> => {
+    const b: Record<string, unknown> = {};
+    b.update = () => novoBuilder();
+    b.is = () => b;
+    b.insert = () => Object.assign(Promise.resolve({ error: null, data: null }), b);
+    b.select = () =>
+      Object.assign(Promise.resolve({ data: [{ id: 'ag-1' }], error: estado.erro }), b);
+    b.order = () => b;
+    b.limit = () => b;
+    b.upsert = () => Promise.resolve({ error: estado.erro });
+    b.eq = () => {
+      // `tool_policies` faz `.select('id').eq(...).eq(...)` e espera `data`;
+      // sem `data`, o `for` de tools trava no primeiro item.
+      const p = Promise.resolve({ data: [], error: estado.erro });
+      return Object.assign(p, {
+        maybeSingle: () =>
+          Promise.resolve({ data: { id: 'ag-1', version: 3 }, error: estado.erro }),
+        order: () => b,
+        limit: () => Promise.resolve({ data: [], error: estado.erro }),
+      });
+    };
+    b.single = () => Promise.resolve({ data: { id: 'ag-1', version: 3 }, error: estado.erro });
+    return b;
   };
-  builder.single = () => Promise.resolve({ data: { id: 'ag-1', version: 3 }, error: estado.erro });
+  const builder = novoBuilder();
+  builder.update = () => builder;
+  builder.maybeSingle = () =>
+    Promise.resolve({ data: { id: 'ag-1', version: 3, workspace_id: 'ws-1' }, error: estado.erro });
+  builder.eq = () =>
+    Object.assign(Promise.resolve({ data: [{ id: 'ag-1' }], error: estado.erro }), builder);
   return { supabaseExternal: { from: () => builder } };
 });
 
@@ -75,6 +84,9 @@ beforeEach(() => {
 
 describe('agent-builder — cache é avisado a cada gravação', () => {
   it('saveAgent bem-sucedido incrementa savedSignal', async () => {
+    // Sem `confirm` falso: o agente e o banco estao na versao 1, o save nao abre
+    // dialogo e segue direto para o compare-and-set.
+    useAgentBuilderStore.setState({ agent: { ...DEFAULT_AGENT, id: 'ag-1', name: 'Agente A' } } as never);
     const antes = useAgentBuilderStore.getState().savedSignal;
     await useAgentBuilderStore.getState().saveAgent();
     expect(useAgentBuilderStore.getState().savedSignal).toBe(antes + 1);
