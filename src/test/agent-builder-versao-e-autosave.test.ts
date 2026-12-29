@@ -13,6 +13,13 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 const updateSpy = vi.fn();
+const filtroSpy = vi.fn();
+const linhasGravadas = vi.fn();
+const toastErro = vi.fn();
+
+vi.mock('sonner', () => ({
+  toast: { success: vi.fn(), error: (...a: unknown[]) => toastErro(...a), warning: vi.fn() },
+}));
 const maybeSingle = vi.fn();
 const readResult = vi.fn();
 
@@ -42,12 +49,14 @@ vi.mock('@/integrations/supabase/externalClient', () => {
   api.maybeSingle = () => readResult();
   api.update = (payload: unknown) => {
     updateSpy(payload);
-    const escrita = {
-      eq: () => escrita,
-      is: () => escrita,
-      select: () => Promise.resolve({ data: [{ id: 'ag-1' }], error: null }),
+    const gravacao: Record<string, unknown> = {};
+    gravacao.eq = (coluna: string, valor: unknown) => {
+      filtroSpy(coluna, valor);
+      return gravacao;
     };
-    return escrita;
+    gravacao.is = gravacao.eq;
+    gravacao.select = () => Promise.resolve({ data: linhasGravadas(), error: null });
+    return gravacao;
   };
   api.insert = (payload: unknown) => {
     updateSpy(payload);
@@ -64,6 +73,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.useFakeTimers();
   maybeSingle.mockReset();
+  linhasGravadas.mockReturnValue([{ id: 'ag-1' }]);
 });
 afterEach(() => vi.useRealTimers());
 
@@ -82,6 +92,29 @@ describe('etapa 240 — a versão vem do banco', () => {
     expect(confirm).toHaveBeenCalled();
     expect(updateSpy).toHaveBeenCalled();
     expect((updateSpy.mock.calls[0][0] as { version: number }).version).toBe(8);
+  });
+
+  it('só grava se a versão ainda for a lida (compare-and-set)', async () => {
+    readResult.mockResolvedValue({ data: { id: 'ag-1', version: 3 }, error: null });
+    // Outro save venceu a corrida entre a leitura e o UPDATE: zero linhas gravadas.
+    linhasGravadas.mockReturnValue([]);
+    useAgentBuilderStore.setState({
+      agent: { ...DEFAULT_AGENT, id: 'ag-1', name: 'A', version: 3 },
+      savedAgents: [],
+      isSaving: false,
+      savedSignal: 0,
+    } as never);
+
+    await useAgentBuilderStore.getState().saveAgent();
+
+    expect(filtroSpy).toHaveBeenCalledWith('version', 3);
+    expect(toastErro).toHaveBeenCalledWith('O agente não foi salvo', expect.anything());
+    const estado = useAgentBuilderStore.getState();
+    expect(estado.savedSignal).toBe(0);
+    expect(estado.agent.version).toBe(3);
+    expect(estado.isSaving).toBe(false);
+    // Nem snapshot nem auditoria de um save que não houve.
+    expect(updateSpy).toHaveBeenCalledTimes(1);
   });
 
   it('falha de leitura da versão interrompe o save em vez de pular o conflito', async () => {
@@ -131,6 +164,25 @@ describe('etapa 241 — o autosave não grava o agente errado', () => {
     useAgentBuilderStore.getState().updateAgent({ name: 'A editado' });
     vi.advanceTimersByTime(6000);
 
+    expect(save).toHaveBeenCalledTimes(1);
+  });
+
+  it('com um save em andamento, o autosave espera em vez de disputar a versão', async () => {
+    const save = vi.fn().mockResolvedValue(undefined);
+    useAgentBuilderStore.setState({
+      agent: { ...DEFAULT_AGENT, id: 'ag-A', name: 'A', version: 1 },
+      savedAgents: [],
+      isDirty: false,
+      saveAgent: save,
+    } as never);
+
+    useAgentBuilderStore.getState().updateAgent({ name: 'A editado' });
+    useAgentBuilderStore.setState({ isSaving: true });
+    vi.advanceTimersByTime(6000);
+    expect(save).not.toHaveBeenCalled();
+
+    useAgentBuilderStore.setState({ isSaving: false });
+    vi.advanceTimersByTime(6000);
     expect(save).toHaveBeenCalledTimes(1);
   });
 });

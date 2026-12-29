@@ -17,8 +17,8 @@ const makeRows = (n: number) =>
     metadata: null,
   }));
 
-vi.mock('@/integrations/supabase/externalClient', () => ({
-  supabaseExternal: {
+vi.mock('@/integrations/supabase/client', () => ({
+  supabase: {
     from: () => ({
       select: () => ({
         order: () => ({

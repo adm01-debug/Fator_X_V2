@@ -31,7 +31,6 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import {
   listAgentsForDashboard,
   getUsageInRange,
@@ -43,6 +42,7 @@ import { AutomationOverviewWidget } from '@/components/automation/AutomationOver
 import { BudgetWidget } from '@/components/dashboard/BudgetWidget';
 import { CostAnomalyWidget } from '@/components/dashboard/CostAnomalyWidget';
 import { DashboardAlerts } from '@/components/dashboard/DashboardAlerts';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { DashboardInsight } from '@/components/dashboard/DashboardInsight';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
@@ -66,8 +66,8 @@ export default function DashboardPage() {
   const {
     data: agents = [],
     isLoading,
-    error: erroAgentes,
-    refetch: recarregarAgentes,
+    error: agentsError,
+    refetch: refetchAgents,
   } = useQuery({
     queryKey: ['agents'],
     queryFn: listAgentsForDashboard,
@@ -75,7 +75,11 @@ export default function DashboardPage() {
   });
 
   const days = getDateRangeDays(dateRange);
-  const { data: usageData = [] } = useQuery({
+  const {
+    data: usageData = [],
+    error: usageError,
+    refetch: refetchUsage,
+  } = useQuery({
     queryKey: ['dashboard_usage', dateRange],
     queryFn: () => getUsageInRange(days),
   });
@@ -94,7 +98,11 @@ export default function DashboardPage() {
       }
     : null;
 
-  const { data: recentTraces = [] } = useQuery({
+  const {
+    data: recentTraces = [],
+    error: tracesError,
+    refetch: refetchTraces,
+  } = useQuery({
     queryKey: ['dashboard_traces'],
     queryFn: () => getRecentDashboardTraces(5),
   });
@@ -109,10 +117,13 @@ export default function DashboardPage() {
   };
 
   if (isLoading) return <DashboardLoadingSkeleton />;
-  // Sem isto, uma consulta que falhou se apresentava como dashboard sem agentes.
-  if (erroAgentes) {
-    return <QueryErrorState error={erroAgentes} onRetry={() => void recarregarAgentes()} />;
-  }
+
+  const queryError = agentsError ?? usageError ?? tracesError;
+  const retryAll = () => {
+    void refetchAgents();
+    void refetchUsage();
+    void refetchTraces();
+  };
 
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-10 max-w-[1440px] mx-auto animate-page-enter">
@@ -163,7 +174,10 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {agents.length === 0 ? (
+      {queryError && <QueryErrorState error={queryError} onRetry={retryAll} />}
+
+      {/* Falha ao listar não é "nenhum agente": sem dados, fica só o aviso de erro. */}
+      {agentsError && agents.length === 0 ? null : agents.length === 0 ? (
         <SharedEmptyState
           icon={Sparkles}
           title="Inicie sua Frota Neural"
@@ -183,7 +197,6 @@ export default function DashboardPage() {
                 bgColor: 'bg-primary/10',
                 value: agents.length,
                 label: 'Agentes Totais',
-                trend: '+2',
                 subLabel: 'Frota Neural',
                 status: 'Nominal',
               },
@@ -233,9 +246,11 @@ export default function DashboardPage() {
                     <metric.icon className={cn('h-7 w-7', metric.color)} />
                   </div>
                   <div className="flex flex-col items-end gap-1">
-                    <Badge className="bg-muted/50 text-muted-foreground border-none font-black text-meta px-2.5 py-1 uppercase tracking-widest">
-                      {metric.trend}
-                    </Badge>
+                    {metric.trend && (
+                      <Badge className="bg-muted/50 text-muted-foreground border-none font-black text-meta px-2.5 py-1 uppercase tracking-widest">
+                        {metric.trend}
+                      </Badge>
+                    )}
                     <span className="text-[9px] font-black text-nexus-emerald uppercase tracking-tighter">
                       {metric.status}
                     </span>

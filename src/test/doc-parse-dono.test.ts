@@ -91,7 +91,14 @@ vi.mock('../../supabase/functions/_shared/mod.ts', async () => {
     getCorsHeaders: () => ({}),
     jsonResponse: (_r: Request, body: unknown, status?: number) => responder(body, status),
     errorResponse: (_r: Request, error: string, status = 400) => responder({ error }, status),
-    authenticateRequest: async () => ({ user: { id: USER }, error: null }),
+    authenticateRequest: async () => ({
+      user: { id: USER },
+      // `auth.supabase` é o cliente do token: o teto global de rate limit chama `.rpc`.
+      supabase: {
+      rpc: async () => ({ data: { allowed: true, degraded: false }, error: null }),
+    } as never,
+      error: null,
+    }),
     checkRateLimit: () => ({ allowed: true }),
     createRateLimitResponse: () => responder({}, 429),
     getRateLimitIdentifier: () => USER,

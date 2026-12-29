@@ -29,11 +29,17 @@ const SIGNATURES: Array<{
   // docx/xlsx/pptx também começam com PK (zip)
   { mime: "audio/mpeg", ext: "mp3", bytes: [0x49, 0x44, 0x33] },
   { mime: "audio/wav", ext: "wav", bytes: [0x52, 0x49, 0x46, 0x46] },
+  // Mesma caixa `ftyp` do mp4, marca diferente no byte 8: sem desambiguar,
+  // HEIC/AVIF chegavam ao modelo rotulados como vídeo.
+  { mime: "image/heic", ext: "heic", bytes: [0x68, 0x65, 0x69, 0x63, 0x00], offset: 8 },
+  { mime: "image/heic", ext: "heic", bytes: [0x68, 0x65, 0x69, 0x78, 0x00], offset: 8 },
+  { mime: "image/heic", ext: "heic", bytes: [0x6d, 0x69, 0x66, 0x31, 0x00], offset: 8 },
+  { mime: "image/avif", ext: "avif", bytes: [0x61, 0x76, 0x69, 0x66, 0x00], offset: 8 },
   { mime: "video/mp4", ext: "mp4", bytes: [0x66, 0x74, 0x79, 0x70], offset: 4 },
 ];
 
 const ALLOWED_MIME_DEFAULTS = new Set([
-  "image/png", "image/jpeg", "image/gif", "image/webp",
+  "image/png", "image/jpeg", "image/gif", "image/webp", "image/heic", "image/avif",
   "application/pdf",
   "audio/mpeg", "audio/wav",
 ]);

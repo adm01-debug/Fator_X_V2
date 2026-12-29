@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Skeleton } from '@/components/ui/skeleton';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -40,7 +42,12 @@ export default function AgentAlertsPage() {
     enabled: !!agentId,
   });
 
-  const { data: traceData = { traces: [], total: 0 } } = useQuery({
+  const {
+    data: traceData = { traces: [], total: 0 },
+    isLoading: tracesLoading,
+    error: tracesError,
+    refetch: refetchTraces,
+  } = useQuery({
     queryKey: ['agent-traces-for-alerts', agentId],
     queryFn: () => listAgentTraces({ agentId, sinceHours: 24, limit: 500 }),
     staleTime: 30_000,
@@ -57,32 +64,30 @@ export default function AgentAlertsPage() {
   const tracesTruncated = tracesTotal > traces.length;
 
   const [rules, setRules] = useState<AlertRule[]>([]);
-  const [carregando, setCarregando] = useState(true);
-  const [erroLeitura, setErroLeitura] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [editorOpen, setEditorOpen] = useState(false);
   const [editorInitial, setEditorInitial] = useState<AlertRule | null>(null);
+  const [rulesLoading, setRulesLoading] = useState(true);
+  const [rulesError, setRulesError] = useState<unknown>(null);
+  const [reload, setReload] = useState(0);
 
   // Cache local pinta a lista na hora; o banco confirma em seguida.
   useEffect(() => {
     let cancelled = false;
     setRules(alertRulesService.peek(workspaceId, agentId));
-    setCarregando(true);
-    setErroLeitura(null);
+    setRulesLoading(true);
+    setRulesError(null);
     alertRulesService
       .list(workspaceId, agentId)
       .then((rows) => { if (!cancelled) setRules(rows); })
       .catch((err: unknown) => {
-        if (!cancelled) {
-          // Sem estado de erro a lista vazia lia como "Nenhuma regra criada".
-          const msg = err instanceof Error ? err.message : String(err);
-          setErroLeitura(msg);
-          toast.error('Não foi possível carregar as regras', { description: msg });
-        }
+        if (cancelled) return;
+        setRulesError(err);
+        toast.error('Não foi possível carregar as regras', { description: String(err) });
       })
-      .finally(() => { if (!cancelled) setCarregando(false); });
+      .finally(() => { if (!cancelled) setRulesLoading(false); });
     return () => { cancelled = true; };
-  }, [agentId, workspaceId]);
+  }, [agentId, workspaceId, reload]);
 
   // Pick a default selection when rules change
   useEffect(() => {
@@ -213,19 +218,39 @@ export default function AgentAlertsPage() {
         <CardContent className="p-4 flex items-center gap-4 flex-wrap">
           <div className="flex items-center gap-2">
             <Bell className="h-4 w-4 text-primary" aria-hidden />
-            <span className="text-body-sm font-medium text-foreground">{summary.total} regras</span>
+            <span className="text-body-sm font-medium text-foreground">
+              {rules.length === 0 && (rulesLoading || rulesError) ? '—' : summary.total} regras
+            </span>
           </div>
           <span className="text-meta text-muted-foreground">{summary.active} ativas</span>
           <div className="ml-auto flex items-center gap-2">
             <span className="text-meta text-muted-foreground">Disparariam agora:</span>
-            <Badge className="bg-nexus-amber/15 text-nexus-amber border-nexus-amber/30 border">
-              ⚠ {summary.warnings} warning
-            </Badge>
-            <Badge className="bg-destructive/15 text-destructive border-destructive/30 border">
-              ✗ {summary.criticals} critical
-            </Badge>
+            {tracesLoading ? (
+              <span className="text-meta text-muted-foreground">carregando eventos…</span>
+            ) : tracesError ? (
+              <span className="text-meta text-muted-foreground">sem dados</span>
+            ) : (
+              <>
+                <Badge className="bg-nexus-amber/15 text-nexus-amber border-nexus-amber/30 border">
+                  ⚠ {summary.warnings} warning
+                </Badge>
+                <Badge className="bg-destructive/15 text-destructive border-destructive/30 border">
+                  ✗ {summary.criticals} critical
+                </Badge>
+              </>
+            )}
           </div>
         </CardContent>
+        {tracesError && (
+          <CardContent className="pt-0 pb-4">
+            <QueryErrorState
+              error={tracesError}
+              onRetry={() => void refetchTraces()}
+              title="Não foi possível carregar os eventos das últimas 24h"
+              variant="inline"
+            />
+          </CardContent>
+        )}
         {tracesTruncated && (
           <CardContent className="pt-0 pb-4 flex items-center gap-2 text-meta text-nexus-amber">
             <TriangleAlert className="h-3.5 w-3.5 shrink-0" aria-hidden />
@@ -241,18 +266,19 @@ export default function AgentAlertsPage() {
           </CardHeader>
           <CardContent className="p-0">
             <ScrollArea className="h-[640px]">
-              {erroLeitura ? (
-                <p role="alert" className="p-4 text-body-sm text-destructive">
-                  Não foi possível carregar as regras: {erroLeitura}
-                </p>
-              ) : carregando ? (
-                <p
-                  role="status"
-                  aria-label="Carregando regras"
-                  className="p-4 text-body-sm text-muted-foreground"
-                >
-                  Carregando regras
-                </p>
+              {rules.length === 0 && rulesLoading ? (
+                <div className="p-4 space-y-3" role="status" aria-label="Carregando regras">
+                  <Skeleton className="h-14 w-full" />
+                  <Skeleton className="h-14 w-full" />
+                </div>
+              ) : rules.length === 0 && rulesError ? (
+                <div className="p-4">
+                  <QueryErrorState
+                    error={rulesError}
+                    onRetry={() => setReload((n) => n + 1)}
+                    title="Não foi possível carregar as regras"
+                  />
+                </div>
               ) : (
                 <AlertRulesList
                   rules={rules}

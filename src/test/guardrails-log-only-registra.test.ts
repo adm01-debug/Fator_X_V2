@@ -37,7 +37,7 @@ vi.mock('../../supabase/functions/_shared/mod.ts', async () => {
               : {
                   is_enabled: true,
                   config: {
-                    rules: [{ rail: 'prompt_injection', threshold: 0.5, action: estado.acao }],
+                    rules: [{ rail: 'prompt_injection', threshold: 0.1, action: estado.acao }],
                   },
                 },
           error: null,

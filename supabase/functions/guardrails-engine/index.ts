@@ -40,6 +40,7 @@ import {
 } from '../_shared/mod.ts';
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { findToxicTerms } from '../_shared/toxicity.ts';
 
 // `.strict()` (etapa 175 do `docs/qa/04-PLANO.md`): o front mandava `rails` e o
 // zod descartava a chave em silêncio — o pedido voltava 200 com os quatro rails
@@ -118,6 +119,8 @@ function pontuarPromptInjection(text: string): Pontuacao {
 
   const matches = injectionPatterns.filter((p) => p.test(text));
   // Pontuação = fração dos padrões de injeção que casaram (0/10 … 10/10).
+  // Uma escala aditiva (1 casamento = 0.7) foi tentada e quebrou o contrato dos
+  // DEFAULT_RULES: um "jailbreak" citado de passagem passava a bloquear.
   return {
     score: matches.length / injectionPatterns.length,
     reason:
@@ -149,15 +152,12 @@ function pontuarPII(text: string): Pontuacao {
 }
 
 function pontuarToxicity(text: string): Pontuacao {
-  const toxicPatterns = [/\b(idiota|imbecil|burro|estúpido|lixo|inútil)\b/i];
-
-  const matches = toxicPatterns.filter((p) => p.test(text));
-  // Só existe um padrão, então a pontuação é binária: 0 ou 1. Fica explícito
-  // aqui para ninguém ler o threshold de 0.75 como se houvesse gradação.
+  // Léxico de palavra inteira: pontuação binária (0 ou 1), sem gradação nenhuma.
+  const found = findToxicTerms(text);
   return {
-    score: matches.length / toxicPatterns.length,
+    score: found.length > 0 ? 1 : 0,
     reason:
-      matches.length === 0 ? 'No toxic language detected' : 'Potentially toxic language detected',
+      found.length === 0 ? 'No toxic language detected' : 'Potentially toxic language detected',
   };
 }
 
@@ -196,11 +196,7 @@ const CAMADA: Record<RailId, 'input' | 'output'> = {
 /** Aplica a regra do usuário à pontuação medida. */
 function decidir(regra: GuardrailRule, text: string): RailResult {
   const { score, reason } = PONTUADORES[regra.rail](text);
-  // `log_only` não é gate: o administrador pediu para registrar toda avaliação
-  // que chegou ao rail, para depois calibrar o threshold. Exigir que o rail
-  // dispare para registrar deixava a tela de auditoria permanentemente vazia —
-  // justamente nos casos que ainda não batem no limite.
-  const disparou = regra.action === 'log_only' || score >= regra.threshold;
+  const disparou = score >= regra.threshold;
   return {
     rail: regra.rail,
     layer: CAMADA[regra.rail],
@@ -282,6 +278,50 @@ async function lerRegras(
 }
 
 /**
+ * `log_only` é "só registrar": grava em `audit_events` sem o texto avaliado.
+ * Falha na gravação não derruba nem muda a decisão da checagem.
+ */
+async function registrarLogOnly(
+  supabase: SupabaseClient,
+  agentId: string,
+  userId: string | null,
+  check: string,
+  rails: RailResult[],
+): Promise<void> {
+  try {
+    const { data: agente, error: erroAgente } = await supabase
+      .from('agents')
+      .select('workspace_id')
+      .eq('id', agentId)
+      .maybeSingle();
+    if (erroAgente) throw new Error(erroAgente.message);
+    const { error } = await supabase.from('audit_events').insert({
+      event_type: 'guardrail_log_only',
+      action: 'log_only',
+      workspace_id: agente?.workspace_id ?? null,
+      user_id: userId,
+      resource_type: 'agent',
+      resource_id: agentId,
+      metadata: {
+        check,
+        rails: rails.map(({ rail, score, threshold, reason }) => ({
+          rail,
+          score,
+          threshold,
+          reason,
+        })),
+      },
+    });
+    if (error) throw new Error(error.message);
+  } catch (err) {
+    console.error(
+      'guardrails-engine: registro do log_only falhou',
+      err instanceof Error ? err.message : err,
+    );
+  }
+}
+
+/**
  * O llm-gateway chama com a chave `service_role`, que não é um usuário: no
  * `getUser` dava 401, o gateway seguia adiante e a policy salva nunca bloqueava.
  */
@@ -296,8 +336,8 @@ serve(
 
     try {
       const interno = ehChamadaInterna(req);
-      let userId: string | null = null;
       let supabase: SupabaseClient;
+      let userId: string | null = null;
       if (interno) {
         // Sem rate limit aqui: o gateway já limita por usuário, e um balde único para
         // todas as chamadas internas voltaria a deixar passar quando estourasse.
@@ -306,7 +346,7 @@ serve(
         const auth = await authenticateRequest(req);
         if (auth.error) return auth.error;
         supabase = auth.supabase;
-        userId = auth.user.id ?? null;
+        userId = auth.user.id;
 
         const identifier = getRateLimitIdentifier(req, auth.user.id);
         const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
@@ -360,45 +400,8 @@ serve(
       // `log_only` não escala a decisão: é o que "só registrar" significa.
       const logged = results.filter((r) => r.action === 'log_only');
       const overallAction = blocked.length > 0 ? 'block' : warnings.length > 0 ? 'warn' : 'allow';
-
-      // "Só registrar" sem registrar nada é o mesmo que não ter a regra: o
-      // administrador configura log_only e não encontra nenhum rastro depois.
-      if (logged.length > 0) {
-        try {
-          // O texto avaliado NUNCA é gravado: ele pode conter PII ou segredo,
-          // justamente o que o guardrail está classificando.
-          const wsId = agent_id
-            ? (
-                await supabase
-                  .from('agents')
-                  .select('workspace_id')
-                  .eq('id', agent_id)
-                  .maybeSingle()
-              ).data?.workspace_id ?? null
-            : null;
-          const { error: auditErr } = await supabase.from('audit_events').insert({
-            user_id: userId,
-            workspace_id: wsId,
-            event_type: 'guardrail_log_only',
-            resource_type: 'agent',
-            resource_id: agent_id ?? null,
-            action: logged[0].rail,
-            metadata: {
-              rails: logged.map((r) => ({
-                rail: r.rail,
-                layer: r.layer,
-                score: r.score,
-                threshold: r.threshold,
-                reason: r.reason,
-              })),
-              text_length: text.length,
-            },
-          });
-          if (auditErr) console.warn(`[guardrails] falha ao gravar log_only: ${auditErr.message}`);
-        } catch (e) {
-          const msg = e instanceof Error ? e.message : String(e);
-          console.warn(`[guardrails] falha ao gravar log_only: ${msg}`);
-        }
+      if (agent_id && logged.length > 0) {
+        await registrarLogOnly(supabase, agent_id, userId, action, logged);
       }
 
       return jsonResponse(req, {
