@@ -35,8 +35,29 @@ export interface RetratoGravado {
 
 /** O pedaço do cliente Supabase que o gravador usa; o tipo inteiro do SDK estoura o TS2589. */
 export interface BancoDoRetrato {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira do SDK, sem os tipos do banco.
-  from(tabela: 'forensic_snapshots'): any;
+  from(tabela: 'forensic_snapshots'): ConsultaDoRetrato;
+}
+
+/** O que o gravador envia; os campos JSON sao `unknown` porque ja foram serializados. */
+export interface LinhaDoRetrato {
+  workspace_id: string | null;
+  execution_id: string;
+  agent_id: string | null;
+  step_index: number;
+  decision_type: string;
+  state_before: unknown;
+  state_after: unknown;
+  decision_rationale: string;
+  input_hash: string;
+  output_hash: string;
+  chain_hash: string;
+  previous_hash: string | null;
+  metadata: unknown;
+}
+
+/** O encadeamento que o gravador usa; devolve o proprio construtor para o `.insert()`. */
+export interface ConsultaDoRetrato {
+  insert(linha: LinhaDoRetrato): Promise<{ error: { message: string } | null }>;
 }
 
 export interface ContextoDoRetrato {
