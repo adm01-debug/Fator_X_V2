@@ -1080,7 +1080,9 @@ serveComTelemetria('llm-gateway', async (req) => {
         .eq('workspace_id', workspace_id)
         .maybeSingle();
       if (!claimed?.workspace_id) {
-        return errorResponse(req, 'Unauthorized', 403);
+        // A recusa entra na telemetria: um 403 sem motivo registrado some do painel
+        // de erros e o dono fica sem saber que a UI pediu workspace alheio.
+        return refuse(errorResponse(req, 'Unauthorized', 403), 'workspace_forbidden');
       }
       workspaceId = claimed.workspace_id;
     } else {

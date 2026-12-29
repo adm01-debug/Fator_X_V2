@@ -8,7 +8,7 @@
 
 import { useState, useEffect } from 'react';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
-import { mapTraceEvent } from '@/lib/tracing/traceEventMapper';
+import { mapAgentTrace, mapTraceEvent } from '@/lib/tracing/traceEventMapper';
 
 interface ExecutionTrace {
   id: string;
@@ -64,11 +64,12 @@ export function useTracesData(
 
     async function fetchTraces() {
       try {
+        // Com duas fontes a paginação é feita depois de juntar: lê do início até o fim da página.
         let query = supabaseExternal
           .from('trace_events')
           .select('*', { count: 'exact' })
           .order('created_at', { ascending: false })
-          .range(offset, offset + limit - 1);
+          .range(agentId ? 0 : offset, offset + limit - 1);
 
         if (agentId) {
           // Filter by agent_id inside JSONB data column
@@ -79,12 +80,30 @@ export function useTracesData(
 
         if (error) throw error;
 
+        // O que roda no servidor (gateway, runtimes) só tem o agente em `agent_traces`.
+        const server = agentId
+          ? await supabaseExternal
+              .from('agent_traces')
+              .select('*', { count: 'exact' })
+              .eq('agent_id', agentId)
+              .neq('event', 'tool.call')
+              .order('created_at', { ascending: false })
+              .range(0, offset + limit - 1)
+          : null;
+        if (server?.error) throw server.error;
+
         // trace_events so tem id/session_trace_id/event_type/data/created_at: os
         // campos do trace vivem dentro de `data` (shape gravado por
         // exportToSupabase). O mapper concentra essa traducao e tem teste proprio.
-        const traces = (data ?? []).map((row: Record<string, unknown>) =>
-          mapTraceEvent(row),
-        ) as ExecutionTrace[];
+        const events = (data ?? []).map((row: Record<string, unknown>) => mapTraceEvent(row));
+        const traces: ExecutionTrace[] = server
+          ? [
+              ...events,
+              ...(server.data ?? []).map((row: Record<string, unknown>) => mapAgentTrace(row)),
+            ]
+              .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
+              .slice(offset, offset + limit)
+          : events;
 
         const successful = traces.filter((t) => t.status === 'success');
         const avgLatency =
@@ -98,7 +117,7 @@ export function useTracesData(
             traces,
             loading: false,
             error: null,
-            total: count || traces.length,
+            total: (count ?? 0) + (server?.count ?? 0) || traces.length,
             avgLatency: Math.round(avgLatency),
             avgCost: Number(avgCost.toFixed(4)),
             successRate: Math.round(successRate),
