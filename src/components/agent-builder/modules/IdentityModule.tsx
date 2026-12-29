@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, ResponsiveContainer } from 'recharts';
 import { BarChart3, Bot, CheckCircle2, Dna, Drama, GraduationCap, Info, Palette, Sparkles, Target, Triangle, Zap } from 'lucide-react';
+import { Smile } from 'lucide-react';
 import type { AgentPersona } from '@/types/agentTypes';
 
 const AVATAR_EMOJIS = [

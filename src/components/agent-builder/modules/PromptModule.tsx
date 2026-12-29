@@ -4,7 +4,8 @@ import { SectionTitle, NexusBadge, InputField, TextAreaField } from '../ui';
 import { CollapsibleCard } from '../ui/CollapsibleCard';
 import { CodeBlock } from '../ui/CodeBlock';
 import { Button } from '@/components/ui/button';
-import { ArrowLeftRight, Check, ClipboardList, Copy, FileEdit, FileText, FlaskConical, GitBranch, MessageSquare, PenLine, Play, Plus, Trash2, Undo2, Upload, Wand2, Wrench } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { ArrowLeftRight, Braces, Check, ClipboardList, Copy, FileEdit, FileText, FlaskConical, GitBranch, MessageSquare, PenLine, Play, Plus, Trash2, Undo2, Upload, Wand2, Wrench } from 'lucide-react';
 import { toast } from 'sonner';
 import type { PromptTechnique, FewShotExample, OutputFormat } from '@/types/agentTypes';
 import { PromptDiff } from '@/components/prompts/PromptDiff';
@@ -76,7 +77,7 @@ const IMPACT_COLORS: Record<string, 'blue' | 'green' | 'red'> = {
   Crítico: 'red',
 };
 
-const OUTPUT_FORMATS: { value: OutputFormat; label: string; description: string; icon: string }[] =
+const OUTPUT_FORMATS: { value: OutputFormat; label: string; description: string; icon: LucideIcon }[] =
   [
     {
       value: 'text',
@@ -539,7 +540,9 @@ export function PromptModule() {
                   : 'border-border bg-card hover:border-muted-foreground/30'
               }`}
             >
-              <span className="text-2xl">{fmt.icon}</span>
+              <span className="flex justify-center">
+                <fmt.icon className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+              </span>
               <p className="text-body-sm font-semibold text-foreground mt-2">{fmt.label}</p>
               <p className="text-meta text-muted-foreground mt-1">{fmt.description}</p>
             </div>

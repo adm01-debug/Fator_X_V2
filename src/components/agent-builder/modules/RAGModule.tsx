@@ -4,7 +4,8 @@ import { SelectionGrid } from '../ui/SelectionGrid';
 import { PipelineFlow } from '../ui/PipelineFlow';
 import { CollapsibleCard } from '../ui/CollapsibleCard';
 import type { RAGArchitecture, VectorDB } from '@/types/agentTypes';
-import { Archive, BarChart3, BookOpen, Bot, Boxes, Brain, Calculator, CheckCircle2, CrystalBall, Database, FileText, FolderOpen, Gem, Inbox, Info, Loader2, Microscope, Palette, Plus, Puzzle, Scissors, Search, Settings, Spider, Trash2, TreePine, Triangle } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { Archive, BarChart3, BookOpen, Bot, Boxes, Brain, Calculator, CheckCircle2, Sparkles, Database, FileText, FolderOpen, Gem, Inbox, Info, Loader2, Microscope, Palette, Plus, Puzzle, Scissors, Search, Settings, Network, Trash2, TreePine, Triangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -15,7 +16,7 @@ import { semanticSearch } from '@/services/searchService';
 
 const RAG_ARCHITECTURES: {
   id: RAGArchitecture;
-  icon: string;
+  icon: LucideIcon;
   title: string;
   description: string;
   badge?: string;
@@ -47,13 +48,13 @@ const RAG_ARCHITECTURES: {
   },
   {
     id: 'graph_rag',
-    icon: Spider,
+    icon: Network,
     title: 'Graph RAG',
     description: 'Combina grafos de conhecimento com recuperação vetorial.',
   },
 ];
 
-const VECTOR_DBS: { id: VectorDB; icon: string; title: string; description: string }[] = [
+const VECTOR_DBS: { id: VectorDB; icon: LucideIcon; title: string; description: string }[] = [
   { id: 'qdrant', icon: Gem, title: 'Qdrant', description: 'Alto desempenho, filtros avançados.' },
   {
     id: 'pinecone',
@@ -68,7 +69,7 @@ const VECTOR_DBS: { id: VectorDB; icon: string; title: string; description: stri
     title: 'pgvector',
     description: 'Extensão PostgreSQL. Sem infra extra.',
   },
-  { id: 'weaviate', icon: CrystalBall, title: 'Weaviate', description: 'Busca híbrida nativa e GraphQL.' },
+  { id: 'weaviate', icon: Sparkles, title: 'Weaviate', description: 'Busca híbrida nativa e GraphQL.' },
   {
     id: 'lancedb',
     icon: Archive,

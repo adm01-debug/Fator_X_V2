@@ -1,3 +1,4 @@
+import type { LucideIcon } from 'lucide-react';
 // ═══ ENUMS ═══
 export type AgentLifecycleStage =
   | 'draft' | 'configured' | 'testing' | 'staging'
@@ -234,7 +235,7 @@ export interface MonitoringKPI {
   id: string;
   name: string;
   target: string;
-  icon: string;
+  icon: LucideIcon;
   enabled: boolean;
 }
 

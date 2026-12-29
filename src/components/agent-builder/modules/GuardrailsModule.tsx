@@ -5,7 +5,7 @@ import { SectionTitle, NexusBadge, ToggleField, SliderField } from '../ui';
 import { GuardrailsPolicyEditor } from '../GuardrailsPolicyEditor';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { AlertTriangle, Ban, Brain, CheckCircle2, Globe, Loader2, Lock, Plus, Ruler, Shield, ShieldAlert, ShieldCheck, Skull, Trash2, Wand2, XCircle } from 'lucide-react';
+import { AlertTriangle, Ban, Brain, CheckCircle2, Globe, Loader2, Lock, Plus, Ruler, Settings2, Shield, ShieldAlert, ShieldCheck, Skull, Trash2, Wand2, XCircle } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import type { GuardrailConfig } from '@/types/agentTypes';
 import type { GuardrailResponse } from '@/services/guardrailsMLService';
@@ -491,12 +491,12 @@ export function GuardrailsModule() {
             <SectionTitle
               icon={
                 cat === 'input_validation'
-                  ? '🔍'
+                  ? ShieldCheck
                   : cat === 'output_safety'
-                    ? '🔒'
+                    ? Shield
                     : cat === 'access_control'
-                      ? '🔐'
-                      : '⚙️'
+                      ? Lock
+                      : Settings2
               }
               title={meta.label}
               subtitle={`${catGuardrails.filter((g) => g.enabled).length} de ${catGuardrails.length} ativos`}

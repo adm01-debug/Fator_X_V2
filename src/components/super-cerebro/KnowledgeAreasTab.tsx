@@ -1,12 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import type { LucideIcon } from 'lucide-react';
 import { BarChart3, CircleDollarSign, ClipboardList, Clock, Database, Factory, FileText, Layers, Loader2, Phone, RefreshCw, Scale, ShoppingCart, Users } from 'lucide-react';
 import { getKnowledgeAreaStats } from '@/services/cerebroService';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 interface AreaMeta {
-  icon: string;
+  icon: LucideIcon;
   title: string;
   desc: string;
   domain: string;

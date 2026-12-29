@@ -425,7 +425,7 @@ export function DeployModule() {
                   checked={kpi.enabled}
                   onCheckedChange={(v) => updateKPI(kpi.id, { enabled: v })}
                 />
-                <span className="text-title-sm">{kpi.icon}</span>
+                <kpi.icon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                 <div className="min-w-0">
                   <p className="text-body-sm font-medium text-foreground">{kpi.name}</p>
                   <p className="text-meta text-muted-foreground">Target: {kpi.target}</p>

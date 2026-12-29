@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import type { LucideIcon } from 'lucide-react';
 import { AlertCircle, AlertTriangle, ArrowLeftRight, Check, CheckCircle2, ChevronRight, Clock, DollarSign, Download, Eye, FileText, Filter, GitBranch, Loader2, Play, Printer, X, XCircle, Zap } from 'lucide-react';
 import { Toggle } from '@/components/ui/toggle';
 import {
@@ -84,7 +85,7 @@ type KindFilter = 'llm' | 'tool' | 'guardrail' | 'other';
 
 const STATUS_FILTER_META: Record<
   StatusFilter,
-  { label: string; icon: string; color: string; matches: (s: string) => boolean }
+  { label: string; icon: LucideIcon; color: string; matches: (s: string) => boolean }
 > = {
   success: {
     label: 'Sucesso',

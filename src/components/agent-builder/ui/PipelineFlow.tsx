@@ -1,8 +1,9 @@
+import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ChevronRight } from 'lucide-react';
 
 interface PipelineStep {
-  icon: string;
+  icon: LucideIcon;
   label: string;
   sublabel?: string;
   color?: string;
@@ -22,7 +23,7 @@ export function PipelineFlow({ steps, className }: PipelineFlowProps) {
             className="flex items-center gap-1.5 px-3 py-2 rounded-lg border bg-card text-meta transition-all hover:bg-muted/30"
             style={step.color ? { borderColor: `${step.color}40` } : undefined}
           >
-            <span className="text-body-sm">{step.icon}</span>
+            <step.icon className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
             <div className="min-w-0">
               <span className="font-medium text-foreground whitespace-nowrap">{step.label}</span>
               {step.sublabel && (

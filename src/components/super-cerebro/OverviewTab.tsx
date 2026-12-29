@@ -1,4 +1,4 @@
-import { Activity, BarChart3, BookOpen, Bot, Brain, Building2, Database, GitMerge, Layers, Link, Loader2, Network, Search, Spider, TrendingDown, TrendingUp, Wrench, Zap } from 'lucide-react';
+import { Activity, BarChart3, BookOpen, Bot, Brain, Building2, Database, GitMerge, Layers, Link, Loader2, Network, Search, Network, TrendingDown, TrendingUp, Wrench, Zap } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { invokeCerebroBrain, getHealthScore } from '@/services/cerebroService';
@@ -208,7 +208,7 @@ export function OverviewTab() {
                   unit: 'chunks',
                 },
                 {
-                  icon: Spider,
+                  icon: Network,
                   title: 'Grafo de Conhecimento',
                   desc: 'Relações entre agentes, KBs, ferramentas e workflows',
                   count:
