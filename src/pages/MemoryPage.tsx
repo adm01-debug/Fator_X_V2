@@ -128,7 +128,11 @@ export default function MemoryPage() {
     },
   });
 
-  const memories = memoryData.memories.filter((entry) => {
+  // A edge function `memory-tools` pode devolver item sem `content`: sem o
+  // descarte, `entry.content.slice` derruba a pagina no ErrorBoundary.
+  const memories = (memoryData.memories ?? [])
+    .filter((entry) => typeof entry?.content === 'string')
+    .filter((entry) => {
     if (tierFilter === 'all') return true;
     const raw = entry as {
       memory_tier?: MemoryTier;

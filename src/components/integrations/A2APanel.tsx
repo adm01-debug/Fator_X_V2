@@ -105,12 +105,12 @@ export function A2APanel() {
           </div>
 
           <div className="flex gap-2">
-            {card.capabilities.streaming && (
+            {card.capabilities?.streaming && (
               <Badge variant="outline" className="text-meta">
                 Streaming
               </Badge>
             )}
-            {card.capabilities.stateTransitionHistory && (
+            {card.capabilities?.stateTransitionHistory && (
               <Badge variant="outline" className="text-meta">
                 History
               </Badge>

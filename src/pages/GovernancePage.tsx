@@ -119,6 +119,13 @@ const isActive = (w: FreezeWindow) => {
   return new Date(w.starts_at).getTime() <= now && new Date(w.ends_at).getTime() >= now;
 };
 
+/** Data ausente ou invalida vira `—`; `format` de data-fns lanca `Invalid time value`. */
+function formatarData(valor: string | null | undefined) {
+  const data = valor ? new Date(valor) : null;
+  if (!data || Number.isNaN(data.getTime())) return '—';
+  return format(data, 'dd/MM/yyyy HH:mm', { locale: ptBR });
+}
+
 export default function GovernancePage() {
   const { data: workspaceId } = useWorkspaceId();
   const qc = useQueryClient();
@@ -301,7 +308,7 @@ export default function GovernancePage() {
           <AlertTitle>Janela de congelamento ativa</AlertTitle>
           <AlertDescription>
             <b>{activeFreeze.name}</b> — encerra em{' '}
-            {format(new Date(activeFreeze.ends_at), 'dd/MM/yyyy HH:mm', { locale: ptBR })}.{' '}
+            {formatarData(activeFreeze.ends_at)}.{' '}
             {activeFreeze.allow_emergency
               ? 'Deploys emergenciais permitidos com aprovação.'
               : 'Deploys totalmente bloqueados.'}
@@ -530,8 +537,8 @@ export default function GovernancePage() {
                   <CardContent className="text-body-sm space-y-1">
                     {w.reason && <p className="text-muted-foreground">{w.reason}</p>}
                     <div className="text-meta text-muted-foreground">
-                      {format(new Date(w.starts_at), 'dd/MM/yyyy HH:mm', { locale: ptBR })} →{' '}
-                      {format(new Date(w.ends_at), 'dd/MM/yyyy HH:mm', { locale: ptBR })}
+                      {formatarData(w.starts_at)} →{' '}
+                      {formatarData(w.ends_at)}
                     </div>
                   </CardContent>
                 </Card>
@@ -803,10 +810,12 @@ export default function GovernancePage() {
                           </Badge>
                         </div>
                         <p className="text-meta text-muted-foreground">
-                          {formatDistanceToNow(new Date(b.created_at), {
-                            addSuffix: true,
-                            locale: ptBR,
-                          })}
+                          {b.created_at && !Number.isNaN(new Date(b.created_at).getTime())
+                            ? formatDistanceToNow(new Date(b.created_at), {
+                                addSuffix: true,
+                                locale: ptBR,
+                              })
+                            : '—'}
                         </p>
                       </div>
                     </div>

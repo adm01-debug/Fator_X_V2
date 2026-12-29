@@ -350,7 +350,7 @@ test.describe('Layout — nenhuma tela rola de lado nem encolhe o texto', () => 
       test(`${tela} em ${largura.nome}`, async ({ page }) => {
         await page.setViewportSize({ width: largura.width, height: largura.height });
         await prepararPagina(page);
-        page.on('pageerror', (e) => console.log('PAGEERROR', tela, e.stack?.slice(0, 900)));
+        page.on('pageerror', (e) => console.log('PAGEERROR', tela, (e.stack ?? '').split('\n').slice(0, 4).join(' << ')));
         const origem = ORIGEM.replace(/\/+$/, '');
         await page.goto(origem + tela, { waitUntil: 'networkidle', timeout: 60_000 });
 
