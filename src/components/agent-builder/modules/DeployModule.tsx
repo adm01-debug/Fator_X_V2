@@ -105,13 +105,6 @@ const DEFAULT_CHANNELS: DeployChannelConfig[] = [
     status: 'inactive',
   },
   {
-    id: 'ch-bitrix',
-    channel: 'bitrix24',
-    enabled: false,
-    config: { webhook_url: '' },
-    status: 'inactive',
-  },
-  {
     id: 'ch-hfspace',
     channel: 'huggingface_space',
     enabled: false,
