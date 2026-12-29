@@ -1,0 +1,1211 @@
+diff --git a/src/components/super-cerebro/AutoExtractionTab.tsx b/src/components/super-cerebro/AutoExtractionTab.tsx
+index 7bf6e6d01..1b86ccd60 100644
+--- a/src/components/super-cerebro/AutoExtractionTab.tsx
++++ b/src/components/super-cerebro/AutoExtractionTab.tsx
+@@ -10,7 +10,7 @@ import {
+ } from '@/components/ui/select';
+ import { Loader2, Zap, ClipboardPaste, Save, Trash2, Sparkles } from 'lucide-react';
+ import { invokeCerebroBrain } from '@/services/cerebroService';
+-import { addMemory } from '@/services/memoryService';
++import { addMemory, invokeMemoryManager } from '@/services/memoryService';
+ import { toast } from 'sonner';
+ 
+ const EXTRACT_TYPES = [
+@@ -86,12 +86,18 @@ export function AutoExtractionTab() {
+     if (!result) return;
+     setSavingToMemory(true);
+     try {
+-      const memoryType = extractType === 'rules' ? 'procedural' : 'semantic';
+-      await addMemory(
+-        `[${EXTRACT_TYPES.find((e) => e.value === extractType)?.label ?? extractType}]\n${result}`,
+-        memoryType,
+-        'Auto-Extraction',
+-      );
++      const content = `[${EXTRACT_TYPES.find((e) => e.value === extractType)?.label ?? extractType}]\n${result}`;
++      if (extractType === 'rules') {
++        // Regra é memória procedural: a `memory-tools` recusa esse tipo, a `memory-manager` aceita.
++        await invokeMemoryManager({
++          action: 'add',
++          content,
++          memory_type: 'procedural',
++          metadata: { fonte: 'auto_extract' },
++        });
++      } else {
++        await addMemory(content, 'semantic', 'Auto-Extraction');
++      }
+       toast.success('Salvo na memória do Super Cérebro');
+     } catch (e) {
+       toast.error(e instanceof Error ? e.message : 'Falha ao salvar');
+diff --git a/src/components/super-cerebro/BrainSandboxTab.tsx b/src/components/super-cerebro/BrainSandboxTab.tsx
+index 1fee2e58b..8ccc75eb0 100644
+--- a/src/components/super-cerebro/BrainSandboxTab.tsx
++++ b/src/components/super-cerebro/BrainSandboxTab.tsx
+@@ -159,7 +159,7 @@ export function BrainSandboxTab() {
+             onClick={handleRunAll}
+             disabled={isTesting || isRunningAll || !query.trim()}
+             className="gap-2"
+-            title="Executa a query nos 4 modos em sequência para comparar"
++            title="Executa a query nos 5 modos em sequência para comparar"
+           >
+             {isRunningAll ? (
+               <Loader2 className="h-4 w-4 animate-spin" />
+diff --git a/src/components/super-cerebro/DecayDetectionTab.tsx b/src/components/super-cerebro/DecayDetectionTab.tsx
+index ae000bc4b..46351ce42 100644
+--- a/src/components/super-cerebro/DecayDetectionTab.tsx
++++ b/src/components/super-cerebro/DecayDetectionTab.tsx
+@@ -116,7 +116,10 @@ export function DecayDetectionTab() {
+                 title="Arquivar memórias decaídas"
+                 description={
+                   <>
+-                    <p>{report?.archive_count} memórias serão removidas permanentemente da base.</p>
++                    <p>
++                      {report?.archive_count} memórias deixam de ser usadas pelos agentes e saem
++                      desta análise. O registro não é apagado.
++                    </p>
+                     <p>Apenas itens marcados como "Arquivar" (score &gt;= 0.75) serão afetados.</p>
+                   </>
+                 }
+diff --git a/src/components/super-cerebro/NotebookFormDialog.tsx b/src/components/super-cerebro/NotebookFormDialog.tsx
+index c504f8ab0..8c5e56c41 100644
+--- a/src/components/super-cerebro/NotebookFormDialog.tsx
++++ b/src/components/super-cerebro/NotebookFormDialog.tsx
+@@ -46,8 +46,7 @@ export function NotebookFormDialog({ open, onOpenChange, initial, onSubmit, subm
+         <div className="space-y-4">
+           <div className="space-y-1.5">
+             <Label htmlFor="nb-name">Nome</Label>
+-            {/* eslint-disable-next-line jsx-a11y/no-autofocus */}
+-            <Input id="nb-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Comercial" autoFocus />
++            <Input id="nb-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Comercial" />
+           </div>
+ 
+           <div className="space-y-1.5">
+diff --git a/src/components/super-cerebro/OverviewTab.tsx b/src/components/super-cerebro/OverviewTab.tsx
+index 951b2ace3..19fee056f 100644
+--- a/src/components/super-cerebro/OverviewTab.tsx
++++ b/src/components/super-cerebro/OverviewTab.tsx
+@@ -37,8 +37,23 @@ export function OverviewTab() {
+   const handleCompact = async () => {
+     setCompacting(true);
+     try {
+-      await compactMemories('episodic');
+-      toast.success('Memórias episódicas compactadas');
++      const r = (await compactMemories('episodic')) as {
++        success?: boolean;
++        compacted?: number;
++        summary_preview?: string;
++      };
++      // A edge responde 200 também quando não compacta nada.
++      if (!r?.success) {
++        // `memory-tools` filtra por agente e este botão não envia nenhum: não dá para
++        // afirmar que faltam memórias.
++        toast.info('Nada foi compactado: a compactação é por agente e este botão não escolhe um.');
++        return;
++      }
++      if (!r.summary_preview) {
++        toast.error('Nada foi compactado: o resumo não foi gerado.');
++        return;
++      }
++      toast.success(`${r.compacted} memórias episódicas compactadas`);
+       queryClient.invalidateQueries({ queryKey: ['cerebro_stats'] });
+     } catch (e: unknown) {
+       toast.error('Erro na compactação: ' + (e instanceof Error ? e.message : String(e)));
+@@ -59,7 +74,8 @@ export function OverviewTab() {
+     },
+   });
+   const { data: health, isLoading: healthLoading, error: healthError, refetch: refetchHealth } = useQuery({
+-    queryKey: ['cerebro_health'],
++    // Chave própria: `cerebro_health` é da aba Saúde, que guarda outro formato no cache.
++    queryKey: ['cerebro_cobertura'],
+     queryFn: getHealthScore,
+   });
+   const erroConsulta = statsError ?? healthError;
+@@ -78,13 +94,16 @@ export function OverviewTab() {
+     { label: 'Ferramentas', value: stats?.tools ?? 0, icon: '🔧', color: 'text-nexus-amber' },
+   ];
+ 
++  const semChunks = health?.score == null;
+   const healthScore = health?.score ?? 0;
+   const healthColor =
++    semChunks ? 'text-muted-foreground' :
+     healthScore >= 80 ? 'text-nexus-emerald' :
+     healthScore >= 60 ? 'text-nexus-amber' :
+     healthScore >= 40 ? 'text-nexus-orange' :
+     'text-destructive';
+   const healthLabel =
++    semChunks ? 'Sem chunks para medir' :
+     healthScore >= 80 ? 'Excelente' :
+     healthScore >= 60 ? 'Saudável' :
+     healthScore >= 40 ? 'Atenção' :
+@@ -121,12 +140,12 @@ export function OverviewTab() {
+                     />
+                   </svg>
+                   <div className="absolute inset-0 flex items-center justify-center">
+-                    <span className={`text-xl font-bold ${healthColor}`}>{healthScore}</span>
++                    <span className={`text-xl font-bold ${healthColor}`}>{semChunks ? '—' : healthScore}</span>
+                   </div>
+                 </div>
+                 <div>
+                   <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
+-                    <Activity className="h-4 w-4 text-primary" /> Health Score
++                    <Activity className="h-4 w-4 text-primary" /> Cobertura de indexação (%)
+                   </h3>
+                   <p className={`text-meta font-medium mt-0.5 ${healthColor}`}>{healthLabel}</p>
+                   <p className="text-meta text-muted-foreground mt-0.5">
+@@ -135,9 +154,6 @@ export function OverviewTab() {
+                 </div>
+               </div>
+               <div className="flex flex-col gap-1.5 text-right">
+-                <Badge variant="outline" className="border-nexus-emerald/30 text-nexus-emerald gap-1">
+-                  <TrendingUp className="h-3 w-3" /> Cérebro online
+-                </Badge>
+                 <span className="text-meta text-muted-foreground">
+                   {stats?.today_traces ?? 0} consultas nas últimas 24h
+                 </span>
+@@ -171,7 +187,6 @@ export function OverviewTab() {
+                   <div className="flex items-center gap-2 mb-2">
+                     <span className="text-title-sm">{l.icon}</span>
+                     <span className="text-meta font-semibold text-foreground">{l.title}</span>
+-                    <Badge variant="outline" className="text-meta ml-auto border-nexus-emerald/30 text-nexus-emerald">Ativo</Badge>
+                   </div>
+                   <p className="text-meta text-muted-foreground mb-2">{l.desc}</p>
+                   <p className="text-body-sm font-bold text-foreground">
+@@ -215,15 +230,6 @@ export function OverviewTab() {
+                 </div>
+               )}
+             </div>
+-            <div className="mt-3 pt-3 border-t border-border/30 flex items-center justify-between">
+-              <div className="flex items-center gap-1.5">
+-                <div className="h-1.5 w-1.5 rounded-full bg-nexus-emerald animate-pulse" />
+-                <span className="text-meta text-muted-foreground">Monitoramento em tempo real ativo</span>
+-              </div>
+-              <Badge variant="outline" className="text-[9px] border-primary/20 text-primary">
+-                v10.0-PROD
+-              </Badge>
+-            </div>
+           </div>
+ 
+           {/* Quick Management */}
+@@ -245,7 +251,7 @@ export function OverviewTab() {
+                 if ((stats?.agents ?? 0) === 0) {
+                   insights.push({ msg: 'Nenhum agente criado — comece pela página Agentes', type: 'warn' });
+                 } else {
+-                  insights.push({ msg: `${stats?.agents ?? 0} agentes ativos no workspace`, type: 'good' });
++                  insights.push({ msg: `${stats?.agents ?? 0} agentes no workspace`, type: 'good' });
+                 }
+                 if ((stats?.today_traces ?? 0) > 100) {
+                   insights.push({ msg: `Alto volume hoje: ${stats?.today_traces ?? 0} consultas`, type: 'info' });
+@@ -278,7 +284,6 @@ export function OverviewTab() {
+                       <Layers className="h-4 w-4 text-nexus-purple" />
+                       <span className="text-meta font-semibold">Compactação Automática</span>
+                     </div>
+-                    <Badge variant="outline" className="text-meta border-nexus-emerald/30 text-nexus-emerald">Otimizado</Badge>
+                   </div>
+                   <p className="text-meta text-muted-foreground mb-3">Reduza o custo de contexto fundindo memórias episódicas similares em fatos canônicos.</p>
+                   <Button 
+@@ -299,9 +304,8 @@ export function OverviewTab() {
+                       <TrendingDown className="h-4 w-4 text-nexus-orange" />
+                       <span className="text-meta font-semibold">Temporal Decay</span>
+                     </div>
+-                    <Badge variant="outline" className="text-meta">Ativo</Badge>
+                   </div>
+-                  <p className="text-meta text-muted-foreground">O Super Cérebro esquece gradualmente informações irrelevantes para manter a precisão.</p>
++                  <p className="text-meta text-muted-foreground">A aba Decay calcula a relevância de cada memória pela idade. Nada é apagado automaticamente.</p>
+                 </div>
+               </div>
+             </div>
+diff --git a/src/components/super-cerebro/TemporalGraphTab.tsx b/src/components/super-cerebro/TemporalGraphTab.tsx
+index 0933b5451..ee9ec2ee9 100644
+--- a/src/components/super-cerebro/TemporalGraphTab.tsx
++++ b/src/components/super-cerebro/TemporalGraphTab.tsx
+@@ -100,7 +100,12 @@ export function TemporalGraphTab() {
+   const erroConsulta = snapshotError;
+   const recarregar = refetchSnap;
+ 
+-  const { data: timeline = [], isLoading: timelineLoading } = useQuery({
++  const {
++    data: timeline = [],
++    isLoading: timelineLoading,
++    error: erroTimeline,
++    refetch: refetchTimeline,
++  } = useQuery({
+     queryKey: ['temporal-timeline'],
+     queryFn: async () => {
+       try {
+@@ -230,12 +235,15 @@ export function TemporalGraphTab() {
+       {/* Recent timeline */}
+       <div className="nexus-card">
+         <h4 className="text-meta font-semibold text-foreground mb-3 flex items-center gap-1.5">
+-          <Calendar className="h-3.5 w-3.5" /> Eventos Recentes ({timeline.length})
++          <Calendar className="h-3.5 w-3.5" /> Eventos Recentes
++          {!erroTimeline && ` (${timeline.length})`}
+         </h4>
+         {timelineLoading ? (
+           <div className="flex justify-center py-8">
+             <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+           </div>
++        ) : erroTimeline ? (
++          <QueryErrorState error={erroTimeline} onRetry={refetchTimeline} variant="inline" />
+         ) : timeline.length === 0 ? (
+           <p className="text-center text-meta text-muted-foreground py-8 italic">
+             Sem eventos recentes
+diff --git a/src/components/super-cerebro/notebook/AiStudio.tsx b/src/components/super-cerebro/notebook/AiStudio.tsx
+index 94b094541..e279fe313 100644
+--- a/src/components/super-cerebro/notebook/AiStudio.tsx
++++ b/src/components/super-cerebro/notebook/AiStudio.tsx
+@@ -28,12 +28,19 @@ interface CerebroResult {
+   citations: Citation[];
+ }
+ 
+-async function askCerebro(query: string, notebookId: string | null, sourceIds: string[]): Promise<CerebroResult> {
++/** Teto de `query` no schema da edge `cerebro-query`. */
++const MAX_QUERY_CHARS = 10_000;
++
++async function askCerebro(query: string, notebookId: string | null): Promise<CerebroResult> {
++  // Sem `source_ids`: a edge filtra `chunks.document_id`, e o id de uma nota nunca casa.
+   const { data, error } = await supabaseExternal.functions.invoke("cerebro-query", {
+-    body: { query, notebook_id: notebookId, source_ids: sourceIds, stream: false },
++    body: { query, notebook_id: notebookId, stream: false },
+   });
+   if (error) throw error;
+-  return data as CerebroResult;
++  // A edge devolve o texto em `response`.
++  const res = data as { response?: string; citations?: Citation[] } | null;
++  if (!res?.response) throw new Error("cerebro-query sem texto na resposta");
++  return { answer: res.response, citations: res.citations ?? [] };
+ }
+ 
+ export function AiStudio({ noteId, notebookId }: { noteId: string; notebookId: string }) {
+@@ -51,11 +58,17 @@ export function AiStudio({ noteId, notebookId }: { noteId: string; notebookId: s
+     }
+     setLoading(kind);
+     try {
+-      const query =
++      const pedido =
+         kind === "summary"
+-          ? `Gere um resumo executivo em português (5-8 bullets) da nota "${note.title}", usando SOMENTE as fontes selecionadas. Cite trechos com [n] quando aplicável.`
+-          : `Liste 5 perguntas relevantes que ainda não têm resposta clara no material da nota "${note.title}". Use as fontes disponíveis e cite [n] quando referenciar algo.`;
+-      const result = await askCerebro(query, notebookId, [noteId]);
++          ? `Gere um resumo executivo em português (5-8 bullets) da nota "${note.title}".`
++          : `Liste 5 perguntas relevantes que ainda não têm resposta clara na nota "${note.title}".`;
++      // A nota não é indexada em `chunks`: o texto dela precisa ir na própria pergunta.
++      const prefixo = `${pedido} A fonte é o texto da nota abaixo, mesmo que o bloco RAG esteja vazio.\n\n--- NOTA ---\n`;
++      const espaco = MAX_QUERY_CHARS - prefixo.length;
++      if (note.body_md.length > espaco) {
++        toast.info(`Nota longa: só os primeiros ${espaco} caracteres foram analisados.`);
++      }
++      const result = await askCerebro(prefixo + note.body_md.slice(0, espaco), notebookId);
+       if (kind === "summary") setSummary(result);
+       else setQuestions(result);
+     } catch (e) {
+@@ -82,7 +95,7 @@ export function AiStudio({ noteId, notebookId }: { noteId: string; notebookId: s
+             <CitedMarkdown text={summary.answer} citations={summary.citations} />
+           </div>
+         ) : (
+-          <p className="text-meta text-muted-foreground">Gere um resumo executivo com citações da própria nota.</p>
++          <p className="text-meta text-muted-foreground">Gere um resumo executivo a partir do texto da nota.</p>
+         )}
+       </section>
+ 
+diff --git a/src/services/cerebroService.ts b/src/services/cerebroService.ts
+index 367f8cbc0..6f89666f6 100644
+--- a/src/services/cerebroService.ts
++++ b/src/services/cerebroService.ts
+@@ -4,6 +4,7 @@
+  */
+ import { supabaseExternal } from '@/integrations/supabase/externalClient';
+ import { supabase } from '@/integrations/supabase/client';
++import { readStoredWorkspaceId } from '@/lib/activeWorkspace';
+ import { tieredSearch } from './contextTiersService';
+ 
+ /** Hierarchical search via Context Tiers */
+@@ -14,30 +15,36 @@ export async function queryTiered(
+   return tieredSearch(query, options?.collectionId, options);
+ }
+ export async function getHealthScore() {
+-  const [docsResult, chunksResult, collectionsResult] = await Promise.all([
+-    supabaseExternal.from('documents').select('*', { count: 'exact', head: true }),
+-    supabaseExternal.from('chunks').select('*', { count: 'exact', head: true }),
+-    supabaseExternal.from('collections').select('*', { count: 'exact', head: true }),
+-  ]);
++  const chunkCount = () =>
++    supabaseExternal.from('chunks').select('*', { count: 'exact', head: true });
++  const [docsResult, chunksResult, collectionsResult, activeResult, embeddedResult] =
++    await Promise.all([
++      supabaseExternal.from('documents').select('*', { count: 'exact', head: true }),
++      chunkCount(),
++      supabaseExternal.from('collections').select('*', { count: 'exact', head: true }),
++      chunkCount().eq('is_active', true),
++      chunkCount().eq('is_active', true).eq('embedding_status', 'done'),
++    ]);
+ 
+   // Sem isto, falha do banco vira score 0 ("Crítico") como se o Cérebro estivesse vazio.
+-  const falha = docsResult.error ?? chunksResult.error ?? collectionsResult.error;
++  const falha =
++    docsResult.error ??
++    chunksResult.error ??
++    collectionsResult.error ??
++    activeResult.error ??
++    embeddedResult.error;
+   if (falha) throw falha;
+ 
+   const docs = docsResult.count || 0;
+   const chunks = chunksResult.count || 0;
+   const collections = collectionsResult.count || 0;
+ 
+-  // Simple health score based on content volume
+-  let score = 0;
+-  if (collections > 0) score += 20;
+-  if (docs > 0) score += 20;
+-  if (chunks > 0) score += 20;
+-  if (docs > 10) score += 15;
+-  if (chunks > 100) score += 15;
+-  if (collections > 3) score += 10;
++  // Saúde = fração dos chunks ativos que já têm embedding (os demais não entram na
++  // busca semântica). Sem chunk ativo não há o que medir.
++  const active = activeResult.count || 0;
++  const score = active > 0 ? Math.floor(((embeddedResult.count || 0) / active) * 100) : null;
+ 
+-  return { score: Math.min(100, score), docs, chunks, collections };
++  return { score, docs, chunks, collections };
+ }
+ 
+ export async function queryBrain(query: string, options?: Record<string, unknown>) {
+@@ -79,7 +86,12 @@ export async function getMemories(options?: { type?: string; limit?: number }) {
+ 
+ /** Invoke cerebro-brain edge function */
+ export async function invokeCerebroBrain(body: Record<string, unknown>) {
+-  const { data, error } = await supabaseExternal.functions.invoke('cerebro-brain', { body });
++  // Workspace escolhido no `WorkspaceSwitcher`; a edge valida a filiação.
++  const workspaceId = readStoredWorkspaceId();
++  const { data, error } = await supabaseExternal.functions.invoke('cerebro-brain', {
++    body,
++    ...(workspaceId ? { headers: { 'x-workspace-id': workspaceId } } : {}),
++  });
+   if (error) throw error;
+   return data;
+ }
+@@ -143,18 +155,21 @@ export async function getKnowledgeAreaStats(): Promise<Record<string, KnowledgeA
+   const result: Record<string, KnowledgeAreaStats> = {};
+ 
+   for (const domain of domains) {
++    // Base da área: marcada em `metadata.domain` (campo "Área" de Nova base) ou com o nome dela.
++    const daArea = `name.ilike.${domain},metadata->>domain.eq.${domain}`;
++
+     // Count knowledge bases tagged with this domain
+     const { count: kbCount, error: kbCountError } = await supabaseExternal
+       .from('knowledge_bases')
+       .select('*', { count: 'exact', head: true })
+-      .eq('name', domain);
++      .or(daArea);
+     if (kbCountError) throw kbCountError;
+ 
+     // Count documents linked to KBs in this domain
+     const { data: kbsInDomain, error: kbsError } = await supabaseExternal
+       .from('knowledge_bases')
+       .select('id')
+-      .eq('name', domain);
++      .or(daArea);
+     if (kbsError) throw kbsError;
+ 
+     const kbIds = ((kbsInDomain ?? []) as Array<{ id: string }>).map((r) => r.id);
+diff --git a/supabase/functions/cerebro-brain/index.ts b/supabase/functions/cerebro-brain/index.ts
+index ee30f69cb..38a1e1905 100644
+--- a/supabase/functions/cerebro-brain/index.ts
++++ b/supabase/functions/cerebro-brain/index.ts
+@@ -12,6 +12,15 @@ import {
+ } from '../_shared/mod.ts';
+ import { parseBody, z } from '../_shared/validation.ts';
+ import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
++import {
++  forcaDaRelacao,
++  ordenarPorRelevancia,
++  paresCoocorrentes,
++  RELACAO_COOCORRENCIA,
++  termosDaPergunta,
++  contextoEmCamadas,
++  type TrechoEmCamadas,
++} from './logica.ts';
+ 
+ // CORS handled by _shared/cors.ts — dynamic origin whitelist
+ 
+@@ -26,7 +35,6 @@ const VALID_ACTIONS = [
+   'entity_resolution',
+   'decay_detection',
+   'memory_manager',
+-  'knowledge_decay',
+ ] as const;
+ type CerebroAction = (typeof VALID_ACTIONS)[number];
+ 
+@@ -42,7 +50,7 @@ const VALID_EXTRACT_TYPES = [
+   'tasks',
+   'risks',
+ ] as const;
+-const VALID_CONTEXT_MODES = ['facts_only', 'rag_only', 'full', 'no_context'] as const;
++const VALID_CONTEXT_MODES = ['facts_only', 'rag_only', 'full', 'tiered', 'no_context'] as const;
+ 
+ // Discriminated union por action: garante shape correto de cada payload.
+ const AutoExtractSchema = z
+@@ -183,6 +191,17 @@ function entidadesDoExtrator(raw: unknown): EntidadeExtraida[] {
+ 
+ type SupaClient = SupabaseClient;
+ 
++/**
++ * A RLS libera todos os workspaces do usuário; a leitura precisa escolher o ativo.
++ * Linhas sem workspace (legado) continuam visíveis a quem a RLS já permitia.
++ */
++function doWorkspace<Q>(consulta: Q, workspaceId: string | null | undefined): Q {
++  if (!workspaceId) return consulta;
++  return (consulta as unknown as { or(filtro: string): Q }).or(
++    `workspace_id.eq.${workspaceId},workspace_id.is.null`,
++  );
++}
++
+ /** Upsert no grafo, contando novas e atualizadas, sem derrubar a resposta em caso de RLS. */
+ async function gravarEntidadesExtraidas(
+   supabase: SupaClient,
+@@ -191,30 +210,35 @@ async function gravarEntidadesExtraidas(
+   texto: string,
+   extractType: string,
+   bruto: unknown,
+-): Promise<{ novas: number; atualizadas: number }> {
++): Promise<{ novas: number; atualizadas: number; relacoes: number }> {
+   const entidades = entidadesDoExtrator(bruto).slice(0, 50);
+-  if (!entidades.length) return { novas: 0, atualizadas: 0 };
+-
+-  const { data: existentes, error: erroLeitura } = await supabase
+-    .from('knowledge_entities')
+-    .select('id, name, properties')
+-    .in(
+-      'name',
+-      entidades.map((e) => e.name),
+-    );
++  if (!entidades.length) return { novas: 0, atualizadas: 0, relacoes: 0 };
++
++  const { data: existentes, error: erroLeitura } = await doWorkspace(
++    supabase
++      .from('knowledge_entities')
++      .select('id, name, properties')
++      .in(
++        'name',
++        entidades.map((e) => e.name),
++      ),
++    workspaceId,
++  );
+   if (erroLeitura) {
+     console.error('knowledge_entities: leitura falhou', erroLeitura.message);
+-    return { novas: 0, atualizadas: 0 };
++    return { novas: 0, atualizadas: 0, relacoes: 0 };
+   }
+ 
+   const porNome = new Map((existentes ?? []).map((e) => [String(e.name).toLowerCase(), e]));
+   const agora = new Date().toISOString();
+   let novas = 0;
+   let atualizadas = 0;
++  const idPorNome = new Map<string, string>();
+ 
+   for (const e of entidades) {
+     const atual = porNome.get(e.name.toLowerCase());
+     if (atual) {
++      idPorNome.set(e.name, atual.id);
+       const props = (atual.properties ?? {}) as Record<string, unknown>;
+       const mencoes = Number(props.mencoes ?? 1) + 1;
+       const { error } = await supabase
+@@ -229,20 +253,96 @@ async function gravarEntidadesExtraidas(
+       else atualizadas += 1;
+       continue;
+     }
+-    const { error } = await supabase.from('knowledge_entities').insert({
+-      name: e.name,
+-      entity_type: e.entity_type,
+-      properties: { mencoes: 1, ultima_extracao: extractType, origem_texto: texto.slice(0, 280) },
++    const { data: criada, error } = await supabase
++      .from('knowledge_entities')
++      .insert({
++        name: e.name,
++        entity_type: e.entity_type,
++        properties: { mencoes: 1, ultima_extracao: extractType, origem_texto: texto.slice(0, 280) },
++        metadata: { fonte: 'auto_extract' },
++        user_id: userId,
++        workspace_id: workspaceId,
++        last_seen_at: agora,
++        updated_at: agora,
++      })
++      .select('id')
++      .single();
++    if (error) console.error('knowledge_entities: insert falhou', error.message);
++    else {
++      novas += 1;
++      idPorNome.set(e.name, criada.id);
++    }
++  }
++  const relacoes = await gravarRelacoes(supabase, userId, workspaceId, texto, idPorNome);
++  return { novas, atualizadas, relacoes };
++}
++
++/** Liga no grafo as entidades citadas na mesma frase; reforça a relação que já existe. */
++async function gravarRelacoes(
++  supabase: SupaClient,
++  userId: string,
++  workspaceId: string | null,
++  texto: string,
++  idPorNome: Map<string, string>,
++): Promise<number> {
++  const pares = paresCoocorrentes(texto, [...idPorNome.keys()]);
++  if (!pares.length) return 0;
++
++  const ids = [...idPorNome.values()];
++  const { data: existentes, error: erroLeitura } = await supabase
++    .from('knowledge_relations')
++    .select('id, source_id, target_id, properties')
++    .eq('relation_type', RELACAO_COOCORRENCIA)
++    .in('source_id', ids)
++    .in('target_id', ids);
++  if (erroLeitura) {
++    console.error('knowledge_relations: leitura falhou', erroLeitura.message);
++    return 0;
++  }
++  const porPar = new Map(
++    (existentes ?? []).map((r) => [[r.source_id, r.target_id].sort().join('|'), r]),
++  );
++
++  const agora = new Date().toISOString();
++  let gravadas = 0;
++  const novas: Record<string, unknown>[] = [];
++
++  for (const par of pares) {
++    const [source, target] = [idPorNome.get(par.a)!, idPorNome.get(par.b)!].sort();
++    const atual = porPar.get(`${source}|${target}`);
++    if (atual) {
++      const props = (atual.properties ?? {}) as Record<string, unknown>;
++      const mencoes = Number(props.mencoes ?? 1) + par.frases;
++      const { error } = await supabase
++        .from('knowledge_relations')
++        .update({
++          strength: forcaDaRelacao(mencoes),
++          properties: { ...props, mencoes },
++          updated_at: agora,
++        })
++        .eq('id', atual.id);
++      if (error) console.error('knowledge_relations: update falhou', error.message);
++      else gravadas += 1;
++      continue;
++    }
++    novas.push({
++      source_id: source,
++      target_id: target,
++      relation_type: RELACAO_COOCORRENCIA,
++      strength: forcaDaRelacao(par.frases),
++      properties: { mencoes: par.frases, origem_texto: par.trecho },
+       metadata: { fonte: 'auto_extract' },
+       user_id: userId,
+       workspace_id: workspaceId,
+-      last_seen_at: agora,
+-      updated_at: agora,
+     });
+-    if (error) console.error('knowledge_entities: insert falhou', error.message);
+-    else novas += 1;
+   }
+-  return { novas, atualizadas };
++
++  if (novas.length) {
++    const { error } = await supabase.from('knowledge_relations').insert(novas);
++    if (error) console.error('knowledge_relations: insert falhou', error.message);
++    else gravadas += novas.length;
++  }
++  return gravadas;
+ }
+ 
+ serve(
+@@ -275,13 +375,23 @@ serve(
+       const body = parsed.data as Record<string, unknown>;
+       const action = body.action as CerebroAction;
+ 
+-      const { data: member } = await supabase
+-        .from('workspace_members')
+-        .select('workspace_id')
+-        .eq('user_id', user.id)
+-        .limit(1)
+-        .single();
++      // Workspace escolhido na tela (header); sem escolha válida, a filiação mais antiga, na
++      // mesma ordem de `resolveWorkspaceId` no front.
++      const filiacoes = () =>
++        supabase.from('workspace_members').select('workspace_id').eq('user_id', user.id);
++      const escolhido = req.headers.get('x-workspace-id');
++      let member = escolhido
++        ? (await filiacoes().eq('workspace_id', escolhido).limit(1).maybeSingle()).data
++        : null;
++      member ??= (
++        await filiacoes()
++          .order('invited_at', { ascending: true, nullsFirst: true })
++          .order('id', { ascending: true })
++          .limit(1)
++          .maybeSingle()
++      ).data;
+       const _workspaceId = member?.workspace_id;
++      const escopo = <Q>(consulta: Q): Q => doWorkspace(consulta, _workspaceId);
+ 
+       // ═══ ACTION: knowledge_graph ═══
+       if (action === 'knowledge_graph') {
+@@ -289,9 +399,9 @@ serve(
+         const edges: KnowledgeGraphEdge[] = [];
+ 
+         // Core entities
+-        const { data: agents } = await supabase
+-          .from('agents')
+-          .select('id, name, avatar_emoji, status');
++        const { data: agents } = await escopo(
++          supabase.from('agents').select('id, name, avatar_emoji, status'),
++        );
+         for (const a of agents || []) {
+           nodes.push({
+             id: a.id,
+@@ -302,14 +412,16 @@ serve(
+           });
+         }
+ 
+-        const { data: kbs } = await supabase.from('knowledge_bases').select('id, name, status');
++        const { data: kbs } = await escopo(
++          supabase.from('knowledge_bases').select('id, name, status'),
++        );
+         for (const kb of kbs || []) {
+           nodes.push({ id: kb.id, type: 'knowledge_base', label: kb.name, status: kb.status });
+         }
+ 
+-        const { data: tools } = await supabase
+-          .from('tool_integrations')
+-          .select('id, name, type, is_enabled');
++        const { data: tools } = await escopo(
++          supabase.from('tool_integrations').select('id, name, type, is_enabled'),
++        );
+         for (const t of tools || []) {
+           nodes.push({
+             id: t.id,
+@@ -320,23 +432,27 @@ serve(
+           });
+         }
+ 
+-        const { data: workflows } = await supabase.from('workflows').select('id, name, status');
++        const { data: workflows } = await escopo(
++          supabase.from('workflows').select('id, name, status'),
++        );
+         for (const w of workflows || []) {
+           nodes.push({ id: w.id, type: 'workflow', label: w.name, status: w.status });
+         }
+ 
+         // Domain-specific entities (from knowledge_entities table)
+-        const { data: entities } = await supabase
+-          .from('knowledge_entities')
+-          .select('id, name, entity_type, metadata');
++        const { data: entities } = await escopo(
++          supabase.from('knowledge_entities').select('id, name, entity_type, metadata'),
++        );
+         for (const e of entities || []) {
+           nodes.push({ id: e.id, type: e.entity_type, label: e.name, metadata: e.metadata });
+         }
+ 
+         // Relations
+-        const { data: relations } = await supabase
+-          .from('knowledge_relations')
+-          .select('source_id, target_id, relation_type, strength');
++        const { data: relations } = await escopo(
++          supabase
++            .from('knowledge_relations')
++            .select('source_id, target_id, relation_type, strength'),
++        );
+         for (const r of relations || []) {
+           edges.push({
+             source: r.source_id,
+@@ -348,9 +464,9 @@ serve(
+         }
+ 
+         // Hardcoded relations from system structure
+-        const { data: steps } = await supabase
+-          .from('workflow_steps')
+-          .select('workflow_id, agent_id, name');
++        const { data: steps } = await escopo(
++          supabase.from('workflow_steps').select('workflow_id, agent_id, name'),
++        );
+         for (const s of steps || []) {
+           if (s.agent_id && s.workflow_id) {
+             edges.push({
+@@ -372,9 +488,11 @@ serve(
+         const now = new Date();
+         const items: HealthItem[] = [];
+ 
+-        const { data: kbs } = await supabase
+-          .from('knowledge_bases')
+-          .select('id, name, updated_at, document_count, chunk_count');
++        const { data: kbs } = await escopo(
++          supabase
++            .from('knowledge_bases')
++            .select('id, name, updated_at, document_count, chunk_count'),
++        );
+         for (const kb of kbs || []) {
+           const daysSinceUpdate = Math.floor(
+             (now.getTime() - new Date(kb.updated_at).getTime()) / 86400000,
+@@ -393,9 +511,9 @@ serve(
+           });
+         }
+ 
+-        const { data: agents } = await supabase
+-          .from('agents')
+-          .select('id, name, updated_at, status');
++        const { data: agents } = await escopo(
++          supabase.from('agents').select('id, name, updated_at, status'),
++        );
+         for (const a of agents || []) {
+           const daysSinceUpdate = Math.floor(
+             (now.getTime() - new Date(a.updated_at).getTime()) / 86400000,
+@@ -413,29 +531,35 @@ serve(
+           });
+         }
+ 
+-        const { count: pendingChunks } = await supabase
+-          .from('chunks')
+-          .select('id', { count: 'exact', head: true })
+-          .eq('embedding_status', 'pending');
+-        const { count: failedChunks } = await supabase
+-          .from('chunks')
+-          .select('id', { count: 'exact', head: true })
+-          .eq('embedding_status', 'failed');
+-        const { count: doneChunks } = await supabase
+-          .from('chunks')
+-          .select('id', { count: 'exact', head: true })
+-          .eq('embedding_status', 'done');
++        const { count: pendingChunks } = await escopo(
++          supabase
++            .from('chunks')
++            .select('id', { count: 'exact', head: true })
++            .eq('embedding_status', 'pending'),
++        );
++        const { count: failedChunks } = await escopo(
++          supabase
++            .from('chunks')
++            .select('id', { count: 'exact', head: true })
++            .eq('embedding_status', 'failed'),
++        );
++        const { count: doneChunks } = await escopo(
++          supabase
++            .from('chunks')
++            .select('id', { count: 'exact', head: true })
++            .eq('embedding_status', 'done'),
++        );
+ 
+         const gaps: string[] = [];
+-        const { count: docCount } = await supabase
+-          .from('documents')
+-          .select('id', { count: 'exact', head: true });
++        const { count: docCount } = await escopo(
++          supabase.from('documents').select('id', { count: 'exact', head: true }),
++        );
+         if (!docCount || docCount === 0) gaps.push('Nenhum documento na base de conhecimento');
+         if (!kbs || kbs.length === 0) gaps.push('Nenhuma base de conhecimento criada');
+ 
+-        const { count: toolCount } = await supabase
+-          .from('tool_integrations')
+-          .select('id', { count: 'exact', head: true });
++        const { count: toolCount } = await escopo(
++          supabase.from('tool_integrations').select('id', { count: 'exact', head: true }),
++        );
+         if (!toolCount || toolCount === 0) gaps.push('Nenhuma ferramenta integrada');
+ 
+         const staleItems = items.filter((i) => i.freshness === 'stale');
+@@ -568,6 +692,8 @@ serve(
+           },
+           body: JSON.stringify({
+             model: 'google/gemini-2.5-flash',
++            // Sem isto o gateway cobra o consumo de outra filiação, não a escolhida na tela.
++            ...(_workspaceId && { workspace_id: _workspaceId }),
+             messages: [
+               {
+                 role: 'system',
+@@ -579,7 +705,15 @@ serve(
+             max_tokens: 2000,
+           }),
+         });
+-        const result = await resp.json();
++        const result = await resp.json().catch(() => ({}));
++        // Falha do LLM não pode voltar como 200 com o texto do erro no lugar da extração.
++        if (!resp.ok || result.error) {
++          console.error('auto_extract: llm-gateway falhou', resp.status, result.error);
++          return new Response(JSON.stringify({ error: 'Falha ao consultar o modelo' }), {
++            status: resp.ok ? 502 : resp.status,
++            headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
++          });
++        }
+         const gravacao = await gravarEntidadesExtraidas(
+           supabase,
+           user.id,
+@@ -591,7 +725,7 @@ serve(
+ 
+         return new Response(
+           JSON.stringify({
+-            extracted: result.content || result.error,
++            extracted: result.content,
+             type: extract_type,
+             method: 'llm',
+             model: 'google/gemini-2.5-flash',
+@@ -615,9 +749,9 @@ serve(
+         }
+         const experts: Expert[] = [];
+ 
+-        const { data: agents } = await supabase
+-          .from('agents')
+-          .select('id, name, avatar_emoji, mission, tags, config, status');
++        const { data: agents } = await escopo(
++          supabase.from('agents').select('id, name, avatar_emoji, mission, tags, config, status'),
++        );
+         for (const a of agents || []) {
+           const config = (a.config || {}) as Record<string, unknown>;
+           const domains: string[] = [];
+@@ -640,9 +774,9 @@ serve(
+           });
+         }
+ 
+-        const { data: members } = await supabase
+-          .from('workspace_members')
+-          .select('id, name, email, role');
++        const { data: members } = await escopo(
++          supabase.from('workspace_members').select('id, name, email, role'),
++        );
+         for (const m of members || []) {
+           experts.push({
+             id: m.id,
+@@ -667,32 +801,46 @@ serve(
+         let contextParts: string[] = [];
+ 
+         if (context_mode === 'facts_only' || context_mode === 'full') {
+-          const { count: agentCount } = await supabase
+-            .from('agents')
+-            .select('id', { count: 'exact', head: true });
+-          const { count: kbCount } = await supabase
+-            .from('knowledge_bases')
+-            .select('id', { count: 'exact', head: true });
++          const { count: agentCount } = await escopo(
++            supabase.from('agents').select('id', { count: 'exact', head: true }),
++          );
++          const { count: kbCount } = await escopo(
++            supabase.from('knowledge_bases').select('id', { count: 'exact', head: true }),
++          );
+           contextParts.push(
+             `Fatos: ${agentCount || 0} agentes, ${kbCount || 0} bases de conhecimento`,
+           );
+         }
+ 
+-        if (context_mode === 'rag_only' || context_mode === 'full') {
+-          const { data: chunks } = await supabase
+-            .from('chunks')
+-            .select('content')
+-            .eq('embedding_status', 'done')
+-            .limit(10);
+-          if (chunks?.length) {
+-            contextParts.push(
+-              'RAG:\n' +
+-                chunks
+-                  .map((c: { content: string }) => c.content)
+-                  .join('\n---\n')
+-                  .substring(0, 2000),
+-            );
++        if (context_mode === 'rag_only' || context_mode === 'full' || context_mode === 'tiered') {
++          // Busca textual pelos termos da pergunta (índice bm25 em português), não os
++          // primeiros trechos que o banco devolver.
++          const termos = termosDaPergunta(query);
++          let chunks: TrechoEmCamadas[] = [];
++          if (termos.length) {
++            const { data, error: erroBusca } = await escopo(
++              supabase
++                .from('chunks')
++                .select('content, l0_abstract, l1_overview')
++                .eq('embedding_status', 'done')
++                .eq('is_active', true),
++            )
++              .textSearch('bm25_tsvector', termos.join(' | '), { config: 'portuguese' })
++              .limit(50);
++            if (erroBusca) throw erroBusca;
++            chunks = ordenarPorRelevancia(data ?? [], termos).slice(0, 10);
+           }
++          contextParts.push(
++            chunks.length && context_mode === 'tiered'
++              ? contextoEmCamadas(chunks)
++              : chunks.length
++                ? 'RAG:\n' +
++                  chunks
++                    .map((c) => c.content)
++                    .join('\n---\n')
++                    .substring(0, 2000)
++                : 'RAG: nenhum trecho da base corresponde à pergunta.',
++          );
+         }
+ 
+         if (context_mode === 'no_context') {
+@@ -711,6 +859,8 @@ serve(
+           },
+           body: JSON.stringify({
+             model: 'google/gemini-2.5-flash',
++            // Sem isto o gateway cobra o consumo de outra filiação, não a escolhida na tela.
++            ...(_workspaceId && { workspace_id: _workspaceId }),
+             messages: [
+               { role: 'system', content: systemPrompt },
+               { role: 'user', content: query },
+@@ -719,11 +869,19 @@ serve(
+             max_tokens: 3000,
+           }),
+         });
+-        const result = await resp.json();
++        const result = await resp.json().catch(() => ({}));
++        // Falha do LLM não pode voltar como 200 com o texto do erro no lugar da resposta.
++        if (!resp.ok || result.error) {
++          console.error('brain_sandbox: llm-gateway falhou', resp.status, result.error);
++          return new Response(JSON.stringify({ error: 'Falha ao consultar o modelo' }), {
++            status: resp.ok ? 502 : resp.status,
++            headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
++          });
++        }
+ 
+         return new Response(
+           JSON.stringify({
+-            response: result.content || result.error,
++            response: result.content,
+             context_mode,
+             context_size: contextParts.join('').length,
+             tokens: result.tokens,
+@@ -735,20 +893,22 @@ serve(
+ 
+       // ═══ ACTION: temporal_events ═══
+       if (action === 'temporal_graph') {
+-        const { data: events } = await supabase
+-          .from('agent_traces')
+-          .select('id, created_at, agent_id, event, metadata')
++        const { data: events } = await escopo(
++          supabase.from('agent_traces').select('id, created_at, agent_id, event, metadata'),
++        )
+           .order('created_at', { ascending: false })
+           .limit(100);
+ 
+-        const { data: agents } = await supabase.from('agents').select('id, name');
++        const { data: agents } = await escopo(supabase.from('agents').select('id, name'));
+         const agentMap = Object.fromEntries((agents || []).map((a) => [a.id, a.name]));
+ 
+-        const { data: relations } = await supabase
+-          .from('knowledge_relations')
+-          .select(
+-            '*, source:knowledge_entities!source_id(name, entity_type), target:knowledge_entities!target_id(name, entity_type)',
+-          )
++        const { data: relations } = await escopo(
++          supabase
++            .from('knowledge_relations')
++            .select(
++              '*, source:knowledge_entities!source_id(name, entity_type), target:knowledge_entities!target_id(name, entity_type)',
++            ),
++        )
+           .order('created_at', { ascending: false })
+           .limit(100);
+ 
+@@ -769,9 +929,7 @@ serve(
+ 
+       // ═══ ACTION: entity_resolution ═══
+       if (action === 'entity_resolution') {
+-        const { data: entities } = await supabase
+-          .from('knowledge_entities')
+-          .select('*')
++        const { data: entities } = await escopo(supabase.from('knowledge_entities').select('*'))
+           .order('importance_score', { ascending: false })
+           .limit(200);
+ 
+@@ -782,9 +940,11 @@ serve(
+           )
+           .map((e) => ({ id: e.id, term: e.name, reason: 'Duplicidade de entidade detectada' }));
+ 
+-        const { data: resolutionLogs } = await supabase
+-          .from('entity_resolution_logs')
+-          .select('*, primary_entity:knowledge_entities!primary_entity_id(name)')
++        const { data: resolutionLogs } = await escopo(
++          supabase
++            .from('entity_resolution_logs')
++            .select('*, primary_entity:knowledge_entities!primary_entity_id(name)'),
++        )
+           .order('created_at', { ascending: false })
+           .limit(20);
+ 
+@@ -802,9 +962,11 @@ serve(
+ 
+       // ═══ ACTION: decay_detection ═══
+       if (action === 'decay_detection') {
+-        const { data: memories } = await supabase
+-          .from('agent_memories')
+-          .select('id, content, memory_type, importance, decay_rate, created_at')
++        const { data: memories } = await escopo(
++          supabase
++            .from('agent_memories')
++            .select('id, content, memory_type, importance, decay_rate, created_at'),
++        )
+           .order('created_at', { ascending: true })
+           .limit(200);
+ 
+@@ -843,9 +1005,7 @@ serve(
+ 
+       // ═══ ACTION: memory_manager ═══
+       if (action === 'memory_manager') {
+-        const { data: memories } = await supabase
+-          .from('agent_memories')
+-          .select('*')
++        const { data: memories } = await escopo(supabase.from('agent_memories').select('*'))
+           .order('created_at', { ascending: false })
+           .limit(100);
+ 
+@@ -864,26 +1024,43 @@ serve(
+       if (action === 'stats') {
+         const [agents, kbs, chunks, traces, memories, tools, workflows, entities, relations] =
+           await Promise.all([
+-            supabase.from('agents').select('id', { count: 'exact', head: true }),
+-            supabase.from('knowledge_bases').select('id', { count: 'exact', head: true }),
+-            supabase.from('chunks').select('id', { count: 'exact', head: true }),
+-            supabase.from('agent_traces').select('id', { count: 'exact', head: true }),
+-            supabase.from('agent_memories').select('id', { count: 'exact', head: true }),
+-            supabase.from('tool_integrations').select('id', { count: 'exact', head: true }),
+-            supabase.from('workflows').select('id', { count: 'exact', head: true }),
+-            supabase.from('knowledge_entities').select('id', { count: 'exact', head: true }),
+-            supabase.from('knowledge_relations').select('id', { count: 'exact', head: true }),
++            escopo(supabase.from('agents').select('id', { count: 'exact', head: true })),
++            escopo(supabase.from('knowledge_bases').select('id', { count: 'exact', head: true })),
++            escopo(supabase.from('chunks').select('id', { count: 'exact', head: true })),
++            escopo(supabase.from('agent_traces').select('id', { count: 'exact', head: true })),
++            escopo(supabase.from('agent_memories').select('id', { count: 'exact', head: true })),
++            escopo(supabase.from('tool_integrations').select('id', { count: 'exact', head: true })),
++            escopo(supabase.from('workflows').select('id', { count: 'exact', head: true })),
++            escopo(
++              supabase.from('knowledge_entities').select('id', { count: 'exact', head: true }),
++            ),
++            escopo(
++              supabase.from('knowledge_relations').select('id', { count: 'exact', head: true }),
++            ),
+           ]);
+ 
++        // Contagem que falhou não pode aparecer como zero na visão geral.
++        const falha = [
++          agents,
++          kbs,
++          chunks,
++          traces,
++          memories,
++          tools,
++          workflows,
++          entities,
++          relations,
++        ].find((r) => r.error)?.error;
++        if (falha) throw falha;
++
+         const yesterday = new Date(Date.now() - 86400000).toISOString();
+-        const { count: todayTraces } = await supabase
+-          .from('agent_traces')
+-          .select('id', { count: 'exact', head: true })
+-          .gte('created_at', yesterday);
+-
+-        const { data: recentMemories } = await supabase
+-          .from('agent_memories')
+-          .select('id, memory_type, content, created_at')
++        const { count: todayTraces } = await escopo(
++          supabase.from('agent_traces').select('id', { count: 'exact', head: true }),
++        ).gte('created_at', yesterday);
++
++        const { data: recentMemories } = await escopo(
++          supabase.from('agent_memories').select('id, memory_type, content, created_at'),
++        )
+           .order('created_at', { ascending: false })
+           .limit(5);
+ 
+diff --git a/supabase/functions/cerebro-brain/logica.ts b/supabase/functions/cerebro-brain/logica.ts
+new file mode 100644
+index 000000000..57762a94c
+--- /dev/null
++++ b/supabase/functions/cerebro-brain/logica.ts
+@@ -0,0 +1,89 @@
++/**
++ * Partes puras do cerebro-brain (sem import de Deno), para o vitest alcançar.
++ */
++
++/** Relação gravada quando duas entidades aparecem na mesma frase do texto extraído. */
++export const RELACAO_COOCORRENCIA = 'mencionado_junto';
++
++export interface ParCoocorrente {
++  a: string;
++  b: string;
++  /** Em quantas frases os dois aparecem juntos. */
++  frases: number;
++  /** Primeira frase em que apareceram juntos (evidência da relação). */
++  trecho: string;
++}
++
++const escaparRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
++
++/** Pares de nomes citados na mesma frase. Não infere nada além da proximidade no texto. */
++export function paresCoocorrentes(texto: string, nomes: string[], limite = 100): ParCoocorrente[] {
++  const buscas = [...new Set(nomes)].map((nome) => ({
++    nome,
++    re: new RegExp(`(?<![\\p{L}\\p{N}])${escaparRegex(nome)}(?![\\p{L}\\p{N}])`, 'iu'),
++  }));
++  const pares = new Map<string, ParCoocorrente>();
++  for (const frase of texto.split(/(?<=[.!?;])\s+|\n+/)) {
++    const citados = buscas.filter((n) => n.re.test(frase)).map((n) => n.nome);
++    for (let i = 0; i < citados.length; i += 1) {
++      for (let j = i + 1; j < citados.length; j += 1) {
++        const [a, b] = [citados[i], citados[j]].sort();
++        const chave = JSON.stringify([a, b]);
++        const par = pares.get(chave);
++        if (par) par.frases += 1;
++        else if (pares.size < limite)
++          pares.set(chave, { a, b, frases: 1, trecho: frase.trim().slice(0, 280) });
++      }
++    }
++  }
++  return [...pares.values()];
++}
++
++/** Força 0..1 que cresce com o número de vezes que o par foi visto junto. */
++export const forcaDaRelacao = (mencoes: number) => mencoes / (mencoes + 1);
++
++const PALAVRAS_VAZIAS = new Set(
++  'que qual quais como para por com sem sobre das dos uma uns umas nos nas pelo pela este esta esse essa isso aquele ser são está estão tem têm foi mais menos muito quando onde quem porque'.split(
++    ' ',
++  ),
++);
++
++/** Termos pesquisáveis da pergunta: só letras e números, seguros para `to_tsquery`. */
++export function termosDaPergunta(pergunta: string): string[] {
++  const palavras = pergunta.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) ?? [];
++  return [...new Set(palavras.filter((p) => !PALAVRAS_VAZIAS.has(p)))].slice(0, 12);
++}
++
++const semAcento = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
++
++/** Ordena os trechos pelo número de termos distintos da pergunta que cada um contém. */
++export function ordenarPorRelevancia<T extends { content: string }>(
++  trechos: T[],
++  termos: string[],
++): T[] {
++  const alvos = termos.map(semAcento);
++  return trechos
++    .map((trecho) => {
++      const texto = semAcento(trecho.content);
++      return { trecho, pontos: alvos.filter((t) => texto.includes(t)).length };
++    })
++    .sort((x, y) => y.pontos - x.pontos)
++    .map((x) => x.trecho);
++}
++
++export interface TrechoEmCamadas {
++  content: string;
++  l0_abstract?: string | null;
++  l1_overview?: string | null;
++}
++
++/** L0 de todos os trechos, L1 dos três primeiros e o texto integral (L2) só do primeiro. */
++export function contextoEmCamadas(trechos: TrechoEmCamadas[]): string {
++  const l0 = trechos.map((t) => `- ${t.l0_abstract || t.content.slice(0, 200)}`);
++  const l1 = trechos.slice(0, 3).map((t) => t.l1_overview || t.content.slice(0, 2000));
++  return [
++    `L0 (resumos):\n${l0.join('\n')}`,
++    `L1 (visão geral):\n${l1.join('\n---\n').slice(0, 3000)}`,
++    `L2 (trecho principal):\n${(trechos[0]?.content ?? '').slice(0, 2000)}`,
++  ].join('\n\n');
++}
