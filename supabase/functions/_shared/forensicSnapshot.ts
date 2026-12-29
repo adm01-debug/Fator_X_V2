@@ -58,6 +58,17 @@ export interface LinhaDoRetrato {
 /** O encadeamento que o gravador usa; devolve o proprio construtor para o `.insert()`. */
 export interface ConsultaDoRetrato {
   insert(linha: LinhaDoRetrato): Promise<{ error: { message: string } | null }>;
+  select(colunas: string): FiltroDoRetrato;
+}
+
+/** `.eq().order().limit()` da leitura que retoma a cadeia. */
+export interface FiltroDoRetrato {
+  eq(coluna: string, valor: string): FiltroDoRetrato;
+  order(coluna: string, opcoes: { ascending: boolean }): FiltroDoRetrato;
+  limit(n: number): Promise<{
+    data: Array<{ step_index: number; chain_hash: string | null }> | null;
+    error: { message: string } | null;
+  }>;
 }
 
 export interface ContextoDoRetrato {
@@ -161,7 +172,7 @@ export function abrirRetrato(ctx: ContextoDoRetrato): (d: Decisao) => Promise<vo
         input_hash: h.entrada,
         output_hash: h.saida,
         chain_hash: h.cadeia,
-        previous_hash: ultimo.hash,
+        previous_hash: ultimo?.hash ?? null,
         metadata: preparar(d.metadata ?? {}),
       });
       if (error) throw new Error(error.message);

@@ -44,7 +44,7 @@ function bancoFalso(opcoes: { falhaAoGravar?: () => boolean; falhaAoLer?: boolea
           }),
         }),
       }),
-      insert: async (linha: Record<string, unknown>) => {
+      insert: async (linha: Linha) => {
         if (opcoes.falhaAoGravar?.()) return { error: { message: 'recusado' } };
         linhas.push(jsonb(linha) as Linha);
         return { error: null };

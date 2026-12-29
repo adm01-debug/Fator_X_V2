@@ -38,7 +38,8 @@ export interface AlertRule {
 }
 
 export interface RuleEvaluation {
-  value: number;
+  /** null = metrica sem medicao nas traces; nao dispara. */
+  value: number | null;
   triggers: boolean;
   formatted: string;
   formattedThreshold: string;
@@ -47,7 +48,7 @@ export interface RuleEvaluation {
 export interface RuleSimulationBucket {
   ts: string;
   hour: string;
-  value: number;
+  value: number | null;
   triggered: boolean;
   trace_ids: string[];
 }
@@ -243,8 +244,10 @@ export function evaluateRule(rule: AlertRule, traces: AgentTraceRow[]): RuleEval
   const value = computeMetric(rule.metric, rule.aggregation, window);
   return {
     value,
-    triggers: compare(value, rule.operator, rule.threshold),
-    formatted: formatMetricValue(rule.metric, value),
+    // Sem medicao nao ha o que comparar: falso negativo escondido seria pior
+    // que alerta falso, por isso a UI mostra "sem medicao".
+    triggers: value === null ? false : compare(value, rule.operator, rule.threshold),
+    formatted: value === null ? 'sem medição' : formatMetricValue(rule.metric, value),
     formattedThreshold: formatMetricValue(rule.metric, rule.threshold),
   };
 }
@@ -274,14 +277,15 @@ export function simulateRule24h(
       return ts >= start && ts < end;
     });
     const value = computeMetric(rule.metric, rule.aggregation, inBucket);
-    const triggered = inBucket.length > 0 && compare(value, rule.operator, rule.threshold);
+    const triggered =
+      value !== null && inBucket.length > 0 && compare(value, rule.operator, rule.threshold);
     if (triggered) {
       triggers++;
       const iso = new Date(start).toISOString();
       if (!first) first = iso;
       last = iso;
     }
-    if (value > maxValue) maxValue = value;
+    if (value !== null && value > maxValue) maxValue = value;
     buckets.push({
       ts: new Date(start).toISOString(),
       hour: new Date(start).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
