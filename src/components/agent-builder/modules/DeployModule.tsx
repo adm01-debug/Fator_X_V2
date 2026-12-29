@@ -19,7 +19,6 @@ import {
   AlertTriangle,
   Zap,
   Cloud,
-  Eye,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
@@ -662,7 +661,7 @@ export function DeployModule() {
                 <Cloud className="h-4 w-4" />
                 {publishing ? 'Publicando no OpenClaw…' : 'Publicar no OpenClaw'}
               </Button>
-              <p className="text-[10px] text-muted-foreground leading-snug">
+              <p className="text-meta text-muted-foreground leading-snug">
                 Publicar envia o manifesto compilado ao OpenClaw. Desfazer = publicar de novo a
                 versão anterior (ver Histórico de versões).
               </p>
@@ -679,7 +678,7 @@ export function DeployModule() {
               É exatamente este conteúdo que a publicação envia; nada é gerado no momento do envio.
             </DialogDescription>
           </DialogHeader>
-          <pre className="max-h-[55vh] overflow-auto rounded-lg border border-border/60 bg-muted/30 p-3 text-[11px] leading-relaxed">
+          <pre className="max-h-[55vh] overflow-auto rounded-lg border border-border/60 bg-muted/30 p-3 text-meta leading-relaxed">
             {JSON.stringify(manifesto, null, 2)}
           </pre>
           <DialogFooter>
