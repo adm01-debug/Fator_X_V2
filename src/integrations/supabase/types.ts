@@ -16473,6 +16473,54 @@ export type Database = {
           },
         ]
       }
+      workspace_data_residency: {
+        Row: {
+          applied: boolean
+          applied_at: string | null
+          byok_enabled: boolean
+          created_at: string
+          encryption_at_rest: boolean
+          export_blocked: boolean
+          primary_region: string
+          updated_at: string
+          updated_by: string | null
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          applied?: boolean
+          applied_at?: string | null
+          byok_enabled?: boolean
+          created_at?: string
+          encryption_at_rest?: boolean
+          export_blocked?: boolean
+          primary_region?: string
+          updated_at?: string
+          updated_by?: string | null
+          workspace_id: string
+        }
+        Update: {
+          applied?: boolean
+          applied_at?: string | null
+          byok_enabled?: boolean
+          created_at?: string
+          encryption_at_rest?: boolean
+          export_blocked?: boolean
+          primary_region?: string
+          updated_at?: string
+          updated_by?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_data_residency_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: true
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       workspace_sso_config: {
         Row: {
           certificate_secret_ref: string | null
