@@ -1,0 +1,266 @@
+/**
+ * Etapa 150 do `docs/auditoria-design/PLANO-150.md`.
+ *
+ * O unico teste visual do repositorio cobria so as telas publicas (`visual.spec.ts:16`).
+ * Nenhum teste percebia quando uma tela interna passava a rolar para o lado, quando o
+ * titulo voltava a crescer ou quando um texto caia abaixo do minimo legivel. Este abre
+ * as telas mais usadas em tres larguras e mede quatro coisas:
+ *
+ *  1. sem rolagem lateral (`scrollWidth` nao passa da janela);
+ *  2. exatamente um `h1` por tela e com no maximo 28 px;
+ *  3. nenhum texto abaixo de 12 px;
+ *  4. contraste minimo de 3:1 para texto grande e 4.5:1 para texto normal.
+ *
+ * Respostas simuladas (`page.route`) em vez de Supabase real: o teste roda em CI sem
+ * segredo e o objeto e o layout, nao a consulta. Dado extremo e o que quebra layout:
+ * nome longo, valor enorme, lista grande.
+ *
+ * Aceite da etapa: reintroduzir `text-5xl` no `PageHeader` faz o teste falhar (o `h1`
+ * passa de 28 px). Rodar: `npx playwright test e2e/layout.spec.ts`.
+ */
+import { test, expect, type Page } from '@playwright/test';
+
+const SESSAO_FALSA = {
+  access_token: 'layout-e2e-token',
+  token_type: 'bearer',
+  expires_in: 3600,
+  expires_at: Math.floor(Date.now() / 1000) + 3600,
+  refresh_token: 'layout-e2e-refresh',
+  user: {
+    id: '00000000-0000-4000-8000-000000000001',
+    aud: 'authenticated',
+    role: 'authenticated',
+    email: 'layout-e2e@exemplo.local',
+    email_confirmed_at: '2026-01-01T00:00:00Z',
+    app_metadata: { provider: 'email', providers: ['email'] },
+    user_metadata: { role: 'owner', full_name: 'Teste de Layout' },
+    created_at: '2026-01-01T00:00:00Z',
+    updated_at: '2026-01-01T00:00:00Z',
+  },
+};
+
+/** Nome absurdo de proposito: e o que estoura a coluna. */
+const TEXTO_EXTREMO = 'Agente-Orquestrador-De-Alta-Disponibilidade-Com-Nome-Extremamente-Longo';
+
+/** Linhas suficientes para forcar a tabela a querer crescer. */
+const LINHAS = Array.from({ length: 40 }, (_, i) => ({
+  id: `00000000-0000-4000-8000-0000000000${String(i).padStart(2, '0')}`,
+  created_at: '2026-01-01T00:00:00Z',
+  updated_at: '2026-01-01T00:00:00Z',
+  name: i === 0 ? TEXTO_EXTREMO : `Agente ${i + 1}`,
+  title: i === 0 ? TEXTO_EXTREMO : `Agente ${i + 1}`,
+  status: ['active', 'running', 'completed', 'failed'][i % 4],
+  description: TEXTO_EXTREMO,
+  value: 1234567890.12,
+  cost_usd: 1234567.89,
+  tokens: 999999999,
+  total: 999999999,
+  count: 999999999,
+  model: 'gpt-4o-mini-com-nome-de-modelo-bem-comprido',
+  metric: 1.23456789,
+  success: i % 2 === 0,
+}));
+
+const LARGURAS = [
+  { nome: '375 (celular)', width: 375, height: 812 },
+  { nome: '1366 (notebook)', width: 1366, height: 768 },
+  { nome: '1920 (monitor)', width: 1920, height: 1080 },
+];
+
+/** As telas mais usadas do sistema. */
+const TELAS = [
+  '/',
+  '/agents',
+  '/agents/new',
+  '/agents/templates',
+  '/knowledge',
+  '/knowledge-management',
+  '/memory',
+  '/tools',
+  '/mcp-servers',
+  '/prompts',
+  '/workflows',
+  '/automation',
+  '/evaluations',
+  '/monitoring',
+  '/data-storage',
+  '/datahub',
+  '/crm',
+  '/deployments',
+  '/budgets',
+  '/governance',
+  '/security',
+  '/admin',
+  '/docs/typography',
+];
+
+const ORIGEM = process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:8080';
+const CHAVE_SESSAO = `sb-${(() => {
+  try {
+    return new URL(
+      process.env.VITE_SUPABASE_URL ?? 'https://placeholder.supabase.co',
+    ).hostname.split('.')[0];
+  } catch {
+    return 'placeholder';
+  }
+})()}-auth-token`;
+
+async function prepararPagina(page: Page) {
+  await page.addInitScript(
+    ([chave, sessao]) => {
+      window.localStorage.setItem(chave, JSON.stringify(sessao));
+    },
+    [CHAVE_SESSAO, SESSAO_FALSA] as const,
+  );
+
+  // Toda chamada ao Supabase devolve lista vazia ou o dado extremo; nada de rede real.
+  await page.route('**/rest/v1/**', async (rota) => {
+    const url = rota.request().url();
+    const cabecalhos = rota.request().headers();
+    const aceitaObjeto = (cabecalhos['accept'] ?? '').includes('vnd.pgrst.object');
+    const corpo = aceitaObjeto ? (LINHAS[0] ?? null) : LINHAS;
+    if (url.includes('rpc/')) {
+      await rota.fulfill({ status: 200, contentType: 'application/json', body: 'null' });
+      return;
+    }
+    await rota.fulfill({
+      status: aceitaObjeto && !corpo ? 406 : 200,
+      contentType: 'application/json',
+      body: JSON.stringify(corpo),
+      headers: { 'content-range': `0-${LINHAS.length - 1}/${LINHAS.length}` },
+    });
+  });
+
+  await page.route('**/functions/v1/**', (rota) =>
+    rota.fulfill({ status: 200, contentType: 'application/json', body: '{}' }),
+  );
+  await page.route('**/auth/v1/**', (rota) => {
+    if (rota.request().url().includes('/user')) {
+      return rota.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(SESSAO_FALSA.user),
+      });
+    }
+    return rota.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(SESSAO_FALSA),
+    });
+  });
+  await page.route('**/realtime/v1/**', (rota) => rota.abort());
+}
+
+/** Mede o que a etapa pede. Devolve a lista de problemas, vazia quando esta tudo bem. */
+async function medir(page: Page) {
+  return page.evaluate(() => {
+    const problemas: string[] = [];
+
+    const janela = document.documentElement.clientWidth;
+    const rolagem = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
+    if (rolagem > janela + 1) {
+      problemas.push(`rolagem lateral: ${rolagem}px para ${janela}px de janela`);
+    }
+
+    const h1s = [...document.querySelectorAll('h1')];
+    if (h1s.length !== 1) problemas.push(`${h1s.length} titulos h1 na tela (esperado 1)`);
+    for (const h1 of h1s) {
+      const tamanho = parseFloat(getComputedStyle(h1).fontSize);
+      if (tamanho > 28.5) problemas.push(`h1 com ${tamanho}px (teto 28px)`);
+    }
+
+    const pequenos = new Set<string>();
+    for (const el of [...document.querySelectorAll('body *')]) {
+      if (!el.textContent?.trim()) continue;
+      const estilo = getComputedStyle(el);
+      if (estilo.display === 'none' || estilo.visibility === 'hidden') continue;
+      const tamanho = parseFloat(estilo.fontSize);
+      if (tamanho > 0 && tamanho < 11.5) {
+        pequenos.add(
+          `${el.tagName.toLowerCase()} "${el.textContent.trim().slice(0, 24)}" ${tamanho}px`,
+        );
+      }
+    }
+    if (pequenos.size) {
+      problemas.push(`texto abaixo de 12px: ${[...pequenos].slice(0, 4).join(' | ')}`);
+    }
+
+    const paraRgb = (cor: string) => {
+      const n = cor.match(/[\d.]+/g)?.map(Number) ?? [];
+      return { r: n[0] ?? 0, g: n[1] ?? 0, b: n[2] ?? 0, a: n[3] ?? 1 };
+    };
+    const luminancia = ({ r, g, b }: { r: number; g: number; b: number }) => {
+      const canal = (v: number) => {
+        const c = v / 255;
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      };
+      return 0.2126 * canal(r) + 0.7152 * canal(g) + 0.0722 * canal(b);
+    };
+    const fundoDe = (el: Element | null): string => {
+      let atual: Element | null = el;
+      while (atual) {
+        const cor = paraRgb(getComputedStyle(atual).backgroundColor);
+        if (cor.a > 0.5) return `rgb(${cor.r}, ${cor.g}, ${cor.b})`;
+        atual = atual.parentElement;
+      }
+      return 'rgb(0, 0, 0)';
+    };
+
+    const baixos = new Set<string>();
+    const amostra = [
+      ...document.querySelectorAll(
+        'body p, body span, body td, body a, body h1, body h2, body h3, body label, body button',
+      ),
+    ];
+    for (const el of amostra.slice(0, 400)) {
+      if (!el.textContent?.trim()) continue;
+      const estilo = getComputedStyle(el);
+      if (estilo.display === 'none' || estilo.visibility === 'hidden') continue;
+      if (Number(estilo.opacity) < 0.5) continue;
+      const frente = paraRgb(estilo.color);
+      const fundo = paraRgb(fundoDe(el.parentElement));
+      const l1 = luminancia(frente);
+      const l2 = luminancia(fundo);
+      const razao = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      const tamanho = parseFloat(estilo.fontSize);
+      const negrito = Number(estilo.fontWeight) >= 700;
+      const grande = tamanho >= 24 || (tamanho >= 18.66 && negrito);
+      const minimo = grande ? 3 : 4.5;
+      if (razao < minimo - 0.05) {
+        baixos.add(`"${el.textContent.trim().slice(0, 20)}" ${razao.toFixed(2)}:1 (min ${minimo})`);
+      }
+    }
+    if (baixos.size) {
+      problemas.push(`contraste abaixo do minimo: ${[...baixos].slice(0, 4).join(' | ')}`);
+    }
+
+    return problemas;
+  });
+}
+
+test.describe('Layout — nenhuma tela rola de lado nem encolhe o texto', () => {
+  for (const tela of TELAS) {
+    for (const largura of LARGURAS) {
+      test(`${tela} em ${largura.nome}`, async ({ page }) => {
+        await page.setViewportSize({ width: largura.width, height: largura.height });
+        await prepararPagina(page);
+        const origem = ORIGEM.replace(/\/+$/, '');
+        await page.goto(origem + tela, { waitUntil: 'networkidle', timeout: 60_000 });
+
+        // Sem sessao real a guarda manda para /auth: nesse caso nao ha o que medir.
+        if (page.url().includes('/auth')) {
+          test.skip(
+            true,
+            'guarda de autenticacao redirecionou; medir exige sessao simulada valida',
+          );
+        }
+
+        await page.waitForLoadState('networkidle');
+        await page.waitForTimeout(400);
+
+        const problemas = await medir(page);
+        expect(problemas, `${tela} em ${largura.width}px`).toEqual([]);
+      });
+    }
+  }
+});

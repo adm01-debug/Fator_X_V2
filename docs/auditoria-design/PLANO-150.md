@@ -2324,7 +2324,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `/docs/typography` mostra cada componente base em seus estados nos dois temas; teste de largura passa em 375 px.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** E025, E049, E057, E062, E065, E116
-- **Status:** [ ]
+- **Status:** [x]
+- **Situação:** concluída.
+- **Nota:** `TypographyDocsPage.tsx` (515 inserções) virou a referência viva: escala tipográfica, 17 famílias de cor, espaçamento, raio, elevação, botões em 7 variantes, campos normal e com erro ligado ao campo (`aria-invalid` + `aria-describedby`), etiquetas, `StatusBadge` com 8 valores reais do banco, `MetricCard`, `Table`, `EmptyState`, `QueryErrorState` (o antigo `ErrorState` nunca existiu como arquivo próprio) e `ConfirmDialog` — todos os componentes reais, nenhum exemplo em HTML solto. Cada seção em `Secao` com `CardTitle`, então o teste acha por `role="heading"`. `src/test/design-system-docs-page.test.tsx` (171 linhas, 4 casos) roda em jsdom e guarda: (a) as 12 seções montadas; (b) os componentes reais presentes; (c) toda cor usada pertence à lista fechada de famílias de `tailwind.config.ts`; (d) nenhuma largura fixa acima de 375 px e toda tabela dentro de `overflow-x-auto`. Provença dos guardas: `sed 's/bg-nexus-cyan\/70/bg-nexus-turquesa\/70/'` → teste falha com `expected [ 'nexus-turquesa' ]`; `w-[1500px]` → falha com `expected [ 1500 ]`. A medição de largura em navegador de verdade é a E150. `tsc` 0 · `eslint` 0. Dois ajustes vieram da regra nova da E147: as strings de exemplo da tabela "Tokens bloqueados" citavam `rounded-2xl`/`duration-500` e o próprio ESLint as acusava (troquei por "canto extra-grande"/"transição acima de 200 ms"); e o botão desabilitado de demonstração virou `aria-disabled` com motivo, porque a regra `no-dead-button` acusava botão sem ação. Commit `4d14f2d47`.
 
 ### E150 — Testar rolagem lateral e tamanho a cada mudança
 
