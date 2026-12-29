@@ -58,7 +58,7 @@ export function ConsensusMatrix({ points, overallConsensus }: ConsensusMatrixPro
       {/* Header */}
       <div className="flex items-center justify-between">
         <h3 className="text-body-sm font-semibold text-foreground flex items-center gap-2">
-          📊 Mapa de Consenso
+          Mapa de Consenso
         </h3>
         <div className="flex items-center gap-2">
           <span className="text-meta text-muted-foreground">Consenso geral:</span>

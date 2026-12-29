@@ -55,7 +55,7 @@ function buildMarkdown({
   if (options.copyTools) fields.push('tools');
   if (options.copyModel) fields.push('modelo/parâmetros');
 
-  lines.push(`### 🔄 Rollback proposto — ${agentName}`);
+  lines.push(`###  Rollback proposto — ${agentName}`);
   lines.push('');
   lines.push(`> **De:** v${current?.version ?? '?'} → **Aplicar v${source.version}** _(criará v${nextVersion})_`);
   lines.push(`> **Quando:** ${date}`);
@@ -79,15 +79,15 @@ function buildMarkdown({
   // Validação
   if (validation && (validation.errors.length || validation.warnings.length)) {
     lines.push('**⚠️ Validação:**');
-    validation.errors.forEach((e) => lines.push(`- ❌ ${e.title}${e.detail ? ` — ${e.detail}` : ''}`));
-    validation.warnings.forEach((w) => lines.push(`- ⚠️ ${w.title}${w.detail ? ` — ${w.detail}` : ''}`));
+    validation.errors.forEach((e) => lines.push(`-  ${e.title}${e.detail ? ` — ${e.detail}` : ''}`));
+    validation.warnings.forEach((w) => lines.push(`-  ${w.title}${w.detail ? ` — ${w.detail}` : ''}`));
     lines.push('');
   }
 
   // Top riscos (até 5)
   const topRisks = [...diff.changes].sort((a, b) => b.impact - a.impact).slice(0, 5);
   if (topRisks.length > 0) {
-    lines.push('### 🎯 Top mudanças por impacto');
+    lines.push('###  Top mudanças por impacto');
     lines.push('');
     topRisks.forEach((c, idx) => {
       lines.push(`${idx + 1}. ${RISK_EMOJI[c.risk]} **${c.label}** — ${c.reason} _(impacto ${c.impact}/100)_`);
@@ -101,7 +101,7 @@ function buildMarkdown({
   }
 
   // Antes/depois — tabela compacta
-  lines.push('### 📋 Antes/Depois');
+  lines.push('###  Antes/Depois');
   lines.push('');
   lines.push('| Campo | Antes | Depois |');
   lines.push('|-------|-------|--------|');

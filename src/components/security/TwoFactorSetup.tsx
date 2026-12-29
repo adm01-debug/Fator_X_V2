@@ -144,7 +144,7 @@ export function TwoFactorSetup({ onEnabled }: TwoFactorSetupProps = {}) {
       {backupCodes && (
         <div className="bg-nexus-amber/10 border border-nexus-amber/30 rounded-lg p-3 space-y-2">
           <p className="text-meta font-bold text-nexus-amber">
-            ⚠️ Códigos de backup — copie e guarde em local seguro:
+            Códigos de backup — copie e guarde em local seguro:
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 font-mono text-meta">
             {backupCodes.map((c) => (

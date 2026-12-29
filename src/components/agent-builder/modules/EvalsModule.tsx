@@ -74,7 +74,7 @@ export function EvalsModule() {
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-semibold flex items-center gap-2">
-          🧪 Avaliação de Qualidade
+          Avaliação de Qualidade
         </h2>
         <p className="text-body-sm text-muted-foreground mt-1">
           Crie datasets de teste e meça accuracy, latência e custo do seu agente automaticamente.

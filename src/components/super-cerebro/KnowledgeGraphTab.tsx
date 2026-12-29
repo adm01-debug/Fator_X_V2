@@ -136,7 +136,7 @@ export function KnowledgeGraphTab() {
           {data?.edges && data.edges.length > 0 && (
             <div className="p-5">
               <h4 className="text-meta font-semibold text-foreground mb-3">
-                🔗 Relações ({data.edges.length})
+                Relações ({data.edges.length})
               </h4>
               <div className="space-y-1.5 max-h-[150px] overflow-y-auto">
                 {data.edges.map((e, i) => {

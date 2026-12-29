@@ -128,7 +128,7 @@ export default function CostAnomaliesPage() {
           <CardContent className="py-16 text-center">
             <CheckCircle2 className="h-12 w-12 text-success mx-auto mb-4" />
             <p className="text-title-sm font-medium">Sem anomalias detectadas</p>
-            <p className="text-body-sm text-muted-foreground mt-1">Custos dentro do esperado ✅</p>
+            <p className="text-body-sm text-muted-foreground mt-1">Custos dentro do esperado</p>
           </CardContent>
         </Card>
       ) : (
@@ -209,7 +209,7 @@ function AlertCard({ alert, onAck }: { alert: CostAlert; onAck: (id: string) => 
           )}
           {alert.acknowledged_at && (
             <span className="text-meta text-muted-foreground">
-              ✓ Tratado em {new Date(alert.acknowledged_at).toLocaleString('pt-BR')}
+              Tratado em {new Date(alert.acknowledged_at).toLocaleString('pt-BR')}
             </span>
           )}
         </div>

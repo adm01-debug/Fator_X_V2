@@ -8,10 +8,10 @@ import { Input } from '@/components/ui/input';
 import { ToolSuggestions } from './ToolSuggestions';
 
 const TOOL_CATEGORIES = [
-  { id: 'data', label: '📊 Dados', description: 'Consultas, leitura de bancos e APIs de dados.' },
-  { id: 'action', label: '⚡ Ações', description: 'Enviar email, criar ticket, postar mensagem.' },
-  { id: 'compute', label: '🖥️ Compute', description: 'Executar código, cálculos, transformações.' },
-  { id: 'integration', label: '🔌 Integrações', description: 'Conectores com serviços externos.' },
+  { id: 'data', label: 'Dados', description: 'Consultas, leitura de bancos e APIs de dados.' },
+  { id: 'action', label: 'Ações', description: 'Enviar email, criar ticket, postar mensagem.' },
+  { id: 'compute', label: 'Compute', description: 'Executar código, cálculos, transformações.' },
+  { id: 'integration', label: 'Integrações', description: 'Conectores com serviços externos.' },
 ];
 
 const DEFAULT_TOOL: Omit<AgentTool, 'id'> = {

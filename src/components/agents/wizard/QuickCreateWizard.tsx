@@ -1176,7 +1176,7 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <div>
-          <h1 className="text-xl font-heading font-bold text-foreground">Criação rápida ⚡</h1>
+          <h1 className="text-xl font-heading font-bold text-foreground">Criação rápida</h1>
           <p className="text-body-sm text-muted-foreground">
             Passo {step + 1} de {STEPS.length}
           </p>

@@ -1,6 +1,6 @@
 /**
  * AgentDrilldownBadge — global header badge that surfaces the active agent
- * drill-down filter. Click ✕ to clear (also navigates Traces back to "all"
+ * drill-down filter. Click  to clear (also navigates Traces back to "all"
  * when currently on that page).
  */
 import { Filter, X } from 'lucide-react';

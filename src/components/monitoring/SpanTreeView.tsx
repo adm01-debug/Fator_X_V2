@@ -189,7 +189,7 @@ function SpanRow({ node, traceStart, traceDuration, expanded, onToggle }: SpanRo
           className="text-meta text-destructive italic py-1 px-2 border-b border-border/20 bg-destructive/5"
           style={{ paddingLeft: `${node.depth * 16 + 32}px` }}
         >
-          ⚠ {node.status_message}
+           {node.status_message}
         </div>
       )}
     </>

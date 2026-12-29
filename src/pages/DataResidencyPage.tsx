@@ -110,7 +110,7 @@ export default function DataResidencyPage() {
         <Card>
           <CardContent className="p-4">
             <div className="text-meta text-muted-foreground">Região primária</div>
-            <div className="text-title-sm font-bold mt-1">🇧🇷 BR São Paulo</div>
+            <div className="text-title-sm font-bold mt-1">BR São Paulo</div>
           </CardContent>
         </Card>
         <Card>

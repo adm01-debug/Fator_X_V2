@@ -245,7 +245,7 @@ export function SettingsModule() {
 
         <div className="mt-4 p-3 rounded-lg bg-primary/5 border border-primary/10">
           <p className="text-meta text-muted-foreground">
-            💡 <strong>Dica:</strong> O OpenRouter permite acessar 200+ modelos (Claude, GPT,
+             <strong>Dica:</strong> O OpenRouter permite acessar 200+ modelos (Claude, GPT,
             Gemini, Llama, Mistral...) com uma única API key. Recomendado para o Oráculo (Multi-LLM
             Council). Obtenha em:{' '}
             <a
@@ -285,7 +285,7 @@ export function SettingsModule() {
             }}
             className="px-4 py-2 rounded-lg border border-border text-body-sm text-foreground hover:bg-muted transition-all"
           >
-            📦 Exportar
+            Exportar
           </button>
         </div>
         <div className="border-t border-destructive/20 pt-4 flex items-center justify-between">
@@ -301,7 +301,7 @@ export function SettingsModule() {
                 type="button"
                 className="px-4 py-2 rounded-lg bg-destructive text-destructive-foreground text-body-sm hover:opacity-90 transition-all"
               >
-                🗑️ Resetar
+                Resetar
               </button>
             }
             title="Resetar agente?"

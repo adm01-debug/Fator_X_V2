@@ -780,7 +780,7 @@ export default function GovernancePage() {
                   <Skeleton className="h-20 w-full" />
                 ) : blocked.length === 0 ? (
                   <p className="text-body-sm text-muted-foreground py-4 text-center">
-                    Nenhum bloqueio registrado. ✅
+                    Nenhum bloqueio registrado.
                   </p>
                 ) : (
                   blocked.map((b) => (

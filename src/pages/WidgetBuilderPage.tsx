@@ -39,7 +39,7 @@ export default function WidgetBuilderPage() {
   const [title, setTitle] = useState('Assistente Nexus');
   const [subtitle, setSubtitle] = useState('Como posso te ajudar hoje?');
   const [greeting, setGreeting] = useState(
-    'Olá! 👋 Sou o assistente virtual. Pergunte-me qualquer coisa.',
+    'Olá!  Sou o assistente virtual. Pergunte-me qualquer coisa.',
   );
   const [fromColor, setFromColor] = useState('#4D96FF');
   const [toColor, setToColor] = useState('#6BCB77');
@@ -353,7 +353,7 @@ export default function WidgetBuilderPage() {
                   </pre>
                   {!agentId && (
                     <p className="text-meta text-nexus-amber mt-3">
-                      ⚠ Selecione um agente antes de copiar — o código atual contém apenas o
+                      Selecione um agente antes de copiar — o código atual contém apenas o
                       placeholder <code>AGENT_ID</code>.
                     </p>
                   )}

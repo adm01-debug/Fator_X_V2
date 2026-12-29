@@ -145,7 +145,7 @@ export function BlueprintModule() {
             }
             className="px-4 py-2 rounded-lg bg-muted text-foreground text-body-sm hover:bg-muted/80 transition-all"
           >
-            📋 Copiar {showFormat.toUpperCase()}
+            Copiar {showFormat.toUpperCase()}
           </button>
           <button
             type="button"
@@ -158,7 +158,7 @@ export function BlueprintModule() {
             }
             className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-body-sm hover:bg-primary/90 transition-all"
           >
-            💾 Baixar .{showFormat === 'json' ? 'json' : 'md'}
+            Baixar .{showFormat === 'json' ? 'json' : 'md'}
           </button>
         </div>
       </div>

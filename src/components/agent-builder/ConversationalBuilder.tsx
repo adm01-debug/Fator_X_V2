@@ -145,7 +145,7 @@ export function ConversationalBuilder({ open, onOpenChange }: ConversationalBuil
               note: 'Atualização automática via IA Builder.',
             });
             const fields = Object.keys(args.patch).join(', ');
-            toast.success(`✨ Atualizado e Rascunho Salvo: ${fields}`);
+            toast.success(`Atualizado e Rascunho Salvo: ${fields}`);
           }
           if (args.done) {
             setDone(true);

@@ -71,7 +71,7 @@ export function SignedUrlCacheDebugPanel() {
                 onClick={clearSignedUrlCache}
                 title="Limpar cache"
               >
-                ✕
+
               </button>
             </>
           )}

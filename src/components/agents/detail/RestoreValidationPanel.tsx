@@ -170,7 +170,7 @@ function IssueRow({
           <p className="text-meta text-foreground/85 leading-relaxed">{issue.detail}</p>
           {issue.hint && (
             <p className="text-meta text-muted-foreground italic border-l-2 border-border pl-2">
-              💡 {issue.hint}
+               {issue.hint}
             </p>
           )}
           {issue.quickFixes && issue.quickFixes.length > 0 && onApplyFix && (

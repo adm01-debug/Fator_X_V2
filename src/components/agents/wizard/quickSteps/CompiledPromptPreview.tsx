@@ -354,7 +354,7 @@ export function CompiledPromptPreview({
               className="text-meta font-mono px-1.5 py-0.5 rounded-full border border-nexus-emerald/30 bg-nexus-emerald/10 text-nexus-emerald"
               title={`${resolvedCount} variável(eis) resolvida(s)`}
             >
-              ✓ {resolvedCount}
+               {resolvedCount}
             </span>
           )}
           {unresolvedCount > 0 && (
@@ -362,7 +362,7 @@ export function CompiledPromptPreview({
               className="text-meta font-mono px-1.5 py-0.5 rounded-full border border-nexus-amber/40 bg-nexus-amber/10 text-nexus-amber"
               title={`${unresolvedCount} variável(eis) sem valor`}
             >
-              ⚠ {unresolvedCount}
+               {unresolvedCount}
             </span>
           )}
           {thinCount > 0 && (

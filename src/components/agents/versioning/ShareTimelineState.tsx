@@ -48,7 +48,7 @@ export function ShareTimelineState({
 
   const markdown = useMemo(() => {
     const lines: string[] = [];
-    lines.push(`### 🕓 Timeline — ${agentName}`);
+    lines.push(`###  Timeline — ${agentName}`);
     lines.push('');
     lines.push(`**Modo:** ${mode === 'compare' ? '🔀 Comparação A ↔ B' : '👁 Detalhe'}`);
     if (selected) lines.push(`**Selecionada:** ${shortVer(selected)}`);
@@ -69,7 +69,7 @@ export function ShareTimelineState({
       lines.push(`**Intervalo:** ${rangeLabel}`);
     }
     lines.push('');
-    lines.push(`🔗 ${url}`);
+    lines.push(`${url}`);
     return lines.join('\n');
   }, [agentName, selected, versionA, versionB, mode, presetLabel, rangeLabel, typesLabels, hasTypes, runId, url]);
 

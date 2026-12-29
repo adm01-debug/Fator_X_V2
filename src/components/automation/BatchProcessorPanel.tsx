@@ -94,7 +94,7 @@ export function BatchProcessorPanel() {
                       {job.progress_pct}%)
                     </span>
                     <span>
-                      ✅ {job.successful_items} • ❌ {job.failed_items}
+                       {job.successful_items} •  {job.failed_items}
                       {job.duration_ms && ` • ${(job.duration_ms / 1000).toFixed(1)}s`}
                     </span>
                   </div>

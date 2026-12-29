@@ -370,7 +370,7 @@ export function PromptSectionChecklist({
             )}
             title={`${ok} de ${total} seções obrigatórias com conteúdo suficiente`}
           >
-            {ok}/{total} ✓
+            {ok}/{total}
           </span>
         </div>
       </div>

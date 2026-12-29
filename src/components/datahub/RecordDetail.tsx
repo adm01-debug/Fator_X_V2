@@ -88,7 +88,7 @@ export function RecordDetail({
     <div className="space-y-4 border-t border-border pt-4 animate-in slide-in-from-bottom-2 duration-200">
       <div className="flex items-center justify-between">
         <h4 className="text-body-sm font-semibold text-foreground flex items-center gap-2">
-          📋 {String(currentRecord[displayCol] || 'Registro')}
+           {String(currentRecord[displayCol] || 'Registro')}
           {currentRecord.id ? (
             <span className="text-meta font-mono text-muted-foreground">
               #{String(currentRecord.id).slice(0, 8)}
