@@ -91,7 +91,8 @@ export function E2EESyncPanel() {
     } catch {
       /* ignore */
     }
-    if (on && !unlocked) toast.warning('Defina a passphrase para o auto-sync começar a rodar.');
+    if (on && !unlocked)
+      toast.warning('Defina a passphrase para o auto-sync começar a ser executado.');
   };
 
   if (!notebookId || !workspaceId) {
@@ -331,7 +332,7 @@ export function E2EESyncPanel() {
               onClick={runNow}
               disabled={!unlocked || !autoSyncOn}
             >
-              <RefreshCw className="h-3.5 w-3.5 mr-1.5" /> Rodar agora
+              <RefreshCw className="h-3.5 w-3.5 mr-1.5" /> Executar agora
             </Button>
           </div>
           <p className="text-meta text-muted-foreground">

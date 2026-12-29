@@ -292,15 +292,15 @@ export function RestorePresetMenu({ current, onApply, onPresetsLoaded, disabled 
                       type="button"
                       className="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100"
                       disabled={deleteMut.isPending}
-                      title="Apagar preset"
-                      aria-label={`Apagar preset ${p.name}`}
+                      title="Excluir preset"
+                      aria-label={`Excluir preset ${p.name}`}
                     >
                       <Trash2 className="h-3 w-3" aria-hidden />
                     </button>
                   }
-                  title={`Apagar o preset “${p.name}”?`}
+                  title={`Excluir o preset “${p.name}”?`}
                   description="O conjunto de ajustes salvos sai do menu de presets. As configurações já aplicadas ao agente ficam como estão."
-                  confirmLabel="Apagar"
+                  confirmLabel="Excluir"
                   variant="destructive"
                   onConfirm={() => deleteMut.mutate(p.id)}
                 />

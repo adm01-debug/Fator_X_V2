@@ -105,7 +105,9 @@ export default function KnowledgePage() {
       refetch();
       queryClient.invalidateQueries({ queryKey: ['admin', 'knowledge_bases'] });
     } catch (err) {
-      toast.error(`Erro ao deletar: ${err instanceof Error ? err.message : 'Erro desconhecido'}`);
+      toast.error(
+        `Não foi possível excluir: ${err instanceof Error ? err.message : 'Erro desconhecido'}`,
+      );
     }
   };
 

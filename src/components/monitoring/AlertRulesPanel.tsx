@@ -190,7 +190,7 @@ export function AlertRulesPanel() {
 
       {rules.length === 0 ? (
         <p className="text-meta text-muted-foreground text-center py-4">
-          Nenhuma regra criada. Alertas de budget são automáticos via trigger.
+          Nenhuma regra criada. Alertas de orçamento são automáticos via trigger.
         </p>
       ) : (
         <div className="space-y-2">

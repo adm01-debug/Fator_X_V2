@@ -143,7 +143,7 @@ export function BillingModule() {
       <SectionTitle
         icon="💰"
         title="Uso & Custos"
-        subtitle="Dashboard de custos, budget e projeções"
+        subtitle="Painel de custos, orçamento e projeções"
       />
 
       {/* Summary Cards */}
@@ -241,17 +241,17 @@ export function BillingModule() {
       </div>
 
       {/* Budget & Alerts */}
-      <SectionTitle icon="🎯" title="Budget & Alertas" subtitle="Controle de gastos e limites" />
+      <SectionTitle icon="🎯" title="Orçamento e alertas" subtitle="Controle de gastos e limites" />
       <div className="rounded-xl border border-border bg-card p-6 space-y-4">
         {/* Etapa 196: nada aqui é gravado em `agents` (as colunas não existem) e nada
             aqui bloqueia chamada. O teto que bloqueia é o do workspace, aplicado por
             `check_budget` no llm-gateway. */}
         <p className="text-meta text-muted-foreground">
           Prévia do builder. O bloqueio de gasto é o orçamento do workspace (
-          <em>Budget &amp; Limits</em>).
+          <em>Orçamento e limites</em>).
         </p>
         <InputField
-          label="Budget mensal ($)"
+          label="Orçamento mensal (R$)"
           type="number"
           value={agent.monthly_budget?.toString() ?? ''}
           onChange={(v) => updateAgent({ monthly_budget: v ? Number(v) : undefined })}
@@ -274,7 +274,7 @@ export function BillingModule() {
         {agent.monthly_budget && (
           <div className="space-y-2 pt-2">
             <div className="flex justify-between text-body-sm">
-              <span className="text-muted-foreground">Uso projetado vs Budget</span>
+              <span className="text-muted-foreground">Uso projetado contra o orçamento</span>
               <span
                 className={
                   budgetUsed > 100

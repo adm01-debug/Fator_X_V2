@@ -466,7 +466,7 @@ export function DeployModule() {
         <SectionTitle
           icon="💸"
           title="Orçamento & Alertas"
-          subtitle="Controle de custos e alertas de budget."
+          subtitle="Controle de custos e alertas de orçamento."
         />
         {/* Etapa 196: `monthly_budget`, `budget_alert_threshold` e `budget_kill_switch`
             não existem na tabela `agents` (medido em information_schema). O que se
@@ -475,7 +475,7 @@ export function DeployModule() {
             perder o desenho, mas a tela declara que não bloqueiam nada. */}
         <p className="text-meta text-muted-foreground">
           Estes limites são <strong>rascunho do builder</strong>: o bloqueio real vem do orçamento
-          do workspace em <em>Budget &amp; Limits</em>.
+          do workspace em <em>Orçamento e limites</em>.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
@@ -512,7 +512,7 @@ export function DeployModule() {
           </div>
           <div className="flex items-end">
             <ToggleField
-              label="Kill Switch (parar ao atingir budget)"
+              label="Parar ao atingir o orçamento"
               checked={agent.budget_kill_switch}
               onCheckedChange={(v) => updateAgent({ budget_kill_switch: v })}
             />
