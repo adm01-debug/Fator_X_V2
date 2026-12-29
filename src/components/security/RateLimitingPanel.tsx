@@ -5,9 +5,7 @@ import { getRateLimitStats } from '@/services/securityService';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export function RateLimitingPanel() {
-  const [limits, setLimits] = useState<
-    Array<{ name: string; current: number; max: number; unit: string }>
-  >([]);
+  const [limits, setLimits] = useState<Array<{ name: string; current: number; unit: string }>>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
 
