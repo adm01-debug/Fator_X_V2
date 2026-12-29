@@ -311,7 +311,7 @@ export function PromptSectionChecklist({
                         </div>
                       </header>
                       {body.body ? (
-                        <pre className="text-[12px] leading-relaxed whitespace-pre-wrap break-words font-mono text-foreground/85 max-h-64 overflow-y-auto bg-background/60 rounded-md p-2.5 border border-border/40">
+                        <pre className="text-meta leading-relaxed whitespace-pre-wrap break-words font-mono text-foreground/85 max-h-64 overflow-y-auto bg-background/60 rounded-md p-2.5 border border-border/40">
                           {body.body.trim()}
                         </pre>
                       ) : (

@@ -131,7 +131,7 @@ export function ApprovalQueuePanel() {
                   <p className="text-body-sm font-bold text-foreground truncate">
                     {run.workflows?.name || 'Workflow'}
                   </p>
-                  <Badge variant="secondary" className="text-[9px] font-mono opacity-60">
+                  <Badge variant="secondary" className="text-meta font-mono opacity-60">
                     Step {run.current_step}/{run.total_steps}
                   </Badge>
                 </div>
@@ -182,7 +182,7 @@ export function ApprovalQueuePanel() {
       <Dialog open={!!selectedRun} onOpenChange={(open) => !open && setSelectedRun(null)}>
         <DialogContent className="rounded-xl border-border/40 p-8 shadow-nexus-sm">
           <DialogHeader>
-            <DialogTitle className="text-xl font-heading font-bold flex items-center gap-3">
+            <DialogTitle className="text-title font-heading font-bold flex items-center gap-3">
               {selectedRun?.type === 'approve' ? (
                 <>
                   <CheckCircle className="h-6 w-6 text-nexus-emerald" /> Confirmar Aprovação

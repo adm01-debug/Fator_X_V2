@@ -598,7 +598,7 @@ export function DeployModule() {
                       </div>
                       <span className="text-body-sm font-bold">{env.label}</span>
                       {agent.status === env.id && (
-                        <Badge className="ml-auto bg-nexus-emerald text-white border-none text-[9px] font-bold">
+                        <Badge className="ml-auto bg-nexus-emerald text-white border-none text-meta font-bold">
                           ACTIVE
                         </Badge>
                       )}
@@ -679,7 +679,7 @@ export function DeployModule() {
                 <Cloud className="h-4 w-4" />
                 {publishing ? 'Publicando no OpenClaw…' : 'Publicar no OpenClaw'}
               </Button>
-              <div className="flex items-center gap-1.5 text-[9px] font-bold text-muted-foreground uppercase tracking-tighter">
+              <div className="flex items-center gap-1.5 text-meta font-bold text-muted-foreground uppercase tracking-tighter">
                 <Activity className="h-3 w-3" /> Transição segura com rollback automático
               </div>
             </div>

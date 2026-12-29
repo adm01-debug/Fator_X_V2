@@ -364,7 +364,7 @@ function DetailMetric({
     <div className="bg-secondary/30 rounded-xl p-3">
       <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">{label}</p>
       <p
-        className={`font-heading font-bold ${strong ? 'text-2xl text-primary' : 'text-title-sm text-foreground'}`}
+        className={`font-heading font-bold ${strong ? 'text-title-lg text-primary' : 'text-title-sm text-foreground'}`}
       >
         {value}
       </p>

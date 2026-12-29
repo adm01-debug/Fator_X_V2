@@ -284,7 +284,7 @@ export default function VoiceAgentsPage() {
               <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
                 {stat.label}
               </p>
-              <p className="text-2xl font-bold text-foreground">{stat.value}</p>
+              <p className="text-title-lg font-bold text-foreground">{stat.value}</p>
             </div>
           </div>
         ))}

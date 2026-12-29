@@ -75,7 +75,7 @@ export function RoutingEventsMonitor() {
         </CardTitle>
         <Badge
           variant="outline"
-          className="bg-nexus-emerald/5 text-nexus-emerald border-nexus-emerald/20 gap-1.5 py-0.5 px-2 text-[9px]"
+          className="bg-nexus-emerald/5 text-nexus-emerald border-nexus-emerald/20 gap-1.5 py-0.5 px-2 text-meta"
         >
           <Zap className="h-3 w-3 animate-pulse" /> Real-time
         </Badge>
@@ -177,10 +177,7 @@ export function RoutingEventsMonitor() {
                     >
                       <div className="space-y-1 flex-1 min-w-0 mr-4">
                         <div className="flex items-center gap-2">
-                          <Badge
-                            variant="outline"
-                            className="text-[9px] uppercase tracking-tighter"
-                          >
+                          <Badge variant="outline" className="text-meta uppercase tracking-tighter">
                             {e.provider}
                           </Badge>
                           <span className="text-meta font-bold text-foreground truncate">

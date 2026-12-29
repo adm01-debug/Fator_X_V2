@@ -171,7 +171,7 @@ export function PIIScannerPanel() {
                         <AlertTriangle className="h-3 w-3 text-nexus-amber" />
                       )}
                       <span className="font-medium">{p.name}</span>
-                      <Badge variant="outline" className="text-[9px]">
+                      <Badge variant="outline" className="text-meta">
                         {p.severity}
                       </Badge>
                       <span className="text-muted-foreground truncate">{p.matched}</span>

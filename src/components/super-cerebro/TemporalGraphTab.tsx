@@ -173,7 +173,7 @@ export function TemporalGraphTab() {
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
         <div className="text-center py-3">
           <p className="text-meta text-muted-foreground tracking-wider">Memórias</p>
-          <p className="text-xl font-bold text-nexus-purple mt-1">
+          <p className="text-title font-bold text-nexus-purple mt-1">
             {snapshot?.total_memories ?? 0}
             {(snapshot?.parcial ?? false) && (
               <span
@@ -187,11 +187,11 @@ export function TemporalGraphTab() {
         </div>
         <div className="text-center py-3">
           <p className="text-meta text-muted-foreground tracking-wider">Chunks</p>
-          <p className="text-xl font-bold text-primary mt-1">{snapshot?.total_chunks ?? 0}</p>
+          <p className="text-title font-bold text-primary mt-1">{snapshot?.total_chunks ?? 0}</p>
         </div>{' '}
         <div className="text-center py-3">
           <p className="text-meta text-muted-foreground tracking-wider">Velocidade</p>
-          <p className="text-xl font-bold text-nexus-emerald mt-1 flex items-center justify-center gap-1">
+          <p className="text-title font-bold text-nexus-emerald mt-1 flex items-center justify-center gap-1">
             <TrendingUp className="h-3.5 w-3.5" />
             {snapshot?.velocity_per_day ?? 0}
           </p>
@@ -275,7 +275,7 @@ export function TemporalGraphTab() {
                   <div className="flex-1 min-w-0">
                     <p className="text-meta text-foreground line-clamp-2">{content}</p>
                     <div className="flex items-center gap-2 mt-1">
-                      <Badge variant="outline" className="text-[9px] border-border">
+                      <Badge variant="outline" className="text-meta border-border">
                         {memType}
                       </Badge>
                       {source && <span className="text-meta text-muted-foreground">{source}</span>}

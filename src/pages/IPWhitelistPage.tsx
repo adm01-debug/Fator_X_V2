@@ -165,13 +165,13 @@ export default function IPWhitelistPage() {
           <CardHeader className="pb-2">
             <CardTitle className="text-body-sm text-muted-foreground">Entradas totais</CardTitle>
           </CardHeader>
-          <CardContent className="text-3xl font-bold">{stats.total}</CardContent>
+          <CardContent className="text-hero font-bold">{stats.total}</CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-body-sm text-muted-foreground">Ativas</CardTitle>
           </CardHeader>
-          <CardContent className="text-3xl font-bold text-nexus-emerald">
+          <CardContent className="text-hero font-bold text-nexus-emerald">
             {stats.active}
           </CardContent>
         </Card>
@@ -179,7 +179,7 @@ export default function IPWhitelistPage() {
           <CardHeader className="pb-2">
             <CardTitle className="text-body-sm text-muted-foreground">Blocos CIDR</CardTitle>
           </CardHeader>
-          <CardContent className="text-3xl font-bold">{stats.cidrs}</CardContent>
+          <CardContent className="text-hero font-bold">{stats.cidrs}</CardContent>
         </Card>
       </div>
 

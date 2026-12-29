@@ -814,7 +814,7 @@ const TraceItem = forwardRef<HTMLLIElement, TraceItemProps>(
             {trace.metadata && Object.keys(trace.metadata).length > 0 && (
               <JsonBlock label="Metadata" data={trace.metadata} highlight={highlight} />
             )}
-            <Badge variant="outline" className="text-[9px] font-mono">
+            <Badge variant="outline" className="text-meta font-mono">
               {trace.id.slice(0, 8)}
             </Badge>
           </div>

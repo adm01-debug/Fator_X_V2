@@ -112,7 +112,7 @@ export default function ForensicSnapshotsPage() {
             <Fingerprint className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold">{chainStats.total}</p>
+            <p className="text-hero font-bold">{chainStats.total}</p>
             <p className="text-meta text-muted-foreground">
               nas {chainStats.total} decisões mais recentes
             </p>
@@ -126,7 +126,7 @@ export default function ForensicSnapshotsPage() {
             <ShieldCheck className="h-4 w-4 text-nexus-green" />
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold text-nexus-green">{chainStats.valid}</p>
+            <p className="text-hero font-bold text-nexus-green">{chainStats.valid}</p>
             <p className="text-meta text-muted-foreground">hash anterior confere</p>
           </CardContent>
         </Card>
@@ -139,7 +139,7 @@ export default function ForensicSnapshotsPage() {
           </CardHeader>
           <CardContent>
             <p
-              className={`text-3xl font-bold ${chainStats.broken > 0 ? 'text-nexus-red' : 'text-muted-foreground'}`}
+              className={`text-hero font-bold ${chainStats.broken > 0 ? 'text-nexus-red' : 'text-muted-foreground'}`}
             >
               {chainStats.broken}
             </p>

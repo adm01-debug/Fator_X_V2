@@ -233,7 +233,7 @@ export default function WorkflowsPage() {
               </DialogTrigger>
               <DialogContent className="sm:max-w-[480px] rounded-xl border-border/40 shadow-nexus-sm">
                 <DialogHeader>
-                  <DialogTitle className="text-2xl font-heading font-bold">
+                  <DialogTitle className="text-title-lg font-heading font-bold">
                     Orquestrar Novo Fluxo
                   </DialogTitle>
                 </DialogHeader>

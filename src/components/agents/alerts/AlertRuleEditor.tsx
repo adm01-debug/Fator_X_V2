@@ -321,7 +321,7 @@ export function AlertRuleEditor({
                   />
                   <span>{c.label}</span>
                   {c.mock && (
-                    <Badge variant="outline" className="text-[9px] h-4">
+                    <Badge variant="outline" className="text-meta h-4">
                       simulado
                     </Badge>
                   )}

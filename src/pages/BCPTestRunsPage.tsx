@@ -161,7 +161,7 @@ export default function BCPTestRunsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Total de Testes</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-semibold">{stats.total}</p>
+            <p className="text-title-lg font-semibold">{stats.total}</p>
           </CardContent>
         </Card>
         <Card>
@@ -169,7 +169,7 @@ export default function BCPTestRunsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Aprovados</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-semibold text-primary">{stats.passed}</p>
+            <p className="text-title-lg font-semibold text-primary">{stats.passed}</p>
           </CardContent>
         </Card>
         <Card>
@@ -177,7 +177,7 @@ export default function BCPTestRunsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Falharam</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-semibold text-destructive">{stats.failed}</p>
+            <p className="text-title-lg font-semibold text-destructive">{stats.failed}</p>
           </CardContent>
         </Card>
         <Card>
@@ -185,7 +185,7 @@ export default function BCPTestRunsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Gaps Identificados</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-semibold">{stats.gaps}</p>
+            <p className="text-title-lg font-semibold">{stats.gaps}</p>
           </CardContent>
         </Card>
       </div>

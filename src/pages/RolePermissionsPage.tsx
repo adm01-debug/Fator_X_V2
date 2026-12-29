@@ -136,7 +136,7 @@ export default function RolePermissionsPage() {
       <Card className="p-5 flex items-center justify-between">
         <div>
           <p className="text-meta text-muted-foreground">Total de permissões concedidas</p>
-          <p className="text-2xl font-bold text-foreground">
+          <p className="text-title-lg font-bold text-foreground">
             {grantedCount}{' '}
             <span className="text-body-sm text-muted-foreground font-normal">
               / {allPerms.length}
@@ -180,7 +180,7 @@ export default function RolePermissionsPage() {
                       {p.category && (
                         <Badge
                           variant="outline"
-                          className={`text-[9px] shrink-0 ${CATEGORY_COLORS[p.category] ?? ''}`}
+                          className={`text-meta shrink-0 ${CATEGORY_COLORS[p.category] ?? ''}`}
                         >
                           {p.category}
                         </Badge>

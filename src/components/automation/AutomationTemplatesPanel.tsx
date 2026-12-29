@@ -52,7 +52,7 @@ export function AutomationTemplatesPanel() {
           >
             <CardContent className="p-5">
               <div className="flex items-center gap-3 mb-3">
-                <span className="text-2xl">{tpl.icon}</span>
+                <span className="text-title-lg">{tpl.icon}</span>
                 <div>
                   <p className="font-semibold text-body-sm">{tpl.name}</p>
                   <Badge className={DIFFICULTY_COLORS[tpl.difficulty] ?? ''}>

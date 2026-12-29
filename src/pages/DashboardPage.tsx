@@ -278,7 +278,7 @@ export default function DashboardPage() {
                       <TrendingUp className="h-6 w-6 text-primary" />
                     </div>
                     <div>
-                      <h2 className="text-2xl font-heading font-bold text-foreground tracking-tight">
+                      <h2 className="text-title-lg font-heading font-bold text-foreground tracking-tight">
                         Utilização da Infraestrutura
                       </h2>
                       <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest mt-1">
@@ -298,7 +298,7 @@ export default function DashboardPage() {
                       <div className="h-12 w-12 rounded-xl bg-nexus-blue/10 flex items-center justify-center">
                         <Layers className="h-6 w-6 text-nexus-blue" />
                       </div>
-                      <h2 className="text-xl font-heading font-bold text-foreground tracking-tight">
+                      <h2 className="text-title font-heading font-bold text-foreground tracking-tight">
                         Top Agentes
                       </h2>
                     </div>
@@ -322,7 +322,7 @@ export default function DashboardPage() {
                         onKeyDown={onActivateKey(() => navigate(`/builder/${agent.id}`))}
                       >
                         <div className="flex items-center gap-5">
-                          <div className="h-14 w-14 rounded-xl bg-muted/30 flex items-center justify-center text-2xl group-hover:scale-110 group-hover:rotate-6 transition-all duration-200 shadow-nexus-sm">
+                          <div className="h-14 w-14 rounded-xl bg-muted/30 flex items-center justify-center text-title-lg group-hover:scale-110 group-hover:rotate-6 transition-all duration-200 shadow-nexus-sm">
                             {agent.avatar_emoji || ''}
                           </div>
                           <div>
@@ -332,7 +332,7 @@ export default function DashboardPage() {
                             <div className="flex items-center gap-2 mt-1">
                               <Badge
                                 variant="outline"
-                                className="text-[9px] font-bold uppercase tracking-tighter border-primary/20 text-primary"
+                                className="text-meta font-bold uppercase tracking-tighter border-primary/20 text-primary"
                               >
                                 {agent.model?.split('-')[0]}
                               </Badge>
@@ -358,7 +358,7 @@ export default function DashboardPage() {
                       <div className="h-12 w-12 rounded-xl bg-nexus-emerald/10 flex items-center justify-center">
                         <Radio className="h-6 w-6 text-nexus-emerald animate-pulse" />
                       </div>
-                      <h2 className="text-xl font-heading font-bold text-foreground tracking-tight">
+                      <h2 className="text-title font-heading font-bold text-foreground tracking-tight">
                         Live Telemetria
                       </h2>
                     </div>
@@ -398,7 +398,7 @@ export default function DashboardPage() {
                               <span className="h-1 w-1 rounded-full bg-muted-foreground/30" />
                               <Badge
                                 variant="outline"
-                                className="text-[9px] font-bold uppercase tracking-tighter border-nexus-emerald/20 text-nexus-emerald"
+                                className="text-meta font-bold uppercase tracking-tighter border-nexus-emerald/20 text-nexus-emerald"
                               >
                                 Verified
                               </Badge>
@@ -423,7 +423,7 @@ export default function DashboardPage() {
                   <div className="h-12 w-12 rounded-xl bg-nexus-purple/10 flex items-center justify-center">
                     <Activity className="h-6 w-6 text-nexus-purple" />
                   </div>
-                  <h2 className="text-2xl font-heading font-bold text-foreground tracking-tight">
+                  <h2 className="text-title-lg font-heading font-bold text-foreground tracking-tight">
                     Fluxo de Eventos
                   </h2>
                 </div>
@@ -435,7 +435,7 @@ export default function DashboardPage() {
                   <div className="h-12 w-12 rounded-xl bg-nexus-cyan/10 flex items-center justify-center">
                     <Target className="h-6 w-6 text-nexus-cyan" />
                   </div>
-                  <h2 className="text-2xl font-heading font-bold text-foreground tracking-tight">
+                  <h2 className="text-title-lg font-heading font-bold text-foreground tracking-tight">
                     Análises do assistente
                   </h2>
                 </div>

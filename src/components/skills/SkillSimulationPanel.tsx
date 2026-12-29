@@ -75,7 +75,7 @@ export function SkillSimulationPanel() {
                 </p>
                 <p
                   className={cn(
-                    'mt-1 text-xl font-semibold tabular-nums',
+                    'mt-1 text-title font-semibold tabular-nums',
                     gaps === 0 ? 'text-nexus-emerald' : 'text-nexus-amber',
                   )}
                 >

@@ -216,7 +216,7 @@ export default function MCPServersPage() {
           },
         ].map((m) => (
           <Card key={m.label} className="p-4 text-center">
-            <div className={`text-2xl font-heading font-bold ${m.cls}`}>{m.value}</div>
+            <div className={`text-title-lg font-heading font-bold ${m.cls}`}>{m.value}</div>
             <div className="text-meta font-bold uppercase tracking-widest text-muted-foreground mt-1">
               {m.label}
             </div>

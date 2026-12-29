@@ -434,7 +434,7 @@ export function GuardrailsModule() {
                       </p>
                     </div>
                   </div>
-                  <Badge variant="outline" className="font-mono text-[9px] opacity-60">
+                  <Badge variant="outline" className="font-mono text-meta opacity-60">
                     ID: {mlResult.request_id?.slice(0, 8) || 'N/A'}
                   </Badge>
                 </div>
@@ -471,7 +471,7 @@ export function GuardrailsModule() {
                 <div className="flex items-center justify-between pt-3 border-t border-border/10">
                   <div className="flex items-center gap-4">
                     <div className="flex flex-col">
-                      <span className="text-[9px] font-bold uppercase text-muted-foreground tracking-widest">
+                      <span className="text-meta font-bold uppercase text-muted-foreground tracking-widest">
                         Latência
                       </span>
                       <span className="text-meta font-bold text-foreground">
@@ -479,7 +479,7 @@ export function GuardrailsModule() {
                       </span>
                     </div>
                     <div className="flex flex-col">
-                      <span className="text-[9px] font-bold uppercase text-muted-foreground tracking-widest">
+                      <span className="text-meta font-bold uppercase text-muted-foreground tracking-widest">
                         Segurança
                       </span>
                       <span className="text-meta font-bold text-foreground">
@@ -489,7 +489,7 @@ export function GuardrailsModule() {
                   </div>
                   <Badge
                     variant="outline"
-                    className="bg-primary/5 text-primary border-primary/20 text-[9px] font-bold"
+                    className="bg-primary/5 text-primary border-primary/20 text-meta font-bold"
                   >
                     LOCAL INFERENCE
                   </Badge>

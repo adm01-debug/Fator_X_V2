@@ -332,10 +332,10 @@ export function DataHubQueryBuilderTab() {
                   className="w-full text-left p-2 rounded bg-secondary/30 border border-border/20 hover:border-primary/40 transition-colors"
                 >
                   <div className="flex items-center justify-between gap-2 mb-0.5">
-                    <Badge variant="outline" className="text-[9px]">
+                    <Badge variant="outline" className="text-meta">
                       {projLabel}
                     </Badge>
-                    <span className="text-[9px] text-muted-foreground">
+                    <span className="text-meta text-muted-foreground">
                       {new Date(h.timestamp).toLocaleString('pt-BR', {
                         day: '2-digit',
                         month: '2-digit',

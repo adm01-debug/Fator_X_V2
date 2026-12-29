@@ -204,7 +204,7 @@ export function OracleComparisonPanel() {
             <GitCompare className="w-6 h-6 text-primary" />
           </div>
           <div>
-            <h3 className="text-xl font-bold text-foreground">Modo Benchmarking</h3>
+            <h3 className="text-title font-bold text-foreground">Modo Benchmarking</h3>
             <p className="text-meta text-muted-foreground max-w-lg leading-relaxed">
               Compare a eficácia e o custo de múltiplos algoritmos do conselho simultaneamente para
               o mesmo dilema.
@@ -331,7 +331,7 @@ export function OracleComparisonPanel() {
               <Card key={m.label} className="p-4 bg-secondary/20 border-border/40 text-center">
                 <div className="flex justify-center mb-1.5 opacity-60">{m.icon}</div>
                 <p className={`text-body-sm font-bold ${m.cls}`}>{m.value}</p>
-                <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest mt-0.5">
+                <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest mt-0.5">
                   {m.label}
                 </p>
               </Card>
@@ -360,23 +360,20 @@ export function OracleComparisonPanel() {
 
                   <div className="flex items-center justify-between gap-2 pb-3 border-b border-border/40">
                     <div className="flex items-center gap-2 min-w-0">
-                      <span className="text-xl">{modeInfo.icon}</span>
+                      <span className="text-title">{modeInfo.icon}</span>
                       <p className="text-meta font-bold uppercase tracking-tight truncate">
                         {modeInfo.label}
                       </p>
                     </div>
                     {run.status === 'pending' && (
-                      <Badge
-                        variant="outline"
-                        className="text-[9px] uppercase font-bold opacity-40"
-                      >
+                      <Badge variant="outline" className="text-meta uppercase font-bold opacity-40">
                         Turno 0
                       </Badge>
                     )}
                     {run.status === 'running' && (
                       <Badge
                         variant="outline"
-                        className="text-[9px] gap-1.5 bg-primary/5 text-primary border-primary/20 animate-pulse font-bold uppercase"
+                        className="text-meta gap-1.5 bg-primary/5 text-primary border-primary/20 animate-pulse font-bold uppercase"
                       >
                         <Loader2 className="h-2.5 w-2.5 animate-spin" /> Em Sessão
                       </Badge>
@@ -384,7 +381,7 @@ export function OracleComparisonPanel() {
                     {run.status === 'success' && (
                       <Badge
                         variant="outline"
-                        className="text-[9px] border-nexus-emerald/30 bg-nexus-emerald/5 text-nexus-emerald font-bold uppercase"
+                        className="text-meta border-nexus-emerald/30 bg-nexus-emerald/5 text-nexus-emerald font-bold uppercase"
                       >
                         {(run.duration_ms / 1000).toFixed(1)}s OK
                       </Badge>
@@ -392,7 +389,7 @@ export function OracleComparisonPanel() {
                     {run.status === 'failed' && (
                       <Badge
                         variant="outline"
-                        className="text-[9px] border-destructive/30 bg-destructive/5 text-destructive font-bold uppercase"
+                        className="text-meta border-destructive/30 bg-destructive/5 text-destructive font-bold uppercase"
                       >
                         ERRO
                       </Badge>
@@ -403,7 +400,7 @@ export function OracleComparisonPanel() {
                     <div className="space-y-4">
                       <div className="grid grid-cols-2 lg:grid-cols-3 gap-1">
                         <div className="text-center p-1.5 rounded-lg bg-secondary/40 border border-border/30">
-                          <p className="text-[9px] font-bold text-muted-foreground uppercase mb-0.5">
+                          <p className="text-meta font-bold text-muted-foreground uppercase mb-0.5">
                             Conf.
                           </p>
                           <p className="text-meta font-mono font-bold text-foreground">
@@ -411,7 +408,7 @@ export function OracleComparisonPanel() {
                           </p>
                         </div>
                         <div className="text-center p-1.5 rounded-lg bg-secondary/40 border border-border/30">
-                          <p className="text-[9px] font-bold text-muted-foreground uppercase mb-0.5">
+                          <p className="text-meta font-bold text-muted-foreground uppercase mb-0.5">
                             Cons.
                           </p>
                           <p className="text-meta font-mono font-bold text-foreground">
@@ -419,7 +416,7 @@ export function OracleComparisonPanel() {
                           </p>
                         </div>
                         <div className="text-center p-1.5 rounded-lg bg-secondary/40 border border-border/30">
-                          <p className="text-[9px] font-bold text-muted-foreground uppercase mb-0.5">
+                          <p className="text-meta font-bold text-muted-foreground uppercase mb-0.5">
                             Custo
                           </p>
                           <p className="text-meta font-mono font-bold text-foreground">
@@ -432,7 +429,7 @@ export function OracleComparisonPanel() {
                         "{run.result.final_response ?? 'Nenhuma resposta sintetizada.'}"
                       </div>
 
-                      <div className="flex items-center gap-1.5 text-[9px] font-bold text-muted-foreground uppercase tracking-widest ml-1">
+                      <div className="flex items-center gap-1.5 text-meta font-bold text-muted-foreground uppercase tracking-widest ml-1">
                         <Cpu className="h-3 w-3 opacity-60" />{' '}
                         {run.result.metrics?.models_used || 0} Especialistas Consultados
                       </div>
@@ -445,7 +442,7 @@ export function OracleComparisonPanel() {
                       <p className="text-meta text-destructive font-bold uppercase tracking-tight">
                         Falha Crítica
                       </p>
-                      <p className="text-[9px] text-muted-foreground mt-1 line-clamp-3">
+                      <p className="text-meta text-muted-foreground mt-1 line-clamp-3">
                         {run.error ?? 'Orquestrador Offline'}
                       </p>
                     </div>

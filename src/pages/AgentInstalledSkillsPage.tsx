@@ -649,7 +649,7 @@ function EvolutionReportCard({ report }: { report: EvolutionReport }) {
             <p className="text-meta uppercase tracking-wide text-muted-foreground">
               Traces analisados
             </p>
-            <p className="mt-1 text-xl font-semibold tabular-nums">{report.traces_analisados}</p>
+            <p className="mt-1 text-title font-semibold tabular-nums">{report.traces_analisados}</p>
             {report.parcial ? (
               <p className="mt-0.5 text-meta text-nexus-amber">amostra parcial</p>
             ) : null}
@@ -658,7 +658,7 @@ function EvolutionReportCard({ report }: { report: EvolutionReport }) {
             <p className="text-meta uppercase tracking-wide text-muted-foreground">
               Confianca media
             </p>
-            <p className="mt-1 text-xl font-semibold tabular-nums">
+            <p className="mt-1 text-title font-semibold tabular-nums">
               {formatPercent(report.avg_confidence, 0)}
             </p>
             <p className="mt-0.5 text-meta text-muted-foreground">
@@ -667,7 +667,7 @@ function EvolutionReportCard({ report }: { report: EvolutionReport }) {
           </div>
           <div className="rounded-lg border border-border/60 bg-card/40 p-3">
             <p className="text-meta tracking-wide text-muted-foreground">Skills novas</p>
-            <p className="mt-1 text-xl font-semibold tabular-nums">
+            <p className="mt-1 text-title font-semibold tabular-nums">
               {report.skills_discovered.length}
             </p>
           </div>

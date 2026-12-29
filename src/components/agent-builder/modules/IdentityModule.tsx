@@ -169,7 +169,7 @@ export function IdentityModule() {
                   aria-label={emoji}
                   onClick={() => updateAgent({ avatar_emoji: emoji })}
                   className={cn(
-                    'w-10 h-10 rounded-lg text-xl flex items-center justify-center transition-all duration-200 border',
+                    'w-10 h-10 rounded-lg text-title flex items-center justify-center transition-all duration-200 border',
                     agent.avatar_emoji === emoji
                       ? 'border-primary bg-primary/10 scale-110 shadow-[0_0_12px_hsl(var(--primary)/0.3)]'
                       : 'border-border bg-muted/30 hover:bg-muted/60 hover:scale-105',

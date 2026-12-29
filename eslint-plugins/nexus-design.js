@@ -163,8 +163,7 @@ const noHardcodedColors = {
     fixable: 'code',
     schema: [],
     messages: {
-      replace:
-        'Cor Tailwind crua "{{from}}" — substitua pelo token do design system "{{to}}".',
+      replace: 'Cor Tailwind crua "{{from}}" — substitua pelo token do design system "{{to}}".',
     },
   },
   create(context) {
@@ -333,8 +332,7 @@ const noAdhocShadows = {
     fixable: 'code',
     schema: [],
     messages: {
-      replace:
-        'Sombra Tailwind ad-hoc "{{from}}" — use o token de elevação "{{to}}".',
+      replace: 'Sombra Tailwind ad-hoc "{{from}}" — use o token de elevação "{{to}}".',
     },
   },
   create(context) {
@@ -410,9 +408,7 @@ const isActionProp = (attr) => {
 };
 
 const elementName = (node) =>
-  node?.type === 'JSXOpeningElement' && node.name.type === 'JSXIdentifier'
-    ? node.name.name
-    : null;
+  node?.type === 'JSXOpeningElement' && node.name.type === 'JSXIdentifier' ? node.name.name : null;
 
 /** @type {import('eslint').Rule.RuleModule} */
 const noDeadButton = {

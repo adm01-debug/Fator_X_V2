@@ -131,7 +131,7 @@ export default function BrowserAgentPage() {
             <div className="flex items-center gap-3">
               <ListChecks className="h-5 w-5 text-muted-foreground" />
               <div>
-                <p className="text-2xl font-bold">{totalSessions}</p>
+                <p className="text-title-lg font-bold">{totalSessions}</p>
                 <p className="text-meta text-muted-foreground">Sessões totais</p>
               </div>
             </div>
@@ -142,7 +142,7 @@ export default function BrowserAgentPage() {
             <div className="flex items-center gap-3">
               <CheckCircle2 className="h-5 w-5 text-nexus-emerald" />
               <div>
-                <p className="text-2xl font-bold">{completed}</p>
+                <p className="text-title-lg font-bold">{completed}</p>
                 <p className="text-meta text-muted-foreground">Completadas</p>
               </div>
             </div>
@@ -153,7 +153,7 @@ export default function BrowserAgentPage() {
             <div className="flex items-center gap-3">
               <Clock className="h-5 w-5 text-muted-foreground" />
               <div>
-                <p className="text-2xl font-bold">{totalSteps}</p>
+                <p className="text-title-lg font-bold">{totalSteps}</p>
                 <p className="text-meta text-muted-foreground">Steps executados</p>
               </div>
             </div>
@@ -164,7 +164,7 @@ export default function BrowserAgentPage() {
             <div className="flex items-center gap-3">
               <DollarSign className="h-5 w-5 text-muted-foreground" />
               <div>
-                <p className="text-2xl font-bold">${formatNumber(totalCostCents / 100, 2)}</p>
+                <p className="text-title-lg font-bold">${formatNumber(totalCostCents / 100, 2)}</p>
                 <p className="text-meta text-muted-foreground">Custo total</p>
               </div>
             </div>
@@ -266,7 +266,7 @@ export default function BrowserAgentPage() {
                       className="text-meta p-3 rounded-lg bg-card border shadow-nexus-sm space-y-2 animate-in slide-in-from-bottom-2"
                     >
                       <div className="flex items-center gap-2">
-                        <Badge variant="secondary" className="uppercase text-[9px] font-bold">
+                        <Badge variant="secondary" className="uppercase text-meta font-bold">
                           {s.action}
                         </Badge>
                         <span className="text-muted-foreground truncate flex-1">{s.url}</span>

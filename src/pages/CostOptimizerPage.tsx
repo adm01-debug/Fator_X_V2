@@ -269,7 +269,7 @@ export default function CostOptimizerPage() {
           <Card className="border-border/40 rounded-xl overflow-hidden bg-card/50 backdrop-blur-xl shadow-nexus-sm">
             <CardHeader className="p-8 border-b bg-muted/20 flex flex-row items-center justify-between">
               <div>
-                <CardTitle className="text-xl font-bold flex items-center gap-3">
+                <CardTitle className="text-title font-bold flex items-center gap-3">
                   <AlertCircle className="h-5 w-5 text-nexus-amber" /> Anomalias de custo
                 </CardTitle>
                 <CardDescription className="text-meta uppercase tracking-widest font-bold mt-1">
@@ -310,13 +310,13 @@ export default function CostOptimizerPage() {
                     <div key={a.id} className="p-8 flex items-start justify-between gap-6">
                       <div className="space-y-2 flex-1">
                         <div className="flex items-center gap-3">
-                          <Badge variant="secondary" className="text-[9px] font-bold h-5 uppercase">
+                          <Badge variant="secondary" className="text-meta font-bold h-5 uppercase">
                             {a.severity}
                           </Badge>
                           <h4 className="text-title-sm font-bold text-foreground">
                             {a.scope_label ?? (a.scope === 'workspace' ? 'Workspace' : a.scope)}
                           </h4>
-                          <Badge variant="outline" className="text-[9px] uppercase">
+                          <Badge variant="outline" className="text-meta uppercase">
                             {a.scope}
                           </Badge>
                         </div>
@@ -345,7 +345,7 @@ export default function CostOptimizerPage() {
 
           <Card className="border-border/40 rounded-xl overflow-hidden bg-card/50 backdrop-blur-xl shadow-nexus-sm">
             <CardHeader className="p-8 border-b bg-muted/20">
-              <CardTitle className="text-xl font-bold">Custo por agente</CardTitle>
+              <CardTitle className="text-title font-bold">Custo por agente</CardTitle>
               <CardDescription className="text-meta uppercase tracking-widest font-bold mt-1">
                 Últimos 30 dias
               </CardDescription>
@@ -449,7 +449,7 @@ function FinOpsMetricCard({
           <Icon className="h-6 w-6 text-primary" />
         </div>
       </div>
-      <p className="text-2xl font-bold tracking-tighter mb-2 truncate">
+      <p className="text-title-lg font-bold tracking-tighter mb-2 truncate">
         <span className={color}>{value}</span>
       </p>
       <p className="text-meta font-bold uppercase text-muted-foreground tracking-widest">{label}</p>

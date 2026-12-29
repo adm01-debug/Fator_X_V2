@@ -612,7 +612,7 @@ export default function ToolsPage() {
               <h4 className="text-meta font-bold uppercase tracking-widest text-primary flex items-center gap-2">
                 <Network className="h-4 w-4" /> Mesh Health
               </h4>
-              <Badge className="bg-nexus-emerald/10 text-nexus-emerald border-none text-[9px]">
+              <Badge className="bg-nexus-emerald/10 text-nexus-emerald border-none text-meta">
                 Optimal
               </Badge>
             </div>
@@ -650,10 +650,10 @@ export default function ToolsPage() {
                   key={cat.id}
                   className="bg-secondary/20 rounded-xl p-3 text-center cursor-pointer hover:border-primary/40 border border-border/10 transition-all hover:bg-secondary/40 group"
                 >
-                  <div className="text-xl mb-1 group-hover:scale-110 transition-transform">
+                  <div className="text-title mb-1 group-hover:scale-110 transition-transform">
                     {cat.icon}
                   </div>
-                  <div className="text-[9px] font-bold text-foreground uppercase tracking-tighter truncate">
+                  <div className="text-meta font-bold text-foreground uppercase tracking-tighter truncate">
                     {cat.name}
                   </div>
                 </div>
@@ -683,7 +683,7 @@ export default function ToolsPage() {
                     <span className="text-meta font-bold text-foreground truncate max-w-[100px]">
                       {ev.label}
                     </span>
-                    <span className="text-[9px] text-muted-foreground">{ev.time}</span>
+                    <span className="text-meta text-muted-foreground">{ev.time}</span>
                   </div>
                   <span className="text-meta text-muted-foreground">{ev.event}</span>
                 </div>

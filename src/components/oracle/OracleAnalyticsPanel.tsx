@@ -129,7 +129,7 @@ export function OracleAnalyticsPanel() {
             <BarChart3 className="w-6 h-6 text-primary" />
           </div>
           <div>
-            <h3 className="text-xl font-bold text-foreground">Oracle Analytics</h3>
+            <h3 className="text-title font-bold text-foreground">Oracle Analytics</h3>
             <p className="text-meta text-muted-foreground max-w-lg leading-relaxed">
               Métricas consolidadas de performance e custo acumulado do conselho de especialistas.
             </p>
@@ -184,7 +184,7 @@ export function OracleAnalyticsPanel() {
               <Card key={stat.label} className="p-4 bg-secondary/20 border-border/40 text-center">
                 <div className="flex justify-center mb-1.5 opacity-60">{stat.icon}</div>
                 <p className={`text-body-sm font-bold ${stat.cls}`}>{stat.value}</p>
-                <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest mt-0.5">
+                <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest mt-0.5">
                   {stat.label}
                 </p>
               </Card>

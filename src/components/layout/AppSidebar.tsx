@@ -362,7 +362,7 @@ export function AppSidebar() {
               >
                 Fator<span className="text-primary">X</span>
               </span>
-              <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-[0.2em] mt-1">
+              <span className="text-meta font-bold text-muted-foreground uppercase tracking-[0.2em] mt-1">
                 Inteligência Industrial
               </span>
             </div>
@@ -452,7 +452,7 @@ export function AppSidebar() {
                 </p>
                 <Badge
                   variant="outline"
-                  className="bg-primary/5 text-primary border-none text-[9px] font-bold"
+                  className="bg-primary/5 text-primary border-none text-meta font-bold"
                 >
                   {planLabel}
                 </Badge>
@@ -525,13 +525,13 @@ export function AppSidebar() {
               </div>
             )}
             <div className="flex items-center justify-between px-3 pt-1">
-              <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-[0.2em] select-none">
+              <p className="text-meta font-bold text-muted-foreground uppercase tracking-[0.2em] select-none">
                 Fator X Core v1.0
               </p>
               <button
                 type="button"
                 onClick={() => setLocale(locale === 'pt-BR' ? 'en' : 'pt-BR')}
-                className="text-[9px] font-bold text-muted-foreground hover:text-primary transition-colors uppercase tracking-widest"
+                className="text-meta font-bold text-muted-foreground hover:text-primary transition-colors uppercase tracking-widest"
                 aria-label="Alternar idioma"
               >
                 {locale === 'pt-BR' ? 'EN' : 'PT'}

@@ -294,7 +294,7 @@ function FixRow({ prompt, conflict, onPreview, onApply }: FixRowProps) {
         <div className="flex items-start gap-2 min-w-0 flex-1">
           <span
             className={cn(
-              'shrink-0 mt-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-mono font-semibold uppercase tracking-wider',
+              'shrink-0 mt-0.5 px-1.5 py-0.5 rounded-full text-meta font-mono font-semibold uppercase tracking-wider',
               'bg-nexus-amber/20 text-nexus-amber',
             )}
           >

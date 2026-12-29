@@ -266,7 +266,7 @@ function SloMetricCard({
       </CardHeader>
       <CardContent>
         <div className="flex items-baseline gap-2">
-          <span className="text-2xl font-bold tabular-nums">{value}</span>
+          <span className="text-title-lg font-bold tabular-nums">{value}</span>
           <span className={`text-meta font-medium ${statusColor[status]}`}>
             {statusLabel[status]}
           </span>
@@ -808,7 +808,7 @@ export default function SLODashboard() {
       </div>
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">
+          <h1 className="text-hero font-bold tracking-tight text-foreground">
             Metas de serviço (SLO)
             {sanitizeWindowName(windowName) && (
               <span
@@ -1640,7 +1640,7 @@ export default function SLODashboard() {
                                   {diff?.isNew && (
                                     <Badge
                                       variant="outline"
-                                      className="text-[9px] px-1 py-0 h-4 border-nexus-amber/40 text-nexus-amber shrink-0"
+                                      className="text-meta px-1 py-0 h-4 border-nexus-amber/40 text-nexus-amber shrink-0"
                                     >
                                       novo
                                     </Badge>
@@ -1839,7 +1839,7 @@ export default function SLODashboard() {
                         <p className="text-meta uppercase text-muted-foreground tracking-wide">
                           Traces analisados
                         </p>
-                        <p className="text-2xl font-bold tabular-nums mt-1">
+                        <p className="text-title-lg font-bold tabular-nums mt-1">
                           {formatNumber(summary.total_traces)}
                         </p>
                         <p className="text-meta text-muted-foreground mt-0.5">
@@ -1851,7 +1851,7 @@ export default function SLODashboard() {
                           Cobertura temporal
                         </p>
                         <p
-                          className={`text-2xl font-bold tabular-nums mt-1 ${statusColor[coverageStatus]}`}
+                          className={`text-title-lg font-bold tabular-nums mt-1 ${statusColor[coverageStatus]}`}
                         >
                           {formatPercent(coveragePct, 1, 'cem')}
                         </p>
@@ -1863,7 +1863,9 @@ export default function SLODashboard() {
                         <p className="text-meta uppercase text-muted-foreground tracking-wide">
                           Lacunas
                         </p>
-                        <p className="text-2xl font-bold tabular-nums mt-1">{missingBuckets}</p>
+                        <p className="text-title-lg font-bold tabular-nums mt-1">
+                          {missingBuckets}
+                        </p>
                         <p className="text-meta text-muted-foreground mt-0.5">
                           {missingBuckets === 0
                             ? 'sem horas vazias'
@@ -1874,7 +1876,9 @@ export default function SLODashboard() {
                         <p className="text-meta uppercase text-muted-foreground tracking-wide">
                           Confiança
                         </p>
-                        <p className={`text-2xl font-bold mt-1 ${statusColor[coverageStatus]}`}>
+                        <p
+                          className={`text-title-lg font-bold mt-1 ${statusColor[coverageStatus]}`}
+                        >
                           {coverageStatus === 'healthy'
                             ? 'Alta'
                             : coverageStatus === 'warning'
@@ -2270,7 +2274,7 @@ export default function SLODashboard() {
                             {row.label}
                           </p>
                           <div className="flex items-baseline justify-between gap-2 mt-1">
-                            <p className="text-xl font-bold tabular-nums">{row.value}</p>
+                            <p className="text-title font-bold tabular-nums">{row.value}</p>
                             {row.trend && (
                               <span
                                 className={`text-meta font-mono font-semibold tabular-nums ${row.trend.className}`}

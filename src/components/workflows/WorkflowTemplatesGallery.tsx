@@ -95,12 +95,12 @@ export function WorkflowTemplatesGallery() {
                 >
                   <div className="flex items-start justify-between gap-2 mb-2">
                     <div className="flex items-center gap-2 min-w-0 flex-1">
-                      <span className="text-2xl">{tpl.emoji}</span>
+                      <span className="text-title-lg">{tpl.emoji}</span>
                       <div className="min-w-0">
                         <p className="text-body-sm font-semibold truncate">{tpl.name}</p>
                         <Badge
                           variant="outline"
-                          className="text-[9px] mt-0.5"
+                          className="text-meta mt-0.5"
                           style={{ borderColor: catCfg?.color + '80', color: catCfg?.color }}
                         >
                           {catCfg?.label ?? tpl.category}

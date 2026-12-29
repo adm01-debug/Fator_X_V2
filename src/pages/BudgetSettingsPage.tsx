@@ -136,7 +136,7 @@ export default function BudgetSettingsPage() {
             </CardHeader>
             <CardContent className="space-y-2">
               <div className="flex items-baseline justify-between">
-                <span className={`text-2xl font-bold ${monthlyColor}`}>
+                <span className={`text-title-lg font-bold ${monthlyColor}`}>
                   ${Number(status.monthly_spend ?? 0).toFixed(2)}
                 </span>
                 <span className="text-body-sm text-muted-foreground">
@@ -155,7 +155,7 @@ export default function BudgetSettingsPage() {
             </CardHeader>
             <CardContent className="space-y-2">
               <div className="flex items-baseline justify-between">
-                <span className={`text-2xl font-bold ${dailyColor}`}>
+                <span className={`text-title-lg font-bold ${dailyColor}`}>
                   ${Number(status.daily_spend ?? 0).toFixed(2)}
                 </span>
                 <span className="text-body-sm text-muted-foreground">

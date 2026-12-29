@@ -396,7 +396,7 @@ function PromptSectionUsageImpl({ prompt, onJumpToSection }: Props) {
             Uso por seção
             {isPending && (
               <span
-                className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground/70"
+                className="text-meta font-mono uppercase tracking-wider text-muted-foreground/70"
                 title="Recalculando após pausa na digitação"
               >
                 · atualizando…
@@ -473,7 +473,7 @@ function PromptSectionUsageImpl({ prompt, onJumpToSection }: Props) {
                     </span>
                     {isTop && (
                       <span
-                        className="inline-flex items-center gap-1 text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded-full border border-destructive/30 bg-destructive/10 text-destructive shrink-0"
+                        className="inline-flex items-center gap-1 text-meta font-mono uppercase tracking-wider px-1.5 py-0.5 rounded-full border border-destructive/30 bg-destructive/10 text-destructive shrink-0"
                         title="Seção que mais consome caracteres do limite"
                       >
                         <Flame className="h-2.5 w-2.5" /> Maior
@@ -515,7 +515,7 @@ function PromptSectionUsageImpl({ prompt, onJumpToSection }: Props) {
                   </div>
                 )}
                 {!isMissing && (
-                  <div className="text-[9px] font-mono text-muted-foreground/70">
+                  <div className="text-meta font-mono text-muted-foreground/70">
                     {formatPercent(r.pctOfLimit, 1, 'cem')} do limite
                   </div>
                 )}
@@ -532,7 +532,7 @@ function PromptSectionUsageImpl({ prompt, onJumpToSection }: Props) {
             <p className="text-meta font-heading font-semibold text-foreground">
               Reduções recomendadas
             </p>
-            <span className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground/70">
+            <span className="text-meta font-mono uppercase tracking-wider text-muted-foreground/70">
               top {suggestions.length}
             </span>
           </div>

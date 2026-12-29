@@ -30,7 +30,7 @@ export function ReadinessBadge() {
           <div className="flex items-center justify-between">
             <div>
               <div className="text-meta text-muted-foreground">Score de Prontidão</div>
-              <div className={`text-2xl font-bold ${colors.text}`}>{result.score}/10</div>
+              <div className={`text-title-lg font-bold ${colors.text}`}>{result.score}/10</div>
             </div>
             <div
               className={`px-2 py-0.5 rounded-full text-meta font-bold ${colors.text} ${colors.border} border`}

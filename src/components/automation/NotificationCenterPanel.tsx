@@ -139,7 +139,7 @@ export function NotificationCenterPanel() {
           ].map((s, i) => (
             <Card key={i} className="bg-card border-border">
               <CardContent className="p-4 text-center">
-                <p className="text-2xl font-bold" style={{ color: s.color }}>
+                <p className="text-title-lg font-bold" style={{ color: s.color }}>
                   {s.value}
                 </p>
                 <p className="text-meta text-muted-foreground">{s.label}</p>

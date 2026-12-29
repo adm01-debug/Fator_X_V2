@@ -168,7 +168,7 @@ export default function DataHubPage() {
             <ArrowRight className="h-4 w-4 rotate-180" /> Voltar ao Hub
           </Button>
           <div className="h-4 w-px bg-border/40 mx-2" />
-          <h2 className="text-xl font-heading font-bold text-foreground">Explorador de Dados</h2>
+          <h2 className="text-title font-heading font-bold text-foreground">Explorador de Dados</h2>
         </div>
         <DataBrowser entityId={browsingEntity} onClose={() => setBrowsingEntity(null)} />
       </div>
@@ -249,7 +249,7 @@ export default function DataHubPage() {
               <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
                 {stat.label}
               </p>
-              <p className="text-2xl font-bold text-foreground">{stat.value}</p>
+              <p className="text-title-lg font-bold text-foreground">{stat.value}</p>
             </div>
           </div>
         ))}

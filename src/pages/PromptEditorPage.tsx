@@ -367,13 +367,13 @@ export default function PromptEditorPage() {
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="p-3 rounded-xl bg-secondary/20 border border-border/10">
-                    <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-tighter">
+                    <p className="text-meta font-bold text-muted-foreground uppercase tracking-tighter">
                       System Tokens
                     </p>
                     <p className="text-title-sm font-bold">{Math.round(content.length / 4)}</p>
                   </div>
                   <div className="p-3 rounded-xl bg-secondary/20 border border-border/10">
-                    <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-tighter">
+                    <p className="text-meta font-bold text-muted-foreground uppercase tracking-tighter">
                       Density Score
                     </p>
                     <p className="text-title-sm font-bold">0.84</p>
@@ -480,7 +480,7 @@ export default function PromptEditorPage() {
                             <div className="flex items-center gap-2">
                               <span className="text-body-sm font-bold font-mono">v{v.version}</span>
                               {v.is_active && (
-                                <Badge className="bg-nexus-emerald/10 text-nexus-emerald border-nexus-emerald/20 text-[9px] uppercase font-bold">
+                                <Badge className="bg-nexus-emerald/10 text-nexus-emerald border-nexus-emerald/20 text-meta uppercase font-bold">
                                   Live
                                 </Badge>
                               )}
@@ -554,7 +554,7 @@ export default function PromptEditorPage() {
                     </Button>
                   </div>
 
-                  <div className="flex-1 p-6 rounded-xl bg-secondary/20 border border-border/10 font-mono text-[13px] leading-relaxed overflow-auto max-h-[500px] scrollbar-thin">
+                  <div className="flex-1 p-6 rounded-xl bg-secondary/20 border border-border/10 font-mono text-body-sm leading-relaxed overflow-auto max-h-[500px] scrollbar-thin">
                     {(() => {
                       const diffs = diffLines(
                         activeVersion?.content || '',
@@ -624,7 +624,7 @@ export default function PromptEditorPage() {
             <Card className="p-8 rounded-xl bg-gradient-to-br from-nexus-emerald/10 to-transparent border-nexus-emerald/20 text-center space-y-4">
               <ShieldCheck className="h-10 w-10 text-nexus-emerald mx-auto" />
               <div>
-                <h3 className="text-2xl font-bold text-foreground">{scorePercent}%</h3>
+                <h3 className="text-title-lg font-bold text-foreground">{scorePercent}%</h3>
                 <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest">
                   Nota de qualidade
                 </p>

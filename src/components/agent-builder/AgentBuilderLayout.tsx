@@ -230,7 +230,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
               <FileClock className="h-4 w-4" />
               <span className="hidden xl:inline">Drafts</span>
               {draftsCount > 0 && (
-                <Badge className="h-4 min-w-[16px] px-1 bg-primary/20 text-primary border-none text-[9px] font-bold">
+                <Badge className="h-4 min-w-[16px] px-1 bg-primary/20 text-primary border-none text-meta font-bold">
                   {draftsCount}
                 </Badge>
               )}
@@ -246,7 +246,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
               >
                 <History className="h-4 w-4" />
                 <span className="hidden xl:inline">Versões</span>
-                <Badge className="h-4 min-w-[16px] px-1 bg-muted text-muted-foreground border-none text-[9px] font-bold">
+                <Badge className="h-4 min-w-[16px] px-1 bg-muted text-muted-foreground border-none text-meta font-bold">
                   {versions.length}
                 </Badge>
               </Button>

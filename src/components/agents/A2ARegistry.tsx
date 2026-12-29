@@ -68,7 +68,7 @@ export function A2ARegistry() {
       {erroConsulta && <QueryErrorState error={erroConsulta} onRetry={recarregar} />}
       <div className="flex items-center justify-between">
         <div className="space-y-1">
-          <h2 className="text-2xl font-bold flex items-center gap-2">
+          <h2 className="text-title-lg font-bold flex items-center gap-2">
             <Globe className="h-6 w-6 text-primary" />
             Registro Global A2A
           </h2>
@@ -168,7 +168,7 @@ export function A2ARegistry() {
               </div>
 
               <div className="pt-2">
-                <p className="text-[9px] font-mono text-muted-foreground truncate opacity-50">
+                <p className="text-meta font-mono text-muted-foreground truncate opacity-50">
                   {card.url}
                 </p>
               </div>

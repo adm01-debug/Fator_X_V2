@@ -205,25 +205,25 @@ export default function FreezeWindowsPage() {
           <CardHeader className="pb-2">
             <CardTitle className="text-body-sm text-muted-foreground">Total</CardTitle>
           </CardHeader>
-          <CardContent className="text-3xl font-bold">{stats.total}</CardContent>
+          <CardContent className="text-hero font-bold">{stats.total}</CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-body-sm text-muted-foreground">Ativas</CardTitle>
           </CardHeader>
-          <CardContent className="text-3xl font-bold text-nexus-amber">{stats.active}</CardContent>
+          <CardContent className="text-hero font-bold text-nexus-amber">{stats.active}</CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-body-sm text-muted-foreground">Agendadas</CardTitle>
           </CardHeader>
-          <CardContent className="text-3xl font-bold text-primary">{stats.scheduled}</CardContent>
+          <CardContent className="text-hero font-bold text-primary">{stats.scheduled}</CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-body-sm text-muted-foreground">Expiradas</CardTitle>
           </CardHeader>
-          <CardContent className="text-3xl font-bold text-muted-foreground">
+          <CardContent className="text-hero font-bold text-muted-foreground">
             {stats.expired}
           </CardContent>
         </Card>

@@ -381,20 +381,22 @@ export function SearchTab() {
           <div className="space-y-4 animate-in fade-in slide-in-from-top-4 duration-200">
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
               <div className="bg-background/40 backdrop-blur-sm rounded-xl p-3 text-center border border-border/20 shadow-nexus-sm">
-                <p className="text-xl font-bold text-primary">{tieredResults.l0Results}</p>
-                <p className="text-[9px] text-muted-foreground uppercase tracking-widest font-bold">
+                <p className="text-title font-bold text-primary">{tieredResults.l0Results}</p>
+                <p className="text-meta text-muted-foreground uppercase tracking-widest font-bold">
                   L0 Matches
                 </p>
               </div>
               <div className="bg-background/40 backdrop-blur-sm rounded-xl p-3 text-center border border-border/20 shadow-nexus-sm">
-                <p className="text-xl font-bold text-nexus-amber">{tieredResults.l1Results}</p>
-                <p className="text-[9px] text-muted-foreground uppercase tracking-widest font-bold">
+                <p className="text-title font-bold text-nexus-amber">{tieredResults.l1Results}</p>
+                <p className="text-meta text-muted-foreground uppercase tracking-widest font-bold">
                   L1 Filtered
                 </p>
               </div>
               <div className="bg-nexus-emerald/5 backdrop-blur-sm rounded-xl p-3 text-center border border-nexus-emerald/20 shadow-nexus-sm ring-1 ring-nexus-emerald/10">
-                <p className="text-xl font-bold text-nexus-emerald">{tieredResults.tokensSaved}</p>
-                <p className="text-[9px] text-muted-foreground uppercase tracking-widest font-bold">
+                <p className="text-title font-bold text-nexus-emerald">
+                  {tieredResults.tokensSaved}
+                </p>
+                <p className="text-meta text-muted-foreground uppercase tracking-widest font-bold">
                   Tokens economizados
                 </p>
               </div>
@@ -412,7 +414,7 @@ export function SearchTab() {
                   >
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
-                        <Badge variant="secondary" className="text-[9px] font-bold">
+                        <Badge variant="secondary" className="text-meta font-bold">
                           RANK #{idx + 1}
                         </Badge>
                         <span className="text-meta text-muted-foreground font-mono bg-secondary/50 px-1.5 py-0.5 rounded">
@@ -425,7 +427,7 @@ export function SearchTab() {
                     </div>
                     <div className="space-y-3">
                       <div className="bg-secondary/20 p-2 rounded-lg border border-border/10">
-                        <p className="text-[9px] font-bold uppercase text-primary/60 mb-1">
+                        <p className="text-meta font-bold uppercase text-primary/60 mb-1">
                           L0 Abstract (Relevance)
                         </p>
                         <p className="text-meta text-foreground italic leading-relaxed">
@@ -433,7 +435,7 @@ export function SearchTab() {
                         </p>
                       </div>
                       <div>
-                        <p className="text-[9px] font-bold uppercase text-nexus-emerald/60 mb-1">
+                        <p className="text-meta font-bold uppercase text-nexus-emerald/60 mb-1">
                           L2 Full Content (Context)
                         </p>
                         <p className="text-meta text-muted-foreground line-clamp-4 leading-relaxed">

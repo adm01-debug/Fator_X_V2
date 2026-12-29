@@ -125,7 +125,7 @@ function Tile({ label, value, hint, tone = 'default' }: TileProps) {
   return (
     <div className="rounded-lg border border-border/60 bg-card/40 p-3">
       <p className="text-meta uppercase tracking-wide text-muted-foreground">{label}</p>
-      <p className={cn('mt-1 text-xl font-semibold tabular-nums', TONE[tone])}>{value}</p>
+      <p className={cn('mt-1 text-title font-semibold tabular-nums', TONE[tone])}>{value}</p>
       {hint ? <p className="mt-0.5 text-meta text-muted-foreground">{hint}</p> : null}
     </div>
   );

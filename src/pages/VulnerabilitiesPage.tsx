@@ -130,19 +130,19 @@ export default function VulnerabilitiesPage() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card>
           <CardContent className="pt-6">
-            <div className="text-2xl font-bold">{stats.totalOpen}</div>
+            <div className="text-title-lg font-bold">{stats.totalOpen}</div>
             <div className="text-meta text-muted-foreground mt-1">Total em aberto</div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-6">
-            <div className="text-2xl font-bold text-destructive">{stats.critical}</div>
+            <div className="text-title-lg font-bold text-destructive">{stats.critical}</div>
             <div className="text-meta text-muted-foreground mt-1">Critical (SLA: 24h)</div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-6">
-            <div className="text-2xl font-bold">{stats.mttrHours}h</div>
+            <div className="text-title-lg font-bold">{stats.mttrHours}h</div>
             <div className="text-meta text-muted-foreground mt-1">MTTR médio (corrigidas)</div>
           </CardContent>
         </Card>

@@ -44,7 +44,7 @@ export function BacklinksList({ targetType, targetId }: Props) {
             <div className="flex items-center gap-2 text-meta font-medium">
               <Icon className="h-3 w-3 text-primary" />
               <span className="truncate">{bl.source_title}</span>
-              <span className="ml-auto text-[9px] uppercase text-muted-foreground">
+              <span className="ml-auto text-meta uppercase text-muted-foreground">
                 {bl.link_kind}
               </span>
             </div>

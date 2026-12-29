@@ -82,7 +82,7 @@ export function DeploymentWizard({
             <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
               <Rocket className="h-5 w-5 text-primary" />
             </div>
-            <DialogTitle className="text-2xl font-bold font-heading">
+            <DialogTitle className="text-title-lg font-bold font-heading">
               Pipeline de Implantação
             </DialogTitle>
           </div>

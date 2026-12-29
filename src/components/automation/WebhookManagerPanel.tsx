@@ -159,7 +159,7 @@ export function WebhookManagerPanel() {
         ].map((s, i) => (
           <Card key={i} className="bg-card border-border">
             <CardContent className="p-4 text-center">
-              <p className="text-2xl font-bold" style={{ color: s.color }}>
+              <p className="text-title-lg font-bold" style={{ color: s.color }}>
                 {s.value}
               </p>
               <p className="text-meta text-muted-foreground">{s.label}</p>
@@ -263,7 +263,7 @@ export function WebhookManagerPanel() {
       <Dialog open={testDialogOpen} onOpenChange={setTestDialogOpen}>
         <DialogContent className="sm:max-w-[500px] rounded-xl border-border/40 p-8 shadow-nexus-sm">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-heading font-bold flex items-center gap-2">
+            <DialogTitle className="text-title-lg font-heading font-bold flex items-center gap-2">
               <PlayCircle className="h-6 w-6 text-primary" />
               Testar Webhook
             </DialogTitle>
@@ -329,7 +329,7 @@ export function WebhookManagerPanel() {
       <Dialog open={historyOpen} onOpenChange={setHistoryOpen}>
         <DialogContent className="sm:max-w-[720px] rounded-xl border-border/40 p-8 shadow-nexus-sm">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-heading font-bold flex items-center gap-2">
+            <DialogTitle className="text-title-lg font-heading font-bold flex items-center gap-2">
               <History className="h-6 w-6 text-primary" />
               Histórico & Replay
             </DialogTitle>

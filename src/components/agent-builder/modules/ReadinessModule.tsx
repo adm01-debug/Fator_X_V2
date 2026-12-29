@@ -43,7 +43,7 @@ export function ReadinessModule() {
       <div className="flex flex-col md:flex-row gap-6 items-center">
         <div className="flex flex-col items-center justify-center p-8 rounded-xl border border-border bg-card min-w-[200px]">
           <span
-            className="text-6xl font-bold"
+            className="text-hero-lg font-bold"
             style={{ color: MATURITY_COLORS[readiness.maturity_level] }}
           >
             {readiness.total}
