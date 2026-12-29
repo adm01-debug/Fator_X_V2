@@ -90,4 +90,12 @@ describe('reflectAndEvolve grava o que aprende', () => {
     await reflectAndEvolve('agent-1', 24);
     expect(upserts).toHaveLength(0);
   });
+
+  it('nao anuncia como novas as skills que ja existiam', async () => {
+    skillbook = [{ agent_id: 'agent-1', skill_name: 'avoid-rate_limit', confidence: 0.6 }];
+    const { reflectAndEvolve } = await import('@/services/agentEvolutionService');
+    const report = await reflectAndEvolve('agent-1', 24);
+    expect(report.total_skills).toBe(1);
+    expect(report.skills_discovered).toEqual([]);
+  });
 });

@@ -59,6 +59,8 @@ import {
   deleteToolIntegration,
 } from '@/services/toolsService';
 import { getWorkspaceId } from '@/lib/agentService';
+import { listRecentWhatsAppEvents } from '@/services/whatsappWebhookService';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 import { toast } from 'sonner';
 import { MCPServerManager } from '@/components/integrations/MCPServerManager';
@@ -78,7 +80,6 @@ const builtInTools = [
     desc: 'Busca na web em tempo real com filtragem de conteúdo',
     color: 'text-nexus-blue',
     bg: 'bg-nexus-blue/10',
-    latency: '142ms',
   },
   {
     name: 'Knowledge Search',
@@ -87,7 +88,6 @@ const builtInTools = [
     desc: 'Busca semântica avançada em bases vetoriais',
     color: 'text-nexus-purple',
     bg: 'bg-nexus-purple/10',
-    latency: '24ms',
   },
   {
     name: 'SQL Query',
@@ -96,7 +96,6 @@ const builtInTools = [
     desc: 'Consultas otimizadas com guardrails de segurança',
     color: 'text-nexus-emerald',
     bg: 'bg-nexus-emerald/10',
-    latency: '8ms',
   },
   {
     name: 'Email Service',
@@ -105,7 +104,6 @@ const builtInTools = [
     desc: 'Envio transacional com templates dinâmicos',
     color: 'text-nexus-amber',
     bg: 'bg-nexus-amber/10',
-    latency: '85ms',
   },
   {
     name: 'Code Sandbox',
@@ -114,7 +112,6 @@ const builtInTools = [
     desc: 'Execução isolada de Python e Node.js em containers',
     color: 'text-nexus-cyan',
     bg: 'bg-nexus-cyan/10',
-    latency: '310ms',
   },
   {
     name: 'Neural Webhook',
@@ -123,7 +120,6 @@ const builtInTools = [
     desc: 'Requisições HTTP adaptativas com retry exponencial',
     color: 'text-nexus-orange',
     bg: 'bg-nexus-orange/10',
-    latency: '62ms',
   },
 ];
 
@@ -134,11 +130,56 @@ const iconMap: Record<string, React.ElementType> = {
   custom: Wrench,
 };
 
+const ROTEAMENTO_LABEL: Record<string, string> = {
+  pending: 'Pendente',
+  routed: 'Roteado',
+  no_route: 'Sem rota',
+  failed: 'Falhou',
+  invalid_signature: 'Assinatura inválida',
+  duplicate: 'Duplicado',
+};
+
+/** Eventos reais do webhook do WhatsApp: é a única fonte de eventos de ferramenta gravada hoje. */
+function UltimosEventosWhatsApp() {
+  const {
+    data: events = [],
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: ['whatsapp_live_events', 'tools_recent'],
+    queryFn: () => listRecentWhatsAppEvents(5),
+  });
+
+  if (isLoading) return <p className="text-meta text-muted-foreground">Carregando...</p>;
+  if (error) return <QueryErrorState error={error} onRetry={refetch} variant="inline" />;
+  if (events.length === 0) {
+    return <p className="text-meta text-muted-foreground">Nenhum evento recebido.</p>;
+  }
+
+  return (
+    <div className="space-y-3">
+      {events.map((ev) => (
+        <div key={ev.id} className="flex flex-col border-l-2 border-primary/20 pl-3 py-0.5">
+          <div className="flex justify-between items-center gap-2">
+            <span className="text-meta font-bold text-foreground truncate">{ev.event_type}</span>
+            <span className="text-[9px] text-muted-foreground shrink-0">
+              {new Date(ev.received_at).toLocaleString('pt-BR')}
+            </span>
+          </div>
+          <span className="text-meta text-muted-foreground">
+            {ROTEAMENTO_LABEL[ev.routing_status] ?? ev.routing_status}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function ToolsPage() {
   const [search, setSearch] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
-  const [sortByLatency, setSortByLatency] = useState(false);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [newToolOpen, setNewToolOpen] = useState(false);
@@ -148,7 +189,12 @@ export default function ToolsPage() {
   const [saving, setSaving] = useState(false);
 
   // Tool integrations from DB
-  const { data: toolIntegrations = [], isLoading } = useQuery({
+  const {
+    data: toolIntegrations = [],
+    isLoading,
+    error: integrationsError,
+    refetch: refetchIntegrations,
+  } = useQuery({
     queryKey: ['tool_integrations'],
     queryFn: listToolIntegrations,
   });
@@ -211,17 +257,10 @@ export default function ToolsPage() {
       is_enabled: t.is_enabled ?? true,
       color: 'text-primary',
       bg: 'bg-primary/10',
-      latency: '---',
     })),
   ];
 
   const allCategories = Array.from(new Set(allItems.map((t) => t.category))).sort();
-
-  const latencyOf = (label?: string) => {
-    if (!label) return Number.POSITIVE_INFINITY;
-    const n = Number.parseFloat(label);
-    return Number.isFinite(n) ? n : Number.POSITIVE_INFINITY;
-  };
 
   const filtered = allItems
     .filter(
@@ -229,8 +268,7 @@ export default function ToolsPage() {
         t.name.toLowerCase().includes(search.toLowerCase()) ||
         t.category.toLowerCase().includes(search.toLowerCase()),
     )
-    .filter((t) => (categoryFilter ? t.category === categoryFilter : true))
-    .sort((a, b) => (sortByLatency ? latencyOf(a.latency) - latencyOf(b.latency) : 0));
+    .filter((t) => (categoryFilter ? t.category === categoryFilter : true));
 
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1600px] mx-auto animate-in fade-in duration-500">
@@ -388,17 +426,17 @@ export default function ToolsPage() {
                   ))}
                 </DropdownMenuContent>
               </DropdownMenu>
-              <Button
-                variant={sortByLatency ? 'default' : 'outline'}
-                size="sm"
-                onClick={() => setSortByLatency((v) => !v)}
-                className="text-meta gap-1.5 border-border/40"
-                aria-pressed={sortByLatency}
-              >
-                <Activity className="h-3.5 w-3.5" /> Performance
-              </Button>
             </div>
           </div>
+
+          {integrationsError && (
+            <QueryErrorState
+              error={integrationsError}
+              onRetry={() => void refetchIntegrations()}
+              title="Não foi possível carregar as integrações do workspace"
+              variant="inline"
+            />
+          )}
 
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-40 gap-4">
@@ -412,6 +450,10 @@ export default function ToolsPage() {
                 Sincronizando mesh de ferramentas...
               </p>
             </div>
+          ) : filtered.length === 0 ? (
+            <p role="status" className="py-20 text-center text-body-sm text-muted-foreground">
+              Nenhuma ferramenta encontrada com esse filtro.
+            </p>
           ) : viewMode === 'grid' ? (
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {filtered.map((tool) => (
@@ -455,13 +497,7 @@ export default function ToolsPage() {
                       {tool.desc}
                     </p>
 
-                    <div className="flex items-center justify-between pt-4 border-t border-border/20">
-                      <div className="flex items-center gap-1.5">
-                        <Activity className="h-3 w-3 text-muted-foreground" />
-                        <span className="text-meta font-mono text-muted-foreground">
-                          {tool.latency}
-                        </span>
-                      </div>
+                    <div className="flex items-center justify-end pt-4 border-t border-border/20">
                       <div className="flex items-center gap-1">
                         <div className="h-1 w-1 rounded-full bg-nexus-emerald" />
                         <span className="text-meta text-nexus-emerald uppercase font-bold">
@@ -512,9 +548,6 @@ export default function ToolsPage() {
                       Protocolo / Tipo
                     </th>
                     <th className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">
-                      Latência
-                    </th>
-                    <th className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">
                       Status
                     </th>
                     <th className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest text-right">
@@ -544,11 +577,6 @@ export default function ToolsPage() {
                         <Badge variant="outline" className="text-meta font-mono border-border/40">
                           {tool.category}
                         </Badge>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className="text-meta font-mono text-muted-foreground">
-                          {tool.latency}
-                        </span>
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-2">
@@ -643,25 +671,9 @@ export default function ToolsPage() {
 
           <div className="nexus-card p-5 space-y-4 bg-gradient-to-br from-secondary/50 to-background border-border/40">
             <h4 className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
-              Últimos Eventos
+              Últimos Eventos do WhatsApp
             </h4>
-            <div className="space-y-3">
-              {[
-                { label: 'WhatsApp_Webhook', event: 'Message Received', time: '2m ago' },
-                { label: 'Web_Search', event: 'Search Executed', time: '14m ago' },
-                { label: 'Email_Service', event: 'Quota Threshold', time: '1h ago' },
-              ].map((ev, i) => (
-                <div key={i} className="flex flex-col border-l-2 border-primary/20 pl-3 py-0.5">
-                  <div className="flex justify-between items-center">
-                    <span className="text-meta font-bold text-foreground truncate max-w-[100px]">
-                      {ev.label}
-                    </span>
-                    <span className="text-[9px] text-muted-foreground">{ev.time}</span>
-                  </div>
-                  <span className="text-meta text-muted-foreground">{ev.event}</span>
-                </div>
-              ))}
-            </div>
+            <UltimosEventosWhatsApp />
           </div>
         </div>
       </div>

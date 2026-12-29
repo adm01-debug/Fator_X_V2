@@ -19,8 +19,20 @@ import {
 } from '@/components/ui/select';
 import { Search, Package, Download, Star, CheckCircle2, Shield, Plus } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { listSkills, type AgentSkillDefinition } from '@/services/skillsRegistryService';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+  installSkill,
+  listSkills,
+  type AgentSkillDefinition,
+} from '@/services/skillsRegistryService';
+import { useAgents } from '@/hooks/use-data';
 import { toast } from 'sonner';
 import { ProgressiveSkillLoaderPanel } from '@/components/skills/ProgressiveSkillLoaderPanel';
 import { SkillAttributionBadge } from '@/components/skills/SkillAttributionBadge';
@@ -190,6 +202,62 @@ export default function SkillsMarketplacePage() {
   );
 }
 
+function InstallSkillMenu({ skill }: { skill: AgentSkillDefinition }) {
+  const queryClient = useQueryClient();
+  const { data: agents, isLoading, isError } = useAgents();
+
+  const install = async (agentId: string, agentName: string) => {
+    try {
+      const inserted = await installSkill(agentId, skill.id);
+      if (inserted) toast.success(`"${skill.name}" instalada em ${agentName}`);
+      else toast.info(`"${skill.name}" já estava instalada em ${agentName}`);
+      await Promise.all(
+        [
+          ['installed_skills', agentId],
+          ['agent_installed_skills', agentId],
+          ['skills_marketplace'],
+        ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+      );
+    } catch (err) {
+      toast.error('Erro ao instalar skill', {
+        description: (err as { message?: string })?.message,
+      });
+    }
+  };
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button size="sm" variant="outline" className="h-7 text-meta gap-1">
+          <CheckCircle2 className="h-3 w-3" /> Instalar
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="max-h-64 overflow-y-auto">
+        <DropdownMenuLabel className="text-meta">Instalar em qual agente?</DropdownMenuLabel>
+        {!agents?.length ? (
+          <DropdownMenuItem disabled className="text-meta">
+            {isLoading
+              ? 'Carregando agentes…'
+              : isError
+                ? 'Não foi possível carregar os agentes'
+                : 'Nenhum agente criado'}
+          </DropdownMenuItem>
+        ) : (
+          agents.map((agent) => (
+            <DropdownMenuItem
+              key={agent.id}
+              className="text-meta cursor-pointer"
+              onSelect={() => void install(agent.id, agent.name)}
+            >
+              {agent.name}
+            </DropdownMenuItem>
+          ))
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 function SkillCard({ skill }: { skill: AgentSkillDefinition }) {
   const colorClass = CATEGORY_COLORS[skill.category] || 'bg-muted text-muted-foreground';
 
@@ -224,14 +292,7 @@ function SkillCard({ skill }: { skill: AgentSkillDefinition }) {
             <Star className="h-3 w-3" /> {skill.rating.toFixed(1)}
           </span>
         </div>
-        <Button
-          size="sm"
-          variant="outline"
-          className="h-7 text-meta gap-1"
-          onClick={() => toast.info(`Selecione um agente para instalar "${skill.name}"`)}
-        >
-          <CheckCircle2 className="h-3 w-3" /> Instalar
-        </Button>
+        <InstallSkillMenu skill={skill} />
       </div>
 
       {skill.tags && skill.tags.length > 0 && (

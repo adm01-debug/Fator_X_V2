@@ -10,35 +10,7 @@ const estadoTraces = {
 };
 
 vi.mock('@/integrations/supabase/externalClient', () => {
-  const builder = () => {
-    const b: Record<string, unknown> = {};
-    const self = () => b;
-    const result = () => ({ data: estadoTraces.rows, error: null, count: estadoTraces.count });
-    b.select = (cols: string) => {
-      estadoTraces.selects.push(cols);
-      return b;
-    };
-    b.eq = self;
-    b.order = self;
-    b.range = (from: number, to: number) => {
-      estadoTraces.ranges.push([from, to]);
-      return Promise.resolve(result());
-    };
-    b.then = (resolve: (value: unknown) => unknown) => resolve(result());
-    return b;
-  };
-  return { supabaseExternal: { from: () => builder() } };
-});
-
-const estadoDb = {
-  workflows: [] as unknown[],
-  runsPaginas: [] as unknown[][],
-  runsRanges: [] as Array<[number, number]>,
-  runsInvocacoes: 0,
-};
-
-vi.mock('@/integrations/supabase/client', () => {
-  const builder = (tabela: string) => {
+  const builderDb = (tabela: string) => {
     const b: Record<string, unknown> = {};
     const self = () => b;
     b.select = self;
@@ -59,13 +31,41 @@ vi.mock('@/integrations/supabase/client', () => {
     };
     return b;
   };
+  const builder = () => {
+    const b: Record<string, unknown> = {};
+    const self = () => b;
+    const result = () => ({ data: estadoTraces.rows, error: null, count: estadoTraces.count });
+    b.select = (cols: string) => {
+      estadoTraces.selects.push(cols);
+      return b;
+    };
+    b.eq = self;
+    b.order = self;
+    b.range = (from: number, to: number) => {
+      estadoTraces.ranges.push([from, to]);
+      return Promise.resolve(result());
+    };
+    b.then = (resolve: (value: unknown) => unknown) => resolve(result());
+    return b;
+  };
   return {
-    supabase: {
-      from: (tabela: string) => builder(tabela),
-      auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) },
+    supabaseExternal: {
+      from: (tabela: string) =>
+        tabela.startsWith('agent_workflow') ? builderDb(tabela) : builder(),
     },
   };
 });
+
+const estadoDb = {
+  workflows: [] as unknown[],
+  runsPaginas: [] as unknown[][],
+  runsRanges: [] as Array<[number, number]>,
+  runsInvocacoes: 0,
+};
+
+vi.mock('@/integrations/supabase/client', () => ({
+  supabase: { auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) } },
+}));
 
 vi.mock('@/hooks/use-data', () => ({ useWorkspaceId: () => ({ data: 'ws1' }) }));
 vi.mock('@/lib/logger', () => ({

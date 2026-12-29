@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, beforeAll } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -99,5 +99,72 @@ describe('adoção', () => {
       }
     }
     expect(culpadas).toEqual([]);
+  });
+});
+
+describe('sharedRateLimitResponse — portão das edges pagas', () => {
+  const config = { windowMs: 60_000, maxRequests: 5, name: 'heavy' };
+  type Portao = (
+    client: unknown,
+    userId: string,
+    edge: string,
+    cfg: typeof config,
+    cors: Record<string, string>,
+  ) => Promise<Response | null>;
+  let sharedRateLimitResponse: Portao;
+
+  beforeAll(async () => {
+    // Caminho em variável: o tsc não segue o import para dentro do código Deno.
+    const helperDeno = '../../supabase/functions/_shared/rate-limiter-db.ts';
+    ({ sharedRateLimitResponse } = await import(/* @vite-ignore */ helperDeno));
+  });
+
+  const cliente = (allowed: boolean) => {
+    const rpc = vi.fn().mockResolvedValue({ data: { allowed }, error: null });
+    return { rpc, client: { rpc } };
+  };
+
+  it('conta por usuário num balde próprio da edge, não no do perfil', async () => {
+    const { rpc, client } = cliente(true);
+    await expect(sharedRateLimitResponse(client, 'u1', 'doc-ocr', config, {})).resolves.toBeNull();
+    expect(rpc).toHaveBeenCalledWith('check_rate_limit_shared', {
+      p_identifier: 'user:u1',
+      p_bucket: 'doc-ocr',
+      p_window_ms: 60_000,
+      p_max: 5,
+    });
+  });
+
+  it('estourado, devolve 429 com Retry-After e os cabeçalhos de CORS', async () => {
+    const { client } = cliente(false);
+    const res = await sharedRateLimitResponse(client, 'u1', 'doc-ocr', config, {
+      'Access-Control-Allow-Origin': 'https://app.exemplo',
+    });
+    expect(res?.status).toBe(429);
+    expect(res?.headers.get('Retry-After')).toBe('60');
+    expect(res?.headers.get('Access-Control-Allow-Origin')).toBe('https://app.exemplo');
+  });
+
+  it.each([
+    'agent-workflow-runner',
+    'audio-transcribe',
+    'crm-enrich',
+    'doc-ocr',
+    'doc-parse',
+    'image-analysis',
+    'rag-embed-v2',
+    'rag-rerank',
+    'rag-rerank-v2',
+    'text-to-speech',
+  ])('%s barra o pedido pelo teto global', (fn) => {
+    const src = readFileSync(join(root, 'supabase', 'functions', fn, 'index.ts'), 'utf8');
+    expect(src).toMatch(new RegExp(`sharedRateLimitResponse\\([\\s\\S]{0,80}?'${fn}'`));
+    expect(src).toMatch(/if \(limited\) return limited;/);
+  });
+
+  it('llm-gateway soma o teto entre isolates', () => {
+    const src = readFileSync(join(root, 'supabase', 'functions', 'llm-gateway', 'index.ts'), 'utf8');
+    expect(src).toMatch(/checkRateLimitShared\(supabase, `user:\$\{user\.id\}`/);
+    expect(src).toMatch(/if \(!dentroDoTeto\)/);
   });
 });

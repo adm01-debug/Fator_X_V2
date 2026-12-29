@@ -78,6 +78,8 @@ export function useAgentWorkflows(agentId?: string) {
           nodes: (input.nodes ?? []) as never,
           edges: (input.edges ?? []) as never,
           created_by: u.user.id,
+          // A RLS de insert exige `user_id = auth.uid()` de quem não é admin.
+          user_id: u.user.id,
         })
         .select()
         .single();
@@ -150,6 +152,10 @@ export async function runWorkflow(workflowId: string, input: DbRow) {
   const { data, error } = await supabaseExternal.functions.invoke('agent-workflow-runner', {
     body: { workflow_id: workflowId, input },
   });
-  if (error) throw error;
+  if (error) {
+    // Quando um nó falha o runner responde 422 com o motivo no corpo.
+    const body = await (error as { context?: Response }).context?.json?.().catch(() => null);
+    throw new Error(body?.error ?? error.message);
+  }
   return data;
 }

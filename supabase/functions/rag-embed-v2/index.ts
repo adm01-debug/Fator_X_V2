@@ -34,6 +34,8 @@ import {
 } from '../_shared/mod.ts';
 import { CANONICAL_DIM, hasExactDimension, hashEmbed, HF_MODEL_MAP } from './embedder.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { sharedRateLimitResponse } from '../_shared/rate-limiter-db.ts';
+import { registrarConsumoLlm, type AiUsage } from '../_shared/ai-provider.ts';
 
 // ═══ Input Schema ═══
 // CANONICAL_DIM, HF_MODEL_MAP, hasExactDimension e hashEmbed vivem em
@@ -92,6 +94,7 @@ async function embedWithOpenAI(
   texts: string[],
   openaiKey: string,
   dimension: number,
+  onUsage: (usage: AiUsage | undefined) => Promise<void>,
 ): Promise<number[][] | null> {
   try {
     const resp = await fetchWithTimeout('https://api.openai.com/v1/embeddings', {
@@ -108,6 +111,8 @@ async function embedWithOpenAI(
     });
     if (!resp.ok) return null;
     const data = await resp.json();
+    // A chamada foi paga mesmo que o vetor seja descartado adiante.
+    await onUsage(data.usage);
     return (data.data as Array<{ embedding: number[] }>).map((d) => d.embedding);
   } catch {
     return null;
@@ -122,6 +127,7 @@ async function embedWithOpenRouter(
   texts: string[],
   openrouterKey: string,
   dimension: number,
+  onUsage: (usage: AiUsage | undefined) => Promise<void>,
 ): Promise<number[][] | null> {
   try {
     const resp = await fetchWithTimeout('https://openrouter.ai/api/v1/embeddings', {
@@ -138,6 +144,8 @@ async function embedWithOpenRouter(
     });
     if (!resp.ok) return null;
     const data = await resp.json();
+    // A chamada foi paga mesmo que o vetor seja descartado adiante.
+    await onUsage(data.usage);
     return (data.data as Array<{ embedding: number[] }>).map((d) => d.embedding);
   } catch {
     return null;
@@ -211,6 +219,18 @@ serve(handlerComTelemetria('rag-embed-v2', async (req) => {
     if (!rateCheck.allowed) {
       return createRateLimitResponse(rateCheck, getCorsHeaders(req));
     }
+    // Teto global só para usuário. O caminho interno divide o identificador
+    // 'service-role' entre o produto inteiro: um teto global ali pararia a busca.
+    if (user) {
+      const limited = await sharedRateLimitResponse(
+        supabase,
+        user.id,
+        'rag-embed-v2',
+        RATE_LIMITS.standard,
+        getCorsHeaders(req),
+      );
+      if (limited) return limited;
+    }
 
     const parsed = await parseBody(req, EmbedInput);
     if (parsed.error) return parsed.error;
@@ -252,6 +272,14 @@ serve(handlerComTelemetria('rag-embed-v2', async (req) => {
     let usedProvider = 'fallback_hash';
     const rejected: string[] = [];
 
+    const registrar = (model: string, provider: string) => (usage: AiUsage | undefined) =>
+      registrarConsumoLlm(
+        supabase,
+        { caller: 'rag-embed-v2', workspaceId: wsId, userId: user?.id ?? null, provider },
+        model,
+        usage,
+      );
+
     // Try HF first
     if (hfKey && HF_MODEL_MAP[provider]) {
       const hf = await embedWithHF(texts, HF_MODEL_MAP[provider], hfKey);
@@ -270,7 +298,12 @@ serve(handlerComTelemetria('rag-embed-v2', async (req) => {
 
     // Try OpenAI
     if (!embeddings && openaiKey) {
-      const oa = await embedWithOpenAI(texts, openaiKey, dimension);
+      const oa = await embedWithOpenAI(
+        texts,
+        openaiKey,
+        dimension,
+        registrar('text-embedding-3-large', 'openai'),
+      );
       if (oa && hasExactDimension(oa, dimension)) {
         embeddings = oa;
         usedProvider = 'openai:text-embedding-3-large';
@@ -281,7 +314,12 @@ serve(handlerComTelemetria('rag-embed-v2', async (req) => {
 
     // Try OpenRouter (fallback com a key real do projeto)
     if (!embeddings && openrouterKey) {
-      const or = await embedWithOpenRouter(texts, openrouterKey, dimension);
+      const or = await embedWithOpenRouter(
+        texts,
+        openrouterKey,
+        dimension,
+        registrar('openai/text-embedding-3-large', 'openrouter'),
+      );
       if (or && hasExactDimension(or, dimension)) {
         embeddings = or;
         usedProvider = 'openrouter:text-embedding-3-large';

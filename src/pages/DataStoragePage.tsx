@@ -1,22 +1,23 @@
 import { PageHeader } from "@/components/shared/PageHeader";
 import { InfoHint } from "@/components/shared/InfoHint";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { QueryErrorState } from "@/components/shared/QueryErrorState";
 import { Database, Server, HardDrive, Cpu, Radio, FileText } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { getDataStorageStats } from "@/services/dataStorageService";
 
 const stores = [
-  { icon: Database, name: 'pgvector', type: 'Vector DB', status: 'active' as const, latency: '12ms', desc: 'Banco vetorial integrado via extensão PostgreSQL' },
-  { icon: Server, name: 'PostgreSQL', type: 'Relational DB', status: 'active' as const, latency: '5ms', desc: 'Banco principal para dados estruturados' },
-  { icon: HardDrive, name: 'Object Storage', type: 'Files', status: 'active' as const, latency: '45ms', desc: 'Armazenamento de arquivos e artefatos' },
-  { icon: Cpu, name: 'Redis Cache', type: 'Cache', status: 'planned' as const, latency: '1ms', desc: 'Cache de sessão e estado do agente (requer Upstash ou similar)' },
-  { icon: FileText, name: 'pgvector Store', type: 'Vector DB', status: 'active' as const, latency: '8ms', desc: 'Chunks + embeddings para RAG e memória semântica' },
-  { icon: Radio, name: 'Workflow Engine', type: 'Edge Functions', status: 'active' as const, latency: '3ms', desc: 'Orquestração sequencial via Edge Functions' },
+  { icon: Database, name: 'pgvector', type: 'Vector DB', status: 'active' as const, desc: 'Banco vetorial integrado via extensão PostgreSQL' },
+  { icon: Server, name: 'PostgreSQL', type: 'Relational DB', status: 'active' as const, desc: 'Banco principal para dados estruturados' },
+  { icon: HardDrive, name: 'Object Storage', type: 'Files', status: 'active' as const, desc: 'Armazenamento de arquivos e artefatos' },
+  { icon: Cpu, name: 'Redis Cache', type: 'Cache', status: 'planned' as const, desc: 'Cache de sessão e estado do agente (requer Upstash ou similar)' },
+  { icon: FileText, name: 'pgvector Store', type: 'Vector DB', status: 'active' as const, desc: 'Chunks + embeddings para RAG e memória semântica' },
+  { icon: Radio, name: 'Workflow Engine', type: 'Edge Functions', status: 'active' as const, desc: 'Orquestração sequencial via Edge Functions' },
 ];
 
 export default function DataStoragePage() {
   // Real counts from db
-  const { data: stats } = useQuery({
+  const { data: stats, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['data_storage_stats'],
     queryFn: getDataStorageStats,
   });
@@ -28,6 +29,9 @@ export default function DataStoragePage() {
       <InfoHint title="Por que banco vetorial?">
         Bancos vetoriais armazenam embeddings — representações numéricas de texto. Permitem busca semântica, onde o agente encontra informações por significado, não por palavras-chave exatas. Essencial para RAG de alta qualidade.
       </InfoHint>
+
+      {isLoading && <p className="text-meta text-muted-foreground">Carregando contagens…</p>}
+      {isError && <QueryErrorState error={error} onRetry={() => void refetch()} variant="inline" />}
 
       {/* Real usage stats */}
       {stats && (
@@ -41,7 +45,7 @@ export default function DataStoragePage() {
             { label: 'Total de registros', value: stats.total },
           ].map(s => (
             <div key={s.label} className="nexus-card text-center py-3">
-              <p className="text-title-sm font-heading font-bold text-foreground">{s.value}</p>
+              <p className="text-title-sm font-heading font-bold text-foreground">{s.value ?? '—'}</p>
               <p className="text-meta text-muted-foreground">{s.label}</p>
             </div>
           ))}
@@ -63,10 +67,7 @@ export default function DataStoragePage() {
               </div>
               <StatusBadge status={s.status} />
             </div>
-            <p className="text-meta text-muted-foreground mb-3">{s.desc}</p>
-            <div className="text-meta border-t border-border/50 pt-3">
-              <div className="flex justify-between"><span className="text-muted-foreground">Latência típica</span><span className="text-foreground font-mono">{s.latency}</span></div>
-            </div>
+            <p className="text-meta text-muted-foreground">{s.desc}</p>
           </div>
         ))}
       </div>

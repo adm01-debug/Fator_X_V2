@@ -14,7 +14,7 @@
  * silêncio, e para isso cada falha é registrada.
  */
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { RATE_LIMITS, type RateLimitConfig } from './rate-limiter.ts';
+import { createRateLimitResponse, RATE_LIMITS, type RateLimitConfig } from './rate-limiter.ts';
 
 export interface SharedRateLimitResult {
   allowed: boolean;
@@ -48,6 +48,34 @@ export async function checkRateLimitShared(
   }
 
   return { allowed: (data as { allowed?: boolean } | null)?.allowed === true, degraded: false };
+}
+
+/**
+ * Portão global das edges que pagam provedor por chamada: devolve o 429 pronto,
+ * ou `null` para o pedido seguir.
+ *
+ * O balde é o nome da edge, não o do perfil: `heavy` de uma não consome a cota
+ * `heavy` de outra, e o teto por edge continua o mesmo de antes.
+ */
+export async function sharedRateLimitResponse(
+  supabase: SupabaseClient,
+  userId: string,
+  edge: string,
+  config: RateLimitConfig,
+  corsHeaders: Record<string, string>,
+): Promise<Response | null> {
+  const check = await checkRateLimitShared(supabase, `user:${userId}`, { ...config, name: edge });
+  if (check.allowed) return null;
+  return createRateLimitResponse(
+    {
+      allowed: false,
+      remaining: 0,
+      resetAt: Date.now() + config.windowMs,
+      limit: config.maxRequests,
+      retryAfterMs: config.windowMs,
+    },
+    corsHeaders,
+  );
 }
 
 /** Perfil usado pelos endpoints convertidos: 3 pedidos por minuto, global. */
