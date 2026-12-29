@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "generatedAt": "2026-12-04",
   "legado": [
+    "ia_credito_acerto_de_venda.ia_credito_acerto_de_venda_painel",
     "ia_credito_colaborador.ia_credito_colaborador_admin",
     "ia_credito_lancamento.ia_credito_lancamento_admin",
     "ia_credito_pedido_extra.ia_credito_pedido_extra_admin",
-    "ia_credito_acerto_de_venda.ia_credito_acerto_de_venda_painel",
     "ia_credito_regra.ia_credito_regra_admin"
   ],
   "public": {
