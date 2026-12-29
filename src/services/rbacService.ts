@@ -1,13 +1,13 @@
-﻿/**
- * Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â
- * Nexus Agents Studio Ã¢â‚¬â€ RBAC Service
- * Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â
+/**
+ * â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�
+ * Nexus Agents Studio â�,��?� RBAC Service
+ * â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�â�?�
  * Data access layer for roles, permissions, and user role management.
  */
 
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
-// Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â Types Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â
+// â�?�â�?�â�?� Types â�?�â�?�â�?�
 
 export interface Role {
   id: string;
@@ -101,7 +101,7 @@ export type RoleKey =
   | 'editor'
   | 'viewer';
 
-// Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â Roles Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â
+// â�?�â�?�â�?� Roles â�?�â�?�â�?�
 
 export async function listRoles(): Promise<Role[]> {
   const { data, error } = await supabaseExternal
@@ -114,7 +114,7 @@ export async function listRoles(): Promise<Role[]> {
   return (data ?? []) as Role[];
 }
 
-// Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â Permissions Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â
+// â�?�â�?�â�?� Permissions â�?�â�?�â�?�
 
 export async function listPermissions(): Promise<Permission[]> {
   const { data, error } = await supabaseExternal
@@ -157,7 +157,7 @@ export async function getPermissionsForRole(roleKey: string): Promise<Permission
   return (perms ?? []) as Permission[];
 }
 
-// Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â User Roles Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â
+// â�?�â�?�â�?� User Roles â�?�â�?�â�?�
 
 export async function getUserRole(
   userId: string,
@@ -173,9 +173,9 @@ export async function getUserRole(
   if (error) throw error;
   if (data) return data as UserRole;
 
-  // Sem linha em `user_roles`, vale `workspace_members.role` (ADR-007), que Ã© o que o
-  // servidor consulta: `admin`/`owner` ali jÃ¡ sÃ£o admin para `is_workspace_admin`.
-  // workspace-members: uso legitimo (papel no workspace jÃ¡ resolvido).
+  // Sem linha em `user_roles`, vale `workspace_members.role` (ADR-007), que é o que o
+  // servidor consulta: `admin`/`owner` ali já são admin para `is_workspace_admin`.
+  // workspace-members: uso legitimo (papel no workspace já resolvido).
   const { data: member, error: memberError } = await supabaseExternal
     .from('workspace_members')
     .select('role')
@@ -184,7 +184,7 @@ export async function getUserRole(
     .maybeSingle();
   if (memberError) throw memberError;
   const role = (member as { role: string | null } | null)?.role;
-  // `workspace_admin` escrito sÃ³ na equipe nÃ£o Ã© admin no servidor: nÃ£o promove aqui.
+  // `workspace_admin` escrito só na equipe não é admin no servidor: não promove aqui.
   if (!role || role === 'workspace_admin') return null;
   return {
     user_id: userId,
@@ -208,7 +208,7 @@ export async function getUserPermissions(
   // Sem o `throw`, um erro na consulta de `roles` (rede, RLS, chave inexistente)
   // virava roleId '' e o usuario ficava SEM nenhuma permissao, em silencio.
   if (roleResult.error) throw roleResult.error;
-  // `workspace_members.role` Ã© texto livre: papel fora do catÃ¡logo nÃ£o tem permissÃ£o.
+  // `workspace_members.role` é texto livre: papel fora do catálogo não tem permissão.
   const roleId = (roleResult.data as { id: string } | null)?.id;
   if (!roleId) return new Set();
 
@@ -282,7 +282,7 @@ export async function listWorkspaceMembers(workspaceId: string) {
   return data ?? [];
 }
 
-// Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â Permission Check (client-side) Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â
+// â�?�â�?�â�?� Permission Check (client-side) â�?�â�?�â�?�
 
 export function hasPermission(
   userPermissions: Set<PermissionKey>,

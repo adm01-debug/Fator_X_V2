@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -67,12 +67,12 @@ export function AutomationTemplatesPanel() {
       const resultado = await instalarReceita(comoReceita(tpl), ehDoCatalogo(tpl) ? tpl.id : undefined);
       setInstalados((antes) => new Set(antes).add(chave));
       toast.success('Template instalado: workflow criado como rascunho.', {
-        action: { label: 'Abrir automaÃƒÂ§ÃƒÂµes', onClick: () => navigate('/workflows') },
+        action: { label: 'Abrir automa�f§�fµes', onClick: () => navigate('/workflows') },
       });
       if (dbTemplates.length === 0) void carregar();
       return resultado;
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'NÃƒÂ£o foi possÃƒÂ­vel instalar o template');
+      toast.error(e instanceof Error ? e.message : 'N�f£o foi poss�f­vel instalar o template');
     } finally {
       setInstalando(null);
     }
@@ -90,16 +90,16 @@ export function AutomationTemplatesPanel() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h3 className="text-title-sm font-semibold">Templates de AutomaÃƒÂ§ÃƒÂ£o Ã¢â‚¬â€ Promo Brindes</h3>
+        <h3 className="text-title-sm font-semibold">Templates de Automa�f§�f£o â�,��?� Promo Brindes</h3>
         <Badge variant="outline" className="border-border">
-          {templates.length} disponÃƒÂ­veis
+          {templates.length} dispon�f­veis
         </Badge>
       </div>
 
       {erroCatalogo && (
         <div className="flex items-center justify-between gap-3 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2">
           <p className="text-meta text-destructive">
-            NÃƒÂ£o foi possÃƒÂ­vel ler os templates salvos ({erroCatalogo}). Mostrando o catÃƒÂ¡logo embutido; o que vocÃƒÂª instalar aqui ÃƒÂ© gravado no banco.
+            N�f£o foi poss�f­vel ler os templates salvos ({erroCatalogo}). Mostrando o cat�f¡logo embutido; o que voc�fª instalar aqui �f© gravado no banco.
           </p>
           <Button variant="outline" size="sm" onClick={() => void carregar()}>
             <RefreshCw size={12} className="mr-1" />
@@ -178,7 +178,7 @@ export function AutomationTemplatesPanel() {
                   onClick={() => navigate('/workflows')}
                 >
                   <ExternalLink size={12} className="mr-1" />
-                  Ver no editor de automaÃƒÂ§ÃƒÂµes
+                  Ver no editor de automa�f§�fµes
                 </Button>
               )}
               {externos.length > 0 && (

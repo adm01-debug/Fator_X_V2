@@ -1,5 +1,5 @@
-﻿/**
- * ConfiguraÃ§Ãµes, Dados & Armazenamento e templates de automaÃ§Ã£o nÃ£o mostram nÃºmero,
+/**
+ * Configurações, Dados & Armazenamento e templates de automação não mostram número,
  * plano ou tabela inventados.
  */
 import { describe, expect, it, vi, beforeEach } from 'vitest';
@@ -20,7 +20,7 @@ const estado = vi.hoisted(() => ({
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 vi.mock('@/lib/agentService', () => ({ getWorkspaceId: async () => 'ws-1' }));
 vi.mock('@/services/settingsService', () => ({
-  // A RLS de `workspaces` sÃ³ entrega a linha ao dono: para os demais vem `null`.
+  // A RLS de `workspaces` só entrega a linha ao dono: para os demais vem `null`.
   getWorkspace: async () =>
     estado.semLinhaDoWorkspace ? null : { id: 'ws-1', name: 'Promo', plan: 'free' },
   renameWorkspace: async (_id: string, nome: string) => {
@@ -58,7 +58,7 @@ beforeEach(() => {
   estado.semLinhaDoWorkspace = false;
 });
 
-describe('ConfiguraÃ§Ãµes', () => {
+describe('Configurações', () => {
   const montar = () =>
     render(
       <QueryClientProvider
@@ -70,38 +70,38 @@ describe('ConfiguraÃ§Ãµes', () => {
       </QueryClientProvider>,
     );
 
-  it('mostra o plano e o consumo do workspace, sem score nem latÃªncia fixos', async () => {
+  it('mostra o plano e o consumo do workspace, sem score nem latência fixos', async () => {
     montar();
     expect(await screen.findByDisplayValue('Plano Free')).toBeInTheDocument();
     expect(await screen.findByText('1.200')).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/Enterprise|92%|14ms|210ms|4\.2M|1\.2GB/);
   });
 
-  it('o nome da organizaÃ§Ã£o Ã© gravado no workspace', async () => {
+  it('o nome da organização é gravado no workspace', async () => {
     const user = userEvent.setup();
     montar();
-    const campo = await screen.findByLabelText('Nome da OrganizaÃ§Ã£o');
+    const campo = await screen.findByLabelText('Nome da Organização');
     await waitFor(() => expect(campo).toHaveValue('Promo'));
     await user.clear(campo);
     await user.type(campo, 'Promo Brindes');
-    await user.click(screen.getByRole('button', { name: /aplicar configuraÃ§Ãµes/i }));
+    await user.click(screen.getByRole('button', { name: /aplicar configurações/i }));
     await waitFor(() => expect(estado.renomeado).toEqual(['Promo Brindes']));
   });
 
-  it('quem nÃ£o Ã© dono vÃª o consumo, aplica preferÃªncias e nÃ£o renomeia', async () => {
+  it('quem não é dono vê o consumo, aplica preferências e não renomeia', async () => {
     estado.semLinhaDoWorkspace = true;
     const user = userEvent.setup();
     montar();
     expect(await screen.findByText('1.200')).toBeInTheDocument();
-    expect(screen.getByLabelText('Nome da OrganizaÃ§Ã£o')).toBeDisabled();
-    await user.click(screen.getByRole('button', { name: /aplicar configuraÃ§Ãµes/i }));
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('ConfiguraÃ§Ãµes aplicadas'));
+    expect(screen.getByLabelText('Nome da Organização')).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: /aplicar configurações/i }));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Configurações aplicadas'));
     expect(estado.renomeado).toEqual([]);
   });
 });
 
 describe('Dados & Armazenamento', () => {
-  it('contagem que falha vira null, nÃ£o zero, e o total nÃ£o Ã© somado pela metade', async () => {
+  it('contagem que falha vira null, não zero, e o total não é somado pela metade', async () => {
     estado.falhaContagem = 'agent_traces';
     const stats = await getDataStorageStats();
     expect(stats.traces).toBeNull();
@@ -110,8 +110,8 @@ describe('Dados & Armazenamento', () => {
   });
 });
 
-describe('templates de automaÃ§Ã£o', () => {
-  it('config.table sÃ³ cita tabela que existe no schema', () => {
+describe('templates de automação', () => {
+  it('config.table só cita tabela que existe no schema', () => {
     const tipos = readFileSync(
       resolve(process.cwd(), 'src/integrations/supabase/types.ts'),
       'utf-8',
