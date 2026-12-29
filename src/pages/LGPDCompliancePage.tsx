@@ -19,6 +19,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   listConsentRecords,
   listDeletionRequests,
+  buildExportZip,
   exportMyData,
   requestDeletion,
   anonymizeMyData,
@@ -50,11 +51,11 @@ export default function LGPDCompliancePage() {
     setExporting(true);
     try {
       const payload = await exportMyData();
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const blob = await buildExportZip(payload);
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `meus-dados-${new Date().toISOString().split('T')[0]}.json`;
+      a.download = `meus-dados-${new Date().toISOString().split('T')[0]}.zip`;
       a.click();
       URL.revokeObjectURL(url);
       const counts = payload.counts ?? {};

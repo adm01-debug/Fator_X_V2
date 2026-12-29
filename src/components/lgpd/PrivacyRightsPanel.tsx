@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import {
   anonymizeMyData,
   deleteMyData,
+  buildExportZip,
   exportMyData,
   listDeletionRequests,
   requestDeletion,
@@ -30,8 +31,7 @@ function formatDate(value?: string | null) {
   return Number.isNaN(d.getTime()) ? '-' : d.toLocaleString('pt-BR');
 }
 
-function downloadJson(payload: unknown, filename: string) {
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+function downloadBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
@@ -52,8 +52,9 @@ export function PrivacyRightsPanel() {
 
   const exportData = useMutation({
     mutationFn: () => exportMyData(),
-    onSuccess: (payload) => {
-      downloadJson(payload, `meus-dados-${new Date().toISOString().slice(0, 10)}.json`);
+    onSuccess: async (payload) => {
+      const nome = `meus-dados-${new Date().toISOString().slice(0, 10)}.zip`;
+      downloadBlob(await buildExportZip(payload), nome);
       const total = Object.values(payload.counts ?? {}).reduce(
         (acc: number, n) => acc + (n ?? 0),
         0,

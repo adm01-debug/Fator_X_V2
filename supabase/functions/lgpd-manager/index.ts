@@ -13,6 +13,7 @@ import {
   z,
 } from '../_shared/mod.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { exportSubject } from './titular.ts';
 
 const LGPDInput = z.object({
   action: z.enum([
@@ -166,7 +167,20 @@ serve(
             counts.evaluations = (data || []).length;
           }
 
-          return jsonResponse(req, { action, user_id: targetId, data: exportData, counts });
+          // Conversas, rastros e execucoes ficavam de fora: a exportacao anterior so
+          // lia quatro tabelas e cortava em 1000 linhas sem avisar. `exportSubject`
+          // percorre todas as fontes do titular, pagina e devolve o que ficou de fora.
+          const detalhado = await exportSubject(supabaseAdmin as never, titular, scope);
+          return jsonResponse(req, {
+            action,
+            user_id: targetId,
+            scope,
+            data: { ...exportData, ...detalhado.data },
+            counts,
+            scope_counts: detalhado.counts,
+            truncated: detalhado.truncated,
+            not_covered: detalhado.not_covered,
+          });
         }
 
         case 'delete_data': {
