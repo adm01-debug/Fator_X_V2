@@ -173,7 +173,7 @@ export function DataHubSyncTab() {
           </p>
         </div>
         <div className="text-center py-3">
-          <p className="text-meta text-muted-foreground uppercase tracking-wider">Sincronizados</p>
+          <p className="text-meta text-muted-foreground tracking-wider">Sincronizados</p>
           <p className="text-xl font-bold text-nexus-emerald mt-1">
             {report?.synced_records?.toLocaleString('pt-BR') ?? 0}
           </p>

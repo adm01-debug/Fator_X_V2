@@ -114,7 +114,7 @@ export function IngestionConfigPanel() {
             </div>
 
             <div className="space-y-3">
-              <Label className="text-meta font-bold uppercase tracking-tight">Splitter Type</Label>
+              <Label className="text-meta font-bold tracking-tight">Splitter Type</Label>
               <Select defaultValue="recursive">
                 <SelectTrigger
                   className="bg-secondary/20 border-border/40 h-10"

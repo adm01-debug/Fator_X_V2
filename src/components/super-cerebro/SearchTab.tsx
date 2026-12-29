@@ -270,15 +270,15 @@ export function SearchTab() {
           </p>
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 py-2">
             <div className="text-center space-y-1">
-              <div className="text-meta font-bold uppercase text-muted-foreground">L0 Abstract</div>
+              <div className="text-meta font-bold text-muted-foreground">L0 Abstract</div>
               <div className="text-meta font-mono text-primary">Relevance</div>
             </div>
             <div className="text-center space-y-1">
-              <div className="text-meta font-bold uppercase text-muted-foreground">L1 Overview</div>
+              <div className="text-meta font-bold text-muted-foreground">L1 Overview</div>
               <div className="text-meta font-mono text-nexus-amber">Planning</div>
             </div>
             <div className="text-center space-y-1">
-              <div className="text-meta font-bold uppercase text-muted-foreground">L2 Full</div>
+              <div className="text-meta font-bold text-muted-foreground">L2 Full</div>
               <div className="text-meta font-mono text-nexus-emerald">Context</div>
             </div>
           </div>

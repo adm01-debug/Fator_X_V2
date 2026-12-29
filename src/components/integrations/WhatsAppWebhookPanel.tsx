@@ -263,7 +263,7 @@ export function WhatsAppWebhookPanel() {
       {/* Active routes */}
       <div className="overflow-hidden p-0">
         <div className="px-4 py-2 border-b border-border/40 bg-secondary/30">
-          <h4 className="text-meta uppercase tracking-wider text-muted-foreground">Rotas ativas</h4>
+          <h4 className="text-meta tracking-wider text-muted-foreground">Rotas ativas</h4>
         </div>
         {loadingRoutes ? (
           <div className="flex justify-center py-8">

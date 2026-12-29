@@ -350,7 +350,7 @@ export function BillingModule() {
             <div className="rounded-lg border border-nexus-green/30 bg-nexus-green/5 p-3 flex items-center gap-3">
               <TrendingDown className="h-5 w-5 text-[hsl(var(--nexus-green))]" />
               <div className="flex-1 min-w-0">
-                <p className="text-meta text-muted-foreground uppercase">Mais barato</p>
+                <p className="text-meta text-muted-foreground ">Mais barato</p>
                 <p className="text-body-sm font-semibold truncate">{cheapest.label}</p>
               </div>
               <Badge variant="outline" className="text-meta font-mono">
@@ -360,7 +360,7 @@ export function BillingModule() {
             <div className="rounded-lg border border-nexus-blue/30 bg-nexus-blue/5 p-3 flex items-center gap-3">
               <Zap className="h-5 w-5 text-[hsl(var(--nexus-blue))]" />
               <div className="flex-1 min-w-0">
-                <p className="text-meta text-muted-foreground uppercase">Mais rápido</p>
+                <p className="text-meta text-muted-foreground ">Mais rápido</p>
                 <p className="text-body-sm font-semibold truncate">{fastest.label}</p>
               </div>
               <Badge variant="outline" className="text-meta font-mono">

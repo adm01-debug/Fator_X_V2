@@ -189,7 +189,7 @@ export function RealTimeCostStream() {
         <div className="p-5">
           <div className="flex items-center gap-2 mb-1">
             <Hash className="h-3.5 w-3.5 text-primary" />
-            <span className="text-meta uppercase tracking-wider text-muted-foreground">Tokens</span>
+            <span className="text-meta tracking-wider text-muted-foreground">Tokens</span>
           </div>
           <p className="text-xl font-heading font-bold text-foreground tabular-nums">
             {formatNumber(totals.tokens)}

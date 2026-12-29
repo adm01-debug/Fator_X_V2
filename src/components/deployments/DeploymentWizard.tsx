@@ -163,7 +163,7 @@ export function DeploymentWizard({
                     )}
                   />
                   <span className="font-bold text-body-sm">Produção</span>
-                  <span className="text-meta uppercase font-bold opacity-50 mt-1">Live Ops</span>
+                  <span className="text-meta font-bold opacity-50 mt-1">Live Ops</span>
                 </button>
               </div>
             </div>

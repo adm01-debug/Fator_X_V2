@@ -147,7 +147,7 @@ export function DataHubHealthTab() {
 
               <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 text-center">
                 <div className="p-1.5 rounded bg-secondary/30">
-                  <p className="text-[9px] text-muted-foreground uppercase">Latência</p>
+                  <p className="text-[9px] text-muted-foreground ">Latência</p>
                   <p
                     className="text-meta font-bold mt-0.5"
                     style={{ color: latencyColor(p.latency_ms) }}
@@ -156,11 +156,11 @@ export function DataHubHealthTab() {
                   </p>
                 </div>
                 <div className="p-1.5 rounded bg-secondary/30">
-                  <p className="text-[9px] text-muted-foreground uppercase">Tabelas</p>
+                  <p className="text-[9px] text-muted-foreground ">Tabelas</p>
                   <p className="text-meta font-bold mt-0.5 text-primary">{p.table_count ?? '—'}</p>
                 </div>
                 <div className="p-1.5 rounded bg-secondary/30">
-                  <p className="text-[9px] text-muted-foreground uppercase">Linhas</p>
+                  <p className="text-[9px] text-muted-foreground ">Linhas</p>
                   <p className="text-meta font-bold mt-0.5 text-nexus-purple">
                     {p.total_rows != null ? p.total_rows.toLocaleString('pt-BR') : '—'}
                   </p>

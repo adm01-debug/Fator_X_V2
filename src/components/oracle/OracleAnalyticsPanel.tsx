@@ -146,7 +146,7 @@ export function OracleAnalyticsPanel() {
       ) : history.length === 0 ? (
         <div className="py-20 text-center opacity-40">
           <Target className="h-12 w-12 mx-auto mb-4" />
-          <p className="text-body-sm font-bold uppercase tracking-widest">Sem Dados Operacionais</p>
+          <p className="text-body-sm font-bold tracking-widest">Sem Dados Operacionais</p>
           <p className="text-meta text-muted-foreground mt-1">
             As métricas surgirão após a primeira sessão do conselho.
           </p>

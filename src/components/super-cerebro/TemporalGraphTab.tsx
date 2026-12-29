@@ -172,7 +172,7 @@ export function TemporalGraphTab() {
       {/* Stats grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
         <div className="text-center py-3">
-          <p className="text-meta text-muted-foreground uppercase tracking-wider">Memórias</p>
+          <p className="text-meta text-muted-foreground tracking-wider">Memórias</p>
           <p className="text-xl font-bold text-nexus-purple mt-1">
             {snapshot?.total_memories ?? 0}
             {(snapshot?.parcial ?? false) && (
@@ -186,11 +186,11 @@ export function TemporalGraphTab() {
           </p>
         </div>
         <div className="text-center py-3">
-          <p className="text-meta text-muted-foreground uppercase tracking-wider">Chunks</p>
+          <p className="text-meta text-muted-foreground tracking-wider">Chunks</p>
           <p className="text-xl font-bold text-primary mt-1">{snapshot?.total_chunks ?? 0}</p>
         </div>{' '}
         <div className="text-center py-3">
-          <p className="text-meta text-muted-foreground uppercase tracking-wider">Velocidade</p>
+          <p className="text-meta text-muted-foreground tracking-wider">Velocidade</p>
           <p className="text-xl font-bold text-nexus-emerald mt-1 flex items-center justify-center gap-1">
             <TrendingUp className="h-3.5 w-3.5" />
             {snapshot?.velocity_per_day ?? 0}
@@ -198,7 +198,7 @@ export function TemporalGraphTab() {
           <p className="text-meta text-muted-foreground">/dia</p>
         </div>
         <div className="text-center py-3">
-          <p className="text-meta text-muted-foreground uppercase tracking-wider">Janela</p>
+          <p className="text-meta text-muted-foreground tracking-wider">Janela</p>
           <p className="text-body-sm font-semibold text-foreground mt-1">{WINDOW_LABELS[window]}</p>
           <p className="text-meta text-muted-foreground">
             {snapshot?.buckets?.length ?? 0} buckets

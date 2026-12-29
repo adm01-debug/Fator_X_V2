@@ -59,7 +59,7 @@ export function RealtimeVectorCharts({ className }: { className?: string }) {
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Activity className="h-4 w-4 text-primary" />
-          <h3 className="text-title-sm font-bold text-foreground">Estado do indice vetorial</h3>
+          <h3 className="text-title-sm font-bold text-foreground">Estado do índice vetorial</h3>
         </div>
         <Button
           variant="ghost"

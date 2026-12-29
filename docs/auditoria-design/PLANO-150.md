@@ -2242,7 +2242,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE 'Dicionario|Configuracao|nao persistida' src --include=*.tsx | wc -l` retorna 0; `uppercase` só em sigla.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** E141
-- **Status:** [ ]
+- **Situação:** [x] concluída em 26/12/2026
+- **Status:** [x]
+- **Nota:** o menu, a migalha e a tela passaram a dizer "Dicionário do banco" (antes o menu estava sem acento); `EnterpriseSSOPage` (Configuração não persistida / Configuração SAML não foi salva), `SchemaDictionaryPage` (catálogo, descrição, "Não foi possível ler o dicionário", "não tem permissão de admin"), `FineTuningPage` e `RealtimeVectorCharts` (índice vetorial) também foram acentuados. Aceite: 0 ocorrências das três palavras. `uppercase` saiu de 54 rótulos com texto comum em 27 arquivos; ficou só em sigla (SLO, API, TTL, status curtos) e no cabeçalho de tabela padrão. `tsc` 0, 173 testes verdes, guardas verdes.
 
 ### E145 — Trocar emoji por ícone do sistema
 

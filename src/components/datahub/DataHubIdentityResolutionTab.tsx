@@ -212,17 +212,17 @@ export function DataHubIdentityResolutionTab() {
       {result && submittedQuery && (
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
           <div className="text-center py-3">
-            <p className="text-meta text-muted-foreground uppercase tracking-wider">Matches</p>
+            <p className="text-meta text-muted-foreground tracking-wider">Matches</p>
             <p className="text-xl font-bold text-primary mt-1">{result.total_matches}</p>
           </div>
           <div className="text-center py-3">
-            <p className="text-meta text-muted-foreground uppercase tracking-wider">Bancos</p>
+            <p className="text-meta text-muted-foreground tracking-wider">Bancos</p>
             <p className="text-xl font-bold text-nexus-emerald mt-1">
               {Object.keys(groupedByDb).length}/{result.databases_searched}
             </p>
           </div>
           <div className="text-center py-3">
-            <p className="text-meta text-muted-foreground uppercase tracking-wider">Tipo</p>
+            <p className="text-meta text-muted-foreground tracking-wider">Tipo</p>
             <p className="text-body-sm font-semibold text-nexus-purple mt-1">{result.query_type}</p>
           </div>
         </div>
