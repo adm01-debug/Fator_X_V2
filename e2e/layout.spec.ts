@@ -328,7 +328,12 @@ test.describe('Layout — nenhuma tela rola de lado nem encolhe o texto', () => 
         }
 
         await page.waitForLoadState('networkidle');
-        await page.waitForTimeout(400);
+        // Telas com carregamento em cascata montam o cabecalho depois do primeiro
+        // networkidle; sem esta espera o `h1` ainda nao existe e a medicao mente.
+        await page
+          .waitForFunction(() => document.querySelector('h1') !== null, undefined, { timeout: 15_000 })
+          .catch(() => undefined);
+        await page.waitForTimeout(600);
 
         const problemas = await medir(page);
         expect(problemas, `${tela} em ${largura.width}px`).toEqual([]);

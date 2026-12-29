@@ -305,7 +305,7 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
       {mode === 'choose' && (
         <>
           <div className="text-center space-y-4">
-            <h1 className="text-hero font-bold">Criação de Agente</h1>
+            <h1 className="text-title-lg font-bold">Criação de Agente</h1>
             <p className="text-muted-foreground">Escolha um modo de criação</p>
           </div>
 

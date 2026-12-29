@@ -40,7 +40,7 @@ export default function OraclePage() {
               <Sparkles className="h-9 w-9 text-primary animate-pulse" />
             </div>
             <div>
-              <h1 className="text-hero font-heading font-bold text-foreground tracking-tight flex items-center gap-3">
+              <h1 className="text-title-lg font-heading font-bold text-foreground tracking-tight flex items-center gap-3">
                 Oráculo v2
                 <Badge className="bg-primary/20 text-primary border-none text-meta font-bold px-2 py-0">
                   PRO
