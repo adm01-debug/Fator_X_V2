@@ -1,5 +1,5 @@
-/**
- * Nexus Agents Studio — Automation Template Library
+﻿/**
+ * Nexus Agents Studio â€” Automation Template Library
  *
  * Pre-built automation recipes covering common business scenarios.
  * Templates include trigger, steps, integrations, and can be
@@ -8,7 +8,7 @@
  * Inspired by: n8n Template Library, Activepieces Templates,
  * Zapier Zap Templates, Make Scenarios.
  *
- * Gap 6/10 — automation topic analysis
+ * Gap 6/10 â€” automation topic analysis
  */
 
 import { rpcCall } from '@/lib/supabaseExtended';
@@ -268,16 +268,16 @@ export const BUILTIN_TEMPLATES: Omit<
   'id' | 'installs' | 'rating' | 'created_at' | 'updated_at'
 >[] = [
   {
-    name: 'Lead → Orçamento Automático',
+    name: 'Lead â†’ OrÃ§amento AutomÃ¡tico',
     slug: 'lead-to-quote',
     description:
-      'Quando um lead entra pelo WhatsApp, cria oportunidade no CRM nativo e envia orçamento automático.',
+      'Quando um lead entra pelo WhatsApp, cria oportunidade no CRM nativo e envia orÃ§amento automÃ¡tico.',
     long_description:
-      'Automação completa do funil de vendas: captura o lead via WhatsApp, identifica o produto desejado, busca preço no catálogo, gera orçamento em PDF e envia para o cliente. Cria o negócio no CRM nativo com todos os dados.',
+      'AutomaÃ§Ã£o completa do funil de vendas: captura o lead via WhatsApp, identifica o produto desejado, busca preÃ§o no catÃ¡logo, gera orÃ§amento em PDF e envia para o cliente. Cria o negÃ³cio no CRM nativo com todos os dados.',
     category: 'vendas',
     difficulty: 'intermediate',
     tags: ['whatsapp', 'crm', 'orcamento', 'lead'],
-    icon: '💰',
+    icon: 'ðŸ’°',
     color: '#4D96FF',
     trigger_type: 'webhook:whatsapp_message',
     steps: [
@@ -292,7 +292,7 @@ export const BUILTIN_TEMPLATES: Omit<
       },
       {
         order: 2,
-        name: 'Identificar intenção com IA',
+        name: 'Identificar intenÃ§Ã£o com IA',
         type: 'action',
         service: 'llm',
         operation: 'classify',
@@ -304,7 +304,7 @@ export const BUILTIN_TEMPLATES: Omit<
       },
       {
         order: 3,
-        name: 'Verificar se é orçamento',
+        name: 'Verificar se Ã© orÃ§amento',
         type: 'condition',
         service: 'logic',
         operation: 'equals',
@@ -313,16 +313,16 @@ export const BUILTIN_TEMPLATES: Omit<
       },
       {
         order: 4,
-        name: 'Buscar produto no catálogo',
+        name: 'Buscar produto no catÃ¡logo',
         type: 'action',
         service: 'supabase',
         operation: 'query',
-        config: { table: 'products', match: 'name' },
+        config: { table: 'products', match: 'name', external_data: 'produtos' },
         on_error: 'retry',
       },
       {
         order: 5,
-        name: 'Criar negócio no CRM nativo',
+        name: 'Criar negÃ³cio no CRM nativo',
         type: 'action',
         service: 'crm',
         operation: 'deal.create',
@@ -331,7 +331,7 @@ export const BUILTIN_TEMPLATES: Omit<
       },
       {
         order: 6,
-        name: 'Enviar orçamento via WhatsApp',
+        name: 'Enviar orÃ§amento via WhatsApp',
         type: 'notification',
         service: 'whatsapp',
         operation: 'send_message',
@@ -348,22 +348,22 @@ export const BUILTIN_TEMPLATES: Omit<
     version: '1.0.0',
   },
   {
-    name: 'Pedido Aprovado → Compras',
+    name: 'Pedido Aprovado â†’ Compras',
     slug: 'deal-approved-to-purchase',
     description:
-      'Quando o cliente aprova o orçamento, cria automaticamente o pedido de compra para o setor de Compras.',
+      'Quando o cliente aprova o orÃ§amento, cria automaticamente o pedido de compra para o setor de Compras.',
     long_description:
-      'Monitora mudanças de estágio no CRM nativo. Quando um negócio entra em "Aprovado pelo Cliente", extrai os itens, verifica estoque, seleciona fornecedores e cria o pedido de compra com notificação ao comprador.',
+      'Monitora mudanÃ§as de estÃ¡gio no CRM nativo. Quando um negÃ³cio entra em "Aprovado pelo Cliente", extrai os itens, verifica estoque, seleciona fornecedores e cria o pedido de compra com notificaÃ§Ã£o ao comprador.',
     category: 'compras',
     difficulty: 'intermediate',
     tags: ['crm', 'compras', 'pedido', 'fornecedor'],
-    icon: '📦',
+    icon: 'ðŸ“¦',
     color: '#9B59B6',
     trigger_type: 'crm:deal.stage_changed',
     steps: [
       {
         order: 1,
-        name: 'Negócio atualizado no CRM nativo',
+        name: 'NegÃ³cio atualizado no CRM nativo',
         type: 'trigger',
         service: 'crm',
         operation: 'deal.stage_changed',
@@ -372,7 +372,7 @@ export const BUILTIN_TEMPLATES: Omit<
       },
       {
         order: 2,
-        name: 'Buscar itens do negócio',
+        name: 'Buscar itens do negÃ³cio',
         type: 'action',
         service: 'crm',
         operation: 'deal.get',
@@ -385,7 +385,7 @@ export const BUILTIN_TEMPLATES: Omit<
         type: 'action',
         service: 'supabase',
         operation: 'query',
-        config: { table: 'inventory' },
+        config: { table: 'inventory', external_data: 'estoque' },
         on_error: 'continue',
       },
       {
@@ -394,7 +394,7 @@ export const BUILTIN_TEMPLATES: Omit<
         type: 'action',
         service: 'supabase',
         operation: 'query',
-        config: { table: 'suppliers', order_by: 'price' },
+        config: { table: 'suppliers', order_by: 'price', external_data: 'fornecedores' },
         on_error: 'retry',
       },
       {
@@ -403,7 +403,7 @@ export const BUILTIN_TEMPLATES: Omit<
         type: 'action',
         service: 'supabase',
         operation: 'insert',
-        config: { table: 'purchase_orders' },
+        config: { table: 'purchase_orders', external_data: 'pedidos de compra' },
         on_error: 'stop',
       },
       {
@@ -425,16 +425,16 @@ export const BUILTIN_TEMPLATES: Omit<
     version: '1.0.0',
   },
   {
-    name: 'Rastreamento → Notificação Cliente',
+    name: 'Rastreamento â†’ NotificaÃ§Ã£o Cliente',
     slug: 'tracking-to-notification',
     description:
-      'Monitora atualizações de rastreamento e notifica o cliente via WhatsApp a cada mudança de status.',
+      'Monitora atualizaÃ§Ãµes de rastreamento e notifica o cliente via WhatsApp a cada mudanÃ§a de status.',
     long_description:
-      'Recebe webhooks de transportadoras, cruza com pedidos no banco, e envia mensagem personalizada ao cliente informando a posição da entrega. Alerta o time de logística em caso de atraso.',
+      'Recebe webhooks de transportadoras, cruza com pedidos no banco, e envia mensagem personalizada ao cliente informando a posiÃ§Ã£o da entrega. Alerta o time de logÃ­stica em caso de atraso.',
     category: 'logistica',
     difficulty: 'beginner',
     tags: ['logistica', 'rastreamento', 'whatsapp', 'cliente'],
-    icon: '🚚',
+    icon: 'ðŸšš',
     color: '#6BCB77',
     trigger_type: 'webhook:delivery_tracking',
     steps: [
@@ -453,7 +453,7 @@ export const BUILTIN_TEMPLATES: Omit<
         type: 'action',
         service: 'supabase',
         operation: 'query',
-        config: { table: 'orders', join: 'clients' },
+        config: { table: 'orders', join: 'clients', external_data: 'pedidos e clientes' },
         on_error: 'retry',
       },
       {
@@ -484,22 +484,22 @@ export const BUILTIN_TEMPLATES: Omit<
     version: '1.0.0',
   },
   {
-    name: 'Briefing Arte → Aprovação',
+    name: 'Briefing Arte â†’ AprovaÃ§Ã£o',
     slug: 'art-briefing-to-approval',
     description:
-      'Recebe briefing do comercial, cria tarefa para o time de Arte, e gerencia o ciclo de aprovação com o cliente.',
+      'Recebe briefing do comercial, cria tarefa para o time de Arte, e gerencia o ciclo de aprovaÃ§Ã£o com o cliente.',
     long_description:
-      'Fluxo completo: recebe briefing via formulário, cria o negócio de arte no CRM nativo, notifica o designer, envia link de preview ao cliente e gerencia aprovação/rejeição.',
+      'Fluxo completo: recebe briefing via formulÃ¡rio, cria o negÃ³cio de arte no CRM nativo, notifica o designer, envia link de preview ao cliente e gerencia aprovaÃ§Ã£o/rejeiÃ§Ã£o.',
     category: 'arte',
     difficulty: 'intermediate',
     tags: ['arte', 'briefing', 'aprovacao', 'crm'],
-    icon: '🎨',
+    icon: 'ðŸŽ¨',
     color: '#E67E22',
     trigger_type: 'webhook:form_submission',
     steps: [
       {
         order: 1,
-        name: 'Formulário de briefing',
+        name: 'FormulÃ¡rio de briefing',
         type: 'trigger',
         service: 'webhook',
         operation: 'form_received',
@@ -508,7 +508,7 @@ export const BUILTIN_TEMPLATES: Omit<
       },
       {
         order: 2,
-        name: 'Criar negócio de arte no CRM nativo',
+        name: 'Criar negÃ³cio de arte no CRM nativo',
         type: 'action',
         service: 'crm',
         operation: 'deal.create',
@@ -526,7 +526,7 @@ export const BUILTIN_TEMPLATES: Omit<
       },
       {
         order: 4,
-        name: 'Aguardar conclusão',
+        name: 'Aguardar conclusÃ£o',
         type: 'delay',
         service: 'scheduler',
         operation: 'wait_for_event',
@@ -535,7 +535,7 @@ export const BUILTIN_TEMPLATES: Omit<
       },
       {
         order: 5,
-        name: 'Enviar para aprovação do cliente',
+        name: 'Enviar para aprovaÃ§Ã£o do cliente',
         type: 'notification',
         service: 'whatsapp',
         operation: 'send_message',
@@ -552,22 +552,22 @@ export const BUILTIN_TEMPLATES: Omit<
     version: '1.0.0',
   },
   {
-    name: 'Fechamento Financeiro Diário',
+    name: 'Fechamento Financeiro DiÃ¡rio',
     slug: 'daily-financial-close',
     description:
-      'Todo dia às 18h, consolida contas a pagar/receber, calcula fluxo de caixa e envia relatório.',
+      'Todo dia Ã s 18h, consolida contas a pagar/receber, calcula fluxo de caixa e envia relatÃ³rio.',
     long_description:
-      'Automação financeira: roda query no banco de dados para consolidar movimentações do dia, calcula saldo, identifica faturas vencidas, gera relatório resumido e envia para o diretor financeiro.',
+      'AutomaÃ§Ã£o financeira: roda query no banco de dados para consolidar movimentaÃ§Ãµes do dia, calcula saldo, identifica faturas vencidas, gera relatÃ³rio resumido e envia para o diretor financeiro.',
     category: 'financeiro',
     difficulty: 'advanced',
     tags: ['financeiro', 'relatorio', 'diario', 'fluxo-caixa'],
-    icon: '💰',
+    icon: 'ðŸ’°',
     color: '#FFD93D',
     trigger_type: 'cron:0 18 * * 1-5',
     steps: [
       {
         order: 1,
-        name: 'Trigger diário 18h (Seg-Sex)',
+        name: 'Trigger diÃ¡rio 18h (Seg-Sex)',
         type: 'trigger',
         service: 'scheduler',
         operation: 'cron',
@@ -580,7 +580,7 @@ export const BUILTIN_TEMPLATES: Omit<
         type: 'action',
         service: 'supabase',
         operation: 'query',
-        config: { table: 'accounts_payable', filter: 'today' },
+        config: { table: 'accounts_payable', filter: 'today', external_data: 'contas a pagar' },
         on_error: 'retry',
       },
       {
@@ -589,7 +589,7 @@ export const BUILTIN_TEMPLATES: Omit<
         type: 'action',
         service: 'supabase',
         operation: 'query',
-        config: { table: 'accounts_receivable', filter: 'today' },
+        config: { table: 'accounts_receivable', filter: 'today', external_data: 'contas a receber' },
         on_error: 'retry',
       },
       {
@@ -603,7 +603,7 @@ export const BUILTIN_TEMPLATES: Omit<
       },
       {
         order: 5,
-        name: 'Gerar relatório com IA',
+        name: 'Gerar relatÃ³rio com IA',
         type: 'action',
         service: 'llm',
         operation: 'generate',
@@ -612,7 +612,7 @@ export const BUILTIN_TEMPLATES: Omit<
       },
       {
         order: 6,
-        name: 'Enviar relatório',
+        name: 'Enviar relatÃ³rio',
         type: 'notification',
         service: 'notification',
         operation: 'send',
@@ -629,16 +629,16 @@ export const BUILTIN_TEMPLATES: Omit<
     version: '1.0.0',
   },
   {
-    name: 'Monitoramento de Saúde dos Agentes',
+    name: 'Monitoramento de SaÃºde dos Agentes',
     slug: 'agent-health-monitor',
     description:
-      'Monitora a cada 5 minutos os agentes ativos, verifica erros, latência, e alerta se algo estiver fora do normal.',
+      'Monitora a cada 5 minutos os agentes ativos, verifica erros, latÃªncia, e alerta se algo estiver fora do normal.',
     long_description:
-      'Health check automatizado: verifica status de cada agente ativo, mede tempo de resposta, detecta erros consecutivos, e envia alerta quando um agente precisa de atenção.',
+      'Health check automatizado: verifica status de cada agente ativo, mede tempo de resposta, detecta erros consecutivos, e envia alerta quando um agente precisa de atenÃ§Ã£o.',
     category: 'monitoramento',
     difficulty: 'beginner',
     tags: ['monitoramento', 'health-check', 'agentes', 'alerta'],
-    icon: '🏥',
+    icon: 'ðŸ¥',
     color: '#FF6B6B',
     trigger_type: 'cron:*/5 * * * *',
     steps: [
@@ -662,7 +662,7 @@ export const BUILTIN_TEMPLATES: Omit<
       },
       {
         order: 3,
-        name: 'Verificar saúde de cada um',
+        name: 'Verificar saÃºde de cada um',
         type: 'loop',
         service: 'logic',
         operation: 'foreach',

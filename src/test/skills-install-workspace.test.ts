@@ -1,4 +1,4 @@
-// 20260724000004 tornou agent_installed_skills.workspace_id NOT NULL, mas
+﻿// 20260724000004 tornou agent_installed_skills.workspace_id NOT NULL, mas
 // bulkInstallSkills seguia inserindo so agent_id/skill_id: todo lote morria
 // com 23502 e a UI mostrava 'nenhuma skill instalada'. O teste prova que a
 // coluna vai preenchida a partir do agente e que o erro continua visivel.
@@ -21,6 +21,11 @@ const builder = {
   maybeSingle: () => Promise.resolve({ data: agente, error: erroAgente }),
 };
 
+// A RLS de insert exige o dono da sessao alem do workspace do agente.
+vi.mock('@/integrations/supabase/client', () => ({
+  supabase: { auth: { getSession: async () => ({ data: { session: { user: { id: 'u-1' } } } }) } },
+}));
+
 vi.mock('@/integrations/supabase/externalClient', () => ({
   supabaseExternal: {
     from: () => builder,
@@ -42,7 +47,9 @@ describe('bulkInstallSkills', () => {
     await bulkInstallSkills('ag-1', ['s1']);
     expect(upsert).toHaveBeenCalledTimes(1);
     const [rows] = upsert.mock.calls[0];
-    expect(rows).toEqual([{ agent_id: 'ag-1', skill_id: 's1', workspace_id: 'ws-1' }]);
+    expect(rows).toEqual([
+      { agent_id: 'ag-1', skill_id: 's1', workspace_id: 'ws-1', user_id: 'u-1' },
+    ]);
   });
 
   it('falha alto quando o agente nao tem workspace', async () => {

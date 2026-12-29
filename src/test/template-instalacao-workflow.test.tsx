@@ -1,4 +1,4 @@
-// Os cartoes de template de automacao nao tinham acao: installTemplate
+﻿// Os cartoes de template de automacao nao tinham acao: installTemplate
 // existia e nunca era chamado, e o catalogo embutido nem tem id no banco.
 // O teste garante que o botao materializa a receita e cria o workflow.
 import { describe, expect, it, vi, beforeEach } from 'vitest';
@@ -8,7 +8,7 @@ import userEvent from '@testing-library/user-event';
 const navigate = vi.fn();
 vi.mock('react-router-dom', () => ({ useNavigate: () => navigate }));
 
-const instalarReceita = vi.fn(async (tpl: { slug: string }) => ({
+const instalarReceita = vi.fn(async (tpl: { slug: string }, _id?: string) => ({
   instalacao: { id: 'inst-1', template_id: 'tpl-1' },
   workflow_id: 'wf-1',
   slug: tpl.slug,
