@@ -725,11 +725,18 @@ export async function recordTrace(
   return metadata;
 }
 
-// ═══ Usage + Aggregate (non-blocking) ═══
-// Irmaos do bloco de sessao, nao filhos: o registro de consumo exige `workspaceId`
-// e o agregado diario exige `userId`. Estavam dentro do `if (sessionId && userId)`,
-// entao uma chamada sem sessao nao gravava custo nenhum.
-export async function recordUsage(
+// ═══ Usage + Aggregate (etapa 023) ═══
+/**
+ * Registra o consumo. **Devolve a lista de falhas em vez de engolir** (etapa 023).
+ *
+ * Antes cada escrita logava e seguia: a chamada cobrava do provedor, o consumo não
+ * entrava na carteira e ninguém ficava sabendo. Agora o chamador decide — e no caminho
+ * HTTP a resposta é recusada, porque gastar sem trilha é pior que não responder.
+ */
+async function recordUsage(
+// Irmãos do bloco de sessão, não filhos: o registro de consumo exige `workspaceId`
+// e o agregado diário exige `userId`. Estavam dentro do `if (sessionId && userId)`,
+// então uma chamada sem sessão não gravava custo nenhum.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
   supabase: any,
   p: {
@@ -746,9 +753,12 @@ export async function recordUsage(
     caller?: string;
     /** trace_id da requisição: torna o consumo da carteira idempotente. */
     requestId?: string;
+    /** Chamador que não pode recusar depois do fato (streaming) avisa por aqui. */
+    aoFalharTrilha?: (falhas: string[]) => void;
   },
-) {
+): Promise<string[]> {
   const caller = p.caller || 'external';
+  const falhas: string[] = [];
   try {
     // 3. usage_records
     if (p.workspaceId) {
@@ -760,7 +770,10 @@ export async function recordUsage(
         cost_usd: p.costUsd,
         metadata: { model: p.model, provider: p.provider, latency_ms: p.latencyMs, caller },
       });
-      if (urErr) console.error('Telemetry usage_records failed:', urErr.message);
+      if (urErr) {
+        falhas.push(`usage_records: ${urErr.message}`);
+        console.error('Telemetry usage_records failed:', urErr.message);
+      }
     }
 
     // 3b. Carteira de créditos do colaborador (saldo pessoal em tokens).
@@ -778,8 +791,10 @@ export async function recordUsage(
         p_modelo: p.model,
         p_custo_usd: p.costUsd,
       });
-      if (credErr && credErr.code !== 'PGRST202')
+      if (credErr && credErr.code !== 'PGRST202') {
+        falhas.push(`carteira: ${credErr.message}`);
         console.error('Carteira de créditos (consumo) falhou:', credErr.message);
+      }
     }
 
     // 4. Daily aggregate
@@ -795,8 +810,9 @@ export async function recordUsage(
         .eq('date', today)
         .maybeSingle();
       if (selErr) {
+        falhas.push(`agent_usage read: ${selErr.message}`);
         console.error('Telemetry agent_usage read failed:', selErr.message);
-        return;
+        return falhas;
       }
       const { error: writeErr } = existing
         ? await supabase
@@ -818,11 +834,24 @@ export async function recordUsage(
             tokens_output: p.completionTokens,
             total_cost_usd: p.costUsd ?? 0,
           });
-      if (writeErr) console.error('Telemetry agent_usage write failed:', writeErr.message);
+      if (writeErr) {
+        falhas.push(`agent_usage write: ${writeErr.message}`);
+        console.error('Telemetry agent_usage write failed:', writeErr.message);
+      }
     }
   } catch (e: unknown) {
-    console.error('Usage recording failed:', e instanceof Error ? e.message : e);
+    const msg = e instanceof Error ? e.message : String(e);
+    falhas.push(`excecao: ${msg}`);
+    console.error('Usage recording failed:', msg);
   }
+  if (falhas.length > 0 && p.aoFalharTrilha) {
+    try {
+      p.aoFalharTrilha(falhas);
+    } catch {
+      /* o aviso do aviso não pode derrubar nada */
+    }
+  }
+  return falhas;
 }
 
 // ═══ API Key Resolution — Fallback Chain ═══
@@ -1897,6 +1926,11 @@ serveComTelemetria('llm-gateway', async (req) => {
                 latencyMs,
                 caller,
                 requestId: trace.traceId,
+                // Em streaming os eventos já foram entregues; recusar aqui apagaria conteúdo
+                // que o cliente já leu. A etapa 023 vale no caminho HTTP, onde ainda dá para
+                // recusar. Aqui o alerta sai no log do isolate, com o valor que ficou sem trilha.
+                aoFalharTrilha: (falhas) =>
+                  console.error('[llm-gateway] stream sem trilha de consumo:', falhas.join(' | ')),
               });
             } catch (err) {
               console.error(
@@ -2014,7 +2048,7 @@ serveComTelemetria('llm-gateway', async (req) => {
       caller,
       agentVersion,
     });
-    recordUsage(supabase, {
+    const falhasDeTrilha = await recordUsage(supabase, {
       workspaceId,
       agentId: agent_id,
       userId: user.id,
@@ -2028,8 +2062,37 @@ serveComTelemetria('llm-gateway', async (req) => {
       caller,
       requestId: trace.traceId,
     });
-
-    // ═══ OUTPUT GUARDRAILS ═══
+    // Etapa 023: sem trilha, a chamada é recusada. O provedor já cobrou, mas entregar a
+    // resposta sem registro esconde o gasto — e o dono foi explícito: se o registro falhar,
+    // a chamada falha. O custo da chamada recusada vai no corpo para não sumir.
+    if (falhasDeTrilha.length > 0) {
+      return refuse(
+        new Response(
+          JSON.stringify({
+            error: 'audit_failed',
+            message:
+              'A chamada foi feita, mas o registro de consumo falhou; a resposta não é entregue para o gasto não ficar sem trilha.',
+            falhas: falhasDeTrilha,
+            gasto_nao_registrado: {
+              model: usedModel,
+              provider,
+              tokens: result.usage.total_tokens,
+              cost_usd: costUsd === null ? null : Math.round(costUsd * 1000000) / 1000000,
+            },
+            trace_id: trace.traceId,
+          }),
+          {
+            status: 500,
+            headers: {
+              ...getCorsHeaders(req),
+              'Content-Type': 'application/json',
+              'x-trace-id': trace.traceId,
+            },
+          },
+        ),
+        'audit_failed',
+      );
+    }
     // #33 — Output Toxicity Check (toxic-bert on LLM response); sinaliza, não bloqueia.
     const hfOutputToken = Deno.env.get('HF_API_TOKEN');
     const outputToxicityScore = await scoreOutputToxicity(result.content);
