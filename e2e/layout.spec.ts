@@ -208,8 +208,14 @@ async function prepararPagina(page: Page) {
     });
   });
 
+  // `memory-tools` devolve `{ memories: [...] }`. Devolver `{}` fazia a tela
+  // receber entrada sem `content` e quebrar em `entry.content.slice`.
   await page.route('**/functions/v1/**', (rota) =>
-    rota.fulfill({ status: 200, contentType: 'application/json', body: '{}' }),
+    rota.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ memories: LINHAS }),
+    }),
   );
   await page.route('**/auth/v1/**', (rota) => {
     if (rota.request().url().includes('/user')) {
@@ -344,6 +350,7 @@ test.describe('Layout — nenhuma tela rola de lado nem encolhe o texto', () => 
       test(`${tela} em ${largura.nome}`, async ({ page }) => {
         await page.setViewportSize({ width: largura.width, height: largura.height });
         await prepararPagina(page);
+        page.on('pageerror', (e) => console.log('PAGEERROR', tela, e.stack?.slice(0, 900)));
         const origem = ORIGEM.replace(/\/+$/, '');
         await page.goto(origem + tela, { waitUntil: 'networkidle', timeout: 60_000 });
 
@@ -366,6 +373,16 @@ test.describe('Layout — nenhuma tela rola de lado nem encolhe o texto', () => 
         await page.waitForTimeout(600);
 
         const problemas = await medir(page);
+        if (problemas.some((x) => x.includes('titulos h1'))) {
+          const diag = await page.evaluate(() => ({
+            url: location.pathname,
+            h1: document.querySelectorAll('h1').length,
+            h2: [...document.querySelectorAll('h2')].map((e) => e.textContent?.trim().slice(0, 40)),
+            main: document.querySelector('main')?.className?.slice(0, 60),
+            txt: document.body.innerText.slice(0, 160).replace(/\n/g, ' | '),
+          }));
+          console.log('DIAG', tela, JSON.stringify(diag));
+        }
         expect(problemas, `${tela} em ${largura.width}px`).toEqual([]);
       });
     }
