@@ -85,8 +85,8 @@
     },
     {
       "path": "supabase/functions/_shared/forensicSnapshot.ts",
-      "bytes": 7492,
-      "sha256": "cf6a17d133c8a1d2a0d3a756b8fce297907d6615d79c5d903c2104525ea7d24c"
+      "bytes": 8340,
+      "sha256": "1ba7aab22d7839aebcea0b00efd22b49c2e42fe8d3343fbb6acd9cef2860973c"
     },
     {
       "path": "supabase/functions/_shared/hf-config.ts",
@@ -869,7 +869,7 @@
       "name": "agent-workflow-runner",
       "entrypoint": "supabase/functions/agent-workflow-runner/index.ts",
       "verify_jwt": true,
-      "source_sha256": "a4ac1eac21dfd4ab2728580ba714a71870b354c21c3cd86ead5bc4baa4fd45cf",
+      "source_sha256": "68bdc1273cc44a8de1d4a6d9540bdbdb2b2a246e1ea28da20f65b8fe55fb8301",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -3208,5 +3208,5 @@
       ]
     }
   ],
-  "manifest_sha256": "6bdba47fcc3f34606323ecda44c7540ed8ff3bc3f63f0f2e877b04578a185006"
+  "manifest_sha256": "d3d6c27a657929547385562ffa48231c994b31dc95dd0f997bf2a8525e7920f4"
 }
