@@ -21,6 +21,7 @@ import { LLMGatewayContracts } from '../_shared/contracts.ts';
 import { startEdgeTrace } from '../_shared/otel.ts';
 import { maybeInjectFault, applyFault } from '../_shared/chaos.ts';
 import { checkRateLimitShared } from '../_shared/rate-limiter-db.ts';
+import { saveIdempotency } from '../_shared/idempotency.ts';
 import { createThinkFilter, decodeByteaText, redactConversation } from './utils.ts';
 import { injectAgentContext } from './agent-context.ts';
 
@@ -930,6 +931,55 @@ async function resolveFallbackChain(
   return chain.sort((a, b) => a.priority - b.priority);
 }
 
+// ═══ Cache de resposta (etapas 032 e 056 do plano de IA) ═══
+/**
+ * Chave do cache/idempotência do gateway.
+ *
+ * Duas fontes, e a diferença importa:
+ * - `idempotency_key` vem do chamador e serve para **o mesmo pedido reenviado** dar o mesmo
+ *   resultado sem cobrar duas vezes (etapa 056). O escopo inclui o usuário, para uma chave
+ *   de um inquilino não devolver a resposta de outro.
+ * - Sem chave do chamador, a chave é o **conteúdo do pedido** (etapa 032): pergunta igual,
+ *   resposta igual, sem pagar de novo. Aqui o escopo inclui o workspace, porque cache entre
+ *   workspaces vazaria conteúdo de um cliente para outro.
+ *
+ * `stream: true` nunca entra: o chamador espera os eventos, e devolver um JSON inteiro
+ * quebraria o parser dele.
+ */
+async function chaveDeCache(
+  escopo: string,
+  modelo: string,
+  messages: Array<{ role: string; content: string }>,
+  temperatura: number,
+): Promise<string> {
+  const material = JSON.stringify({
+    escopo,
+    model: modelo,
+    temperature: temperatura,
+    messages: messages.map((m) => [m.role, m.content]),
+  });
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(material));
+  return `llm:${escopo}:${[...new Uint8Array(digest)]
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')}`;
+}
+
+/**
+ * Cache é seguro só quando a resposta não deveria variar entre duas chamadas iguais.
+ * Temperatura alta é pedido explícito de variedade; histórico de conversa e pedido com
+ * ferramenta mudam a cada turno. Nesses casos o cache é pulado mesmo que o chamador peça.
+ */
+function cachePermitido(
+  pediuCache: boolean | undefined,
+  temperatura: number,
+  messages: Array<{ role: string }>,
+): boolean {
+  if (pediuCache === false) return false;
+  if (temperatura > 0.3) return false;
+  if (messages.some((m) => m.role === 'assistant' || m.role === 'tool')) return false;
+  return messages.filter((m) => m.role === 'user').length <= 1;
+}
+
 // ═══ Call with Fallback — tries each provider in chain (com Circuit Breaker) ═══
 import {
   AI_API_KEY_ENV,
@@ -1091,6 +1141,8 @@ serveComTelemetria('llm-gateway', async (req) => {
 
     const { model, messages, temperature, max_tokens, stream, workspace_id, agent_id, session_id } =
       body;
+    const idempotencyKey = (body as { idempotency_key?: string }).idempotency_key;
+    const pediuCache = (body as { cache?: boolean }).cache;
     rootSpan.setAttribute('gen_ai.request.model', model);
     rootSpan.setAttribute('gen_ai.system', 'llm-gateway');
     if (agent_id) rootSpan.setAttribute('agent.id', agent_id);
@@ -1132,6 +1184,52 @@ serveComTelemetria('llm-gateway', async (req) => {
         .limit(1)
         .maybeSingle();
       workspaceId = member?.workspace_id ?? undefined;
+    }
+
+    // ═══ Cache e idempotência (etapas 032 e 056) ═══
+    // Antes de qualquer chamada paga ao provedor: se a mesma pergunta já foi respondida,
+    // devolve a resposta guardada. `chaveDeCache` é null quando não pode haver cache
+    // (streaming, temperatura alta, conversa com histórico).
+    let chaveCache: string | null = null;
+    if (!stream) {
+      if (idempotencyKey) {
+        chaveCache = await chaveDeCache(
+          `idem:${user.id}`,
+          model,
+          messages,
+          temperature ?? 0.7,
+        );
+      } else if (cachePermitido(pediuCache, temperature ?? 0.7, messages) && workspaceId) {
+        chaveCache = await chaveDeCache(`ws:${workspaceId}`, model, messages, temperature ?? 0.7);
+      }
+    }
+    if (chaveCache) {
+      const { data: guardada } = await supabase
+        .from('idempotency_keys')
+        .select('response_body, status_code')
+        .eq('key', chaveCache)
+        .gt('expires_at', new Date().toISOString())
+        .maybeSingle();
+      if (guardada?.response_body) {
+        rootSpan.setAttribute('llm.cache', idempotencyKey ? 'idempotent' : 'hit');
+        const corpo = guardada.response_body as Record<string, unknown>;
+        return new Response(
+          JSON.stringify({
+            ...corpo,
+            cached: true,
+            cost_usd: 0,
+            cache_kind: idempotencyKey ? 'idempotency_key' : 'content',
+          }),
+          {
+            headers: {
+              ...getCorsHeaders(req),
+              'Content-Type': 'application/json',
+              'x-trace-id': trace.traceId,
+              'x-llm-cache': idempotencyKey ? 'IDEMPOTENT' : 'HIT',
+            },
+          },
+        );
+      }
     }
 
     // ═══ CHAOS ENGINEERING — fault injection (Sprint 28) ═══
@@ -2039,50 +2137,59 @@ serveComTelemetria('llm-gateway', async (req) => {
 
     const guardrailsDegraded = degradedGuardrails();
 
-    return new Response(
-      JSON.stringify({
-        content: result.content,
-        model: usedModel,
-        provider,
-        tokens: {
-          prompt: result.usage.prompt_tokens,
-          completion: result.usage.completion_tokens,
-          total: result.usage.total_tokens,
-        },
-        cost_usd: costUsd === null ? null : Math.round(costUsd * 1000000) / 1000000,
-        latency_ms: totalMs,
-        latency_breakdown: latencyBreakdown,
-        finish_reason: result.finish_reason,
-        pii_detected: pii.detected.length > 0 ? pii.detected : undefined,
-        injection_risk: injection.detected
-          ? injection.riskLevel
-          : injectionML.label !== 'skipped'
-            ? `ml_scanned:${injectionML.label}`
-            : undefined,
-        detected_language: detectedLanguage || undefined,
-        toxicity_score: toxicityScore > 0.1 ? Math.round(toxicityScore * 1000) / 1000 : undefined,
-        fallback:
-          attempt > 1
-            ? { attempt, requested_model: model, used_model: usedModel, errors: fallbackErrors }
-            : undefined,
-        guardrails_triggered: gr.triggered.length > 0 ? gr.triggered : undefined,
-        guardrails_degraded: guardrailsDegraded.length > 0 ? guardrailsDegraded : undefined,
-        output_toxicity:
-          outputToxicityScore > 0.1 ? Math.round(outputToxicityScore * 1000) / 1000 : undefined,
-        hallucination_risk:
-          hallucinationScore !== null && hallucinationScore > 0.3 ? hallucinationScore : undefined,
-        agentic_risk: agenticRisk || undefined,
-        trace_id: trace.traceId,
-      }),
-      {
-        headers: {
-          ...getCorsHeaders(req),
-          ...budgetWarningHeader,
-          'Content-Type': 'application/json',
-          'x-trace-id': trace.traceId,
-        },
+    const corpoResposta = {
+      content: result.content,
+      model: usedModel,
+      provider,
+      tokens: {
+        prompt: result.usage.prompt_tokens,
+        completion: result.usage.completion_tokens,
+        total: result.usage.total_tokens,
       },
-    );
+      cost_usd: costUsd === null ? null : Math.round(costUsd * 1000000) / 1000000,
+      latency_ms: totalMs,
+      latency_breakdown: latencyBreakdown,
+      finish_reason: result.finish_reason,
+      pii_detected: pii.detected.length > 0 ? pii.detected : undefined,
+      injection_risk: injection.detected
+        ? injection.riskLevel
+        : injectionML.label !== 'skipped'
+          ? `ml_scanned:${injectionML.label}`
+          : undefined,
+      detected_language: detectedLanguage || undefined,
+      toxicity_score: toxicityScore > 0.1 ? Math.round(toxicityScore * 1000) / 1000 : undefined,
+      fallback:
+        attempt > 1
+          ? { attempt, requested_model: model, used_model: usedModel, errors: fallbackErrors }
+          : undefined,
+      guardrails_triggered: gr.triggered.length > 0 ? gr.triggered : undefined,
+      guardrails_degraded: guardrailsDegraded.length > 0 ? guardrailsDegraded : undefined,
+      output_toxicity:
+        outputToxicityScore > 0.1 ? Math.round(outputToxicityScore * 1000) / 1000 : undefined,
+      hallucination_risk:
+        hallucinationScore !== null && hallucinationScore > 0.3 ? hallucinationScore : undefined,
+      agentic_risk: agenticRisk || undefined,
+      trace_id: trace.traceId,
+    };
+
+    // Guarda a resposta para o próximo pedido igual não pagar o provedor de novo (032/056).
+    // Falha aqui não pode derrubar uma resposta que já foi cobrada do provedor.
+    if (chaveCache) {
+      try {
+        await saveIdempotency(chaveCache, 200, corpoResposta, supabase);
+      } catch (err) {
+        console.error('[llm-gateway] cache save failed:', err instanceof Error ? err.message : err);
+      }
+    }
+
+    return new Response(JSON.stringify(corpoResposta), {
+      headers: {
+        ...getCorsHeaders(req),
+        ...budgetWarningHeader,
+        'Content-Type': 'application/json',
+        'x-trace-id': trace.traceId,
+      },
+    });
   } catch (error: unknown) {
     const msg = error instanceof Error ? error.message : 'Internal error';
     rootSpan.setStatus('error', msg);
