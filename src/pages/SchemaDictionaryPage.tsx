@@ -111,8 +111,8 @@ export default function SchemaDictionaryPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
-        title="Dicionario do Banco"
-        description="Todo o catalogo de esquema com descricao -- schemas, tabelas e colunas"
+        title="Dicionário do banco"
+        description="Todo o catálogo de esquema com descrição -- schemas, tabelas e colunas"
       />
 
       {isLoading ? (
@@ -123,7 +123,7 @@ export default function SchemaDictionaryPage() {
       ) : isError ? (
         <Alert variant="destructive">
           <AlertCircle className="h-4 w-4" />
-          <AlertTitle>Nao foi possivel ler o dicionario</AlertTitle>
+          <AlertTitle>Não foi possível ler o dicionário</AlertTitle>
           <AlertDescription>
             {(error as Error)?.message ?? 'Erro desconhecido.'} A leitura exige permissao de admin
             da workspace.
@@ -134,7 +134,7 @@ export default function SchemaDictionaryPage() {
           <BookOpen className="h-4 w-4" />
           <AlertTitle>Nenhum snapshot do catalogo</AlertTitle>
           <AlertDescription>
-            A tabela <code>semantic_dictionary</code> esta vazia ou voce nao tem permissao de admin
+            A tabela <code>semantic_dictionary</code> está vazia ou você não tem permissão de admin
             para le-la.
           </AlertDescription>
         </Alert>
@@ -189,7 +189,7 @@ export default function SchemaDictionaryPage() {
                   <Input
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Buscar por nome ou descricao..."
+                    placeholder="Buscar por nome ou descrição..."
                     className="pl-8 text-meta"
                   />
                 </div>

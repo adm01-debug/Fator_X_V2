@@ -248,7 +248,7 @@ export function BillingModule() {
             `check_budget` no llm-gateway. */}
         <p className="text-meta text-muted-foreground">
           Prévia do builder. O bloqueio de gasto é o orçamento do workspace (
-          <em>Budget &amp; Limits</em>).
+          <em>Orçamento e limites</em>).
         </p>
         <InputField
           label="Orçamento mensal (R$)"

@@ -209,7 +209,7 @@ export function WorkflowCanvasTab() {
                     onClick={handleDeleteWorkflow}
                     className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                   >
-                    Deletar
+                    Excluir
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>

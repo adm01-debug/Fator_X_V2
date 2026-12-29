@@ -2226,7 +2226,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rniE '>[^<{]*(deletar|apagar|rodar|budget)' src --include=*.tsx | wc -l` retorna 0.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** E141
-- **Status:** [ ]
+- **Situação:** [x] concluída em 26/12/2026
+- **Status:** [x]
+- **Nota:** a tabela 2.6 do `PADRAO-ALVO.md` foi aplicada ao texto de tela: `deletar`/`apagar` → **Excluir** (LGPD, Knowledge, Admin, fluxos, presets de restauração, Slack), `rodar` → **Executar**, `budget` → **orçamento** ou **limite** conforme o caso (Billing, Deploy, Guardrails, painel de regras, carregador de skills, uso do orçamento). Ficaram de fora de propósito os identificadores de código, nomes de tabela/coluna (`workspace_budgets`, `monthly_budget`, `check_budget`), rotas (`/budgets`) e `queryKey`. Varredura final: 0 `deletar`/`apagar` em texto visível; `tsc` 0; 176 testes verdes em 18 arquivos; guardas verdes.
 
 ### E144 — Acentuar os textos e unificar as maiúsculas
 

@@ -64,7 +64,7 @@ const ROTULOS_DE_ROTA: Record<string, string> = {
   'knowledge-decay': 'Decaimento de Conhecimento',
   'system-jobs': 'Jobs de Sistema',
   'docs/partitioning': 'Playbook Particionamento',
-  'schema-dictionary': 'Dicionario do Banco',
+  'schema-dictionary': 'Dicionário do banco',
   'webhook-events': 'Eventos de Webhook',
   governance: 'Governança',
   'governance/freeze-windows': 'Janelas de Congelamento',

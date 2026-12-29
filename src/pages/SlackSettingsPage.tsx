@@ -369,7 +369,7 @@ export default function SlackSettingsPage() {
               <div>
                 <div className="font-medium">Rota ativa</div>
                 <div className="text-body-sm text-muted-foreground">
-                  Desative para pausar temporariamente sem apagar a configuração.
+                  Desative para pausar temporariamente sem excluir a configuração.
                 </div>
               </div>
               <Switch

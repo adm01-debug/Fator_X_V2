@@ -366,7 +366,7 @@ export default function FineTuningPage() {
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Fine-Tuning No-Code"
-        description="Treine modelos customizados com LoRA, QLoRA ou Full Fine-Tuning. Sem codigo, sem GPU local."
+        description="Treine modelos customizados com LoRA, QLoRA ou Full Fine-Tuning. Código não é necessário e a GPU é local."
       />
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-4">
         <Card>

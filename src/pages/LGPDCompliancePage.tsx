@@ -261,7 +261,7 @@ export default function LGPDCompliancePage() {
                   ) : (
                     <Trash2 className="h-3 w-3 mr-1" />
                   )}
-                  {scope === 'all' ? 'Deletar TUDO' : `Deletar ${scope}`}
+                  {scope === 'all' ? 'Excluir TUDO' : `Excluir ${scope}`}
                 </Button>
               ))}
             </div>
@@ -386,7 +386,7 @@ export default function LGPDCompliancePage() {
                 setPendingScope(null);
               }}
             >
-              Deletar permanentemente
+              Excluir permanentemente
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

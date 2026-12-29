@@ -91,7 +91,8 @@ export function E2EESyncPanel() {
     } catch {
       /* ignore */
     }
-    if (on && !unlocked) toast.warning('Defina a passphrase para o auto-sync começar a ser executado.');
+    if (on && !unlocked)
+      toast.warning('Defina a passphrase para o auto-sync começar a ser executado.');
   };
 
   if (!notebookId || !workspaceId) {

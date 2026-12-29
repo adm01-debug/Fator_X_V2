@@ -85,7 +85,7 @@ export default function EnterpriseSSOPage() {
         <CardContent className="p-4 flex items-start gap-3">
           <AlertCircle className="h-4 w-4 text-nexus-amber mt-0.5 shrink-0" />
           <div className="space-y-1">
-            <p className="text-body-sm font-bold text-foreground">Configuracao nao persistida</p>
+            <p className="text-body-sm font-bold text-foreground">Configuração não persistida</p>
             <p className="text-meta text-muted-foreground">
               Esta tela ainda nao grava a configuracao de SSO. Os campos abaixo servem como
               referencia dos valores que seu provedor de identidade vai precisar; nada e salvo e
@@ -241,7 +241,7 @@ export default function EnterpriseSSOPage() {
                   className="w-full"
                   onClick={() =>
                     toast.warning(
-                      'Configuracao SAML nao foi salva: persistencia de SSO ainda nao implementada',
+                      'Configuração SAML não foi salva: persistência de SSO ainda não implementada',
                     )
                   }
                 >

@@ -140,7 +140,7 @@ export function ProgressiveSkillLoaderPanel() {
                 htmlFor="progressiveskillloaderpanel-budget-de-tokens-6affb6"
                 className="text-meta font-medium text-foreground mb-1 block"
               >
-                Budget de tokens
+                Limite de tokens
               </label>
               <Input
                 id="progressiveskillloaderpanel-budget-de-tokens-6affb6"
