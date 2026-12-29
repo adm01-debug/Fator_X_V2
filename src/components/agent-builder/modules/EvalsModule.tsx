@@ -81,7 +81,7 @@ export function EvalsModule() {
         </p>
         {!agentId && (
           <p className="text-body-sm text-muted-foreground mt-2">
-            Nenhum agente selecionado: as runs precisam de um agente para medir. Abra /builder/&lt;id-do-agente&gt;
+            Nenhum agente selecionado: as runs precisam de um agente para medir. Abra o agente pelo id dele na barra de endereço (/builder/ID).
             para criar datasets e rodar a avaliação.
           </p>
         )}
