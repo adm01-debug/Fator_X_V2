@@ -444,13 +444,18 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
     const wfConfig = (workflow.config || {}) as Record<string, any>;
+    // `crm_action` e `enqueue` gravam linhas com RLS por workspace; sem ele o
+    // insert e rejeitado. Vem da propria definicao do workflow.
+    const workspaceId = (workflow.workspace_id as string | null) ?? null;
     const graph: WorkflowGraph = {
       // O formulário e o canvas gravam rótulo e configuração em `data` (React Flow).
       nodes: ((wfConfig.nodes as Array<GraphNode & { data?: Partial<GraphNode> }>) || []).map(
         (n) => ({
           ...n,
           label: n.label ?? n.data?.label ?? n.id,
-          config: n.config ?? n.data?.config ?? {},
+          // O editor grava `data.config`; o merge antigo descartava `data.settings`
+          // e o `config` do topo do nó.
+          config: { ...((n.config as Record<string, unknown>) || {}), ...(n.data?.config ?? {}) },
         }),
       ),
       // O editor (WorkflowsPage.tsx) grava source/target no formato do React Flow;
@@ -464,8 +469,48 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
           to: e.to ?? e.target ?? '',
         }))
         .filter((e) => e.from && e.to),
-      entry_node: (wfConfig.entry_node as string) || 'step_0',
+      // Vazio = resolvido abaixo pelo primeiro no sem aresta de entrada.
+      // `step_0` so existe no grafo de fallback montado a partir de
+      // `workflow_steps`; fixa-lo aqui quebrava o grafo do editor.
+      entry_node: (wfConfig.entry_node as string) || '',
     };
+
+    // O editor (WorkflowsPage / WorkflowCanvas) grava o no no formato do React Flow:
+    // `{ id, type, position, data }`, com `label` e `config` DENTRO de `data`. Sem
+    // esta normalizacao, `start`, `tool`, `crm_action`, `send_notification` etc.
+    // executavam vazios.
+    graph.nodes = graph.nodes.map((n) => {
+      const data = (n as unknown as { data?: Record<string, unknown> }).data;
+      if (!data || typeof data !== 'object') return n;
+      const cfg = (data.config ?? data.settings ?? data) as Record<string, unknown>;
+      return {
+        ...n,
+        label: (n.label as string) || (data.label as string) || n.type,
+        config: { ...cfg, ...((n.config as Record<string, unknown>) || {}) },
+      };
+    });
+
+    // Os tipos do editor e do motor divergiram por nome. Sem o alias, `condition`,
+    // `human_approval` e `output` da UI nunca casavam com `conditional`,
+    // `hitl_gate` e `end` do motor — o grafo parava no primeiro no de controle.
+    const NODE_ALIAS: Record<string, string> = {
+      condition: 'conditional',
+      human_approval: 'hitl_gate',
+      output: 'end',
+      cron_trigger: 'trigger',
+      webhook_trigger: 'trigger',
+      start: 'trigger',
+    };
+    graph.nodes = graph.nodes.map((n) => ({ ...n, type: NODE_ALIAS[n.type] || n.type }));
+
+    // Sem `entry_node` declarado, entrar pelo primeiro no que nao tem aresta de
+    // entrada. Antes o motor ia direto para `step_0`, que nao existe no grafo
+    // montado pelo editor, e retornava "completed" sem executar nada.
+    if (!wfConfig.entry_node) {
+      const targets = new Set(graph.edges.map((e) => e.to));
+      const root = graph.nodes.find((n) => !targets.has(n.id));
+      if (root) graph.entry_node = root.id;
+    }
 
     // If no graph nodes, fall back to sequential steps
     if (graph.nodes.length === 0) {
@@ -611,6 +656,317 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
         state[`${node.id}_output`] = state._output;
         totalTokens += result.tokens?.total || 0;
         totalCost += result.cost_usd || 0;
+      } else if (node.type === 'trigger') {
+        // No de entrada: propaga o input do run. Os nos de agendamento/webhook
+        // nao executam nada aqui — quem dispara e o cron-executor e o
+        // webhook-receiver, que chamam o motor com `input` ja resolvido.
+        state._output = (state.input as string) || '';
+        state[`${node.id}_output`] = state._output;
+      } else if (node.type === 'crm_action') {
+        // Grava no CRM nativo e emite o evento de automacao (crm_events), que e
+        // o substituto dos webhooks do Bitrix24.
+        const crmOut = await executarCrmAction(node, state, {
+          supabaseUrl,
+          authHeader,
+          supabaseKey,
+          workspaceId,
+          supabase,
+        });
+        state._output = JSON.stringify(crmOut);
+        state[`${node.id}_output`] = state._output;
+      } else if (node.type === 'agent') {
+        // Delega para um agente Nexus completo (com skills e personalidade).
+        const agentId = node.config.agent_id as string;
+        if (!agentId) throw new Error(`"${node.label}": agent_id ausente`);
+        const { data: agentRow } = await supabase
+          .from('agents')
+          .select('name, config')
+          .eq('id', agentId)
+          .single();
+        if (!agentRow) throw new Error(`"${node.label}": agente ${agentId} nao encontrado`);
+        const agentCfg = (agentRow.config || {}) as { system_prompt?: string };
+        const tarefa =
+          (node.config.task as string) ||
+          (typeof state._output === 'string' ? state._output : JSON.stringify(state._output ?? state.input));
+        const resp = await fetch(`${supabaseUrl}/functions/v1/agent-invoke`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: authHeader,
+            apikey: supabaseKey,
+          },
+          body: JSON.stringify({
+            agent_id: agentId,
+            message: tarefa,
+            system_prompt: agentCfg.system_prompt,
+          }),
+          signal: AbortSignal.timeout(120_000),
+        });
+        const agentResult = await resp.json();
+        if (!resp.ok) throw new Error(`"${node.label}": ${agentResult?.error || `HTTP ${resp.status}`}`);
+        state._output =
+          typeof agentResult?.content === 'string'
+            ? agentResult.content
+            : JSON.stringify(agentResult?.output ?? agentResult);
+        state[`${node.id}_output`] = state._output;
+        totalTokens += agentResult.tokens?.total || 0;
+        totalCost += agentResult.cost_usd || 0;
+      } else if (node.type === 'knowledge') {
+        // Super Cerebro / RAG: busca semantica na base de conhecimento.
+        const consulta =
+          (node.config.query as string) ||
+          (typeof state._output === 'string' ? state._output : JSON.stringify(state._output ?? state.input));
+        const colecoes = (node.config.collection_ids as string[]) || [];
+        const resp = await fetch(`${supabaseUrl}/functions/v1/semantic-search`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: authHeader,
+            apikey: supabaseKey,
+          },
+          body: JSON.stringify({
+            query: consulta,
+            knowledge_base_id: colecoes[0],
+            top_k: (node.config.top_k as number) || 5,
+          }),
+          signal: AbortSignal.timeout(STEP_TIMEOUT_MS),
+        });
+        const kb = await resp.json();
+        if (!resp.ok) throw new Error(`"${node.label}": ${kb?.error || `HTTP ${resp.status}`}`);
+        state._output = JSON.stringify(kb.results ?? kb);
+        state[`${node.id}_output`] = state._output;
+      } else if (node.type === 'oracle') {
+        // Oráculo: conselho multi-modelo com sintese.
+        const resp = await fetch(`${supabaseUrl}/functions/v1/oracle-council`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: authHeader,
+            apikey: supabaseKey,
+          },
+          body: JSON.stringify({
+            query:
+              typeof state._output === 'string'
+                ? state._output
+                : JSON.stringify(state._output ?? state.input),
+            mode: (node.config.preset as string) || 'rapido',
+            members: (node.config.custom_models as unknown[]) || [],
+            enable_peer_review: Boolean(node.config.enable_peer_review),
+          }),
+          signal: AbortSignal.timeout(180_000),
+        });
+        const oracleResult = await resp.json();
+        if (!resp.ok) {
+          throw new Error(`"${node.label}": ${oracleResult?.error || `HTTP ${resp.status}`}`);
+        }
+        state._output =
+          typeof oracleResult === 'string'
+            ? oracleResult
+            : (oracleResult.synthesis ?? oracleResult.answer ?? JSON.stringify(oracleResult));
+        state[`${node.id}_output`] = state._output;
+        totalCost += Number(oracleResult.cost_usd ?? 0) || 0;
+      } else if (node.type === 'tool') {
+        state._output = await executarFerramentaExterna(node, state, {
+          supabaseUrl,
+          authHeader,
+          supabaseKey,
+          workspaceId,
+          supabase,
+          hfToken: Deno.env.get('HF_API_TOKEN'),
+        });
+        state[`${node.id}_output`] = state._output;
+      } else if (node.type === 'api_connector') {
+        // A mesma execucao por MCP/http do no `tool`, com o resultado exposto
+        // pelo conector externo.
+        state._output = await executarFerramentaExterna(node, state, {
+          supabaseUrl,
+          authHeader,
+          supabaseKey,
+          workspaceId,
+          supabase,
+          hfToken: Deno.env.get('HF_API_TOKEN'),
+        });
+        state[`${node.id}_output`] = state._output;
+      } else if (node.type === 'transform') {
+        // Transformacao declarativa. Sem interpretador JQ embarcado, o motor
+        // suporta os operadores que o editor oferece; o resto passa adiante.
+        const raw = state._output;
+        const kind = (node.config.transform_type as string) || 'identity';
+        const expr = (node.config.expression as string) || '';
+        if (kind === 'jq' || kind === 'jsonpath') {
+          try {
+            const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+            // Caminho simples `.a.b[0]` — sem dependencia externa.
+            const path = expr.replace(/^\./, '').split(/[.[\]]/).filter(Boolean);
+            let cursor: unknown = parsed;
+            for (const key of path) cursor = (cursor as Record<string, unknown> | undefined)?.[key];
+            state._output = typeof cursor === 'string' ? cursor : JSON.stringify(cursor);
+          } catch {
+            state._output = typeof raw === 'string' ? raw : JSON.stringify(raw);
+          }
+        } else if (kind === 'template') {
+          state._output = expr.replace(/\{\{\s*input\s*\}\}/g, String(raw ?? ''));
+        } else {
+          state._output = typeof raw === 'string' ? raw : JSON.stringify(raw);
+        }
+        state[`${node.id}_output`] = state._output;
+      } else if (node.type === 'send_notification') {
+        const resp = await fetch(`${supabaseUrl}/functions/v1/notification-sender`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: authHeader,
+            apikey: supabaseKey,
+          },
+          body: JSON.stringify({
+            channel: (node.config.channel as string) || 'in_app',
+            recipient: (node.config.recipient as string) || 'workflow',
+            subject: node.config.subject,
+            message:
+              (node.config.body as string) ||
+              (typeof state._output === 'string' ? state._output : JSON.stringify(state._output)),
+            template_id: node.config.template_id || undefined,
+            priority: (node.config.priority as string) || 'normal',
+          }),
+          signal: AbortSignal.timeout(STEP_TIMEOUT_MS),
+        });
+        const notifyResult = await resp.json();
+        state._output = JSON.stringify(notifyResult);
+        state[`${node.id}_output`] = state._output;
+      } else if (node.type === 'enqueue') {
+        // Enfileira o item em `queue_items` para o queue-worker consumir.
+        const { data: item, error: qErr } = await supabase
+          .from('queue_items')
+          .insert({
+            queue_id: (node.config.queue_id as string) || null,
+            workspace_id: workspaceId,
+            payload: { input: state._output },
+            priority: (node.config.priority as number) || 0,
+            status: 'pending',
+            timeout_ms: (node.config.timeout_ms as number) || 30_000,
+          })
+          .select('id')
+          .single();
+        if (qErr) throw new Error(`"${node.label}": ${qErr.message}`);
+        state._output = JSON.stringify({ queued: item?.id });
+        state[`${node.id}_output`] = state._output;
+      } else if (node.type === 'batch_process') {
+        // Aplica o sub-workflow a cada item, respeitando
+        // `batch_size`/`concurrency`/`error_policy`. Antes, cada item era apenas
+        // repassado como `{ ok: true, item }` — o no nao processava nada.
+        const raw = state._output;
+        const itens: unknown[] = (() => {
+          try {
+            const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+            return Array.isArray(parsed) ? parsed : [parsed];
+          } catch {
+            return [raw];
+          }
+        })();
+        const tamanho = Math.max(1, (node.config.batch_size as number) || 50);
+        const concorrencia = Math.max(1, (node.config.concurrency as number) || 3);
+        const politica = String(node.config.error_policy || 'continue_all');
+        const alvoWorkflow = node.config.workflow_id as string | undefined;
+        const resultados: unknown[] = [];
+        const falhas: { item: unknown; error: string }[] = [];
+
+        const processar = async (item: unknown) => {
+          if (!alvoWorkflow) return { ok: true, item };
+          const resp = await fetch(`${supabaseUrl}/functions/v1/workflow-engine-v2`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: authHeader,
+              apikey: supabaseKey,
+            },
+            body: JSON.stringify({
+              workflow_id: alvoWorkflow,
+              input: typeof item === 'string' ? item : JSON.stringify(item),
+            }),
+            signal: AbortSignal.timeout(180_000),
+          });
+          const body = await resp.json();
+          if (!resp.ok) throw new Error(body?.error || `HTTP ${resp.status}`);
+          return { ok: true, item: body?.output ?? body };
+        };
+
+        for (let i = 0; i < itens.length; i += tamanho) {
+          const lote = itens.slice(i, i + tamanho);
+          for (let j = 0; j < lote.length; j += concorrencia) {
+            const fatia = lote.slice(j, j + concorrencia);
+            const parciais = await Promise.all(
+              fatia.map(async (item) => {
+                try {
+                  return await processar(item);
+                } catch (e) {
+                  const erro = (e as Error).message;
+                  if (politica === 'fail_fast') throw new Error(`"${node.label}": ${erro}`);
+                  return { ok: false, item, error: erro };
+                }
+              }),
+            );
+            for (const r of parciais) {
+              if (r.ok) resultados.push(r.item);
+              else falhas.push({ item: r.item, error: (r as { error: string }).error });
+            }
+          }
+        }
+        state._output = JSON.stringify({
+          processed: resultados.length,
+          failed: falhas.length,
+          results: resultados,
+          failures: falhas,
+        });
+        state[`${node.id}_output`] = state._output;
+      } else if (node.type === 'sub_workflow') {
+        const subId = node.config.workflow_id as string;
+        if (!subId) throw new Error(`"${node.label}": workflow_id ausente`);
+        const resp = await fetch(`${supabaseUrl}/functions/v1/workflow-engine-v2`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: authHeader,
+            apikey: supabaseKey,
+          },
+          body: JSON.stringify({
+            workflow_id: subId,
+            input:
+              node.config.pass_context === false
+                ? ''
+                : typeof state._output === 'string'
+                  ? state._output
+                  : JSON.stringify(state._output),
+          }),
+          signal: AbortSignal.timeout(180_000),
+        });
+        const subResult = await resp.json();
+        state._output =
+          typeof subResult?.output === 'string'
+            ? subResult.output
+            : JSON.stringify(subResult?.output ?? subResult);
+        state[`${node.id}_output`] = state._output;
+        totalCost += Number(subResult?.cost ?? 0) || 0;
+      } else if (node.type === 'loop') {
+        // `for_each` apenas marca o item corrente; o motor segue pelas arestas
+        // e o no de corpo e reexecutado ate `_iteration_count` estourar. Sem
+        // isso, `loop` caia no switch mudo e o fluxo seguia como se nao existisse.
+        const maxIter = Math.max(1, (node.config.max_iterations as number) || 100);
+        const idx = Number(state[`${node.id}_index`] ?? 0);
+        let items: unknown[] = [];
+        try {
+          const parsed =
+            typeof state._output === 'string' ? JSON.parse(state._output) : state._output;
+          items = Array.isArray(parsed) ? parsed : [parsed];
+        } catch {
+          items = [state._output];
+        }
+        if (idx >= maxIter || items.length === 0) {
+          state._output = JSON.stringify({ loop: 'exhausted', iterations: idx });
+        } else {
+          state[`${node.id}_index`] = idx + 1;
+          state._output = JSON.stringify(items[idx % items.length]);
+        }
+        state[`${node.id}_output`] = state._output;
       } else if (node.type === 'tool_call') {
         const toolType = (node.config.tool_type as string) || 'hf_inference';
         const hfToken = Deno.env.get('HF_API_TOKEN');
