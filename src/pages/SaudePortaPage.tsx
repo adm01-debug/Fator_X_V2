@@ -3,7 +3,8 @@
  *
  * Consome `GET /functions/v1/llm-gateway/saude`, que devolve no ar, taxa de erro,
  * tempo de resposta e estado do disjuntor por provedor — so agregado, sem prompt,
- * resposta ou dado de cliente.
+ * resposta ou dado de cliente. A funcao exige sessao e papel de gestao, e devolve
+ * apenas o consumo do workspace de quem pediu.
  */
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
@@ -70,7 +71,17 @@ export default function SaudePortaPage() {
     if (data) {
       setSaude(data);
     } else if (error) {
-      toast.error('Falha ao consultar a saude da porta', { description: error.message });
+      const msg = error.message || '';
+      toast.error(
+        /403|Forbidden/.test(msg)
+          ? 'So administrador ve a saude da porta'
+          : 'Falha ao consultar a saude da porta',
+        {
+          description: /403|Forbidden/.test(msg)
+            ? 'Peca acesso de gestao ao administrador do workspace.'
+            : msg,
+        },
+      );
       setSaude(null);
     }
     setLoading(false);
