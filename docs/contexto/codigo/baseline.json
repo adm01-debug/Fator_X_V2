@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "615480e8db8c5e3c83ea51ee8408b730a4a36948",
+  "commit": "97505e662e84be1f9e976771623392dc7317a5c3",
   "branch": "main",
-  "data_commit": "2026-12-29T14:06:20Z",
+  "data_commit": "2026-12-29T15:06:14Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "97505e6",
+    "data": "2026-12-29",
+    "assunto": "feat: carteira de tokens de IA, banco e porta, desligada [banco: espera liberação] (#685)"
+   },
    {
     "sha": "615480e",
     "data": "2026-12-29",
@@ -126,25 +131,20 @@
     "sha": "13535d5",
     "data": "2026-12-25",
     "assunto": "ci(edge-deploy): aplica as conexões externas do datahub-query no deploy (#646)"
-   },
-   {
-    "sha": "614a340",
-    "data": "2026-12-25",
-    "assunto": "chore(db): pausa rotinas de expurgo (#652)"
    }
   ],
-  "arquivos_mudados_7d": 666,
+  "arquivos_mudados_7d": 672,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 56
-   },
-   {
-    "pasta": "src/components/super-cerebro",
-    "mudancas": 48
+    "mudancas": 57
    },
    {
     "pasta": "supabase/functions/_shared",
+    "mudancas": 50
+   },
+   {
+    "pasta": "src/components/super-cerebro",
     "mudancas": 48
    },
    {
@@ -176,6 +176,10 @@
     "mudancas": 20
    },
    {
+    "pasta": "supabase/functions/llm-gateway",
+    "mudancas": 19
+   },
+   {
     "pasta": "package-lock.json",
     "mudancas": 18
    },
@@ -184,41 +188,37 @@
     "mudancas": 17
    },
    {
-    "pasta": "supabase/functions/llm-gateway",
-    "mudancas": 17
-   },
-   {
     "pasta": "src/components/skills",
     "mudancas": 16
    },
    {
     "pasta": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 14
+    "mudancas": 15
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 67
+    "mudancas": 68
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
     "mudancas": 21
    },
    {
+    "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
+    "mudancas": 19
+   },
+   {
     "arquivo": "package-lock.json",
     "mudancas": 19
    },
    {
-    "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 18
+    "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 17
    },
    {
     "arquivo": "package.json",
-    "mudancas": 16
-   },
-   {
-    "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 16
    },
    {
@@ -234,11 +234,11 @@
     "mudancas": 13
    },
    {
-    "arquivo": "supabase/functions/datahub-query/index.ts",
-    "mudancas": 11
+    "arquivo": "supabase/functions/llm-gateway/index.ts",
+    "mudancas": 12
    },
    {
-    "arquivo": "supabase/functions/llm-gateway/index.ts",
+    "arquivo": "supabase/functions/datahub-query/index.ts",
     "mudancas": 11
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 223
+    "commits": 224
    },
    {
     "autor": "dependabot[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2614,
-  "arquivos_codigo": 1850,
-  "linhas_codigo": 394125,
+  "arquivos_total": 2620,
+  "arquivos_codigo": 1854,
+  "linhas_codigo": 394838,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -324,11 +324,11 @@
   "modulos": 82,
   "componentes": 683,
   "hooks": 77,
-  "edge_functions": 89,
-  "tabelas": 307,
-  "migrations": 452,
+  "edge_functions": 90,
+  "tabelas": 309,
+  "migrations": 453,
   "cron_jobs": 48,
-  "testes": 529,
+  "testes": 530,
   "workflows": 16,
   "scripts": 68,
   "docs_md": 203
@@ -564,7 +564,7 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 19137
+   "linhas": 19164
   },
   "src/lib": {
    "arquivos": 116,
@@ -576,7 +576,7 @@
   },
   "src/pages": {
    "arquivos": 141,
-   "linhas": 59471
+   "linhas": 59475
   },
   "src/security.test.ts": {
    "arquivos": 1,
@@ -584,15 +584,15 @@
   },
   "src/services": {
    "arquivos": 187,
-   "linhas": 38145
+   "linhas": 38147
   },
   "src/stores": {
    "arquivos": 12,
    "linhas": 1928
   },
   "src/test": {
-   "arquivos": 448,
-   "linhas": 53329
+   "arquivos": 449,
+   "linhas": 53564
   },
   "src/tests": {
    "arquivos": 2,
@@ -603,8 +603,8 @@
    "linhas": 530
   },
   "supabase/functions": {
-   "arquivos": 160,
-   "linhas": 44207
+   "arquivos": 163,
+   "linhas": 44652
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -638,7 +638,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 18850
+   "linhas": 18877
   },
   {
    "arquivo": "src/pages/SLODashboard.tsx",
@@ -646,7 +646,7 @@
   },
   {
    "arquivo": "supabase/functions/_shared/contracts.ts",
-   "linhas": 2221
+   "linhas": 2261
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",
@@ -658,7 +658,7 @@
   },
   {
    "arquivo": "supabase/functions/llm-gateway/index.ts",
-   "linhas": 2011
+   "linhas": 2019
   },
   {
    "arquivo": "scripts/supabase_snapshot/snapshot.py",
@@ -677,12 +677,12 @@
    "linhas": 1485
   },
   {
-   "arquivo": "src/lib/skills/skillsSimulation.ts",
-   "linhas": 1169
+   "arquivo": "supabase/functions/_shared/contract-schemas_test.ts",
+   "linhas": 1185
   },
   {
-   "arquivo": "supabase/functions/_shared/contract-schemas_test.ts",
-   "linhas": 1167
+   "arquivo": "src/lib/skills/skillsSimulation.ts",
+   "linhas": 1169
   },
   {
    "arquivo": "src/pages/VendorsPage.tsx",
@@ -739,7 +739,7 @@
  ],
  "qualidade": {
   "any": 74,
-  "console_log": 183,
+  "console_log": 182,
   "ts_ignore": 0,
   "eslint_disable": 10,
   "todos": 21,
@@ -983,6 +983,9 @@
    "guardrail_policies",
    "help_centers",
    "hf_config",
+   "ia_credito_colaborador",
+   "ia_credito_lancamento",
+   "ia_credito_regra",
    "idempotency_keys",
    "incident_playbooks",
    "incident_runs",

@@ -8,10 +8,10 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 452,
+ "migrations": 453,
  "seeds": [],
  "avisos": [
-  "468 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "469 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "pg_cron",
@@ -294,17 +294,42 @@
   "hybrid_memory_search_notebook",
   "hybrid_search",
   "hybrid_search_notebook",
+  "ia_credito_admin_da_plataforma",
   "ia_credito_autorizado",
+  "ia_credito_avisar_dono",
+  "ia_credito_avisar_gestor",
+  "ia_credito_avisar_pessoa",
+  "ia_credito_carteira_de",
+  "ia_credito_carteira_de_rotina",
   "ia_credito_cota_do_colaborador",
+  "ia_credito_cota_na_regra",
+  "ia_credito_eu_promovi",
+  "ia_credito_eu_vendo",
+  "ia_credito_fracao_do_pedido",
+  "ia_credito_hash",
   "ia_credito_lancar",
+  "ia_credito_lancar_com_autor",
+  "ia_credito_logins_da_carteira",
+  "ia_credito_mapa_de_cotas_valido",
+  "ia_credito_minhas_carteiras",
+  "ia_credito_papel_recente",
   "ia_credito_portao",
+  "ia_credito_renovar_carteira",
+  "ia_credito_retirar",
+  "ia_credito_so_acrescimo",
+  "ia_credito_tem_papel",
+  "ia_credito_ve_painel",
+  "ia_creditos_ajustar",
+  "ia_creditos_autorizar",
   "ia_creditos_consumir",
   "ia_creditos_decidir_pedido",
+  "ia_creditos_definir_papel",
   "ia_creditos_meus",
   "ia_creditos_painel",
   "ia_creditos_pedir_extra",
   "ia_creditos_processar_evento",
   "ia_creditos_processar_inbox",
+  "ia_creditos_registrar",
   "ia_creditos_renovar_mensal",
   "ia_creditos_salvar_regra",
   "increment_skill_installs",
@@ -1056,6 +1081,20 @@
    "evento": "update",
    "tabela": "prompt_experiments",
    "funcao": "update_updated_at_column"
+  },
+  {
+   "nome": "trg_nao_esvazia",
+   "quando": "before",
+   "evento": "truncate",
+   "tabela": "public",
+   "funcao": "ia_credito_so_acrescimo"
+  },
+  {
+   "nome": "trg_so_acrescimo",
+   "quando": "before",
+   "evento": "update or delete",
+   "tabela": "public",
+   "funcao": "ia_credito_so_acrescimo"
   },
   {
    "nome": "trg_queue_items_updated",
@@ -21226,6 +21265,85 @@
    "sem_rls": false,
    "nao_usada": false
   },
+  "ia_credito_acerto_de_venda": {
+   "colunas": {
+    "acerto": {
+     "tipo": "bigint",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "criado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "dp_colaborador_id": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "ia_credito_colaborador"
+    },
+    "evento_id": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "ia_credito_evento_processado"
+    },
+    "lancado": {
+     "tipo": "bigint",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "papel": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "pedido_id": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "ia_credito_acerto_de_venda_painel",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "ix_ia_credito_acerto_de_venda_pedido",
+     "colunas": "pedido_id, papel",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "dp_colaborador_id->ia_credito_colaborador",
+    "evento_id->ia_credito_evento_processado"
+   ],
+   "criada_em": "20261229100000_carteira_de_ia_conforme_decisoes.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
   "ia_credito_colaborador": {
    "colunas": {
     "ativo": {
@@ -21256,6 +21374,13 @@
      "default": "now()",
      "ref": null
     },
+    "dp_atualizado_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "dp_colaborador_id": {
      "tipo": "text",
      "nn": false,
@@ -21265,7 +21390,7 @@
     },
     "email_corporativo": {
      "tipo": "text",
-     "nn": true,
+     "nn": false,
      "pk": false,
      "default": null,
      "ref": null
@@ -21282,6 +21407,13 @@
      "nn": false,
      "pk": false,
      "default": null,
+     "ref": null
+    },
+    "tipo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'pessoa'",
      "ref": null
     },
     "user_id": {
@@ -21335,7 +21467,10 @@
     "user_id": "string | null"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "tipo",
+     "dp_atualizado_em"
+    ],
     "so_no_types": []
    },
    "usada_no_front": 0,
@@ -21440,6 +21575,13 @@
      "default": null,
      "ref": "ia_credito_colaborador"
     },
+    "feito_por": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    },
     "funcao": {
      "tipo": "text",
      "nn": false,
@@ -21469,6 +21611,13 @@
      "ref": null
     },
     "modelo": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "motivo": {
      "tipo": "text",
      "nn": false,
      "pk": false,
@@ -21544,7 +21693,8 @@
     }
    ],
    "fks": [
-    "dp_colaborador_id->ia_credito_colaborador"
+    "dp_colaborador_id->ia_credito_colaborador",
+    "feito_por->auth"
    ],
    "criada_em": "20261215234500_ia_creditos_carteira.sql",
    "colunas_types": {
@@ -21565,9 +21715,106 @@
     "tokens": "number"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "feito_por",
+     "motivo"
+    ],
     "so_no_types": []
    },
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "ia_credito_papel": {
+   "colunas": {
+    "concedido_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "concedido_por": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "motivo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "papel": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "revogado_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "revogado_motivo": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "revogado_por": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    },
+    "user_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "ia_credito_papel_leitura",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "ux_ia_credito_papel_ativo",
+     "colunas": "user_id, papel",
+     "unico": true
+    }
+   ],
+   "fks": [
+    "concedido_por->auth",
+    "revogado_por->auth",
+    "user_id->auth"
+   ],
+   "criada_em": "20261229100000_carteira_de_ia_conforme_decisoes.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -21699,6 +21946,13 @@
   },
   "ia_credito_regra": {
    "colunas": {
+    "bloqueia": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "false",
+     "ref": null
+    },
     "carteira_ativa": {
      "tipo": "boolean",
      "nn": true,
@@ -21783,6 +22037,13 @@
      "default": "0",
      "ref": null
     },
+    "venda_por": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    },
     "venda_sdr_tokens": {
      "tipo": "bigint",
      "nn": true,
@@ -21815,7 +22076,8 @@
     }
    ],
    "fks": [
-    "criado_por->auth"
+    "criado_por->auth",
+    "venda_por->auth"
    ],
    "criada_em": "20261215234500_ia_creditos_carteira.sql",
    "colunas_types": {
@@ -21835,7 +22097,10 @@
     "venda_x_reais": "number"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "bloqueia",
+     "venda_por"
+    ],
     "so_no_types": []
    },
    "usada_no_front": 0,
@@ -30916,7 +31181,10 @@
    "criada_em": null,
    "usada_no_front": 0,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "trg_nao_esvazia",
+    "trg_so_acrescimo"
+   ],
    "sem_rls": false,
    "nao_usada": true
   },
@@ -43358,14 +43626,14 @@
    "usada_em": 1
   },
   {
-   "nome": "ia_credito_portao",
+   "nome": "ia_creditos_autorizar",
    "definida": true,
-   "usada_em": 1
+   "usada_em": 2
   },
   {
-   "nome": "ia_creditos_consumir",
+   "nome": "ia_creditos_registrar",
    "definida": true,
-   "usada_em": 1
+   "usada_em": 2
   },
   {
    "nome": "increment_skill_installs",

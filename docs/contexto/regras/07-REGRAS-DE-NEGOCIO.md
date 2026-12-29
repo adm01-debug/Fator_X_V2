@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `615480e8db` · branch `main` · 2026-12-29 14:13 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `97505e662e` · branch `main` · 2026-12-29 15:08 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -311,7 +311,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `freeze_windows` | Admins manage freeze windows | ALL | public | permissive | `public.is_workspace_admin(auth.uid(), workspace_id)` | `public.is_workspace_admin(auth.uid(), workspace_id)` |
 | `ir_playbooks` | ir_playbooks_select | SELECT | public | permissive | `workspace_id IN (SELECT public.get_user_workspace_ids(auth.uid()))` |  |
 | `ir_playbooks` | ir_playbooks_admin_write | ALL | public | permissive | `public.is_workspace_admin(auth.uid(), workspace_id)` | `public.is_workspace_admin(auth.uid(), workspace_id)` |
-| … +382 linhas — lista completa em `context.json` | | | | | | |
+| … +384 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -617,7 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `deploy_connections` | `agent_id` | obrigatório; FK → agents.id ON DELETE CASCADE |
 | `deploy_connections` | `workspace_id` | FK → workspaces.id ON DELETE CASCADE |
 | `deploy_connections` | `channel` | obrigatório |
-| … +2199 linhas — lista completa em `context.json` | | |
+| … +2219 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -925,21 +925,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `learn_agent_skill` | agente fora do workspace do usuario | `supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql` |
 | `learn_agent_skill` | agente sem workspace e de outro usuario | `supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql` |
 | `create_api_key_bcrypt` | apenas admin do workspace pode emitir chave de API | `supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql` |
-| `ia_credito_lancar` | ia_credito_lancar: tipo invalido % | `supabase/migrations/20261215234500_ia_creditos_carteira.sql` |
-| `ia_credito_lancar` | ia_credito_lancar: tokens zero nao entra no extrato | `supabase/migrations/20261215234500_ia_creditos_carteira.sql` |
-| `ia_creditos_consumir` | ia_creditos_consumir: sem permissao para a carteira de outro colaborador | `supabase/migrations/20261215234500_ia_creditos_carteira.sql` |
-| `ia_creditos_consumir` | ia_creditos_consumir: informe tokens positivos | `supabase/migrations/20261215234500_ia_creditos_carteira.sql` |
-| `ia_credito_portao` | ia_credito_portao: sem permissao para a carteira de outro colaborador | `supabase/migrations/20261215234500_ia_creditos_carteira.sql` |
-| `ia_creditos_meus` | ia_creditos_meus: sem sessao | `supabase/migrations/20261215234500_ia_creditos_carteira.sql` |
-| `ia_creditos_pedir_extra` | ia_creditos_pedir_extra: sem sessao | `supabase/migrations/20261215234500_ia_creditos_carteira.sql` |
-| `ia_creditos_pedir_extra` | ia_creditos_pedir_extra: informe tokens positivos | `supabase/migrations/20261215234500_ia_creditos_carteira.sql` |
-| `ia_creditos_pedir_extra` | ia_creditos_pedir_extra: informe o motivo | `supabase/migrations/20261215234500_ia_creditos_carteira.sql` |
-| `ia_creditos_pedir_extra` | ia_creditos_pedir_extra: colaborador sem vinculo com o DP | `supabase/migrations/20261215234500_ia_creditos_carteira.sql` |
-| `ia_creditos_decidir_pedido` | ia_creditos_decidir_pedido: exige administrador | `supabase/migrations/20261215234500_ia_creditos_carteira.sql` |
-| `ia_creditos_decidir_pedido` | ia_creditos_decidir_pedido: pedido % nao encontrado | `supabase/migrations/20261215234500_ia_creditos_carteira.sql` |
-| `ia_creditos_painel` | ia_creditos_painel: exige administrador | `supabase/migrations/20261215234500_ia_creditos_carteira.sql` |
-| `ia_creditos_salvar_regra` | ia_creditos_salvar_regra: exige administrador | `supabase/migrations/20261215234500_ia_creditos_carteira.sql` |
-| `ia_creditos_salvar_regra` | ia_creditos_salvar_regra: informe o motivo da mudanca (historico append-only) | `supabase/migrations/20261215234500_ia_creditos_carteira.sql` |
 | `admin_audit_rls_automation` | Acesso negado: requer administrador do workspace | `supabase/migrations/20261224090300_recupera_rpcs_diagnostico.sql` |
 | `admin_audit_security_definer` | Acesso negado: requer administrador do workspace | `supabase/migrations/20261224090300_recupera_rpcs_diagnostico.sql` |
 | `get_edge_slo_summary` | authentication required | `supabase/migrations/20261224090300_recupera_rpcs_diagnostico.sql` |
@@ -951,6 +936,50 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `explain_query_plan` | forbidden: admin required | `supabase/migrations/20261227155955_plano_de_consulta_com_a_permissao_de_quem_pede.sql` |
 | `explain_query_plan` | only SELECT/WITH queries are allowed | `supabase/migrations/20261227155955_plano_de_consulta_com_a_permissao_de_quem_pede.sql` |
 | `explain_query_plan` | mutating keywords are not allowed | `supabase/migrations/20261227155955_plano_de_consulta_com_a_permissao_de_quem_pede.sql` |
+| `ia_creditos_definir_papel` | ia_creditos_definir_papel: exige administrador da plataforma | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_definir_papel` | ia_creditos_definir_papel: papel inválido | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_definir_papel` | ia_creditos_definir_papel: informe conceder ou revogar, e o motivo | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_definir_papel` | ia_creditos_definir_papel: esse e-mail não tem login confirmado no Fator X | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_credito_lancar_com_autor` | ia_credito_lancar: quantidade de tokens invalida | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_autorizar` | ia_creditos_autorizar: informe sistema e função | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_registrar` | ia_creditos_registrar: informe sistema, função e referência | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_registrar` | ia_creditos_registrar: tokens inválidos | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_credito_portao` | ia_credito_portao: sem permissao para a carteira de outro colaborador | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_salvar_regra` | ia_creditos_salvar_regra: exige gestor da carteira de IA | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_salvar_regra` | ia_creditos_salvar_regra: seu login nao esta ligado ao seu cadastro do DP | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_salvar_regra` | ia_creditos_salvar_regra: informe o motivo da mudanca (historico append-only) | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_salvar_regra` | ia_creditos_salvar_regra: a regra mudou enquanto voce editava; recarregue | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_salvar_regra` | ia_creditos_salvar_regra: cota por cargo e por pessoa precisa ser numero inteiro, zero ou mais | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_salvar_regra` | ia_creditos_salvar_regra: quantidade de tokens alta demais | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_salvar_regra` | ia_creditos_salvar_regra: escolha provedor e modelo juntos, ou deixe os dois em branco | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_salvar_regra` | ia_creditos_salvar_regra: provedor desconhecido. Use deepseek, openrouter, openai, anthropic, google, huggingface ou hermes | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_salvar_regra` | ia_creditos_salvar_regra: do DeepSeek só o Flash é permitido | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_salvar_regra` | ia_creditos_salvar_regra: seu papel nao altera esta parte da regra | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_salvar_regra` | ia_creditos_salvar_regra: seu papel nao altera a regra de venda | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_salvar_regra` | ia_creditos_salvar_regra: voce recebe credito por venda; outra pessoa, que nao receba, precisa mudar estes valores | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_salvar_regra` | ia_creditos_salvar_regra: seu papel nao define a cota desta pessoa | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_salvar_regra` | ia_creditos_salvar_regra: voce deu o papel de gestor a esta pessoa; outra precisa definir a cota dela | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_salvar_regra` | ia_creditos_salvar_regra: outra pessoa precisa aumentar a sua cota | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_pedir_extra` | ia_creditos_pedir_extra: sem sessao | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_pedir_extra` | ia_creditos_pedir_extra: informe uma quantidade entre 1 e 999.999.999.999 tokens | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_pedir_extra` | ia_creditos_pedir_extra: informe o motivo | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_pedir_extra` | ia_creditos_pedir_extra: colaborador sem vinculo com o DP | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_pedir_extra` | ia_creditos_pedir_extra: voce ja tem um pedido aguardando resposta | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_decidir_pedido` | ia_creditos_decidir_pedido: exige gestor de TI da carteira | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_decidir_pedido` | ia_creditos_decidir_pedido: diga se aprova ou recusa | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_decidir_pedido` | ia_creditos_decidir_pedido: pedido % nao encontrado | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_decidir_pedido` | ia_creditos_decidir_pedido: outra pessoa precisa decidir o seu pedido | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_decidir_pedido` | ia_creditos_decidir_pedido: seu login nao esta ligado ao seu cadastro do DP | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_decidir_pedido` | ia_creditos_decidir_pedido: exige gestor de TI da carteira | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_ajustar` | ia_creditos_ajustar: exige gestor de TI da carteira | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_ajustar` | ia_creditos_ajustar: informe a quantidade e o motivo | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_ajustar` | ia_creditos_ajustar: carteira nao encontrada | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_ajustar` | ia_creditos_ajustar: seu login nao esta ligado ao seu cadastro do DP | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_ajustar` | ia_creditos_ajustar: outra pessoa precisa ajustar a sua carteira | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_ajustar` | ia_creditos_ajustar: voce deu o papel de gestor a esta pessoa; outra precisa ajustar a carteira dela | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_meus` | ia_creditos_meus: sem sessao | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_creditos_painel` | ia_creditos_painel: exige gestor da carteira ou administrador | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
+| `ia_credito_so_acrescimo` | Histórico da carteira de IA: só acréscimo (% em %) | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -1957,6 +1986,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```ts
   { error: z.string(), code: z.string().optional(), message: z.string().optional(), fields: z .array( z.object({ field: z.string(), message: z.string(), code: z.string().optional(), }), ) .optional(), }
   ```
+- **TOKENS** (`supabase/functions/_shared/contracts.ts`, z.number):
+  ```ts
+  
+  ```
 - **envelopeDeEvento** (`supabase/functions/_shared/contracts.ts`, z.object):
   ```ts
   { evento_id: z.string().regex(UUID_DO_ENVELOPE), tipo: z.string().min(1).regex(TIPO_DE_EVENTO), // `unknown`: a checagem antiga aceitava qualquer coisa e coagia para 1 / null. versao: z.unknown().optional(), origem: z.unknown().optional(), ocorrido_em: z .string() .refine((v) => !Number.isNaN(Date.parse(v)), { message: 'Invalid date' }) .nullable() .optional(), ids: z.record(z.string().regex(NOME_DE_ID), z.string()).nullish(), dados: z.record(z.string(), z.unknown()).nullish(), }
@@ -2244,7 +2277,7 @@ _nenhum item encontrado_
 | `_audit_rls_automation` | `SELECT schemaname, tablename, policyname, cmd FROM pg_policies WHERE schemaname = 'public' AND tablename IN ( 'cron_schedules','cron_schedule_executions','webhook_endpoints','webhook_events', 'dead_letter_queue','notifications','notification_templates','automation_templates', 'installed_templates',' …` |
 | `webhook_endpoints_public` | `SELECT id, name, description, path, methods, auth_type, auth_config, status, target_type, target_id, target_config, transform_script, rate_limit_per_minute, request_count, last_triggered_at, ip_whitelist, headers_filter, created_by, workspace_id, user_id, created_at, updated_at, is_public FROM publi …` |
 | `edge_function_slo` | `SELECT function_name, COUNT(*) AS invocacoes, COUNT(*) FILTER (WHERE NOT ok) AS falhas, CASE WHEN COUNT(*) > 0 THEN ROUND((COUNT(*) FILTER (WHERE NOT ok))::numeric / COUNT(*) * 100, 2) ELSE 0 END AS taxa_erro_pct, COALESCE(percentile_cont(0.50) WITHIN GROUP (ORDER BY latency_ms), 0)::int AS p50_ms, …` |
-| `ia_credito_saldo` | `SELECT dp_colaborador_id, sum(tokens)::bigint AS saldo_tokens, max(criado_em) AS ultimo_lancamento_em FROM public.ia_credito_lancamento GROUP BY dp_colaborador_id` |
+| `ia_credito_saldo` | `SELECT dp_colaborador_id, COALESCE(sum(tokens) FILTER (WHERE tipo <> 'medicao'), 0)::bigint AS saldo_tokens, max(criado_em) AS ultimo_lancamento_em FROM public.ia_credito_lancamento GROUP BY dp_colaborador_id` |
 | `evento_fila_saude` | `SELECT destino, count(*) FILTER (WHERE status = 'pendente') AS pendentes, count(*) FILTER (WHERE status = 'falha') AS com_falha, count(*) FILTER (WHERE status = 'entregue') AS entregues, count(*) FILTER (WHERE status = 'morto') AS mortos, min(proxima_em) FILTER (WHERE status IN ('pendente', 'falha') …` |
 
 ### G.3 Funções de cálculo/decisão no código
@@ -2861,6 +2894,10 @@ _nenhum item encontrado_
   ```
   const providerCost = aiCostUsd(model, promptTokens, completionTokens); if (providerCost !== null) return providerCost; try { const { data: pricing } = await supabase .from('model_pricing') .select('model_pattern, input_cost_per_1k, output_cost_per_1k') .is('effective_to', null); if (pricing) { // Sort by pattern length DESC so "gpt-4o-mini" matches before "gpt-4o" const sorted = [...pricing].sort( (a: Record<string, unknown>, b: Record<string, unknown>) => (b.model_pattern as string).length - (a …
   ```
+- **cancel()** — `supabase/functions/llm-gateway/index.ts`
+  ```
+  leitorSaiu = true; pararProvedor();
+  ```
 - **rerankWithCohere(query: string, documents: Array<{ id: string; content: string }>, topK: number, cohereKey: string,)** — `supabase/functions/rag-rerank-v2/index.ts`
   ```
   id: string; content: string; relevance_score: number
@@ -3295,7 +3332,7 @@ _nenhum item encontrado_
 | `UNSUPPORTED_VERSION_TITLE` | `'Unsupported API version'` | `supabase/functions/_shared/cors.ts` |
 | `UNSUPPORTED_VERSION_MESSAGE` | `'The requested contract version does not exist.'` | `supabase/functions/_shared/cors.ts` |
 | `INVALID_BODY_CODE` | `'INVALID_REQUEST_BODY'` | `supabase/functions/_shared/cors.ts` |
-| … +99 linhas — lista completa em `context.json` | | |
+| … +102 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -3601,7 +3638,7 @@ _nenhum item encontrado_
 | `DELETE FROM public.security_events WHERE created_at < now() - interval '180 days';` | `supabase/migrations/20261213100000_retencao_webhook_events.sql` |
 | `DELETE FROM public.webhook_delivery_logs WHERE created_at < now() - interval '30 days';` | `supabase/migrations/20261213100000_retencao_webhook_events.sql` |
 | `DELETE FROM public.webhook_events WHERE created_at < now() - interval '90 days';` | `supabase/migrations/20261213100000_retencao_webhook_events.sql` |
-| … +15 linhas — lista completa em `context.json` | |
+| … +19 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -4071,7 +4108,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4613 testes em 479 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4634 testes em 480 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4114,6 +4151,7 @@ _nenhum item encontrado_
 | `src/test/curation-csv.test.ts` | 23 | escapeCsvField — estrutura RFC 4180 · não cita valores simples · cita e dobra aspas internas · cita quando contém %j … |
 | `src/test/agent-routing.test.ts` | 22 | summarizeRoutes (pure function) · returns empty array for empty input · produces correct counts for a single source · groups by source and sorts alphabetically … |
 | `src/test/queue-failure-summary.test.ts` | 22 | toFailureCategory — normalização · aceita todas as categorias conhecidas · é insensível a caixa e espaços · kind desconhecido nunca vira categoria fantasma … |
+| `src/test/carteira-ia-gateway-e-porta.test.ts` | 21 | gateway: conferir antes · pergunta por quem pediu e deixa passar quando autorizado · servidor sem pessoa conta como rotina, não como livre · sem resposta válida a IA segue, e o erro fica registrado … |
 | `src/test/tracing.test.ts` | 21 | tracing — TraceContext basics · startTrace returns a context with unique id · startSpan returns a Span with auto-generated id · Span.end auto-computes duration_ms … |
 | `src/test/evaluations-scoring.test.ts` | 20 | scoreDeterministic · returns 0 for empty inputs · returns high score for exact match (normalized) · rewards JSON key overlap … |
 | `src/test/lacunas-backend.test.tsx` | 20 | backendGapsService — disponibilidade · marca ausente quando a tabela não existe (42P01) e não estoura · marca sem_permissao quando a RLS barra (42501) · estoura erro de infraestrutura em vez de fingir tabela vazia … |
@@ -4374,8 +4412,7 @@ _nenhum item encontrado_
 | `src/test/workflows-listagem-consolidada.test.ts` | 6 | listWorkflows · pagina a listagem e pede passos só dos workflows da página · listWorkflowSummaries · conta passos pelo banco, sem baixar uma linha por passo … |
 | `src/test/workspace-selecao.test.ts` | 6 | escolha do workspace ativo · ordena por nome, entao o padrao nao varia entre consultas · sem escolha salva, usa o primeiro da ordem estavel · respeita o workspace escolhido pelo usuario … |
 | `src/test/workspace-sem-filtro-usuario.test.ts` | 6 | serviços — ninguém mais resolve workspace por conta própria · ${caminho} não consulta workspace_members direto · o resolvedor usado é o canônico, do arquivo que 17 outros consomem · sem workspace, a escrita falha em vez de gravar nulo … |
-| `supabase/functions/_shared/alternation.test.ts` | 6 | colapsa runs consecutivos de user · mantém alternation válida intacta · remove leading assistant e trailing assistant · descarta vazios e system fica no topo … |
-| … +179 linhas — lista completa em `context.json` | | |
+| … +180 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4879,4 +4916,4 @@ _nenhum item encontrado_
 | Inicialização da URL: roda APENAS na primeira chegada das versões (ou quando | `src/pages/AgentVersioningPage.tsx` |
 | Somente leitura: o criador vê seus próprios ciclos de payout, valores acumulados e status. | `src/pages/CreatorPayoutsPage.tsx` |
 | * Uma regra vale por workspace e e append-only: salvar cria uma linha nova com | `src/pages/CreditosIAAdminPage.tsx` |
-| … +415 linhas — lista completa em `context.json` | |
+| … +426 linhas — lista completa em `context.json` | |

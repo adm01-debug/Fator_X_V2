@@ -887,7 +887,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 18850,
+   "linhas": 18877,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -6244,7 +6244,7 @@
     "creditosIAService"
    ],
    "export_default": null,
-   "linhas": 138,
+   "linhas": 140,
    "tabelas": [],
    "rpcs": [],
    "edges": [],

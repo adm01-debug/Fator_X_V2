@@ -7722,6 +7722,13 @@
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/retry.ts"
   ],
+  "supabase/functions/ia-carteira/index.ts": [
+   "supabase/functions/_shared/contracts.ts",
+   "supabase/functions/_shared/edgeTelemetry.ts",
+   "supabase/functions/_shared/mod.ts",
+   "supabase/functions/_shared/promo-tarefas/assinatura.ts",
+   "supabase/functions/ia-carteira/porta.ts"
+  ],
   "supabase/functions/image-analysis/index.ts": [
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts",
@@ -7751,6 +7758,9 @@
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts"
   ],
+  "supabase/functions/llm-gateway/carteira.ts": [
+   "supabase/functions/_shared/ai-provider.ts"
+  ],
   "supabase/functions/llm-gateway/index.ts": [
    "supabase/functions/_shared/ai-provider.ts",
    "supabase/functions/_shared/breakerEvents.ts",
@@ -7761,6 +7771,7 @@
    "supabase/functions/_shared/hf-config.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/otel.ts",
+   "supabase/functions/llm-gateway/carteira.ts",
    "supabase/functions/llm-gateway/providers.ts"
   ],
   "supabase/functions/llm-gateway/providers.ts": [

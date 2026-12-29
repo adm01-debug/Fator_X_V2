@@ -2,11 +2,12 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "pasta": "supabase/functions",
- "total": 89,
+ "total": 90,
  "verify_jwt_false": [
   "cron-executor",
   "eventos-despachante",
   "eventos-inbox",
+  "ia-carteira",
   "openclaw-webhook",
   "rag-embed-backfill",
   "slack-agent-notify",
@@ -1384,6 +1385,39 @@
    "testes": 0
   },
   {
+   "nome": "ia-carteira",
+   "entrada": "supabase/functions/ia-carteira/index.ts",
+   "arquivos": 2,
+   "linhas": 179,
+   "verify_jwt": false,
+   "metodos": [
+    "OPTIONS",
+    "POST"
+   ],
+   "tabelas": [],
+   "rpcs": [
+    "ia_creditos_autorizar",
+    "ia_creditos_registrar"
+   ],
+   "env": [
+    "IA_CARTEIRA_SEGREDOS"
+   ],
+   "buckets": [],
+   "chama_edges": [],
+   "hosts_externos": [],
+   "usa_shared": [
+    "assinatura.ts",
+    "contracts.ts",
+    "edgeTelemetry.ts",
+    "mod.ts"
+   ],
+   "chamada_pelo_front": [],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": false,
+   "testes": 0
+  },
+  {
    "nome": "image-analysis",
    "entrada": "supabase/functions/image-analysis/index.ts",
    "arquivos": 1,
@@ -1573,8 +1607,8 @@
   {
    "nome": "llm-gateway",
    "entrada": "supabase/functions/llm-gateway/index.ts",
-   "arquivos": 10,
-   "linhas": 2521,
+   "arquivos": 11,
+   "linhas": 2729,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1594,8 +1628,8 @@
    ],
    "rpcs": [
     "check_budget",
-    "ia_credito_portao",
-    "ia_creditos_consumir",
+    "ia_creditos_autorizar",
+    "ia_creditos_registrar",
     "workspace_secret_value"
    ],
    "env": [

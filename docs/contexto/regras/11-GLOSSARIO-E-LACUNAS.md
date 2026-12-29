@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `615480e8db` · branch `main` · 2026-12-29 14:13 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `97505e662e` · branch `main` · 2026-12-29 15:08 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -153,11 +153,13 @@
 | `guardrail_policies` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
 | `help_centers` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
 | `hf_config` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
+| `ia_credito_acerto_de_venda` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
 | `ia_credito_colaborador` | Vinculo colaborador (dono: Departamento Pessoal) -> usuario. Casado pelo e-mail corporativo do evento colaborador.*. | 9 colunas | migration |
 | `ia_credito_evento_processado` | _(sem COMMENT ON TABLE — significado não documentado)_ | 4 colunas | migration |
-| `ia_credito_lancamento` | Extrato da carteira em tokens, com cadeia de hash. So acrescimo: sem UPDATE/DELETE. | 15 colunas | migration |
+| `ia_credito_lancamento` | Extrato da carteira em tokens, com cadeia de hash. So acrescimo: sem UPDATE/DELETE. | 16 colunas | migration |
+| `ia_credito_papel` | Quem administra a carteira de IA. gestor_ti: tudo; gestor_venda: só a regra de venda. Nada é apagado: revogar preenche revogado_em. | 9 colunas | migration |
 | `ia_credito_pedido_extra` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
-| `ia_credito_regra` | Versao vigente da carteira (append-only). carteira_ativa nasce false: ligar so depois de definir cotas. | 14 colunas | migration |
+| `ia_credito_regra` | Versao vigente da carteira (append-only). carteira_ativa nasce false: ligar so depois de definir cotas. | 16 colunas | migration |
 | `idempotency_keys` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
 | `incident_playbooks` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
 | `incident_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
@@ -305,9 +307,7 @@
 | `vendor_documents` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
 | `vendors` | _(sem COMMENT ON TABLE — significado não documentado)_ | 38 colunas | migration |
 | `voice_sessions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
-| `vulnerability_findings` | _(sem COMMENT ON TABLE — significado não documentado)_ | 27 colunas | migration |
-| `webhook_delivery_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
-| … +314 linhas — lista completa em `context.json` | | | |
+| … +316 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -379,7 +379,6 @@ _nenhum item encontrado_
 | status | valor `half-open` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/_shared/circuitBreaker.ts` |
 | status | valor `background_removal` para `step` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/product-mockup/index.ts` |
 | status | valor `background_generation` para `step` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/product-mockup/index.ts` |
-| status | valor `negado` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/CreditosIAAdminPage.tsx` |
 | status | valor `dispatch` para `phase` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/pg-net-smoke-test/index.ts` |
 | status | valor `NEW` para `stage` usado no código não existe em nenhum enum do banco/TS | `escreve:src/services/automationTemplateService.ts` |
 | status | valor `WON` para `stage` usado no código não existe em nenhum enum do banco/TS | `escreve:src/services/automationTemplateService.ts` |
@@ -464,6 +463,8 @@ _nenhum item encontrado_
 | tenant | `evento_destino` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
 | tenant | `evento_outbox` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
 | tenant | `evento_entrega` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `ia_credito_papel` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `ia_credito_acerto_de_venda` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
 | tenant | `agent_daily_metrics` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
 | tenant | `agent_memories_v` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
 | tenant | `agent_traces_v` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
@@ -607,7 +608,7 @@ _nenhum item encontrado_
 - `trace_events_v2_2027_10.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `trace_events_v2_2027_11.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `trace_events_v2_2027_12.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 301/318 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `agents`, `agent_usage`, `prompt_versions`, `notifications`, `user_roles`, `auth_attempts`, `chunks`, `vector_indexes`, `workspaces`, `workspace_members`, `knowledge_bases`, `evaluation_runs` …
+- 302/320 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `agents`, `agent_usage`, `prompt_versions`, `notifications`, `user_roles`, `auth_attempts`, `chunks`, `vector_indexes`, `workspaces`, `workspace_members`, `knowledge_bases`, `evaluation_runs` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes

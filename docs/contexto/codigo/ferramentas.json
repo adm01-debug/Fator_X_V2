@@ -3,8 +3,8 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1749)",
-   "SQL (458)",
+   "TypeScript (1753)",
+   "SQL (460)",
    "Markdown (203)",
    "JavaScript (97)",
    "JSON (36)",
@@ -1176,6 +1176,7 @@
    "HERMES_BASE_URL",
    "HF_API_TOKEN",
    "HUGGINGFACE_API_KEY",
+   "IA_CARTEIRA_SEGREDOS",
    "LOVABLE_API_KEY",
    "MAPBOX_ACCESS_TOKEN",
    "OPENAI_API_KEY",
@@ -1690,6 +1691,7 @@
    "cron-executor",
    "eventos-despachante",
    "eventos-inbox",
+   "ia-carteira",
    "openclaw-webhook",
    "rag-embed-backfill",
    "slack-agent-notify",

@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 529,
+ "total": 530,
  "por_tipo": {
   "contrato": 5,
   "e2e": 14,
   "pytest": 2,
-  "unit": 508
+  "unit": 509
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 459
+   "arquivos": 460
   },
   {
    "padrao": "outro",
@@ -946,7 +946,7 @@
   {
    "arquivo": "src/test/architecture-edge-callers.test.ts",
    "tipo": "unit",
-   "linhas": 140,
+   "linhas": 141,
    "testa": [],
    "casos": 6
   },
@@ -1206,6 +1206,16 @@
     "src/components/workflows/WorkflowCanvas.tsx"
    ],
    "casos": 2
+  },
+  {
+   "arquivo": "src/test/carteira-ia-gateway-e-porta.test.ts",
+   "tipo": "unit",
+   "linhas": 234,
+   "testa": [
+    "supabase/functions/ia-carteira/porta.ts",
+    "supabase/functions/llm-gateway/carteira.ts"
+   ],
+   "casos": 17
   },
   {
    "arquivo": "src/test/catalogo-modelos.test.ts",
@@ -5130,7 +5140,9 @@
   "supabase/functions/agent-invoke/contrato.ts": 1,
   "supabase/functions/datahub-query/guardas.ts": 1,
   "supabase/functions/geo-code/geo.ts": 1,
+  "supabase/functions/ia-carteira/porta.ts": 1,
   "supabase/functions/incident-orchestrator/actions.ts": 1,
+  "supabase/functions/llm-gateway/carteira.ts": 1,
   "supabase/functions/notebook-podcast-generate/corpus.ts": 1,
   "supabase/functions/rag-embed-v2/embedder.ts": 1,
   "supabase/functions/skill-harvester/departments.ts": 1,
@@ -5343,6 +5355,7 @@
    "guardrails-ml",
    "health-check",
    "hf-autotrain",
+   "ia-carteira",
    "image-analysis",
    "incident-orchestrator",
    "kb-analyze-gaps",
