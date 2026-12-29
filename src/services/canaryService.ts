@@ -192,7 +192,11 @@ async function versaoNoAr(agentId: string): Promise<number | null> {
  * canary so para a fatia sorteada. O percentual fica em `agents.config.canary`,
  * que e o mesmo documento lido por `getAgentConfig`.
  */
-export async function definirTrafegoCanary(agentId: string, percentual: number): Promise<void> {
+export async function definirTrafegoCanary(
+  agentId: string,
+  percentual: number,
+  versaoCandidata?: number,
+): Promise<void> {
   const alvo = Math.max(0, Math.min(100, Math.round(percentual)));
   const { data, error } = await supabaseExternal
     .from('agents')
@@ -207,7 +211,17 @@ export async function definirTrafegoCanary(agentId: string, percentual: number):
   const canaryAtual = (config.canary as Record<string, unknown> | undefined) ?? {};
   const { error: upErr } = await supabaseExternal
     .from('agents')
-    .update({ config: { ...config, canary: { ...canaryAtual, traffic: alvo } } })
+    .update({
+      config: {
+        ...config,
+        canary: {
+          ...canaryAtual,
+          traffic: alvo,
+          // Sem isso o runtime nao sabe qual versao servir na fatia sorteada.
+          ...(versaoCandidata !== undefined ? { candidate_version: versaoCandidata } : {}),
+        },
+      },
+    })
     .eq('id', agentId);
   if (upErr) throw upErr;
 }

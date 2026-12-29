@@ -504,6 +504,73 @@ async function agentVersionOf(
   }
 }
 
+/** Hash estavel de uma chave em [0, 100): a coorte do canary precisa ser a mesma
+ *  para a mesma sessao em toda chamada, senao o usuario alterna entre versoes. */
+function fatiaDaCoorte(chave: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < chave.length; i++) {
+    h ^= chave.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h) % 100;
+}
+
+/**
+ * Roteamento do deploy gradual. canaryService grava em agents.config.canary
+ * (traffic, candidate_version, rolled_back_at) e a tela /canary anunciava o
+ * percentual, mas nada no runtime lia o documento: todas as execucoes saiam
+ * com agents.version e as metricas das duas versoes eram do mesmo prompt.
+ * Aqui a fatia sorteada do trafego roda a versao candidata.
+ */
+export async function canaryRuntime(
+  supabase: SupabaseClient,
+  agentId: string | undefined,
+  coorte: string | undefined,
+): Promise<{ version: number | null; canary: boolean; systemPrompt: string | null }> {
+  const neutro: { version: number | null; canary: boolean; systemPrompt: string | null } = {
+    version: null,
+    canary: false,
+    systemPrompt: null,
+  };
+  if (!agentId) return neutro;
+  try {
+    const { data } = await supabase
+      .from('agents')
+      .select('version, config')
+      .eq('id', agentId)
+      .maybeSingle();
+    if (!data) return neutro;
+    const estavel = typeof data.version === 'number' ? data.version : null;
+    const config = (data.config ?? {}) as Record<string, unknown>;
+    const canaryCfg = (config.canary ?? {}) as Record<string, unknown>;
+    const trafego = typeof canaryCfg.traffic === 'number' ? canaryCfg.traffic : 0;
+    const candidata =
+      typeof canaryCfg.candidate_version === 'number' ? canaryCfg.candidate_version : null;
+    const ativo =
+      !canaryCfg.rolled_back_at &&
+      trafego > 0 &&
+      trafego < 100 &&
+      candidata !== null &&
+      (estavel === null || candidata > estavel) &&
+      Boolean(coorte);
+    if (!ativo || fatiaDaCoorte(String(coorte)) >= trafego) {
+      return { version: estavel, canary: false, systemPrompt: null };
+    }
+    const { data: versao } = await supabase
+      .from('agent_versions')
+      .select('system_prompt')
+      .eq('agent_id', agentId)
+      .eq('version', candidata)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    const prompt = (versao?.system_prompt as string | null | undefined) ?? null;
+    return { version: candidata, canary: true, systemPrompt: prompt };
+  } catch {
+    return neutro;
+  }
+}
+
 // ═══ Record Trace + Usage (non-blocking) ═══
 export async function recordTrace(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
@@ -1005,8 +1072,11 @@ serveComTelemetria('llm-gateway', async (req) => {
     if (agent_id) rootSpan.setAttribute('agent.id', agent_id);
 
     // Versao do prompt em uso — vai para `metadata.version` de toda trace deste
-    // request, para o canary separar metricas por versao.
-    const agentVersion = await agentVersionOf(supabase, agent_id);
+    // request, para o canary separar metricas por versao. Com deploy gradual
+    // ligado, a fatia sorteada da coorte roda a versao candidata; a estavel
+    // continua recebendo o resto.
+    const rotaCanary = await canaryRuntime(supabase, agent_id, session_id);
+    const agentVersion = rotaCanary.version ?? (await agentVersionOf(supabase, agent_id));
     if (session_id) rootSpan.setAttribute('session.id', session_id);
     const userMessage = messages.filter((m) => m.role === 'user').pop()?.content || '';
 
@@ -1269,12 +1339,19 @@ serveComTelemetria('llm-gateway', async (req) => {
       }
     }
 
-    const safeMessages =
+    const mensagensComPii =
       pii.detected.length > 0
         ? messages.map((m) =>
             m.role === 'user' && m.content === userMessage ? { ...m, content: pii.redacted } : m,
           )
         : messages;
+
+    // Deploy gradual: na fatia da coorte o prompt e o da versao candidata, nao o
+    // que veio do cliente (que carrega a versao estavel).
+    const safeMessages =
+      rotaCanary.canary && rotaCanary.systemPrompt
+        ? [{ role: 'system', content: rotaCanary.systemPrompt }, ...mensagensComPii.filter((m: { role: string }) => m.role !== 'system')]
+        : mensagensComPii;
 
     // ═══ AGENTIC GUARDRAIL (#43) — Multi-turn jailbreak + tool manipulation detection ═══
     let agenticRisk: string | null = null;
