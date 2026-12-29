@@ -69,11 +69,7 @@ serve(
       // contado no Postgres para todos os isolates (etapa 116).
       const rateCheck = checkRateLimit(`user:${user.id}`, RATE_LIMITS.oracle);
       if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
-      const sharedCheck = await checkRateLimitShared(
-        supabase,
-        `user:${user.id}`,
-        RATE_LIMITS.oracle,
-      );
+      const sharedCheck = await checkRateLimitShared(supabase, `user:${user.id}`, RATE_LIMITS.oracle);
       if (!sharedCheck.allowed) {
         return createRateLimitResponse(
           {
