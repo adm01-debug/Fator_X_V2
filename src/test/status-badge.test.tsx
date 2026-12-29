@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { StatusBadge, statusLabel, statusTone } from '@/components/shared/StatusBadge';
+import { StatusBadge } from '@/components/shared/StatusBadge';
+import { statusLabel, statusTone } from '@/components/shared/statusCatalogo';
 
 describe('StatusBadge', () => {
   it('renders known status with correct label', () => {
