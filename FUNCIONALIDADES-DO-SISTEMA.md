@@ -4,6 +4,8 @@
 > **Versão:** V6 (Production-Ready 10/10)
 > **Escopo:** Mapeamento exaustivo de todas as funcionalidades do sistema
 > **Sincronia GitHub:** Este código é espelhado bidirecionalmente com o repositório GitHub via Lovable. A análise aqui cobre 100% do que está versionado.
+>
+> **Retrato de 21/04/2026.** Contagens, selo "10/10" e descrições de funcionamento são da data e **não** provam que algo funciona em produção; o estado real está em `ESTADO-ATUAL.md`. Em 27/12/2026 foram corrigidos apenas: DataHub, MCP, RBAC, páginas que não existem e as edges do Bitrix24.
 
 ---
 
@@ -54,8 +56,8 @@
 | **Edge Functions (backend)** | 63 |
 | **Tabelas no banco (RLS)** | 200+ |
 | **RPCs SECURITY DEFINER** | 30+ |
-| **Roles RBAC** | 5 hierárquicos |
-| **Permissões granulares** | 37+ |
+| **Roles RBAC** | 5 no código, 6 no banco |
+| **Permissões granulares** | 39 no banco |
 | **Testes automatizados** | 83 (vitest) |
 | **ADRs documentados** | 5 |
 | **Relatórios de auditoria** | V1 → V6 |
@@ -140,12 +142,11 @@ Núcleo da plataforma — criação visual e programática de agentes IA.
 - Sandbox isolado para execução segura
 - Playground com streaming
 
-#### B.4 Fine-Tuning & Federated Learning
-- **Páginas:** `FineTuningPage`, `FederatedLearningPage`
+#### B.4 Fine-Tuning
+- **Página:** `FineTuningPage` (`/federated-learning` só redireciona para `/fine-tuning`; não há página de aprendizado federado)
 - **Edge Function:** `hf-autotrain`
 - **Service:** `fineTuningService`
 - Wizard HuggingFace AutoTrain
-- Federated learning para treino distribuído
 
 #### B.5 Agentes Multimodais
 - **Páginas:** `VisionAgentsPage`, `VoiceAgentsPage`, `VoiceAgentStudioPage`, `VoiceTelephonyPage`, `BrowserAgentPage`, `ComputerUsePage`, `CodeInterpreterPage`
@@ -214,17 +215,14 @@ Núcleo da plataforma — criação visual e programática de agentes IA.
 - **Edge Functions:** `datahub-query`, `datahub-mcp-server`
 - **Service:** `datahubService`
 - **Funcionalidades:**
-  - **4 bancos Supabase externos** conectados
-  - 340+ tabelas / 920K+ registros indexados
+  - 4 conexões externas no registro de `supabase/functions/datahub-query/index.ts` (`bancodadosclientes`, `supabase-fuchsia-kite`, `gestao_time_promo`, `backupgiftstore`), cada uma dependente de URL e chave em secret; o volume de tabelas e registros do outro lado não é medido por este repositório
   - DataHub exposto como **MCP Server**
   - Queries cross-database
   - Painel de qualidade de dados
 
 #### D.2 Integrações Nativas BR
 - **Bitrix24 (CRM brasileiro):**
-  - **Edge Functions:** `bitrix24-api`, `bitrix24-oauth`, `bitrix24-webhook`
-  - **Service:** `bitrix24WebhookService`
-  - OAuth + REST API + Webhooks (deals, leads, contacts, tasks)
+  - As edges `bitrix24-api`/`-oauth`/`-webhook` foram removidas; sobrou o importador pontual `crm-bitrix-sync` (ver `docs/SUBSTITUICAO-BITRIX24.md`)
 - **WhatsApp:**
   - **Edge Functions:** `whatsapp-webhook`
   - **Services:** `whatsappOutboundService`, `whatsappWebhookService`
@@ -237,7 +235,7 @@ Núcleo da plataforma — criação visual e programática de agentes IA.
 #### D.4 MCP & Connector Registry
 - **Lib:** `src/lib/mcp/`
 - **Service:** `connectorRegistryService`
-- 5.800+ servidores MCP suportados
+- Cadastro de servidores MCP na tabela `mcp_servers` (sem catálogo embutido; 0 cadastrados em produção em 27/12/2026)
 - Registry unificado de conectores
 
 #### D.5 Widget Embarcável
@@ -264,7 +262,7 @@ Núcleo da plataforma — criação visual e programática de agentes IA.
   - **Replay & fork** (re-execução de runs)
 
 #### E.2 Automation Center
-- **Páginas:** `AutomationCenterPage`, `AutomationsPage`
+- **Página:** `AutomationCenterPage` (`/automations` só redireciona para `/automation`)
 - **Edge Functions:** `automation-pipeline`, `cron-executor`, `webhook-receiver`, `queue-worker`
 - **Services:** `cronSchedulerService`, `webhookTriggerService`, `retryEngineService`, `credentialVaultService`, `notificationEngineService`, `automationTemplateService`, `executionHistoryService`, `queueManagerService`, `batchProcessorService`
 - **Funcionalidades:**
@@ -353,10 +351,10 @@ Núcleo da plataforma — criação visual e programática de agentes IA.
 #### H.1 RBAC (Role-Based Access Control)
 - **Páginas:** `RolesPage`, `PermissionsPage`, `RolePermissionsPage`
 - **Services:** `rbacService`, `accessControlService`
-- 5 roles hierárquicos (Owner, Admin, Editor, Viewer, Guest)
-- 37+ permissões granulares
+- Papéis no código (`src/services/rbacService.ts`): `workspace_admin`, `agent_editor`, `agent_viewer`, `operator`, `auditor`; produção (27/12/2026) tem 6 linhas em `roles`
+- 44 chaves de permissão no tipo `PermissionKey`; 39 linhas em `permissions` em produção
 - Componente `<AccessControl>` para gates de UI
-- Tabela `user_roles` com SECURITY DEFINER `has_role()`
+- Tabela `user_roles` com RLS. A função `has_role()` citada em migrations antigas **não existe** em produção (27/12/2026)
 
 #### H.2 Autenticação
 - **Páginas:** `AuthPage`, `ResetPasswordPage`, `EnterpriseSSOPage`
@@ -445,7 +443,7 @@ Núcleo da plataforma — criação visual e programática de agentes IA.
 ### J. Resiliência & Operações
 
 #### J.1 Disaster Recovery & BCP
-- **Páginas:** `DisasterRecoveryPage`, `DRDrillsPage`, `BCPPage`
+- **Páginas:** `DRDrillsPage`, `BCPPage` (`/disaster-recovery` só redireciona para os drills)
 - **Edge Function:** `dr-orchestrator`
 - **Services:** `drDrillService`, `bcpService`
 - **Tabelas:** `business_systems`, `bcp_test_runs`
@@ -523,7 +521,7 @@ Núcleo da plataforma — criação visual e programática de agentes IA.
 ### L. Plataforma & Admin
 
 #### L.1 Multi-Tenancy & Workspaces
-- **Páginas:** `MultiTenancyPage`, `TeamPage`
+- **Página:** `TeamPage` (`/multi-tenancy` só redireciona para `/team`)
 - **Service:** `teamsService`, `workspaceContextService`
 - **Tabelas:** `workspaces`, `workspace_members`, `workspace_member_emails` (PII isolado V6), `workspace_secrets`
 - **RPC atômica:** `invite_workspace_member`
@@ -669,15 +667,15 @@ Tests:     Vitest (83 testes) + Deno tests (edge functions)
 | **Tabelas no Postgres** | 200+ |
 | **Tabelas com RLS habilitado** | 100% |
 | **RPCs SECURITY DEFINER** | 30+ |
-| **Roles RBAC** | 5 |
-| **Permissões granulares** | 37+ |
+| **Roles RBAC** | 5 no código, 6 no banco |
+| **Permissões granulares** | 39 no banco |
 | **Testes automatizados (Vitest)** | 83 |
 | **Idiomas suportados** | 2 (PT-BR, EN-US) |
 | **Modelos LLM no calculator** | 18 |
 | **Modos do Oráculo** | 5 |
 | **Tipos de memória** | 6 |
 | **Canais de deploy** | 9+ |
-| **Servidores MCP suportados** | 5.800+ |
+| **Servidores MCP cadastrados (produção, 27/12/2026)** | 0 |
 | **ADRs documentados** | 5 |
 | **Relatórios de auditoria** | V1 → V6 |
 | **Production-Ready Score** | **10/10** ✅ |

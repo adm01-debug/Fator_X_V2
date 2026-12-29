@@ -81,12 +81,6 @@ export function deleteDraftVersion(id: string): void {
   writeAll(all.filter((d) => d.id !== id));
 }
 
-export function clearDraftVersions(agentId?: string): void {
-  const all = readAll();
-  const key = agentId || 'new';
-  writeAll(all.filter((d) => d.agentId !== key));
-}
-
 export function getDraftVersion(id: string): DraftVersion | undefined {
   return readAll().find((d) => d.id === id);
 }

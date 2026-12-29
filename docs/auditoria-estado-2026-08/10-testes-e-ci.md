@@ -1,5 +1,8 @@
 # Auditoria — Qualidade dos Testes e Infraestrutura de CI
 
+> **Retrato histórico de 16/08/2026.** Os achados não foram reconferidos um a um depois disso; confirme no código e em
+> produção antes de agir. Estado atual: `ESTADO-ATUAL.md`.
+
 **Repositório:** `/home/user/Fator-X-V2`
 **Escopo:** `src/test/`, `src/tests/`, `tests/`, `e2e/`, `.github/workflows/`, `scripts/`, `eslint-plugins/`, configs de teste, `.husky/`, `bundle-budget.json`
 **Data:** 2026-08-16

@@ -1,5 +1,8 @@
 # Auditoria 06 — Observabilidade & Resiliência (HEAD `f58e5b0`, 2026-11-28)
 
+> **Retrato histórico de 28/11/2026.** Os achados não foram reconferidos um a um depois disso; confirme no código e em
+> produção antes de agir. Estado atual: `ESTADO-ATUAL.md`.
+
 Escopo: somente leitura do repositório. Banco de produção **não consultado**. Onde o doc `docs/banco/estado-verificado.md` não cobre o objeto, o estado em prod fica NÃO VERIFICADO; a classificação vale para o código e as migrations.
 
 Regra transversal que derruba vários itens (vale para todas as FASES 9–15):
