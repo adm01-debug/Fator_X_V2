@@ -24,11 +24,11 @@ export function PageHeader({
   leading,
   backTo,
   hideBreadcrumbs,
-  gradient = true,
+  gradient = false,
   className,
 }: PageHeaderProps) {
   return (
-    <div className={cn('space-y-4 mb-8', className)}>
+    <div className={cn('space-y-4 mb-6', className)}>
       {!hideBreadcrumbs && <BreadcrumbsDaPagina className="mb-1" />}
 
       {backTo && <BackButton to={typeof backTo === 'string' ? backTo : undefined} />}
@@ -40,14 +40,14 @@ export function PageHeader({
             <h1
               title={title}
               className={cn(
-                'break-words text-hero sm:text-hero lg:text-hero-lg font-heading font-bold tracking-tight',
+                'break-words text-title-lg font-heading font-bold tracking-tight',
                 gradient ? 'nexus-gradient-text' : 'text-foreground',
               )}
             >
               {title}
             </h1>
             {description && (
-              <p className="text-title-sm text-muted-foreground max-w-2xl font-medium leading-relaxed">
+              <p className="text-body text-muted-foreground max-w-2xl leading-relaxed">
                 {description}
               </p>
             )}

@@ -215,8 +215,10 @@ describe('Round 1: Foundational Design Polish', () => {
       const h1 = screen.getByRole('heading', { level: 1 });
       expect(h1).toBeInTheDocument();
       expect(h1.textContent).toBe('Test Title');
-      expect(h1.className).toContain('text-hero');
-      expect(h1.className).toContain('sm:text-hero');
+      // Etapa 38/150: o titulo de pagina desceu para a escala de 24 px
+      // (`text-hero` era 32/40 px e dominava a tela).
+      expect(h1.className).toContain('text-title-lg');
+      expect(h1.className).not.toContain('text-hero');
     });
   });
 

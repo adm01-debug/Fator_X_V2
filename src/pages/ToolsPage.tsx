@@ -454,7 +454,7 @@ export default function ToolsPage() {
                       </div>
                       <div className="flex items-center gap-2">
                         {tool.built_in && (
-                          <Badge className="bg-primary/10 text-primary border-none text-[8px] uppercase tracking-widest h-5">
+                          <Badge className="bg-primary/10 text-primary border-none text-meta uppercase tracking-widest h-5">
                             Core
                           </Badge>
                         )}

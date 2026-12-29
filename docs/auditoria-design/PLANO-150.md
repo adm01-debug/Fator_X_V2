@@ -2324,7 +2324,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `/docs/typography` mostra cada componente base em seus estados nos dois temas; teste de largura passa em 375 px.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** E025, E049, E057, E062, E065, E116
-- **Status:** [ ]
+- **Status:** [x]
+- **Situação:** concluída.
+- **Nota:** `TypographyDocsPage.tsx` (515 inserções) virou a referência viva: escala tipográfica, 17 famílias de cor, espaçamento, raio, elevação, botões em 7 variantes, campos normal e com erro ligado ao campo (`aria-invalid` + `aria-describedby`), etiquetas, `StatusBadge` com 8 valores reais do banco, `MetricCard`, `Table`, `EmptyState`, `QueryErrorState` (o antigo `ErrorState` nunca existiu como arquivo próprio) e `ConfirmDialog` — todos os componentes reais, nenhum exemplo em HTML solto. Cada seção em `Secao` com `CardTitle`, então o teste acha por `role="heading"`. `src/test/design-system-docs-page.test.tsx` (171 linhas, 4 casos) roda em jsdom e guarda: (a) as 12 seções montadas; (b) os componentes reais presentes; (c) toda cor usada pertence à lista fechada de famílias de `tailwind.config.ts`; (d) nenhuma largura fixa acima de 375 px e toda tabela dentro de `overflow-x-auto`. Provença dos guardas: `sed 's/bg-nexus-cyan\/70/bg-nexus-turquesa\/70/'` → teste falha com `expected [ 'nexus-turquesa' ]`; `w-[1500px]` → falha com `expected [ 1500 ]`. A medição de largura em navegador de verdade é a E150. `tsc` 0 · `eslint` 0. Dois ajustes vieram da regra nova da E147: as strings de exemplo da tabela "Tokens bloqueados" citavam `rounded-2xl`/`duration-500` e o próprio ESLint as acusava (troquei por "canto extra-grande"/"transição acima de 200 ms"); e o botão desabilitado de demonstração virou `aria-disabled` com motivo, porque a regra `no-dead-button` acusava botão sem ação. Commit `4d14f2d47`.
 
 ### E150 — Testar rolagem lateral e tamanho a cada mudança
 
@@ -2338,7 +2340,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `npx playwright test e2e/layout.spec.ts` passa; reintroduzir `text-5xl` no `PageHeader` faz o teste falhar.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E001, E038, E138
-- **Status:** [ ]
+- **Status:** [x]
+- **Situação:** concluída em 29/12/2026 — **69/69 verde** em `localhost:8080` (23 telas × 3 larguras), aceite provado (reintroduzir `text-5xl` faz o teste falhar com `h1 com 48px`) e 6 telas quebradas consertadas no caminho.
+- **Nota:** `e2e/layout.spec.ts` (373 linhas) abre 23 telas em 375/1366/1920 com Supabase e edge functions respondidos por `page.route`, sessao falsa e as 44 permissoes liberadas. Mede rolagem lateral, um `h1` de ate 28 px, nenhuma fonte abaixo de 12 px e contraste minimo 4.5:1 (3:1 para texto grande). Duas correcoes foram necessarias no proprio medidor: `fundoDe()` ja devolve string pronta e nao pode ser reparseada (devolvia `rgb(undefined, undefined, undefined)` e acusava 1.00:1 num botao aprovado), e texto pintado por gradiente (`bg-clip-text text-transparent`, cor `rgba(0,0,0,0)`) sai da conta de contraste. O e2e encontrou **6 telas caindo no `ErrorBoundary`** (mensagem _Algo deu errado_ em vez do conteudo), todas com a mesma causa: codigo assumindo campo que o dado pode nao ter. Guardas aplicadas: `MemoryPage` descarta memoria sem `content` string; `SystemHealthBanner` usa `data.checks ?? {}`; `BudgetsPage` usa `String(e.event_type ?? '')` e `e.triggered_at || Date.now()`; `A2APanel` usa `?.` em `capabilities` e `skills`; `GovernancePage` ganhou `formatarData()` para data invalida e `(i.ip_address ?? '')`. Tambem sairam as ultimas fontes de 9/10/11 px dos graficos (Recharts e SVG) e cinco `h1` de 32 px viraram `text-title-lg`. Aceite provado: reintroduzir `text-5xl` no `PageHeader` faz `/agents` em 1366 falhar com _h1 com 48px (teto 28px)_. `tsc` 0, `eslint` 0 e `vitest` **7831/7831** verde com `--maxWorkers=4` (com 11 workers nesta maquina 7 casos estouram o `testTimeout` de 20 s por disputa de CPU, nao por defeito).
 
 ---
 
