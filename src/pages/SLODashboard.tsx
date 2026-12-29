@@ -2467,7 +2467,7 @@ export default function SLODashboard() {
                                   className={`flex items-center gap-1.5 text-meta rounded-md px-1.5 py-0.5 border transition-colors focus-ring ${
                                     enabled
                                       ? 'text-foreground border-border bg-secondary/40 hover:bg-secondary/70'
-                                      : 'text-muted-foreground/70 line-through border-transparent hover:bg-secondary/40 hover:text-muted-foreground'
+                                      : 'text-muted-foreground/80 line-through border-transparent hover:bg-secondary/40 hover:text-muted-foreground'
                                   } ${isLastEnabled ? 'cursor-not-allowed opacity-80' : 'cursor-pointer'}`}
                                 >
                                   <span

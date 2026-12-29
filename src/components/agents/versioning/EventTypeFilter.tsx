@@ -51,7 +51,7 @@ const EVENT_TYPES: TagConfig[] = [
     icon: Database,
     description: 'Knowledge base, retrieval, embeddings, chunks.',
     activeClass:
-      'bg-nexus-violet/15 text-nexus-violet border-nexus-violet/40 hover:bg-nexus-violet/25',
+      'bg-nexus-purple/15 text-nexus-purple border-nexus-purple/40 hover:bg-nexus-purple/25',
   },
   {
     tag: 'model',

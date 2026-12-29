@@ -404,7 +404,7 @@ export function RealExamplePreview({
               <pre className="text-meta font-mono leading-relaxed text-foreground/85 whitespace-pre-wrap break-words p-3 pr-24">
                 {curlCommand}
               </pre>
-              <p className="text-meta text-muted-foreground/70 px-3 pb-2 font-mono">
+              <p className="text-meta text-muted-foreground/80 px-3 pb-2 font-mono">
                 Cole no terminal para reproduzir a chamada exatamente como o app faz.
               </p>
             </div>
@@ -496,7 +496,7 @@ export function RealExamplePreview({
               <span className="text-muted-foreground italic">(resposta vazia)</span>
             )}
           </pre>
-          <p className="text-meta font-mono text-muted-foreground/70 pt-1 border-t border-nexus-emerald/15">
+          <p className="text-meta font-mono text-muted-foreground/80 pt-1 border-t border-nexus-emerald/15">
             servido por: {result.model_used}
           </p>
         </div>

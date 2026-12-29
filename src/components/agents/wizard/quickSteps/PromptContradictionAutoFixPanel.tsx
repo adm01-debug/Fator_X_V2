@@ -310,7 +310,7 @@ function FixRow({ prompt, conflict, onPreview, onApply }: FixRowProps) {
             >
               {unifiedRule}
             </p>
-            <p className="text-meta text-muted-foreground/70 leading-snug">{rationale}</p>
+            <p className="text-meta text-muted-foreground/80 leading-snug">{rationale}</p>
           </div>
         </div>
         <div className="flex items-center gap-1 shrink-0">
@@ -344,7 +344,7 @@ function FixRow({ prompt, conflict, onPreview, onApply }: FixRowProps) {
           <legend className="sr-only">
             Escolha qual sugestão unificada usar para esta contradição
           </legend>
-          <span className="text-meta uppercase tracking-wider text-muted-foreground/70 mr-1">
+          <span className="text-meta uppercase tracking-wider text-muted-foreground/80 mr-1">
             Sugestão:
           </span>
           {suggestions.map((s, i) => {

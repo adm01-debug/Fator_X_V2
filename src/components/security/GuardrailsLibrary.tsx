@@ -216,7 +216,7 @@ export function GuardrailsLibrary() {
 
                     <Tooltip>
                       <TooltipTrigger asChild>
-                        <p className="text-meta text-muted-foreground/70 italic line-clamp-1 mb-3 cursor-help">
+                        <p className="text-meta text-muted-foreground/80 italic line-clamp-1 mb-3 cursor-help">
                           {preset.rationale}
                         </p>
                       </TooltipTrigger>

@@ -161,7 +161,7 @@ export function EntityResolutionTab() {
           <p className="text-body-sm text-muted-foreground">
             Nenhuma duplicata detectada com este limite
           </p>
-          <p className="text-meta text-muted-foreground/70 mt-1">
+          <p className="text-meta text-muted-foreground/80 mt-1">
             Tente reduzir o limite de similaridade para capturar duplicatas mais sutis
           </p>
         </div>

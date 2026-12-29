@@ -226,7 +226,7 @@ export function DataHubSyncTab() {
           <p className="text-body-sm text-muted-foreground">
             Nenhuma tabela configurada para sincronização
           </p>
-          <p className="text-meta text-muted-foreground/70 mt-1">
+          <p className="text-meta text-muted-foreground/80 mt-1">
             Configure mapeamentos de entidade na aba Schema para ativar a sincronização
           </p>
         </div>

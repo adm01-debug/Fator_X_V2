@@ -5,15 +5,22 @@
  */
 import { useEffect, useState } from 'react';
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
 } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Progress } from '@/components/ui/progress';
 import { Loader2, AlertCircle, CheckCircle2, XCircle, Clock } from 'lucide-react';
 import {
-  listIngestionEvents, subscribeIngestionEvents, statusLabel,
-  type IngestionEvent, type IngestionStatus,
+  listIngestionEvents,
+  subscribeIngestionEvents,
+  statusLabel,
+  type IngestionEvent,
+  type IngestionStatus,
 } from '@/services/documentIngestionService';
 
 interface Props {
@@ -40,7 +47,9 @@ function statusVariant(s: IngestionStatus): 'default' | 'secondary' | 'destructi
 
 function formatTime(iso: string): string {
   return new Date(iso).toLocaleTimeString('pt-BR', {
-    hour: '2-digit', minute: '2-digit', second: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
   });
 }
 
@@ -65,13 +74,22 @@ export function IngestionHistoryDialog({ open, onOpenChange, ingestionId, filena
     let alive = true;
     setLoading(true);
     listIngestionEvents(ingestionId)
-      .then((rows) => { if (alive) setEvents(rows); })
-      .catch(() => { /* silent */ })
-      .finally(() => { if (alive) setLoading(false); });
+      .then((rows) => {
+        if (alive) setEvents(rows);
+      })
+      .catch(() => {
+        /* silent */
+      })
+      .finally(() => {
+        if (alive) setLoading(false);
+      });
     const unsub = subscribeIngestionEvents(ingestionId, (ev) => {
       setEvents((prev) => (prev.some((p) => p.id === ev.id) ? prev : [...prev, ev]));
     });
-    return () => { alive = false; unsub(); };
+    return () => {
+      alive = false;
+      unsub();
+    };
   }, [open, ingestionId]);
 
   const last = events[events.length - 1];
@@ -119,9 +137,7 @@ export function IngestionHistoryDialog({ open, onOpenChange, ingestionId, filena
                       {statusIcon(ev.status)}
                     </span>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-body font-medium">
-                        {statusLabel(ev.status)}
-                      </span>
+                      <span className="text-body font-medium">{statusLabel(ev.status)}</span>
                       <Badge variant={statusVariant(ev.status)} className="text-meta">
                         {ev.progress_pct}%
                       </Badge>
@@ -129,9 +145,7 @@ export function IngestionHistoryDialog({ open, onOpenChange, ingestionId, filena
                         {formatTime(ev.created_at)}
                       </span>
                       {delta && (
-                        <span className="text-meta text-muted-foreground/70">
-                          +{delta}
-                        </span>
+                        <span className="text-meta text-muted-foreground/80">+{delta}</span>
                       )}
                     </div>
                     {ev.message && (

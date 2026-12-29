@@ -27,11 +27,11 @@ interface Node {
 
 const KIND_COLOR: Record<Node['kind'], string> = {
   self: 'hsl(var(--nexus-primary))',
-  note: 'hsl(var(--nexus-secondary))',
+  note: 'hsl(var(--secondary))',
   document: 'hsl(var(--nexus-accent))',
   entity: 'hsl(var(--nexus-warning))',
   tag: 'hsl(var(--muted-foreground))',
-  chunk: 'hsl(var(--nexus-info))',
+  chunk: 'hsl(var(--info))',
 };
 
 const KIND_LABEL: Record<Exclude<Node['kind'], 'self'>, string> = {

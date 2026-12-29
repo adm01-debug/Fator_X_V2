@@ -609,7 +609,7 @@ function LiveDiffPreview({
                     key={`top-${c.group}-${c.field}`}
                     className="flex items-center gap-1.5 text-meta"
                   >
-                    <span className="font-mono text-meta text-muted-foreground/70 w-3.5 shrink-0">
+                    <span className="font-mono text-meta text-muted-foreground/80 w-3.5 shrink-0">
                       #{idx + 1}
                     </span>
                     <RiskBadge risk={c.risk} score={c.impact} showScore />
@@ -638,7 +638,7 @@ function LiveDiffPreview({
                   <div className="flex flex-col items-start gap-1 pt-0.5">
                     <ChangeKindBadge kind={c.kind} />
                     <RiskBadge risk={c.risk} score={c.impact} showScore />
-                    <span className="text-meta font-mono uppercase text-muted-foreground/70">
+                    <span className="text-meta font-mono uppercase text-muted-foreground/80">
                       {c.group}
                     </span>
                   </div>
@@ -713,7 +713,7 @@ function LiveDiffPreview({
       </div>
 
       {unchangedGroups.length > 0 && anyOptionSelected && (
-        <p className="text-meta text-muted-foreground/70 pt-1 border-t border-border/30">
+        <p className="text-meta text-muted-foreground/80 pt-1 border-t border-border/30">
           Sem mudanças em: {unchangedGroups.map((g) => groupLabel[g]).join(' · ')}
         </p>
       )}
@@ -865,7 +865,7 @@ function DiffBlock({ change }: { change: FieldChange }) {
           <ChangeKindBadge kind={change.kind} />
           <RiskBadge risk={change.risk} score={change.impact} showScore />
           <span className="text-meta font-semibold text-foreground truncate">{change.label}</span>
-          <span className="text-meta font-mono uppercase text-muted-foreground/70">
+          <span className="text-meta font-mono uppercase text-muted-foreground/80">
             {change.group}
           </span>
         </div>

@@ -457,7 +457,7 @@ export function CompiledPromptPreview({
           <div className="flex items-start gap-1.5 flex-wrap text-meta">
             <span className="text-muted-foreground mt-0.5">Variáveis:</span>
             {compiled.detectedVariables.length === 0 ? (
-              <span className="text-muted-foreground/70 italic">nenhuma detectada</span>
+              <span className="text-muted-foreground/80 italic">nenhuma detectada</span>
             ) : (
               compiled.detectedVariables.map((v) => {
                 const unresolved = compiled.unresolvedVariables.includes(v);

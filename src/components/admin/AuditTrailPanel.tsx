@@ -259,7 +259,7 @@ export function AuditTrailPanel() {
                     </p>
                   )}
                   {e.user_id && (
-                    <p className="text-meta text-muted-foreground/70 mt-1 pl-5 font-mono">
+                    <p className="text-meta text-muted-foreground/80 mt-1 pl-5 font-mono">
                       user: {e.user_id.slice(0, 8)}…
                     </p>
                   )}

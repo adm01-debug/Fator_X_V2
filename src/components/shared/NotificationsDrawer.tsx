@@ -73,7 +73,7 @@ const alertColors: Record<string, string> = {
   info: 'text-nexus-cyan bg-nexus-cyan/10',
   debug: 'text-muted-foreground bg-secondary/50',
   success: 'text-nexus-emerald bg-nexus-emerald/10',
-  evaluation: 'text-nexus-violet bg-nexus-violet/10',
+  evaluation: 'text-nexus-purple bg-nexus-purple/10',
 };
 
 export function NotificationsDrawer() {

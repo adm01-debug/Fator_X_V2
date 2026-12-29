@@ -74,7 +74,7 @@ export function TrendInsightsBanner({ insights }: Props) {
                   <span className="text-foreground/80">
                     ({i.format(cmp.previous)} → {i.format(cmp.current)})
                   </span>{' '}
-                  <span className="text-muted-foreground/70">— {judgment}</span>
+                  <span className="text-muted-foreground/80">— {judgment}</span>
                 </p>
               </li>
             );

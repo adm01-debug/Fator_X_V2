@@ -264,6 +264,122 @@ const noAdhocShape = {
   },
 };
 
+// ---- Tokens de cor existentes ---------------------------------------------
+// Espelha `theme.extend.colors` de tailwind.config.ts. Classe de cor fora desta
+// lista n?o gera CSS nenhum: o aviso sai igual ao texto comum e ningu?m percebe.
+const KNOWN_FAMILIES = [
+  'background',
+  'foreground',
+  'card',
+  'popover',
+  'primary',
+  'secondary',
+  'muted',
+  'accent',
+  'destructive',
+  'border',
+  'input',
+  'ring',
+  'success',
+  'warning',
+  'info',
+  'sidebar',
+];
+const KNOWN_NEXUS = [
+  'glow',
+  'cyan',
+  'emerald',
+  'amber',
+  'rose',
+  'blue',
+  'green',
+  'yellow',
+  'red',
+  'purple',
+  'orange',
+  'gold',
+  'teal',
+  'surface-1',
+  'surface-2',
+  'surface-3',
+];
+const KNOWN_SUFFIXES = [
+  'foreground',
+  'background',
+  'primary',
+  'primary-foreground',
+  'accent',
+  'accent-foreground',
+  'border',
+  'ring',
+];
+const KNOWN_TOKENS = new Set(KNOWN_FAMILIES);
+for (const family of [
+  'card',
+  'popover',
+  'primary',
+  'secondary',
+  'muted',
+  'accent',
+  'destructive',
+]) {
+  KNOWN_TOKENS.add(`${family}-foreground`);
+}
+for (const family of ['success', 'warning', 'info']) KNOWN_TOKENS.add(`${family}-foreground`);
+for (const suffix of KNOWN_SUFFIXES) KNOWN_TOKENS.add(`sidebar-${suffix}`);
+// `shadow-nexus-*` é elevação, não cor: a escala fica em SHADOW_MAP.
+for (const nome of KNOWN_NEXUS) KNOWN_TOKENS.add(`nexus-${nome}`);
+
+const TOKEN_PREFIXES =
+  '(?:bg|text|border|from|to|via|ring|fill|stroke|decoration|outline|divide|placeholder|caret|accent)';
+// Só olha famílias que o projeto nomeia; `border-2`, `text-center` e `bg-cover`
+// ficam de fora porque não são cores.
+const CANDIDATE_REGEX = new RegExp(
+  `(?<![\\w-])((?:[a-z-]+:)*)(${TOKEN_PREFIXES})-(nexus-[a-z0-9-]+|(?:success|warning|info|primary|secondary|muted|accent|destructive|card|popover|sidebar)-[a-z0-9-]+)(\\/\\d+)?(?![\\w-])`,
+  'g',
+);
+// `text-muted-foreground/40` some no fundo: abaixo de 80% de opacidade o texto
+// de apoio deixa de passar contraste.
+const MUTED_OPACITY_REGEX =
+  /(?<![\w-])((?:[a-z-]+:)*)text-(muted-foreground|foreground)\/([1-7]\d)(?![\w-])/g;
+
+/** @type {import('eslint').Rule.RuleModule} */
+const noUnknownToken = {
+  meta: {
+    type: 'problem',
+    docs: {
+      description:
+        'Pro?be classe de cor que n?o existe em tailwind.config.ts e texto neutro com opacidade abaixo de 80%.',
+    },
+    fixable: null,
+    schema: [],
+    messages: {
+      unknown: 'A classe "{{from}}" n?o existe no tema: n?o gera cor nenhuma.',
+      faded: 'Texto neutro "{{from}}" fica ileg?vel: use opacidade a partir de 80.',
+    },
+  },
+  create(context) {
+    const check = (node, raw) => {
+      for (const m of raw.matchAll(CANDIDATE_REGEX)) {
+        const [, , , token] = m;
+        if (KNOWN_TOKENS.has(token)) continue;
+        context.report({ node, messageId: 'unknown', data: { from: m[0] } });
+      }
+      for (const m of raw.matchAll(MUTED_OPACITY_REGEX)) {
+        context.report({ node, messageId: 'faded', data: { from: m[0] } });
+      }
+    };
+    return {
+      Literal(node) {
+        if (typeof node.value === 'string') check(node, node.value);
+      },
+      TemplateElement(node) {
+        check(node, node.value.raw);
+      },
+    };
+  },
+};
+
 /** @type {import('eslint').Rule.RuleModule} */
 const noAdhocTypography = {
   meta: {
@@ -482,5 +598,6 @@ export default {
     'no-adhoc-typography': noAdhocTypography,
     'no-adhoc-shadows': noAdhocShadows,
     'no-adhoc-shape': noAdhocShape,
+    'no-unknown-token': noUnknownToken,
   },
 };

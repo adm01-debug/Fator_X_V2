@@ -42,6 +42,7 @@ export default tseslint.config(
       'nexus-design/no-adhoc-typography': 'error',
       'nexus-design/no-adhoc-shadows': 'error',
       'nexus-design/no-adhoc-shape': 'error',
+      'nexus-design/no-unknown-token': 'error',
       // Botões sem ação: exige onClick, submit, href/asChild, ou um gatilho/wrapper
       // que injete o clique (Link, DialogTrigger, DropdownMenuTrigger...).
       'nexus-design/no-dead-button': 'warn',

@@ -239,7 +239,7 @@ export function RealTimeCostStream() {
           <div className="flex flex-col items-center justify-center py-12 text-center">
             <Activity className="h-10 w-10 text-muted-foreground mb-3" />
             <p className="text-meta text-muted-foreground">Aguardando eventos de uso...</p>
-            <p className="text-meta text-muted-foreground/70 mt-1">
+            <p className="text-meta text-muted-foreground/80 mt-1">
               Eventos aparecerão aqui assim que agentes consumirem tokens.
             </p>
           </div>
