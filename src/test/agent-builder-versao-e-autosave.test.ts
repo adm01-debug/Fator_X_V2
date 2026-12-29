@@ -42,7 +42,12 @@ vi.mock('@/integrations/supabase/externalClient', () => {
   api.maybeSingle = () => readResult();
   api.update = (payload: unknown) => {
     updateSpy(payload);
-    return { eq: () => Promise.resolve({ data: null, error: null }) };
+    const escrita = {
+      eq: () => escrita,
+      is: () => escrita,
+      select: () => Promise.resolve({ data: [{ id: 'ag-1' }], error: null }),
+    };
+    return escrita;
   };
   api.insert = (payload: unknown) => {
     updateSpy(payload);

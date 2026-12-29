@@ -368,7 +368,6 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
             .order('id', { ascending: true })
             .limit(1);
           if (erroBusca) {
-            console.error('DBG-A', JSON.stringify(erroBusca));
             falhas.push(`${tool.name}: ${erroBusca.message}`);
             continue;
           }
