@@ -6,21 +6,24 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: denoland/setup-deno@v2
-        with:
-          deno-version: v2.x
-      - name: replicar exatamente o que o CI faz
+      - name: preflight sem apikey, do runner
         env:
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          B: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
-          echo "URL len=${#VITE_SUPABASE_URL} host=$(printf %s "$VITE_SUPABASE_URL" | sed 's#https://##')"
-          echo "--- preflight cru ---"
-          curl -s -i -X OPTIONS "$VITE_SUPABASE_URL/functions/v1/semantic-search" \
-            -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
-            -H "Origin: https://example.test" -H "Access-Control-Request-Method: POST" | head -20
-          echo "--- post invalido cru ---"
-          curl -s -i -X POST "$VITE_SUPABASE_URL/functions/v1/semantic-search" \
-            -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
-            -H "Content-Type: application/json" -d '{}' | head -12
+          U=https://qdlnzopxrlsoljcrcmzv.supabase.co/functions/v1
+          echo "== preflight SEM apikey (exatamente o que a suite faz) =="
+          for t in semantic-search llm-gateway webhook-receiver; do
+            printf "%s -> " "$t"
+            curl -s -o /tmp/o -D /tmp/h -w '%{http_code}' -X OPTIONS "$U/$t" \
+              -H "Origin: https://app.promobrindes.com.br" -H "Access-Control-Request-Method: POST" \
+              -H "Access-Control-Request-Headers: authorization, content-type, apikey"
+            echo
+            grep -i -E "^(access-control-allow-origin|access-control-allow-headers)" /tmp/h | sed 's/^/    /'
+          done
+          echo "== preflight COM apikey =="
+          for t in semantic-search llm-gateway; do
+            printf "%s -> " "$t"
+            curl -s -o /dev/null -w '%{http_code}\n' -X OPTIONS "$U/$t" -H "apikey: $B" \
+              -H "Origin: https://app.promobrindes.com.br" -H "Access-Control-Request-Method: POST" \
+              -H "Access-Control-Request-Headers: authorization, content-type, apikey"
+          done
