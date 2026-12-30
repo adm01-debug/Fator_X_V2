@@ -160,6 +160,11 @@ jobs:
     name: Segredos no bundle e nos artefatos de E2E
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # actions: read e o que o listador de workflow orfao precisa para ler a API;
+    # o token padrao vem sem essa permissao e a API responde 403.
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v7.0.1
         with:
