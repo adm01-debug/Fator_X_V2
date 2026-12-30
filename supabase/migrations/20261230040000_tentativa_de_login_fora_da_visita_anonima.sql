@@ -76,7 +76,7 @@ BEGIN
         p_requires_captcha,
         -- Token de captcha nunca em claro: só o digest.
         CASE WHEN p_captcha_token IS NULL THEN NULL
-             ELSE encode(digest(p_captcha_token, 'sha256'), 'hex') END,
+             ELSE encode(extensions.digest(p_captcha_token, 'sha256'), 'hex') END,
         p_lockout_id
     ) RETURNING id INTO v_new_id;
 
