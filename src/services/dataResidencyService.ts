@@ -10,6 +10,9 @@
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { resolveWorkspaceIdAtual } from '@/hooks/useCurrentWorkspace';
 
+/** A tela lista todos os workspaces da sessao; o teto evita pagina ilimitada (ETAPA 262). */
+const TETO_TENANTS = 500;
+
 export type DataRegion =
   | 'br-sa-east-1'
   | 'us-east-1'
@@ -93,15 +96,20 @@ export async function listarTenants(): Promise<TenantResidencia[]> {
   // nao escolhe o "ativo"; por isso nao passa pelo resolvedor unico.
   const { data: vinculos, error: erroVinculo } = await supabaseExternal
     .from('workspace_members')
-    .select('workspace_id');
+    .select('workspace_id')
+    .range(0, TETO_TENANTS - 1);
   if (erroVinculo) throw erroVinculo;
 
   const ids = [...new Set((vinculos ?? []).map((v) => v.workspace_id).filter(Boolean))] as string[];
   if (ids.length === 0) return [];
 
   const [{ data: workspaces, error: erroWs }, { data: residencias, error: erroRes }] = await Promise.all([
-    supabaseExternal.from('workspaces').select('id, name').in('id', ids),
-    supabaseExternal.from('workspace_data_residency').select('workspace_id, primary_region, applied').in('workspace_id', ids),
+    supabaseExternal.from('workspaces').select('id, name').in('id', ids).range(0, TETO_TENANTS - 1),
+    supabaseExternal
+      .from('workspace_data_residency')
+      .select('workspace_id, primary_region, applied')
+      .in('workspace_id', ids)
+      .range(0, TETO_TENANTS - 1),
   ]);
   if (erroWs) throw erroWs;
   if (erroRes) throw erroRes;
