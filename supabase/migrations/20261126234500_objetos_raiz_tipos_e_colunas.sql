@@ -2379,7 +2379,6 @@ ALTER TABLE IF EXISTS public.roles ADD COLUMN IF NOT EXISTS is_system BOOLEAN NO
 ALTER TABLE IF EXISTS public.roles ADD COLUMN IF NOT EXISTS level INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE IF EXISTS public.roles ADD COLUMN IF NOT EXISTS name TEXT NOT NULL;
 ALTER TABLE IF EXISTS public.roles ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT now();
-ALTER TABLE IF EXISTS public.roles ADD COLUMN IF NOT EXISTS workspace_id UUID;  -- NULL = papel de catalogo global; preenchido = exclusivo do workspace. Sem esta coluna as policies de 20260905/20261223 falham com 42703 num ambiente novo.
 ALTER TABLE IF EXISTS public.sbom_components ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT now();
 ALTER TABLE IF EXISTS public.sbom_components ADD COLUMN IF NOT EXISTS direct BOOLEAN NOT NULL DEFAULT true;
 ALTER TABLE IF EXISTS public.sbom_components ADD COLUMN IF NOT EXISTS ecosystem TEXT NOT NULL DEFAULT 'npm' CHECK (ecosystem IN ('npm','deno','pypi','cargo','go','maven','rubygems'));

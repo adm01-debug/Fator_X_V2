@@ -20,8 +20,8 @@
 -- sem ela, um ADD COLUMN IF NOT EXISTS antes de qualquer policy que a use.
 -- Em producao o ADD e no-op (a coluna ja esta la, com o mesmo tipo).
 
--- 1. Base nova: o CREATE TABLE de 20261126234500 ganha a coluna.
---    (feito no proprio arquivo; ver comentario la)
+-- 1. Base nova: o CREATE TABLE de 20261126234500 (arquivo ja aplicado, nao se
+--    edita) nao tem a coluna; ela nasce no passo 2, antes das policies que a citam.
 
 -- 2. Base existente sem a coluna: cria antes das policies que a citam.
 DO $do$
