@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "3eae91ffb39befe283da0c6e03a9935c083c748a",
+  "sha": "659ea99e7c9445afeea21bdb519ab59bd10f177f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-30 01:12 UTC",
-  "files_total": 2633,
-  "code_files": 2317,
-  "code_lines": 450788
+  "generated_at": "2026-12-30 04:20 UTC",
+  "files_total": 2635,
+  "code_files": 2319,
+  "code_lines": 450817
  },
  "version": "1.3.2",
- "facts_hash": "0caefb4e9ada6bd2",
+ "facts_hash": "dc64a2059c300e3d",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -288,7 +288,7 @@
   "languages": {
    ".ts": 948,
    ".tsx": 803,
-   ".sql": 464,
+   ".sql": 466,
    ".mjs": 90,
    ".js": 5,
    ".py": 5,
@@ -41758,7 +41758,7 @@
     "mode": "permissive",
     "using": "(SELECT public.ia_credito_ve_painel())",
     "check": "",
-    "src": "supabase/rollbacks/20261230010050_parametros_de_ia_sem_leitura_direta.volta.sql"
+    "src": "supabase/rollbacks/20261230020000_parametros_de_ia_regras_soltas.volta.sql"
    },
    {
     "name": "ia_parametro_estado_leitura",
@@ -41768,7 +41768,7 @@
     "mode": "permissive",
     "using": "(SELECT public.ia_credito_ve_painel())",
     "check": "",
-    "src": "supabase/rollbacks/20261230010050_parametros_de_ia_sem_leitura_direta.volta.sql"
+    "src": "supabase/rollbacks/20261230020000_parametros_de_ia_regras_soltas.volta.sql"
    }
   ],
   "triggers": [
@@ -54239,8 +54239,10 @@
    "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
    "supabase/migrations/20261229181100_parametros_do_plano_de_ia.sql",
    "supabase/migrations/20261230010050_parametros_de_ia_sem_leitura_direta.sql",
+   "supabase/migrations/20261230020000_parametros_de_ia_regras_soltas.sql",
    "supabase/rollbacks/20261229181100_parametros_do_plano_de_ia.volta.sql",
    "supabase/rollbacks/20261230010050_parametros_de_ia_sem_leitura_direta.volta.sql",
+   "supabase/rollbacks/20261230020000_parametros_de_ia_regras_soltas.volta.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -72582,8 +72584,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 455,
-   "lines": 54435,
+   "files": 456,
+   "lines": 54453,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -72674,8 +72676,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 2,
-   "lines": 28,
+   "files": 3,
+   "lines": 39,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -72683,7 +72685,8 @@
    "imports_modules": [],
    "file_list": [
     "supabase/rollbacks/20261229181100_parametros_do_plano_de_ia.volta.sql",
-    "supabase/rollbacks/20261230010050_parametros_de_ia_sem_leitura_direta.volta.sql"
+    "supabase/rollbacks/20261230010050_parametros_de_ia_sem_leitura_direta.volta.sql",
+    "supabase/rollbacks/20261230020000_parametros_de_ia_regras_soltas.volta.sql"
    ]
   },
   {
@@ -144753,7 +144756,7 @@
     "mode": "permissive",
     "using": "(SELECT public.ia_credito_ve_painel())",
     "check": "",
-    "src": "supabase/rollbacks/20261230010050_parametros_de_ia_sem_leitura_direta.volta.sql"
+    "src": "supabase/rollbacks/20261230020000_parametros_de_ia_regras_soltas.volta.sql"
    },
    {
     "name": "ia_parametro_estado_leitura",
@@ -144763,7 +144766,7 @@
     "mode": "permissive",
     "using": "(SELECT public.ia_credito_ve_painel())",
     "check": "",
-    "src": "supabase/rollbacks/20261230010050_parametros_de_ia_sem_leitura_direta.volta.sql"
+    "src": "supabase/rollbacks/20261230020000_parametros_de_ia_regras_soltas.volta.sql"
    }
   ],
   "db_triggers": [
@@ -231985,6 +231988,10 @@
    "path": "supabase/migrations/20261230010050_parametros_de_ia_sem_leitura_direta.sql",
    "lines": 26
   },
+  "supabase/migrations/20261230020000_parametros_de_ia_regras_soltas.sql": {
+   "path": "supabase/migrations/20261230020000_parametros_de_ia_regras_soltas.sql",
+   "lines": 18
+  },
   "supabase/rollbacks/20261229181100_parametros_do_plano_de_ia.volta.sql": {
    "path": "supabase/rollbacks/20261229181100_parametros_do_plano_de_ia.volta.sql",
    "lines": 16
@@ -231992,6 +231999,10 @@
   "supabase/rollbacks/20261230010050_parametros_de_ia_sem_leitura_direta.volta.sql": {
    "path": "supabase/rollbacks/20261230010050_parametros_de_ia_sem_leitura_direta.volta.sql",
    "lines": 12
+  },
+  "supabase/rollbacks/20261230020000_parametros_de_ia_regras_soltas.volta.sql": {
+   "path": "supabase/rollbacks/20261230020000_parametros_de_ia_regras_soltas.volta.sql",
+   "lines": 11
   },
   "tests/e2e/security-audits.spec.ts": {
    "path": "tests/e2e/security-audits.spec.ts",
@@ -232177,10 +232188,21 @@
   }
  },
  "git": {
-  "sha": "3eae91ffb39befe283da0c6e03a9935c083c748a",
+  "sha": "659ea99e7c9445afeea21bdb519ab59bd10f177f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "659ea99",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "fix(ia): tira as regras de leitura dos parametros que sobraram em producao (#715)",
+    "files": [
+     "scripts/ci/policy-tenant-baseline.json",
+     "supabase/migrations/20261230020000_parametros_de_ia_regras_soltas.sql",
+     "supabase/rollbacks/20261230020000_parametros_de_ia_regras_soltas.volta.sql"
+    ]
+   },
    {
     "sha": "3eae91f",
     "date": "2026-12-29",
@@ -233193,17 +233215,6 @@
      "graphify-out/GRAPH_REPORT.md",
      "graphify-out/manifest.json"
     ]
-   },
-   {
-    "sha": "5289250",
-    "date": "2026-12-25",
-    "author": "adm01-debug",
-    "subject": "chore(graphify): atualiza o grafo e destrava o Guards em PR de graphify-out (#647)",
-    "files": [
-     ".github/workflows/guards.yml",
-     "graphify-out/GRAPH_REPORT.md",
-     "graphify-out/manifest.json"
-    ]
    }
   ],
   "hot_files": [
@@ -233213,11 +233224,11 @@
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
-    6
+    5
    ],
    [
     "graphify-out/manifest.json",
-    6
+    5
    ],
    [
     "src/integrations/supabase/types.ts",
@@ -233230,6 +233241,10 @@
    [
     "supabase/functions/datahub-query/index.ts",
     4
+   ],
+   [
+    "scripts/ci/policy-tenant-baseline.json",
+    3
    ],
    [
     "docs/migration/MATRIZ_EDGE_TABELA.md",
@@ -233274,10 +233289,6 @@
    [
     "src/pages/PortalAgentePage.tsx",
     3
-   ],
-   [
-    "scripts/ci/policy-tenant-baseline.json",
-    2
    ],
    [
     "docs/api/openapi.yaml",

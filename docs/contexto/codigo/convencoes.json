@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(ia): tira as regras de leitura dos parametros que sobraram em producao (#715)",
    "fix(ia): fecha a leitura direta dos parametros de IA com migration nova (#713)",
    "feat(ia): parametros de comportamento da IA com padrao reversivel (E766) (#711)",
    "feat: carteira de tokens de IA, banco e porta, desligada [banco: espera liberação] (#685)",
-   "chore(deps)(deps): bump react-router-dom (#692)",
-   "chore(docs): lote de documentos e testes (#681, #683, #686) (#700)"
+   "chore(deps)(deps): bump react-router-dom (#692)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
