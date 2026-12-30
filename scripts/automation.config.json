@@ -667,6 +667,30 @@
       "reason": "Executado pelo workflow .github/workflows/guards.yml (run node scripts/ci/check-env-vars.mjs). Sem gatilho próprio; execução manual controlada."
     },
     {
+      "id": "legacy-check-workflow-db-trigger",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-workflow-db-trigger.mjs"],
+      "manual": ["node", "scripts/ci/check-workflow-db-trigger.mjs"],
+      "triggers": ["manual"],
+      "reason": "Executado pelo job segredos do .github/workflows/guards.yml (run node scripts/ci/check-workflow-db-trigger.mjs). Reprova workflow com segredo de banco que dispare sozinho fora da main ou sem workflow_dispatch."
+    },
+    {
+      "id": "legacy-check-workflow-db-trigger-unit",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-workflow-db-trigger.unit.mjs"],
+      "manual": ["node", "--test", "scripts/ci/check-workflow-db-trigger.unit.mjs"],
+      "triggers": ["manual"],
+      "reason": "Suite rodada por node --test scripts/ci/*.unit.mjs no job Testes dos proprios guards do .github/workflows/guards.yml."
+    },
+    {
+      "id": "legacy-listar-workflows-orfaos",
+      "kind": "legacy",
+      "files": ["scripts/ci/listar-workflows-orfaos.mjs"],
+      "manual": ["node", "scripts/ci/listar-workflows-orfaos.mjs", "--falhar"],
+      "triggers": ["manual"],
+      "reason": "Executado pelo job segredos do .github/workflows/guards.yml (run node scripts/ci/listar-workflows-orfaos.mjs --falhar). Aponta workflow ainda registrado no GitHub sem arquivo na arvore: apagar o arquivo nao desliga o workflow. Precisa de actions: read."
+    },
+    {
       "id": "legacy-check-env-vars-unit",
       "kind": "legacy",
       "files": ["scripts/ci/check-env-vars.unit.mjs"],
