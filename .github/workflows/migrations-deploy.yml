@@ -67,6 +67,14 @@ jobs:
             echo "::error::Para aplicar de verdade o campo confirm deve ser exatamente APLICAR."
             exit 1
           fi
+          # Aplicar so a partir da main. O workflow tambem roda em workflow_dispatch
+          # disparado de qualquer branch: em 30/12 um APLICAR saiu de um ramo de
+          # trabalho e chegou em producao antes da marca de liberacao. A simulacao
+          # (dry_run=true) continua livre em qualquer branch.
+          if [ "${{ inputs.dry_run }}" = "false" ] && [ "${GITHUB_REF}" != "refs/heads/main" ]; then
+            echo "::error::Aplicar em producao so a partir da main (ref=${GITHUB_REF}). Abra PR, junte na main e dispare de la; fora da main use dry_run=true."
+            exit 1
+          fi
 
       - name: Migrations pendentes
         run: npx --yes supabase@2 db push --db-url "$SUPABASE_DB_URL" --include-all --dry-run
