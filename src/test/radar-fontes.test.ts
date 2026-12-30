@@ -19,6 +19,7 @@ describe('radar de concorrentes — limpeza de endereço', () => {
     expect(limparInstagram('@Concorrente.A')).toBe('concorrente.a');
     expect(limparInstagram('  concorrente.a ')).toBe('concorrente.a');
     expect(limparInstagram('https://www.instagram.com/Concorrente.A/?hl=pt')).toBe('concorrente.a');
+    expect(limparInstagram('instagram.com/Concorrente.A')).toBe('concorrente.a');
     expect(limparInstagram('  ')).toBeNull();
   });
 
@@ -27,6 +28,7 @@ describe('radar de concorrentes — limpeza de endereço', () => {
       'concorrente-a',
     );
     expect(limparLinkedin('concorrente-a')).toBe('concorrente-a');
+    expect(limparLinkedin('linkedin.com/company/concorrente-a')).toBe('concorrente-a');
     expect(limparLinkedin('')).toBeNull();
   });
 
@@ -78,6 +80,12 @@ describe('radar de concorrentes — o que entra ligado e o que pode ligar', () =
 });
 
 describe('radar de concorrentes — lista colada', () => {
+  it('não toma por perfil um site que só cita a rede no meio do endereço', () => {
+    const [lida] = lerListaColada('Loja D; https://lojad.example/instagram.com/lojad');
+    expect(lida.instagram).toBeNull();
+    expect(lida.site).toBe('https://lojad.example/instagram.com/lojad');
+  });
+
   it('lê os campos em qualquer ordem e com qualquer separador aceito', () => {
     const lidas = lerListaColada(
       [

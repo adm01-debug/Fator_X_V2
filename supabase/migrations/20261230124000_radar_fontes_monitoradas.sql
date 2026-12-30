@@ -242,24 +242,24 @@ BEGIN
 
   IF p_dados ? 'instagram' THEN
     v_ig := lower(btrim(COALESCE(p_dados ->> 'instagram', '')));
-    v_ig := regexp_replace(v_ig, '^https?://(www\.)?instagram\.com/', '');
+    v_ig := regexp_replace(v_ig, '^(https?://)?(www\.)?instagram\.com/', '');
     v_ig := regexp_replace(v_ig, '[/?#].*$', '');
     v_ig := NULLIF(regexp_replace(v_ig, '^@', ''), '');
   ELSE
     v_ig := v_antes.instagram;
   END IF;
-  IF v_ig IS NOT NULL AND v_ig !~ '^[a-z0-9._]{1,30}$' THEN
+  IF v_ig IS NOT NULL AND (v_ig !~ '^[a-z0-9._]{1,30}$' OR v_ig ~ '(^|\.)instagram\.com$') THEN
     RAISE EXCEPTION 'radar_instagram_invalido' USING ERRCODE = '22023';
   END IF;
 
   IF p_dados ? 'linkedin' THEN
     v_li := lower(btrim(COALESCE(p_dados ->> 'linkedin', '')));
-    v_li := regexp_replace(v_li, '^https?://([a-z]{2,3}\.)?linkedin\.com/(company|school|showcase)/', '');
+    v_li := regexp_replace(v_li, '^(https?://)?([a-z]{2,3}\.)?linkedin\.com/(company|school|showcase)/', '');
     v_li := NULLIF(regexp_replace(v_li, '[/?#].*$', ''), '');
   ELSE
     v_li := v_antes.linkedin;
   END IF;
-  IF v_li IS NOT NULL AND v_li !~ '^[a-z0-9._%-]{1,100}$' THEN
+  IF v_li IS NOT NULL AND (v_li !~ '^[a-z0-9._%-]{1,100}$' OR v_li ~ '(^|\.)linkedin\.com$') THEN
     RAISE EXCEPTION 'radar_linkedin_invalido' USING ERRCODE = '22023';
   END IF;
 
