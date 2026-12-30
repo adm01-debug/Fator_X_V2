@@ -47,10 +47,23 @@ export function erroPermanenteDoProvedor(status: number, corpo?: string | null):
   const texto = (corpo ?? '').toLowerCase();
   if (status === 401 || status === 403) return 'CHAVE_RECUSADA';
   if (status === 402 || texto.includes('insufficient') || texto.includes('quota')) return 'SEM_CREDITO';
-  if (status === 404 || (status === 400 && (texto.includes('model') || texto.includes('does not exist')))) {
-    return 'MODELO_RETIRADO';
-  }
+  // O mesmo 404 é "caminho não existe" em provedor de compatibilidade e "modelo não existe"
+  // no nativo; só vira modelo retirado quando o corpo fala de modelo.
+  if ((status === 404 || status === 400) && texto.includes('model')) return 'MODELO_RETIRADO';
+  if (status === 404 && texto.includes('does not exist')) return 'MODELO_RETIRADO';
   return null;
+}
+
+/**
+ * Lê o código HTTP da mensagem que `assertProviderOk` lança
+ * (`<provedor> HTTP <status>: <corpo>`). Devolve null quando o erro não é do provedor
+ * (rede, tempo esgotado, resposta ilegível): esses são passageiros e não geram aviso.
+ */
+export function statusDoErroDoProvedor(erro: unknown): { status: number; corpo: string } | null {
+  const msg = erro instanceof Error ? erro.message : String(erro ?? '');
+  const achado = /^[\w.-]+ HTTP (\d{3}):([\s\S]*)$/.exec(msg);
+  if (!achado) return null;
+  return { status: Number(achado[1]), corpo: achado[2].trim() };
 }
 
 export interface AvisoDeProvedor {
@@ -118,4 +131,154 @@ export async function avisarGestorDeProvedor(
     console.error('[avisoDeProvedor] falhou', aviso.codigo, aviso.provedor, e instanceof Error ? e.message : e);
     return false;
   }
+}
+export type CodigoPausavel = 'CHAVE_RECUSADA' | 'SEM_CREDITO' | 'CHAVE_AUSENTE' | 'MODELO_RETIRADO';
+
+export interface PausaDeRotina {
+  codigo: CodigoDeAviso;
+  provedor: string;
+  /** A rotina que pediu a chamada (nome do agendamento ou da fila). */
+  rotina?: string | null;
+  queueId?: string | null;
+}
+
+export interface ResultadoDaPausa {
+  /** true quando esta chamada foi a que pausou (para o aviso não se repetir). */
+  pausou: boolean;
+  jaEstavaPausada: boolean;
+}
+
+/**
+ * Etapa 450: erro permanente numa rotina manda PAUSAR, não tentar de novo.
+ *
+ * Sem isso, uma fila com modelo retirado repete a mesma chamada até acabar: no Singu foram
+ * 19.569 chamadas contra um modelo que não existia mais (D240). Pausa aqui é desligar a
+ * rotina (`is_active`/`status` no agendamento, `is_paused` na fila); a chamada de quem está
+ * na tela não cai neste caminho.
+ *
+ * Nunca lança: se não der para pausar, devolve `pausou: false` e loga. A resposta ao
+ * chamador da porta continua sendo o erro.
+ */
+export async function pausarRotinaSePermanente(
+  admin: SupabaseClient,
+  pausa: PausaDeRotina,
+): Promise<ResultadoDaPausa> {
+  const motivo = `${TITULO[pausa.codigo]} — ${pausa.provedor} (etapa 450)`;
+  try {
+    if (pausa.rotina) {
+      const { data: agendamentos, error } = await admin
+        .from('cron_schedules')
+        .select('id, is_active')
+        .eq('name', pausa.rotina)
+        .eq('is_active', true);
+      if (error) throw error;
+      if (!agendamentos || agendamentos.length === 0) return { pausou: false, jaEstavaPausada: true };
+
+      const { error: erroAtualiza } = await admin
+        .from('cron_schedules')
+        .update({ is_active: false, last_status: 'pausada_erro_permanente', updated_at: new Date().toISOString() })
+        .eq('name', pausa.rotina)
+        .eq('is_active', true);
+      if (erroAtualiza) throw erroAtualiza;
+
+      await admin.from('security_alerts').insert({
+        category: 'ia_rotina_pausada',
+        message: `A rotina "${pausa.rotina}" foi pausada: ${motivo}.`,
+        severity: 'high',
+        is_resolved: false,
+        metadata: { codigo: pausa.codigo, provedor: pausa.provedor, rotina: pausa.rotina, etapa: '450' },
+      });
+      return { pausou: true, jaEstavaPausada: false };
+    }
+
+    if (pausa.queueId) {
+      const { data: fila, error } = await admin
+        .from('task_queues')
+        .select('id, is_paused')
+        .eq('id', pausa.queueId)
+        .maybeSingle();
+      if (error) throw error;
+      if (!fila) return { pausou: false, jaEstavaPausada: false };
+      if (fila.is_paused === true) return { pausou: false, jaEstavaPausada: true };
+
+      const { error: erroAtualiza } = await admin
+        .from('task_queues')
+        .update({ is_paused: true })
+        .eq('id', pausa.queueId)
+        .eq('is_paused', false);
+      if (erroAtualiza) throw erroAtualiza;
+
+      await admin.from('security_alerts').insert({
+        category: 'ia_rotina_pausada',
+        message: `A fila ${pausa.queueId} foi pausada: ${motivo}.`,
+        severity: 'high',
+        is_resolved: false,
+        metadata: { codigo: pausa.codigo, provedor: pausa.provedor, queue_id: pausa.queueId, etapa: '450' },
+      });
+      return { pausou: true, jaEstavaPausada: false };
+    }
+
+    return { pausou: false, jaEstavaPausada: false };
+  } catch (e) {
+    console.error('[avisoDeProvedor] nao consegui pausar a rotina', pausa.rotina ?? pausa.queueId, e instanceof Error ? e.message : e);
+    return { pausou: false, jaEstavaPausada: false };
+  }
+}
+
+// ─── Etapa 447: teste diário das chaves ────────────────────────────────────────
+
+export interface ChaveDeProvedor {
+  provedor: string;
+  chave: string | null | undefined;
+  /** Quando o próprio provedor responde o teste; nulo nos que não têm rota barata. */
+  testar?: (chave: string) => Promise<{ status: number; corpo: string }>;
+}
+
+export interface ResultadoDoTeste {
+  provedor: string;
+  codigo: CodigoDeAviso | null;
+  status: number | null;
+}
+
+/**
+ * Testa cada chave todo dia (etapa 447): falta, recusa, sem crédito ou modelo retirado
+ * abrem o aviso do gestor no mesmo dia. Devolve o resultado de cada provedor para o log do
+ * agendador; o aviso é aberto aqui com `avisarGestorDeProvedor` (uma vez por dia).
+ */
+export async function testarChavesDosProvedores(
+  admin: SupabaseClient,
+  chaves: ChaveDeProvedor[],
+): Promise<ResultadoDoTeste[]> {
+  const resultados: ResultadoDoTeste[] = [];
+
+  for (const item of chaves) {
+    let codigo: CodigoDeAviso | null = null;
+    let status: number | null = null;
+
+    if (!item.chave) {
+      codigo = 'CHAVE_AUSENTE';
+    } else if (item.testar) {
+      try {
+        const resposta = await item.testar(item.chave);
+        status = resposta.status;
+        codigo = resposta.status >= 200 && resposta.status < 300
+          ? null
+          : erroPermanenteDoProvedor(resposta.status, resposta.corpo);
+      } catch (e) {
+        console.error('[testeDeChaves] falhou a chamada de teste', item.provedor, e instanceof Error ? e.message : e);
+      }
+    }
+
+    if (codigo) {
+      await avisarGestorDeProvedor(admin, {
+        codigo,
+        provedor: item.provedor,
+        contornado: false,
+        detalhe: `Teste diário das chaves (etapa 447)${status ? ` — HTTP ${status}` : ''}.`,
+      });
+    }
+    resultados.push({ provedor: item.provedor, codigo, status });
+  }
+
+  return resultados;
 }
