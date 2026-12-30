@@ -321,16 +321,19 @@ jobs:
 
       # Suite VIVA: bate nas edges publicadas por HTTP.
       #
-      # DESLIGADA em 30/12/2026. Medido nos runners do repositorio (run
-      # 52755743557): toda edge publicada responde 401 a chave anon que o CI ve,
-      # inclusive no preflight. O caso `400 <= status < 500` lia esse 401 como
-      # "payload invalido rejeitado", entao a etapa ficava verde sem exercitar o
-      # Zod e gerava rajadas de 401 nas edges (~2.300 chamadas/dia). Reabrir
-      # quando existir chave que o CI consiga usar; ate la o contrato e coberto
-      # pelos 1227 casos offline do passo anterior.
-      - name: Testes de contrato das edges (vivos, contra as edges publicadas)
+      # Em 30/12/2026 ela gerava ~2.300 chamadas/dia com 401 nas edges: o caso
+      # `400 <= status < 500` lia o 401 de autenticacao como "payload invalido
+      # rejeitado". Medido no runner (run 52760889400): o preflight responde
+      # 200/204 SEM chave, e as edges autenticam antes do Zod, entao a chave anon
+      # (sem usuario) so faz sentido para o preflight. Os casos de payload
+      # dependem de EDGE_CONTRACT_USER_JWT e, sem ele, nao sao registrados - nao
+      # geram mais chamada nenhuma. Sem `|| true`: preflight quebrado reprova.
+      - name: Testes de contrato das edges (vivos - preflight e payload com usuario)
+        env:
+          EDGE_CONTRACT_USER_JWT: ${{ secrets.EDGE_CONTRACT_USER_JWT }}
         run: |
-          echo "::notice::Suite viva desligada: a chave anon do CI e recusada (401) pelas edges. Contrato coberto pelos casos offline."
+          deno test --allow-net --allow-env --allow-read --no-check \
+            supabase/functions/_shared/edge-contract_test.ts
 
   build:
     name: Build
