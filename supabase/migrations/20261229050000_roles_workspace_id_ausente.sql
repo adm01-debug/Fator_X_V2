@@ -20,10 +20,8 @@
 -- sem ela, um ADD COLUMN IF NOT EXISTS antes de qualquer policy que a use.
 -- Em producao o ADD e no-op (a coluna ja esta la, com o mesmo tipo).
 
--- 1. Base nova: o CREATE TABLE de 20261126234500 nasce com 10 colunas e sem
---    workspace_id. Como editar migration ja aplicada nao muda o banco, a
---    coluna entra aqui mesmo, para toda base, e o comentario do CREATE TABLE
---    deixa de ser o unico lugar que a declara.
+-- 1. Base nova: o CREATE TABLE de 20261126234500 ganha a coluna.
+--    (feito no proprio arquivo; ver comentario la)
 
 -- 2. Base existente sem a coluna: cria antes das policies que a citam.
 DO $do$
