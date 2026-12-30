@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3b94cfebb596dd79bba283ff30d546d70783fdfa",
+  "commit": "eba50a72628baa029a04fb6e0a806d52981eaa12",
   "branch": "main",
-  "data_commit": "2026-12-30T06:12:53-03:00",
+  "data_commit": "2026-12-30T10:25:39-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "eba50a7",
+    "data": "2026-12-30",
+    "assunto": "fix(ci): teste de contrato das edges para de contar 401 como prova (#723)"
+   },
    {
     "sha": "3b94cfe",
     "data": "2026-12-30",
@@ -126,11 +131,6 @@
     "sha": "6139e86",
     "data": "2026-12-26",
     "assunto": "chore: atualiza o grafo do Graphify [auto] (#668)"
-   },
-   {
-    "sha": "d341078",
-    "data": "2026-12-25",
-    "assunto": "fix(ui): aplica a Onda 1 do plano de auditoria de design (E001-E023) (#655)"
    }
   ],
   "arquivos_mudados_7d": 673,
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 50
+    "mudancas": 51
    },
    {
     "pasta": "src/components/super-cerebro",
@@ -223,7 +223,7 @@
    },
    {
     "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 13
+    "mudancas": 14
    },
    {
     "arquivo": ".github/workflows/guards.yml",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 227
+    "commits": 228
    },
    {
     "autor": "dependabot[bot]",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 2626,
   "arquivos_codigo": 1854,
-  "linhas_codigo": 394838,
+  "linhas_codigo": 394862,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -604,7 +604,7 @@
   },
   "supabase/functions": {
    "arquivos": 163,
-   "linhas": 44652
+   "linhas": 44676
   },
   "tailwind.config.ts": {
    "arquivos": 1,

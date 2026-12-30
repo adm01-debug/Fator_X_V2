@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(ci): teste de contrato das edges para de contar 401 como prova (#723)",
    "chore: atualiza o grafo do Graphify [auto] (#704)",
    "fix(ia): tira as regras de leitura dos parametros que sobraram em producao (#715)",
    "fix(ia): fecha a leitura direta dos parametros de IA com migration nova (#713)",
-   "feat(ia): parametros de comportamento da IA com padrao reversivel (E766) (#711)",
-   "feat: carteira de tokens de IA, banco e porta, desligada [banco: espera liberação] (#685)"
+   "feat(ia): parametros de comportamento da IA com padrao reversivel (E766) (#711)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
