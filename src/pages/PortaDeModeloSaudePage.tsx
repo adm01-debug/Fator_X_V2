@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { asJson, rpcCall } from '@/lib/supabaseExtended';
 import { useWorkspaceId } from '@/hooks/use-data';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -35,11 +35,9 @@ interface SaudeDaPorta {
 
 const JANELAS = [24, 72, 168, 720];
 
-const quando = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleString('pt-BR') : 'nunca';
+const quando = (iso: string | null) => (iso ? new Date(iso).toLocaleString('pt-BR') : 'nunca');
 
-const usd = (v: number | null) =>
-  v === null ? 'sem teto' : `US$ ${v.toFixed(2)}`;
+const usd = (v: number | null) => (v === null ? 'sem teto' : `US$ ${v.toFixed(2)}`);
 
 function Indicador({
   titulo,
@@ -55,11 +53,11 @@ function Indicador({
   return (
     <Card>
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground">{titulo}</CardTitle>
+        <CardTitle className="text-body-sm font-medium text-muted-foreground">{titulo}</CardTitle>
       </CardHeader>
       <CardContent>
         <div className={`text-2xl font-semibold ${alerta ? 'text-destructive' : ''}`}>{valor}</div>
-        {detalhe ? <p className="mt-1 text-xs text-muted-foreground">{detalhe}</p> : null}
+        {detalhe ? <p className="mt-1 text-meta text-muted-foreground">{detalhe}</p> : null}
       </CardContent>
     </Card>
   );
@@ -67,22 +65,17 @@ function Indicador({
 
 export default function PortaDeModeloSaudePage() {
   const { data: workspaceId } = useWorkspaceId();
-  const {
-    data,
-    isLoading,
-    isError,
-    error,
-    refetch,
-    isFetching,
-  } = useQuery({
+  const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
     queryKey: ['porta-de-modelo-saude', workspaceId],
     queryFn: async () => {
-      const { data: r, error: e } = await supabaseExternal.rpc('porta_de_modelo_saude' as never, {
+      // A funcao e nova e ainda nao esta nos tipos gerados: `rpcCall`/`asJson` sao o
+      // caminho nomeado do repositorio para RPC fora do schema.
+      const { data: r, error: e } = await rpcCall('porta_de_modelo_saude', {
         p_horas: 24,
         p_workspace_id: workspaceId,
-      } as never);
+      });
       if (e) throw new Error(e.message);
-      return r as unknown as SaudeDaPorta;
+      return asJson(r) as SaudeDaPorta;
     },
     refetchInterval: 60_000,
   });
@@ -116,8 +109,8 @@ export default function PortaDeModeloSaudePage() {
           <AlertTriangle className="h-4 w-4" />
           <AlertTitle>Não foi possível medir</AlertTitle>
           <AlertDescription>
-            {error instanceof Error ? error.message : 'Falha ao ler a saúde da porta.'} Se você não é
-            administrador deste espaço, o painel fica restrito.
+            {error instanceof Error ? error.message : 'Falha ao ler a saúde da porta.'} Se você não
+            é administrador deste espaço, o painel fica restrito.
           </AlertDescription>
         </Alert>
       ) : semMedicao ? (
@@ -173,16 +166,19 @@ export default function PortaDeModeloSaudePage() {
 
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium">Respostas por código</CardTitle>
+              <CardTitle className="text-body-sm font-medium">Respostas por código</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-wrap gap-2">
               {Object.entries(data.por_status).length === 0 ? (
-                <span className="text-sm text-muted-foreground">sem medição</span>
+                <span className="text-body-sm text-muted-foreground">sem medição</span>
               ) : (
                 Object.entries(data.por_status)
                   .sort(([a], [b]) => Number(a) - Number(b))
                   .map(([codigo, n]) => (
-                    <Badge key={codigo} variant={Number(codigo) >= 400 ? 'destructive' : 'secondary'}>
+                    <Badge
+                      key={codigo}
+                      variant={Number(codigo) >= 400 ? 'destructive' : 'secondary'}
+                    >
                       {codigo}: {n}
                     </Badge>
                   ))
@@ -190,10 +186,10 @@ export default function PortaDeModeloSaudePage() {
             </CardContent>
           </Card>
 
-          <p className="text-xs text-muted-foreground">
-            Janela de {data.horas} horas desde {quando(data.desde)}. O recorte por espaço usa as chamadas
-            que trouxeram o espaço no registro ({data.requisicoes_com_espaco} de {data.requisicoes}); o
-            restante é chamada de serviço, sem dono identificado.
+          <p className="text-meta text-muted-foreground">
+            Janela de {data.horas} horas desde {quando(data.desde)}. O recorte por espaço usa as
+            chamadas que trouxeram o espaço no registro ({data.requisicoes_com_espaco} de{' '}
+            {data.requisicoes}); o restante é chamada de serviço, sem dono identificado.
           </p>
           <div className="flex flex-wrap gap-2">
             {JANELAS.map((h) => (
