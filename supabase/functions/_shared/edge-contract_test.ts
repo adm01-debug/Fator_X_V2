@@ -9,7 +9,12 @@
 //   6. Versionamento via x-api-version é honrado ou rejeitado com 400.
 //
 // Local:  deno test --allow-net --allow-env supabase/functions/_shared/edge-contract_test.ts
-// CI:     job "edge-contracts" em .github/workflows/ci.yml.
+// CI:     job "edge-contracts" em .github/workflows/ci.yml, so com os casos offline.
+//
+// Em 30/12/2026 os testes vivos saíram do CI: medido no runner (run 52755743557),
+// toda edge publicada responde 401 à chave anon que o CI enxerga, inclusive no
+// preflight, e o 401 passava como "4xx = contrato ok" - verde sem exercitar o Zod
+// e rajadas de 401 (~2.300 chamadas/dia). Rodam só quando há chave de verdade.
 //
 // Nota sobre timeouts em CI: funções a frio (cold-start) em ambientes de CI
 // podem demorar até 10–15 s na primeira invocação. Considere aumentar o
