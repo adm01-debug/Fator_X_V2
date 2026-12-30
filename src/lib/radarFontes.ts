@@ -82,7 +82,7 @@ export function limparInstagram(valor: string | null | undefined): string | null
   const limpo = (valor ?? '')
     .trim()
     .toLowerCase()
-    .replace(/^https?:\/\/(www\.)?instagram\.com\//, '')
+    .replace(/^(https?:\/\/)?(www\.)?instagram\.com\//, '')
     .replace(/[/?#].*$/, '')
     .replace(/^@/, '');
   return limpo === '' ? null : limpo;
@@ -93,7 +93,7 @@ export function limparLinkedin(valor: string | null | undefined): string | null 
   const limpo = (valor ?? '')
     .trim()
     .toLowerCase()
-    .replace(/^https?:\/\/([a-z]{2,3}\.)?linkedin\.com\/(company|school|showcase)\//, '')
+    .replace(/^(https?:\/\/)?([a-z]{2,3}\.)?linkedin\.com\/(company|school|showcase)\//, '')
     .replace(/[/?#].*$/, '');
   return limpo === '' ? null : limpo;
 }
@@ -174,9 +174,9 @@ export function lerListaColada(texto: string): LinhaColada[] {
       site: null,
     };
     for (const campo of campos) {
-      if (/instagram\.com\//i.test(campo) || campo.startsWith('@')) {
+      if (/^(https?:\/\/)?(www\.)?instagram\.com\//i.test(campo) || campo.startsWith('@')) {
         item.instagram = item.instagram ?? limparInstagram(campo);
-      } else if (/linkedin\.com\//i.test(campo)) {
+      } else if (/^(https?:\/\/)?([a-z]{2,3}\.)?linkedin\.com\//i.test(campo)) {
         item.linkedin = item.linkedin ?? limparLinkedin(campo);
       } else if (/^https?:\/\//i.test(campo) || PARECE_DOMINIO.test(campo)) {
         item.site = item.site ?? limparSite(campo);
