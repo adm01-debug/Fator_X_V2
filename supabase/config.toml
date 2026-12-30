@@ -9,11 +9,6 @@ verify_jwt = false
 [functions.rag-embed-backfill]
 verify_jwt = false
 
-# Job `crm-cadence-runner` (pg_cron) chama com `x-cron-secret`, sem bearer. O
-# handler exige esse segredo (ou service_role) na fila global e JWT de membro na
-# execucao manual, entao o gateway nao precisa conferir o JWT.
-[functions.crm-cadence-runner]
-verify_jwt = false
 
 [functions.slack-events-webhook]
 verify_jwt = false
