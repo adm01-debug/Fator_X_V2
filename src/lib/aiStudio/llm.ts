@@ -41,9 +41,9 @@ export async function perguntarAoModelo(pedido: {
       },
       {
         spanKind: 'llm',
-        extractCostUsd: (d) => (d as unknown as RespostaLlm)?.cost_usd ?? undefined,
+        extractCostUsd: (d) => d?.cost_usd ?? undefined,
         extractTokens: (d) => {
-          const t = (d as unknown as RespostaLlm)?.tokens;
+          const t = d?.tokens;
           return t ? { input: t.prompt, output: t.completion } : undefined;
         },
       },
