@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `af55e22f5dc42afa28819cb441d00999f88c78ec` (2026-12-30T14:13:05-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `7427127258f7ad308a269aa064021371c6b3be56` (2026-12-30T16:04:14-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2629 |
 | arquivos_codigo | 1857 |
-| linhas_codigo | 395160 |
+| linhas_codigo | 395232 |
 | rotas | 153 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -450,7 +450,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 20933 nós · 51156 arestas · 1669 comunidades · grafo do commit `af55e22f`
+- 20933 nós · 51156 arestas · 1669 comunidades · grafo do commit `74271272`
 - comunidades maiores: sonner (347), @tanstack/react-query (287), Tabelas (249), vitest (248), lucide-react (247), cn (239), mod.ts (223), authenticateRequest (170), fetchWithTimeout (156), App.tsx (153), react-router-dom (149), ref_node_url (147)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), useWorkspaceId() (src/hooks/use-data.ts), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCerebroStore (src/stores/cerebroStore.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -458,11 +458,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/deployment-manifest.json (68)
 - docs/qa/05-PROGRESSO.md (21)
+- package-lock.json (20)
 - docs/migration/MATRIZ_EDGE_TABELA.md (19)
-- package-lock.json (19)
 - package.json (16)
 - src/integrations/supabase/types.ts (16)
-- .github/workflows/ci.yml (14)
+- .github/workflows/ci.yml (15)
 - .github/workflows/guards.yml (14)
 - scripts/automation.config.json (14)
 - supabase/functions/llm-gateway/index.ts (12)
@@ -610,6 +610,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-30 `7427127` fix(ci): prova de CORS volta ao CI e os casos de payload deixam de passar com 401 (#725)
+- 2026-12-30 `05e1a7d` chore(deps-dev)(deps-dev): bump minimatch from 11.0.12 to 11.0.31 (#724)
 - 2026-12-30 `af55e22` infra(ci): migration so aplica a partir da main, e workflow orfao nao passa despercebido (#728)
 - 2026-12-30 `7da5877` chore(ci): drift check passa a medir escrita em view por usuario logado (etapa 099) (#726)
 - 2026-12-30 `eba50a7` fix(ci): teste de contrato das edges para de contar 401 como prova (#723)
@@ -623,8 +625,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-29 `aa76e08` chore: lote com prévia da Vercel, limite do Vitest e prova ao vivo (#674, #678, #682, #688) (#699)
 - 2026-12-29 `5002b94` ci: publicação de funções termina em vez de ser cortada pela entrada seguinte (#691)
 - 2026-12-29 `8638c92` fix(edge): resgata 5 correcoes de seguranca presas em 2 branches orfas (#701)
-- 2026-12-29 `df68a4d` fix(seguranca): painel de alertas ouve o schema public e limita a listagem (#703)
-- 2026-12-29 `5d4d13e` fix(workflow-engine): resgata motor de workflows que nao executava (#702)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

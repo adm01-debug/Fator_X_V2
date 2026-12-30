@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "af55e22f5dc42afa28819cb441d00999f88c78ec",
+  "commit": "7427127258f7ad308a269aa064021371c6b3be56",
   "branch": "main",
-  "data_commit": "2026-12-30T14:13:05-03:00",
+  "data_commit": "2026-12-30T16:04:14-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "7427127",
+    "data": "2026-12-30",
+    "assunto": "fix(ci): prova de CORS volta ao CI e os casos de payload deixam de passar com 401 (#725)"
+   },
+   {
+    "sha": "05e1a7d",
+    "data": "2026-12-30",
+    "assunto": "chore(deps-dev)(deps-dev): bump minimatch from 11.0.12 to 11.0.31 (#724)"
+   },
    {
     "sha": "af55e22",
     "data": "2026-12-30",
@@ -121,16 +131,6 @@
     "sha": "998a532",
     "data": "2026-12-27",
     "assunto": "feat(edge): contrato 422 unico e versionado nas 89 edges, mais auditoria completa do repositorio (#658)"
-   },
-   {
-    "sha": "373b32c",
-    "data": "2026-12-27",
-    "assunto": "chore: atualiza o grafo do Graphify [auto] (#675)"
-   },
-   {
-    "sha": "49e20f5",
-    "data": "2026-12-26",
-    "assunto": "ci: automação local e revisão de dependências só quando a mudança as alcança (#671)"
    }
   ],
   "arquivos_mudados_7d": 674,
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 51
+    "mudancas": 52
    },
    {
     "pasta": "src/components/super-cerebro",
@@ -161,7 +161,7 @@
    },
    {
     "pasta": "src/components/security",
-    "mudancas": 24
+    "mudancas": 22
    },
    {
     "pasta": "src/components/workflows",
@@ -176,12 +176,12 @@
     "mudancas": 20
    },
    {
-    "pasta": "supabase/functions/llm-gateway",
+    "pasta": "package-lock.json",
     "mudancas": 19
    },
    {
-    "pasta": "package-lock.json",
-    "mudancas": 18
+    "pasta": "supabase/functions/llm-gateway",
+    "mudancas": 19
    },
    {
     "pasta": "src/components/crm",
@@ -206,11 +206,11 @@
     "mudancas": 21
    },
    {
-    "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 19
+    "arquivo": "package-lock.json",
+    "mudancas": 20
    },
    {
-    "arquivo": "package-lock.json",
+    "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
     "mudancas": 19
    },
    {
@@ -223,7 +223,7 @@
    },
    {
     "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 14
+    "mudancas": 15
    },
    {
     "arquivo": ".github/workflows/guards.yml",
@@ -305,7 +305,7 @@
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 14
+    "commits": 15
    },
    {
     "autor": "github-actions[bot]",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 2629,
   "arquivos_codigo": 1857,
-  "linhas_codigo": 395160,
+  "linhas_codigo": 395232,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -604,7 +604,7 @@
   },
   "supabase/functions": {
    "arquivos": 163,
-   "linhas": 44676
+   "linhas": 44748
   },
   "tailwind.config.ts": {
    "arquivos": 1,

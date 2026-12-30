@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `af55e22f5d` · branch `main` · 2026-12-30 17:13 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7427127258` · branch `main` · 2026-12-30 19:09 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2855,7 +2855,7 @@ _nenhum item encontrado_
   ```
 - **assertValidCors(headers: Headers, ctx: string)** — `supabase/functions/_shared/edge-contract_test.ts`
   ```
-  const allow = headers.get('access-control-allow-origin'); assert(allow, `${ctx}: Access-Control-Allow-Origin ausente`); assert(allow === ORIGIN || allow === '*', `${ctx}: Allow-Origin inesperado (${allow})`);
+  const allow = headers.get("access-control-allow-origin"); assert(allow, `${ctx}: Access-Control-Allow-Origin ausente`); assert( allow === ORIGIN || allow === "*", `${ctx}: Allow-Origin inesperado (${allow})`, );
   ```
 - **computeTier(relevance: number, pinned = false)** — `supabase/functions/_shared/memory-tiers.ts`
   ```
