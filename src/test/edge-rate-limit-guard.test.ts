@@ -11,16 +11,18 @@ import { join } from 'node:path';
  * Este teste trava as duas coisas: (1) nenhuma edge nova entra sem freio e
  * (2) as quatro que estavam sem, ficam com o preset certo.
  *
- * Exceção declarada: `crm-cadence-runner` é job agendado. Limite por IP em job
- * de cron faz o job falhar quando o agendador dispara em rajada — o controle
- * dele é o segredo do job agendado (etapa 006), não rate limit.
+ * Exceção declarada: `crm-cadence-runner` e `teste-diario-das-chaves` são jobs
+ * agendados. Limite por IP em job de cron faz o job falhar quando o agendador
+ * dispara em rajada — o controle deles é o segredo do job agendado (etapa 006),
+ * não rate limit. O teste diário roda 1x/dia e nem aceita chamador que não seja
+ * o cron.
  */
 
 const root = process.cwd();
 const FUNCTIONS_DIR = join(root, 'supabase', 'functions');
 
 /** Jobs de cron: o freio deles é o segredo do agendador, não rate limit. */
-const CRON_JOBS = new Set(['crm-cadence-runner', 'eventos-despachante']);
+const CRON_JOBS = new Set(['crm-cadence-runner', 'eventos-despachante', 'teste-diario-das-chaves']);
 
 /** Edges que passaram a ter freio nesta etapa, com o preset exigido. */
 const PRESET_ESPERADO: Record<string, string> = {
