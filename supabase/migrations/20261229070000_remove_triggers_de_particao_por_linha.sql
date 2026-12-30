@@ -29,6 +29,7 @@
 --
 -- Reverter: recriar os dois triggers com o corpo de 20260513143630:118-125.
 
+-- Volta: docs/db/voltas/20261229070000_remove_triggers_de_particao_por_linha.sql
 BEGIN;
 
 DROP TRIGGER IF EXISTS trg_audit_log_partition ON public.audit_log;

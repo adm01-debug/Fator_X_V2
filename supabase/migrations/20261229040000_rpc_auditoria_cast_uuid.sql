@@ -15,6 +15,7 @@
 -- vigentes em 20261126230000_recuperar_funcoes_e_triggers.sql; a unica mudanca e o
 -- cast do 3o argumento de TEXT para UUID.
 
+-- Volta: docs/db/voltas/20261229040000_rpc_auditoria_cast_uuid.sql
 CREATE OR REPLACE FUNCTION public.apply_skill_description(
   _skill_id uuid,
   _description text,

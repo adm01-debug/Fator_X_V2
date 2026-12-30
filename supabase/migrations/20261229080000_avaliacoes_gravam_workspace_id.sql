@@ -21,6 +21,7 @@
 -- que faltavam passam a ser preenchidas com os valores que a funcao JA tinha em maos
 -- (v_ws / v_workspace) e auth.uid().
 
+-- Volta: docs/db/voltas/20261229080000_avaliacoes_gravam_workspace_id.sql
 BEGIN;
 
 ALTER TABLE IF EXISTS public.vendor_assessments

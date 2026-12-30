@@ -9,6 +9,7 @@
 -- `applied` registra se a migracao fisica ja aconteceu, e nasce false para ninguem ler a
 -- configuracao e achar que o dado ja foi movido.
 
+-- Volta: docs/db/voltas/20261229091000_workspace_data_residency.sql
 BEGIN;
 
 CREATE TABLE IF NOT EXISTS public.workspace_data_residency (
