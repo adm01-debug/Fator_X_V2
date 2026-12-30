@@ -9,7 +9,6 @@ import {
   Mail,
   Hash,
   Send,
-  Radio,
   Sparkles,
   Activity,
   Map as MapIcon,
@@ -54,7 +53,6 @@ const CHANNEL_META: Record<DeployChannel, { icon: React.ReactNode; label: string
   web_chat: { icon: <MessageSquare className="h-4 w-4" />, label: 'Web Chat' },
   slack: { icon: <Hash className="h-4 w-4" />, label: 'Slack' },
   email: { icon: <Mail className="h-4 w-4" />, label: 'Email' },
-  bitrix24: { icon: <Radio className="h-4 w-4" />, label: 'Bitrix24' },
   telegram: { icon: <Send className="h-4 w-4" />, label: 'Telegram' },
   discord: { icon: <Hash className="h-4 w-4" />, label: 'Discord' },
   huggingface_space: { icon: <Sparkles className="h-4 w-4" />, label: 'HF Space' },
@@ -273,16 +271,20 @@ export function DeployModule() {
             <div className="space-y-4">
               <div className="flex items-center justify-between text-meta">
                 <span className="text-muted-foreground">API Latency</span>
-                <span className="font-bold text-nexus-emerald">124ms (Healthy)</span>
+                <span className="font-bold text-muted-foreground">não medida</span>
               </div>
               <div className="flex items-center justify-between text-meta">
                 <span className="text-muted-foreground">Auto-scaling Group</span>
-                <span className="font-bold text-nexus-blue">2 nodes active</span>
+                <span className="font-bold text-muted-foreground">não medido</span>
               </div>
               <div className="flex items-center justify-between text-meta">
                 <span className="text-muted-foreground">Database Pool</span>
-                <span className="font-bold text-nexus-amber">85% Capacity</span>
+                <span className="font-bold text-muted-foreground">não medido</span>
               </div>
+              <p className="text-meta text-muted-foreground leading-relaxed">
+                Latência, número de nós e ocupação do pool não são coletados em nenhum lugar do
+                sistema. Mostrar valor aqui seria invenção.
+              </p>
               <div className="pt-2">
                 <div className="flex items-center gap-2 mb-1">
                   <MapIcon className="h-3 w-3 text-muted-foreground" />
@@ -290,15 +292,9 @@ export function DeployModule() {
                     Multi-Region Edge
                   </span>
                 </div>
-                <div className="flex gap-1">
-                  <div className="h-1.5 w-1.5 rounded-full bg-nexus-emerald" title="US-East" />
-                  <div className="h-1.5 w-1.5 rounded-full bg-nexus-emerald" title="EU-West" />
-                  <div className="h-1.5 w-1.5 rounded-full bg-nexus-emerald" title="SA-East" />
-                  <div
-                    className="h-1.5 w-1.5 rounded-full bg-muted animate-pulse"
-                    title="AP-South"
-                  />
-                </div>
+                <p className="text-meta text-muted-foreground leading-relaxed">
+                  A topologia de borda é definida pela plataforma de execução, não pelo agente.
+                </p>
               </div>
             </div>
           </div>
