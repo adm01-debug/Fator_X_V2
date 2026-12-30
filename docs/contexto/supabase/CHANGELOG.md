@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-30 20:14 UTC
+
+- **functions** alterado (2): `public.ia_credito_cota_do_colaborador(p_dp_colaborador_id text)`, `public.ia_credito_lancar(p_dp_colaborador_id text, p_tipo text, p_tokens bigint, p_referencia text, p_sistema_origem text, p_funcao text, p_agente_id uuid, p_modelo text, p_custo_usd numeric, p_competencia date)`
+
 ## 2026-12-30 05:14 UTC
 
 - **functions** alterado (4): `public.ia_parametro_cargos()`, `public.ia_parametro_vigente(p_chave text)`, `public.ia_parametros_ligar(p_ligar boolean, p_motivo text)`, `public.ia_parametros_salvar(p_chave text, p_valor jsonb, p_origem text, p_motivo text)`

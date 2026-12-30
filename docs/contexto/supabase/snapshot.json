@@ -78285,9 +78285,13 @@
             {
               "file": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20261230080000_creditos_consumo_debita_e_renovacao_nao_derruba_saldo.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "public.ia_credito_renovar_carteira",
@@ -78515,9 +78519,13 @@
             {
               "file": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
               "hits": 5
+            },
+            {
+              "file": "supabase/migrations/20261230080000_creditos_consumo_debita_e_renovacao_nao_derruba_saldo.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "public.ia_credito_renovar_carteira",
