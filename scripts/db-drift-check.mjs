@@ -265,45 +265,40 @@ try {
   failures.push(...polic.falhas);
 
   // 5. SECURITY DEFINER executavel por usuario logado so entra na lista com motivo
-  //    (etapa 099). O grant fechado nao basta: `authenticated` e todo mundo que
-  //    fez login. Medido em 15/12/2026: 5 funcoes de cofre/memoria executaveis por
-  //    qualquer logado; fechadas no grant em 20261215110000 e reconferidas no
-  //    corpo em 20261215100000. A lista abaixo e o que SOBRA de proposito, cada
-  //    linha com o motivo. Funcao nova aqui obriga a decisao, nao passa calada.
-  const DEFINER_PERMITIDOS = new Map([
-    ['accept_workspace_invitation', 'convite por token do proprio usuario, sem workspace ainda'],
-    ['enable_my_2fa', 'mexe so no 2FA de auth.uid()'],
-    ['disable_my_2fa', 'mexe so no 2FA de auth.uid()'],
-    ['verify_my_2fa', 'confere codigo do proprio auth.uid()'],
-    ['get_my_2fa_status', 'status do proprio auth.uid()'],
-    ['get_pending_invites_for_email', 'devolve so o convite do e-mail do proprio JWT'],
-    ['invite_workspace_member', 'checa is_workspace_admin do workspace no corpo'],
-    ['is_mfa_valid_for_role', 'leitura do proprio papel'],
-    ['is_workspace_admin', 'leitura booleana de vinculo, sem dado'],
-    ['is_platform_admin', 'leitura booleana de vinculo, sem dado'],
-    ['get_user_workspace_ids', 'ids dos proprios workspaces, usados na RLS'],
-    ['get_masked_secrets', 'devolve mascarado e filtra por workspace no corpo'],
-    ['record_auth_attempt', 'grava tentativa de login (chamada antes de existir sessao)'],
-    ['check_auth_security', 'consulta bloqueio por e-mail/origem para o login'],
-  ]);
+  //    (etapa 099). O grant fechado para anon nao basta: `authenticated` e todo
+  //    mundo que fez login, e dentro de SECURITY DEFINER a RLS das tabelas que ela
+  //    toca e a do dono — a chamada passa por cima da protecao. Medido em
+  //    30/12/2026 pelo Management API: 164 funcoes do projeto executaveis por
+  //    qualquer logado (167 no total; 3 sao do pg_net e nao do projeto).
+  //    A lista abaixo e o que SOBRA de proposito, cada linha com o motivo. Entrada
+  //    nova aqui e decisao registrada, nao descuido: funcao que ninguem justificou
+  //    reprova o check.
+  const DEFINER_PERMITIDOS = new Map([]);
+  // Funcao pertencente a extensao (pg_net, pgcrypto, vector...) nao e do projeto:
+  // quem manda no EXECUTE dela e a propria extensao.
   const definerRows = await sql(`
-    SELECT p.proname, pg_get_function_identity_arguments(p.oid) AS args
+    SELECT p.proname
     FROM pg_proc p
     JOIN pg_namespace n ON n.oid = p.pronamespace
     WHERE n.nspname = 'public'
       AND p.prosecdef
-      AND has_function_privilege('authenticated', p.oid, 'EXECUTE')`);
+      AND has_function_privilege('authenticated', p.oid, 'EXECUTE')
+      AND NOT EXISTS (
+        SELECT 1 FROM pg_depend d
+        JOIN pg_extension e ON e.oid = d.refobjid
+        WHERE d.objid = p.oid AND d.deptype = 'e'
+      )`);
   const definerNomes = [...new Set(definerRows.map((r) => r.proname))].sort();
   const definerSemMotivo = definerNomes.filter((nome) => !DEFINER_PERMITIDOS.has(nome));
   const definerNaLista = [...DEFINER_PERMITIDOS.keys()].filter((nome) => !definerNomes.includes(nome));
   report.push(
     `SECURITY DEFINER executavel por authenticated: ${definerNomes.length} (com motivo declarado ${definerNomes.length - definerSemMotivo.length})`,
   );
-  for (const nome of definerSemMotivo) report.push(`  DEFINER sem motivo declarado: ${nome}`);
+  for (const nome of definerSemMotivo.slice(0, 20)) report.push(`  DEFINER sem motivo declarado: ${nome}`);
   for (const nome of definerNaLista) report.push(`  lista de motivo sem funcao viva: ${nome} (remover da lista)`);
   if (definerSemMotivo.length) {
     failures.push(
-      `Funcao(oes) SECURITY DEFINER executavel(is) por qualquer logado sem motivo declarado em scripts/db-drift-check.mjs: ${definerSemMotivo.join(', ')} — feche o EXECUTE em migration (REVOKE de PUBLIC, anon e authenticated) ou declare o motivo na lista`,
+      `${definerSemMotivo.length} funcao(oes) SECURITY DEFINER executavel(is) por qualquer logado sem motivo declarado em scripts/db-drift-check.mjs — feche o EXECUTE em migration (REVOKE de PUBLIC e authenticated) ou declare o motivo na lista: ${definerSemMotivo.slice(0, 40).join(', ')}${definerSemMotivo.length > 40 ? ' …' : ''}`,
     );
   }
   if (definerNaLista.length) {
