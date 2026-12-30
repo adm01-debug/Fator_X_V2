@@ -206,6 +206,9 @@ jobs:
         run: node scripts/ci/check-workflow-db-trigger.mjs
       - name: Workflow registrado sem arquivo na arvore aparece na lista
         run: node scripts/ci/listar-workflows-orfaos.mjs --falhar
+        env:
+          # Token padrao do workflow: nao vira variavel de ambiente sozinho.
+          GH_TOKEN: ${{ github.token }}
 
   artefatos-gerados:
     name: Artefatos gerados em dia (matriz e manifesto de edges)
