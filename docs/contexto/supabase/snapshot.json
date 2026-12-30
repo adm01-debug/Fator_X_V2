@@ -98245,6 +98245,12 @@
         "statements": 5,
         "statements_sha": "1f4b69609ab7e6c1",
         "version": "20261230010050"
+      },
+      {
+        "name": "parametros_de_ia_regras_soltas",
+        "statements": 3,
+        "statements_sha": "ebf66bcd6fb66d8c",
+        "version": "20261230020000"
       }
     ],
     "policies": [
