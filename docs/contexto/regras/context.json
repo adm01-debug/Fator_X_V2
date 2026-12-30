@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "659ea99e7c9445afeea21bdb519ab59bd10f177f",
+  "sha": "3b94cfebb596dd79bba283ff30d546d70783fdfa",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-30 04:20 UTC",
+  "generated_at": "2026-12-30 10:20 UTC",
   "files_total": 2635,
   "code_files": 2319,
   "code_lines": 450817
@@ -232188,10 +232188,20 @@
   }
  },
  "git": {
-  "sha": "659ea99e7c9445afeea21bdb519ab59bd10f177f",
+  "sha": "3b94cfebb596dd79bba283ff30d546d70783fdfa",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "3b94cfe",
+    "date": "2026-12-30",
+    "author": "github-actions[bot]",
+    "subject": "chore: atualiza o grafo do Graphify [auto] (#704)",
+    "files": [
+     "graphify-out/GRAPH_REPORT.md",
+     "graphify-out/manifest.json"
+    ]
+   },
    {
     "sha": "659ea99",
     "date": "2026-12-30",
@@ -233204,16 +233214,6 @@
     "subject": "chore(db): pausa rotinas de expurgo (#652)",
     "files": [
      "supabase/migrations/20261225120000_pausa_rotinas_de_expurgo.sql"
-    ]
-   },
-   {
-    "sha": "91637b1",
-    "date": "2026-12-25",
-    "author": "github-actions[bot]",
-    "subject": "chore: atualiza o grafo do Graphify [auto] (#651)",
-    "files": [
-     "graphify-out/GRAPH_REPORT.md",
-     "graphify-out/manifest.json"
     ]
    }
   ],

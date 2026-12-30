@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "659ea99e7c9445afeea21bdb519ab59bd10f177f",
+  "commit": "3b94cfebb596dd79bba283ff30d546d70783fdfa",
   "branch": "main",
-  "data_commit": "2026-12-30T04:15:13Z",
+  "data_commit": "2026-12-30T06:12:53-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "3b94cfe",
+    "data": "2026-12-30",
+    "assunto": "chore: atualiza o grafo do Graphify [auto] (#704)"
+   },
    {
     "sha": "659ea99",
     "data": "2026-12-30",
@@ -126,11 +131,6 @@
     "sha": "d341078",
     "data": "2026-12-25",
     "assunto": "fix(ui): aplica a Onda 1 do plano de auditoria de design (E001-E023) (#655)"
-   },
-   {
-    "sha": "dd191c1",
-    "data": "2026-12-25",
-    "assunto": "feat: resgata o lote orfao de agentes e liga cada peca ao produto (#649)"
    }
   ],
   "arquivos_mudados_7d": 673,
@@ -309,7 +309,7 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 7
+    "commits": 8
    }
   ]
  },
