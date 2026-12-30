@@ -1,6 +1,6 @@
 # public.ia_parametro
 
-> E766: parâmetros de comportamento da IA (cargos, pesos da maestria, procedimentos da Visão, teto de alertas). Cada mudança é versão nova; só vale a mais recente com origem real, e só depois de ligar em ia_parametro_estado.
+> E766: parâmetros de comportamento da IA (cargos, pesos da maestria, procedimentos da Visão, teto de alertas). Cada mudança é versão nova; só vale a mais recente com origem real, e só depois de ligar em ia_parametro_estado. Sem leitura direta: usa ia_parametro_vigente / ia_parametro_cargos.
 
 | propriedade | valor |
 |---|---|
@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 1 |
+| policies | 0 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -48,15 +48,8 @@
 
 ## Policies (RLS)
 
-### `ia_parametro_leitura`
+> ⚠️ RLS habilitado **sem policies**: nenhum acesso via API (anon/authenticated).
 
-| campo | valor |
-|---|---|
-| comando | SELECT |
-| tipo | PERMISSIVE |
-| roles | authenticated |
-| USING | `( SELECT ia_credito_ve_painel() AS ia_credito_ve_painel)` |
-| WITH CHECK |  |
 
 
 ## Triggers

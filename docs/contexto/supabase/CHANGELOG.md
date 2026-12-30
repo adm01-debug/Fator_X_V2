@@ -2,6 +2,14 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-30 01:16 UTC
+
+- **functions** alterado (5): `public.ia_credito_ve_painel()`, `public.ia_parametro_cargos()`, `public.ia_parametro_vigente(p_chave text)`, `public.ia_parametros_ligar(p_ligar boolean, p_motivo text)`, `public.ia_parametros_salvar(p_chave text, p_valor jsonb, p_origem text, p_motivo text)`
+- **lints** adicionado (2): `rls_no_policies:public.ia_parametro`, `rls_no_policies:public.ia_parametro_estado`
+- **migrations** adicionado (1): `20261230010050_parametros_de_ia_sem_leitura_direta`
+- **policies (RLS)** removido (2): `public.ia_parametro.ia_parametro_leitura`, `public.ia_parametro_estado.ia_parametro_estado_leitura`
+- **tabelas** alterado (2): `public.ia_parametro`, `public.ia_parametro_estado`
+
 ## 2026-12-29 23:24 UTC
 
 - **colunas** adicionado (11): `public.ia_parametro.chave`, `public.ia_parametro.criado_em`, `public.ia_parametro.criado_por`, `public.ia_parametro.id`, `public.ia_parametro.motivo`, `public.ia_parametro.origem`, `public.ia_parametro.valor`, `public.ia_parametro_estado.id`, `public.ia_parametro_estado.ligado_por`, `public.ia_parametro_estado.motivo`, `public.ia_parametro_estado.para_ligar_em`

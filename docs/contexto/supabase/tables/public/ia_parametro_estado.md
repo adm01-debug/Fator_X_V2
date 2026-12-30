@@ -1,6 +1,6 @@
 # public.ia_parametro_estado
 
-> E766: os parâmetros nascem desligados. Ligar exige gestor_ti e motivo. Desligado, ia_parametro_vigente devolve NULL e quem chama usa o padrão embutido.
+> E766: os parâmetros nascem desligados. Ligar exige gestor_ti e motivo. Desligado, ia_parametro_vigente devolve NULL e quem chama usa o padrão embutido. Sem leitura direta: usa ia_parametro_vigente.
 
 | propriedade | valor |
 |---|---|
@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 1 |
+| policies | 0 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -42,15 +42,8 @@
 
 ## Policies (RLS)
 
-### `ia_parametro_estado_leitura`
+> ⚠️ RLS habilitado **sem policies**: nenhum acesso via API (anon/authenticated).
 
-| campo | valor |
-|---|---|
-| comando | SELECT |
-| tipo | PERMISSIVE |
-| roles | authenticated |
-| USING | `( SELECT ia_credito_ve_painel() AS ia_credito_ve_painel)` |
-| WITH CHECK |  |
 
 
 ## Triggers

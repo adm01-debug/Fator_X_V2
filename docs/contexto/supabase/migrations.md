@@ -458,3 +458,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261227155955 | [plano_de_consulta_com_a_permissao_de_quem_pede](migrations/20261227155955_plano_de_consulta_com_a_permissao_de_quem_pede.sql) | 1 |
 | 20261229100000 | [carteira_de_ia_conforme_decisoes](migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql) | 80 |
 | 20261229181100 | [parametros_do_plano_de_ia](migrations/20261229181100_parametros_do_plano_de_ia.sql) | 31 |
+| 20261230010050 | [parametros_de_ia_sem_leitura_direta](migrations/20261230010050_parametros_de_ia_sem_leitura_direta.sql) | 5 |
