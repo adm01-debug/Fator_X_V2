@@ -38,9 +38,18 @@ export interface RetratoGravado {
  * O tipo inteiro do SDK estoura o TS2589, e `any` esconde erro de nome de coluna.
  */
 export interface ConsultaDoRetrato {
-  select(colunas: string): Omit<ConsultaDoRetrato, 'select'>;
-  eq(coluna: string, valor: unknown): Omit<ConsultaDoRetrato, 'eq'>;
-  order(coluna: string, opcoes: { ascending: boolean }): Omit<ConsultaDoRetrato, 'order'>;
+  select(colunas: string): FiltroDoRetrato;
+}
+
+export interface FiltroDoRetrato {
+  eq(coluna: string, valor: unknown): OrdemDoRetrato;
+}
+
+export interface OrdemDoRetrato {
+  order(coluna: string, opcoes: { ascending: boolean }): LimiteDoRetrato;
+}
+
+export interface LimiteDoRetrato {
   limit(n: number): Promise<{ data: unknown; error: { message: string } | null }>;
 }
 
