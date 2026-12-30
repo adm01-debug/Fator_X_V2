@@ -108,6 +108,7 @@ DECLARE
   v_email text;
   v_action text;
   v_do_navegador boolean := coalesce(auth.role(), '') IN ('anon', 'authenticated');
+  -- Navegador: só o cabeçalho da requisição. Servidor: o cabeçalho ou a origem que ele avisou.
   v_ip text;
   v_config jsonb;
   v_lockout record;
@@ -120,7 +121,7 @@ BEGIN
   v_action := lower(btrim(p_action));
   v_ip := coalesce(
     NULLIF(internal.origem_da_requisicao(), ''),
-    CASE WHEN v_do_navegador THEN NULL ELSE p_ip_address END
+    CASE WHEN v_do_navegador THEN NULL ELSE NULLIF(btrim(p_ip_address), '') END
   );
 
   IF v_email IS NULL OR v_email = '' THEN
@@ -159,6 +160,8 @@ BEGIN
   END IF;
 
   -- Limite por origem só para quem avisa pelo servidor; origem ausente nunca vira balde.
+  -- O navegador fica de fora de propósito: o escritório inteiro sai por um IP só, e dez
+  -- senhas erradas de qualquer pessoa bloqueariam a empresa toda.
   IF NOT v_do_navegador AND v_ip IS NOT NULL THEN
     SELECT attempt_count INTO v_fail_count_ip
     FROM public.ip_rate_limits
