@@ -17,6 +17,10 @@
       "motivo": "Receptor de eventos de outros sistemas do ecossistema; chamado por maquina com HMAC, nao por pessoa.",
       "tipo": "por_desenho"
     },
+    "edge:ia-carteira": {
+      "motivo": "Porta servidor-a-servidor da carteira de IA, com HMAC. O que ela registra aparece em /creditos-ia e /settings/creditos-ia.",
+      "tipo": "por_desenho"
+    },
     "edge:openclaw-webhook": {
       "motivo": "Webhook de entrada: quem chama e o OpenClaw, nao a UI. Configuracao e eventos em /deploy/openclaw e na aba OpenClaw de /security.",
       "tipo": "por_desenho"

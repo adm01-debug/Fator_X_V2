@@ -1,0 +1,18 @@
+# Solução de problemas
+
+Sintoma, onde olhar e o que costuma ser. Conferido no código em 27/12/2026. Operação (deploy, rollback, incidente)
+está em `docs/RUNBOOK.md`; banco, em `docs/agentes/banco.md`.
+
+| Sintoma                                      | Onde olhar                                                                                                | Causa provável                                                                                                     |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Edge responde 401                            | `supabase/functions/_shared/callerIdentity.ts`, `_shared/auth.ts`, `verify_jwt` em `supabase/config.toml` | Chamada sem `Authorization`, ou rotina agendada sem o `x-cron-secret` esperado                                     |
+| Edge responde 429                            | `supabase/functions/_shared/rate-limiter.ts` (presets) e `_shared/rate-limiter-db.ts`                     | Limite de requisições do preset da função                                                                          |
+| CORS bloqueado em preview ou dev             | `supabase/functions/_shared/cors.ts`                                                                      | Origem fora da lista; previews entram pelo secret `ALLOWED_DEV_ORIGINS`                                            |
+| Chat ou agente sem resposta do modelo        | logs da edge; secret `DEEPSEEK_API_KEY`                                                                   | Chave ausente. Áudio e embeddings usam `OPENROUTER_API_KEY`                                                        |
+| E-mail de notificação não sai                | `supabase/functions/notification-sender/index.ts`                                                         | `RESEND_API_KEY` ausente; o remetente pode ser trocado por `EMAIL_FROM`                                            |
+| Mudança em edge não chegou à produção        | run do workflow `Edge Deploy` (`.github/workflows/edge-deploy.yml`)                                       | Ele só dispara em push na `main` que toque `supabase/functions/`, `supabase/config.toml` ou o script de deploy     |
+| Migration mesclada mas objeto não existe     | run do `Migrations Deploy` e `node scripts/db-drift-check.mjs`                                            | A integração Supabase/GitHub aplica no merge; o workflow é o caminho manual. Registrada não é o mesmo que aplicada |
+| `types.ts` não conhece tabela ou função nova | workflow `Gerar tipos do Supabase` (`.github/workflows/gen-types.yml`)                                    | Tipos não regenerados depois da migration; o job abre um PR                                                        |
+| CI vermelha na `main`                        | issue `CI vermelha em main` e o resumo do run                                                             | Aberta automaticamente pelo job de aviso de `ci.yml`                                                               |
+| Commit recusado                              | `scripts/ci/commit-msg-lint.mjs`                                                                          | Mensagem fora de `<tipo>(<escopo>): <assunto>` (assunto com 10+ caracteres, sem ponto final)                       |
+| Tela vazia sem erro                          | tabela correspondente em produção e `ESTADO-ATUAL.md`                                                     | A maioria das tabelas não tem linha; "código existe" não é "tem dado"                                              |

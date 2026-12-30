@@ -97,7 +97,7 @@ export function classifyReviewError(error: unknown): ReviewErrorKind {
   return 'unknown';
 }
 
-export const REVIEW_ERROR_LABEL: Record<ReviewErrorKind, string> = {
+const REVIEW_ERROR_LABEL:Record<ReviewErrorKind, string> = {
   permission: 'Apenas administradores podem decidir reclassificações.',
   conflict: 'O departamento mudou desde a proposta — recarregue a fila.',
   duplicate: 'Já existe uma proposta pendente para esta skill.',

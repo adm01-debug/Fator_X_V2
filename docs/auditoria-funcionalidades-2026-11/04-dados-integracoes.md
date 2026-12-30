@@ -1,5 +1,8 @@
 # Auditoria 04 — Dados & Integrações (HEAD f58e5b0, 2026-11-28)
 
+> **Retrato histórico de 28/11/2026.** Os achados não foram reconferidos um a um depois disso; confirme no código e em
+> produção antes de agir. Estado atual: `ESTADO-ATUAL.md`.
+
 Somente leitura do código. Banco de produção não consultado; prova de banco = `docs/banco/estado-verificado.md` ("Remote database is up to date", 2026-11-27 sobre `1e12e712`).
 
 ## 1) NÃO IMPLEMENTADO

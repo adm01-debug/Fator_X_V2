@@ -17546,6 +17546,17 @@ export type Database = {
         Returns: string
       }
       ia_credito_portao: { Args: { p_user_id: string }; Returns: Json }
+      ia_creditos_autorizar: {
+        Args: {
+          p_dp_colaborador_id?: string
+          p_email?: string
+          p_funcao: string
+          p_rotina?: boolean
+          p_sistema: string
+          p_user_id?: string
+        }
+        Returns: Json
+      }
       ia_creditos_consumir: {
         Args: {
           p_agente_id?: string
@@ -17572,6 +17583,22 @@ export type Database = {
       ia_creditos_processar_evento: { Args: { p_evento: Json }; Returns: Json }
       ia_creditos_processar_inbox: {
         Args: { p_limite?: number }
+        Returns: Json
+      }
+      ia_creditos_registrar: {
+        Args: {
+          p_agente_id?: string
+          p_custo_usd?: number
+          p_dp_colaborador_id?: string
+          p_email?: string
+          p_funcao: string
+          p_modelo?: string
+          p_referencia: string
+          p_rotina?: boolean
+          p_sistema: string
+          p_tokens: number
+          p_user_id?: string
+        }
         Returns: Json
       }
       ia_creditos_renovar_mensal: {

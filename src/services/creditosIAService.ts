@@ -78,7 +78,7 @@ export interface PedidoExtra {
   email?: string | null;
   tokens?: number;
   motivo?: string | null;
-  situacao: 'pendente' | 'aprovado' | 'negado' | 'nenhum';
+  situacao: 'pendente' | 'aprovado' | 'recusado' | 'nenhum';
   criado_em: string;
   decidido_em?: string | null;
   decisao_motivo?: string | null;
@@ -131,7 +131,9 @@ export const creditosIAService = {
     }),
 
   salvarRegra: (regra: Record<string, unknown>) =>
-    rpc<{ regra_id: string }>('ia_creditos_salvar_regra', { p_regra: regra }),
+    rpc<{ regra_id: string; sua_cota_mantida?: boolean }>('ia_creditos_salvar_regra', {
+      p_regra: regra,
+    }),
 };
 
 export type CreditosIAService = typeof creditosIAService;

@@ -21,7 +21,7 @@ export interface NoteVersion {
   created_at: string;
 }
 
-export async function listVersions(noteId: string): Promise<NoteVersion[]> {
+async function listVersions(noteId: string): Promise<NoteVersion[]> {
   const { data, error } = await supabaseExternal
     .from('notebook_note_versions')
     .select('*')
