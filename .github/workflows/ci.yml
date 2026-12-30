@@ -304,6 +304,7 @@ jobs:
     env:
       VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
       VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: denoland/setup-deno@v2
@@ -323,8 +324,11 @@ jobs:
       # Continua podendo ser pulada; o aviso diz o que deixou de rodar.
       - name: Testes de contrato das edges (vivos, contra as edges publicadas)
         run: |
-          if [ -z "${VITE_SUPABASE_URL}" ]; then
-            echo "::warning::VITE_SUPABASE_URL secret not configured — only the LIVE edge contract tests were skipped. The 1192 offline cases ran in the previous step."
+          # Antes bastava a URL: sem chave, um JWT inventado do arquivo fazia cada
+          # edge responder 401, que passava como "4xx = contrato ok". Medido em
+          # 30/12/2026: rajadas de 401 em 15 edges a cada alguns minutos.
+          if [ -z "${VITE_SUPABASE_URL}" ] || [ -z "${SUPABASE_ANON_KEY}${VITE_SUPABASE_PUBLISHABLE_KEY}" ]; then
+            echo "::warning::VITE_SUPABASE_URL ou chave anon ausente — apenas os 1192 casos offline rodaram; a prova viva contra as edges foi pulada."
             exit 0
           fi
           deno test --allow-net --allow-env --allow-read --no-check \
