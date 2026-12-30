@@ -33,10 +33,23 @@ export interface RetratoGravado {
   previous_hash: string | null;
 }
 
-/** O pedaço do cliente Supabase que o gravador usa; o tipo inteiro do SDK estoura o TS2589. */
+/**
+ * O pedaço do cliente Supabase que o gravador usa, tipado só no que ele chama.
+ * O tipo inteiro do SDK estoura o TS2589, e `any` esconde erro de nome de coluna.
+ */
+export interface ConsultaDoRetrato {
+  select(colunas: string): Omit<ConsultaDoRetrato, 'select'>;
+  eq(coluna: string, valor: unknown): Omit<ConsultaDoRetrato, 'eq'>;
+  order(coluna: string, opcoes: { ascending: boolean }): Omit<ConsultaDoRetrato, 'order'>;
+  limit(n: number): Promise<{ data: unknown; error: { message: string } | null }>;
+}
+
+export interface GravacaoDoRetrato {
+  insert(linha: Record<string, unknown>): Promise<{ error: { message: string } | null }>;
+}
+
 export interface BancoDoRetrato {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira do SDK, sem os tipos do banco.
-  from(tabela: 'forensic_snapshots'): any;
+  from(tabela: 'forensic_snapshots'): ConsultaDoRetrato & GravacaoDoRetrato;
 }
 
 export interface ContextoDoRetrato {
