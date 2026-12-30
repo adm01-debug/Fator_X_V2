@@ -36,6 +36,9 @@ const CONFIG_PADRAO: SsoConfig = {
   updated_at: null,
 };
 
+/** A tela lista os dominios do workspace; o teto evita pagina ilimitada (ETAPA 262). */
+const TETO_DOMINIOS = 500;
+
 async function exigirWorkspace(): Promise<string> {
   const workspaceId = await resolveWorkspaceIdAtual();
   if (!workspaceId) throw new Error('Workspace nao identificado');
@@ -85,7 +88,8 @@ export async function listSsoDomains(): Promise<SsoDomain[]> {
     .from('workspace_sso_domains')
     .select('id, domain, verified, verification_token')
     .eq('workspace_id', workspaceId)
-    .order('created_at', { ascending: true });
+    .order('created_at', { ascending: true })
+    .range(0, TETO_DOMINIOS - 1);
   if (error) throw error;
   return (data ?? []) as SsoDomain[];
 }
