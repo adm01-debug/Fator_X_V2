@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+﻿import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -24,8 +24,8 @@ async function trilha(passos: number): Promise<RetratoGravado[]> {
         select: () => ({
           eq: () => ({ order: () => ({ limit: async () => ({ data: [], error: null }) }) }),
         }),
-        insert: async (l: RetratoGravado) => {
-          linhas.push(structuredClone(l));
+        insert: async (l: Record<string, unknown>) => {
+          linhas.push(structuredClone(l) as unknown as RetratoGravado);
           return { error: null };
         },
       }),
