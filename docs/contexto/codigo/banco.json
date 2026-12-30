@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 454,
+ "migrations": 455,
  "seeds": [],
  "avisos": [
   "469 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -22170,14 +22170,7 @@
     }
    },
    "rls": true,
-   "policies": [
-    {
-     "nome": "ia_parametro_leitura",
-     "comando": "select",
-     "para": "authenticated",
-     "tipo": "permissive"
-    }
-   ],
+   "policies": [],
    "indices": [
     {
      "nome": "ix_ia_parametro_chave_versao",
@@ -22227,14 +22220,7 @@
     }
    },
    "rls": true,
-   "policies": [
-    {
-     "nome": "ia_parametro_estado_leitura",
-     "comando": "select",
-     "para": "authenticated",
-     "tipo": "permissive"
-    }
-   ],
+   "policies": [],
    "indices": [],
    "fks": [
     "ligado_por->auth"

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "aef0306f34c437eab7a990865c3a6c8bd3b3b835",
+  "sha": "3eae91ffb39befe283da0c6e03a9935c083c748a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-29 23:16 UTC",
-  "files_total": 2631,
-  "code_files": 2315,
-  "code_lines": 450750
+  "generated_at": "2026-12-30 01:12 UTC",
+  "files_total": 2633,
+  "code_files": 2317,
+  "code_lines": 450788
  },
  "version": "1.3.2",
- "facts_hash": "bd495d21a752ab77",
+ "facts_hash": "0caefb4e9ada6bd2",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -288,7 +288,7 @@
   "languages": {
    ".ts": 948,
    ".tsx": 803,
-   ".sql": 462,
+   ".sql": 464,
    ".mjs": 90,
    ".js": 5,
    ".py": 5,
@@ -41749,6 +41749,26 @@
     "using": "(SELECT public.ia_credito_ve_painel())",
     "check": "",
     "src": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql"
+   },
+   {
+    "name": "ia_parametro_leitura",
+    "table": "ia_parametro",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(SELECT public.ia_credito_ve_painel())",
+    "check": "",
+    "src": "supabase/rollbacks/20261230010050_parametros_de_ia_sem_leitura_direta.volta.sql"
+   },
+   {
+    "name": "ia_parametro_estado_leitura",
+    "table": "ia_parametro_estado",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(SELECT public.ia_credito_ve_painel())",
+    "check": "",
+    "src": "supabase/rollbacks/20261230010050_parametros_de_ia_sem_leitura_direta.volta.sql"
    }
   ],
   "triggers": [
@@ -54218,7 +54238,9 @@
    "supabase/migrations/20261227155955_plano_de_consulta_com_a_permissao_de_quem_pede.sql",
    "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
    "supabase/migrations/20261229181100_parametros_do_plano_de_ia.sql",
+   "supabase/migrations/20261230010050_parametros_de_ia_sem_leitura_direta.sql",
    "supabase/rollbacks/20261229181100_parametros_do_plano_de_ia.volta.sql",
+   "supabase/rollbacks/20261230010050_parametros_de_ia_sem_leitura_direta.volta.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -62260,8 +62282,8 @@
    "column:ia_credito_regra.venda_por": "Quem definiu os valores de venda vigentes. Eles não valem para a venda dessa pessoa.",
    "column:ia_credito_lancamento.feito_por": "Quem fez, quando o lançamento é ajuste manual.",
    "table:ia_credito_papel": "Quem administra a carteira de IA. gestor_ti: tudo; gestor_venda: só a regra de venda. Nada é apagado: revogar preenche revogado_em.",
-   "table:ia_parametro": "E766: parâmetros de comportamento da IA (cargos, pesos da maestria, procedimentos da Visão, teto de alertas). Cada mudança é versão nova; só vale a mais recente com origem real, e só depois de ligar em ia_parametro_estado.",
-   "table:ia_parametro_estado": "E766: os parâmetros nascem desligados. Ligar exige gestor_ti e motivo. Desligado, ia_parametro_vigente devolve NULL e quem chama usa o padrão embutido."
+   "table:ia_parametro": "E766: parâmetros de comportamento da IA (cargos, pesos da maestria, procedimentos da Visão, teto de alertas). Cada mudança é versão nova; só vale a mais recente com origem real, e só depois de ligar em ia_parametro_estado. Sem leitura direta: usa ia_parametro_vigente / ia_parametro_cargos.",
+   "table:ia_parametro_estado": "E766: os parâmetros nascem desligados. Ligar exige gestor_ti e motivo. Desligado, ia_parametro_vigente devolve NULL e quem chama usa o padrão embutido. Sem leitura direta: usa ia_parametro_vigente."
   },
   "types_file": "src/integrations/supabase/types.ts"
  },
@@ -72560,8 +72582,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 454,
-   "lines": 54409,
+   "files": 455,
+   "lines": 54435,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -72652,15 +72674,16 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 1,
-   "lines": 16,
+   "files": 2,
+   "lines": 28,
    "tables": [],
    "exports": [],
    "docs": [],
    "deps": [],
    "imports_modules": [],
    "file_list": [
-    "supabase/rollbacks/20261229181100_parametros_do_plano_de_ia.volta.sql"
+    "supabase/rollbacks/20261229181100_parametros_do_plano_de_ia.volta.sql",
+    "supabase/rollbacks/20261230010050_parametros_de_ia_sem_leitura_direta.volta.sql"
    ]
   },
   {
@@ -144721,6 +144744,26 @@
     "using": "(SELECT public.ia_credito_ve_painel())",
     "check": "",
     "src": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql"
+   },
+   {
+    "name": "ia_parametro_leitura",
+    "table": "ia_parametro",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(SELECT public.ia_credito_ve_painel())",
+    "check": "",
+    "src": "supabase/rollbacks/20261230010050_parametros_de_ia_sem_leitura_direta.volta.sql"
+   },
+   {
+    "name": "ia_parametro_estado_leitura",
+    "table": "ia_parametro_estado",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(SELECT public.ia_credito_ve_painel())",
+    "check": "",
+    "src": "supabase/rollbacks/20261230010050_parametros_de_ia_sem_leitura_direta.volta.sql"
    }
   ],
   "db_triggers": [
@@ -231938,9 +231981,17 @@
    "lines": 261,
    "uses_service_role": true
   },
+  "supabase/migrations/20261230010050_parametros_de_ia_sem_leitura_direta.sql": {
+   "path": "supabase/migrations/20261230010050_parametros_de_ia_sem_leitura_direta.sql",
+   "lines": 26
+  },
   "supabase/rollbacks/20261229181100_parametros_do_plano_de_ia.volta.sql": {
    "path": "supabase/rollbacks/20261229181100_parametros_do_plano_de_ia.volta.sql",
    "lines": 16
+  },
+  "supabase/rollbacks/20261230010050_parametros_de_ia_sem_leitura_direta.volta.sql": {
+   "path": "supabase/rollbacks/20261230010050_parametros_de_ia_sem_leitura_direta.volta.sql",
+   "lines": 12
   },
   "tests/e2e/security-audits.spec.ts": {
    "path": "tests/e2e/security-audits.spec.ts",
@@ -232126,10 +232177,21 @@
   }
  },
  "git": {
-  "sha": "aef0306f34c437eab7a990865c3a6c8bd3b3b835",
+  "sha": "3eae91ffb39befe283da0c6e03a9935c083c748a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "3eae91f",
+    "date": "2026-12-29",
+    "author": "adm01-debug",
+    "subject": "fix(ia): fecha a leitura direta dos parametros de IA com migration nova (#713)",
+    "files": [
+     "scripts/ci/policy-tenant-baseline.json",
+     "supabase/migrations/20261230010050_parametros_de_ia_sem_leitura_direta.sql",
+     "supabase/rollbacks/20261230010050_parametros_de_ia_sem_leitura_direta.volta.sql"
+    ]
+   },
    {
     "sha": "aef0306",
     "date": "2026-12-29",
@@ -233142,16 +233204,6 @@
      "graphify-out/GRAPH_REPORT.md",
      "graphify-out/manifest.json"
     ]
-   },
-   {
-    "sha": "ef008cf",
-    "date": "2026-12-24",
-    "author": "adm01-debug",
-    "subject": "fix(slo): não dispara \"SLO violado\" quando a RPC vem sem números (#645)",
-    "files": [
-     "src/hooks/useSLOAlerts.ts",
-     "src/test/slo-alerta-sem-dados.test.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -233224,15 +233276,15 @@
     3
    ],
    [
+    "scripts/ci/policy-tenant-baseline.json",
+    2
+   ],
+   [
     "docs/api/openapi.yaml",
     2
    ],
    [
     "src/services/creditosIAService.ts",
-    2
-   ],
-   [
-    "src/test/architecture-edge-callers.test.ts",
     2
    ]
   ]

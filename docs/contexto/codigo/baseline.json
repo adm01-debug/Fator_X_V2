@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "aef0306f34c437eab7a990865c3a6c8bd3b3b835",
+  "commit": "3eae91ffb39befe283da0c6e03a9935c083c748a",
   "branch": "main",
-  "data_commit": "2026-12-29T20:07:30-03:00",
+  "data_commit": "2026-12-30T01:04:12Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "3eae91f",
+    "data": "2026-12-30",
+    "assunto": "fix(ia): fecha a leitura direta dos parametros de IA com migration nova (#713)"
+   },
    {
     "sha": "aef0306",
     "data": "2026-12-29",
@@ -126,11 +131,6 @@
     "sha": "cd9c74b",
     "data": "2026-12-25",
     "assunto": "fix(sentry): tira a gravação de tela e impede que dado de pessoa saia para o Sentry (#653)"
-   },
-   {
-    "sha": "a46ba3f",
-    "data": "2026-12-25",
-    "assunto": "feat(fatos): aba Fatos lê a contagem do Singu pela RPC fator_x_resumo_institucional (#648)"
    }
   ],
   "arquivos_mudados_7d": 671,
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 225
+    "commits": 226
    },
    {
     "autor": "dependabot[bot]",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2622,
+  "arquivos_total": 2624,
   "arquivos_codigo": 1854,
   "linhas_codigo": 394838,
   "rotas": 153,
@@ -326,7 +326,7 @@
   "hooks": 77,
   "edge_functions": 90,
   "tabelas": 311,
-  "migrations": 454,
+  "migrations": 455,
   "cron_jobs": 48,
   "testes": 530,
   "workflows": 16,
