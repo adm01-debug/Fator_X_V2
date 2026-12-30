@@ -187,6 +187,7 @@ const navSections = [
       { title: 'Governança', url: '/governance', icon: ShieldCheck },
       { title: 'Janelas de Congelamento', url: '/governance/freeze-windows', icon: Snowflake },
       { title: 'Orçamentos', url: '/budgets', icon: Wallet },
+      { title: 'Saúde da porta', url: '/saude-da-porta', icon: Activity },
       { title: 'Implantações', url: '/deployments', icon: Rocket },
       { title: 'Runtime OpenClaw', url: '/openclaw', icon: ServerCog },
       { title: 'Templates OpenClaw', url: '/openclaw/templates', icon: Sparkles },

@@ -58,6 +58,7 @@ const SchemaDictionaryPage = lazy(() => import('./pages/SchemaDictionaryPage'));
 const WebhookEventsPage = lazy(() => import('./pages/WebhookEventsPage'));
 const GovernancePage = lazy(() => import('./pages/GovernancePage'));
 const BudgetsPage = lazy(() => import('./pages/BudgetsPage'));
+const PortaDeModeloSaudePage = lazy(() => import('./pages/PortaDeModeloSaudePage'));
 const DeploymentsPage = lazy(() => import('./pages/DeploymentsPage'));
 const OpenclawDeployPage = lazy(() => import('./pages/OpenclawDeployPage'));
 const OpenclawTemplatesPage = lazy(() => import('./pages/OpenclawTemplatesPage'));
@@ -610,6 +611,16 @@ const App = () => {
                         <SafePage>
                           <ProtectedRoute permission="settings.billing">
                             <BudgetsPage />
+                          </ProtectedRoute>
+                        </SafePage>
+                      }
+                    />
+                    <Route
+                      path="/saude-da-porta"
+                      element={
+                        <SafePage>
+                          <ProtectedRoute permission="monitoring.read">
+                            <PortaDeModeloSaudePage />
                           </ProtectedRoute>
                         </SafePage>
                       }
