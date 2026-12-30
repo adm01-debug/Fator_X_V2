@@ -6,14 +6,21 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: fingerprint do que o CI enxerga
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: replicar exatamente o que o CI faz
         env:
-          A1: ${{ secrets.SUPABASE_ANON_KEY }}
-          A2: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-          A3: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
         run: |
-          for n in A1 A2 A3; do
-            v="${!n}"
-            if [ -z "$v" ]; then echo "$n VAZIO"; else
-              echo "$n len=${#v} sha=$(printf %s "$v" | sha256sum | cut -c1-12)"; fi
-          done
+          echo "URL len=${#VITE_SUPABASE_URL} host=$(printf %s "$VITE_SUPABASE_URL" | sed 's#https://##')"
+          echo "--- preflight cru ---"
+          curl -s -i -X OPTIONS "$VITE_SUPABASE_URL/functions/v1/semantic-search" \
+            -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            -H "Origin: https://example.test" -H "Access-Control-Request-Method: POST" | head -20
+          echo "--- post invalido cru ---"
+          curl -s -i -X POST "$VITE_SUPABASE_URL/functions/v1/semantic-search" \
+            -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            -H "Content-Type: application/json" -d '{}' | head -12
