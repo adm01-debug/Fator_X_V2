@@ -14,6 +14,7 @@
 -- O certificado X.509 NAO fica nesta tabela: ele e segredo, e o lugar dele e o cofre
 -- (credential_vault), que ja existe. Aqui fica so a referencia.
 
+-- Volta: docs/db/voltas/20261229090000_workspace_sso_persistente.sql
 BEGIN;
 
 -- gen_random_bytes vem da pgcrypto. O Supabase ja a habilita; o IF NOT EXISTS e a rede de seguranca.

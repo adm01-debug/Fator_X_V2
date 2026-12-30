@@ -24,6 +24,8 @@
 --    (feito no proprio arquivo; ver comentario la)
 
 -- 2. Base existente sem a coluna: cria antes das policies que a citam.
+
+-- Volta: docs/db/voltas/20261229050000_roles_workspace_id_ausente.sql
 DO $do$
 BEGIN
   IF to_regclass('public.roles') IS NULL THEN

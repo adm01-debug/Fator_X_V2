@@ -10,6 +10,7 @@
 --
 -- Reversao: `SELECT cron.unschedule('crm-cadence-runner')`.
 
+-- Volta: docs/db/voltas/20261228500600_cron_crm_cadence_runner.sql
 DO $$
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron')

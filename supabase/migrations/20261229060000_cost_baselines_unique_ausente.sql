@@ -19,6 +19,7 @@
 --
 -- Idempotente: nao faz nada se o indice equivalente ja existir.
 
+-- Volta: docs/db/voltas/20261229060000_cost_baselines_unique_ausente.sql
 DO $do$
 DECLARE
   _nome constant text := 'cost_baselines_scope_hora_dow_unique';
