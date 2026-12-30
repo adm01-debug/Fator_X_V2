@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "eba50a72628baa029a04fb6e0a806d52981eaa12",
+  "sha": "7da5877292458d2f2aaceeb48cd05d31e971c94d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-30 13:26 UTC",
+  "generated_at": "2026-12-30 15:11 UTC",
   "files_total": 2635,
   "code_files": 2319,
-  "code_lines": 450841
+  "code_lines": 450910
  },
  "version": "1.3.2",
- "facts_hash": "1897ff3e8517ee4d",
+ "facts_hash": "c566a5503720c163",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -70634,7 +70634,7 @@
   {
    "module": "scripts",
    "files": 103,
-   "lines": 28157,
+   "lines": 28226,
    "tables": [
     "a",
     "agents",
@@ -172486,7 +172486,7 @@
   },
   "scripts/db-drift-check.mjs": {
    "path": "scripts/db-drift-check.mjs",
-   "lines": 282,
+   "lines": 351,
    "env": [
     "DB_DRIFT_ALLOW_SKIP",
     "DB_MCP_URL",
@@ -232197,10 +232197,19 @@
   }
  },
  "git": {
-  "sha": "eba50a72628baa029a04fb6e0a806d52981eaa12",
+  "sha": "7da5877292458d2f2aaceeb48cd05d31e971c94d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "7da5877",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "chore(ci): drift check passa a medir escrita em view por usuario logado (etapa 099) (#726)",
+    "files": [
+     "scripts/db-drift-check.mjs"
+    ]
+   },
    {
     "sha": "eba50a7",
     "date": "2026-12-30",
@@ -233214,23 +233223,12 @@
      "supabase/deployment-manifest.json",
      "supabase/functions/datahub-query/index.ts"
     ]
-   },
-   {
-    "sha": "13535d5",
-    "date": "2026-12-25",
-    "author": "adm01-debug",
-    "subject": "ci(edge-deploy): aplica as conexões externas do datahub-query no deploy (#646)",
-    "files": [
-     ".github/workflows/edge-deploy.yml",
-     "supabase/deployment-manifest.json",
-     "supabase/functions/datahub-query/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    10
+    9
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
@@ -233246,10 +233244,6 @@
    ],
    [
     "supabase/functions/agent-invoke/index.ts",
-    4
-   ],
-   [
-    "supabase/functions/datahub-query/index.ts",
     4
    ],
    [
@@ -233298,6 +233292,10 @@
    ],
    [
     "src/pages/SLODashboard.tsx",
+    3
+   ],
+   [
+    "supabase/functions/datahub-query/index.ts",
     3
    ],
    [

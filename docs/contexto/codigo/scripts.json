@@ -399,7 +399,7 @@
   {
    "arquivo": "scripts/db-drift-check.mjs",
    "descricao": "* ═══════════════════════════════════════════════════════════════════",
-   "linhas": 282,
+   "linhas": 351,
    "env": [
     "DB_DRIFT_ALLOW_SKIP",
     "DB_MCP_URL",

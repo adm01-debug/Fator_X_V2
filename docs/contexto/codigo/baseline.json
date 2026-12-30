@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "eba50a72628baa029a04fb6e0a806d52981eaa12",
+  "commit": "7da5877292458d2f2aaceeb48cd05d31e971c94d",
   "branch": "main",
-  "data_commit": "2026-12-30T10:25:39-03:00",
+  "data_commit": "2026-12-30T11:48:42-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "7da5877",
+    "data": "2026-12-30",
+    "assunto": "chore(ci): drift check passa a medir escrita em view por usuario logado (etapa 099) (#726)"
+   },
    {
     "sha": "eba50a7",
     "data": "2026-12-30",
@@ -126,14 +131,9 @@
     "sha": "a2a3fca",
     "data": "2026-12-26",
     "assunto": "fix(edge): executor de workflows restrito ao workspace do chamador (#669)"
-   },
-   {
-    "sha": "6139e86",
-    "data": "2026-12-26",
-    "assunto": "chore: atualiza o grafo do Graphify [auto] (#668)"
    }
   ],
-  "arquivos_mudados_7d": 673,
+  "arquivos_mudados_7d": 670,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 2626,
   "arquivos_codigo": 1854,
-  "linhas_codigo": 394862,
+  "linhas_codigo": 394931,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -444,7 +444,7 @@
   },
   "scripts/db-drift-check.mjs": {
    "arquivos": 1,
-   "linhas": 282
+   "linhas": 351
   },
   "scripts/edge-deploy": {
    "arquivos": 3,
