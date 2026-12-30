@@ -28,6 +28,7 @@ END;
 $function$;
 REVOKE ALL ON FUNCTION internal.origem_da_requisicao() FROM PUBLIC;
 
+
 CREATE OR REPLACE FUNCTION public.record_auth_attempt(p_email text, p_success boolean, p_ip_address text DEFAULT NULL::text, p_requires_captcha boolean DEFAULT false, p_captcha_token text DEFAULT NULL::text, p_lockout_id uuid DEFAULT NULL::uuid)
  RETURNS uuid
  LANGUAGE plpgsql
@@ -45,11 +46,13 @@ BEGIN
     ) VALUES (
         p_email, v_ip, p_success,
         p_requires_captcha,
+        -- Token de captcha nunca em claro: só o digest.
         CASE WHEN p_captcha_token IS NULL THEN NULL
              ELSE encode(digest(p_captcha_token, 'sha256'), 'hex') END,
         p_lockout_id
     ) RETURNING id INTO v_new_id;
 
+    -- O limite só por origem vale para quem a informa pelo servidor.
     IF p_success = false AND v_ip IS NOT NULL AND NOT v_do_navegador THEN
         INSERT INTO public.ip_rate_limits (ip_address, action, attempt_count, last_attempt_at)
         VALUES (v_ip, 'login', 1, now())
@@ -62,6 +65,7 @@ BEGIN
     RETURN v_new_id;
 END;
 $function$;
+
 CREATE OR REPLACE FUNCTION public.check_auth_security(p_email text, p_ip_address text DEFAULT NULL::text, p_action text DEFAULT 'login'::text)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -100,6 +104,7 @@ BEGIN
     v_config := '{"max_failures":5,"lockout_minutes":15,"captcha_threshold":3,"ip_max_15m":10}'::jsonb;
   END IF;
 
+  -- Bloqueio sem origem é o que um administrador aplica à conta inteira.
   SELECT * INTO v_lockout
   FROM public.account_lockouts
   WHERE lower(email) = v_email
@@ -138,6 +143,7 @@ BEGIN
     END IF;
   END IF;
 
+  -- Depois que um administrador libera, a contagem recomeça sem apagar o histórico de tentativas.
   SELECT max(l.released_at) INTO v_liberado_em
   FROM public.account_lockouts AS l
   WHERE lower(l.email) = v_email;
@@ -185,6 +191,9 @@ END;
 $function$;
 
 -- Estado medido em produção em 30/12/2026: anon com EXECUTE nas cinco.
+-- leitura restrita intencional: public.get_edge_slo_summary()/get_tool_failure_summary()/set_role_permission()
+-- anon executa porque e o estado que a producao tinha antes da entrega: o desfazer devolve exatamente o
+-- que estava la, e a entrega tira o acesso das tres. Quem apaga a diferenca fica sem desfazer.
 GRANT EXECUTE ON FUNCTION public.get_edge_slo_summary(integer) TO PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.get_tool_failure_summary(integer) TO PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.set_role_permission(uuid, uuid, boolean) TO PUBLIC, anon, authenticated, service_role;

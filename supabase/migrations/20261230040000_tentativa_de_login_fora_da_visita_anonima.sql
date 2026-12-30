@@ -76,12 +76,13 @@ BEGIN
         p_requires_captcha,
         -- Token de captcha nunca em claro: só o digest.
         CASE WHEN p_captcha_token IS NULL THEN NULL
-             ELSE encode(digest(p_captcha_token, 'sha256'), 'hex') END,
+             ELSE encode(extensions.digest(p_captcha_token, 'sha256'), 'hex') END,
         p_lockout_id
     ) RETURNING id INTO v_new_id;
 
     -- O limite só por origem vale para quem a informa pelo servidor (escritório por 1 IP).
-    IF p_success = false AND NOT v_do_navegador AND v_ip IS NOT NULL THEN
+    -- Navegador nunca conta por origem e origem ausente nunca vira balde: os dois caem fora.
+    IF p_success = false AND v_ip IS NOT NULL AND NOT v_do_navegador THEN
         INSERT INTO public.ip_rate_limits (ip_address, action, attempt_count, last_attempt_at)
         VALUES (v_ip, 'login', 1, now())
         ON CONFLICT (ip_address, action) WHERE ip_address IS NOT NULL AND action IS NOT NULL
@@ -159,7 +160,8 @@ BEGIN
   END IF;
 
   -- Limite por origem só para quem avisa pelo servidor; origem ausente nunca vira balde.
-  IF NOT v_do_navegador AND v_ip IS NOT NULL THEN
+  -- O navegador fica de fora de propósito: o escritório inteiro sai por um IP só.
+  IF v_ip IS NOT NULL AND NOT v_do_navegador THEN
     SELECT attempt_count INTO v_fail_count_ip
     FROM public.ip_rate_limits
     WHERE ip_address = v_ip

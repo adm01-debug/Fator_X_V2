@@ -88,6 +88,7 @@
 | `smolagent-runtime` | `agent_traces`, `workspace_members` |
 | `synthetic-runner` | `synthetic_checks`, `synthetic_results` |
 | `test-runner` | `agents`, `evaluation_runs`, `test_cases` |
+| `teste-diario-das-chaves` | — |
 | `text-to-speech` | — |
 | `validate-access` | `access_blocked_log`, `geo_allowed_countries`, `ip_whitelist` |
 | `visual-search` | `knowledge_bases` |
