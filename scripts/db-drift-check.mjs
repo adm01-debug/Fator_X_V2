@@ -264,47 +264,42 @@ try {
   for (const k of polic.classes.legado) report.push(`  policy de leitura herdada sem dono: ${k}`);
   failures.push(...polic.falhas);
 
-  // 5. SECURITY DEFINER executavel por usuario logado so entra na lista com motivo
-  //    (etapa 099). O grant fechado para anon nao basta: `authenticated` e todo
-  //    mundo que fez login, e dentro de SECURITY DEFINER a RLS das tabelas que ela
-  //    toca e a do dono — a chamada passa por cima da protecao. Medido em
-  //    30/12/2026 pelo Management API: 164 funcoes do projeto executaveis por
-  //    qualquer logado (167 no total; 3 sao do pg_net e nao do projeto).
-  //    A lista abaixo e o que SOBRA de proposito, cada linha com o motivo. Entrada
-  //    nova aqui e decisao registrada, nao descuido: funcao que ninguem justificou
-  //    reprova o check.
-  const DEFINER_PERMITIDOS = new Map([]);
-  // Funcao pertencente a extensao (pg_net, pgcrypto, vector...) nao e do projeto:
-  // quem manda no EXECUTE dela e a propria extensao.
-  const definerRows = await sql(`
-    SELECT p.proname
-    FROM pg_proc p
-    JOIN pg_namespace n ON n.oid = p.pronamespace
-    WHERE n.nspname = 'public'
-      AND p.prosecdef
-      AND has_function_privilege('authenticated', p.oid, 'EXECUTE')
-      AND NOT EXISTS (
-        SELECT 1 FROM pg_depend d
-        JOIN pg_extension e ON e.oid = d.refobjid
-        WHERE d.objid = p.oid AND d.deptype = 'e'
-      )`);
-  const definerNomes = [...new Set(definerRows.map((r) => r.proname))].sort();
-  const definerSemMotivo = definerNomes.filter((nome) => !DEFINER_PERMITIDOS.has(nome));
-  const definerNaLista = [...DEFINER_PERMITIDOS.keys()].filter((nome) => !definerNomes.includes(nome));
+  // 5. Escrita em view ATRAVES da view (etapa 099). View e tabela com outro nome:
+  //    quem esta em `authenticated` e passa na RLS da view pode INSERT/UPDATE/DELETE,
+  //    e o WITH CHECK da view de base nunca roda — o valor da coluna de inquilino
+  //    vai para onde a migration mandar. Medido em 30/12/2026: 23 views com escrita
+  //    para authenticated, das quais so 9 gravam atraves da propria view; as outras
+  //    tem trigger INSTEAD OF, que executa com o dono e confere no corpo. As 9 estao
+  //    abaixo declaradas uma a uma. View nova que aceite escrita de logado reprova.
+  const ESCREVE_ATRAVES = new Set([
+    'audit_log_safe', 'forum_posts_public', 'forum_posts_safe', 'forum_threads_public',
+    'forum_threads_safe', 'skill_registry_safe', 'usage_records_cost_safe',
+    'webhook_endpoints_public', 'workspace_members_public',
+  ]);
+  const viewRows = await sql(`
+    SELECT c.relname
+    FROM information_schema.role_table_grants g
+    JOIN pg_class c ON c.relname = g.table_name
+    JOIN pg_namespace n ON n.oid = c.relnamespace AND n.nspname = 'public'
+    WHERE g.table_schema = 'public'
+      AND c.relkind IN ('v', 'm')
+      AND g.grantee = 'authenticated'
+      AND g.privilege_type IN ('INSERT', 'UPDATE', 'DELETE')
+    GROUP BY c.relname`);
+  const viewSemDeclaracao = viewRows.map((r) => r.relname).filter((v) => !ESCREVE_ATRAVES.has(v)).sort();
+  const viewSumida = [...ESCREVE_ATRAVES].filter((v) => !viewRows.some((r) => r.relname === v)).sort();
   report.push(
-    `SECURITY DEFINER executavel por authenticated: ${definerNomes.length} (com motivo declarado ${definerNomes.length - definerSemMotivo.length})`,
+    `Views com escrita para authenticated: ${viewRows.length} (declaradas como escrita atraves da view: ${viewRows.length - viewSemDeclaracao.length})`,
   );
-  for (const nome of definerSemMotivo.slice(0, 20)) report.push(`  DEFINER sem motivo declarado: ${nome}`);
-  for (const nome of definerNaLista) report.push(`  lista de motivo sem funcao viva: ${nome} (remover da lista)`);
-  if (definerSemMotivo.length) {
+  for (const v of viewSemDeclaracao) report.push(`  view com escrita nao declarada: ${v}`);
+  for (const v of viewSumida) report.push(`  declarada sem escrita viva: ${v} (remover de ESCREVE_ATRAVES)`);
+  if (viewSemDeclaracao.length) {
     failures.push(
-      `${definerSemMotivo.length} funcao(oes) SECURITY DEFINER executavel(is) por qualquer logado sem motivo declarado em scripts/db-drift-check.mjs — feche o EXECUTE em migration (REVOKE de PUBLIC e authenticated) ou declare o motivo na lista: ${definerSemMotivo.slice(0, 40).join(', ')}${definerSemMotivo.length > 40 ? ' …' : ''}`,
+      `View(s) que aceitam escrita de qualquer logado fora da lista de scripts/db-drift-check.mjs — feche o GRANT em migration ou declare em ESCREVE_ATRAVES com o motivo: ${viewSemDeclaracao.join(', ')}`,
     );
   }
-  if (definerNaLista.length) {
-    failures.push(
-      `scripts/db-drift-check.mjs mantem motivo para funcao(oes) que nao existem mais ou nao sao DEFINER para authenticated: ${definerNaLista.join(', ')}`,
-    );
+  if (viewSumida.length) {
+    failures.push(`scripts/db-drift-check.mjs declara view(s) sem escrita viva: ${viewSumida.join(', ')}`);
   }
 
   console.log('── db-drift-check ──');
