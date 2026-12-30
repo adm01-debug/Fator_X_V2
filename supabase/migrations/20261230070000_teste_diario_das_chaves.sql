@@ -40,7 +40,7 @@ EXCEPTION WHEN OTHERS THEN
 END;
 $fn$;
 
-REVOKE ALL ON FUNCTION public.teste_diario_das_chaves_cron() FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.teste_diario_das_chaves_cron() FROM PUBLIC, anon, authenticated;
 
 COMMENT ON FUNCTION public.teste_diario_das_chaves_cron() IS
   'Etapa 447: dispara teste-diario-das-chaves as 06:10 UTC. Sem app.settings.supabase_url/eventos_cron_secret nao faz nada.';

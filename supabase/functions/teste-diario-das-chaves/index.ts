@@ -16,7 +16,7 @@
  */
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { corsHeaders, jsonResponse, errorResponse } from '../_shared/cors.ts';
+import { getCorsHeaders, jsonResponse, errorResponse } from '../_shared/cors.ts';
 import { identifyCaller } from '../_shared/callerIdentity.ts';
 import {
   testarChavesDosProvedores,
@@ -66,7 +66,7 @@ function chavesDaPorta(): ChaveDeProvedor[] {
 }
 
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: getCorsHeaders(req) });
   if (req.method !== 'POST' && req.method !== 'GET') {
     return jsonResponse(req, { error: 'method not allowed' }, 405);
   }
