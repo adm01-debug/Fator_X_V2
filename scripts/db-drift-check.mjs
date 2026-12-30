@@ -264,6 +264,54 @@ try {
   for (const k of polic.classes.legado) report.push(`  policy de leitura herdada sem dono: ${k}`);
   failures.push(...polic.falhas);
 
+  // 5. SECURITY DEFINER executavel por usuario logado so entra na lista com motivo
+  //    (etapa 099). O grant fechado nao basta: `authenticated` e todo mundo que
+  //    fez login. Medido em 15/12/2026: 5 funcoes de cofre/memoria executaveis por
+  //    qualquer logado; fechadas no grant em 20261215110000 e reconferidas no
+  //    corpo em 20261215100000. A lista abaixo e o que SOBRA de proposito, cada
+  //    linha com o motivo. Funcao nova aqui obriga a decisao, nao passa calada.
+  const DEFINER_PERMITIDOS = new Map([
+    ['accept_workspace_invitation', 'convite por token do proprio usuario, sem workspace ainda'],
+    ['enable_my_2fa', 'mexe so no 2FA de auth.uid()'],
+    ['disable_my_2fa', 'mexe so no 2FA de auth.uid()'],
+    ['verify_my_2fa', 'confere codigo do proprio auth.uid()'],
+    ['get_my_2fa_status', 'status do proprio auth.uid()'],
+    ['get_pending_invites_for_email', 'devolve so o convite do e-mail do proprio JWT'],
+    ['invite_workspace_member', 'checa is_workspace_admin do workspace no corpo'],
+    ['is_mfa_valid_for_role', 'leitura do proprio papel'],
+    ['is_workspace_admin', 'leitura booleana de vinculo, sem dado'],
+    ['is_platform_admin', 'leitura booleana de vinculo, sem dado'],
+    ['get_user_workspace_ids', 'ids dos proprios workspaces, usados na RLS'],
+    ['get_masked_secrets', 'devolve mascarado e filtra por workspace no corpo'],
+    ['record_auth_attempt', 'grava tentativa de login (chamada antes de existir sessao)'],
+    ['check_auth_security', 'consulta bloqueio por e-mail/origem para o login'],
+  ]);
+  const definerRows = await sql(`
+    SELECT p.proname, pg_get_function_identity_arguments(p.oid) AS args
+    FROM pg_proc p
+    JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'public'
+      AND p.prosecdef
+      AND has_function_privilege('authenticated', p.oid, 'EXECUTE')`);
+  const definerNomes = [...new Set(definerRows.map((r) => r.proname))].sort();
+  const definerSemMotivo = definerNomes.filter((nome) => !DEFINER_PERMITIDOS.has(nome));
+  const definerNaLista = [...DEFINER_PERMITIDOS.keys()].filter((nome) => !definerNomes.includes(nome));
+  report.push(
+    `SECURITY DEFINER executavel por authenticated: ${definerNomes.length} (com motivo declarado ${definerNomes.length - definerSemMotivo.length})`,
+  );
+  for (const nome of definerSemMotivo) report.push(`  DEFINER sem motivo declarado: ${nome}`);
+  for (const nome of definerNaLista) report.push(`  lista de motivo sem funcao viva: ${nome} (remover da lista)`);
+  if (definerSemMotivo.length) {
+    failures.push(
+      `Funcao(oes) SECURITY DEFINER executavel(is) por qualquer logado sem motivo declarado em scripts/db-drift-check.mjs: ${definerSemMotivo.join(', ')} — feche o EXECUTE em migration (REVOKE de PUBLIC, anon e authenticated) ou declare o motivo na lista`,
+    );
+  }
+  if (definerNaLista.length) {
+    failures.push(
+      `scripts/db-drift-check.mjs mantem motivo para funcao(oes) que nao existem mais ou nao sao DEFINER para authenticated: ${definerNaLista.join(', ')}`,
+    );
+  }
+
   console.log('── db-drift-check ──');
   for (const line of report) console.log(`  ${line}`);
 

@@ -1,0 +1,16 @@
+name: probe-e099
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: rodar drift check (lista de definer)
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SUPABASE_PROJECT_REF: qdlnzopxrlsoljcrcmzv
+          SUPABASE_DB_REGION: us-west-2
+        run: node scripts/db-drift-check.mjs
