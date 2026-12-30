@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-30 05:14 UTC
+
+- **functions** alterado (4): `public.ia_parametro_cargos()`, `public.ia_parametro_vigente(p_chave text)`, `public.ia_parametros_ligar(p_ligar boolean, p_motivo text)`, `public.ia_parametros_salvar(p_chave text, p_valor jsonb, p_origem text, p_motivo text)`
+
 ## 2026-12-30 02:17 UTC
 
 - **migrations** adicionado (1): `20261230020000_parametros_de_ia_regras_soltas`

@@ -79450,9 +79450,13 @@
             {
               "file": "supabase/migrations/20261230010050_parametros_de_ia_sem_leitura_direta.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261230020000_parametros_de_ia_regras_soltas.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -79600,9 +79604,13 @@
             {
               "file": "supabase/migrations/20261230010050_parametros_de_ia_sem_leitura_direta.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261230020000_parametros_de_ia_regras_soltas.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "public.ia_parametro_cargos"
@@ -79674,9 +79682,13 @@
             {
               "file": "supabase/migrations/20261230010050_parametros_de_ia_sem_leitura_direta.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261230020000_parametros_de_ia_regras_soltas.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -79709,9 +79721,13 @@
             {
               "file": "supabase/migrations/20261230010050_parametros_de_ia_sem_leitura_direta.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261230020000_parametros_de_ia_regras_soltas.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
