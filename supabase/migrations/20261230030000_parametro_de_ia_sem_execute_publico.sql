@@ -8,6 +8,10 @@
 -- Aqui o EXECUTE é retirado de PUBLIC e de `anon`, e dado só a `authenticated` e `service_role`.
 -- Não há mudança de comportamento para quem está logado.
 
+-- leitura restrita intencional: public.ia_parametro_vigente e public.ia_parametro_cargos
+-- tiram o direito de ANÔNIMO executar de propósito. A perda é o conserto: quem chamava sem
+-- login não tem papel de gestor e não deve ver parâmetro de IA. Usuário logado mantém tudo.
+
 REVOKE ALL ON FUNCTION public.ia_parametro_vigente(text) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.ia_parametro_cargos() FROM PUBLIC, anon;
 
