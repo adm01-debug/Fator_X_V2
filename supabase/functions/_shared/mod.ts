@@ -84,6 +84,7 @@ export {
   isIpInCidrRange,
   redactPII,
   redactPIIFromObject,
+  barrarSegredos,
   getClientIp,
   KNOWN_WEBHOOK_CIDRS,
 } from './security.ts';
