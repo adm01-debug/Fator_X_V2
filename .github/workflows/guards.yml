@@ -194,6 +194,13 @@ jobs:
         run: node scripts/ci/check-workspace-resolution.mjs
       - name: Variavel VITE_* lida no codigo existe no .env.example (etapa 059)
         run: node scripts/ci/check-env-vars.mjs
+      # Sem secret: o vigia le os .yml da arvore. O listador precisa de token com
+      # actions:read para ver workflows registrados sem arquivo (o que roda sozinho
+      # mesmo com o arquivo apagado) -- vem do GITHUB_TOKEN padrao, nao de secret.
+      - name: Workflow com acesso ao banco so dispara em main e so por decisao humana
+        run: node scripts/ci/check-workflow-db-trigger.mjs
+      - name: Workflow registrado sem arquivo na arvore aparece na lista
+        run: node scripts/ci/listar-workflows-orfaos.mjs --falhar
 
   artefatos-gerados:
     name: Artefatos gerados em dia (matriz e manifesto de edges)
