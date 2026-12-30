@@ -167,6 +167,36 @@ async function sql(query) {
   return parsed.results?.[0]?.rows ?? parsed.rows ?? [];
 }
 
+// Views de public com GRANT de escrita para authenticated hoje (medido em 2026-12-30 no banco
+// de producao por information_schema.role_table_grants). Todas tem security_invoker=true, entao
+// a RLS da tabela base decide com WITH CHECK por inquilino. Lista fechada: view nova que aceite
+// escrita reprova ate alguem registrar a decisao aqui (etapa 099).
+const ESCREVE_ATRAVES = new Set([
+  'agent_daily_metrics',
+  'agent_memories_v',
+  'agent_traces_v',
+  'audit_log_safe',
+  'audit_log_v',
+  'forum_posts_public',
+  'forum_posts_safe',
+  'forum_threads_public',
+  'forum_threads_safe',
+  'ia_credito_saldo',
+  'knowledge_graph_health_v',
+  'llm_cost_by_caller',
+  'oncall_schedule_safe',
+  'skill_registry_safe',
+  'slack_dispatch_health',
+  'slack_dlq_stats',
+  'slo_metrics_hourly',
+  'trace_events_v',
+  'usage_records_cost_safe',
+  'webhook_endpoints_public',
+  'workspace_members_directory',
+  'workspace_members_public',
+  'workspace_members_safe',
+]);
+
 try {
   // ── Handshake MCP (Streamable HTTP exige initialize + initialized) ──
   if (!VIA_PSQL) {
@@ -264,42 +294,43 @@ try {
   for (const k of polic.classes.legado) report.push(`  policy de leitura herdada sem dono: ${k}`);
   failures.push(...polic.falhas);
 
-  // 5. Escrita em view ATRAVES da view (etapa 099). View e tabela com outro nome:
-  //    quem esta em `authenticated` e passa na RLS da view pode INSERT/UPDATE/DELETE,
-  //    e o WITH CHECK da view de base nunca roda — o valor da coluna de inquilino
-  //    vai para onde a migration mandar. Medido em 30/12/2026: 23 views com escrita
-  //    para authenticated, das quais so 9 gravam atraves da propria view; as outras
-  //    tem trigger INSTEAD OF, que executa com o dono e confere no corpo. As 9 estao
-  //    abaixo declaradas uma a uma. View nova que aceite escrita de logado reprova.
-  const ESCREVE_ATRAVES = new Set([
-    'audit_log_safe', 'forum_posts_public', 'forum_posts_safe', 'forum_threads_public',
-    'forum_threads_safe', 'skill_registry_safe', 'usage_records_cost_safe',
-    'webhook_endpoints_public', 'workspace_members_public',
-  ]);
-  const viewRows = await sql(`
-    SELECT c.relname
-    FROM information_schema.role_table_grants g
-    JOIN pg_class c ON c.relname = g.table_name
-    JOIN pg_namespace n ON n.oid = c.relnamespace AND n.nspname = 'public'
-    WHERE g.table_schema = 'public'
-      AND c.relkind IN ('v', 'm')
-      AND g.grantee = 'authenticated'
-      AND g.privilege_type IN ('INSERT', 'UPDATE', 'DELETE')
-    GROUP BY c.relname`);
-  const viewSemDeclaracao = viewRows.map((r) => r.relname).filter((v) => !ESCREVE_ATRAVES.has(v)).sort();
-  const viewSumida = [...ESCREVE_ATRAVES].filter((v) => !viewRows.some((r) => r.relname === v)).sort();
-  report.push(
-    `Views com escrita para authenticated: ${viewRows.length} (declaradas como escrita atraves da view: ${viewRows.length - viewSemDeclaracao.length})`,
+  // 5. Nenhuma view de public aceita escrita de usuario logado (etapa 099)
+  const viewRows = await sql(
+    `SELECT c.relname AS nome,
+            coalesce(array_to_string(c.reloptions, ';'), '') AS opts
+       FROM pg_class c
+       JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE n.nspname = 'public'
+        AND c.relkind = 'v'
+        AND EXISTS (
+          SELECT 1 FROM information_schema.role_table_grants g
+           WHERE g.table_schema = 'public'
+             AND g.table_name = c.relname
+             AND g.grantee = 'authenticated'
+             AND g.privilege_type IN ('INSERT','UPDATE','DELETE')
+        )
+      ORDER BY c.relname`,
   );
-  for (const v of viewSemDeclaracao) report.push(`  view com escrita nao declarada: ${v}`);
-  for (const v of viewSumida) report.push(`  declarada sem escrita viva: ${v} (remover de ESCREVE_ATRAVES)`);
+  const viewNomes = viewRows.map((v) => v.nome);
+  const viewSemInvoker = viewRows.filter((v) => !String(v.opts).includes('security_invoker=true')).map((v) => v.nome);
+  const viewSumida = [...ESCREVE_ATRAVES].filter((n) => !viewNomes.includes(n)).sort();
+  const viewSemDeclaracao = viewNomes.filter((n) => !ESCREVE_ATRAVES.has(n));
+  report.push(`Views que aceitam escrita de authenticated: ${viewRows.length} (${ESCREVE_ATRAVES.size} declaradas)`);
+  for (const n of viewSemDeclaracao) report.push(`  view aceita escrita e nao esta declarada: ${n}`);
+  for (const n of viewSumida) report.push(`  view declarada nao aceita mais escrita: ${n}`);
+  for (const n of viewSemInvoker) report.push(`  view com escrita e sem security_invoker: ${n}`);
   if (viewSemDeclaracao.length) {
     failures.push(
-      `View(s) que aceitam escrita de qualquer logado fora da lista de scripts/db-drift-check.mjs — feche o GRANT em migration ou declare em ESCREVE_ATRAVES com o motivo: ${viewSemDeclaracao.join(', ')}`,
+      `view(s) aceitando escrita de logado sem decisao registrada: ${viewSemDeclaracao.join(', ')} - feche o GRANT ou declare em ESCREVE_ATRAVES (etapa 099)`,
     );
   }
   if (viewSumida.length) {
-    failures.push(`scripts/db-drift-check.mjs declara view(s) sem escrita viva: ${viewSumida.join(', ')}`);
+    failures.push(`ESCREVE_ATRAVES desatualizado - sem escrita em: ${viewSumida.join(', ')} (etapa 099)`);
+  }
+  if (viewSemInvoker.length) {
+    failures.push(
+      `view(s) com escrita e sem security_invoker=true: ${viewSemInvoker.join(', ')} - a RLS da tabela base nao roda e a escrita escapa da checagem (etapa 099)`,
+    );
   }
 
   console.log('── db-drift-check ──');
@@ -311,7 +342,7 @@ try {
     process.exit(1);
   }
   console.log(
-    '\n✅ Banco sincronizado com o repositório (migrations, RLS 100%, zero escrita anon, toda policy de leitura separa inquilino).',
+    '\n✅ Banco sincronizado com o repositório (migrations, RLS 100%, zero escrita anon, toda policy de leitura separa inquilino, nenhuma view aceita escrita de logado sem declaracao).',
   );
 } catch (e) {
   if (e instanceof McpIndisponivel) sairSemMedir(e);
