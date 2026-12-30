@@ -191,6 +191,9 @@ END;
 $function$;
 
 -- Estado medido em produção em 30/12/2026: anon com EXECUTE nas cinco.
+-- leitura restrita intencional: public.get_edge_slo_summary()/get_tool_failure_summary()/set_role_permission()
+-- anon executa porque e o estado que a producao tinha antes da entrega: o desfazer devolve exatamente o
+-- que estava la, e a entrega tira o acesso das tres. Quem apaga a diferenca fica sem desfazer.
 GRANT EXECUTE ON FUNCTION public.get_edge_slo_summary(integer) TO PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.get_tool_failure_summary(integer) TO PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.set_role_permission(uuid, uuid, boolean) TO PUBLIC, anon, authenticated, service_role;
