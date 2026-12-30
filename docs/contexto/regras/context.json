@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "7da5877292458d2f2aaceeb48cd05d31e971c94d",
+  "sha": "af55e22f5dc42afa28819cb441d00999f88c78ec",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-30 15:11 UTC",
-  "files_total": 2635,
-  "code_files": 2319,
-  "code_lines": 450910
+  "generated_at": "2026-12-30 17:13 UTC",
+  "files_total": 2638,
+  "code_files": 2322,
+  "code_lines": 451139
  },
  "version": "1.3.2",
- "facts_hash": "c566a5503720c163",
+ "facts_hash": "ca574c0b8426ad24",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -289,7 +289,7 @@
    ".ts": 948,
    ".tsx": 803,
    ".sql": 466,
-   ".mjs": 90,
+   ".mjs": 93,
    ".js": 5,
    ".py": 5,
    ".cjs": 2
@@ -70633,8 +70633,8 @@
   },
   {
    "module": "scripts",
-   "files": 103,
-   "lines": 28226,
+   "files": 106,
+   "lines": 28455,
    "tables": [
     "a",
     "agents",
@@ -70688,12 +70688,14 @@
     "check-remote-deploy.mjs: buscarFuncoesRemotas, compararComRemoto",
     "check-supabase-url-import-meta.mjs: varrer, avaliar, guarda",
     "check-ui-coverage.mjs: SRC, ENTRADA, TYPES, FUNCTIONS_DIR, BASELINE, resolverImport",
+    "check-workflow-db-trigger.mjs: semComentarios, gatilhoPush, pushSoDaMain, violacoes, varrer",
     "check-workspace-resolution.mjs: PERMITIDOS, ehArquivoDeTeste, ehPermitido, MARCADOR, linhasProibidas",
     "commit-msg-lint.mjs: TIPOS, SUBJECT_MIN_LENGTH, cabecalhoDaMensagem, validarMensagem, main",
     "db-policy-tenant.mjs: COLETA_SQL, chave, classificar, excecoesOrfas, avaliar",
     "gerar-matriz-edge-tabela.mjs: extrairTabelas, montarMatriz, renderizar, main",
     "implicit-any-ratchet.mjs: assertUsableCompilerResult, runTsc, runRatchet, main",
     "lint-ratchet.mjs: createBaseline, stripVolatilePosition, compareBaseline, stagedLintableFiles, stagedRemovedFiles, changedLintableFiles",
+    "listar-workflows-orfaos.mjs: orfaos",
     "math-random-ratchet.mjs: ALLOWED_FILES, listSourceFiles, stripComments, countInContent, scanAll, runRatchet",
     "typecheck-ratchet.mjs: createBaseline, compareBaseline, assertUsableCompilerResult, main",
     "unbounded-select-ratchet.mjs: loadTs, chainCalls, countUnbounded, collect, runRatchet",
@@ -70701,9 +70703,7 @@
     "generate-manifest.mjs: runGenerateManifest",
     "manifest-lib.mjs: MANIFEST_SCHEMA_VERSION, buildDeploymentManifest, serializeManifest, verifyManifestDigest, parseRemoteFunctions, buildDeploymentAttestation",
     "gerar-banco.mjs: PROJETO_OFICIAL, LIMIARES, PARECE_CREDENCIAL, extrairInventario, contarUsoNoCodigo, LEDGER_TOLERANCIA",
-    "mudou-conteudo.mjs: PADRAO, semCarimbos, mudou",
-    "seguranca-processo.mjs: RAIZ_REPO, RAIZES_PERMITIDAS, resolverExecutavel, estaDentro, resolverCaminhoPermitido",
-    "lib.mjs: MaintenanceError, fail, digest, exists, safeEnv, stopChildren"
+    "mudou-conteudo.mjs: PADRAO, semCarimbos, mudou"
    ],
    "docs": [
     "automation.mjs: !/usr/bin/env node",
@@ -70814,6 +70814,8 @@
     "scripts/ci/check-supabase-url-import-meta.unit.mjs",
     "scripts/ci/check-ui-coverage.mjs",
     "scripts/ci/check-ui-coverage.unit.mjs",
+    "scripts/ci/check-workflow-db-trigger.mjs",
+    "scripts/ci/check-workflow-db-trigger.unit.mjs",
     "scripts/ci/check-workspace-resolution.mjs",
     "scripts/ci/check-workspace-resolution.unit.mjs",
     "scripts/ci/commit-msg-lint.mjs",
@@ -70830,13 +70832,11 @@
     "scripts/ci/inventario-repo.unit.mjs",
     "scripts/ci/lint-ratchet.mjs",
     "scripts/ci/lint-ratchet.unit.mjs",
+    "scripts/ci/listar-workflows-orfaos.mjs",
     "scripts/ci/math-random-ratchet.mjs",
     "scripts/ci/math-random-ratchet.unit.mjs",
     "scripts/ci/node-version.unit.mjs",
-    "scripts/ci/rbac-permissoes-etapa-122.unit.mjs",
-    "scripts/ci/typecheck-ratchet.mjs",
-    "scripts/ci/typecheck-ratchet.unit.mjs",
-    "scripts/ci/unbounded-select-ratchet.mjs"
+    "scripts/ci/rbac-permissoes-etapa-122.unit.mjs"
    ]
   },
   {
@@ -77080,6 +77080,9 @@
    "GEN_TYPES": [
     "scripts/supabase_snapshot/snapshot.py"
    ],
+   "GH_TOKEN": [
+    "scripts/ci/listar-workflows-orfaos.mjs"
+   ],
    "GITHUB_ACTIONS": [
     "scripts/db-drift-check.mjs"
    ],
@@ -77090,9 +77093,11 @@
     "scripts/db-drift-check.mjs"
    ],
    "GITHUB_REPOSITORY": [
+    "scripts/ci/listar-workflows-orfaos.mjs",
     "scripts/sync-dependabot-findings.mjs"
    ],
    "GITHUB_TOKEN": [
+    "scripts/ci/listar-workflows-orfaos.mjs",
     "supabase/functions/skill-harvester/github.ts"
    ],
    "GOOGLE_MAPS_API_KEY": [
@@ -78284,6 +78289,7 @@
     "supabase/functions/rag-ingest/index.ts"
    ],
    "https://api.github.com": [
+    "scripts/ci/listar-workflows-orfaos.mjs",
     "src/pages/CodeInterpreterPage.tsx"
    ],
    "https://api.osv.dev": [
@@ -160744,6 +160750,7 @@
    "scripts/ci/check-bundle-secrets.mjs",
    "scripts/ci/check-bundle-secrets.unit.mjs",
    "scripts/ci/check-pr-workflow-secrets.unit.mjs",
+   "scripts/ci/check-workflow-db-trigger.mjs",
    "scripts/ci/conta-usuarios-rls.mjs",
    "scripts/ci/db-policy-tenant.mjs",
    "scripts/ci/db-policy-tenant.unit.mjs",
@@ -173703,6 +173710,33 @@
    ],
    "doc": "Testes do guard de cobertura de UI (`check-ui-coverage.mjs`). O guard é a única coisa que impede objeto novo de backend nascer sem tela. Se ele quebrar em silêncio (regex de import que não casa, bloco do types.ts que muda de forma, baseline aceita sem motivo), o repo volta a crescer às cegas. Estes …"
   },
+  "scripts/ci/check-workflow-db-trigger.mjs": {
+   "path": "scripts/ci/check-workflow-db-trigger.mjs",
+   "lines": 111,
+   "exports": [
+    "function semComentarios",
+    "function gatilhoPush",
+    "function pushSoDaMain",
+    "function violacoes",
+    "function varrer"
+   ],
+   "params": [
+    {
+     "name": "DIR_PADRAO",
+     "value": "'.github/workflows'"
+    }
+   ],
+   "rule_comments": [
+    "* Guarda: workflow que recebe segredo do banco nao pode disparar sozinho num push de branch.",
+    "(scripts/ci/listar-workflows-orfaos.mjs) e aqui fica so a regra de texto."
+   ],
+   "doc": "!/usr/bin/env node",
+   "uses_service_role": true
+  },
+  "scripts/ci/check-workflow-db-trigger.unit.mjs": {
+   "path": "scripts/ci/check-workflow-db-trigger.unit.mjs",
+   "lines": 57
+  },
   "scripts/ci/check-workspace-resolution.mjs": {
    "path": "scripts/ci/check-workspace-resolution.mjs",
    "lines": 105,
@@ -174054,6 +174088,28 @@
    "percents": [
     "// acima do teto de 90.000 do fechar, porque as 79 do Inbox sao 75% do total). Esta parte tira do"
    ]
+  },
+  "scripts/ci/listar-workflows-orfaos.mjs": {
+   "path": "scripts/ci/listar-workflows-orfaos.mjs",
+   "lines": 61,
+   "exports": [
+    "function orfaos"
+   ],
+   "external_urls": [
+    "https://api.github.com/repos/${REPO}/actions/…"
+   ],
+   "env": [
+    "GH_TOKEN",
+    "GITHUB_REPOSITORY",
+    "GITHUB_TOKEN"
+   ],
+   "params": [
+    {
+     "name": "DIR",
+     "value": "'.github/workflows'"
+    }
+   ],
+   "doc": "!/usr/bin/env node"
   },
   "scripts/ci/math-random-ratchet.mjs": {
    "path": "scripts/ci/math-random-ratchet.mjs",
@@ -232197,10 +232253,24 @@
   }
  },
  "git": {
-  "sha": "7da5877292458d2f2aaceeb48cd05d31e971c94d",
+  "sha": "af55e22f5dc42afa28819cb441d00999f88c78ec",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "af55e22",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "infra(ci): migration so aplica a partir da main, e workflow orfao nao passa despercebido (#728)",
+    "files": [
+     ".github/workflows/guards.yml",
+     ".github/workflows/migrations-deploy.yml",
+     "scripts/automation.config.json",
+     "scripts/ci/check-workflow-db-trigger.mjs",
+     "scripts/ci/check-workflow-db-trigger.unit.mjs",
+     "scripts/ci/listar-workflows-orfaos.mjs"
+    ]
+   },
    {
     "sha": "7da5877",
     "date": "2026-12-30",
@@ -233205,30 +233275,12 @@
      "src/lib/sentryPrivacidade.test.ts",
      "src/lib/sentryPrivacidade.ts"
     ]
-   },
-   {
-    "sha": "a46ba3f",
-    "date": "2026-12-25",
-    "author": "adm01-debug",
-    "subject": "feat(fatos): aba Fatos lê a contagem do Singu pela RPC fator_x_resumo_institucional (#648)",
-    "files": [
-     "docs/agentes/regras-dominio.md",
-     "src/config/auto-facts.ts",
-     "src/services/autoFactsService.ts",
-     "src/services/datahubService.ts",
-     "src/test/datahub-service.test.ts",
-     "src/test/edge-datahub-resumo-singu.test.ts",
-     "src/test/fatos-institucionais.test.ts",
-     "src/test/schema-contract.test.ts",
-     "supabase/deployment-manifest.json",
-     "supabase/functions/datahub-query/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    9
+    8
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
@@ -233237,6 +233289,10 @@
    [
     "graphify-out/manifest.json",
     5
+   ],
+   [
+    "scripts/automation.config.json",
+    4
    ],
    [
     "src/integrations/supabase/types.ts",
@@ -233271,10 +233327,6 @@
     3
    ],
    [
-    "scripts/automation.config.json",
-    3
-   ],
-   [
     "supabase/functions/notebook-podcast-generate/index.ts",
     3
    ],
@@ -233295,15 +233347,15 @@
     3
    ],
    [
-    "supabase/functions/datahub-query/index.ts",
-    3
-   ],
-   [
     "src/pages/PortalAgentePage.tsx",
     3
    ],
    [
     ".github/workflows/ci.yml",
+    2
+   ],
+   [
+    "docs/api/openapi.yaml",
     2
    ]
   ]

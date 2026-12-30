@@ -5,12 +5,12 @@
   "vitest",
   "playwright"
  ],
- "total": 530,
+ "total": 531,
  "por_tipo": {
   "contrato": 5,
   "e2e": 14,
   "pytest": 2,
-  "unit": 509
+  "unit": 510
  },
  "onde_ficam": [
   {
@@ -19,7 +19,7 @@
   },
   {
    "padrao": "outro",
-   "arquivos": 45
+   "arquivos": 46
   },
   {
    "padrao": "e2e/",
@@ -318,6 +318,15 @@
     "scripts/ci/check-ui-coverage.mjs"
    ],
    "casos": 18
+  },
+  {
+   "arquivo": "scripts/ci/check-workflow-db-trigger.unit.mjs",
+   "tipo": "unit",
+   "linhas": 57,
+   "testa": [
+    "scripts/ci/check-workflow-db-trigger.mjs"
+   ],
+   "casos": 10
   },
   {
    "arquivo": "scripts/ci/check-workspace-resolution.unit.mjs",
@@ -4789,6 +4798,7 @@
   "scripts/ci/check-remote-deploy.mjs": 1,
   "scripts/ci/check-supabase-url-import-meta.mjs": 1,
   "scripts/ci/check-ui-coverage.mjs": 1,
+  "scripts/ci/check-workflow-db-trigger.mjs": 1,
   "scripts/ci/check-workspace-resolution.mjs": 1,
   "scripts/ci/commit-msg-lint.mjs": 1,
   "scripts/ci/db-policy-tenant.mjs": 1,

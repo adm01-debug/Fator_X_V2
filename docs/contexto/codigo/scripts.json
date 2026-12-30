@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 68,
+ "total": 70,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -270,6 +270,17 @@
    "orfao": false
   },
   {
+   "arquivo": "scripts/ci/check-workflow-db-trigger.mjs",
+   "descricao": "* Guarda: workflow que recebe segredo do banco nao pode disparar sozinho num push de branch.",
+   "linhas": 111,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [
+    "guards.yml"
+   ],
+   "orfao": false
+  },
+  {
    "arquivo": "scripts/ci/check-workspace-resolution.mjs",
    "descricao": "Etapa 102 do `docs/qa/04-PLANO.md` (RBAC-04): guarda contra a 11a copia do bloco que resolve \"qual e o workspace ativo deste usuario\".",
    "linhas": 105,
@@ -339,6 +350,21 @@
    "descricao": "Artefatos produzidos por testes nao sao fonte do projeto. O ESLint nao le o .gitignore por padrao em todas as versoes/configuracoes, entao o ratchet os",
    "linhas": 656,
    "env": [],
+   "npm_scripts": [],
+   "workflows": [
+    "guards.yml"
+   ],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/ci/listar-workflows-orfaos.mjs",
+   "descricao": "* Lista os workflows registrados no GitHub que NAO existem na arvore atual.",
+   "linhas": 61,
+   "env": [
+    "GH_TOKEN",
+    "GITHUB_REPOSITORY",
+    "GITHUB_TOKEN"
+   ],
    "npm_scripts": [],
    "workflows": [
     "guards.yml"

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "7da5877292458d2f2aaceeb48cd05d31e971c94d",
+  "commit": "af55e22f5dc42afa28819cb441d00999f88c78ec",
   "branch": "main",
-  "data_commit": "2026-12-30T11:48:42-03:00",
+  "data_commit": "2026-12-30T14:13:05-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "af55e22",
+    "data": "2026-12-30",
+    "assunto": "infra(ci): migration so aplica a partir da main, e workflow orfao nao passa despercebido (#728)"
+   },
    {
     "sha": "7da5877",
     "data": "2026-12-30",
@@ -126,14 +131,9 @@
     "sha": "49e20f5",
     "data": "2026-12-26",
     "assunto": "ci: automação local e revisão de dependências só quando a mudança as alcança (#671)"
-   },
-   {
-    "sha": "a2a3fca",
-    "data": "2026-12-26",
-    "assunto": "fix(edge): executor de workflows restrito ao workspace do chamador (#669)"
    }
   ],
-  "arquivos_mudados_7d": 670,
+  "arquivos_mudados_7d": 674,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -227,11 +227,11 @@
    },
    {
     "arquivo": ".github/workflows/guards.yml",
-    "mudancas": 13
+    "mudancas": 14
    },
    {
     "arquivo": "scripts/automation.config.json",
-    "mudancas": 13
+    "mudancas": 14
    },
    {
     "arquivo": "supabase/functions/llm-gateway/index.ts",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 228
+    "commits": 229
    },
    {
     "autor": "dependabot[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2626,
-  "arquivos_codigo": 1854,
-  "linhas_codigo": 394931,
+  "arquivos_total": 2629,
+  "arquivos_codigo": 1857,
+  "linhas_codigo": 395160,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,9 +328,9 @@
   "tabelas": 311,
   "migrations": 456,
   "cron_jobs": 48,
-  "testes": 530,
+  "testes": 531,
   "workflows": 16,
-  "scripts": 68,
+  "scripts": 70,
   "docs_md": 203
  },
  "por_pasta": {
@@ -431,8 +431,8 @@
    "linhas": 42
   },
   "scripts/ci": {
-   "arquivos": 58,
-   "linhas": 10765
+   "arquivos": 61,
+   "linhas": 10994
   },
   "scripts/components-orphans.d.mts": {
    "arquivos": 1,
@@ -739,7 +739,7 @@
  ],
  "qualidade": {
   "any": 74,
-  "console_log": 182,
+  "console_log": 185,
   "ts_ignore": 0,
   "eslint_disable": 10,
   "todos": 21,
