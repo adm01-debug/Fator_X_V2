@@ -1,19 +1,23 @@
--- E099 — tentativa de login: quem grava é sempre a origem de quem chamou.
+-- E099 — tentativa de login: a origem gravada e a origem contada vêm de quem chamou.
 --
--- Medido em produção: das 7 funções SECURITY DEFINER abertas a `anon`, três checavam login
--- no corpo e faziam o certo (`get_edge_slo_summary`, `get_tool_failure_summary`,
--- `set_role_permission`); as duas de parâmetro de IA já foram fechadas na 20261230030000.
--- Sobraram as duas de tentativa de login — e estas duas precisam mesmo rodar antes do login,
--- porque o produto consulta "posso entrar?" e grava a falha ANTES de existir sessão
--- (`src/contexts/AuthContext.tsx`). O conserto é outro: fechar o corpo, não o GRANT.
+-- Medido em produção (30/12/2026, só leitura): `anon` tem EXECUTE nas cinco funções
+-- SECURITY DEFINER de login e de relatório. As duas de parâmetro de IA já foram fechadas
+-- na 20261230030000. Sobraram estas, e as duas de tentativa de login precisam mesmo rodar
+-- antes do login: o produto consulta "posso entrar?" e grava a falha ANTES de existir
+-- sessão (`src/contexts/AuthContext.tsx`). O conserto é outro: fechar o corpo, não o GRANT.
 --
--- Furo real: `record_auth_attempt` e `check_auth_security` só trocavam `p_ip_address` pela
--- origem verdadeira quando `auth.role()` era `anon`/`authenticated`. Chamada por
--- `service_role` — e a chave de serviço está em qualquer lugar — ela aceitava a origem
--- DO CORPO, o que deixa qualquer um inflar a contagem de qualquer IP e bloquear outro cliente.
+-- Furo real: com `service_role` (a chave de serviço está em qualquer lugar) a origem vinha
+-- do CORPO. Qualquer um inflava a contagem de qualquer IP e bloqueava outro cliente, e a
+-- falha gravada não dizia de onde veio. E `record_auth_attempt` não olhava se quem chama já
+-- tinha sessão: dava para gravar tentativa falha em nome de outra pessoa.
 --
--- Aqui as duas passam a usar sempre a origem da requisição, sem depender de quem chama, e
--- `record_auth_attempt` recusa gravar em nome de um login que já tem sessão diferente.
+-- O que muda:
+--   1. a origem gravada é SEMPRE a da requisição — o corpo nunca decide de onde veio;
+--   2. a contagem de falhas por origem continua sendo só do navegador (`v_do_navegador`).
+--      Isso é de propósito e fica: o escritório inteiro sai por um IP só, e dez senhas
+--      erradas de qualquer pessoa bloqueariam a empresa toda. O bloqueio por e-mail
+--      (`account_lockouts`) é o que protege a conta;
+--   3. falha de quem já tem sessão é recusada em `record_auth_attempt`.
 
 CREATE OR REPLACE FUNCTION internal.origem_da_requisicao()
 RETURNS text
@@ -52,7 +56,12 @@ SET search_path TO 'public', 'extensions'
 AS $$
 DECLARE
     v_new_id UUID;
-    v_ip text NOT NULL := coalesce(internal.origem_da_requisicao(), 'sem-origem');
+    v_do_navegador boolean := coalesce(auth.role(), '') IN ('anon', 'authenticated');
+    -- Navegador: o cabeçalho da requisição. Servidor: a origem que o corpo mandou.
+    v_ip text := coalesce(
+      NULLIF(internal.origem_da_requisicao(), ''),
+      CASE WHEN v_do_navegador THEN NULL ELSE p_ip_address END
+    );
 BEGIN
     IF auth.uid() IS NOT NULL AND p_success = false THEN
         RAISE EXCEPTION 'record_auth_attempt: tentativa falha de quem ja tem sessao nao e registrada'
@@ -71,7 +80,8 @@ BEGIN
         p_lockout_id
     ) RETURNING id INTO v_new_id;
 
-    IF p_success = false THEN
+    -- O limite só por origem vale para quem a informa pelo servidor (escritório por 1 IP).
+    IF p_success = false AND NOT v_do_navegador AND v_ip IS NOT NULL THEN
         INSERT INTO public.ip_rate_limits (ip_address, action, attempt_count, last_attempt_at)
         VALUES (v_ip, 'login', 1, now())
         ON CONFLICT (ip_address, action) WHERE ip_address IS NOT NULL AND action IS NOT NULL
@@ -97,6 +107,7 @@ AS $$
 DECLARE
   v_email text;
   v_action text;
+  v_do_navegador boolean := coalesce(auth.role(), '') IN ('anon', 'authenticated');
   v_ip text;
   v_config jsonb;
   v_lockout record;
@@ -107,7 +118,10 @@ DECLARE
 BEGIN
   v_email := lower(btrim(p_email));
   v_action := lower(btrim(p_action));
-  v_ip := coalesce(internal.origem_da_requisicao(), 'sem-origem');
+  v_ip := coalesce(
+    NULLIF(internal.origem_da_requisicao(), ''),
+    CASE WHEN v_do_navegador THEN NULL ELSE p_ip_address END
+  );
 
   IF v_email IS NULL OR v_email = '' THEN
     RAISE EXCEPTION 'email is required' USING ERRCODE = '22023';
@@ -144,22 +158,25 @@ BEGIN
     );
   END IF;
 
-  SELECT attempt_count INTO v_fail_count_ip
-  FROM public.ip_rate_limits
-  WHERE ip_address = v_ip
-    AND action = v_action
-    AND last_attempt_at > now() - interval '15 minutes';
+  -- Limite por origem só para quem avisa pelo servidor; origem ausente nunca vira balde.
+  IF NOT v_do_navegador AND v_ip IS NOT NULL THEN
+    SELECT attempt_count INTO v_fail_count_ip
+    FROM public.ip_rate_limits
+    WHERE ip_address = v_ip
+      AND action = v_action
+      AND last_attempt_at > now() - interval '15 minutes';
 
-  IF COALESCE(v_fail_count_ip, 0) >= (v_config->>'ip_max_15m')::integer THEN
-    UPDATE public.ip_rate_limits
-    SET is_blocked = true, blocked_until = now() + interval '15 minutes'
-    WHERE ip_address = v_ip AND action = v_action;
+    IF COALESCE(v_fail_count_ip, 0) >= (v_config->>'ip_max_15m')::integer THEN
+      UPDATE public.ip_rate_limits
+      SET is_blocked = true, blocked_until = now() + interval '15 minutes'
+      WHERE ip_address = v_ip AND action = v_action;
 
-    RETURN jsonb_build_object(
-      'allowed', false,
-      'reason', 'ip_rate_limited',
-      'ip_blocked_until', now() + interval '15 minutes'
-    );
+      RETURN jsonb_build_object(
+        'allowed', false,
+        'reason', 'ip_rate_limited',
+        'ip_blocked_until', now() + interval '15 minutes'
+      );
+    END IF;
   END IF;
 
   -- Depois que um administrador libera, a contagem recomeça sem apagar o histórico de tentativas.
@@ -170,7 +187,7 @@ BEGIN
   SELECT count(*) INTO v_fail_count_15m
   FROM public.auth_attempts
   WHERE lower(email) = v_email
-    AND ip_address = v_ip
+    AND (ip_address = v_ip OR v_ip IS NULL)
     AND success = false
     AND created_at > greatest(now() - interval '15 minutes', v_liberado_em);
 
@@ -209,8 +226,8 @@ BEGIN
 END;
 $$;
 
--- As de telemetria e a de papel já barram sessão vazia no corpo; o EXECUTE para
--- PUBLIC/anon era só o que o Postgres dá na criação.
+-- As de relatório barram sessão vazia no corpo; o EXECUTE para PUBLIC/anon era só o padrão
+-- do Postgres na criação. Conferido com has_function_privilege em produção, não pela ACL.
 REVOKE ALL ON FUNCTION public.get_edge_slo_summary(integer) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.get_tool_failure_summary(integer) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.set_role_permission(uuid, uuid, boolean) FROM PUBLIC, anon;
@@ -220,6 +237,6 @@ GRANT EXECUTE ON FUNCTION public.get_tool_failure_summary(integer) TO authentica
 GRANT EXECUTE ON FUNCTION public.set_role_permission(uuid, uuid, boolean) TO authenticated, service_role;
 
 COMMENT ON FUNCTION public.record_auth_attempt(text, boolean, text, boolean, text, uuid) IS
-  'E099: grava tentativa de login. A origem e sempre a da requisicao (nunca a do corpo) e a falha de quem ja tem sessao e recusada.';
+  'E099: grava tentativa de login com a origem da requisicao (nunca so a do corpo) e recusa falha de quem ja tem sessao.';
 COMMENT ON FUNCTION public.check_auth_security(text, text, text) IS
-  'E099: consulta publica "posso tentar login?". Precisa de anon: o visitante chama antes de ter login. A origem e sempre a da requisicao.';
+  'E099: consulta publica "posso tentar login?". Precisa de anon: o visitante chama antes de ter login. Limite por origem so para quem avisa pelo servidor.';
