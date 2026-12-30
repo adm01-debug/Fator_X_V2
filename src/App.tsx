@@ -62,6 +62,7 @@ const DeploymentsPage = lazy(() => import('./pages/DeploymentsPage'));
 const OpenclawDeployPage = lazy(() => import('./pages/OpenclawDeployPage'));
 const OpenclawTemplatesPage = lazy(() => import('./pages/OpenclawTemplatesPage'));
 const CrmPage = lazy(() => import('./pages/CrmPage'));
+const ConcorrentesMonitoradosPage = lazy(() => import('./pages/ConcorrentesMonitoradosPage'));
 const ChatWithAgentPage = lazy(() => import('./pages/ChatWithAgentPage'));
 const MonitoringPage = lazy(() => import('./pages/MonitoringPage'));
 const DataStoragePage = lazy(() => import('./pages/DataStoragePage'));
@@ -650,6 +651,14 @@ const App = () => {
                       }
                     />
                     <Route path="/vendas" element={<Navigate to="/crm" replace />} />
+                    <Route
+                      path="/concorrentes"
+                      element={
+                        <SafePage>
+                          <ConcorrentesMonitoradosPage />
+                        </SafePage>
+                      }
+                    />
                     <Route
                       path="/monitoring"
                       element={
