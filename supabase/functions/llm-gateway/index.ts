@@ -16,6 +16,7 @@ import {
   parseBody,
   errorResponse,
   requireEnv,
+  barrarSegredos,
 } from '../_shared/mod.ts';
 import { LLMGatewayContracts } from '../_shared/contracts.ts';
 import { startEdgeTrace } from '../_shared/otel.ts';
@@ -1170,6 +1171,21 @@ serveComTelemetria('llm-gateway', async (req) => {
       } catch {
         /* language detection is optional */
       }
+    }
+
+    // ═══ E101 — SENHA/CHAVE/SEGREDO (input) ═══
+    // `redactPII` mascara nome, documento e contato porque é de log; o modelo precisa
+    // ver esses dados (D21). Senha, chave e token são outra história: se vazam no texto,
+    // saem antes de qualquer provedor e o atendimento recebe o aviso.
+    const segredo = barrarSegredos(userMessage);
+    if (segredo.barrou) {
+      return errorResponse(
+        req,
+        `O texto parece conter senha, chave ou segredo (${segredo.achados.map((a) => a.nome).join(', ')}). ` +
+          'Retire esse trecho antes de enviar. Chave de API só fica em variável de ambiente do serviço.',
+        400,
+        { codigo: 'SEGREDO_NO_TEXTO', achados: segredo.achados.map((a) => a.nome) },
+      );
     }
 
     // ═══ PII REDACTION (input) ═══
