@@ -9,7 +9,12 @@
 //   6. Versionamento via x-api-version é honrado ou rejeitado com 400.
 //
 // Local:  deno test --allow-net --allow-env supabase/functions/_shared/edge-contract_test.ts
-// CI:     job "edge-contracts" em .github/workflows/ci.yml.
+// CI:     job "edge-contracts" em .github/workflows/ci.yml, so com os casos offline.
+//
+// Em 30/12/2026 os testes vivos saíram do CI: medido no runner (run 52755743557),
+// toda edge publicada responde 401 à chave anon que o CI enxerga, inclusive no
+// preflight, e o 401 passava como "4xx = contrato ok" - verde sem exercitar o Zod
+// e rajadas de 401 (~2.300 chamadas/dia). Rodam só quando há chave de verdade.
 //
 // Nota sobre timeouts em CI: funções a frio (cold-start) em ambientes de CI
 // podem demorar até 10–15 s na primeira invocação. Considere aumentar o
@@ -29,10 +34,13 @@ const SUPABASE_URL =
   Deno.env.get('VITE_SUPABASE_URL') ||
   Deno.env.get('SUPABASE_URL') ||
   'https://qdlnzopxrlsoljcrcmzv.supabase.co';
+// Sem chave falsa de reserva: com um JWT inventado as edges respondem 401 e o CI
+// leria isso como "contrato ok". Faltando a chave, os alvos vivos sao pulados.
 const ANON =
+  Deno.env.get('EDGE_CONTRACT_ANON_KEY') ||
   Deno.env.get('VITE_SUPABASE_PUBLISHABLE_KEY') ||
   Deno.env.get('SUPABASE_ANON_KEY') ||
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFkbG56b3B4cmxzb2xqY3JjbXp2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0MDAwMDAsImV4cCI6MjA5Mzk3NjAwMH0.placeholder';
+  '';
 
 const ORIGIN = 'https://app.promobrindes.com.br';
 
@@ -110,6 +118,14 @@ function assertValidCors(headers: Headers, ctx: string) {
   assert(allow === ORIGIN || allow === '*', `${ctx}: Allow-Origin inesperado (${allow})`);
 }
 
+// Chave ausente (CI sem segredo) = nao ha o que provar ao vivo: o modulo nao
+// registra os testes de rede, em vez de deixa-los passar com 401.
+if (!ANON) {
+  console.warn(
+    'ANON ausente: testes vivos de contrato das edges NAO registrados (so os offline rodaram).',
+  );
+} else {
+
 // ── Loop principal: CORS preflight + rejeição de payload inválido ─────────
 
 for (const target of TARGETS) {
@@ -161,6 +177,12 @@ for (const target of TARGETS) {
     assert(
       res.status >= 400 && res.status < 500,
       `[${target.name}] status ${res.status} não é 4xx: ${text.slice(0, 200)}`,
+    );
+    // 401 e a recusa de autenticacao, que acontece antes do Zod: nao prova
+    // validacao nenhuma, mas passava como se fosse rejeicao de contrato.
+    assert(
+      res.status !== 401,
+      `[${target.name}] 401 (chave anon recusada): contrato do Zod nao foi exercitado - ${text.slice(0, 200)}`,
     );
     assertValidCors(res.headers, `error ${target.name}`);
     let parsed: unknown;
@@ -344,3 +366,5 @@ Deno.test('[CORS] origem não whitelistada não é refletida', async () => {
   await res.body?.cancel();
   assert(res.headers.get('access-control-allow-origin') !== evil, 'CORS refletiu origem maliciosa');
 });
+
+} // fim do bloco 'if (!ANON)'
