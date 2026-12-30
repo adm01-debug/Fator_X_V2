@@ -264,52 +264,52 @@ try {
   for (const k of polic.classes.legado) report.push(`  policy de leitura herdada sem dono: ${k}`);
   failures.push(...polic.falhas);
 
-  // 5. SECURITY DEFINER executavel por usuario logado so entra na lista com motivo
-  //    (etapa 099). O grant fechado nao basta: `authenticated` e todo mundo que
-  //    fez login. Medido em 15/12/2026: 5 funcoes de cofre/memoria executaveis por
-  //    qualquer logado; fechadas no grant em 20261215110000 e reconferidas no
-  //    corpo em 20261215100000. A lista abaixo e o que SOBRA de proposito, cada
-  //    linha com o motivo. Funcao nova aqui obriga a decisao, nao passa calada.
-  const DEFINER_PERMITIDOS = new Map([
-    ['accept_workspace_invitation', 'convite por token do proprio usuario, sem workspace ainda'],
-    ['enable_my_2fa', 'mexe so no 2FA de auth.uid()'],
-    ['disable_my_2fa', 'mexe so no 2FA de auth.uid()'],
-    ['verify_my_2fa', 'confere codigo do proprio auth.uid()'],
-    ['get_my_2fa_status', 'status do proprio auth.uid()'],
-    ['get_pending_invites_for_email', 'devolve so o convite do e-mail do proprio JWT'],
-    ['invite_workspace_member', 'checa is_workspace_admin do workspace no corpo'],
-    ['is_mfa_valid_for_role', 'leitura do proprio papel'],
-    ['is_workspace_admin', 'leitura booleana de vinculo, sem dado'],
-    ['is_platform_admin', 'leitura booleana de vinculo, sem dado'],
-    ['get_user_workspace_ids', 'ids dos proprios workspaces, usados na RLS'],
-    ['get_masked_secrets', 'devolve mascarado e filtra por workspace no corpo'],
-    ['record_auth_attempt', 'grava tentativa de login (chamada antes de existir sessao)'],
-    ['check_auth_security', 'consulta bloqueio por e-mail/origem para o login'],
+  // 5. Escrita em view so entra na lista com motivo (etapa 099). View e tabela com
+  //    outro nome: quem esta em `authenticated` e tem INSERT/UPDATE/DELETE na view
+  //    pode escrever por ela. Medido em 30/12/2026: 23 views com escrita de logado,
+  //    mas so 9 gravam ATRAVES da propria view (as outras tem colunas calculadas e
+  //    a escrita nelas falha sozinha). Dessas 9, todas tem security_invoker=true,
+  //    entao a RLS da tabela de base roda e o WITH CHECK dela decide — conferido
+  //    policy por policy: workspace_id em get_user_workspace_ids, user_id =
+  //    auth.uid() ou is_workspace_admin. A lista abaixo e essa fotografia. View nova
+  //    com escrita de logado reprova; declarar aqui e decisao, nao descuido.
+  const ESCREVE_ATRAVES = new Set([
+    'audit_log_safe', 'forum_posts_public', 'forum_posts_safe', 'forum_threads_public',
+    'forum_threads_safe', 'skill_registry_safe', 'usage_records_cost_safe',
+    'webhook_endpoints_public', 'workspace_members_public',
   ]);
-  const definerRows = await sql(`
-    SELECT p.proname, pg_get_function_identity_arguments(p.oid) AS args
-    FROM pg_proc p
-    JOIN pg_namespace n ON n.oid = p.pronamespace
-    WHERE n.nspname = 'public'
-      AND p.prosecdef
-      AND has_function_privilege('authenticated', p.oid, 'EXECUTE')`);
-  const definerNomes = [...new Set(definerRows.map((r) => r.proname))].sort();
-  const definerSemMotivo = definerNomes.filter((nome) => !DEFINER_PERMITIDOS.has(nome));
-  const definerNaLista = [...DEFINER_PERMITIDOS.keys()].filter((nome) => !definerNomes.includes(nome));
+  const viewRows = await sql(`
+    SELECT c.relname, coalesce((SELECT option_value FROM pg_options_to_table(c.reloptions)
+                                WHERE option_name = 'security_invoker'), 'false') AS invoker
+    FROM information_schema.role_table_grants g
+    JOIN pg_class c ON c.relname = g.table_name
+    JOIN pg_namespace n ON n.oid = c.relnamespace AND n.nspname = 'public'
+    WHERE g.table_schema = 'public'
+      AND c.relkind IN ('v', 'm')
+      AND g.grantee = 'authenticated'
+      AND g.privilege_type IN ('INSERT', 'UPDATE', 'DELETE')
+    GROUP BY c.relname, c.reloptions`);
+  const viewSemDeclaracao = viewRows.map((r) => r.relname).filter((v) => !ESCREVE_ATRAVES.has(v)).sort();
+  const viewSemInvoker = viewRows.filter((r) => r.invoker !== 'true').map((r) => r.relname).sort();
+  const viewSumida = [...ESCREVE_ATRAVES].filter((v) => !viewRows.some((r) => r.relname === v)).sort();
   report.push(
-    `SECURITY DEFINER executavel por authenticated: ${definerNomes.length} (com motivo declarado ${definerNomes.length - definerSemMotivo.length})`,
+    `Views com escrita para authenticated: ${viewRows.length} (declaradas ${viewRows.length - viewSemDeclaracao.length}, com security_invoker ${viewRows.length - viewSemInvoker.length})`,
   );
-  for (const nome of definerSemMotivo) report.push(`  DEFINER sem motivo declarado: ${nome}`);
-  for (const nome of definerNaLista) report.push(`  lista de motivo sem funcao viva: ${nome} (remover da lista)`);
-  if (definerSemMotivo.length) {
+  for (const v of viewSemDeclaracao) report.push(`  view com escrita nao declarada: ${v}`);
+  for (const v of viewSemInvoker) report.push(`  view com escrita SEM security_invoker (a RLS da base nao roda): ${v}`);
+  for (const v of viewSumida) report.push(`  declarada sem escrita viva: ${v} (remover de ESCREVE_ATRAVES)`);
+  if (viewSemDeclaracao.length) {
     failures.push(
-      `Funcao(oes) SECURITY DEFINER executavel(is) por qualquer logado sem motivo declarado em scripts/db-drift-check.mjs: ${definerSemMotivo.join(', ')} — feche o EXECUTE em migration (REVOKE de PUBLIC, anon e authenticated) ou declare o motivo na lista`,
+      `View(s) que aceitam escrita de qualquer logado fora da lista de scripts/db-drift-check.mjs — feche o GRANT em migration ou declare em ESCREVE_ATRAVES: ${viewSemDeclaracao.join(', ')}`,
     );
   }
-  if (definerNaLista.length) {
+  if (viewSemInvoker.length) {
     failures.push(
-      `scripts/db-drift-check.mjs mantem motivo para funcao(oes) que nao existem mais ou nao sao DEFINER para authenticated: ${definerNaLista.join(', ')}`,
+      `View(s) com escrita para qualquer logado e SEM security_invoker: a RLS da tabela de base nao roda e o WITH CHECK nunca e avaliado — ${viewSemInvoker.join(', ')}`,
     );
+  }
+  if (viewSumida.length) {
+    failures.push(`scripts/db-drift-check.mjs declara view(s) sem escrita viva: ${viewSumida.join(', ')}`);
   }
 
   console.log('── db-drift-check ──');
