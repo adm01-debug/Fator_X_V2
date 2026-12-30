@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "7427127258f7ad308a269aa064021371c6b3be56",
+  "sha": "1df43fbbe713c7cae0ecd3fc65d3ea42f57b952a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-30 19:09 UTC",
-  "files_total": 2638,
-  "code_files": 2322,
-  "code_lines": 451211
+  "generated_at": "2026-12-30 19:42 UTC",
+  "files_total": 2640,
+  "code_files": 2324,
+  "code_lines": 451292
  },
  "version": "1.3.2",
- "facts_hash": "4c80bcbf6a316357",
+ "facts_hash": "50d127cc2e97308c",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -288,7 +288,7 @@
   "languages": {
    ".ts": 948,
    ".tsx": 803,
-   ".sql": 466,
+   ".sql": 468,
    ".mjs": 93,
    ".js": 5,
    ".py": 5,
@@ -47468,10 +47468,10 @@
     "args": "p_carteira text, p_competencia date, p_desde date DEFAULT NULL",
     "returns": "boolean",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
+    "src": "supabase/migrations/20261230080000_creditos_consumo_debita_e_renovacao_nao_derruba_saldo.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_cota bigint := public.ia_credito_cota_do_colaborador(p_carteira); v_fim date := (p_competencia + interval '1 month')::date; v_teto bigint; v_saldo bigint; BEGIN IF EXISTS (SELECT 1 FROM public.ia_credito_lancamento WHERE dp_colaborador_id = p_carteira AND tipo = 'renovacao_mensal' AND competencia = p_competencia) THEN RETURN false; END IF; IF p_desde > p_competencia AND p_desde < v_fim THEN v_cota := floor(v_cota::numeric * (v_fim - p_desde) / (v_fim - p_competencia))::bigint; END IF; SELECT teto_acumulo_tokens INTO v_teto FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1; IF v_teto IS NOT NULL THEN SELECT saldo_tokens INTO v_saldo FROM public.ia_credito_saldo WHERE dp_c …",
+    "body": "DECLARE v_cota bigint := public.ia_credito_cota_do_colaborador(p_carteira); v_fim date := (p_competencia + interval '1 month')::date; v_teto bigint; v_saldo bigint; BEGIN IF EXISTS (SELECT 1 FROM public.ia_credito_lancamento WHERE dp_colaborador_id = p_carteira AND tipo = 'renovacao_mensal' AND competencia = p_competencia) THEN RETURN false; END IF; IF p_desde > p_competencia AND p_desde < v_fim THEN v_cota := floor(v_cota::numeric * (v_fim - p_desde) / (v_fim - p_competencia))::bigint; END IF; SELECT teto_acumulo_tokens INTO v_teto FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1; IF v_teto IS NOT NULL THEN SELECT COALESCE(saldo_tokens, 0) INTO v_saldo FROM public.ia_credito_sal …",
     "raises": [],
     "tables": [
      "ia_credito_lancamento",
@@ -54240,6 +54240,7 @@
    "supabase/migrations/20261229181100_parametros_do_plano_de_ia.sql",
    "supabase/migrations/20261230010050_parametros_de_ia_sem_leitura_direta.sql",
    "supabase/migrations/20261230020000_parametros_de_ia_regras_soltas.sql",
+   "supabase/migrations/20261230080000_creditos_consumo_debita_e_renovacao_nao_derruba_saldo.sql",
    "supabase/rollbacks/20261229181100_parametros_do_plano_de_ia.volta.sql",
    "supabase/rollbacks/20261230010050_parametros_de_ia_sem_leitura_direta.volta.sql",
    "supabase/rollbacks/20261230020000_parametros_de_ia_regras_soltas.volta.sql",
@@ -61017,6 +61018,22 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20261229181100_parametros_do_plano_de_ia.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "ia_credito_renovar_carteira",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261230080000_creditos_consumo_debita_e_renovacao_nao_derruba_saldo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "ia_credito_renovar_carteira",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261230080000_creditos_consumo_debita_e_renovacao_nao_derruba_saldo.sql"
    }
   ],
   "raises": [
@@ -70543,8 +70560,8 @@
   },
   {
    "module": "docs",
-   "files": 2,
-   "lines": 902,
+   "files": 3,
+   "lines": 934,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -70552,6 +70569,7 @@
    "imports_modules": [],
    "file_list": [
     "docs/db/voltas/20261229100000_carteira_de_ia_conforme_decisoes.sql",
+    "docs/db/voltas/20261230080000_creditos_consumo_debita_e_renovacao_nao_derruba_saldo.sql",
     "docs/db/voltas/_MODELO.sql"
    ]
   },
@@ -72584,8 +72602,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 456,
-   "lines": 54453,
+   "files": 457,
+   "lines": 54502,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -118281,6 +118299,10 @@
    {
     "file": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
     "line": "v_fim date := (p_competencia + interval '1 month')::date;"
+   },
+   {
+    "file": "supabase/migrations/20261230080000_creditos_consumo_debita_e_renovacao_nao_derruba_saldo.sql",
+    "line": "v_fim date := (p_competencia + interval '1 month')::date;"
    }
   ],
   "percents": [
@@ -150482,10 +150504,10 @@
     "args": "p_carteira text, p_competencia date, p_desde date DEFAULT NULL",
     "returns": "boolean",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
+    "src": "supabase/migrations/20261230080000_creditos_consumo_debita_e_renovacao_nao_derruba_saldo.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_cota bigint := public.ia_credito_cota_do_colaborador(p_carteira); v_fim date := (p_competencia + interval '1 month')::date; v_teto bigint; v_saldo bigint; BEGIN IF EXISTS (SELECT 1 FROM public.ia_credito_lancamento WHERE dp_colaborador_id = p_carteira AND tipo = 'renovacao_mensal' AND competencia = p_competencia) THEN RETURN false; END IF; IF p_desde > p_competencia AND p_desde < v_fim THEN v_cota := floor(v_cota::numeric * (v_fim - p_desde) / (v_fim - p_competencia))::bigint; END IF; SELECT teto_acumulo_tokens INTO v_teto FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1; IF v_teto IS NOT NULL THEN SELECT saldo_tokens INTO v_saldo FROM public.ia_credito_saldo WHERE dp_c …",
+    "body": "DECLARE v_cota bigint := public.ia_credito_cota_do_colaborador(p_carteira); v_fim date := (p_competencia + interval '1 month')::date; v_teto bigint; v_saldo bigint; BEGIN IF EXISTS (SELECT 1 FROM public.ia_credito_lancamento WHERE dp_colaborador_id = p_carteira AND tipo = 'renovacao_mensal' AND competencia = p_competencia) THEN RETURN false; END IF; IF p_desde > p_competencia AND p_desde < v_fim THEN v_cota := floor(v_cota::numeric * (v_fim - p_desde) / (v_fim - p_competencia))::bigint; END IF; SELECT teto_acumulo_tokens INTO v_teto FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1; IF v_teto IS NOT NULL THEN SELECT COALESCE(saldo_tokens, 0) INTO v_saldo FROM public.ia_credito_sal …",
     "raises": [],
     "tables": [
      "ia_credito_lancamento",
@@ -161033,6 +161055,7 @@
    "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql",
    "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
    "supabase/migrations/20261229181100_parametros_do_plano_de_ia.sql",
+   "supabase/migrations/20261230080000_creditos_consumo_debita_e_renovacao_nao_derruba_saldo.sql",
    "tests/load/llm-gateway.k6.js",
    "tests/rls/personas.test.ts",
    "tests/rls/setup.ts",
@@ -167833,6 +167856,22 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20261229181100_parametros_do_plano_de_ia.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "ia_credito_renovar_carteira",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261230080000_creditos_consumo_debita_e_renovacao_nao_derruba_saldo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "ia_credito_renovar_carteira",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261230080000_creditos_consumo_debita_e_renovacao_nao_derruba_saldo.sql"
    }
   ],
   "guards": [
@@ -171988,6 +172027,13 @@
     "v_renova := (v_compet + interval '1 month')::date;"
    ],
    "uses_service_role": true
+  },
+  "docs/db/voltas/20261230080000_creditos_consumo_debita_e_renovacao_nao_derruba_saldo.sql": {
+   "path": "docs/db/voltas/20261230080000_creditos_consumo_debita_e_renovacao_nao_derruba_saldo.sql",
+   "lines": 32,
+   "temporal": [
+    "v_fim date := (p_competencia + interval '1 month')::date;"
+   ]
   },
   "docs/db/voltas/_MODELO.sql": {
    "path": "docs/db/voltas/_MODELO.sql",
@@ -232061,6 +232107,14 @@
    "path": "supabase/migrations/20261230020000_parametros_de_ia_regras_soltas.sql",
    "lines": 18
   },
+  "supabase/migrations/20261230080000_creditos_consumo_debita_e_renovacao_nao_derruba_saldo.sql": {
+   "path": "supabase/migrations/20261230080000_creditos_consumo_debita_e_renovacao_nao_derruba_saldo.sql",
+   "lines": 49,
+   "temporal": [
+    "v_fim date := (p_competencia + interval '1 month')::date;"
+   ],
+   "uses_service_role": true
+  },
   "supabase/rollbacks/20261229181100_parametros_do_plano_de_ia.volta.sql": {
    "path": "supabase/rollbacks/20261229181100_parametros_do_plano_de_ia.volta.sql",
    "lines": 16
@@ -232257,10 +232311,29 @@
   }
  },
  "git": {
-  "sha": "7427127258f7ad308a269aa064021371c6b3be56",
+  "sha": "1df43fbbe713c7cae0ecd3fc65d3ea42f57b952a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "1df43fb",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "fix(creditos): renovacao da carteira de IA nao derruba saldo acima do teto (E448) (#721)",
+    "files": [
+     "docs/db/voltas/20261230080000_creditos_consumo_debita_e_renovacao_nao_derruba_saldo.sql",
+     "supabase/migrations/20261230080000_creditos_consumo_debita_e_renovacao_nao_derruba_saldo.sql"
+    ]
+   },
+   {
+    "sha": "36fed1a",
+    "date": "2026-12-30",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps)(deps): bump @sentry/react (#694)",
+    "files": [
+     "package-lock.json"
+    ]
+   },
    {
     "sha": "7427127",
     "date": "2026-12-30",
@@ -232906,182 +232979,6 @@
      "supabase/functions/_shared/safe-expression.ts",
      "supabase/functions/agent-workflow-runner/index.ts"
     ]
-   },
-   {
-    "sha": "6139e86",
-    "date": "2026-12-26",
-    "author": "github-actions[bot]",
-    "subject": "chore: atualiza o grafo do Graphify [auto] (#668)",
-    "files": [
-     "graphify-out/GRAPH_REPORT.md",
-     "graphify-out/manifest.json"
-    ]
-   },
-   {
-    "sha": "d341078",
-    "date": "2026-12-25",
-    "author": "adm01-debug",
-    "subject": "fix(ui): aplica a Onda 1 do plano de auditoria de design (E001-E023) (#655)",
-    "files": [
-     "docs/auditoria-design/AUDITORIA.md",
-     "docs/auditoria-design/BRIEFING.md",
-     "docs/auditoria-design/PADRAO-ALVO.md",
-     "docs/auditoria-design/PLANO-150.md",
-     "src/components/admin/DbHealthCard.tsx",
-     "src/components/admin/DbHealthTimeseriesCard.tsx",
-     "src/components/admin/DetectorSloCard.tsx",
-     "src/components/agent-builder/AgentBuilderLayout.tsx",
-     "src/components/agent-builder/GuardrailsPolicyEditor.tsx",
-     "src/components/agents/TemplateRecommenderCard.tsx",
-     "src/components/agents/traces/ExecutionTimeline.tsx",
-     "src/components/agents/wizard/quickSteps/StepQuickModel.tsx",
-     "src/components/agents/wizard/quickSteps/StepQuickType.tsx",
-     "src/components/auth/AuthBrandingPanel.tsx",
-     "src/components/automation/CredentialVaultPanel.tsx",
-     "src/components/automation/CronSchedulerPanel.tsx",
-     "src/components/charts/ChartLegend.tsx",
-     "src/components/charts/LightAreaChart.tsx",
-     "src/components/charts/LightBarChart.tsx",
-     "src/components/charts/LightLineChart.tsx",
-     "src/components/charts/LightPieChart.tsx",
-     "src/components/chat/AgentListPane.tsx",
-     "src/components/crm/CadenceRunsPanel.tsx",
-     "src/components/crm/CadenceStepsEditor.tsx",
-     "src/components/crm/CadencesPanel.tsx",
-     "src/components/crm/IcpProfilePanel.tsx",
-     "src/components/crm/LeadScoreBadge.tsx",
-     "src/components/crm/LeadScoreSimulator.tsx",
-     "src/components/dashboard/UsageCharts.tsx",
-     "src/components/integrations/WhatsAppLiveConsole.tsx",
-     "src/components/layout/AppLayout.tsx",
-     "src/components/layout/AppSidebar.tsx",
-     "src/components/orchestration/NodeConfigPanel.tsx",
-     "src/components/security/GuardrailPolicies.tsx",
-     "src/components/security/GuardrailsLibrary.tsx",
-     "src/components/settings/HuggingFaceTab.tsx",
-     "src/components/shared/PageHeader.tsx",
-     "src/components/shared/SkeletonLoader.tsx",
-     "src/components/shared/StreamingChat.tsx",
-     "src/components/skills/SkillClassificationEfficacyCard.tsx",
-     "src/components/skills/SkillObservabilityPanel.tsx",
-     "src/components/skills/SkillPromptSimulator.tsx",
-     "src/components/skills/SkillPromptSimulatorReport.tsx",
-     "src/components/skills/SkillSimulationPanel.tsx",
-     "src/components/skills/SkillsPickerPanel.tsx",
-     "src/components/skills/composer/ExecutionBuilder.tsx",
-     "src/components/skills/composer/InputsBuilder.tsx",
-     "src/components/skills/composer/OutputsAndPromptBuilder.tsx",
-     "src/components/slack/SlackOnboardingWizard.tsx",
-     "src/components/super-cerebro/BrainSandboxTab.tsx",
-     "src/components/super-cerebro/ContextTiersTab.tsx",
-     "src/components/super-cerebro/FerramentasInternas.tsx",
-     "src/components/super-cerebro/KnowledgeAreasTab.tsx",
-     "src/components/super-cerebro/NotebooksTab.tsx",
-     "src/components/super-cerebro/notebook/AiStudio.tsx",
-     "src/components/super-cerebro/notebook/BacklinksList.tsx",
-     "src/components/super-cerebro/notebook/CanvasEditor.tsx",
-     "src/components/super-cerebro/notebook/CanvasesPanel.tsx",
-     "src/components/super-cerebro/notebook/KanbanBoard.tsx",
-     "src/components/super-cerebro/notebook/LocalGraphView.tsx",
-     "src/components/super-cerebro/notebook/NotebookWorkspace.tsx",
-     "src/components/super-cerebro/notebook/OutlinePanel.tsx",
-     "src/components/super-cerebro/notebook/PodcastPanel.tsx",
-     "src/components/super-cerebro/notebook/PropertiesPanel.tsx",
-     "src/components/super-cerebro/notebook/RelatedNotesPanel.tsx",
-     "src/components/super-cerebro/notebook/SourcesPanel.tsx",
-     "src/components/super-cerebro/notebook/StudioPanel.tsx",
-     "src/components/super-cerebro/notebook/TagsGlobalPanel.tsx",
-     "src/components/super-cerebro/notebook/UnlinkedMentions.tsx",
-     "src/components/super-cerebro/notebook/WikilinkHoverCard.tsx",
-     "src/components/system/PartitionHealthCard.tsx",
-     "src/components/ui/tabs.tsx",
-     "src/components/workflows/WorkflowListTab.tsx",
-     "src/pages/AIStudioPage.tsx",
-     "src/pages/AgentDebuggerPage.tsx",
-     "src/pages/AgentEvalsPage.tsx",
-     "src/pages/AgentInstalledSkillsPage.tsx",
-     "src/pages/AgentOrchestrationPage.tsx",
-     "src/pages/AgentSimulationPage.tsx",
-     "src/pages/AgentTemplatesPage.tsx",
-     "src/pages/AgentWorkflowsPage.tsx",
-     "src/pages/AgentsPage.tsx",
-     "src/pages/ArticleEditorPage.tsx",
-     "src/pages/AutomationCenterPage.tsx",
-     "src/pages/BillingPage.tsx",
-     "src/pages/BrowserAgentPage.tsx",
-     "src/pages/BudgetSettingsPage.tsx",
-     "src/pages/BudgetsPage.tsx",
-     "src/pages/CanaryDeploymentsPage.tsx",
-     "src/pages/ChaosExperimentsPage.tsx",
-     "src/pages/ChaosLabPage.tsx",
-     "src/pages/ChatWithAgentPage.tsx",
-     "src/pages/ComputerUsePage.tsx",
-     "src/pages/CostOptimizerPage.tsx",
-     "src/pages/CreditosIAAdminPage.tsx",
-     "src/pages/CreditosIAMeusPage.tsx",
-     "src/pages/DRDrillsPage.tsx",
-     "src/pages/DashboardPage.tsx",
-     "src/pages/DataHubPage.tsx",
-     "src/pages/DataStoragePage.tsx",
-     "src/pages/DeploymentsPage.tsx",
-     "src/pages/ForensicSnapshotsPage.tsx",
-     "src/pages/FreezeWindowsPage.tsx",
-     "src/pages/GameDayLivePage.tsx",
-     "src/pages/GameDaysPage.tsx",
-     "src/pages/GraphExecutionsPage.tsx",
-     "src/pages/IPWhitelistPage.tsx",
-     "src/pages/IRPlaybooksPage.tsx",
-     "src/pages/IncidentPlaybooksPage.tsx",
-     "src/pages/KnowledgeDecayPage.tsx",
-     "src/pages/KnowledgeGraphPage.tsx",
-     "src/pages/KnowledgeManagementPage.tsx",
-     "src/pages/KnowledgePage.tsx",
-     "src/pages/LGPDGovernancePage.tsx",
-     "src/pages/LlmCostByCallerPage.tsx",
-     "src/pages/MCPServersPage.tsx",
-     "src/pages/MonitoringPage.tsx",
-     "src/pages/NLPPipelinePage.tsx",
-     "src/pages/ObservabilityOTelPage.tsx",
-     "src/pages/OncallPage.tsx",
-     "src/pages/PartitioningDocsPage.tsx",
-     "src/pages/PentestPage.tsx",
-     "src/pages/PerformancePage.tsx",
-     "src/pages/PermissionsPage.tsx",
-     "src/pages/PortalAgentePage.tsx",
-     "src/pages/PostmortemEditorPage.tsx",
-     "src/pages/PromptABTestPage.tsx",
-     "src/pages/PromptEditorPage.tsx",
-     "src/pages/PromptExperimentsPage.tsx",
-     "src/pages/PromptsPage.tsx",
-     "src/pages/PublicForumPage.tsx",
-     "src/pages/PublicHelpCenterPage.tsx",
-     "src/pages/RiskRegisterPage.tsx",
-     "src/pages/RolePermissionsPage.tsx",
-     "src/pages/RolesPage.tsx",
-     "src/pages/RoutingConfigPage.tsx",
-     "src/pages/SLODashboard.tsx",
-     "src/pages/SchemaDictionaryPage.tsx",
-     "src/pages/SearchPage.tsx",
-     "src/pages/SecurityPage.tsx",
-     "src/pages/SettingsPage.tsx",
-     "src/pages/SkillComposerPage.tsx",
-     "src/pages/SkillHarvestPage.tsx",
-     "src/pages/SkillLibraryPage.tsx",
-     "src/pages/SkillbookAuditPage.tsx",
-     "src/pages/SkillsMarketplacePage.tsx",
-     "src/pages/SlackSettingsPage.tsx",
-     "src/pages/SmolagentPage.tsx",
-     "src/pages/SuperCerebroPage.tsx",
-     "src/pages/SwarmOrchestrationPage.tsx",
-     "src/pages/TeamPage.tsx",
-     "src/pages/ToolsPage.tsx",
-     "src/pages/VendorsPage.tsx",
-     "src/pages/VoiceAgentStudioPage.tsx",
-     "src/pages/VoiceAgentsPage.tsx",
-     "src/pages/VoiceTelephonyPage.tsx",
-     "src/pages/WorkflowsPage.tsx",
-     "tailwind.config.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -233090,16 +232987,20 @@
     7
    ],
    [
+    "supabase/functions/_shared/edge-contract_test.ts",
+    4
+   ],
+   [
     "graphify-out/GRAPH_REPORT.md",
-    5
+    4
    ],
    [
     "graphify-out/manifest.json",
-    5
+    4
    ],
    [
-    "supabase/functions/_shared/edge-contract_test.ts",
-    4
+    "package-lock.json",
+    3
    ],
    [
     ".github/workflows/ci.yml",
@@ -233134,19 +233035,11 @@
     3
    ],
    [
-    "package-lock.json",
-    2
-   ],
-   [
     "docs/migration/MATRIZ_EDGE_TABELA.md",
     2
    ],
    [
     "scripts/ci/ui-coverage-baseline.json",
-    2
-   ],
-   [
-    "src/pages/CreditosIAAdminPage.tsx",
     2
    ],
    [
@@ -233163,6 +233056,10 @@
    ],
    [
     "docs/garimpo/PLANEJADO.csv",
+    2
+   ],
+   [
+    "src/test/busca-score-link.test.ts",
     2
    ]
   ]

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7427127258` · branch `main` · 2026-12-30 19:09 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1df43fbbe7` · branch `main` · 2026-12-30 19:42 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3645,7 +3645,7 @@ _nenhum item encontrado_
 | `DELETE FROM public.security_events WHERE created_at < now() - interval '180 days';` | `supabase/migrations/20261213100000_retencao_webhook_events.sql` |
 | `DELETE FROM public.webhook_delivery_logs WHERE created_at < now() - interval '30 days';` | `supabase/migrations/20261213100000_retencao_webhook_events.sql` |
 | `DELETE FROM public.webhook_events WHERE created_at < now() - interval '90 days';` | `supabase/migrations/20261213100000_retencao_webhook_events.sql` |
-| … +19 linhas — lista completa em `context.json` | |
+| … +20 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 

@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(creditos): renovacao da carteira de IA nao derruba saldo acima do teto (E448) (#721)",
+   "chore(deps)(deps): bump @sentry/react (#694)",
    "fix(ci): prova de CORS volta ao CI e os casos de payload deixam de passar com 401 (#725)",
    "chore(deps-dev)(deps-dev): bump minimatch from 11.0.12 to 11.0.31 (#724)",
-   "infra(ci): migration so aplica a partir da main, e workflow orfao nao passa despercebido (#728)",
-   "chore(ci): drift check passa a medir escrita em view por usuario logado (etapa 099) (#726)",
-   "fix(ci): teste de contrato das edges para de contar 401 como prova (#723)"
+   "infra(ci): migration so aplica a partir da main, e workflow orfao nao passa despercebido (#728)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

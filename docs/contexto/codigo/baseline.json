@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "7427127258f7ad308a269aa064021371c6b3be56",
+  "commit": "1df43fbbe713c7cae0ecd3fc65d3ea42f57b952a",
   "branch": "main",
-  "data_commit": "2026-12-30T16:04:14-03:00",
+  "data_commit": "2026-12-30T16:39:18-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "1df43fb",
+    "data": "2026-12-30",
+    "assunto": "fix(creditos): renovacao da carteira de IA nao derruba saldo acima do teto (E448) (#721)"
+   },
+   {
+    "sha": "36fed1a",
+    "data": "2026-12-30",
+    "assunto": "chore(deps)(deps): bump @sentry/react (#694)"
+   },
    {
     "sha": "7427127",
     "data": "2026-12-30",
@@ -121,19 +131,9 @@
     "sha": "17efebc",
     "data": "2026-12-27",
     "assunto": "feat(garimpo): traz para a main o trabalho preso na #607, em 15 branches e na #676 (#673)"
-   },
-   {
-    "sha": "415bb07",
-    "data": "2026-12-27",
-    "assunto": "feat(agentes): base de conhecimento e regras por agente, OpenClaw e estatística de teste A/B (#672)"
-   },
-   {
-    "sha": "998a532",
-    "data": "2026-12-27",
-    "assunto": "feat(edge): contrato 422 unico e versionado nas 89 edges, mais auditoria completa do repositorio (#658)"
    }
   ],
-  "arquivos_mudados_7d": 674,
+  "arquivos_mudados_7d": 676,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -177,7 +177,7 @@
    },
    {
     "pasta": "package-lock.json",
-    "mudancas": 19
+    "mudancas": 20
    },
    {
     "pasta": "supabase/functions/llm-gateway",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 20
+    "mudancas": 21
    },
    {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 229
+    "commits": 230
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 15
+    "commits": 16
    },
    {
     "autor": "github-actions[bot]",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2629,
+  "arquivos_total": 2631,
   "arquivos_codigo": 1857,
   "linhas_codigo": 395232,
   "rotas": 153,
@@ -326,7 +326,7 @@
   "hooks": 77,
   "edge_functions": 90,
   "tabelas": 311,
-  "migrations": 456,
+  "migrations": 457,
   "cron_jobs": 48,
   "testes": 531,
   "workflows": 16,
