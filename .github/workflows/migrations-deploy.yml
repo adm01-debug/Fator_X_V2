@@ -58,13 +58,29 @@ jobs:
           node-version: '22'
 
       - name: Guarda de autorizacao
+        env:
+          BANCO: ${{ vars.SUPABASE_PROJECT_REF }}
+          RAMO: ${{ github.ref }}
         run: |
+          # Em producao so entra o que esta na main. Disparar este fluxo de um ramo
+          # aplicou migration em producao antes da liberacao (22h23 de 30/12/2026):
+          # o ramo publica o arquivo, o banco aplica, e o repositorio da main nao descreve.
+          if [ "$RAMO" != "refs/heads/main" ]; then
+            echo "::error::Este fluxo so aplica a partir da main (ramo atual: $RAMO). Para sondar, use dry_run=true ou um banco de ensaio."
+            exit 1
+          fi
           if [ -z "${SUPABASE_DB_URL:-}" ]; then
             echo "::error::Secreto SUPABASE_DB_URL ausente. Cadastre a string de conexao do banco em Settings > Secrets and variables > Actions: Supabase > Project Settings > Database > Connection string > Session pooler (porta 5432, usuario postgres.<ref>, com a senha do banco). Nao use a aba Direct connection: db.<ref>.supabase.co so publica registro AAAA (IPv6) e os runners do GitHub sao IPv4-only. Sem ela o db push nao consegue conectar (o SUPABASE_ACCESS_TOKEN nao tem privilegio de admin e responde 403)."
             exit 1
           fi
           if [ "${{ inputs.dry_run }}" = "false" ] && [ "${{ inputs.confirm }}" != "APLICAR" ]; then
             echo "::error::Para aplicar de verdade o campo confirm deve ser exatamente APLICAR."
+            exit 1
+          fi
+          # A string de conexao tem de apontar para o banco deste repositorio: um segredo
+          # trocado aplicava no banco errado sem ninguem notar.
+          if [ -n "$BANCO" ] && ! printf '%s' "$SUPABASE_DB_URL" | grep -q "$BANCO"; then
+            echo "::error::SUPABASE_DB_URL nao aponta para o banco do repositorio (SUPABASE_PROJECT_REF=$BANCO). Confira o segredo antes de aplicar."
             exit 1
           fi
 
