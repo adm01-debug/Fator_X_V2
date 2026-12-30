@@ -1,0 +1,19 @@
+name: probe-anon (descartavel)
+on:
+  push:
+    branches: [copilot/chore-probe-anon-301230]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: fingerprint do que o CI enxerga
+        env:
+          A1: ${{ secrets.SUPABASE_ANON_KEY }}
+          A2: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          A3: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          for n in A1 A2 A3; do
+            v="${!n}"
+            if [ -z "$v" ]; then echo "$n VAZIO"; else
+              echo "$n len=${#v} sha=$(printf %s "$v" | sha256sum | cut -c1-12)"; fi
+          done
