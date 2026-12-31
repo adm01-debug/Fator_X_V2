@@ -33,22 +33,6 @@ function ultimaDefinicao(nome: string, trechoDosParametros = ''): string {
   return achado;
 }
 
-/** Último GRANT ou REVOKE de EXECUTE que cita a função e `authenticated`. */
-function ultimoAcessoDoLogado(funcao: string): 'liberado' | 'fechado' | 'nenhum' {
-  let estado: 'liberado' | 'fechado' | 'nenhum' = 'nenhum';
-  const re = new RegExp(
-    `(GRANT|REVOKE)\\s+(?:ALL|EXECUTE)\\s+ON\\s+FUNCTION\\s+[^;]*public\\.${funcao}\\s*\\([^;]*;`,
-    'gi',
-  );
-  for (const arquivo of arquivos) {
-    for (const m of semComentario(ler(arquivo)).matchAll(re)) {
-      if (/\bauthenticated\b/i.test(m[0])) {
-        estado = m[1].toUpperCase() === 'GRANT' ? 'liberado' : 'fechado';
-      }
-    }
-  }
-  return estado;
-}
 
 describe('banco, lote 01', () => {
   it('nenhuma migration dos lotes apaga dado, tabela ou coluna, nem agenda limpeza', () => {
