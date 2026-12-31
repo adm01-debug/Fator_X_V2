@@ -63,6 +63,7 @@ function paraMapa(pares: Par[]): Record<string, number> {
 
 const CAMPOS_VAZIOS = {
   carteira_ativa: false,
+  bloqueia: false,
   cota_mensal_padrao_tokens: '',
   venda_x_reais: '',
   venda_closer_tokens: '',
@@ -93,6 +94,7 @@ export default function CreditosIAAdminPage() {
     if (!regra) return;
     setCampos({
       carteira_ativa: regra.carteira_ativa,
+      bloqueia: regra.bloqueia ?? false,
       cota_mensal_padrao_tokens: String(regra.cota_mensal_padrao_tokens ?? 0),
       venda_x_reais: String(regra.venda_x_reais ?? 0),
       venda_closer_tokens: String(regra.venda_closer_tokens ?? 0),
@@ -145,6 +147,7 @@ export default function CreditosIAAdminPage() {
     }
     return {
       carteira_ativa: campos.carteira_ativa,
+      bloqueia: campos.bloqueia,
       cota_mensal_padrao_tokens: Number(campos.cota_mensal_padrao_tokens || 0),
       cota_por_cargo: paraMapa(cotasCargo),
       excecoes,
@@ -240,6 +243,28 @@ export default function CreditosIAAdminPage() {
                   onCheckedChange={(v) => setCampos({ ...campos, carteira_ativa: v })}
                 />
               </div>
+
+              <div className="flex items-center justify-between rounded-lg border p-4">
+                <div>
+                  <Label className="text-title-sm">Barra a IA sem crédito</Label>
+                  <p className="text-body-sm text-muted-foreground">
+                    Ligado: sem saldo ou sem vínculo com o DP, a chamada de IA é recusada. Desligado
+                    (medição): o gasto é registrado, mas ninguém é barrado.
+                  </p>
+                </div>
+                <Switch
+                  checked={campos.bloqueia}
+                  onCheckedChange={(v) => setCampos({ ...campos, bloqueia: v })}
+                />
+              </div>
+
+              {campos.carteira_ativa && campos.bloqueia && (
+                <div className="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/5 p-3 text-body-sm text-warning">
+                  <Info className="h-4 w-4 mt-0.5" />
+                  Com a carteira ligada e barrando, quem não tiver vínculo com o Departamento
+                  Pessoal fica sem IA até o vínculo existir.
+                </div>
+              )}
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                 <div className="space-y-2">
@@ -613,7 +638,11 @@ export default function CreditosIAAdminPage() {
                         </p>
                       </div>
                       <Badge variant={r.carteira_ativa ? 'secondary' : 'outline'}>
-                        {r.carteira_ativa ? 'ativa' : 'desligada'}
+                        {r.carteira_ativa
+                          ? r.bloqueia
+                            ? 'ativa, barrando'
+                            : 'ativa, medindo'
+                          : 'desligada'}
                       </Badge>
                     </div>
                   ))}
