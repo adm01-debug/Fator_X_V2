@@ -1874,11 +1874,11 @@ serveComTelemetria('llm-gateway', async (req) => {
           let streamSuccess = false;
           // Depois do primeiro token no cliente não dá para trocar de provedor.
           let sentToClient = false;
-          let streamError = 'All streaming providers failed';
+          const streamError = 'All streaming providers failed';
           // Try each provider in the chain for streaming (fallback support)
           for (let ci = 0; ci < chain.length && !streamSuccess && !leitorSaiu && !sentToClient; ci++) {
             const opt = chain[ci];
-            let fullContent = '';
+            const fullContent = '';
             let promptTokens = 0,
               completionTokens = 0;
             try {
@@ -1894,7 +1894,6 @@ serveComTelemetria('llm-gateway', async (req) => {
                 );
                 sentToClient = true;
               };
-              let insideThinkBlock = false; // Track <tool_call> blocks for filtering
               const isAnthropic = opt.provider === 'anthropic';
               const isHuggingFace = opt.provider === 'huggingface';
               const isLovable = opt.provider === 'lovable';
