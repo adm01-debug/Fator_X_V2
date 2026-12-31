@@ -13,7 +13,7 @@ import {
   RATE_LIMITS,
   authenticateRequest,
 } from '../_shared/mod.ts';
-import { FALLBACK_PRICE_PER_1M } from '../_shared/ai-provider.ts';
+import { aiCostUsd, FALLBACK_PRICE_PER_1M } from '../_shared/ai-provider.ts';
 import { USD_TO_BRL } from '../_shared/cambio.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
@@ -28,8 +28,8 @@ const CostRequestSchema = z.object({
   outputTokens: z.number().nonnegative(),
 });
 
-// Etapa 123: sem preço próprio. O preço vem de `model_pricing` (banco) e, para modelo que o banco
-// não cobre, do chute único do repositório em `_shared/ai-provider.ts`. Antes este arquivo tinha a
+// Etapa 123: sem preço próprio. O preço vem de `model_pricing` (banco), depois da tabela única em
+// `_shared/ai-provider.ts` e, só para modelo que nenhuma das duas cobre, do chute único de lá. Antes este arquivo tinha a
 // sexta tabela de preço do sistema — `0.003 / 0.015`, o preço do Sonnet aplicado a qualquer modelo
 // desconhecido, e um câmbio próprio.
 const DEFAULT_PRICING = {
@@ -72,6 +72,14 @@ serve(
       if (pricingError) throw new Error(`model_pricing: ${pricingError.message}`);
 
       let pricing = { ...DEFAULT_PRICING };
+      const inputConhecido = aiCostUsd(model, 1000, 0);
+      const outputConhecido = aiCostUsd(model, 0, 1000);
+      if (inputConhecido !== null && outputConhecido !== null) {
+        pricing.input_cost_per_1k = inputConhecido;
+        pricing.output_cost_per_1k = outputConhecido;
+        pricing.provider = model.includes('/') ? model.split('/')[0] : 'unknown';
+        pricing.label = model;
+      }
 
       if (pricingList) {
         // Sort by pattern length DESC to match most specific pattern first

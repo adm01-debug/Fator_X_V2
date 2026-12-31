@@ -124,7 +124,14 @@ export function aiCostUsd(
   completionTokens: number,
 ): number | null {
   if (!model) return null;
-  const p = PRICES_PER_1M[model.toLowerCase()];
+  const id = model.toLowerCase();
+  // O mesmo modelo chega como `anthropic/claude-haiku-4-5`, `claude-haiku-4-5` ou, gravado pelo
+  // seletor do agente, `claude-haiku-4.5`.
+  const semProvedor = id.slice(id.lastIndexOf('/') + 1);
+  const p =
+    PRICES_PER_1M[id] ??
+    PRICES_PER_1M[semProvedor] ??
+    PRICES_PER_1M[semProvedor.replace(/(\d)\.(\d)/, '$1-$2')];
   if (!p) return null;
   return (promptTokens / 1_000_000) * p[0] + (completionTokens / 1_000_000) * p[1];
 }
