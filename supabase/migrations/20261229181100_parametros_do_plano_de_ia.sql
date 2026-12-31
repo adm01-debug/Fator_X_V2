@@ -240,13 +240,14 @@ GRANT SELECT, INSERT ON public.ia_parametro TO service_role;
 GRANT SELECT, INSERT, UPDATE ON public.ia_parametro_estado TO service_role;
 GRANT USAGE, SELECT ON SEQUENCE public.ia_parametro_id_seq TO service_role;
 
-DROP POLICY IF EXISTS ia_parametro_leitura ON public.ia_parametro;
-CREATE POLICY ia_parametro_leitura ON public.ia_parametro
-  FOR SELECT TO authenticated USING ((SELECT public.ia_credito_ve_painel()));
-
-DROP POLICY IF EXISTS ia_parametro_estado_leitura ON public.ia_parametro_estado;
-CREATE POLICY ia_parametro_estado_leitura ON public.ia_parametro_estado
-  FOR SELECT TO authenticated USING ((SELECT public.ia_credito_ve_painel()));
+-- E766: os parametros sao UMA tabela de configuracao do sistema inteiro, nao de
+-- inquilino (nao existe workspace_id aqui, e o valor vale para todo mundo). Ler
+-- por linha com `ia_credito_ve_painel()` fazia o checador de drift cobrar separacao
+-- de inquilino de uma policy que nunca vai ter. Quem le e quem chama as funcoes
+-- `ia_parametro_vigente`/`ia_parametro_cargos` (SECURITY DEFINER, com a permissao
+-- de verdade dentro). authenticated nao le a tabela direto: foi assim desde a
+-- primeira versao, e o GRANT acima so serve para as funcoes.
+REVOKE SELECT ON public.ia_parametro, public.ia_parametro_estado FROM authenticated;
 
 REVOKE ALL ON FUNCTION public.ia_parametros_salvar(text, jsonb, text, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.ia_parametros_ligar(boolean, text) FROM PUBLIC;
