@@ -84,17 +84,16 @@ DECLARE
 BEGIN
   FOR r IN
     SELECT c.oid AS rel, n.nspname AS schema, c.relname AS tabela, p.polname,
-format('CREATE POLICY %I ON %I.%I AS %s FOR %s TO %s%s%s%s;',
+format('CREATE POLICY %I ON %I.%I FOR %s TO %s%s%s%s',
                   p.polname, n.nspname, c.relname,
-                  CASE WHEN p.polpermissive THEN 'PERMISSIVE' ELSE 'RESTRICTIVE' END,
                   CASE p.polcmd WHEN 'a' THEN 'INSERT' WHEN 'r' THEN 'SELECT'
                                 WHEN 'w' THEN 'UPDATE' WHEN 'd' THEN 'DELETE'
                                 ELSE 'ALL' END,
                   (SELECT string_agg(CASE WHEN x = 0 THEN 'PUBLIC' ELSE pg_get_userbyid(x) END, ', ')
                      FROM unnest(p.polroles) x),
+       CASE WHEN NOT p.polpermissive THEN ' AS RESTRICTIVE' ELSE '' END,
                   CASE WHEN p.polqual IS NULL THEN '' ELSE ' USING (' || pg_get_expr(p.polqual, p.polrelid) || ')' END,
-                  CASE WHEN p.polwithcheck IS NULL THEN '' ELSE ' WITH CHECK (' || pg_get_expr(p.polwithcheck, p.polrelid) || ')' END,
-                  '') AS ddl
+       CASE WHEN p.polwithcheck IS NULL THEN '' ELSE ' WITH CHECK (' || pg_get_expr(p.polwithcheck, p.polrelid) || ')' END) AS ddl
       FROM pg_policy p
       JOIN pg_class c ON c.oid = p.polrelid
       JOIN pg_namespace n ON n.oid = c.relnamespace
@@ -167,8 +166,7 @@ BEGIN
   ]
   LOOP
     CONTINUE WHEN to_regclass('public.' || split_part(v_par, ':', 1)) IS NULL;
-    EXECUTE format('ALTER TABLE public.%I DROP COLUMN IF EXISTS %I',
-                   split_part(v_par, ':', 1), split_part(v_par, ':', 2));
+    EXECUTE format('ALTER TABLE %s DROP COLUMN IF EXISTS %I', to_regclass('public.' || split_part(v_par, ':', 1)), split_part(v_par, ':', 2));
   END LOOP;
 END
 $volta$;
@@ -187,7 +185,7 @@ BEGIN
     BEGIN
       EXECUTE r.ddl;
     EXCEPTION WHEN OTHERS THEN
-      RAISE NOTICE 'policy % nao volta: %', r.nome, SQLERRM;
+      RAISE WARNING 'naoVolta % => %', r.nome, SQLERRM;
     END;
   END LOOP;
   DROP TABLE volta_objetos;
