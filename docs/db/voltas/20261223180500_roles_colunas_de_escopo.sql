@@ -1,11 +1,22 @@
 -- Volta da 20261223180500_roles_colunas_de_escopo.sql.
--- A mudanca so ACRESCENTA colunas anulaveis (nenhuma tem NOT NULL nem indice unico).
--- Remover as colunas devolve o banco ao estado anterior; nada de dado e apagado alem
--- do que a propria mudanca criou (as colunas nascem vazias em todo lugar).
+-- A mudanca so ACRESCENTA colunas anulaveis. Remover as colunas devolve o banco ao
+-- estado anterior; nada de dado e apagado alem do que a propria mudanca criou.
 --
--- Ordem: permissao da mudanca vem depois, para nao deixar objeto dependente.
+-- Dependencia: as policies de roles/role_permissions criadas em 20261223181000
+-- (roles_member_*, role_permissions_member_*) usam workspace_id e user_id, entao
+-- precisam sair ANTES das colunas e ser refeitas sem elas. Sem este passo o DROP
+-- falha com "other objects depend on it".
 
 BEGIN;
+
+DROP POLICY IF EXISTS roles_member_select ON public.roles;
+DROP POLICY IF EXISTS roles_member_insert ON public.roles;
+DROP POLICY IF EXISTS roles_member_update ON public.roles;
+DROP POLICY IF EXISTS roles_member_delete ON public.roles;
+DROP POLICY IF EXISTS role_permissions_member_select ON public.role_permissions;
+DROP POLICY IF EXISTS role_permissions_member_insert ON public.role_permissions;
+DROP POLICY IF EXISTS role_permissions_member_update ON public.role_permissions;
+DROP POLICY IF EXISTS role_permissions_member_delete ON public.role_permissions;
 
 DO $volta$
 DECLARE
@@ -59,5 +70,19 @@ BEGIN
   END LOOP;
 END
 $volta$;
+
+-- Policies refeitas no estado sem colunas de escopo: quem e de algum workspace
+-- pode ler; escrita fica com quem tem permissao de administrar o workspace.
+CREATE POLICY roles_member_select ON public.roles FOR SELECT TO authenticated
+  USING (EXISTS (
+    SELECT 1 FROM public.workspace_members wm
+    WHERE wm.user_id = (SELECT auth.uid())
+  ));
+
+CREATE POLICY role_permissions_member_select ON public.role_permissions FOR SELECT TO authenticated
+  USING (EXISTS (
+    SELECT 1 FROM public.workspace_members wm
+    WHERE wm.user_id = (SELECT auth.uid())
+  ));
 
 COMMIT;
