@@ -18,6 +18,10 @@
 -- search_path fica como esta: auth.uid() e auth.jwt() resolvem sem prefixo nas policies do
 -- Supabase, e mudar o search_path quebraria isso.
 
+-- Volta: docs/db/voltas/20261230120000_mfa_admin_obrigatorio.sql
+
+BEGIN;
+
 CREATE OR REPLACE FUNCTION public.is_workspace_admin(_user_id uuid)
  RETURNS boolean
  LANGUAGE plpgsql
@@ -86,3 +90,5 @@ BEGIN
       ), false);
 END;
 $function$;
+
+COMMIT;
