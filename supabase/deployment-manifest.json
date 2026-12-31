@@ -1,11 +1,7 @@
 {
   "schema_version": 1,
   "project_ref": "qdlnzopxrlsoljcrcmzv",
-  "legacy_unmanaged_functions": [
-    "bitrix24-api",
-    "bitrix24-oauth",
-    "bitrix24-webhook"
-  ],
+  "legacy_unmanaged_functions": [],
   "config": {
     "path": "supabase/config.toml",
     "sha256": "1eecdc85c41906b596b462880bbc6b9c4fa21053ec35bb637fb9a5884821b2cb"
@@ -3156,5 +3152,5 @@
       ]
     }
   ],
-  "manifest_sha256": "a606ed46e83cb3edb573fb3fbdc718529b446959af28484343096452fb8a893f"
+  "manifest_sha256": "339409f4c3fa509b8bc158bbb8a78143f5ba83df7a2f415be8a31035ce9684aa"
 }
