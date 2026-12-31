@@ -15,7 +15,7 @@
 | `agent-eval-runner` | `agent_eval_datasets`, `agent_eval_results`, `agent_eval_runs`, `agents`, `workspace_members` |
 | `agent-invoke` | `agent_traces`, `agents` |
 | `agent-workflow-runner` | `agent_workflow_runs`, `agent_workflows`, `agents`, `crm_companies`, `crm_contacts`, `crm_deals` |
-| `audio-transcribe` | — |
+| `audio-transcribe` | `usage_records` |
 | `automation-pipeline` | `automation_logs`, `automation_rules` |
 | `browser-agent-run` | `browser_sessions` |
 | `browser-session-cancel` | `browser_sessions` |
@@ -31,7 +31,7 @@
 | `cron-executor` | `cron_schedule_executions`, `cron_schedules` |
 | `datahub-mcp-server` | — |
 | `datahub-query` | `datahub_sync_state` |
-| `doc-ocr` | — |
+| `doc-ocr` | `usage_records` |
 | `doc-parse` | `audit_events`, `chunks`, `collections`, `document_ingestions`, `documents` |
 | `doc-rechunk` | `audit_events`, `chunks`, `documents`, `workspace_members` |
 | `dr-orchestrator` | `dr_drills`, `dr_snapshots` |
@@ -42,17 +42,17 @@
 | `geo-code` | — |
 | `global-search` | `agent_eval_datasets`, `agent_workflows`, `agents`, `automation_rules`, `documents`, `kb_articles`, `knowledge_bases` |
 | `graph-execute` | `agent_graphs`, `agents`, `graph_executions`, `workspace_members` |
-| `guardrails-engine` | `agents`, `guardrail_policies` |
+| `guardrails-engine` | `agents`, `audit_events`, `guardrail_policies` |
 | `guardrails-ml` | — |
 | `health-check` | `workspaces` |
 | `hf-autotrain` | `agent_traces`, `workspace_members` |
 | `ia-carteira` | — |
 | `image-analysis` | — |
-| `incident-orchestrator` | `agents`, `chaos_experiments`, `incident_playbooks` |
+| `incident-orchestrator` | `agents`, `alerts`, `chaos_experiments`, `incident_playbooks`, `oncall_schedule`, `oncall_schedule_emails`, `slack_channel_routes` |
 | `kb-analyze-gaps` | `kb_query_gaps`, `knowledge_bases`, `oracle_history`, `workspace_members` |
 | `kb-translate-article` | `kb_articles`, `kb_translations` |
-| `lgpd-manager` | `agent_eval_runs`, `agent_memories`, `consent_records`, `data_deletion_requests`, `security_events`, `sessions`, `traces`, `workspace_members`, `workspaces` |
-| `llm-gateway` | `agent_traces`, `agent_usage`, `agents`, `audit_events`, `budgets`, `model_pricing`, `session_traces`, `sessions`, `trace_events`, `usage_records`, `workspace_members` |
+| `lgpd-manager` | `consent_records`, `data_deletion_requests`, `security_events`, `workspace_members`, `workspaces` |
+| `llm-gateway` | `agent_memories`, `agent_traces`, `agent_usage`, `agents`, `audit_events`, `budgets`, `idempotency_keys`, `model_pricing`, `session_traces`, `sessions`, `trace_events`, `usage_records`, `workspace_members` |
 | `memory-manager` | `agent_memories` |
 | `memory-tools` | `agent_memories`, `workspace_members` |
 | `nlp-pipeline` | — |
@@ -61,7 +61,7 @@
 | `openclaw-proxy` | `openclaw_events` |
 | `openclaw-webhook` | `openclaw_events`, `openclaw_whatsapp_instances`, `openclaw_whatsapp_messages`, `webhook_events` |
 | `oracle-council` | — |
-| `oracle-research` | `oracle_history` |
+| `oracle-research` | `agents`, `oracle_history` |
 | `pg-net-smoke-test` | — |
 | `product-mockup` | — |
 | `queue-worker` | `queue_items`, `task_queues` |
@@ -88,7 +88,7 @@
 | `smolagent-runtime` | `agent_traces`, `workspace_members` |
 | `synthetic-runner` | `synthetic_checks`, `synthetic_results` |
 | `test-runner` | `agents`, `evaluation_runs`, `test_cases` |
-| `text-to-speech` | — |
+| `text-to-speech` | `usage_records` |
 | `validate-access` | `access_blocked_log`, `geo_allowed_countries`, `ip_whitelist` |
 | `visual-search` | `knowledge_bases` |
 | `voice-session` | `voice_sessions`, `workspaces` |
@@ -99,7 +99,7 @@
 | `whatsapp-router` | `openclaw_events`, `openclaw_whatsapp_instances`, `openclaw_whatsapp_messages` |
 | `whatsapp-webhook` | `agent_routing_config`, `openclaw_events`, `openclaw_whatsapp_instances`, `openclaw_whatsapp_messages`, `trace_events`, `whatsapp_webhook_events`, `workspace_secrets` |
 | `widget-proxy` | `agents` |
-| `workflow-engine-v2` | `workflow_runs`, `workflow_steps`, `workflows` |
+| `workflow-engine-v2` | `agents`, `crm_events`, `mcp_servers`, `queue_items`, `workflow_runs`, `workflow_steps`, `workflows` |
 
 ## Por tabela
 
@@ -108,17 +108,18 @@
 | `access_blocked_log` | `validate-access` |
 | `agent_eval_datasets` | `agent-eval-runner`, `global-search` |
 | `agent_eval_results` | `agent-eval-runner` |
-| `agent_eval_runs` | `agent-eval-runner`, `lgpd-manager` |
+| `agent_eval_runs` | `agent-eval-runner` |
 | `agent_graphs` | `graph-execute` |
-| `agent_memories` | `cerebro-brain`, `lgpd-manager`, `memory-manager`, `memory-tools` |
+| `agent_memories` | `cerebro-brain`, `llm-gateway`, `memory-manager`, `memory-tools` |
 | `agent_memories_v2` | `rag-embed-backfill`, `slack-rag-sync` |
 | `agent_routing_config` | `crm-event-dispatch`, `whatsapp-webhook` |
 | `agent_traces` | `agent-invoke`, `cerebro-brain`, `cerebro-query`, `hf-autotrain`, `llm-gateway`, `smolagent-runtime` |
 | `agent_usage` | `llm-gateway` |
 | `agent_workflow_runs` | `agent-workflow-runner` |
 | `agent_workflows` | `agent-workflow-runner`, `global-search` |
-| `agents` | `a2a-server`, `agent-eval-runner`, `agent-invoke`, `agent-workflow-runner`, `cerebro-brain`, `cerebro-query`, `eval-judge`, `global-search`, `graph-execute`, `guardrails-engine`, `incident-orchestrator`, `llm-gateway`, `test-runner`, `voice-synthesize`, `widget-proxy` |
-| `audit_events` | `doc-parse`, `doc-rechunk`, `llm-gateway`, `slack-agent-notify`, `slack-alert-dispatcher`, `slack-events-webhook`, `slack-verify-connection` |
+| `agents` | `a2a-server`, `agent-eval-runner`, `agent-invoke`, `agent-workflow-runner`, `cerebro-brain`, `cerebro-query`, `eval-judge`, `global-search`, `graph-execute`, `guardrails-engine`, `incident-orchestrator`, `llm-gateway`, `oracle-research`, `test-runner`, `voice-synthesize`, `widget-proxy`, `workflow-engine-v2` |
+| `alerts` | `incident-orchestrator` |
+| `audit_events` | `doc-parse`, `doc-rechunk`, `guardrails-engine`, `llm-gateway`, `slack-agent-notify`, `slack-alert-dispatcher`, `slack-events-webhook`, `slack-verify-connection` |
 | `automation_logs` | `automation-pipeline` |
 | `automation_rules` | `automation-pipeline`, `global-search` |
 | `browser_sessions` | `browser-agent-run`, `browser-session-cancel` |
@@ -136,7 +137,7 @@
 | `crm_companies` | `agent-workflow-runner`, `crm-cadence-runner`, `crm-enrich` |
 | `crm_contacts` | `agent-workflow-runner`, `crm-cadence-runner`, `crm-enrich`, `notification-sender` |
 | `crm_deals` | `agent-workflow-runner`, `crm-cadence-runner` |
-| `crm_events` | `crm-event-dispatch` |
+| `crm_events` | `crm-event-dispatch`, `workflow-engine-v2` |
 | `cron_schedule_executions` | `cron-executor` |
 | `cron_schedules` | `cron-executor` |
 | `data_deletion_requests` | `lgpd-manager` |
@@ -151,6 +152,7 @@
 | `geo_allowed_countries` | `validate-access` |
 | `graph_executions` | `graph-execute` |
 | `guardrail_policies` | `guardrails-engine` |
+| `idempotency_keys` | `llm-gateway` |
 | `incident_playbooks` | `incident-orchestrator` |
 | `ip_whitelist` | `validate-access` |
 | `kb_articles` | `global-search`, `kb-translate-article` |
@@ -159,27 +161,30 @@
 | `knowledge_bases` | `cerebro-brain`, `cerebro-query`, `global-search`, `kb-analyze-gaps`, `visual-search` |
 | `knowledge_entities` | `cerebro-brain` |
 | `knowledge_relations` | `cerebro-brain` |
+| `mcp_servers` | `workflow-engine-v2` |
 | `model_pricing` | `cost-calculator`, `llm-gateway` |
 | `notebook_notes` | `notebook-podcast-generate` |
 | `notebook_podcasts` | `notebook-podcast-generate` |
 | `notification_templates` | `notification-sender` |
 | `notifications` | `notification-sender` |
+| `oncall_schedule` | `incident-orchestrator` |
+| `oncall_schedule_emails` | `incident-orchestrator` |
 | `openclaw_events` | `openclaw-proxy`, `openclaw-webhook`, `whatsapp-router`, `whatsapp-webhook` |
 | `openclaw_whatsapp_instances` | `openclaw-webhook`, `whatsapp-router`, `whatsapp-webhook` |
 | `openclaw_whatsapp_messages` | `openclaw-webhook`, `whatsapp-router`, `whatsapp-webhook` |
 | `oracle_history` | `kb-analyze-gaps`, `oracle-research` |
-| `queue_items` | `queue-worker` |
+| `queue_items` | `queue-worker`, `workflow-engine-v2` |
 | `replay_forks` | `replay-fork-execute` |
 | `sbom_components` | `sbom-scanner` |
 | `sbom_snapshots` | `sbom-scanner` |
 | `security_events` | `lgpd-manager` |
 | `session_traces` | `llm-gateway` |
-| `sessions` | `lgpd-manager`, `llm-gateway` |
+| `sessions` | `llm-gateway` |
 | `skill_harvest_candidates` | `skill-harvester` |
 | `skill_harvest_runs` | `skill-harvester` |
 | `slack_agent_notifications` | `notification-sender`, `slack-agent-notify` |
 | `slack_bot_bindings` | `slack-events-webhook` |
-| `slack_channel_routes` | `crm-cadence-runner`, `notification-sender`, `slack-alert-dispatcher` |
+| `slack_channel_routes` | `crm-cadence-runner`, `incident-orchestrator`, `notification-sender`, `slack-alert-dispatcher` |
 | `slack_dispatch_dlq` | `slack-alert-dispatcher`, `slack-dlq-discard`, `slack-dlq-retry` |
 | `slack_rag_sources` | `slack-rag-sync` |
 | `slack_workspace_config` | `slack-events-webhook`, `slack-verify-connection` |
@@ -189,8 +194,7 @@
 | `test_cases` | `eval-judge`, `test-runner` |
 | `tool_integrations` | `cerebro-brain` |
 | `trace_events` | `crm-event-dispatch`, `llm-gateway`, `whatsapp-webhook` |
-| `traces` | `lgpd-manager` |
-| `usage_records` | `llm-gateway` |
+| `usage_records` | `audio-transcribe`, `doc-ocr`, `llm-gateway`, `text-to-speech` |
 | `voice_sessions` | `voice-session`, `voice-synthesize`, `voice-transcribe` |
 | `webhook_endpoints` | `webhook-receiver` |
 | `webhook_events` | `openclaw-webhook`, `webhook-receiver` |

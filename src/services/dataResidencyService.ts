@@ -93,15 +93,20 @@ export async function listarTenants(): Promise<TenantResidencia[]> {
   // nao escolhe o "ativo"; por isso nao passa pelo resolvedor unico.
   const { data: vinculos, error: erroVinculo } = await supabaseExternal
     .from('workspace_members')
-    .select('workspace_id');
+    .select('workspace_id')
+    .limit(5000);
   if (erroVinculo) throw erroVinculo;
 
   const ids = [...new Set((vinculos ?? []).map((v) => v.workspace_id).filter(Boolean))] as string[];
   if (ids.length === 0) return [];
 
   const [{ data: workspaces, error: erroWs }, { data: residencias, error: erroRes }] = await Promise.all([
-    supabaseExternal.from('workspaces').select('id, name').in('id', ids),
-    supabaseExternal.from('workspace_data_residency').select('workspace_id, primary_region, applied').in('workspace_id', ids),
+    supabaseExternal.from('workspaces').select('id, name').in('id', ids).limit(ids.length),
+    supabaseExternal
+        .from('workspace_data_residency')
+        .select('workspace_id, primary_region, applied')
+        .in('workspace_id', ids)
+        .limit(ids.length),
   ]);
   if (erroWs) throw erroWs;
   if (erroRes) throw erroRes;

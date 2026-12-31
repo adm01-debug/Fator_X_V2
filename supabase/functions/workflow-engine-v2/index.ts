@@ -73,7 +73,7 @@ type StepDeps = {
   authHeader: string;
   supabaseKey: string;
   workspaceId: string | null;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- (explicacao do campo na linha abaixo)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinamica (Supabase/HTTP).
   supabase: any;
   hfToken?: string | null;
 };
@@ -444,7 +444,8 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
       .single();
     if (wfErr || !workflow) return jsonResponse(req, { error: 'Workflow not found' }, 404);
 
-    const wfConfig = (workflow.config || {}) as Record<string, unknown>;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
+    const wfConfig = (workflow.config || {}) as Record<string, any>;
     // `crm_action` e `enqueue` gravam linhas com RLS por workspace; sem ele o
     // insert e rejeitado. Vem da propria definicao do workflow.
     const workspaceId = (workflow.workspace_id as string | null) ?? null;
