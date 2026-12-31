@@ -368,6 +368,46 @@ async function checkWorkspaceGuardrailPolicies(
   }
 }
 
+// ═══ Teto geral de gasto (onda 1 do PLANO-IA, tarefa #282) ═══
+/** Teto total em USD; a operacao decidiu US$ 5 para a onda 1 (env LLM_TETO_USD sobrescreve). */
+export function tetoEmUsd(): number {
+  const bruto = (typeof Deno !== 'undefined' ? Deno.env.get('LLM_TETO_USD') : undefined) ?? '';
+  const n = Number(bruto);
+  return Number.isFinite(n) && n > 0 ? n : 5;
+}
+
+/**
+ * Soma o custo ja gravado em `usage_records` e recusa a chamada quando o teto
+ * foi alcancado. Falha de leitura NAO libera: sem medicao nao se gasto.
+ */
+export async function tetoDeGasto(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
+  supabase: any,
+  teto: number = tetoEmUsd(),
+): Promise<{ allowed: boolean; reason?: string; gasto: number }> {
+  try {
+    const { data, error } = await supabase
+      .from('usage_records')
+      .select('cost_usd')
+      .not('cost_usd', 'is', null);
+    if (error) throw error;
+    const gasto = (data ?? []).reduce(
+      (soma: number, r: { cost_usd: number | string | null }) => soma + (Number(r.cost_usd) || 0),
+      0,
+    );
+    if (gasto >= teto) {
+      return { allowed: false, reason: `teto_gasto_excedido (US$ ${gasto.toFixed(4)} / US$ ${teto})`, gasto };
+    }
+    return { allowed: true, gasto };
+  } catch (err) {
+    return {
+      allowed: false,
+      reason: `teto_gasto_nao_medido: ${err instanceof Error ? err.message : String(err)}`,
+      gasto: NaN,
+    };
+  }
+}
+
 // ═══ Budget Check (legacy `budgets` + new `workspace_budgets` enforcement) ═══
 async function checkBudget(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
@@ -382,6 +422,11 @@ async function checkBudget(
   // aplicar". O workspace ja e resolvido server-side a partir do usuario autenticado
   // (`workspace_members`, no handler); se depois disso ainda nao houver, nega.
   if (!workspaceId) return { allowed: false, reason: 'workspace_required' };
+  // 0) Teto geral da operacao (onda 1 do PLANO-IA, tarefa #282 do Promo_Ecossistema):
+  //    nenhuma chamada de modelo passa de `LLM_TETO_USD` no total, mesmo sem teto
+  //    por workspace configurado. O teto e do sistema, nao de um escritorio.
+  const teto = await tetoDeGasto(supabase);
+  if (!teto.allowed) return { allowed: false, reason: teto.reason };
   // 1) New workspace_budgets enforcement (Sprint 31)
   try {
     const { data: bs } = await supabase.rpc('check_budget', { p_workspace_id: workspaceId });
