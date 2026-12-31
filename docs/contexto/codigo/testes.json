@@ -1414,12 +1414,12 @@
   {
    "arquivo": "src/test/cost-calculator-edge.test.ts",
    "tipo": "unit",
-   "linhas": 128,
+   "linhas": 146,
    "testa": [
     "src/lib/llmPricing.ts",
     "src/services/costCalculatorService.ts"
    ],
-   "casos": 4
+   "casos": 6
   },
   {
    "arquivo": "src/test/cost-calculator.test.ts",
@@ -2963,11 +2963,11 @@
   {
    "arquivo": "src/test/pricing-tabela-unica.test.ts",
    "tipo": "unit",
-   "linhas": 174,
+   "linhas": 183,
    "testa": [
     "src/lib/llm-price-table.generated.ts"
    ],
-   "casos": 12
+   "casos": 13
   },
   {
    "arquivo": "src/test/privacy-rights.test.ts",

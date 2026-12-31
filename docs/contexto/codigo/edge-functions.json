@@ -561,7 +561,7 @@
    "nome": "cost-calculator",
    "entrada": "supabase/functions/cost-calculator/index.ts",
    "arquivos": 1,
-   "linhas": 123,
+   "linhas": 131,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3adc4d778b` · branch `main` · 2026-12-31 16:37 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `86c44fe5d0` · branch `main` · 2026-12-31 22:25 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4115,7 +4115,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4634 testes em 480 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4637 testes em 480 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4327,6 +4327,7 @@ _nenhum item encontrado_
 | `src/test/busca-vetorial-real.test.tsx` | 7 | VectorSearchResults — busca de verdade, não maquete · não renderiza nada antes de alguém buscar · busca o termo digitado e mostra o resultado que o serviço devolveu · mostra estado vazio quando a busca não acha nada … |
 | `src/test/cobertura-embedding-sem-cron.test.ts` | 7 | EmbeddingCoverageCard — nenhuma promessa de agendamento · não afirma periodicidade do backfill · os rótulos descrevem estado, não processo em curso · o toast não promete  … |
 | `src/test/context-tiers-lotes.test.ts` | 7 | loadL1 / loadL2 — fatiamento do .in() · pede mais de 200 ids em lotes separados e devolve todos os itens · loadL1 lê os tiers das colunas do banco e não baixa o conteúdo · lista vazia ou com ids repetidos não gera requisição inútil … |
+| `src/test/cost-calculator-edge.test.ts` | 7 | cost-calculator — preço por modelo · usa o preço do padrão mais específico, só global ou do workspace · modelo fora do banco usa a tabela única, com ou sem provedor e com ponto na versão · modelo que ninguém conhece continua no preço de reserva … |
 | `src/test/draft-store-skills.test.ts` | 7 | draftStore — selectedSkillIds · persiste e recarrega os IDs selecionados · preserva a seleção existente quando o campo é omitido no upsert · sobrescreve com lista vazia quando explicitamente informado … |
 | `src/test/embedding-dimension-contract.test.ts` | 7 | contrato de dimensão de embeddings · o embedder declara 1536 como dimensão canônica · nenhum consumidor usa o nome de campo errado ( · os consumidores pedem exatamente a dimensão canônica … |
 | `src/test/frontmatter.test.ts` | 7 | frontmatter · returns empty state when no fence · parses scalars, booleans, numbers, null and inline lists · parses block lists … |
@@ -4342,6 +4343,7 @@ _nenhum item encontrado_
 | `src/test/normalize-fold.test.ts` | 7 | stripDiacritics · remove acentos comuns PT-BR · preserva caracteres sem diacríticos · lida com null/undefined … |
 | `src/test/notification-sender-escopo.test.ts` | 7 | notification-sender — escopo do envio · não envia %s para destino de fora do workspace (%s) · envia %s para destino do workspace (%s) e grava com dono · não usa modelo de outro workspace … |
 | `src/test/openclaw-compiler.test.ts` | 7 | compileAgentForOpenclaw · gera SOUL.md com system prompt e tom · lista guardrails ativos e ferramentas em AGENTS.md · cria um SKILL.md por ferramenta com filename normalizado … |
+| `src/test/pricing-tabela-unica.test.ts` | 7 | etapa 123 — uma unica tabela de preco nas edges · so  · o front nao tem a quarta tabela de preco (otel-genai) · a tabela gerada do front bate com a fonte unica (rode  … |
 | `src/test/query-error-state.test.tsx` | 7 | QueryErrorState · anuncia como alerta, não como status neutro · mostra a mensagem real do erro · usa o título padrão e aceita um título próprio … |
 | `src/test/rls-exigencia.test.ts` | 7 | rlsTestsRequired · exige quando CI está definido e nada foi dito explicitamente · não exige fora de CI · RLS_TESTS_REQUIRED vence CI nos dois sentidos … |
 | `src/test/segredo-workspace-servidor.test.ts` | 7 | segredo de integração do workspace (INT-001) · %s não pede mais a coluna removida · %s lê o valor pela função do servidor · nenhuma edge do repositório pede a coluna removida … |
@@ -4394,7 +4396,6 @@ _nenhum item encontrado_
 | `src/test/openclaw-runtime.test.tsx` | 6 | OpenclawDeployPage (Runtime OpenClaw) · renderiza o título Runtime OpenClaw · mostra saúde do runtime após carregar · lista agents retornados pelo service … |
 | `src/test/oracle-service.test.ts` | 6 | oracleService exports · module exports the documented public surface · oracleService types · exports exactly 3 functions … |
 | `src/test/platform-admins-semeio-owner.test.ts` | 6 | platform_admins — semeio · a tabela nasce sem policy, então o semeio tem de ser por migration · o semeio insere quem é owner de workspace · o usuário semeado existe em auth.users … |
-| `src/test/pricing-tabela-unica.test.ts` | 6 | etapa 123 — uma unica tabela de preco nas edges · so  · o front nao tem a quarta tabela de preco (otel-genai) · a tabela gerada do front bate com a fonte unica (rode  … |
 | `src/test/query-error-state-guard.test.ts` | 6 | toda tela com useQuery lê o estado de erro da consulta · a varredura encontra o universo esperado de componentes · não há tela lendo apenas os dados da consulta · a lista de órfãos continua existindo no código … |
 | `src/test/rag-embed-workspace-authz.test.ts` | 6 | rag-embed-backfill — escopo por workspace · existe a migration que cria as RPCs de pendência · as RPCs só devolvem linhas de quem é membro do workspace · a edge recusa workspace_id que não é o do chamador … |
 | `src/test/real-time-cost-stream.test.tsx` | 6 | RealTimeCostStream · renders header, totals and waiting state on mount · starts with CONECTANDO badge before subscribe callback fires · pause button toggles label between Pausar and Retomar … |
@@ -4418,7 +4419,6 @@ _nenhum item encontrado_
 | `src/test/workflow-canvas-salvar-etapas.test.ts` | 6 | saveCanvas — etapas do workflow · insert que falha preserva as etapas antigas · sucesso troca as etapas, gravadas com workspace e usuário · canvas vazio apaga as etapas antigas … |
 | `src/test/workflows-listagem-consolidada.test.ts` | 6 | listWorkflows · pagina a listagem e pede passos só dos workflows da página · listWorkflowSummaries · conta passos pelo banco, sem baixar uma linha por passo … |
 | `src/test/workspace-selecao.test.ts` | 6 | escolha do workspace ativo · ordena por nome, entao o padrao nao varia entre consultas · sem escolha salva, usa o primeiro da ordem estavel · respeita o workspace escolhido pelo usuario … |
-| `src/test/workspace-sem-filtro-usuario.test.ts` | 6 | serviços — ninguém mais resolve workspace por conta própria · ${caminho} não consulta workspace_members direto · o resolvedor usado é o canônico, do arquivo que 17 outros consomem · sem workspace, a escrita falha em vez de gravar nulo … |
 | … +180 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)

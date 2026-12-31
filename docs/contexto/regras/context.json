@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "3adc4d778b673337e7ed7b243c24baee6bdee5b5",
+  "sha": "86c44fe5d0076c3d4288ba00611a0866dc1520c9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-31 16:37 UTC",
+  "generated_at": "2026-12-31 22:25 UTC",
   "files_total": 2641,
   "code_files": 2324,
-  "code_lines": 451313
+  "code_lines": 451477
  },
  "version": "1.3.2",
- "facts_hash": "d2dde1cdf9185839",
+ "facts_hash": "ec3250369301d17d",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -71098,7 +71098,7 @@
   {
    "module": "src/config",
    "files": 11,
-   "lines": 2070,
+   "lines": 2190,
    "tables": [],
    "exports": [
     "auto-facts.ts: AutoFactFromConfig, AutoFactCalculated, AUTO_FACTS_FROM_CONFIG, AUTO_FACTS_CALCULATED, KNOWLEDGE_DOMAINS, KnowledgeDomain",
@@ -72157,7 +72157,7 @@
   {
    "module": "src/test",
    "files": 449,
-   "lines": 53564,
+   "lines": 53591,
    "tables": [
     "chunks",
     "documents",
@@ -72356,7 +72356,7 @@
   {
    "module": "supabase/functions",
    "files": 163,
-   "lines": 44748,
+   "lines": 44765,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -122170,6 +122170,14 @@
    },
    {
     "file": "src/test/cost-calculator-edge.test.ts",
+    "name": "modelo fora do banco usa a tabela única, com ou sem provedor e com ponto na versão"
+   },
+   {
+    "file": "src/test/cost-calculator-edge.test.ts",
+    "name": "modelo que ninguém conhece continua no preço de reserva"
+   },
+   {
+    "file": "src/test/cost-calculator-edge.test.ts",
     "name": "falha de leitura do preço vira erro, não custo inventado"
    },
    {
@@ -128503,6 +128511,10 @@
    {
     "file": "src/test/pricing-tabela-unica.test.ts",
     "name": "a tabela unica cobre os modelos que os chamadores usam"
+   },
+   {
+    "file": "src/test/pricing-tabela-unica.test.ts",
+    "name": "Claude 4.5/4.6 usam o preco proprio, nao o da geracao anterior"
    },
    {
     "file": "src/test/pricing-tabela-unica.test.ts",
@@ -186511,7 +186523,7 @@
   },
   "src/config/huggingface-models.ts": {
    "path": "src/config/huggingface-models.ts",
-   "lines": 32,
+   "lines": 152,
    "exports": [
     "interface HFModel",
     "const HF_MODELS_2026",
@@ -211862,7 +211874,7 @@
   },
   "src/test/cost-calculator-edge.test.ts": {
    "path": "src/test/cost-calculator-edge.test.ts",
-   "lines": 128,
+   "lines": 146,
    "is_test": true,
    "params": [
     {
@@ -211878,6 +211890,8 @@
    "tests": [
     "cost-calculator — preço por modelo",
     "usa o preço do padrão mais específico, só global ou do workspace",
+    "modelo fora do banco usa a tabela única, com ou sem provedor e com ponto na versão",
+    "modelo que ninguém conhece continua no preço de reserva",
     "falha de leitura do preço vira erro, não custo inventado",
     "edge e front convertem BRL pela mesma cotação",
     "o uso do agente é gravado em USD, a única coluna de custo da tabela"
@@ -215258,7 +215272,7 @@
   },
   "src/test/pricing-tabela-unica.test.ts": {
    "path": "src/test/pricing-tabela-unica.test.ts",
-   "lines": 174,
+   "lines": 183,
    "is_test": true,
    "params": [
     {
@@ -215275,6 +215289,7 @@
     "o front nao tem a quarta tabela de preco (otel-genai)",
     "a tabela gerada do front bate com a fonte unica (rode ",
     "a tabela unica cobre os modelos que os chamadores usam",
+    "Claude 4.5/4.6 usam o preco proprio, nao o da geracao anterior",
     "o seletor de modelo do agente mostra o preco da fonte unica, nunca um numero proprio"
    ]
   },
@@ -219476,7 +219491,7 @@
   },
   "supabase/functions/_shared/ai-provider.ts": {
    "path": "supabase/functions/_shared/ai-provider.ts",
-   "lines": 214,
+   "lines": 223,
    "exports": [
     "const AI_CHAT_COMPLETIONS_URL",
     "const AI_API_KEY_ENV",
@@ -222602,7 +222617,7 @@
   },
   "supabase/functions/cost-calculator/index.ts": {
    "path": "supabase/functions/cost-calculator/index.ts",
-   "lines": 123,
+   "lines": 131,
    "tables": [
     {
      "table": "model_pricing",
@@ -232311,10 +232326,27 @@
   }
  },
  "git": {
-  "sha": "3adc4d778b673337e7ed7b243c24baee6bdee5b5",
+  "sha": "86c44fe5d0076c3d4288ba00611a0866dc1520c9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "86c44fe",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(ia): custo dos modelos segue o preço oficial, inclusive na calculadora (#778)",
+    "files": [
+     "src/components/agent-builder/modules/BrainModule.tsx",
+     "src/config/huggingface-models.ts",
+     "src/lib/llm-price-table.generated.ts",
+     "src/services/modelRouterService.ts",
+     "src/test/cost-calculator-edge.test.ts",
+     "src/test/pricing-tabela-unica.test.ts",
+     "supabase/deployment-manifest.json",
+     "supabase/functions/_shared/ai-provider.ts",
+     "supabase/functions/cost-calculator/index.ts"
+    ]
+   },
    {
     "sha": "3adc4d7",
     "date": "2026-12-31",
@@ -232874,107 +232906,6 @@
      "supabase/migrations/20261226160600_webhook_events_sem_endpoint.sql",
      "supabase/migrations/20261226160700_estatistica_de_experimento_para_membro.sql"
     ]
-   },
-   {
-    "sha": "998a532",
-    "date": "2026-12-27",
-    "author": "adm01-debug",
-    "subject": "feat(edge): contrato 422 unico e versionado nas 89 edges, mais auditoria completa do repositorio (#658)",
-    "files": [
-     ".github/workflows/ci.yml",
-     "docs/auditoria-front-2026-12/00-RELATORIO.md",
-     "docs/auditoria-front-2026-12/01-PAGINAS-RESTANTES.md",
-     "docs/auditoria-front-2026-12/02-SEGUNDA-LEVA.md",
-     "docs/auditoria-front-2026-12/03-ULTIMAS-87-PAGINAS.md",
-     "docs/auditoria-front-2026-12/04-CAMADA-DE-DADOS.md",
-     "docs/auditoria-front-2026-12/05-COMPONENTES.md",
-     "docs/auditoria-front-2026-12/06-EDGE-FUNCTIONS.md",
-     "docs/auditoria-front-2026-12/07-MIGRATIONS.md",
-     "docs/auditoria-front-2026-12/08-SCRIPTS.md",
-     "docs/auditoria-front-2026-12/09-TESTES.md",
-     "graphify-out/GRAPH_REPORT.md",
-     "graphify-out/manifest.json",
-     "scripts/automation.config.json",
-     "scripts/ci/check-edge-validation-baseline.json",
-     "scripts/ci/check-edge-validation.mjs",
-     "scripts/ci/check-edge-validation.unit.mjs",
-     "src/components/orchestration/GraphCanvas.tsx",
-     "src/components/workflows/WorkflowCanvas.tsx",
-     "src/components/workflows/WorkflowCanvasTab.tsx",
-     "src/pages/AgentOrchestrationPage.tsx",
-     "src/services/workflowsService.ts",
-     "src/test/edge-datahub-body-schema.test.ts",
-     "src/test/edge-datahub-resumo-singu.test.ts",
-     "src/test/edge-error-response-args.test.ts",
-     "src/test/orquestracao-arrasto-grava-no-fim.test.tsx",
-     "src/test/workflow-canvas-arestas.test.tsx",
-     "src/test/workflow-tracer.test.ts",
-     "supabase/deployment-manifest.json",
-     "supabase/functions/_shared/contract-schemas_test.ts",
-     "supabase/functions/_shared/contracts.ts",
-     "supabase/functions/_shared/cors.ts",
-     "supabase/functions/_shared/edge-contract_test.ts",
-     "supabase/functions/_shared/mod.ts",
-     "supabase/functions/_shared/promo-tarefas/eventos.ts",
-     "supabase/functions/_shared/validation.ts",
-     "supabase/functions/a2a-server/index.ts",
-     "supabase/functions/agent-conversational-builder/index.ts",
-     "supabase/functions/agent-eval-runner/index.ts",
-     "supabase/functions/agent-invoke/index.ts",
-     "supabase/functions/automation-pipeline/index.ts",
-     "supabase/functions/browser-agent-run/index.ts",
-     "supabase/functions/browser-session-cancel/index.ts",
-     "supabase/functions/cerebro-query/index.ts",
-     "supabase/functions/code-interpreter-execute/index.ts",
-     "supabase/functions/computer-use-execute/index.ts",
-     "supabase/functions/crm-event-dispatch/index.ts",
-     "supabase/functions/cron-executor/index.ts",
-     "supabase/functions/datahub-mcp-server/index.ts",
-     "supabase/functions/datahub-query/index.ts",
-     "supabase/functions/dr-orchestrator/index.ts",
-     "supabase/functions/eval-judge/index.ts",
-     "supabase/functions/geo-code/index.ts",
-     "supabase/functions/global-search/index.ts",
-     "supabase/functions/graph-execute/index.ts",
-     "supabase/functions/hf-autotrain/index.ts",
-     "supabase/functions/incident-orchestrator/index.ts",
-     "supabase/functions/kb-analyze-gaps/index.ts",
-     "supabase/functions/kb-translate-article/index.ts",
-     "supabase/functions/memory-tools/index.ts",
-     "supabase/functions/notebook-podcast-generate/index.ts",
-     "supabase/functions/notification-sender/index.ts",
-     "supabase/functions/openclaw-proxy/index.ts",
-     "supabase/functions/openclaw-webhook/index.ts",
-     "supabase/functions/oracle-council/index.ts",
-     "supabase/functions/pg-net-smoke-test/index.ts",
-     "supabase/functions/product-mockup/index.ts",
-     "supabase/functions/queue-worker/index.ts",
-     "supabase/functions/quick-agent-test/index.ts",
-     "supabase/functions/rag-embed-backfill/index.ts",
-     "supabase/functions/rag-ingest/index.ts",
-     "supabase/functions/replay-fork-execute/index.ts",
-     "supabase/functions/sbom-scanner/index.ts",
-     "supabase/functions/semantic-search/index.ts",
-     "supabase/functions/skill-classify-llm/index.ts",
-     "supabase/functions/skill-describe-llm/index.ts",
-     "supabase/functions/slack-agent-notify/index.ts",
-     "supabase/functions/slack-alert-dispatcher/index.ts",
-     "supabase/functions/slack-dlq-discard/index.ts",
-     "supabase/functions/slack-events-webhook/index.ts",
-     "supabase/functions/slack-rag-sync/index.ts",
-     "supabase/functions/slack-verify-connection/index.ts",
-     "supabase/functions/smolagent-runtime/index.ts",
-     "supabase/functions/synthetic-runner/index.ts",
-     "supabase/functions/validate-access/index.ts",
-     "supabase/functions/visual-search/index.ts",
-     "supabase/functions/voice-session/index.ts",
-     "supabase/functions/voice-synthesize/index.ts",
-     "supabase/functions/voice-transcribe/index.ts",
-     "supabase/functions/whatsapp-outbound/index.ts",
-     "supabase/functions/whatsapp-router/index.ts",
-     "supabase/functions/widget-proxy/index.ts",
-     "supabase/functions/workflow-engine-v2/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -232988,22 +232919,6 @@
    ],
    [
     "supabase/functions/_shared/edge-contract_test.ts",
-    4
-   ],
-   [
-    ".github/workflows/ci.yml",
-    3
-   ],
-   [
-    "scripts/automation.config.json",
-    3
-   ],
-   [
-    "graphify-out/GRAPH_REPORT.md",
-    3
-   ],
-   [
-    "graphify-out/manifest.json",
     3
    ],
    [
@@ -233015,23 +232930,39 @@
     3
    ],
    [
-    "supabase/functions/_shared/contracts.ts",
-    3
+    "src/lib/llm-price-table.generated.ts",
+    2
    ],
    [
-    "supabase/functions/notebook-podcast-generate/index.ts",
-    3
+    "src/test/cost-calculator-edge.test.ts",
+    2
    ],
    [
-    "supabase/functions/semantic-search/index.ts",
-    3
+    "supabase/functions/_shared/ai-provider.ts",
+    2
    ],
    [
-    "supabase/functions/agent-invoke/index.ts",
-    3
+    "supabase/functions/cost-calculator/index.ts",
+    2
    ],
    [
     "package.json",
+    2
+   ],
+   [
+    ".github/workflows/ci.yml",
+    2
+   ],
+   [
+    "scripts/automation.config.json",
+    2
+   ],
+   [
+    "graphify-out/GRAPH_REPORT.md",
+    2
+   ],
+   [
+    "graphify-out/manifest.json",
     2
    ],
    [
@@ -233043,7 +232974,7 @@
     2
    ],
    [
-    "supabase/functions/_shared/contract-schemas_test.ts",
+    "supabase/functions/_shared/contracts.ts",
     2
    ],
    [

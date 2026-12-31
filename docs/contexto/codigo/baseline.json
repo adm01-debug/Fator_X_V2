@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3adc4d778b673337e7ed7b243c24baee6bdee5b5",
+  "commit": "86c44fe5d0076c3d4288ba00611a0866dc1520c9",
   "branch": "main",
-  "data_commit": "2026-12-31T16:36:55Z",
+  "data_commit": "2026-12-31T19:14:04-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "86c44fe",
+    "data": "2026-12-31",
+    "assunto": "fix(ia): custo dos modelos segue o preço oficial, inclusive na calculadora (#778)"
+   },
    {
     "sha": "3adc4d7",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "bcdbf25",
     "data": "2026-12-28",
     "assunto": "fix(db): ajuste de funções internas de acesso [banco] (#690)"
-   },
-   {
-    "sha": "004d856",
-    "data": "2026-12-28",
-    "assunto": "chore: inventario do estado real [auto] (#698)"
    }
   ],
-  "arquivos_mudados_7d": 677,
+  "arquivos_mudados_7d": 674,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 52
+    "mudancas": 53
    },
    {
     "pasta": "src/components/super-cerebro",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "src/components/agent-builder",
-    "mudancas": 34
+    "mudancas": 35
    },
    {
     "pasta": "src/components/shared",
@@ -192,14 +192,14 @@
     "mudancas": 16
    },
    {
-    "pasta": "docs/migration/MATRIZ_EDGE_TABELA.md",
+    "pasta": "package.json",
     "mudancas": 15
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 68
+    "mudancas": 69
    },
    {
     "arquivo": "package-lock.json",
@@ -218,11 +218,11 @@
     "mudancas": 17
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 16
+    "arquivo": ".github/workflows/ci.yml",
+    "mudancas": 15
    },
    {
-    "arquivo": ".github/workflows/ci.yml",
+    "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 15
    },
    {
@@ -274,6 +274,10 @@
     "mudancas": 8
    },
    {
+    "arquivo": "supabase/functions/cost-calculator/index.ts",
+    "mudancas": 8
+   },
+   {
     "arquivo": "supabase/functions/graph-execute/index.ts",
     "mudancas": 8
    },
@@ -292,10 +296,6 @@
    {
     "arquivo": "supabase/functions/workflow-engine-v2/index.ts",
     "mudancas": 8
-   },
-   {
-    "arquivo": ".env.example",
-    "mudancas": 7
    }
   ],
   "autores_30d": [
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 2632,
   "arquivos_codigo": 1857,
-  "linhas_codigo": 395253,
+  "linhas_codigo": 395417,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -544,7 +544,7 @@
   },
   "src/config": {
    "arquivos": 11,
-   "linhas": 2070
+   "linhas": 2190
   },
   "src/contexts": {
    "arquivos": 1,
@@ -592,7 +592,7 @@
   },
   "src/test": {
    "arquivos": 449,
-   "linhas": 53564
+   "linhas": 53591
   },
   "src/tests": {
    "arquivos": 2,
@@ -604,7 +604,7 @@
   },
   "supabase/functions": {
    "arquivos": 163,
-   "linhas": 44748
+   "linhas": 44765
   },
   "tailwind.config.ts": {
    "arquivos": 1,
