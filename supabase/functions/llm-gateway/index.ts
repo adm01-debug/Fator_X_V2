@@ -11,6 +11,7 @@ import {
   type LLMResult,
   type ProviderOption,
 } from './providers.ts';
+import { toolPayload, toolPayloadAnthropic } from './utils.ts';
 import {
   getCorsHeaders,
   handleCorsPreflight,
@@ -940,8 +941,18 @@ serveComTelemetria('llm-gateway', async (req) => {
     }
     if (!body) return errorResponse(req, 'Invalid request body', 400);
 
-    const { model, messages, temperature, max_tokens, stream, workspace_id, agent_id, session_id } =
-      body;
+    const {
+      model,
+      messages,
+      temperature,
+      max_tokens,
+      stream,
+      workspace_id,
+      agent_id,
+      session_id,
+      tools,
+      tool_choice,
+    } = body;
     rootSpan.setAttribute('gen_ai.request.model', model);
     rootSpan.setAttribute('gen_ai.system', 'llm-gateway');
     if (agent_id) rootSpan.setAttribute('agent.id', agent_id);
@@ -1421,6 +1432,7 @@ serveComTelemetria('llm-gateway', async (req) => {
                 temperature,
                 max_tokens,
                 stream: true,
+                ...toolPayload({ tools, tool_choice }),
               };
               if (opt.provider === 'deepseek')
                 Object.assign(streamBody, AI_CHAT_DEFAULTS, {
@@ -1441,6 +1453,7 @@ serveComTelemetria('llm-gateway', async (req) => {
                     max_tokens,
                     temperature,
                     stream: true,
+                    ...toolPayloadAnthropic({ tools, tool_choice }),
                   })
                 : JSON.stringify(streamBody);
               // Timeout for streaming connection (90s)
@@ -1651,6 +1664,7 @@ serveComTelemetria('llm-gateway', async (req) => {
       messages: safeMessages,
       temperature: temperature ?? 0.7,
       max_tokens: max_tokens ?? 4000,
+      ...(tools && tools.length > 0 ? { tools, tool_choice } : {}),
     };
     const {
       result,
@@ -1958,6 +1972,7 @@ serveComTelemetria('llm-gateway', async (req) => {
         latency_ms: totalMs,
         latency_breakdown: latencyBreakdown,
         finish_reason: result.finish_reason,
+        tool_calls: result.tool_calls,
         pii_detected: pii.detected.length > 0 ? pii.detected : undefined,
         segredos_barrados: acharSegredos(safeMessages),
         injection_risk: injection.detected
