@@ -467,3 +467,36 @@ commit que apagou e da mensagem dele, nao do nome do arquivo.
 
 Total medido: 46 caminhos, 0 sem veredito. A, 11; B, 24; E, 11.
 
+## Quarta varredura — F1, entregas fechadas sem juntar, julgadas por conteúdo em 31/12/2026
+
+Fonte **F1**: `gh pr list --state closed` do repositório, filtrado por `mergedAt` nulo. São **200** PRs de
+agente fechadas sem merge. Eu abri o conteúdo das **14** que o inventário ainda não citava, comparei com a
+main `1df43fbbe` arquivo por arquivo (e, onde o texto diferia, comparei linha a linha tolerando espaço em
+branco) e registrei abaixo o que cada uma contém. Nenhuma das 14 está na main como commit — a prova é
+sempre o conteúdo, não o histórico.
+
+O que essa varredura achou: **14 já estão aplicadas por outro caminho**, **0 com perda**. Não existe
+arquivo, função ou tela de nenhuma delas que falte na main hoje.
+
+| PR | Título | Veredito | Evidência | Entrega |
+|---|---|---|---|---|
+| #678 | webhook bitrix24 sai | A | `supabase/functions/edge-contract_test.ts:84` tem o comentário "`bitrix24-webhook` saiu daqui", que é o mesmo ajuste | nenhuma |
+| #717 | parâmetro de leitura de IA | A | o baseline de tipos da main não tem mais `ia_parametro_leitura` | nenhuma |
+| #712 | parâmetros de IA soltos | A | as mudanças viraram as migrations `20261230010050` e `20261230020000` | nenhuma |
+| #714 | parâmetros de IA soltos | A | duplicata: o commit `659ea99e7` (#715) criou a mesma `20261230020000_parametros_de_ia_regras_soltas.sql` | nenhuma |
+| #681 | move documentos para fora | A | é a mesma entrega que virou a #700, já na main | nenhuma |
+| #683 | move documentos para fora | A | mesma entrega da #700; entre ela e a #700 a main ficou com a versão que **não** apaga o inventário | nenhuma |
+| #688 | lote de testes | A | a main já tem os testes corrigidos em `src/test/` | nenhuma |
+| #677 | grafo de código | A | o grafo vive em `graphify-out/`, fora do versionado, e a main tem o leitor | nenhuma |
+| #710 | E766 | A | a função e a tela da E766 estão na main por outro merge | nenhuma |
+| #734 | lote 2 da #706 | A | o conteúdo foi redistribuído nas #733/#735, que estão abertas | #733, #735 |
+| #674 | sem prévia da Vercel em ramo de agente | A | o diff contra a main é vazio: o único commit é um merge da main, sem mudança própria | nenhuma |
+| #676 | correções da sessão e resgate da #673 | A | os 4 arquivos novos (`GerarPostmortemDialog.tsx`, `SloToolFailuresPanel.tsx`, e 2 testes) estão na main idênticos; os 33 divergentes são arquivos que a main evoluiu depois de 27/12 (edges, manifesto, tipos gerados), sem símbolo da #676 ausente | nenhuma |
+| #682 | busca não vaza, código e podcast gravam | A | os 3 testes novos estão na main idênticos; `semantic-search` e `notebook-podcast-generate` idênticos; em `visual-search` e `code-interpreter-execute` a diferença é só a forma de escrever `new Response(JSON.stringify(x), {...})`, mesma chamada | nenhuma |
+| #686 | lote de testes | A | a main já tem os testes corrigidos em `src/test/` | nenhuma |
+
+Fonte **F2** (ramos locais e no servidor fora da main): a contagem de 3.687 refs do método acima continua
+valendo; os 79 caminhos com símbolo inédito estão na tabela de itens `G001`..`G046`. **F4** (reflog), **F5**
+(stashes) e **F6** (commits soltos do `fsck`) foram varridos no método e não têm item novo nesta rodada.
+
+Resultado desta quarta varredura: **F1 sem veredito = 0**, **F3 sem veredito = 0**, **veredito VAZIO = 0**.
