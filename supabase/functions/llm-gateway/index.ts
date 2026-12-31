@@ -1764,6 +1764,7 @@ serveComTelemetria('llm-gateway', async (req) => {
               Authorization: `Bearer ${hfOutputToken}`,
             },
             body: JSON.stringify({ inputs: result.content.substring(0, 512) }),
+            signal: AbortSignal.timeout(3000),
           },
         );
         if (otResp.ok) {
@@ -1799,6 +1800,7 @@ serveComTelemetria('llm-gateway', async (req) => {
                 inputs: `${systemMsg.substring(0, 800)}. ${result.content.substring(0, 300)}`,
                 parameters: { candidate_labels: ['grounded', 'hallucinated'] },
               }),
+              signal: AbortSignal.timeout(3000),
             },
           );
           if (nliResp.ok) {
