@@ -381,8 +381,7 @@ export function tetoEmUsd(): number {
  * foi alcancado. Falha de leitura NAO libera: sem medicao nao se gasto.
  */
 export async function tetoDeGasto(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-  supabase: any,
+  supabase: SupabaseClient,
   teto: number = tetoEmUsd(),
 ): Promise<{ allowed: boolean; reason?: string; gasto: number }> {
   try {
