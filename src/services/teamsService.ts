@@ -67,6 +67,39 @@ async function listMemberEmails(workspaceId: string): Promise<Map<string, string
  * `get_workspace_members_full` é anterior à tabela isolada e lê a coluna
  * revogada, então não serve como fonte de e-mail.
  */
+/**
+ * E099: o administrador do espaco enxerga se cada pessoa tem o segundo fator e
+ * pode apagar a inscricao quando o aparelho se perde. A autoridade e do banco
+ * (`is_workspace_admin`); quem nao administra recebe lista vazia em vez de erro.
+ */
+export interface MembroDoisFatores {
+  user_id: string;
+  email: string | null;
+  role: string | null;
+  enabled: boolean;
+  last_verified_at: string | null;
+  configured_at: string | null;
+}
+
+export async function listTwoFactorStatus(
+  workspaceId: string,
+): Promise<Map<string, MembroDoisFatores>> {
+  const { data, error } = await supabase.rpc('get_workspace_2fa_status', {
+    _workspace_id: workspaceId,
+  });
+  if (error) return new Map();
+  const linhas = (Array.isArray(data) ? data : []) as MembroDoisFatores[];
+  return new Map(linhas.map((linha) => [linha.user_id, linha]));
+}
+
+export async function resetMemberTwoFactor(workspaceId: string, userId: string): Promise<void> {
+  const { error } = await supabase.rpc('reset_user_2fa', {
+    _workspace_id: workspaceId,
+    _user_id: userId,
+  });
+  if (error) throw error;
+}
+
 export async function listMembersForTeam(workspaceId: string): Promise<WorkspaceMemberRow[]> {
   const members = await listMembers(workspaceId);
   const emails = await listMemberEmails(workspaceId);
