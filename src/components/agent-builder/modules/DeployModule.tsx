@@ -9,7 +9,6 @@ import {
   Mail,
   Hash,
   Send,
-  Radio,
   Sparkles,
   Activity,
   Map as MapIcon,
@@ -24,6 +23,14 @@ import {
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { toast } from 'sonner';
 
 import { getWorkspaceId } from '@/lib/agentService';
@@ -54,7 +61,6 @@ const CHANNEL_META: Record<DeployChannel, { icon: React.ReactNode; label: string
   web_chat: { icon: <MessageSquare className="h-4 w-4" />, label: 'Web Chat' },
   slack: { icon: <Hash className="h-4 w-4" />, label: 'Slack' },
   email: { icon: <Mail className="h-4 w-4" />, label: 'Email' },
-  bitrix24: { icon: <Radio className="h-4 w-4" />, label: 'Bitrix24' },
   telegram: { icon: <Send className="h-4 w-4" />, label: 'Telegram' },
   discord: { icon: <Hash className="h-4 w-4" />, label: 'Discord' },
   huggingface_space: { icon: <Sparkles className="h-4 w-4" />, label: 'HF Space' },
@@ -105,13 +111,6 @@ const DEFAULT_CHANNELS: DeployChannelConfig[] = [
     status: 'inactive',
   },
   {
-    id: 'ch-bitrix',
-    channel: 'bitrix24',
-    enabled: false,
-    config: { webhook_url: '' },
-    status: 'inactive',
-  },
-  {
     id: 'ch-hfspace',
     channel: 'huggingface_space',
     enabled: false,
@@ -145,11 +144,20 @@ export function DeployModule() {
   const agent = useAgentBuilderStore((s) => s.agent);
   const updateAgent = useAgentBuilderStore((s) => s.updateAgent);
   const [publishing, setPublishing] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   const channels = agent.deploy_channels.length > 0 ? agent.deploy_channels : DEFAULT_CHANNELS;
   const kpis = agent.monitoring_kpis.length > 0 ? agent.monitoring_kpis : DEFAULT_KPIS;
 
   const readiness = useMemo(() => computeReadiness(agent), [agent]);
+  // O manifesto é o que realmente vai para o OpenClaw; a prévia é o próprio.
+  const manifesto = useMemo(() => {
+    try {
+      return compileAgentForOpenclaw(agent);
+    } catch (e) {
+      return { error: (e as Error).message } as unknown as ReturnType<typeof compileAgentForOpenclaw>;
+    }
+  }, [agent]);
   const notProductionReady = readiness.total < PRODUCTION_READY_THRESHOLD;
 
   const handlePublishToOpenclaw = async () => {
@@ -280,16 +288,20 @@ export function DeployModule() {
             <div className="space-y-4">
               <div className="flex items-center justify-between text-meta">
                 <span className="text-muted-foreground">API Latency</span>
-                <span className="font-bold text-nexus-emerald">124ms (Healthy)</span>
+                <span className="font-bold text-muted-foreground">não medida</span>
               </div>
               <div className="flex items-center justify-between text-meta">
                 <span className="text-muted-foreground">Auto-scaling Group</span>
-                <span className="font-bold text-nexus-blue">2 nodes active</span>
+                <span className="font-bold text-muted-foreground">não medido</span>
               </div>
               <div className="flex items-center justify-between text-meta">
                 <span className="text-muted-foreground">Database Pool</span>
-                <span className="font-bold text-nexus-amber">85% Capacity</span>
+                <span className="font-bold text-muted-foreground">não medido</span>
               </div>
+              <p className="text-meta text-muted-foreground leading-relaxed">
+                Latência, número de nós e ocupação do pool não são coletados em nenhum lugar do
+                sistema. Mostrar valor aqui seria invenção.
+              </p>
               <div className="pt-2">
                 <div className="flex items-center gap-2 mb-1">
                   <MapIcon className="h-3 w-3 text-muted-foreground" />
@@ -297,15 +309,9 @@ export function DeployModule() {
                     Multi-Region Edge
                   </span>
                 </div>
-                <div className="flex gap-1">
-                  <div className="h-1.5 w-1.5 rounded-full bg-nexus-emerald" title="US-East" />
-                  <div className="h-1.5 w-1.5 rounded-full bg-nexus-emerald" title="EU-West" />
-                  <div className="h-1.5 w-1.5 rounded-full bg-nexus-emerald" title="SA-East" />
-                  <div
-                    className="h-1.5 w-1.5 rounded-full bg-muted animate-pulse"
-                    title="AP-South"
-                  />
-                </div>
+                <p className="text-meta text-muted-foreground leading-relaxed">
+                  A topologia de borda é definida pela plataforma de execução, não pelo agente.
+                </p>
               </div>
             </div>
           </div>
@@ -655,13 +661,47 @@ export function DeployModule() {
                 <Cloud className="h-4 w-4" />
                 {publishing ? 'Publicando no OpenClaw…' : 'Publicar no OpenClaw'}
               </Button>
-              <div className="flex items-center gap-1.5 text-[9px] font-bold text-muted-foreground uppercase tracking-tighter">
-                <Activity className="h-3 w-3" /> Transição segura com rollback automático
-              </div>
+              <p className="text-meta text-muted-foreground leading-snug">
+                Publicar envia o manifesto compilado ao OpenClaw. Desfazer = publicar de novo a
+                versão anterior (ver Histórico de versões).
+              </p>
             </div>
           </div>
         </div>
       </section>
+
+      <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Manifesto que será publicado no OpenClaw</DialogTitle>
+            <DialogDescription>
+              É exatamente este conteúdo que a publicação envia; nada é gerado no momento do envio.
+            </DialogDescription>
+          </DialogHeader>
+          <pre className="max-h-[55vh] overflow-auto rounded-lg border border-border/60 bg-muted/30 p-3 text-meta leading-relaxed">
+            {JSON.stringify(manifesto, null, 2)}
+          </pre>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setPreviewOpen(false)}>
+              Fechar
+            </Button>
+            <Button
+              onClick={() => {
+                setPreviewOpen(false);
+                void handlePublishToOpenclaw();
+              }}
+              disabled={notProductionReady || publishing}
+              title={
+                notProductionReady
+                  ? `Score de prontidão ${readiness.total}/100 — mínimo ${PRODUCTION_READY_THRESHOLD} para publicar`
+                  : undefined
+              }
+            >
+              <Cloud className="mr-2 h-4 w-4" /> Publicar no OpenClaw
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

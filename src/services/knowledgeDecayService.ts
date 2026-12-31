@@ -86,6 +86,7 @@ export async function detectKnowledgeDecay(limit = 200): Promise<DecayReport> {
     const { data: memData, error: memErr } = await supabaseExternal
       .from('agent_memories')
       .select('id, content, source, created_at, relevance_score, memory_type')
+      .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
       .order('created_at', { ascending: true })
       .limit(limit);
 
@@ -141,15 +142,20 @@ export async function detectKnowledgeDecay(limit = 200): Promise<DecayReport> {
 export async function archiveDecayedItems(itemIds: string[]): Promise<number> {
   if (itemIds.length === 0) return 0;
 
-  const { error } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('agent_memories')
-    .delete()
-    .in('id', itemIds);
+    .update({ expires_at: new Date().toISOString() })
+    .in('id', itemIds)
+    .select('id');
 
   if (error) {
     logger.error('archiveDecayedItems failed', { error: error.message });
     throw new Error(error.message);
   }
 
-  return itemIds.length;
+  const arquivadas = Array.isArray(data) ? data.length : 0;
+  if (arquivadas === 0) {
+    throw new Error('Nenhuma memória foi arquivada: verifique permissão ou os itens já expirados');
+  }
+  return arquivadas;
 }

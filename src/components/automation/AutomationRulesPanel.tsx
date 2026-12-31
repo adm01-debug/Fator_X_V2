@@ -75,7 +75,7 @@ export function AutomationRulesPanel() {
         <div>
           <h2 className="text-title-sm font-semibold">Regras de automação</h2>
           <p className="text-meta text-muted-foreground">
-            Disparam análises DISC, EQ e Viés a partir de gatilhos
+            Nenhum gatilho dispara sozinho ainda: cada regra só roda quando você clica em Executar
           </p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>

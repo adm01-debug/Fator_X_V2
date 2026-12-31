@@ -31,3 +31,15 @@ export function modeloCanonico(id?: string | null): string {
   if (!id) return '';
   return CANONICO[id.toLowerCase()] ?? id;
 }
+
+/** Id de produto -> id aceito pela API. Desconhecido volta como veio. */
+const DA_API: Record<string, string> = {
+  'claude-opus-4.6': 'claude-opus-4-6',
+  'claude-sonnet-4.6': 'claude-sonnet-4-6',
+  'claude-haiku-4.5': 'claude-haiku-4-5',
+};
+
+export function modeloDaApi(id?: string | null): string {
+  if (!id) return '';
+  return DA_API[id.toLowerCase()] ?? id;
+}

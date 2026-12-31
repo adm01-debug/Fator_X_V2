@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Routes, Route, useLocation } from "react-router-dom";
 import PostmortemsPage from "@/pages/PostmortemsPage";
 
@@ -21,22 +22,16 @@ vi.mock("@/hooks/use-data", () => ({
   useWorkspaceId: () => ({ data: "ws-1" }),
 }));
 
-vi.mock("@/integrations/supabase/client", () => {
-  const builder = (rows: unknown[]) => {
-    const chain: Record<string, unknown> = {};
-    for (const m of ["select", "eq", "in", "order", "update", "insert", "delete"]) {
-      chain[m] = () => chain;
-    }
-    chain.then = (res: (v: unknown) => unknown, rej?: (e: unknown) => unknown) =>
-      Promise.resolve({ data: rows, error: null }).then(res, rej);
-    return chain;
-  };
-  return {
-    supabase: {
-      from: (table: string) => builder(table === "postmortems" ? [PM] : []),
-    },
-  };
-});
+vi.mock("@/services/postmortemService", () => ({
+  listPostmortems: () => Promise.resolve([PM]),
+  listActionItems: () => Promise.resolve([]),
+  listRecentIncidentRuns: () => Promise.resolve([]),
+  listRecentGameDays: () => Promise.resolve([]),
+  createManualPostmortem: vi.fn(),
+  updatePostmortem: vi.fn(),
+  generateFromIncident: vi.fn(),
+  generateFromGameday: vi.fn(),
+}));
 
 function botaoEditar() {
   return screen
@@ -50,13 +45,16 @@ function Sonda() {
 }
 
 function renderPage() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
+    <QueryClientProvider client={client}>
     <MemoryRouter initialEntries={["/observability/postmortems"]}>
       <Routes>
         <Route path="/observability/postmortems" element={<PostmortemsPage />} />
         <Route path="/observability/postmortems/:id" element={<><PostmortemsPage /><Sonda /></>} />
       </Routes>
-    </MemoryRouter>,
+    </MemoryRouter>
+    </QueryClientProvider>,
   );
 }
 

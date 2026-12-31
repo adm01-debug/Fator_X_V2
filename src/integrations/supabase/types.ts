@@ -1027,6 +1027,7 @@ export type Database = {
       }
       agent_traces: {
         Row: {
+          acknowledged_at: string | null
           agent_id: string | null
           cost_usd: number | null
           created_at: string | null
@@ -1046,6 +1047,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          acknowledged_at?: string | null
           agent_id?: string | null
           cost_usd?: number | null
           created_at?: string | null
@@ -1064,6 +1066,7 @@ export type Database = {
           workspace_id?: string | null
         }
         Update: {
+          acknowledged_at?: string | null
           agent_id?: string | null
           cost_usd?: number | null
           created_at?: string | null
@@ -1093,6 +1096,7 @@ export type Database = {
       }
       agent_traces_v2: {
         Row: {
+          acknowledged_at: string | null
           agent_id: string | null
           cost_usd: number | null
           created_at: string
@@ -1109,6 +1113,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          acknowledged_at?: string | null
           agent_id?: string | null
           cost_usd?: number | null
           created_at?: string
@@ -1124,6 +1129,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          acknowledged_at?: string | null
           agent_id?: string | null
           cost_usd?: number | null
           created_at?: string
@@ -16466,6 +16472,141 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "workspace_secrets_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workspace_data_residency: {
+        Row: {
+          applied: boolean
+          applied_at: string | null
+          byok_enabled: boolean
+          created_at: string
+          encryption_at_rest: boolean
+          export_blocked: boolean
+          primary_region: string
+          updated_at: string
+          updated_by: string | null
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          applied?: boolean
+          applied_at?: string | null
+          byok_enabled?: boolean
+          created_at?: string
+          encryption_at_rest?: boolean
+          export_blocked?: boolean
+          primary_region?: string
+          updated_at?: string
+          updated_by?: string | null
+          workspace_id: string
+        }
+        Update: {
+          applied?: boolean
+          applied_at?: string | null
+          byok_enabled?: boolean
+          created_at?: string
+          encryption_at_rest?: boolean
+          export_blocked?: boolean
+          primary_region?: string
+          updated_at?: string
+          updated_by?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_data_residency_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: true
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workspace_sso_config: {
+        Row: {
+          certificate_secret_ref: string | null
+          created_at: string
+          enforced: boolean
+          entity_id: string | null
+          metadata_url: string | null
+          provider: string
+          scim_enabled: boolean
+          updated_at: string
+          updated_by: string | null
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          certificate_secret_ref?: string | null
+          created_at?: string
+          enforced?: boolean
+          entity_id?: string | null
+          metadata_url?: string | null
+          provider?: string
+          scim_enabled?: boolean
+          updated_at?: string
+          updated_by?: string | null
+          workspace_id: string
+        }
+        Update: {
+          certificate_secret_ref?: string | null
+          created_at?: string
+          enforced?: boolean
+          entity_id?: string | null
+          metadata_url?: string | null
+          provider?: string
+          scim_enabled?: boolean
+          updated_at?: string
+          updated_by?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_sso_config_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: true
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workspace_sso_domains: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          domain: string
+          id: string
+          verification_token: string
+          verified: boolean
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          domain: string
+          id?: string
+          verification_token?: string
+          verified?: boolean
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          domain?: string
+          id?: string
+          verification_token?: string
+          verified?: boolean
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_sso_domains_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
             referencedRelation: "workspaces"

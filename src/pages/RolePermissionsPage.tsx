@@ -16,6 +16,7 @@ import {
   type Role,
 } from '@/services/rbacService';
 import { useRBAC } from '@/hooks/useRBAC';
+import { useIsPlatformAdmin } from '@/hooks/useIsPlatformAdmin';
 import { AgentPermissionsPanel } from '@/components/rbac/AgentPermissionsPanel';
 import { ArrowLeft, CheckCircle2, XCircle, Loader2, ToggleLeft, ToggleRight } from 'lucide-react';
 import { toast } from 'sonner';
@@ -38,7 +39,13 @@ export default function RolePermissionsPage() {
   // role_permissions so aceita escrita de administrador; a funcao do banco
   // revalida, a tela apenas nao oferece o botao a quem seria recusado.
   const { isAdmin } = useRBAC();
-  const canEdit = isAdmin;
+  // Papel global (sem workspace) vale para todos: so admin da plataforma o altera.
+  const isPlatformAdmin = useIsPlatformAdmin();
+  const papelGlobal = !role?.workspace_id;
+  const canEdit = papelGlobal ? isPlatformAdmin === true : isAdmin;
+  const motivoBloqueio = papelGlobal
+    ? 'Funcao global: apenas administradores da plataforma alteram as permissoes'
+    : 'Somente administradores do workspace alteram as permissoes';
 
   const toggle = async (p: Permission) => {
     if (!role || savingId) return;
@@ -132,6 +139,12 @@ export default function RolePermissionsPage() {
       </Link>
 
       <PageHeader title={role.name} description={role.description ?? 'Permissões desta função'} />
+
+      {!canEdit && isPlatformAdmin !== null && (
+        <p className="text-meta text-muted-foreground" role="note">
+          {motivoBloqueio}.
+        </p>
+      )}
 
       <Card className="p-5 flex items-center justify-between">
         <div>

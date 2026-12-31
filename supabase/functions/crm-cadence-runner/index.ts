@@ -39,10 +39,20 @@ const RunnerInput = z.object({
 
 /** Vocabulário fechado de `crm_activities.activity_type` (CHECK no banco). */
 const ACTIVITY_TYPE_BY_CHANNEL: Record<StepRow['channel'], string> = {
-  email: 'email',
-  whatsapp: 'message',
+  // E-mail e WhatsApp viram tarefa: nada foi enviado (ver MANUAL_CHANNEL_LABEL).
+  email: 'task',
+  whatsapp: 'task',
   slack: 'message',
   task: 'task',
+};
+
+/**
+ * Canais sem conector de envio neste runner: o passo vira tarefa de envio manual
+ * no histórico do negócio e NÃO conta como enviado.
+ */
+const MANUAL_CHANNEL_LABEL: Partial<Record<StepRow['channel'], string>> = {
+  email: 'e-mail',
+  whatsapp: 'WhatsApp',
 };
 
 /** Após 5 tentativas o problema é estrutural, não transitório. */
@@ -321,9 +331,8 @@ Deno.serve(handlerComTelemetria('crm-cadence-runner', async (req) => {
           continue;
         }
 
-        // Entrega. Slack tem despacho direto; os demais canais são registrados
-        // como atividade para o conector correspondente consumir — registrar é
-        // o contrato aqui, e é ele que mantém a linha do tempo do negócio fiel.
+        // Entrega. Só o Slack tem despacho direto; e-mail e WhatsApp ficam
+        // registrados como envio manual pendente na linha do tempo do negócio.
         if (step.channel === 'slack') {
           // O token é global (secret SLACK_BOT_TOKEN); o canal vem da rota do
           // workspace, então cada time recebe no seu próprio canal.
@@ -348,7 +357,8 @@ Deno.serve(handlerComTelemetria('crm-cadence-runner', async (req) => {
           if (!slackResult.ok) throw new Error(`slack:${slackResult.error ?? 'unknown'}`);
         }
 
-        await admin.from('crm_activities').insert({
+        const manualLabel = MANUAL_CHANNEL_LABEL[step.channel];
+        const { error: activityError } = await admin.from('crm_activities').insert({
           workspace_id: enrollment.workspace_id,
           deal_id: enrollment.deal_id,
           contact_id: enrollment.contact_id,
@@ -356,14 +366,24 @@ Deno.serve(handlerComTelemetria('crm-cadence-runner', async (req) => {
           // cadência precisa ser traduzido para o vocabulário da tabela.
           activity_type: ACTIVITY_TYPE_BY_CHANNEL[step.channel],
           source: 'cadence',
-          body: rendered,
+          body: manualLabel
+            ? `Envio manual pendente por ${manualLabel}` +
+              `${step.subject ? ` — assunto: ${step.subject}` : ''}\n\n${rendered}`
+            : rendered,
           metadata: {
             cadence_id: enrollment.cadence_id,
             step: step.position,
             channel: step.channel,
             subject: step.subject,
+            ...(manualLabel ? { delivery: 'manual_pending' } : {}),
           },
         });
+        if (activityError) {
+          // No Slack a mensagem já saiu: repetir o passo a duplicaria. Nos demais
+          // canais a atividade é a única entrega, então o passo volta à fila.
+          if (step.channel !== 'slack') throw new Error(`activity:${activityError.message}`);
+          console.error('crm-cadence-runner atividade não gravada', enrollment.id, activityError);
+        }
 
         const nextStep = steps.find((s) => s.position > step.position);
         if (nextStep) {
@@ -391,7 +411,10 @@ Deno.serve(handlerComTelemetria('crm-cadence-runner', async (req) => {
             .eq('id', enrollment.id);
           summary.completed++;
         }
-        summary.sent++;
+        // Sem envio real não entra em `sent`; o teto diário continua limitando os
+        // passos gerados (por isso `last_sent_at` e `remaining` valem para os dois).
+        if (manualLabel) summary.skipped++;
+        else summary.sent++;
         cap.remaining--;
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);

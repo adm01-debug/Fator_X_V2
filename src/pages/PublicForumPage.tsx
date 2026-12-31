@@ -26,10 +26,16 @@ import {
 } from '@/services/knowledgeManagementService';
 import { useAuth } from '@/contexts/AuthContext';
 import type { DbRow } from '@/types/dbRow';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export default function PublicForumPage() {
   const { slug, threadId } = useParams<{ slug: string; threadId?: string }>();
-  const { data: hc } = useQuery({
+  const {
+    data: hc,
+    isPending,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['public_hc', slug],
     queryFn: () => (slug ? getHelpCenterBySlug(slug) : null),
     enabled: !!slug,
@@ -38,7 +44,13 @@ export default function PublicForumPage() {
   if (!hc)
     return (
       <div className="min-h-screen flex items-center justify-center text-muted-foreground">
-        Carregando...
+        {error ? (
+          <QueryErrorState error={error} onRetry={() => void refetch()} />
+        ) : isPending ? (
+          'Carregando...'
+        ) : (
+          'Central de ajuda não encontrada.'
+        )}
       </div>
     );
   const primary = hc.primary_color || '#6366f1';
@@ -84,7 +96,13 @@ function ThreadList({
   const { user } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const { data: threads = [] } = useQuery({
+  const {
+    data: threads = [],
+    isPending,
+    isLoadingError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['forum_threads', helpCenterId],
     queryFn: () => listThreads(helpCenterId),
   });
@@ -94,7 +112,9 @@ function ThreadList({
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
-        <h2 className="text-title-sm font-semibold">{threads.length} tópicos</h2>
+        <h2 className="text-title-sm font-semibold">
+          {isPending || isLoadingError ? 'Tópicos' : `${threads.length} tópicos`}
+        </h2>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button disabled={!user} style={{ background: primaryColor }}>
@@ -154,7 +174,13 @@ function ThreadList({
         <p className="text-body-sm text-muted-foreground">Faça login para participar do fórum.</p>
       )}
 
-      {threads.length === 0 ? (
+      {isPending ? (
+        <div role="status" className="text-center text-body-sm text-muted-foreground py-12">
+          Carregando tópicos...
+        </div>
+      ) : isLoadingError ? (
+        <QueryErrorState error={error} onRetry={() => void refetch()} />
+      ) : threads.length === 0 ? (
         <div className="text-center text-body-sm text-muted-foreground py-12">
           Sem tópicos. Seja o primeiro!
         </div>
@@ -209,17 +235,35 @@ function ThreadView({
 }) {
   const { user } = useAuth();
   const qc = useQueryClient();
-  const { data: thread } = useQuery({
+  const {
+    data: thread,
+    isPending,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['thread', threadId],
     queryFn: () => getThread(threadId),
   });
-  const { data: posts = [] } = useQuery({
+  const {
+    data: posts = [],
+    isPending: postsPending,
+    isLoadingError: postsFailed,
+    error: postsError,
+    refetch: refetchPosts,
+  } = useQuery({
     queryKey: ['posts', threadId],
     queryFn: () => listPosts(threadId),
   });
   const [reply, setReply] = useState('');
 
-  if (!thread) return <div className="text-center text-muted-foreground py-12">Carregando...</div>;
+  if (!thread) {
+    if (error) return <QueryErrorState error={error} onRetry={() => void refetch()} />;
+    return (
+      <div className="text-center text-muted-foreground py-12">
+        {isPending ? 'Carregando...' : 'Tópico não encontrado.'}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -248,7 +292,20 @@ function ThreadView({
         <div className="text-foreground whitespace-pre-wrap">{thread.body}</div>
       </div>
 
-      <h2 className="text-title-sm font-semibold">{posts.length} respostas</h2>
+      <h2 className="text-title-sm font-semibold">
+        {postsPending || postsFailed ? 'Respostas' : `${posts.length} respostas`}
+      </h2>
+      {postsPending && (
+        <p role="status" className="text-body-sm text-muted-foreground">
+          Carregando respostas...
+        </p>
+      )}
+      {postsFailed && (
+        <QueryErrorState error={postsError} onRetry={() => void refetchPosts()} variant="inline" />
+      )}
+      {!postsPending && !postsFailed && posts.length === 0 && (
+        <p className="text-body-sm text-muted-foreground">Nenhuma resposta ainda.</p>
+      )}
       {posts.map((p: DbRow) => (
         <div
           key={p.id}

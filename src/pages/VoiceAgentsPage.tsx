@@ -51,6 +51,17 @@ export default function VoiceAgentsPage() {
   const [transcript, setTranscript] = useState<VoiceTurn[]>([]);
   const [history, setHistory] = useState<VoiceSession[]>([]);
   const [stream, setStream] = useState<MediaStream | null>(null);
+  const [vozes, setVozes] = useState<number | null>(null);
+
+  // A resposta é falada pelo navegador (`speakText`): conta as vozes pt que ele tem.
+  useEffect(() => {
+    const synth = window.speechSynthesis;
+    if (!synth) return;
+    const contar = () => setVozes(synth.getVoices().filter((v) => v.lang.startsWith('pt')).length);
+    contar();
+    synth.addEventListener?.('voiceschanged', contar);
+    return () => synth.removeEventListener?.('voiceschanged', contar);
+  }, []);
 
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
@@ -277,8 +288,8 @@ export default function VoiceAgentsPage() {
             bg: 'bg-nexus-emerald/10',
           },
           {
-            label: 'Vozes Ativas',
-            value: '6',
+            label: 'Vozes em Português',
+            value: vozes ?? '—',
             icon: Volume2,
             color: 'text-nexus-amber',
             bg: 'bg-nexus-amber/10',

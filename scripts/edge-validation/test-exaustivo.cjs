@@ -541,3 +541,4 @@ if (critical.length > 0) {
   console.log('\n🔴 CRÍTICAS REAIS:');
   critical.forEach(r => console.log('  ' + r));
 }
+if (fail > 0) process.exitCode = 1;

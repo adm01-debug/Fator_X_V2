@@ -1,5 +1,5 @@
-/**
- * Nexus Agents Studio — Services Barrel Export
+﻿/**
+ * Nexus Agents Studio â€” Services Barrel Export
  * Import any service from '@/services'
  */
 export * from './rbacService';
@@ -115,3 +115,6 @@ export * from './entityResolutionService';
 export * from './knowledgeDecayService';
 export * from './searchService';
 export * from './accessControlService';
+// O barril so existe para o painel de middleware enxergar o servico desligado;
+// sem consumidor ele e codigo morto e o guard de orfaos reprova.
+export * from './middlewarePipelineService';

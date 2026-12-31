@@ -296,8 +296,10 @@ describe('B. Cenários Promo Brindes', () => {
   });
 
   it('Cost Calculator calcula Claude Sonnet 4.6', async () => {
-    const cost = await calculateCost('anthropic', 'claude-sonnet-4-6', 1000, 500);
+    // Sem edge no mock: o preço vem da linha de `model_pricing`, nunca de um chute.
+    const cost = await calculateCost('anthropic', 'claude-sonnet-4.6', 1000, 500);
     expect(cost.totalCostUsd).toBeGreaterThan(0);
+    expect(cost.totalCostUsd).toBeCloseTo(0.0105);
     expect(cost.totalCostBrl).toBeGreaterThan(0);
   });
 

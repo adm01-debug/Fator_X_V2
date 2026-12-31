@@ -42,7 +42,9 @@ import {
   useUpdateExperimentStatus,
   useDeclareWinner,
   useDeleteExperiment,
+  useRunExperiment,
   computeVariantStats,
+  VARIANT_KEYS,
   type AgentExperiment,
   type ExperimentStatus,
 } from "@/hooks/useAgentExperiments";
@@ -72,7 +74,7 @@ function fmtMs(v: number) {
 export default function AgentExperimentsPage() {
   const { data: agents, isLoading: agentsLoading } = useAgents();
   const [agentId, setAgentId] = useState<string | undefined>();
-  const [selected, setSelected] = useState<AgentExperiment | null>(null);
+  const [selectedRow, setSelected] = useState<AgentExperiment | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const activeAgent = useMemo(
@@ -81,7 +83,11 @@ export default function AgentExperimentsPage() {
   );
 
   const { data: experiments, isLoading: expLoading } = useExperiments(agentId);
+  // A linha da lista é a atual; a guardada no clique fica velha após mudar o status.
+  const selected = experiments?.find((e) => e.id === selectedRow?.id) ?? selectedRow;
   const { data: runs } = useExperimentRuns(selected?.id);
+  const runExp = useRunExperiment();
+  const [testInput, setTestInput] = useState("");
 
   const createExp = useCreateExperiment();
   const updateStatus = useUpdateExperimentStatus();
@@ -467,7 +473,41 @@ export default function AgentExperimentsPage() {
                     </Card>
                   </TabsContent>
 
-                  <TabsContent value="runs">
+                  <TabsContent value="runs" className="space-y-3">
+                    <Card>
+                      <CardContent className="space-y-2 pt-4">
+                        <Label htmlFor="experiment-input">Nova execução</Label>
+                        <Textarea
+                          id="experiment-input"
+                          rows={3}
+                          value={testInput}
+                          onChange={(e) => setTestInput(e.target.value)}
+                          placeholder="Mensagem enviada ao agente"
+                        />
+                        <p className="text-meta text-muted-foreground">
+                          {selected.status === "running"
+                            ? `Chamada real ao modelo (gera custo). A variante é sorteada pela divisão de tráfego e aplica: ${VARIANT_KEYS.join(", ")}.`
+                            : "Inicie o experimento para registrar execuções."}
+                        </p>
+                        <Button
+                          size="sm"
+                          disabled={
+                            selected.status !== "running" || !testInput.trim() || runExp.isPending
+                          }
+                          onClick={() =>
+                            runExp.mutate({ experiment: selected, input: testInput.trim() })
+                          }
+                        >
+                          <Play className="size-4 mr-2" />
+                          {runExp.isPending ? "Executando..." : "Executar"}
+                        </Button>
+                        {runExp.data && runExp.variables?.experiment.id === selected.id && (
+                          <pre className="text-meta bg-muted/40 p-3 rounded-lg whitespace-pre-wrap max-h-64 overflow-y-auto">
+                            {`Variante ${runExp.data.variant.toUpperCase()}: ${runExp.data.content}`}
+                          </pre>
+                        )}
+                      </CardContent>
+                    </Card>
                     <Card>
                       <CardContent className="p-0">
                         {(runs?.length ?? 0) === 0 ? (

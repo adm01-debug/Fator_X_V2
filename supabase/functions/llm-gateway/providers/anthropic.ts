@@ -1,6 +1,7 @@
 // Anthropic Provider
 
 import type { LLMCallParams, LLMResult } from '../types.ts';
+import { TETO_POR_TIPO } from '../types.ts';
 import { fetchWithTimeout, withRetry } from '../../_shared/retry.ts';
 import { assertProviderOk } from '../utils.ts';
 
@@ -11,7 +12,7 @@ export async function callAnthropic(params: LLMCallParams, apiKey: string): Prom
     () =>
       fetchWithTimeout('https://api.anthropic.com/v1/messages', {
         method: 'POST',
-        timeoutMs: 60_000,
+        timeoutMs: params.timeoutMs ?? TETO_POR_TIPO.texto,
         headers: {
           'Content-Type': 'application/json',
           'x-api-key': apiKey,

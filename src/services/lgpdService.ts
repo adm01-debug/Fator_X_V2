@@ -41,19 +41,26 @@ export interface ExportPayload {
   action: string;
   user_id: string;
   data: Record<string, unknown[]>;
-  counts: Partial<Record<'memories' | 'sessions' | 'traces' | 'evaluations', number>>;
+  counts: Partial<Record<string, number>>;
+  /** Fontes que passaram do teto de linhas e saíram incompletas. */
+  truncated?: string[];
+  /** Tabelas sem coluna de titular, que a exportação não alcança. */
+  not_covered?: string[];
 }
 
 export interface DeletionResult {
   items_deleted: number;
   deleted: Record<string, number>;
   request_id: string | null;
+  /** Fontes que falharam: a exclusão ficou incompleta. */
+  failed?: string[];
 }
 
 export interface AnonymizeResult {
   status: string;
   ref: string;
   anonymized: Record<string, number>;
+  failed?: string[];
 }
 
 export async function exportMyData(): Promise<ExportPayload> {
@@ -63,6 +70,28 @@ export async function exportMyData(): Promise<ExportPayload> {
   if (error) throw error;
   const payload = data as ExportPayload;
   return { ...payload, counts: payload?.counts ?? {} };
+}
+
+/** ZIP de portabilidade: um JSON por fonte e um manifesto com o que ficou de fora. */
+export async function buildExportZip(payload: ExportPayload): Promise<Uint8Array> {
+  const { default: JSZip } = await import('jszip');
+  const zip = new JSZip();
+  const { data = {}, ...manifest } = payload;
+  zip.file('manifesto.json', JSON.stringify(manifest, null, 2));
+  for (const [source, rows] of Object.entries(data)) {
+    zip.file(`${source}.json`, JSON.stringify(rows, null, 2));
+  }
+  return zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
+}
+
+export async function downloadExportZip(payload: ExportPayload): Promise<void> {
+  const bytes = await buildExportZip(payload);
+  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/zip' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `meus-dados-${new Date().toISOString().slice(0, 10)}.zip`;
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
 export async function requestDeletion(
@@ -94,6 +123,7 @@ export async function deleteMyData(
     request_id: result?.request_id ?? null,
     deleted: result?.deleted ?? {},
     items_deleted: result?.items_deleted ?? 0,
+    failed: result?.failed ?? [],
   };
 }
 

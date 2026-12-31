@@ -20,6 +20,7 @@ import {
   listConsentRecords,
   listDeletionRequests,
   exportMyData,
+  downloadExportZip,
   requestDeletion,
   anonymizeMyData,
   manageConsent,
@@ -50,19 +51,17 @@ export default function LGPDCompliancePage() {
     setExporting(true);
     try {
       const payload = await exportMyData();
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `meus-dados-${new Date().toISOString().split('T')[0]}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
+      await downloadExportZip(payload);
       const counts = payload.counts ?? {};
-      toast.success(
-        `Dados exportados: ${counts.traces ?? 0} traces, ${counts.sessions ?? 0} sessões, ${
-          counts.memories ?? 0
-        } memórias, ${counts.evaluations ?? 0} avaliações`,
-      );
+      if (payload.truncated?.length) {
+        toast.warning(`Exportação incompleta (limite de linhas): ${payload.truncated.join(', ')}`);
+      } else {
+        toast.success(
+          `Dados exportados: ${counts.traces ?? 0} traces, ${counts.sessions ?? 0} sessões, ${
+            counts.memories ?? 0
+          } memórias, ${counts.evaluations ?? 0} avaliações`,
+        );
+      }
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Erro inesperado');
     } finally {
@@ -74,11 +73,15 @@ export default function LGPDCompliancePage() {
     setAnonymizing(true);
     try {
       const result = await anonymizeMyData();
-      toast.success(
-        `Dados anonimizados: ${result.anonymized.memories ?? 0} memórias, ${
-          result.anonymized.sessions ?? 0
-        } sessões (ref ${result.ref})`,
-      );
+      if (result.failed?.length) {
+        toast.warning(`Anonimização incompleta. Falhou em: ${result.failed.join(', ')}`);
+      } else {
+        toast.success(
+          `Dados anonimizados: ${result.anonymized.memories ?? 0} memórias, ${
+            result.anonymized.sessions ?? 0
+          } sessões (ref ${result.ref})`,
+        );
+      }
       queryClient.invalidateQueries({ queryKey: ['lgpd_consents'] });
       queryClient.invalidateQueries({ queryKey: ['lgpd_deletions'] });
     } catch (e) {
@@ -92,8 +95,9 @@ export default function LGPDCompliancePage() {
     // Confirmation handled by AlertDialog via pendingScope state
     setDeleting(true);
     try {
-      const data = await requestDeletion(scope);
-      toast.success(`${data.items_deleted} itens deletados (escopo: ${scope})`);
+      await requestDeletion(scope);
+      // É só o registro do pedido: nada foi apagado ainda.
+      toast.success(`Solicitação de exclusão registrada (escopo: ${scope})`);
       queryClient.invalidateQueries({ queryKey: ['lgpd_deletions'] });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Erro inesperado');
@@ -211,8 +215,8 @@ export default function LGPDCompliancePage() {
               Exportar Meus Dados
             </h3>
             <p className="text-meta text-muted-foreground mb-4">
-              Baixe todos os seus dados pessoais em formato JSON, conforme Art. 18 da LGPD (direito
-              de acesso).
+              Baixe seus dados pessoais em um ZIP com arquivos JSON, conforme Art. 18 da LGPD
+              (direito de acesso).
             </p>
             <Button
               onClick={handleExportData}
@@ -224,7 +228,7 @@ export default function LGPDCompliancePage() {
               ) : (
                 <Download className="h-4 w-4" />
               )}
-              Exportar dados (JSON)
+              Exportar dados (ZIP)
             </Button>
           </div>
         </TabsContent>
@@ -236,8 +240,8 @@ export default function LGPDCompliancePage() {
               <AlertTriangle className="h-4 w-4 text-destructive" /> Solicitação de Exclusão
             </h3>
             <p className="text-meta text-muted-foreground mb-4">
-              Conforme Art. 18 da LGPD, você tem direito à eliminação dos seus dados pessoais. Esta
-              ação é irreversível.
+              Conforme Art. 18 da LGPD, você tem direito à eliminação dos seus dados pessoais. Os
+              botões abaixo registram o pedido; nada é apagado neste passo.
             </p>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               {['traces', 'sessions', 'memories', 'all'].map((scope) => (
@@ -267,8 +271,8 @@ export default function LGPDCompliancePage() {
               <Shield className="h-4 w-4 text-primary" /> Anonimização de Dados
             </h3>
             <p className="text-meta text-muted-foreground mb-4">
-              Substitui o conteúdo das suas memórias e metadados de sessão por marcadores
-              anonimizados, preservando o histórico do workspace sem expor seus dados pessoais.
+              Substitui o conteúdo das suas memórias, conversas, rastros e execuções e o seu nome e
+              e-mail na equipe por marcadores anonimizados, e remove os anexos das conversas.
               Conforme Art. 12 da LGPD.
             </p>
             <Button
@@ -360,11 +364,11 @@ export default function LGPDCompliancePage() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Confirmar exclusão de dados</AlertDialogTitle>
+            <AlertDialogTitle>Confirmar solicitação de exclusão</AlertDialogTitle>
             <AlertDialogDescription>
               {pendingScope === 'all'
-                ? 'Isso irá deletar TODOS os seus dados permanentemente. Esta ação é irreversível.'
-                : `Isso irá deletar seus dados de ${pendingScope} permanentemente. Esta ação é irreversível.`}
+                ? 'Isso registra um pedido de exclusão de TODOS os seus dados. Nada é apagado agora.'
+                : `Isso registra um pedido de exclusão dos seus dados de ${pendingScope}. Nada é apagado agora.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -376,7 +380,7 @@ export default function LGPDCompliancePage() {
                 setPendingScope(null);
               }}
             >
-              Deletar permanentemente
+              Registrar solicitação
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -387,8 +391,9 @@ export default function LGPDCompliancePage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Confirmar anonimização</AlertDialogTitle>
             <AlertDialogDescription>
-              Suas memórias serão substituídas por marcadores anonimizados e os metadados das
-              sessões serão sobrescritos. Esta ação não pode ser desfeita.
+              O texto das suas memórias, conversas, rastros e execuções será apagado ou
+              substituído, os anexos removidos e o seu nome anonimizado. Esta ação não pode ser
+              desfeita.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

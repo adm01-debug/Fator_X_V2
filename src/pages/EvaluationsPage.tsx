@@ -14,11 +14,14 @@ import { CreateEvaluationDialog } from '@/components/dialogs/CreateEvaluationDia
 import { EvaluationDatasetsPanel } from '@/components/evaluations/EvaluationDatasetsPanel';
 import { RAGASMetricsPanel } from '@/components/evaluations/RAGASMetricsPanel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export default function EvaluationsPage() {
   const {
     data: evaluations = [],
     isLoading,
+    isError,
+    error,
     refetch,
   } = useQuery({
     queryKey: ['evaluation_runs'],
@@ -48,7 +51,9 @@ export default function EvaluationsPage() {
         </TabsList>
 
         <TabsContent value="runs">
-          {isLoading ? (
+          {isError ? (
+            <QueryErrorState error={error} onRetry={() => refetch()} title="Não foi possível carregar as avaliações" />
+          ) : isLoading ? (
             <ListSkeleton rows={5} />
           ) : evaluations.length === 0 ? (
             <EmptyState

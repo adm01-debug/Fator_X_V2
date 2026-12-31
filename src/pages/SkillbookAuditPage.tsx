@@ -56,6 +56,7 @@ import {
   type SkillbookPeriod,
 } from '@/services/skillbookAuditService';
 import { toast } from 'sonner';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 const relTime = (iso: string) =>
   formatDistanceToNow(new Date(iso), { addSuffix: true, locale: ptBR });
@@ -133,6 +134,14 @@ export default function SkillbookAuditPage() {
   }, [learned, installed, impactQuery.data]);
 
   const isLoading = learnedQuery.isLoading || installedQuery.isLoading || impactQuery.isLoading;
+  const falha =
+    learnedQuery.error ?? installedQuery.error ?? impactQuery.error ?? timelineQuery.error;
+  const recarregar = () => {
+    void learnedQuery.refetch();
+    void installedQuery.refetch();
+    void impactQuery.refetch();
+    void timelineQuery.refetch();
+  };
 
   const handleExportLearned = () => {
     if (learned.length === 0) {
@@ -244,7 +253,10 @@ export default function SkillbookAuditPage() {
         </div>
       </div>
 
-      {/* KPIs */}
+      {/* KPIs — falha de consulta nao vira KPI zerado */}
+      {falha ? (
+        <QueryErrorState error={falha} onRetry={recarregar} title="Não foi possível carregar a auditoria" />
+      ) : (
       <div className="grid gap-4 grid-cols-2 md:grid-cols-4 lg:grid-cols-5">
         <KpiCard
           icon={Brain}
@@ -283,6 +295,7 @@ export default function SkillbookAuditPage() {
           className="col-span-2 md:col-span-1"
         />
       </div>
+      )}
 
       {/* Evolução da confiança */}
       <Card>

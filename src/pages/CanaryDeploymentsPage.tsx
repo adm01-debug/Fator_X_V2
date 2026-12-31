@@ -185,7 +185,7 @@ export default function CanaryDeploymentsPage() {
   const aplicarTrafego = async (valor: number) => {
     setCanaryTraffic([valor]);
     try {
-      await definirTrafegoCanary(agentId, valor);
+      await definirTrafegoCanary(agentId, valor, canary?.version);
     } catch (err) {
       toast.error('Falha ao gravar o trafego', { description: String(err) });
     }

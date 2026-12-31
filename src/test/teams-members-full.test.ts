@@ -47,6 +47,18 @@ describe('listMembersForTeam', () => {
     ]);
   });
 
+  it('mostra o papel de user_roles, que é o que decide o acesso', async () => {
+    db.setTableResult('workspace_members_safe', { data: viewRows, error: null });
+    db.setTableResult('user_roles', {
+      data: [{ user_id: 'u2', role_key: 'auditor' }],
+      error: null,
+    });
+
+    const members = await listMembersForTeam('ws1');
+
+    expect(members.map((m) => m.role)).toEqual(['owner', 'auditor']);
+  });
+
   it('lê os e-mails escopados no workspace', async () => {
     db.setTableResult('workspace_members_safe', { data: viewRows, error: null });
     db.setTableResult('workspace_member_emails', { data: [], error: null });

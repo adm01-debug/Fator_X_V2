@@ -1,5 +1,6 @@
 import type { AgentConfig, AgentPersona, LLMModel, ReasoningPattern, AgentLifecycleStage } from '@/types/agentTypes';
 import { DEFAULT_AGENT } from '@/data/agentBuilderData';
+import { modeloCanonico } from '@/lib/llmModel';
 import type { Json } from '@/integrations/supabase/types';
 
 export function agentToDbRow(agent: AgentConfig, userId: string) {
@@ -30,7 +31,9 @@ export function dbRowToAgent(row: Record<string, unknown>): AgentConfig {
     name: row.name as string,
     mission: (row.mission as string) || '',
     persona: ((row.persona as string) || 'assistant') as AgentPersona,
-    model: ((row.model as string) || 'claude-sonnet-4.6') as LLMModel,
+    // Id de API salvo por template nao casa com o seletor: canonicaliza na leitura.
+    model: (modeloCanonico((config.model as string) || (row.model as string)) ||
+      DEFAULT_AGENT.model) as LLMModel,
     avatar_emoji: (row.avatar_emoji as string) || '🤖',
     reasoning: ((row.reasoning as string) || 'react') as ReasoningPattern,
     status: ((row.status as string) || 'draft') as AgentLifecycleStage,
@@ -138,4 +141,45 @@ export function generateChangeSummary(oldAgent: AgentConfig, newAgent: AgentConf
   if (changes.length === 0) return 'Salvamento manual sem alterações estruturais detectadas';
   
   return changes.join(', ');
+}
+
+/**
+ * Chave/schema do "Duplicar como rascunho" da tela de versoes.
+ *
+ * A pagina gravava `agent-draft:<id>` no `sessionStorage` e mandava o usuario
+ * para o Builder — que nunca lia a chave. O botao anunciava "conteudo carregado"
+ * e nada era carregado. Agora o formato e explicito e o Builder o consome.
+ */
+export const AGENT_DRAFT_PREFIX = 'agent-draft:';
+
+export interface AgentDraftStored {
+  model?: string;
+  persona?: string;
+  mission?: string;
+  config?: Record<string, unknown>;
+  from_version?: number;
+}
+
+export function agentDraftKey(agentId: string): string {
+  return `${AGENT_DRAFT_PREFIX}${agentId}`;
+}
+
+/**
+ * Aplica o rascunho guardado sobre o agente carregado do banco.
+ *
+ * O `id`/`version`/`created_at` do agente **nunca** vem do rascunho: duplicar
+ * nao pode trocar a identidade da linha que esta em edicao.
+ */
+export function agentFromDraft(base: AgentConfig, rascunho: AgentDraftStored): AgentConfig {
+  const config = (rascunho.config ?? {}) as Record<string, unknown>;
+  return {
+    ...base,
+    ...config,
+    id: base.id,
+    version: base.version,
+    created_at: base.created_at,
+    model: (rascunho.model || base.model) as LLMModel,
+    persona: (rascunho.persona || base.persona) as AgentPersona,
+    mission: rascunho.mission || base.mission,
+  };
 }

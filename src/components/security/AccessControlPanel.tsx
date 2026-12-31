@@ -245,7 +245,12 @@ function GeoBlockingManager({ workspaceId }: { workspaceId: string }) {
   const qc = useQueryClient();
   const [code, setCode] = useState("");
 
-  const { data: countries = [] } = useQuery({
+  const {
+    data: countries = [],
+    isLoading,
+    error: countriesError,
+    refetch: refetchCountries,
+  } = useQuery({
     queryKey: ["geo_countries", workspaceId],
     queryFn: () => listAllowedCountries(workspaceId),
   });
@@ -301,7 +306,11 @@ function GeoBlockingManager({ workspaceId }: { workspaceId: string }) {
         </div>
       </div>
 
-      {countries.length === 0 ? (
+      {countriesError && (
+        <QueryErrorState error={countriesError} onRetry={() => refetchCountries()} variant="inline" />
+      )}
+
+      {countries.length === 0 && !isLoading && !countriesError ? (
         <div className="rounded-md border border-dashed p-6 text-center text-body-sm text-muted-foreground">
           <Globe className="mx-auto mb-2 h-6 w-6 opacity-40" />
           Nenhum país listado. Quando vazio, todos os países são permitidos.
@@ -341,7 +350,12 @@ function GeoBlockingManager({ workspaceId }: { workspaceId: string }) {
 }
 
 function BlockedLogPanel({ workspaceId }: { workspaceId: string }) {
-  const { data: log = [], isLoading } = useQuery({
+  const {
+    data: log = [],
+    isLoading,
+    error: logError,
+    refetch: refetchLog,
+  } = useQuery({
     queryKey: ["access_blocked_log", workspaceId],
     queryFn: () => listAccessBlockedLog(workspaceId, 50),
   });
@@ -352,6 +366,10 @@ function BlockedLogPanel({ workspaceId }: { workspaceId: string }) {
         <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Carregando…
       </div>
     );
+  }
+
+  if (logError) {
+    return <QueryErrorState error={logError} onRetry={() => refetchLog()} variant="inline" />;
   }
 
   if (log.length === 0) {

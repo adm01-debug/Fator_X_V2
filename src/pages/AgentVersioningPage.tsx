@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Loader2, Plus, GitCompare, Eye, GitBranch, Link2, Check } from 'lucide-react';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { toast } from 'sonner';
+import { getDraftVersion, saveDraftVersion } from '@/services/agentDraftVersionsService';
+import { dbRowToAgent } from '@/stores/agentBuilderHelpers';
 import {
   getAgentById,
   getAgentVersions,
@@ -375,23 +377,29 @@ export default function AgentVersioningPage() {
   });
 
   const handleDuplicateAsDraft = (v: AgentVersion) => {
-    try {
-      sessionStorage.setItem(
-        `agent-draft:${id}`,
-        JSON.stringify({
-          model: v.model,
-          persona: v.persona,
-          mission: v.mission,
-          config: v.config,
-          from_version: v.version,
-        }),
-      );
-    } catch (err) {
-      // sessionStorage can fail in private mode — non-fatal
-      void err;
+    if (!agent) return;
+    // Vira um rascunho local do Builder (mesma lista do botão "Rascunhos"); o
+    // Builder o aplica a partir de `?draft=` como alteração ainda não salva.
+    // Snapshot gravado pelo autosave do Builder deixa as colunas `persona`/`mission`
+    // nulas: o valor daquela versão está em `config`.
+    const cfg = (v.config ?? {}) as Record<string, unknown>;
+    const draft = saveDraftVersion({
+      agent: dbRowToAgent({
+        ...agent,
+        model: v.model ?? cfg.model ?? agent.model,
+        persona: v.persona ?? cfg.persona ?? agent.persona,
+        mission: v.mission ?? cfg.mission ?? agent.mission,
+        reasoning: cfg.reasoning ?? agent.reasoning,
+        config: { ...(agent.config as object), ...cfg },
+      }),
+      label: `Cópia da v${v.version}`,
+    });
+    // `saveDraftVersion` só loga falha de gravação (cota cheia, modo privado).
+    if (!getDraftVersion(draft.id)) {
+      toast.error('Não foi possível salvar o rascunho neste navegador');
+      return;
     }
-    toast.success(`Conteúdo de v${v.version} carregado no Builder`);
-    navigate(`/builder/${id}`);
+    navigate(`/builder/${id}?draft=${draft.id}`);
   };
 
   if (isLoading) {

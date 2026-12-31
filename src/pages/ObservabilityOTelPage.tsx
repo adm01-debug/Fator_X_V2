@@ -27,7 +27,13 @@ export default function ObservabilityOTelPage() {
   const [traceFilter, setTraceFilter] = useState('');
   const [slowFirst, setSlowFirst] = useState(false);
   const navigate = useNavigate();
-  const { data: traces = [], isLoading: tracesLoading } = useQuery({
+  const {
+    data: traces = [],
+    isLoading: tracesLoading,
+    isError: tracesError,
+    error: tracesFailure,
+    refetch: recarregarTraces,
+  } = useQuery({
     queryKey: ['recent-traces'],
     queryFn: () => getRecentTraceEvents(30),
     refetchInterval: 10000,
@@ -183,7 +189,13 @@ export default function ObservabilityOTelPage() {
             </CardHeader>
             <CardContent className="p-0">
               <div className="divide-y divide-border/40">
-                {tracesLoading ? (
+                {tracesError ? (
+                  <QueryErrorState
+                    error={tracesFailure}
+                    onRetry={() => recarregarTraces()}
+                    title="Não foi possível carregar os rastros"
+                  />
+                ) : tracesLoading ? (
                   <div className="p-10 text-center text-muted-foreground">
                     <Activity className="h-10 w-10 mx-auto mb-4 animate-pulse opacity-20" />
                     <p className="text-meta uppercase font-black tracking-widest">
@@ -411,3 +423,4 @@ function MetricCard({
 }
 
 import { ArrowUpRight } from 'lucide-react';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';

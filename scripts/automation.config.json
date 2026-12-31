@@ -787,6 +787,14 @@
       "reason": "Guard de policy RLS sem dono de tenant (etapa 071). Roda no CI."
     },
     {
+      "id": "legacy-objetos-declarados-1",
+      "kind": "legacy",
+      "files": ["scripts/ci/db-objetos-declarados.mjs"],
+      "manual": ["node", "scripts/ci/db-objetos-declarados.mjs"],
+      "triggers": ["manual"],
+      "reason": "Leitor de objetos que as migrations declaram (cron, publicacao realtime, indice, CHECK). Importado por scripts/db-drift-check.mjs, que roda no CI."
+    },
+    {
       "id": "legacy-d672cd32fc6296af",
       "kind": "legacy",
       "files": ["scripts/ci/db-policy-tenant.unit.mjs"],

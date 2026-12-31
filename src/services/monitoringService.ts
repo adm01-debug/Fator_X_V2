@@ -19,7 +19,42 @@ export async function getAgentTraces(options: { agentId?: string; limit?: number
   if (agentId && agentId !== 'all') query = query.eq('agent_id', agentId);
   const { data, error } = await query;
   if (error) throw error;
+  if (data?.length) return data;
+  // Sem evento de agente, a lista mostra os traces das edges (`traces`), na mesma forma.
+  return (await getEdgeTraces({ agentId, limit })).map((t) => ({
+    id: t.id,
+    agent_id: t.agent_id,
+    created_at: t.created_at,
+    event: t.root_name ?? 'trace',
+    level: t.status === 'error' ? 'error' : 'info',
+    latency_ms: duracaoMs(t.start_time, t.end_time),
+    cost_usd: null,
+    tokens_used: null,
+    session_id: t.session_id,
+    input: null,
+    output: null,
+    metadata: { trace_id: t.trace_id, source: t.source, span_count: t.span_count },
+  }));
+}
+
+// ═══ Traces OpenTelemetry (`traces` + `spans`) ═══
+
+async function getEdgeTraces({ agentId, limit }: { agentId?: string; limit: number }) {
+  let query = supabaseExternal
+    .from('traces')
+    .select(
+      'id, trace_id, agent_id, session_id, root_name, source, status, span_count, start_time, end_time, created_at',
+    )
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  if (agentId && agentId !== 'all') query = query.eq('agent_id', agentId);
+  const { data, error } = await query;
+  if (error) throw error;
   return data ?? [];
+}
+
+function duracaoMs(inicio: string | null, fim: string | null): number | null {
+  return inicio && fim ? new Date(fim).getTime() - new Date(inicio).getTime() : null;
 }
 
 // ═══ Sessions ═══
@@ -250,4 +285,78 @@ export async function getRecentTraceEvents(limit = 50): Promise<TraceEvent[]> {
     throw error;
   }
   return (data ?? []) as TraceEvent[];
+}
+
+// ═══ Traces exportados pelas edges (tabelas `traces` + `spans`) ═══
+
+/**
+ * Traces recentes com seus spans, no formato de `TraceEvent` que o painel de
+ * Tracing já renderiza (nome em `event_type`, detalhes em `data`).
+ */
+export async function getRecentTraces(limit = 50): Promise<TraceEvent[]> {
+  const { data: traces, error } = await supabaseExternal
+    .from('traces')
+    .select('id, trace_id, root_name, status, start_time, end_time, created_at')
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  if (!traces?.length) return [];
+
+  const { data: spans, error: spansError } = await supabaseExternal
+    .from('spans')
+    .select(
+      'trace_id, span_id, parent_span_id, name, kind, status, status_message, start_time, end_time, duration_ms, attributes',
+    )
+    .in(
+      'trace_id',
+      traces.map((t) => t.trace_id).filter((id): id is string => !!id),
+    )
+    .order('start_time', { ascending: true })
+    .limit(1000);
+  if (spansError) throw spansError;
+
+  const ms = (iso: string | null) => (iso ? new Date(iso).getTime() : null);
+
+  return traces.map((t) => {
+    let tokens: number | undefined;
+    let cost: number | undefined;
+    const own = (spans ?? []).filter((s) => s.trace_id === t.trace_id);
+    const attrs = own.map((s) => ({
+      kind: s.kind,
+      a: (s.attributes ?? {}) as Record<string, unknown>,
+    }));
+    for (const { a } of attrs) {
+      if (a['cost.usd'] != null) cost = (cost ?? 0) + Number(a['cost.usd']);
+    }
+    // O gateway repete o uso no span `llm` e no span raiz: havendo `llm`, só ele conta.
+    const comUso = attrs.filter(
+      ({ a }) => a['gen_ai.usage.input_tokens'] != null || a['gen_ai.usage.output_tokens'] != null,
+    );
+    const llm = comUso.filter((s) => s.kind === 'llm');
+    for (const { a } of llm.length ? llm : comUso) {
+      tokens =
+        (tokens ?? 0) +
+        Number(a['gen_ai.usage.input_tokens'] ?? 0) +
+        Number(a['gen_ai.usage.output_tokens'] ?? 0);
+    }
+    const start = ms(t.start_time);
+    const end = ms(t.end_time);
+    return {
+      id: t.id,
+      event_type: t.root_name ?? 'trace',
+      created_at: t.created_at ?? '',
+      data: {
+        trace_id: t.trace_id,
+        status: t.status,
+        duration_ms: start != null && end != null ? end - start : undefined,
+        token_count: tokens,
+        cost_usd: cost,
+        spans: own.map((s) => ({
+          ...s,
+          start_time: ms(s.start_time) ?? 0,
+          end_time: ms(s.end_time),
+        })),
+      },
+    };
+  });
 }

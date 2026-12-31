@@ -12,7 +12,7 @@ import { addMemory, searchMemory, forgetMemory, listMemories, compactMemories, p
 import { AccessControl, DangerousActionDialog } from "@/components/rbac";
 import { memorySchema } from "@/lib/validations/agentSchema";
 import { MemoryTierBadge, type MemoryTier } from "@/components/memory/MemoryTierBadge";
-import { computeTier, MEMORY_TIERS, TIER_LABEL_PT } from "@/lib/memory/tiers";
+import { tierOfMemory, MEMORY_TIERS, TIER_LABEL_PT } from "@/lib/memory/tiers";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const memoryTypes = [
@@ -49,12 +49,9 @@ export default function MemoryPage() {
     },
   });
 
-  const memories = memoryData.memories.filter((entry) => {
-    if (tierFilter === 'all') return true;
-    const raw = entry as { memory_tier?: MemoryTier; pinned?: boolean; relevance_score?: number | null };
-    const tier = raw.memory_tier ?? computeTier(Number(raw.relevance_score ?? 0), Boolean(raw.pinned));
-    return tier === tierFilter;
-  });
+  const memories = memoryData.memories.filter(
+    (entry) => tierFilter === 'all' || tierOfMemory(entry) === tierFilter,
+  );
 
   const handleAdd = async () => {
     const result = memorySchema.safeParse({ content: newContent, memory_type: activeType, source: newSource || undefined });
@@ -84,8 +81,17 @@ export default function MemoryPage() {
     setCompacting(true);
     try {
       const result = await compactMemories(activeType);
+      // A edge responde 200 também quando não compacta nada.
+      if (!result?.success) {
+        toast.info('Nada foi compactado: a compactação só atua em memórias episódicas ligadas a um agente, e esta tela não escolhe agente.');
+        return;
+      }
+      if (!result.summary_preview) {
+        toast.error('Nada foi compactado: o resumo não foi gerado.');
+        return;
+      }
       queryClient.invalidateQueries({ queryKey: ['agent_memories'] });
-      toast.success(`Compactação concluída: ${result?.compacted ?? 0} memórias consolidadas`);
+      toast.success(`Compactação concluída: ${result.compacted} memórias consolidadas`);
     } catch (e) {
       toast.error(e instanceof Error ? `Erro na compactação: ${e.message}` : "Erro na compactação");
     } finally { setCompacting(false); }
@@ -120,7 +126,7 @@ export default function MemoryPage() {
         <div className="flex gap-2">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-            <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar memórias (semântica via memory-tools)..." className="pl-9 bg-secondary/50 text-meta" />
+            <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar memórias por texto..." className="pl-9 bg-secondary/50 text-meta" />
           </div>
           <Select value={tierFilter} onValueChange={(v) => setTierFilter(v as MemoryTier | 'all')}>
             <SelectTrigger className="w-[160px] bg-secondary/50 text-meta shrink-0" aria-label="Filtrar por tier">
@@ -163,13 +169,15 @@ export default function MemoryPage() {
       ) : (
         <div className="space-y-2">
           {memories.map((entry) => {
-            const raw = entry as { memory_tier?: MemoryTier; pinned?: boolean; relevance_score?: number | null };
-            const tier: MemoryTier = raw.memory_tier ?? computeTier(Number(raw.relevance_score ?? 0), Boolean(raw.pinned));
+            const pinned = Boolean((entry as { pinned?: boolean }).pinned);
             return (
             <div key={entry.id} className="nexus-card flex items-start gap-3">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
-                  <MemoryTierBadge tier={tier} pinned={Boolean(raw.pinned)} />
+                  <MemoryTierBadge tier={tierOfMemory(entry)} pinned={pinned} />
+                  {entry.expires_at && new Date(entry.expires_at) <= new Date() && (
+                    <span className="text-meta text-muted-foreground">Arquivada</span>
+                  )}
                 </div>
                 <p className="text-meta text-foreground leading-relaxed">{entry.content}</p>
                 <div className="flex items-center gap-2 mt-1.5 text-meta text-muted-foreground">

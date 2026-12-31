@@ -3,6 +3,7 @@
  */
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { QueryErrorState } from "@/components/shared/QueryErrorState";
 import { toast } from "sonner";
 import { AlertTriangle, CheckCircle2, RefreshCw, TrendingUp, Eye } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -25,7 +26,7 @@ export default function CostAnomaliesPage() {
   const [severityFilter, setSeverityFilter] = useState<string>("all");
   const [showAck, setShowAck] = useState(false);
 
-  const { data: alerts, isLoading } = useQuery({
+  const { data: alerts, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["cost-alerts", severityFilter, showAck],
     queryFn: () =>
       listAlerts({
@@ -84,6 +85,8 @@ export default function CostAnomaliesPage() {
         <div className="grid gap-3">
           {[1, 2, 3].map((i) => <Skeleton key={i} className="h-32" />)}
         </div>
+      ) : isError ? (
+        <QueryErrorState error={error} onRetry={() => refetch()} title="Não foi possível carregar as anomalias" />
       ) : !alerts || alerts.length === 0 ? (
         <Card>
           <CardContent className="py-16 text-center">

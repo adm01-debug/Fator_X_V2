@@ -10,6 +10,7 @@
 
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { buildEdgeUrl } from '@/lib/edgeUrl';
+import { modeloDaApi } from '@/lib/llmModel';
 import { fetchAgentPromptContext } from './agentPromptSimulationService';
 
 export interface SimulationPersona {
@@ -27,6 +28,8 @@ export interface SimulationPersonaResult {
   summary: string;
   failed: boolean;
   error?: string;
+  /** Modelo que o gateway de fato usou — pode diferir do pedido. */
+  model?: string;
 }
 
 export const SIMULATION_PERSONAS: SimulationPersona[] = [
@@ -67,13 +70,14 @@ async function runOnePersona(
   agentSystemPrompt: string,
   objective: string,
   persona: SimulationPersona,
+  model: string,
 ): Promise<SimulationPersonaResult> {
   const headers = await getAuthHeaders();
   const res = await fetch(buildEdgeUrl('llm-gateway'), {
     method: 'POST',
     headers,
     body: JSON.stringify({
-      model: 'google/gemini-2.5-flash',
+      model,
       temperature: 0.4,
       max_tokens: 400,
       messages: [
@@ -110,6 +114,8 @@ async function runOnePersona(
     (body.choices as Array<{ message?: { content?: string } }> | undefined)?.[0]?.message?.content ??
     (typeof body.content === 'string' ? body.content : '');
   const parsed = parseJsonBlock(text);
+  // O gateway pode trocar o modelo pedido: guardamos o que respondeu de fato.
+  const modeloUsado = typeof body.model === 'string' ? body.model : undefined;
 
   if (!parsed) {
     return {
@@ -132,6 +138,7 @@ async function runOnePersona(
     messages: Number(parsed.messages) || 0,
     summary: typeof parsed.summary === 'string' ? parsed.summary : '',
     failed: false,
+    model: modeloUsado,
   };
 }
 
@@ -152,6 +159,10 @@ export async function runSimulation(
     .filter(Boolean)
     .join('\n\n');
 
+  // Simular com outro modelo nao diria nada sobre o agente que vai para producao.
+  // `modeloDaApi` converte o id de produto do seletor no id que a API aceita.
+  const modelDoAgente = modeloDaApi(ctx.model) || 'google/gemini-2.5-flash';
+
   // Cada persona e executada `scenarios` vezes; para nao disparar centenas de
   // chamadas em paralelo, processamos em lotes de 5.
   const jobs: SimulationPersona[] = [];
@@ -163,7 +174,7 @@ export async function runSimulation(
   for (let i = 0; i < jobs.length; i += 5) {
     const batch = jobs.slice(i, i + 5);
     const batchResults = await Promise.all(
-      batch.map((p) => runOnePersona(systemPrompt, objective, p)),
+      batch.map((p) => runOnePersona(systemPrompt, objective, p, modelDoAgente)),
     );
     results.push(...batchResults);
     onProgress?.(results.length);

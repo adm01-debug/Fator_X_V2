@@ -3,7 +3,9 @@
  * Inspired by LobeHub Skills, akm, OpenClaw skill repos
  */
 
+import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { logger } from '@/lib/logger';
 
 export interface AgentSkillDefinition {
   id: string;
@@ -149,7 +151,22 @@ export async function bulkInstallSkills(
   const { accepted: requested, rejected } = normalizeSkillIdListDetailed(skillIds);
   if (requested.length === 0) return { installed: [], skipped: [], rejected };
 
-  const rows = requested.map((skill_id) => ({ agent_id: agentId, skill_id }));
+  // A RLS de insert exige o workspace do agente e o usuário logado em cada linha.
+  const [agent, session] = await Promise.all([
+    supabaseExternal.from('agents').select('workspace_id').eq('id', agentId).maybeSingle(),
+    supabase.auth.getSession(),
+  ]);
+  if (agent.error) throw agent.error;
+  const workspace_id = agent.data?.workspace_id;
+  const user_id = session.data.session?.user.id;
+  if (!workspace_id || !user_id) throw new Error('Agente sem workspace ou sessão expirada');
+
+  const rows = requested.map((skill_id) => ({
+    agent_id: agentId,
+    skill_id,
+    workspace_id,
+    user_id,
+  }));
   const { data, error } = await supabaseExternal
     .from('agent_installed_skills')
     .upsert(rows, { onConflict: 'agent_id,skill_id', ignoreDuplicates: true })
@@ -163,9 +180,18 @@ export async function bulkInstallSkills(
   const skipped = requested.filter((id) => !installedSet.has(id));
 
   if (installed.length > 0) {
-    await Promise.allSettled(
+    const counted = await Promise.allSettled(
       installed.map((id) => supabaseExternal.rpc('increment_skill_installs', { p_skill_id: id })),
     );
+    // O supabase-js devolve `{ error }` sem rejeitar: sem ler o campo a falha sumia.
+    for (const result of counted) {
+      const failure = result.status === 'rejected' ? result.reason : result.value.error;
+      if (failure) {
+        logger.warn('increment_skill_installs failed', {
+          error: (failure as { message?: string }).message ?? String(failure),
+        });
+      }
+    }
   }
   return { installed, skipped, rejected };
 }

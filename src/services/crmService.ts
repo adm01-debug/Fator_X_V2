@@ -705,6 +705,8 @@ export interface EnrichOutcome {
   evaluated: number;
   updated: number;
   layers: { deterministic: number; heuristic: number; llm: number };
+  /** Motivo de a camada de IA não ter rodado (orçamento do workspace estourado). */
+  llm_skipped?: string | null;
 }
 
 /** Dispara o enriquecimento cascata (domínio → país → setor) das empresas com lacunas. */
@@ -724,5 +726,6 @@ export async function enrichCompanies(
     evaluated: result?.evaluated ?? 0,
     updated: result?.updated ?? 0,
     layers: result?.layers ?? { deterministic: 0, heuristic: 0, llm: 0 },
+    llm_skipped: result?.llm_skipped ?? null,
   };
 }

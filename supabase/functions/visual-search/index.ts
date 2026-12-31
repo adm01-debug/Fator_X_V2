@@ -94,8 +94,8 @@ serve(
     const knowledgeBaseId = body.knowledge_base_id ?? null;
     const topK = Math.min(Math.max(Number(body.top_k ?? 10), 1), 50);
 
-      // A busca abaixo recebe `knowledge_base_id` do payload: sem este filtro, o uuid da
-      // base de outro workspace entraria na busca. `knowledge_bases` tem workspace_id (ao contrario de `kb_articles`).
+    // A busca abaixo recebe `knowledge_base_id` do payload: sem este filtro, o uuid da
+    // base de outro workspace entraria na busca. `knowledge_bases` tem workspace_id (ao contrario de `kb_articles`).
     if (knowledgeBaseId) {
       const { data: kb } = await admin
         .from('knowledge_bases')
@@ -196,9 +196,9 @@ serve(
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-          // O semantic-search exige um usuário (`auth.getUser`) e recusa a chave de serviço;
-          // o token de quem chamou também aplica a RLS dele aos trechos.
-          Authorization: req.headers.get('Authorization')!,
+        // O semantic-search exige um usuário (`auth.getUser`) e recusa a chave de serviço;
+        // o token de quem chamou também aplica a RLS dele aos trechos.
+        Authorization: req.headers.get('Authorization')!,
         apikey: SERVICE_KEY,
       },
       body: JSON.stringify({
@@ -208,13 +208,13 @@ serve(
       }),
     });
 
-      if (!searchResp.ok) {
-        console.error('visual-search: semantic-search respondeu', searchResp.status);
-        return new Response(JSON.stringify({ error: 'Falha ao buscar na base de conhecimento' }), {
-          status: 502,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
-      }
+    if (!searchResp.ok) {
+      console.error('visual-search: semantic-search respondeu', searchResp.status);
+      return new Response(JSON.stringify({ error: 'Falha ao buscar na base de conhecimento' }), {
+        status: 502,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
 
     const searchData = await searchResp.json();
 

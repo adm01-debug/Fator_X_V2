@@ -130,3 +130,56 @@ describe('mocks de painel saíram do código', () => {
     expect(src).toMatch(/VITE_DATAHUB_MONITORED_REFS/);
   });
 });
+
+/**
+ * Achado 139-B: o painel marcava `hibernated_since: null` sempre e o botão
+ * dizia "Reativar". Os dois pontos escondiam o defeito — quando o envio da
+ * edge function dava certo mas o banco estava fora do ar, o corpo trazia
+ * `ok:false`/`hibernated:true` e o painel pintava o banco como ativo.
+ */
+describe('HibernatedDatabasesPanel — desfecho real do health_check', () => {
+  const invoke = vi.fn();
+
+  beforeEach(() => {
+    invoke.mockReset();
+    vi.resetModules();
+    vi.doMock('@/integrations/supabase/externalClient', () => ({
+      supabaseExternal: { functions: { invoke: (...a: unknown[]) => invoke(...a) } },
+    }));
+    vi.stubEnv(
+      'VITE_DATAHUB_MONITORED_REFS',
+      JSON.stringify([{ project_ref: 'ref-a', name: 'Banco A' }]),
+    );
+  });
+
+  async function renderizar() {
+    const { HibernatedDatabasesPanel } = await import(
+      '@/components/datahub/HibernatedDatabasesPanel'
+    );
+    const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query');
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    return render(
+      <QueryClientProvider client={client}>
+        <HibernatedDatabasesPanel />
+      </QueryClientProvider>,
+    );
+  }
+
+  it('health_check com ok:false não conta como banco ativo', async () => {
+    invoke.mockResolvedValue({ data: { ok: false, hibernated: true }, error: null });
+    await renderizar();
+
+    await waitFor(() => expect(screen.getByText(/1 de 1 hibernado/)).toBeInTheDocument());
+    expect(screen.getByText(/Inalcançável desde/)).toBeInTheDocument();
+    expect(screen.queryByText(/Todos os bancos conhecidos estão ativos/)).toBeNull();
+  });
+
+  it('health_check com ok:true conta como ativo', async () => {
+    invoke.mockResolvedValue({ data: { ok: true, table_count: 7 }, error: null });
+    await renderizar();
+
+    await waitFor(() => expect(screen.getByText(/0 de 1 hibernado/)).toBeInTheDocument());
+    expect(screen.getByText(/Todos os bancos conhecidos estão ativos/)).toBeInTheDocument();
+    expect(screen.queryByText(/Inalcançável desde/)).toBeNull();
+  });
+});
