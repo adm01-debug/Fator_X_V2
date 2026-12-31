@@ -17,7 +17,6 @@ import {
   parseBody,
   errorResponse,
   requireEnv,
-  barrarSegredos,
 } from '../_shared/mod.ts';
 import { acharSegredos, montarCallParams, safeMessagesParaProvider } from './mensagensSeguras.ts';
 import { LLMGatewayContracts } from '../_shared/contracts.ts';
