@@ -1,7 +1,7 @@
 // OpenRouter Provider
 
 import type { LLMCallParams, LLMResult } from '../types.ts';
-import { assertProviderOk, normalizeOpenAIResponse, toolPayload } from '../utils.ts';
+import { assertProviderOk, normalizeOpenAIResponse } from '../utils.ts';
 import { fetchWithTimeout, withRetry } from '../../_shared/retry.ts';
 
 export async function callOpenRouter(
@@ -25,7 +25,6 @@ export async function callOpenRouter(
           messages: params.messages,
           temperature: params.temperature,
           max_tokens: params.max_tokens,
-          ...toolPayload(params),
         }),
       }),
     { attempts: 3, baseMs: 300 },

@@ -1,7 +1,7 @@
 // OpenAI & Google (OpenAI-compatible) Provider
 
 import type { LLMCallParams, LLMResult } from '../types.ts';
-import { assertProviderOk, normalizeOpenAIResponse, toolPayload } from '../utils.ts';
+import { assertProviderOk, normalizeOpenAIResponse } from '../utils.ts';
 import { fetchWithTimeout, withRetry } from '../../_shared/retry.ts';
 import {
   AI_CHAT_COMPLETIONS_URL,
@@ -43,7 +43,6 @@ export async function callOpenAICompatible(
           temperature: params.temperature,
           max_tokens: params.max_tokens,
           ...(provider === 'deepseek' ? AI_CHAT_DEFAULTS : {}),
-          ...toolPayload(params),
         }),
       }),
     { attempts: 3, baseMs: 300 },
