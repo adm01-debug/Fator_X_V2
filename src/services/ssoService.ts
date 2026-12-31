@@ -85,7 +85,8 @@ export async function listSsoDomains(): Promise<SsoDomain[]> {
     .from('workspace_sso_domains')
     .select('id, domain, verified, verification_token')
     .eq('workspace_id', workspaceId)
-    .order('created_at', { ascending: true });
+    .order('created_at', { ascending: true })
+    .limit(500);
   if (error) throw error;
   return (data ?? []) as SsoDomain[];
 }
