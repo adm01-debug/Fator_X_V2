@@ -655,7 +655,9 @@ const App = () => {
                       path="/concorrentes"
                       element={
                         <SafePage>
-                          <ConcorrentesMonitoradosPage />
+                          <ProtectedRoute permission="team.read">
+                            <ConcorrentesMonitoradosPage />
+                          </ProtectedRoute>
                         </SafePage>
                       }
                     />
