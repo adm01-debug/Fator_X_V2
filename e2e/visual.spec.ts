@@ -36,18 +36,6 @@ test.describe("Visual regression — public screens", () => {
     });
   });
 
-  test("auth page — signup variant", async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 720 });
-    await page.goto("/auth");
-    await page.waitForLoadState("networkidle");
-    await page.getByRole("button", { name: /criar conta/i }).click();
-    await page.waitForTimeout(300);
-    await expect(page).toHaveScreenshot("auth-signup-desktop.png", {
-      fullPage: true,
-      animations: "disabled",
-    });
-  });
-
   test("protected route redirects to /auth", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.goto("/agents");

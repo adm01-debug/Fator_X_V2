@@ -31,20 +31,10 @@ test.describe('Auth Page', () => {
     await expect(page.getByText('E-mail inválido')).toBeVisible();
   });
 
-  test('toggles between login and signup', async ({ page }) => {
+  test('nao oferece criar conta e pede acesso ao administrador', async ({ page }) => {
     await expect(page.getByRole('button', { name: /entrar/i })).toBeVisible();
-    await page.getByRole('button', { name: /criar conta/i }).click();
-    await expect(page.getByRole('button', { name: /criar conta/i }).first()).toBeVisible();
-    await expect(page.getByText('Já tem conta?')).toBeVisible();
-  });
-
-  test('shows password strength indicator on signup', async ({ page }) => {
-    await page.getByRole('button', { name: /criar conta/i }).click();
-    await page.getByLabel('Senha', { exact: true }).fill('Abc12345');
-    await expect(page.getByText('Mínimo 8 caracteres')).toBeVisible();
-    await expect(page.getByText('Letra maiúscula')).toBeVisible();
-    await expect(page.getByText('Letra minúscula')).toBeVisible();
-    await expect(page.getByText('Número')).toBeVisible();
+    await expect(page.getByRole('button', { name: /criar conta/i })).toHaveCount(0);
+    await expect(page.getByText(/peça acesso ao administrador/i)).toBeVisible();
   });
 
   test('shows forgot password form', async ({ page }) => {
