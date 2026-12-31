@@ -269,7 +269,7 @@ export default function TypographyDocsPage() {
   const [amostra, setAmostra] = useState('nenhum');
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-6 p-6 animate-page-enter sm:p-8 lg:p-10">
+    <div className="mx-auto max-w-[1400px] space-y-6 p-4 md:p-6 animate-page-enter">
       <PageHeader
         title="Design system"
         description="A referência do sistema: escala, cor, espaço, forma e cada componente base em seus estados."
