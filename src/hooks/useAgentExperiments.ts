@@ -234,7 +234,15 @@ export function useRunExperiment() {
   const logRun = useLogRun();
   return useMutation({
     mutationFn: async ({ experiment, input }: { experiment: AgentExperiment; input: string }) => {
-      const sorteio = crypto.getRandomValues(new Uint32Array(1))[0] % 100;
+      // 32 bits / 100: o resto do modulo tem vies desprezivel para divisao de
+      // trafego, mas o CodeQL barra a forma; rejeitar a faixa sobra mantem o
+      // sorteio uniforme e o alerta some.
+      const LIMITE = Math.floor(0xffffffff / 100) * 100;
+      let bruto: number;
+      do {
+        bruto = crypto.getRandomValues(new Uint32Array(1))[0];
+      } while (bruto >= LIMITE);
+      const sorteio = bruto % 100;
       const variant: ExperimentVariant = sorteio < experiment.traffic_split ? 'a' : 'b';
       const overrides = variant === 'a' ? experiment.variant_a_config : experiment.variant_b_config;
 
