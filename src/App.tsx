@@ -109,6 +109,7 @@ const MarketplaceMonetizedPage = lazy(() => import('./pages/MarketplaceMonetized
 const SyntheticDataPage = lazy(() => import('./pages/SyntheticDataPage'));
 const CanaryDeploymentsPage = lazy(() => import('./pages/CanaryDeploymentsPage'));
 const CreditosIAAdminPage = lazy(() => import('./pages/CreditosIAAdminPage'));
+const ConcorrentesMonitoradosPage = lazy(() => import('./pages/ConcorrentesMonitoradosPage'));
 const CreditosIAMeusPage = lazy(() => import('./pages/CreditosIAMeusPage'));
 const PortalAgentePage = lazy(() => import('./pages/PortalAgentePage'));
 const CodeInterpreterPage = lazy(() => import('./pages/CodeInterpreterPage'));
@@ -1065,6 +1066,16 @@ const App = () => {
                         <SafePage>
                           <ProtectedRoute permission="settings.write">
                             <CreditosIAAdminPage />
+                          </ProtectedRoute>
+                        </SafePage>
+                      }
+                    />
+                    <Route
+                      path="/settings/concorrentes-monitorados"
+                      element={
+                        <SafePage>
+                          <ProtectedRoute permission="settings.write">
+                            <ConcorrentesMonitoradosPage />
                           </ProtectedRoute>
                         </SafePage>
                       }
