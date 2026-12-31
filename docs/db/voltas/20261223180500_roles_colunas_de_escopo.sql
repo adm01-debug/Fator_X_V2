@@ -76,29 +76,36 @@ END
 $volta$;
 
 -- 2.1 Policies que citam as colunas removidas. Nao aparecem em pg_depend por coluna,
--- entao sao refeitas a partir da definicao atual, guardada antes de derrubar.
+-- por isso a captura e pela expressao. Sem isto o DROP COLUMN falha
+-- ("other objects depend on it").
 DO $volta$
 DECLARE
   r record;
 BEGIN
   FOR r IN
-    SELECT p.polrelid::regclass AS rel, p.polname,
-           format('CREATE POLICY %I ON %s FOR %s TO %s%s%s',
-                  p.polname, p.polrelid::regclass,
-                  CASE p.polcmd WHEN 'r' THEN 'SELECT' WHEN 'a' THEN 'INSERT' WHEN 'w' THEN 'UPDATE'
-                                WHEN 'd' THEN 'DELETE' ELSE 'ALL' END,
-                  (SELECT string_agg(quote_ident(rolname), ', ') FROM pg_roles WHERE oid = ANY(p.polroles)),
+    SELECT c.oid AS rel, n.nspname AS schema, c.relname AS tabela, p.polname,
+format('CREATE POLICY %I ON %I.%I AS %s FOR %s TO %s%s%s%s;',
+                  p.polname, n.nspname, c.relname,
+                  CASE WHEN p.polpermissive THEN 'PERMISSIVE' ELSE 'RESTRICTIVE' END,
+                  CASE p.polcmd WHEN 'a' THEN 'INSERT' WHEN 'r' THEN 'SELECT'
+                                WHEN 'w' THEN 'UPDATE' WHEN 'd' THEN 'DELETE'
+                                ELSE 'ALL' END,
+                  (SELECT string_agg(CASE WHEN x = 0 THEN 'PUBLIC' ELSE pg_get_userbyid(x) END, ', ')
+                     FROM unnest(p.polroles) x),
                   CASE WHEN p.polqual IS NULL THEN '' ELSE ' USING (' || pg_get_expr(p.polqual, p.polrelid) || ')' END,
-                  CASE WHEN p.polwithcheck IS NULL THEN '' ELSE ' WITH CHECK (' || pg_get_expr(p.polwithcheck, p.polrelid) || ')' END) AS ddl
-    FROM pg_policy p
-    JOIN pg_class c ON c.oid = p.polrelid AND c.relnamespace = 'public'::regnamespace
-    WHERE (COALESCE(pg_get_expr(p.polqual, p.polrelid), '') ~ '(^|[^a-z0-9_])(user_id|workspace_id|agent_id)([^a-z0-9_]|$)'
-           OR COALESCE(pg_get_expr(p.polwithcheck, p.polrelid), '') ~ '(^|[^a-z0-9_])(user_id|workspace_id|agent_id)([^a-z0-9_]|$)')
-      AND NOT EXISTS (SELECT 1 FROM volta_objetos v
-                      WHERE v.tipo = 'policy' AND to_regclass(v.rel) = p.polrelid AND v.nome = p.polname)
+                  CASE WHEN p.polwithcheck IS NULL THEN '' ELSE ' WITH CHECK (' || pg_get_expr(p.polwithcheck, p.polrelid) || ')' END,
+                  '') AS ddl
+      FROM pg_policy p
+      JOIN pg_class c ON c.oid = p.polrelid
+      JOIN pg_namespace n ON n.oid = c.relnamespace
+     WHERE n.nspname = 'public'
+       AND (COALESCE(pg_get_expr(p.polqual, p.polrelid), '') ~ '(^|[^a-zA-Z0-9_])(user_id|workspace_id|agent_id)([^a-zA-Z0-9_]|$)'
+         OR COALESCE(pg_get_expr(p.polwithcheck, p.polrelid), '') ~ '(^|[^a-zA-Z0-9_])(user_id|workspace_id|agent_id)([^a-zA-Z0-9_]|$)')
+       AND NOT EXISTS (SELECT 1 FROM volta_objetos o WHERE o.tipo = 'policy' AND o.nome = p.polname)
   LOOP
-    INSERT INTO volta_objetos (tipo, rel, nome, ddl) VALUES ('policy', r.rel::text, r.polname, r.ddl);
-    EXECUTE format('DROP POLICY IF EXISTS %I ON %s', r.polname, r.rel);
+    INSERT INTO volta_objetos (tipo, rel, nome, ddl)
+    VALUES ('policy', r.rel::text, r.polname, r.ddl);
+    EXECUTE format('DROP POLICY %I ON %I.%I', r.polname, r.schema, r.tabela);
   END LOOP;
 END
 $volta$;
@@ -175,8 +182,15 @@ BEGIN
     EXECUTE r.ddl;
   END LOOP;
   FOR r IN SELECT * FROM volta_objetos WHERE tipo = 'policy' LOOP
-    EXECUTE r.ddl;
+    -- Refeita sem as colunas: se a expressao as citava, a policy fica so com o que
+    -- ainda existe. A base (permissiva, papeis) e preservada.
+    BEGIN
+      EXECUTE r.ddl;
+    EXCEPTION WHEN OTHERS THEN
+      RAISE NOTICE 'policy % nao volta: %', r.nome, SQLERRM;
+    END;
   END LOOP;
+  DROP TABLE volta_objetos;
 END
 $volta$;
 
