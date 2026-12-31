@@ -47,6 +47,7 @@ const CostSimulatorPage = lazy(() => import('./pages/CostSimulatorPage'));
 const A2APanelPage = lazy(() => import('./pages/A2APanelPage'));
 const WidgetBuilderPage = lazy(() => import('./pages/WidgetBuilderPage'));
 const RoutingConfigPage = lazy(() => import('./pages/RoutingConfigPage'));
+const ConcorrentesMonitoradosPage = lazy(() => import('./pages/ConcorrentesMonitoradosPage'));
 const PromptsPage = lazy(() => import('./pages/PromptsPage'));
 const PromptEditorPage = lazy(() => import('./pages/PromptEditorPage'));
 const WorkflowsPage = lazy(() => import('./pages/WorkflowsPage'));
@@ -502,6 +503,14 @@ const App = () => {
                       element={
                         <SafePage>
                           <RoutingConfigPage />
+                        </SafePage>
+                      }
+                    />
+                    <Route
+                      path="/concorrentes"
+                      element={
+                        <SafePage>
+                          <ConcorrentesMonitoradosPage />
                         </SafePage>
                       }
                     />

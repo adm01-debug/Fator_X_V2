@@ -120,6 +120,7 @@ const navSections = [
     items: [
       { title: 'CRM', url: '/crm', icon: Briefcase },
       { title: 'Roteamento CRM', url: '/routing', icon: RouteIcon },
+      { title: 'Concorrentes', url: '/concorrentes', icon: Radar },
     ],
   },
   {
