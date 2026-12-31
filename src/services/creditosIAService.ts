@@ -14,8 +14,15 @@ import { rpcCall } from '@/lib/supabaseExtended';
 
 export const CARTEIRA_AUSENTE = 'carteira_ausente';
 
+/** Os tipos que `ia_credito_lancamento` aceita (`CHECK` da migration 20261215234500). */
 export type LancamentoTipo =
-  'cota_mensal' | 'consumo' | 'pedido_extra' | 'ajuste_manual' | 'venda_credito' | 'estorno';
+  | 'renovacao_mensal'
+  | 'venda'
+  | 'estorno_venda'
+  | 'consumo'
+  | 'medicao'
+  | 'credito_extra'
+  | 'ajuste';
 
 export interface CreditoLancamento {
   tipo: LancamentoTipo;
@@ -31,6 +38,7 @@ export interface MeusCreditos {
   vinculado: boolean;
   motivo?: string;
   carteira_ativa?: boolean;
+  bloqueia?: boolean;
   dp_colaborador_id?: string;
   cargo?: string | null;
   email_corporativo?: string | null;
@@ -48,6 +56,8 @@ export interface MeusCreditos {
 export interface CreditoRegra {
   id: string;
   carteira_ativa: boolean;
+  /** Ligado: sem saldo ou sem vínculo com o DP, a chamada de IA é barrada. Desligado: só mede. */
+  bloqueia?: boolean;
   cota_mensal_padrao_tokens: number;
   cota_por_cargo: Record<string, number>;
   excecoes: Record<string, number>;
