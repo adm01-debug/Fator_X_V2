@@ -21,7 +21,7 @@ const MAX_ATTEMPTS = 5;
 const LOCKOUT_DURATION_MS = 60_000;
 
 export default function AuthPage() {
-  const [isLogin, setIsLogin] = useState(true);
+  const [isLogin] = useState(true);
   const [isForgotPassword, setIsForgotPassword] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -179,18 +179,12 @@ export default function AuthPage() {
           </div>
           <div className="space-y-1.5">
             <h1 className="text-2xl font-heading font-bold text-foreground tracking-tight">
-              {isForgotPassword
-                ? 'Recuperar senha'
-                : isLogin
-                  ? 'Bem-vindo de volta'
-                  : 'Criar sua conta'}
+              {isForgotPassword ? 'Recuperar senha' : 'Bem-vindo de volta'}
             </h1>
             <p className="text-body-sm text-muted-foreground">
               {isForgotPassword
                 ? 'Informe seu e-mail para recuperar o acesso'
-                : isLogin
-                  ? 'Entre para continuar gerenciando seus agentes'
-                  : 'Comece gratuitamente, sem cartão de crédito'}
+                : 'Entre para continuar gerenciando seus agentes'}
             </p>
           </div>
           {!isForgotPassword && (
@@ -304,7 +298,7 @@ export default function AuthPage() {
               ) : (
                 <ArrowRight className="h-4 w-4" />
               )}
-              {isForgotPassword ? 'Enviar link de recuperação' : isLogin ? 'Entrar' : 'Criar conta'}
+              {isForgotPassword ? 'Enviar link de recuperação' : 'Entrar'}
             </Button>
             {isLockedOut && (
               <p className="text-meta text-destructive text-center">
@@ -321,19 +315,7 @@ export default function AuthPage() {
                 Voltar ao login
               </button>
             ) : (
-              <>
-                {isLogin ? 'Não tem conta?' : 'Já tem conta?'}{' '}
-                <button
-                  onClick={() => {
-                    setIsLogin(!isLogin);
-                    setErrors({});
-                    setPassword('');
-                  }}
-                  className="text-primary hover:underline font-medium"
-                >
-                  {isLogin ? 'Criar conta' : 'Entrar'}
-                </button>
-              </>
+              <span>Cadastro fechado: peça acesso ao administrador.</span>
             )}
           </p>
         </div>
