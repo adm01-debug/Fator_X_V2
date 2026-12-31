@@ -13,7 +13,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { useRBAC } from '@/hooks/useRBAC';
 import { AlertTriangle, Loader2, RefreshCw, ShieldCheck, ShieldOff } from 'lucide-react';
@@ -70,7 +69,7 @@ export function SegundoFatorDosAdministradores() {
       // Por isso a consulta é por administrador e a RLS decide: onde ela barra, a linha não vem e
       // o administrador aparece como "não confirmado", nunca como "sem segundo fator".
       const consultas = ids.map(async (id) => {
-        const { data, error } = await supabase
+        const { data, error } = await supabaseExternal
           .from('user_2fa')
           .select('user_id, enabled, last_verified_at')
           .eq('user_id', id)

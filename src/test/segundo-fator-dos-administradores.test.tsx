@@ -16,22 +16,19 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@/hooks/useRBAC', () => ({ useRBAC: () => ({ isAdmin: mocks.isAdmin }) }));
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
-    from: (tabela: string) => {
-      if (tabela !== 'user_2fa') throw new Error('tabela inesperada: ' + tabela);
-      return {
-        select: () => ({
-          eq: (_col: string, id: string) => ({ maybeSingle: () => mocks.doisFatores(id) }),
-        }),
-      };
-    },
-  },
-}));
+// ADR 006: todo `from()` sai pelo client externo; o client de auth fica só para `auth.*`.
+vi.mock('@/integrations/supabase/client', () => ({ supabase: {} }));
 
 vi.mock('@/integrations/supabase/externalClient', () => ({
   supabaseExternal: {
     from: (tabela: string) => {
+      if (tabela === 'user_2fa') {
+        return {
+          select: () => ({
+            eq: (_col: string, id: string) => ({ maybeSingle: () => mocks.doisFatores(id) }),
+          }),
+        };
+      }
       if (tabela === 'user_roles') {
         return { select: () => ({ eq: () => mocks.papeis() }) };
       }
