@@ -14,6 +14,8 @@ import {
 
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { validateWorkspaceMembership } from '../_shared/auth.ts';
+import { abrirRetrato } from '../_shared/forensicSnapshot.ts';
+import { redactPIIFromObject } from '../_shared/security.ts';
 import { evaluateExpression, readPath } from '../_shared/safe-expression.ts';
 import {
   appendSkillsAndSkillbookToPrompt,
@@ -470,10 +472,23 @@ Deno.serve(
           try {
             const lovableKey = requireEnv(AI_API_KEY_ENV);
             const ordered = topoSort(wf.nodes || [], wf.edges || []);
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-            const ctx: Record<string, any> = { __input: input };
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-            const runTrace: any[] = [];
+            const ctx: Record<string, unknown> = { __input: input };
+            const runTrace: Array<{
+              node_id: string;
+              type: string | undefined;
+              output: unknown;
+              latency_ms: number;
+            }> = [];
+
+            // O retrato forense e o que prova, decisao a decisao, o que o agente fez.
+            // Sem esta chamada a cadeia de /security/forensic-snapshots nunca recebia
+            // linha nenhuma, por mais que o workflow rodasse.
+            const retratar = abrirRetrato({
+              banco: supa as unknown as Parameters<typeof abrirRetrato>[0]['banco'],
+              executionId: run.id,
+              workspaceId: wf.workspace_id,
+              limpar: redactPIIFromObject,
+            });
 
             await send('status', { message: 'Iniciando orquestração neural...', stage: 'start' });
 
@@ -498,6 +513,14 @@ Deno.serve(
                 latency_ms: latency,
               };
               runTrace.push(stepResult);
+
+              await retratar({
+                tipo: 'workflow_step',
+                motivo: `no ${node.type ?? 'desconhecido'} "${node.data?.label ?? node.id}" executado`,
+                antes: ctx.__input,
+                depois: out,
+                metadata: { node_id: node.id, latency_ms: latency },
+              });
 
               await send('node_completed', stepResult);
             }
