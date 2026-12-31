@@ -21,6 +21,7 @@ import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { TwoFactorChallengeGate } from '@/components/security/TwoFactorChallengeGate';
 import { I18nProvider } from '@/i18n/I18nProvider';
 import { ProtectedRoute } from '@/components/rbac/ProtectedRoute';
+import { PlatformAdminOnly } from '@/components/rbac/PlatformAdminOnly';
 import type { ReactNode } from 'react';
 
 // Lazy-loaded pages
@@ -58,6 +59,7 @@ const SchemaDictionaryPage = lazy(() => import('./pages/SchemaDictionaryPage'));
 const WebhookEventsPage = lazy(() => import('./pages/WebhookEventsPage'));
 const GovernancePage = lazy(() => import('./pages/GovernancePage'));
 const BudgetsPage = lazy(() => import('./pages/BudgetsPage'));
+const PortaDeModeloSaudePage = lazy(() => import('./pages/PortaDeModeloSaudePage'));
 const DeploymentsPage = lazy(() => import('./pages/DeploymentsPage'));
 const OpenclawDeployPage = lazy(() => import('./pages/OpenclawDeployPage'));
 const OpenclawTemplatesPage = lazy(() => import('./pages/OpenclawTemplatesPage'));
@@ -109,6 +111,7 @@ const MarketplaceMonetizedPage = lazy(() => import('./pages/MarketplaceMonetized
 const SyntheticDataPage = lazy(() => import('./pages/SyntheticDataPage'));
 const CanaryDeploymentsPage = lazy(() => import('./pages/CanaryDeploymentsPage'));
 const CreditosIAAdminPage = lazy(() => import('./pages/CreditosIAAdminPage'));
+const ConcorrentesMonitoradosPage = lazy(() => import('./pages/ConcorrentesMonitoradosPage'));
 const CreditosIAMeusPage = lazy(() => import('./pages/CreditosIAMeusPage'));
 const PortalAgentePage = lazy(() => import('./pages/PortalAgentePage'));
 const CodeInterpreterPage = lazy(() => import('./pages/CodeInterpreterPage'));
@@ -615,6 +618,16 @@ const App = () => {
                       }
                     />
                     <Route
+                      path="/saude-da-porta"
+                      element={
+                        <SafePage>
+                          <ProtectedRoute permission="monitoring.read">
+                            <PortaDeModeloSaudePage />
+                          </ProtectedRoute>
+                        </SafePage>
+                      }
+                    />
+                    <Route
                       path="/deployments"
                       element={
                         <SafePage>
@@ -1064,7 +1077,19 @@ const App = () => {
                       element={
                         <SafePage>
                           <ProtectedRoute permission="settings.write">
-                            <CreditosIAAdminPage />
+                            <PlatformAdminOnly>
+                              <CreditosIAAdminPage />
+                            </PlatformAdminOnly>
+                          </ProtectedRoute>
+                        </SafePage>
+                      }
+                    />
+                    <Route
+                      path="/settings/concorrentes-monitorados"
+                      element={
+                        <SafePage>
+                          <ProtectedRoute permission="settings.write">
+                            <ConcorrentesMonitoradosPage />
                           </ProtectedRoute>
                         </SafePage>
                       }

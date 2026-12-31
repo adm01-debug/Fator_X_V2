@@ -15,9 +15,17 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { useQuery } from '@tanstack/react-query';
+import { getOracleStats } from '@/services/oracleService';
 
 export default function OraclePage() {
   const store = useOracleStore();
+  // O card de status mostra medicao do banco: numero fixo virava status inventado.
+  const { data: stats, isLoading: statsLoading } = useQuery({
+    queryKey: ['oracle-stats'],
+    queryFn: () => getOracleStats().catch(() => null),
+    staleTime: 60_000,
+  });
   const [showHistory, setShowHistory] = useState(false);
   const [activeTab, setActiveTab] = useState('consult');
   const [report, setReport] = useState<string | null>(null);
@@ -151,9 +159,24 @@ export default function OraclePage() {
             </h4>
             <div className="space-y-3">
               {[
-                { label: 'Uptime', value: '99.9%', color: 'text-nexus-emerald' },
-                { label: 'Modelos Prontos', value: '24/26', color: 'text-primary' },
-                { label: 'Latência Média', value: '1.2s', color: 'text-foreground' },
+                {
+                  label: 'Consultas',
+                  value: statsLoading ? '…' : String(stats?.totalQueries ?? 0),
+                  color: 'text-nexus-emerald',
+                },
+                {
+                  label: 'Latência Média',
+                  value:
+                    stats?.avgLatency && stats.avgLatency > 0
+                      ? `${(stats.avgLatency / 1000).toFixed(1)}s`
+                      : '—',
+                  color: 'text-primary',
+                },
+                {
+                  label: 'Tokens',
+                  value: statsLoading ? '…' : (stats?.totalTokens ?? 0).toLocaleString('pt-BR'),
+                  color: 'text-foreground',
+                },
               ].map((stat) => (
                 <div key={stat.label} className="flex justify-between items-center text-meta">
                   <span className="text-muted-foreground font-medium">{stat.label}</span>
