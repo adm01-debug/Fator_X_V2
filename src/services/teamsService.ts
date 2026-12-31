@@ -84,7 +84,8 @@ export interface MembroDoisFatores {
 export async function listTwoFactorStatus(
   workspaceId: string,
 ): Promise<Map<string, MembroDoisFatores>> {
-  const { data, error } = await supabase.rpc('get_workspace_2fa_status', {
+  const { data, error } = await supabaseExternal.rpc('get_workspace_2fa_status', {
+  const { data, error } = await supabaseExternal.rpc('get_workspace_2fa_status', {
     _workspace_id: workspaceId,
   });
   if (error) return new Map();
@@ -93,7 +94,8 @@ export async function listTwoFactorStatus(
 }
 
 export async function resetMemberTwoFactor(workspaceId: string, userId: string): Promise<void> {
-  const { error } = await supabase.rpc('reset_user_2fa', {
+  const { error } = await supabaseExternal.rpc('reset_user_2fa', {
+  const { error } = await supabaseExternal.rpc('reset_user_2fa', {
     _workspace_id: workspaceId,
     _user_id: userId,
   });
