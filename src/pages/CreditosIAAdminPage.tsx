@@ -25,6 +25,7 @@ import {
 } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/ui/skeleton';
+import { GestaoDaCarteira } from '@/components/creditos-ia/GestaoDaCarteira';
 import {
   creditosIAService,
   CARTEIRA_AUSENTE,
@@ -503,6 +504,8 @@ export default function CreditosIAAdminPage() {
               )}
             </CardContent>
           </Card>
+
+          <GestaoDaCarteira />
 
           <Card>
             <CardHeader>
