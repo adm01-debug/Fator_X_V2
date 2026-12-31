@@ -31,7 +31,6 @@ function _clienteFalso(falharEm: string[] = []) {
       select: () => api,
       insert: (v: unknown) => {
         op.op = "insert";
-        vozes.push({ tabela, v });
         return api;
       },
       update: () => {
@@ -87,6 +86,9 @@ Deno.test('trace_events recebe linha quando session_traces devolve id', async ()
 Deno.test('registro de consumo e irmao da sessao, nao filho', async () => {
   const fonte = await Deno.readTextFile(new URL('./index.ts', import.meta.url));
   assert(fonte.includes('export async function recordUsage'), 'recordUsage precisa ser exportada e existir');
+  // Pelo menos dois caminhos (stream e chamada normal) registram consumo; um deles
+  // pode aparecer duas vezes (espera a gravacao e, na resposta interrompida, conta o
+  // que ja foi gerado), por isso a contagem e piso, nao igualdade.
   const chamadas = fonte.match(/recordUsage\(supabase, \{/g) ?? [];
-  assertEquals(chamadas.length, 2, 'stream e chamada normal precisam registrar consumo');
+  assert(chamadas.length >= 2, 'stream e chamada normal precisam registrar consumo');
 });

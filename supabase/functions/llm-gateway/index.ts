@@ -755,7 +755,7 @@ export async function recordTrace(
  * entrava na carteira e ninguém ficava sabendo. Agora o chamador decide — e no caminho
  * HTTP a resposta é recusada, porque gastar sem trilha é pior que não responder.
  */
-async function recordUsage(
+export async function recordUsage(
   // Irmãos do bloco de sessão, não filhos: o registro de consumo exige `workspaceId`
   // e o agregado diário exige `userId`. Estavam dentro do `if (sessionId && userId)`,
   // então uma chamada sem sessão não gravava custo nenhum.
