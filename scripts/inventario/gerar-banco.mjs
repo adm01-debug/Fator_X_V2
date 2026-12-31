@@ -94,8 +94,8 @@ export function contarUsoNoCodigo(raiz, nomes) {
 }
 
 /**
- * A resposta e mesmo do banco oficial? Confere contra supabase/schema-manifest.json (foto da
- * producao mantida pelo types-sync), fonte independente do arquivo de entrada: pelo menos 90%
+ * A resposta e mesmo do banco oficial? Confere contra as tabelas do types.ts (foto da producao
+ * gerada pelo gen-types.yml), fonte independente do arquivo de entrada: pelo menos 90%
  * das tabelas do manifesto tem de estar na resposta, e vice-versa. Com `versoesRepo` (versoes dos
  * .sql de supabase/migrations/) confere tambem o ledger: um banco irmao com quase as mesmas tabelas
  * (ex.: o antigo do Lovable) passa no criterio das tabelas, mas nao tem as migrations recentes.
@@ -133,9 +133,13 @@ export function conferirOrigem(dado, tabelasManifesto, versoesRepo = null) {
 export const versoesDoRepo = (raiz) => fs.readdirSync(path.join(raiz, 'supabase/migrations'))
   .filter((f) => /^\d+_.*\.sql$/.test(f)).map((f) => f.split('_')[0]);
 
-const tabelasDoManifesto = (raiz) => Object.keys(
-  JSON.parse(fs.readFileSync(path.join(raiz, 'supabase/schema-manifest.json'), 'utf8')).rls ?? {},
-);
+/** Tabelas do schema public no types.ts, o manifesto da conferencia de origem. */
+export function tabelasDoManifesto(raiz) {
+  const tipos = fs.readFileSync(path.join(raiz, 'src/integrations/supabase/types.ts'), 'utf8');
+  const publico = tipos.slice(tipos.indexOf('\n  public: {'));
+  const bloco = publico.slice(publico.indexOf('    Tables: {'), publico.indexOf('    Views: {'));
+  return [...bloco.matchAll(/^ {6}(\w+): \{\r?$/gm)].map((m) => m[1]);
+}
 
 /** Edge functions do repo (pastas com index.ts, sem _shared). */
 export function edgesNoRepo(raiz) {
