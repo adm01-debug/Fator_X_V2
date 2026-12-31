@@ -90,7 +90,7 @@ export default function ArticleEditorPage() {
 
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Button variant="ghost" size="sm" onClick={() => navigate('/knowledge-management')}>
           <ArrowLeft className="h-4 w-4 mr-2" />
           Voltar
@@ -233,7 +233,7 @@ function VersionsTab({
       </div>
       {selectedVersion && (
         <>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-body-sm text-muted-foreground">
               Comparando v{(selectedVersion as { version: number }).version} → versão atual
             </p>

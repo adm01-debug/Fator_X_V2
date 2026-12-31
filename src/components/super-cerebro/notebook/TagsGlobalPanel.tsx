@@ -87,7 +87,7 @@ export function TagsGlobalPanel({ collectionId }: Props) {
               onClick={() => setSelected(active ? null : tag)}
               className={`rounded-full px-2 py-0.5 text-meta border transition-colors ${
                 active
-                  ? "bg-nexus-primary text-primary-foreground border-nexus-primary"
+                  ? "bg-primary text-primary-foreground border-primary"
                   : "border-border/60 hover:bg-secondary/60"
               }`}
               aria-pressed={active}
@@ -113,7 +113,7 @@ export function TagsGlobalPanel({ collectionId }: Props) {
               onClick={() => setActiveNote(n.id)}
               className="w-full text-left rounded hover:bg-secondary/60 p-2 flex items-center gap-2"
             >
-              <FileText className="h-3 w-3 text-nexus-primary" />
+              <FileText className="h-3 w-3 text-primary" />
               <span className="text-meta truncate">{n.title}</span>
             </button>
           ))}

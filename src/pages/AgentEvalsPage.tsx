@@ -173,7 +173,7 @@ export default function AgentEvalsPage() {
         </Dialog>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
         <Card>
           <CardHeader className="pb-2"><CardTitle className="text-body-sm text-muted-foreground">Execuções</CardTitle></CardHeader>
           <CardContent><p className="text-2xl font-bold">{summary.totalRuns}</p></CardContent>
@@ -254,7 +254,7 @@ export default function AgentEvalsPage() {
         </TabsContent>
 
         <TabsContent value="runs">
-          <div className="grid gap-4 lg:grid-cols-[1fr_1fr]">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1fr]">
             <Card>
               <CardHeader><CardTitle>Últimas execuções</CardTitle></CardHeader>
               <CardContent>

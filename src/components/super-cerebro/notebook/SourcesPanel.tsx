@@ -159,7 +159,7 @@ export function SourcesPanel({ workspaceId, collectionId }: Props) {
                     onCheckedChange={() => toggleSource(n.id)}
                     onClick={(e) => e.stopPropagation()}
                   />
-                  <StickyNote className="h-3.5 w-3.5 text-nexus-primary shrink-0" />
+                  <StickyNote className="h-3.5 w-3.5 text-primary shrink-0" />
                   <span className="text-meta truncate flex-1">{n.title}</span>
                   {n.tags?.length > 0 && (
                     <Badge variant="outline" className="text-[9px] h-4 px-1">

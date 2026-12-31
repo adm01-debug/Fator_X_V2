@@ -69,7 +69,7 @@ export function DealsTable({
       <EmptyState
         icon={Briefcase}
         title="Nenhum negócio ainda"
-        description="Crie um negócio manualmente ou sincronize com o Bitrix24 para popular o funil."
+        description="Cadastre manualmente ou crie pela automação de CRM (gatilho crm_event) para popular a base."
         actionLabel={onCreate ? 'Novo negócio' : undefined}
         onAction={onCreate}
       />

@@ -169,7 +169,7 @@ export function GuardrailsLibrary() {
               Nenhum preset encontrado para "{search}"
             </div>
           ) : (
-            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
               {filtered.map((preset) => {
                 const isInstalled = installedPresetIds.has(preset.id);
                 const meta = PRESET_CATEGORIES.find((c) => c.id === preset.category)!;

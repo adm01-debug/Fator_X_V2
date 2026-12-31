@@ -38,10 +38,10 @@ export function SlackOnboardingWizard() {
   const go = (n: number) => setStep(Math.max(1, Math.min(3, n)));
 
   return (
-    <Card className="border-nexus-primary/30">
+    <Card className="border-primary/30">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <KeyRound className="h-5 w-5 text-nexus-primary" />
+          <KeyRound className="h-5 w-5 text-primary" />
           Onboarding Slack
         </CardTitle>
         <CardDescription>
@@ -64,7 +64,7 @@ export function SlackOnboardingWizard() {
                 aria-current={active ? "step" : undefined}
                 className={cn(
                   "rounded-md border p-3 text-center text-meta sm:text-body-sm transition-colors",
-                  active && "border-nexus-primary bg-nexus-primary/10",
+                  active && "border-primary bg-primary/10",
                   done && "border-nexus-emerald/60 bg-nexus-emerald/5",
                   !active && !done && "border-border"
                 )}

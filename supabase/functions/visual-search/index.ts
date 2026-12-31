@@ -15,7 +15,6 @@
  * ═══════════════════════════════════════════════════════════════
  */
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
-import { z } from '../_shared/mod.ts';
 
 import { getCorsHeaders } from '../_shared/cors.ts';
 import {
@@ -35,19 +34,13 @@ import {
   fetchWithTimeout,
   authenticateRequest,
   createAdminClient,
+  parseBody,
 } from '../_shared/mod.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { VisualSearchContracts } from '../_shared/contracts.ts';
 // Visão (LLM com imagem) e a busca semântica interna; somam 65 s, abaixo dos 150 s do Supabase.
 const VISION_TIMEOUT_MS = 45_000;
 const SEARCH_TIMEOUT_MS = 20_000;
-const VisualSearchBodySchema = z
-  .object({
-    image: z.string().min(1).max(20_000_000),
-    hint: z.string().max(2000).optional(),
-    knowledge_base_id: z.string().uuid().nullable().optional(),
-    top_k: z.number().int().min(1).max(50).optional(),
-  })
-  .passthrough();
 
 const VISION_PROMPT = `Você é um sistema de busca visual. Analise a imagem e produza uma descrição
 densa e rica em palavras-chave (em português) que sirva como query de busca semântica
@@ -59,7 +52,8 @@ em uma base de conhecimento. Foque em:
 
 Retorne APENAS a descrição (1-3 frases), sem prefixos.`;
 
-serve(handlerComTelemetria('visual-search', async (req) => {
+serve(
+  handlerComTelemetria('visual-search', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
@@ -88,26 +82,20 @@ serve(handlerComTelemetria('visual-search', async (req) => {
   }
 
   try {
-    const rawBody = await req.json().catch(() => null);
-    const parsedBody = VisualSearchBodySchema.safeParse(rawBody);
-    if (!parsedBody.success) {
-      return new Response(
-        JSON.stringify({
-          error: 'Payload inválido',
-          details: parsedBody.error.flatten().fieldErrors,
-        }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
-    }
-    const body = parsedBody.data;
+    // Antes devolvia 400 `{ error: 'Payload inválido', details: fieldErrors }`; agora o
+    // 422 canônico `{ error, code, message, fields[] }`.
+    const { data: parsed, error: validationError } = await parseBody(req, VisualSearchContracts, {
+      defaultVersion: 'v1',
+    });
+    if (validationError) return validationError;
+    const body = parsed!;
     const imageRaw = String(body.image ?? '').trim();
     const hint = String(body.hint ?? '').trim();
     const knowledgeBaseId = body.knowledge_base_id ?? null;
     const topK = Math.min(Math.max(Number(body.top_k ?? 10), 1), 50);
 
-    // A busca abaixo e feita com SERVICE_KEY e recebe `knowledge_base_id` do payload:
-    // sem este filtro, o uuid da base seria a credencial para buscar na base de outro
-    // cliente. `knowledge_bases` tem workspace_id (ao contrario de `kb_articles`).
+      // A busca abaixo recebe `knowledge_base_id` do payload: sem este filtro, o uuid da
+      // base de outro workspace entraria na busca. `knowledge_bases` tem workspace_id (ao contrario de `kb_articles`).
     if (knowledgeBaseId) {
       const { data: kb } = await admin
         .from('knowledge_bases')
@@ -190,10 +178,13 @@ serve(handlerComTelemetria('visual-search', async (req) => {
     const description = String(visionData?.choices?.[0]?.message?.content ?? '').trim();
 
     if (!description) {
-      return new Response(JSON.stringify({ error: 'Não foi possível gerar descrição da imagem' }), {
+        return new Response(
+          JSON.stringify({ error: 'Não foi possível gerar descrição da imagem' }),
+          {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+          },
+        );
     }
 
     // ── 2. Forward to semantic-search ────────────────────────────
@@ -205,7 +196,9 @@ serve(handlerComTelemetria('visual-search', async (req) => {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${SERVICE_KEY}`,
+          // O semantic-search exige um usuário (`auth.getUser`) e recusa a chave de serviço;
+          // o token de quem chamou também aplica a RLS dele aos trechos.
+          Authorization: req.headers.get('Authorization')!,
         apikey: SERVICE_KEY,
       },
       body: JSON.stringify({
@@ -214,6 +207,14 @@ serve(handlerComTelemetria('visual-search', async (req) => {
         top_k: topK,
       }),
     });
+
+      if (!searchResp.ok) {
+        console.error('visual-search: semantic-search respondeu', searchResp.status);
+        return new Response(JSON.stringify({ error: 'Falha ao buscar na base de conhecimento' }), {
+          status: 502,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
 
     const searchData = await searchResp.json();
 
@@ -229,7 +230,9 @@ serve(handlerComTelemetria('visual-search', async (req) => {
     if (e instanceof DOMException && e.name === 'TimeoutError') {
       console.error('visual-search: tempo-limite na análise da imagem ou na busca semântica');
       return new Response(
-        JSON.stringify({ error: 'A busca visual demorou demais para responder. Tente novamente.' }),
+          JSON.stringify({
+            error: 'A busca visual demorou demais para responder. Tente novamente.',
+          }),
         { status: 504, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
       );
     }
@@ -239,4 +242,5 @@ serve(handlerComTelemetria('visual-search', async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-}));
+  }),
+);

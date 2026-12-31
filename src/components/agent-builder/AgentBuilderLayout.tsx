@@ -102,7 +102,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
     <div className="flex flex-col h-full min-h-0 bg-background">
       {/* ═══ HEADER ELEVADO 10/10 ═══ */}
       <header
-        className="shrink-0 px-6 py-4 flex items-center justify-between border-b relative z-30"
+        className="shrink-0 px-6 py-4 flex flex-wrap items-center justify-between gap-2 border-b relative z-30"
         style={{
           background: 'linear-gradient(180deg, hsl(var(--card)) 0%, hsl(var(--background)) 100%)',
           borderColor: 'hsl(var(--border) / 0.4)',
@@ -129,7 +129,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
             </div>
           </div>
 
-          <div className="hidden lg:flex items-center gap-4 pl-4 border-l border-border/40">
+          <div className="hidden xl:flex items-center gap-4 pl-4 border-l border-border/40">
             {agent.name && (
               <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-secondary/30 border border-border/20 max-w-[200px]">
                 <span className="text-title-sm leading-none">{agent.avatar_emoji}</span>
@@ -255,7 +255,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
       </main>
 
       {/* ═══ FOOTER DE ORQUESTRAÇÃO ═══ */}
-      <footer className="shrink-0 px-8 py-4 flex items-center justify-between border-t border-border/40 bg-card/80 backdrop-blur-lg relative z-30">
+      <footer className="shrink-0 px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/40 bg-card/80 backdrop-blur-lg relative z-30">
         <div className="flex items-center gap-4">
           <Button
             variant="outline"
@@ -300,7 +300,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
           size="lg"
           onClick={nextTab}
           disabled={isLast}
-          className="h-12 px-8 rounded-2xl nexus-gradient-bg text-primary-foreground font-bold shadow-nexus-xl shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
+          className="h-12 px-4 sm:px-8 flex-1 rounded-2xl nexus-gradient-bg text-primary-foreground font-bold shadow-nexus-xl shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
         >
           Próximo Passo
           <ChevronRight className="h-5 w-5 ml-2" />

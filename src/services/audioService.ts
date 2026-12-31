@@ -127,7 +127,8 @@ export async function synthesizeSpeech(opts: TTSOptions): Promise<Blob> {
     throw new Error(message);
   }
 
-  return await resp.blob();
+  // A edge responde octet-stream (exigência do `functions.invoke`); o player precisa do tipo.
+  return new Blob([await resp.arrayBuffer()], { type: 'audio/wav' });
 }
 
 /**

@@ -71,7 +71,7 @@ export function AiStudio({ noteId, notebookId }: { noteId: string; notebookId: s
       <section className="space-y-2">
         <div className="flex items-center justify-between">
           <h4 className="text-meta font-semibold flex items-center gap-1.5">
-            <Sparkles className="h-3.5 w-3.5 text-nexus-primary" /> Resumo IA
+            <Sparkles className="h-3.5 w-3.5 text-primary" /> Resumo IA
           </h4>
           <Button size="sm" variant="ghost" className="h-6 text-meta" disabled={loading === "summary"} onClick={() => run("summary")}>
             {loading === "summary" ? <Loader2 className="h-3 w-3 animate-spin" /> : summary ? "Regenerar" : "Gerar"}

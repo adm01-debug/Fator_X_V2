@@ -191,7 +191,7 @@ export default function PostmortemEditorPage() {
     && actions.length >= 1;
 
   return (
-    <div className="space-y-5 page-enter max-w-5xl mx-auto">
+    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto page-enter">
       <header className="flex items-start justify-between gap-4 flex-wrap">
         <div className="flex items-start gap-3 flex-1">
           <Button variant="ghost" size="icon" onClick={() => navigate("/observability/postmortems")}>

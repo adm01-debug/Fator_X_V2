@@ -238,8 +238,8 @@ export default function AgentsPage() {
         <div className="absolute bottom-0 left-0 w-64 h-64 bg-accent/[0.03] rounded-full blur-[80px] translate-y-1/2 -translate-x-1/2" />
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
-          <div className="flex items-center gap-7">
-            <div className="h-20 w-20 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
+          <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-7 min-w-0">
+            <div className="hidden shrink-0 sm:flex h-20 w-20 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
               <Bot className="h-11 w-11 text-primary animate-float" />
             </div>
             <div className="space-y-1">
@@ -506,7 +506,7 @@ export default function AgentsPage() {
           }}
         />
       ) : (
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3 stagger-children">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 stagger-children">
           {sorted.map((agent) => (
             <AgentCard
               key={agent.id}

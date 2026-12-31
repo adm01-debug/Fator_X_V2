@@ -296,7 +296,7 @@ function InnerCanvas({ canvasId, notebookId }: Props) {
       {nodes.length === 0 && (
         <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
           <div className="text-center max-w-sm p-6 rounded-lg bg-card/60 backdrop-blur border border-border/50 pointer-events-auto">
-            <Plus className="h-6 w-6 mx-auto mb-2 text-nexus-primary" />
+            <Plus className="h-6 w-6 mx-auto mb-2 text-primary" />
             <p className="text-meta text-muted-foreground">
               Canvas vazio. Use os botões acima para adicionar <StickyNote className="inline h-3 w-3" /> notas,{" "}
               <Type className="inline h-3 w-3" /> textos ou <ImageIcon className="inline h-3 w-3" /> imagens.

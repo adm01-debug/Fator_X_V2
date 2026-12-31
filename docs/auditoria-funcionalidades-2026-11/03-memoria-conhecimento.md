@@ -1,5 +1,8 @@
 # Auditoria 03 — Memória & Conhecimento (Super Cérebro, Autograph, KB/RAG v2, Busca Global, memória de agentes)
 
+> **Retrato histórico de 28/11/2026.** Os achados não foram reconferidos um a um depois disso; confirme no código e em
+> produção antes de agir. Estado atual: `ESTADO-ATUAL.md`.
+
 HEAD auditado: `f58e5b0` (2026-11-28). Somente leitura estática do código: nada foi executado contra banco, edges ou APIs.
 Regra para tabela/RPC: se está em `supabase/migrations/`, considerei que existe em produção, porque `docs/banco/estado-verificado.md:15` diz "Remote database is up to date" em 2026-11-27, com migrations até `20261129012000`. Migrations posteriores a essa marca têm a aplicação marcada como NÃO VERIFICADA.
 

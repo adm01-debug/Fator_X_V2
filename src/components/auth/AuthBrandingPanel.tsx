@@ -14,7 +14,7 @@ export function MeshGradient() {
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
       <div
-        className="absolute w-[500px] h-[500px] rounded-full opacity-20"
+        className="absolute w-[500px] h-[500px] rounded-full blur-3xl opacity-15"
         style={{
           background: 'hsl(var(--primary))',
           top: '10%',
@@ -23,7 +23,7 @@ export function MeshGradient() {
         }}
       />
       <div
-        className="absolute w-[400px] h-[400px] rounded-full opacity-15"
+        className="absolute w-[400px] h-[400px] rounded-full blur-3xl opacity-15"
         style={{
           background: 'hsl(var(--accent))',
           top: '50%',
@@ -32,7 +32,7 @@ export function MeshGradient() {
         }}
       />
       <div
-        className="absolute w-[350px] h-[350px] rounded-full opacity-10"
+        className="absolute w-[350px] h-[350px] rounded-full blur-3xl opacity-10"
         style={{
           background: 'hsl(var(--nexus-purple))',
           top: '20%',

@@ -1376,11 +1376,13 @@ export type Database = {
           created_at: string | null
           id: string
           is_template: boolean | null
+          knowledge_base_ids: string[]
           mission: string | null
           model: string | null
           name: string
           persona: string | null
           reasoning: string | null
+          regras_fixas: string[]
           status: string | null
           tags: string[] | null
           template_category: string | null
@@ -1397,11 +1399,13 @@ export type Database = {
           created_at?: string | null
           id?: string
           is_template?: boolean | null
+          knowledge_base_ids?: string[]
           mission?: string | null
           model?: string | null
           name?: string
           persona?: string | null
           reasoning?: string | null
+          regras_fixas?: string[]
           status?: string | null
           tags?: string[] | null
           template_category?: string | null
@@ -1417,11 +1421,13 @@ export type Database = {
           created_at?: string | null
           id?: string
           is_template?: boolean | null
+          knowledge_base_ids?: string[]
           mission?: string | null
           model?: string | null
           name?: string
           persona?: string | null
           reasoning?: string | null
+          regras_fixas?: string[]
           status?: string | null
           tags?: string[] | null
           template_category?: string | null
@@ -6354,6 +6360,52 @@ export type Database = {
         }
         Relationships: []
       }
+      datahub_sync_state: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          error: string | null
+          id: string
+          last_sync_at: string | null
+          next_sync_at: string | null
+          records_synced: number
+          records_total: number
+          source_db: string
+          source_table: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          error?: string | null
+          id?: string
+          last_sync_at?: string | null
+          next_sync_at?: string | null
+          records_synced?: number
+          records_total?: number
+          source_db: string
+          source_table: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          error?: string | null
+          id?: string
+          last_sync_at?: string | null
+          next_sync_at?: string | null
+          records_synced?: number
+          records_total?: number
+          source_db?: string
+          source_table?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       dead_letter_queue: {
         Row: {
           agent_id: string | null
@@ -6881,6 +6933,49 @@ export type Database = {
           },
         ]
       }
+      edge_invocations: {
+        Row: {
+          agent_id: string | null
+          created_at: string
+          error_message: string | null
+          function_name: string
+          id: number
+          latency_ms: number | null
+          ok: boolean
+          status_code: number | null
+          trace_id: string | null
+          user_id: string | null
+          workspace_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          agent_id?: string | null
+          created_at?: string
+          error_message?: string | null
+          function_name: string
+          id?: never
+          latency_ms?: number | null
+          ok?: boolean
+          status_code?: number | null
+          trace_id?: string | null
+          user_id?: string | null
+          workspace_id?: string | null
+        }
+        Update: {
+          agent_id?: string | null
+          created_at?: string
+          error_message?: string | null
+          function_name?: string
+          id?: never
+          latency_ms?: number | null
+          ok?: boolean
+          status_code?: number | null
+          trace_id?: string | null
+          user_id?: string | null
+          workspace_id?: string | null
+        }
+        Relationships: []
+      }
       entity_resolution_logs: {
         Row: {
           agent_id: string | null
@@ -7115,6 +7210,40 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      evento_inbox: {
+        Row: {
+          dados: NonNullable<Json>
+          evento_id: string
+          ids: NonNullable<Json>
+          ocorrido_em: string | null
+          origem: string | null
+          processado_em: string | null
+          recebido_em: string
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          dados?: NonNullable<Json>
+          evento_id: string
+          ids?: NonNullable<Json>
+          ocorrido_em?: string | null
+          origem?: string | null
+          processado_em?: string | null
+          recebido_em?: string
+          tipo: string
+        }
+        Update: {
+          dados?: NonNullable<Json>
+          evento_id?: string
+          ids?: NonNullable<Json>
+          ocorrido_em?: string | null
+          origem?: string | null
+          processado_em?: string | null
+          recebido_em?: string
+          tipo?: string
+        }
+        Relationships: []
       }
       execution_history: {
         Row: {
@@ -7992,6 +8121,235 @@ export type Database = {
           user_id?: string | null
           version?: number | null
           workspace_id?: string | null
+        }
+        Relationships: []
+      }
+      ia_credito_colaborador: {
+        Row: {
+          ativo: boolean
+          atualizado_em: string
+          cargo: string | null
+          criado_em: string
+          dp_colaborador_id: string
+          email_corporativo: string
+          identificado_por: string
+          origem_evento_id: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          atualizado_em?: string
+          cargo?: string | null
+          criado_em?: string
+          dp_colaborador_id: string
+          email_corporativo: string
+          identificado_por?: string
+          origem_evento_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          ativo?: boolean
+          atualizado_em?: string
+          cargo?: string | null
+          criado_em?: string
+          dp_colaborador_id?: string
+          email_corporativo?: string
+          identificado_por?: string
+          origem_evento_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      ia_credito_evento_processado: {
+        Row: {
+          efeito: NonNullable<Json>
+          evento_id: string
+          processado_em: string
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          efeito?: NonNullable<Json>
+          evento_id: string
+          processado_em?: string
+          tipo: string
+        }
+        Update: {
+          efeito?: NonNullable<Json>
+          evento_id?: string
+          processado_em?: string
+          tipo?: string
+        }
+        Relationships: []
+      }
+      ia_credito_lancamento: {
+        Row: {
+          agente_id: string | null
+          competencia: string | null
+          criado_em: string
+          custo_usd: number | null
+          dp_colaborador_id: string
+          funcao: string | null
+          hash: string | null
+          hash_anterior: string | null
+          id: string
+          modelo: string | null
+          referencia: string | null
+          seq: number
+          sistema_origem: string | null
+          tipo: string
+          tokens: number
+        }
+        ComputedFields: never
+        Insert: {
+          agente_id?: string | null
+          competencia?: string | null
+          criado_em?: string
+          custo_usd?: number | null
+          dp_colaborador_id: string
+          funcao?: string | null
+          hash?: string | null
+          hash_anterior?: string | null
+          id?: string
+          modelo?: string | null
+          referencia?: string | null
+          seq?: never
+          sistema_origem?: string | null
+          tipo: string
+          tokens: number
+        }
+        Update: {
+          agente_id?: string | null
+          competencia?: string | null
+          criado_em?: string
+          custo_usd?: number | null
+          dp_colaborador_id?: string
+          funcao?: string | null
+          hash?: string | null
+          hash_anterior?: string | null
+          id?: string
+          modelo?: string | null
+          referencia?: string | null
+          seq?: never
+          sistema_origem?: string | null
+          tipo?: string
+          tokens?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ia_credito_lancamento_dp_colaborador_id_fkey"
+            columns: ["dp_colaborador_id"]
+            isOneToOne: false
+            referencedRelation: "ia_credito_colaborador"
+            referencedColumns: ["dp_colaborador_id"]
+          },
+        ]
+      }
+      ia_credito_pedido_extra: {
+        Row: {
+          criado_em: string
+          decidido_em: string | null
+          decidido_por: string | null
+          decisao_motivo: string | null
+          dp_colaborador_id: string
+          id: string
+          lancamento_id: string | null
+          motivo: string
+          situacao: string
+          tokens_solicitados: number
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          decidido_em?: string | null
+          decidido_por?: string | null
+          decisao_motivo?: string | null
+          dp_colaborador_id: string
+          id?: string
+          lancamento_id?: string | null
+          motivo: string
+          situacao?: string
+          tokens_solicitados: number
+        }
+        Update: {
+          criado_em?: string
+          decidido_em?: string | null
+          decidido_por?: string | null
+          decisao_motivo?: string | null
+          dp_colaborador_id?: string
+          id?: string
+          lancamento_id?: string | null
+          motivo?: string
+          situacao?: string
+          tokens_solicitados?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ia_credito_pedido_extra_dp_colaborador_id_fkey"
+            columns: ["dp_colaborador_id"]
+            isOneToOne: false
+            referencedRelation: "ia_credito_colaborador"
+            referencedColumns: ["dp_colaborador_id"]
+          },
+          {
+            foreignKeyName: "ia_credito_pedido_extra_lancamento_id_fkey"
+            columns: ["lancamento_id"]
+            isOneToOne: false
+            referencedRelation: "ia_credito_lancamento"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ia_credito_regra: {
+        Row: {
+          carteira_ativa: boolean
+          cota_mensal_padrao_tokens: number
+          cota_por_cargo: NonNullable<Json>
+          criado_em: string
+          criado_por: string | null
+          excecoes: NonNullable<Json>
+          id: string
+          modelo: string | null
+          motivo: string
+          provedor: string | null
+          teto_acumulo_tokens: number | null
+          venda_closer_tokens: number
+          venda_sdr_tokens: number
+          venda_x_reais: number
+        }
+        ComputedFields: never
+        Insert: {
+          carteira_ativa?: boolean
+          cota_mensal_padrao_tokens?: number
+          cota_por_cargo?: NonNullable<Json>
+          criado_em?: string
+          criado_por?: string | null
+          excecoes?: NonNullable<Json>
+          id?: string
+          modelo?: string | null
+          motivo?: string
+          provedor?: string | null
+          teto_acumulo_tokens?: number | null
+          venda_closer_tokens?: number
+          venda_sdr_tokens?: number
+          venda_x_reais?: number
+        }
+        Update: {
+          carteira_ativa?: boolean
+          cota_mensal_padrao_tokens?: number
+          cota_por_cargo?: NonNullable<Json>
+          criado_em?: string
+          criado_por?: string | null
+          excecoes?: NonNullable<Json>
+          id?: string
+          modelo?: string | null
+          motivo?: string
+          provedor?: string | null
+          teto_acumulo_tokens?: number | null
+          venda_closer_tokens?: number
+          venda_sdr_tokens?: number
+          venda_x_reais?: number
         }
         Relationships: []
       }
@@ -10670,6 +11028,25 @@ export type Database = {
         }
         Relationships: []
       }
+      platform_admins: {
+        Row: {
+          created_at: string
+          granted_by: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          granted_by?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          granted_by?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       postmortem_action_items: {
         Row: {
           agent_id: string | null
@@ -11170,6 +11547,28 @@ export type Database = {
           id?: string
           identifier?: string
           timestamp_ms?: number
+        }
+        Relationships: []
+      }
+      rate_limit_hits: {
+        Row: {
+          bucket: string
+          created_at: string
+          id: number
+          identifier: string
+        }
+        ComputedFields: never
+        Insert: {
+          bucket: string
+          created_at?: string
+          id?: number
+          identifier: string
+        }
+        Update: {
+          bucket?: string
+          created_at?: string
+          id?: number
+          identifier?: string
         }
         Relationships: []
       }
@@ -15225,7 +15624,7 @@ export type Database = {
           source: string | null
           source_ip: string | null
           status: string | null
-          webhook_id: string
+          webhook_id: string | null
           workspace_id: string
         }
         ComputedFields: never
@@ -15244,7 +15643,7 @@ export type Database = {
           source?: string | null
           source_ip?: string | null
           status?: string | null
-          webhook_id: string
+          webhook_id?: string | null
           workspace_id: string
         }
         Update: {
@@ -15262,7 +15661,7 @@ export type Database = {
           source?: string | null
           source_ip?: string | null
           status?: string | null
-          webhook_id?: string
+          webhook_id?: string | null
           workspace_id?: string
         }
         Relationships: [
@@ -16225,6 +16624,20 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      edge_function_slo: {
+        Row: {
+          function_name: string
+          invocacoes: number
+          falhas: number
+          taxa_erro_pct: number | null
+          p50_ms: number | null
+          p95_ms: number | null
+          p99_ms: number | null
+          ultima_invocacao: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       forum_posts_public: {
         Row: {
           author_name: string | null
@@ -16814,6 +17227,25 @@ export type Database = {
         Args: { p_playbook_id: string }
         Returns: undefined
       }
+      admin_audit_rls_automation: {
+        Args: { p_workspace: string }
+        Returns: {
+          cmd: string
+          policyname: string
+          schemaname: string
+          tablename: string
+        }[]
+      }
+      admin_audit_security_definer: {
+        Args: { p_workspace: string }
+        Returns: {
+          comment: string
+          function_name: string
+          has_search_path: boolean
+          needs_review: boolean
+          schema: string
+        }[]
+      }
       admin_list_account_lockouts: {
         Args: { p_workspace: string }
         Returns: {
@@ -16831,6 +17263,15 @@ export type Database = {
       admin_release_account_lockout: {
         Args: { p_lockout: string }
         Returns: Json
+      }
+      agent_knowledge_context: {
+        Args: { p_agente: string; p_consulta: string; p_limite?: number }
+        Returns: {
+          bases_usadas: number
+          contexto: string
+          regras_fixas: string[]
+          trechos: number
+        }[]
       }
       apply_skill_description: {
         Args: {
@@ -16930,6 +17371,107 @@ export type Database = {
         }
         Returns: Json
       }
+      eventos_receber: {
+        Args: {
+          p_dados: Json
+          p_evento_id: string
+          p_ids: Json
+          p_ocorrido_em: string
+          p_origem: string
+          p_tipo: string
+        }
+        Returns: boolean
+      }
+      get_edge_slo_summary: {
+        Args: { p_window_hours?: number }
+        Returns: Json
+      }
+      get_tool_failure_summary: {
+        Args: { p_window_hours?: number }
+        Returns: Json
+      }
+      ia_credito_autorizado: { Args: { p_user_id: string }; Returns: boolean }
+      ia_credito_cota_do_colaborador: {
+        Args: { p_dp_colaborador_id: string }
+        Returns: number
+      }
+      ia_credito_lancar: {
+        Args: {
+          p_agente_id?: string
+          p_competencia?: string
+          p_custo_usd?: number
+          p_dp_colaborador_id: string
+          p_funcao?: string
+          p_modelo?: string
+          p_referencia?: string
+          p_sistema_origem?: string
+          p_tipo: string
+          p_tokens: number
+        }
+        Returns: string
+      }
+      ia_credito_portao: { Args: { p_user_id: string }; Returns: Json }
+      ia_creditos_autorizar: {
+        Args: {
+          p_dp_colaborador_id?: string
+          p_email?: string
+          p_funcao: string
+          p_rotina?: boolean
+          p_sistema: string
+          p_user_id?: string
+        }
+        Returns: Json
+      }
+      ia_creditos_consumir: {
+        Args: {
+          p_agente_id?: string
+          p_custo_usd?: number
+          p_funcao?: string
+          p_modelo?: string
+          p_referencia: string
+          p_sistema_origem?: string
+          p_tokens: number
+          p_user_id: string
+        }
+        Returns: Json
+      }
+      ia_creditos_decidir_pedido: {
+        Args: { p_aprovar: boolean; p_motivo?: string; p_pedido_id: string }
+        Returns: Json
+      }
+      ia_creditos_meus: { Args: Record<PropertyKey, never>; Returns: Json }
+      ia_creditos_painel: { Args: Record<PropertyKey, never>; Returns: Json }
+      ia_creditos_pedir_extra: {
+        Args: { p_motivo: string; p_tokens: number }
+        Returns: string
+      }
+      ia_creditos_processar_evento: { Args: { p_evento: Json }; Returns: Json }
+      ia_creditos_processar_inbox: {
+        Args: { p_limite?: number }
+        Returns: Json
+      }
+      ia_creditos_registrar: {
+        Args: {
+          p_agente_id?: string
+          p_custo_usd?: number
+          p_dp_colaborador_id?: string
+          p_email?: string
+          p_funcao: string
+          p_modelo?: string
+          p_referencia: string
+          p_rotina?: boolean
+          p_sistema: string
+          p_tokens: number
+          p_user_id?: string
+        }
+        Returns: Json
+      }
+      ia_creditos_renovar_mensal: {
+        Args: { p_competencia?: string }
+        Returns: Json
+      }
+      ia_creditos_salvar_regra: { Args: { p_regra: Json }; Returns: Json }
+      is_platform_admin: { Args: { _user_id: string }; Returns: boolean }
       learn_agent_skill: {
         Args: {
           p_agent_id: string
@@ -16941,6 +17483,10 @@ export type Database = {
           p_trace_id?: string | null
         }
         Returns: Database['public']['Tables']['agent_skills']['Row']
+      }
+      reactivate_vendor: {
+        Args: { p_notes?: string; p_vendor_id: string }
+        Returns: undefined
       }
       read_skillbook: {
         Args: { p_agent_id: string; p_min_confidence?: number; p_limit?: number }
@@ -17410,6 +17956,10 @@ export type Database = {
           captured_at: string
           mb_per_min: number
         }[]
+      }
+      set_role_permission: {
+        Args: { p_granted: boolean; p_permission_id: string; p_role_id: string }
+        Returns: undefined
       }
       get_workspace_daily_usage_v2: {
         Args: { p_days?: number; p_workspace_id: string }
@@ -17984,6 +18534,10 @@ export type Database = {
         }
         Returns: string
       }
+      suspend_vendor: {
+        Args: { p_reason?: string; p_vendor_id: string }
+        Returns: undefined
+      }
       totp_matches: {
         Args: { _secret: string; _token: string }
         Returns: boolean
@@ -18027,11 +18581,22 @@ export type Database = {
         Args: { p_allowed_tables: string[]; p_target_tables: string[] }
         Returns: string[]
       }
+      vault_caller_can_read: { Args: { _ref: string }; Returns: boolean }
+      vault_caller_can_write: { Args: { _ref: string }; Returns: boolean }
+      vault_caller_is_service: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      vault_caller_manages_a_workspace: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       vault_create_credential: {
         Args: { _name: string; _plaintext: string }
         Returns: string
       }
       vault_read_credential: { Args: { _ref: string }; Returns: string }
+      webhook_rotate_secret: { Args: { p_webhook_id: string }; Returns: string }
       workspace_secret_value: {
         Args: { p_workspace_id: string; p_key_name: string }
         Returns: string

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { listRecentBitrix24Events } from '@/services/bitrix24WebhookService';
+import { listRecentCrmEvents } from '@/services/crmEventDispatch';
 import { listRecentWhatsAppEvents } from '@/services/whatsappWebhookService';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -18,9 +18,14 @@ import {
 } from 'lucide-react';
 
 export function RoutingEventsMonitor() {
-  const { data: bitrixEvents = [], isLoading: loadingBitrix, error, refetch} = useQuery({
-    queryKey: ['bitrix24_webhook_events_routing'],
-    queryFn: () => listRecentBitrix24Events(20),
+  const {
+    data: crmEvents = [],
+    isLoading: loadingCrm,
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: ['crm_events_routing'],
+    queryFn: () => listRecentCrmEvents(20),
     refetchInterval: 10000,
   });
   const erroConsulta = error;
@@ -62,9 +67,7 @@ export function RoutingEventsMonitor() {
 
   return (
     <Card className="nexus-card overflow-hidden">
-      {erroConsulta && (
-        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
-      )}
+      {erroConsulta && <QueryErrorState error={erroConsulta} onRetry={recarregar} />}
       <CardHeader className="bg-muted/30 border-b border-border/40 py-4 flex flex-row items-center justify-between">
         <CardTitle className="text-body-sm font-black uppercase tracking-widest flex items-center gap-2">
           <Clock className="h-4 w-4 text-primary" />
@@ -78,13 +81,13 @@ export function RoutingEventsMonitor() {
         </Badge>
       </CardHeader>
       <CardContent className="p-0">
-        <Tabs defaultValue="bitrix24" className="w-full">
+        <Tabs defaultValue="crm" className="w-full">
           <TabsList className="w-full justify-start rounded-none border-b border-border/40 bg-transparent px-4 h-11">
             <TabsTrigger
-              value="bitrix24"
+              value="crm"
               className="data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none h-11 px-4 gap-2 text-meta font-bold"
             >
-              <Building2 className="h-3.5 w-3.5" /> Bitrix24
+              <Building2 className="h-3.5 w-3.5" /> CRM
             </TabsTrigger>
             <TabsTrigger
               value="whatsapp"
@@ -94,18 +97,18 @@ export function RoutingEventsMonitor() {
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="bitrix24" className="p-0 m-0">
-            {loadingBitrix ? (
+          <TabsContent value="crm" className="p-0 m-0">
+            {loadingCrm ? (
               <div className="flex justify-center py-8">
                 <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
               </div>
-            ) : bitrixEvents.length === 0 ? (
+            ) : crmEvents.length === 0 ? (
               <div className="py-12 text-center text-meta text-muted-foreground">
-                Nenhum evento Bitrix24 recebido.
+                Nenhum evento de CRM recebido.
               </div>
             ) : (
               <div className="max-h-[400px] overflow-y-auto divide-y divide-border/20">
-                {bitrixEvents.map((e) => {
+                {crmEvents.map((e) => {
                   const cfg = STATUS_CONFIG[e.routing_status] ?? STATUS_CONFIG.pending;
                   const Icon = cfg.icon;
                   return (
@@ -119,7 +122,8 @@ export function RoutingEventsMonitor() {
                             {e.event_type}
                           </code>
                           <span className="text-meta text-muted-foreground">
-                            #{e.bitrix_event_id?.slice(0, 8)}
+                            {e.entity_type}
+                            {e.entity_id ? ` #${e.entity_id.slice(0, 8)}` : ''}
                           </span>
                         </div>
                         <p className="text-meta text-muted-foreground">

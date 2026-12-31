@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Network, Loader2, RefreshCw, AlertCircle } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
+import { SemanticRelationsPanel } from '@/components/knowledge/SemanticRelationsPanel';
 import { invokeCerebroBrain } from '@/services/cerebroService';
 import { KnowledgeGraphSvg } from '@/components/super-cerebro/KnowledgeGraphSvg';
 
@@ -85,7 +86,7 @@ export default function KnowledgeGraphPage() {
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Network className="h-8 w-8 text-primary" />
-            <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-primary-glow bg-clip-text text-transparent">
+            <h1 className="text-3xl font-bold text-foreground">
               Knowledge Graph
             </h1>
           </div>
@@ -109,6 +110,8 @@ export default function KnowledgeGraphPage() {
           workflows e entidades de domínio.
         </p>
       </header>
+
+      <SemanticRelationsPanel />
 
       {isError && (
         <Card className="border-destructive/40">

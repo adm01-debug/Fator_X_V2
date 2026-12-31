@@ -115,8 +115,9 @@ export function WorkflowCanvasTab() {
   return (
     <div className="space-y-4">
       <InfoHint title="Canvas de Orquestração">
-        Arraste nodes para posicionar, conecte-os pelo ponto azul à direita. Clique numa linha para
-        removê-la. Salve seu pipeline no banco de dados para reutilizá-lo.
+        Para ligar dois blocos, clique no ponto de baixo do bloco de origem e depois no ponto de
+        cima do bloco de destino (Esc cancela). Clique numa linha para removê-la. Salve seu
+        pipeline no banco de dados para reutilizá-lo.
       </InfoHint>
 
       <div className="flex items-center gap-3 flex-wrap">

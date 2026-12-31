@@ -123,7 +123,7 @@ export function RoutingConfigPage() {
   const orphanRoutes = routes.filter((r) => !r.agent_id).length;
 
   return (
-    <div className="space-y-6">
+    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto">
       {/* Header */}
       <header className="flex items-start justify-between">
         <div className="flex items-center gap-3">
@@ -196,7 +196,7 @@ export function RoutingConfigPage() {
                 role="button"
                 tabIndex={0}
                 onKeyDown={handleKeyboardClick}
-                className="flex gap-1 mt-3 pt-3 border-t border-border/30"
+                className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-border/30"
                 onClick={(e) => e.stopPropagation()}
               >
                 <Button
@@ -206,7 +206,7 @@ export function RoutingConfigPage() {
                     e.stopPropagation();
                     handleBulkToggle(s.source, true);
                   }}
-                  className="h-6 text-meta gap-1 text-nexus-emerald flex-1"
+                  className="h-8 text-meta gap-1 text-nexus-emerald flex-1"
                 >
                   <Power className="h-2.5 w-2.5" /> {t('routing.enable_all')}
                 </Button>
@@ -217,7 +217,7 @@ export function RoutingConfigPage() {
                     e.stopPropagation();
                     handleBulkToggle(s.source, false);
                   }}
-                  className="h-6 text-meta gap-1 text-destructive flex-1"
+                  className="h-8 text-meta gap-1 text-destructive flex-1"
                 >
                   <PowerOff className="h-2.5 w-2.5" /> {t('routing.pause_all')}
                 </Button>

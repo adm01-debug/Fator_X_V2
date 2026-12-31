@@ -29,10 +29,16 @@ import {
 } from 'lucide-react';
 import { MCPServerManager } from '@/components/integrations/MCPServerManager';
 import { MCPServersPanel } from '@/components/settings/MCPServersPanel';
-import { Bitrix24Connect } from '@/components/integrations/Bitrix24Connect';
-import { Bitrix24WebhookPanel } from '@/components/integrations/Bitrix24WebhookPanel';
-import { Bitrix24ApiTester } from '@/components/integrations/Bitrix24ApiTester';
+import { MigracaoCrmLegado } from '@/components/integrations/MigracaoCrmLegado';
 import { toast } from 'sonner';
+import {
+  ESCOPO_NOTIFICACOES,
+  PADRAO_NOTIFICACOES,
+  carregarNotificacoes,
+  normalizarNotificacoes,
+  notificarMudanca,
+  type ChaveNotificacao,
+} from '@/lib/notifications/preferencias';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { getWorkspace } from '@/services/settingsService';
@@ -47,18 +53,8 @@ import { getUserFilters, saveUserFilters } from '@/services/userFilterPreference
 export default function SettingsPage() {
   const queryClient = useQueryClient();
   const { theme, setTheme } = useTheme();
-  const DEFAULT_NOTIFICATIONS = {
-    email: true,
-    errors: true,
-    billing: false,
-    weekly: true,
-    slack: true,
-    webhooks: false,
-  };
-  type NotificationKey = keyof typeof DEFAULT_NOTIFICATIONS;
-
-  const [notifications, setNotifications] = useState<Record<NotificationKey, boolean>>({
-    ...DEFAULT_NOTIFICATIONS,
+  const [notifications, setNotifications] = useState<Record<ChaveNotificacao, boolean>>({
+    ...PADRAO_NOTIFICACOES,
   });
   const [savingNotifications, setSavingNotifications] = useState(false);
   const [orgName, setOrgName] = useState('');
@@ -71,10 +67,10 @@ export default function SettingsPage() {
   // gravado. Agora le e grava em user_filter_preferences (escopo proprio).
   useEffect(() => {
     let cancelled = false;
-    getUserFilters<Record<NotificationKey, boolean>>('notification_matrix')
+    carregarNotificacoes()
       .then((saved) => {
-        if (cancelled || !saved) return;
-        setNotifications((prev) => ({ ...prev, ...saved }));
+        if (cancelled) return;
+        setNotifications(saved);
       })
       .catch(() => {
         /* leitura falhou: mantem os padroes */
@@ -87,9 +83,11 @@ export default function SettingsPage() {
   const handleSaveNotifications = async () => {
     setSavingNotifications(true);
     try {
-      const ok = await saveUserFilters('notification_matrix', notifications);
-      if (ok) toast.success('Preferencias de notificacao salvas');
-      else toast.error('Nao foi possivel salvar as preferencias');
+      const ok = await saveUserFilters(ESCOPO_NOTIFICACOES, normalizarNotificacoes(notifications));
+      if (ok) {
+        notificarMudanca(normalizarNotificacoes(notifications));
+        toast.success('Preferencias de notificacao salvas');
+      } else toast.error('Nao foi possivel salvar as preferencias');
     } finally {
       setSavingNotifications(false);
     }
@@ -146,8 +144,8 @@ export default function SettingsPage() {
         <div className="absolute top-0 right-0 w-96 h-96 bg-primary/[0.04] rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/[0.06] transition-colors duration-500 pointer-events-none" />
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
-          <div className="flex items-center gap-7">
-            <div className="h-20 w-20 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
+          <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-7 min-w-0">
+            <div className="hidden shrink-0 sm:flex h-20 w-20 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
               <Cpu className="h-11 w-11 text-primary animate-float" />
             </div>
             <div className="space-y-1">
@@ -484,44 +482,20 @@ export default function SettingsPage() {
                 <div className="flex items-center justify-between border-b border-border/40 pb-4">
                   <div>
                     <h3 className="text-title-sm font-semibold text-foreground">
-                      Bitrix24 CRM Sync
+                      Importacao do CRM legado
                     </h3>
                     <p className="text-meta text-muted-foreground">
-                      Ponte de dados para automação comercial e gestão de leads
+                      Traz contatos, empresas e negocios da origem antiga para o CRM do sistema
                     </p>
                   </div>
                   <div className="h-8 w-8 rounded bg-nexus-blue/10 flex items-center justify-center border border-nexus-blue/20">
-                    <span className="text-nexus-blue text-meta font-bold italic">B24</span>
+                    <span className="text-nexus-blue text-meta font-bold italic">CRM</span>
                   </div>
                 </div>
-                <Bitrix24Connect />
+                <MigracaoCrmLegado />
               </div>
 
-              <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-4 mt-6">
-                <div className="border-b border-border/40 pb-4">
-                  <h3 className="text-title-sm font-semibold text-foreground">
-                    Console de Webhooks Bitrix24
-                  </h3>
-                  <p className="text-meta text-muted-foreground">
-                    Auditoria dos eventos recebidos, status de roteamento e assinatura HMAC
-                  </p>
-                </div>
-                <Bitrix24WebhookPanel />
-              </div>
-
-              <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-4 mt-6">
-                <div className="border-b border-border/40 pb-4">
-                  <h3 className="text-title-sm font-semibold text-foreground">
-                    Testador de API Bitrix24
-                  </h3>
-                  <p className="text-meta text-muted-foreground">
-                    Dispare chamadas REST autenticadas para validar credenciais e endpoints
-                  </p>
-                </div>
-                <Bitrix24ApiTester />
-              </div>
-
-              <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-4 mt-6">
+              <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-4">
                 <div className="border-b border-border/40 pb-4">
                   <h3 className="text-title-sm font-semibold text-foreground">Slack</h3>
                   <p className="text-meta text-muted-foreground">

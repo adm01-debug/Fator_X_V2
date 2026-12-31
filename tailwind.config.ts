@@ -36,6 +36,21 @@ export default {
           DEFAULT: "hsl(var(--destructive))",
           foreground: "hsl(var(--destructive-foreground))",
         },
+        // Semantica de estado que faltava no tema: sem elas, `text-nexus-success`,
+        // `text-nexus-warning` e `text-nexus-danger` nao geram CSS nenhum — o
+        // aviso saia identico ao texto comum.
+        success: {
+          DEFAULT: "hsl(var(--nexus-emerald))",
+          foreground: "hsl(var(--background))",
+        },
+        warning: {
+          DEFAULT: "hsl(var(--nexus-amber))",
+          foreground: "hsl(var(--foreground))",
+        },
+        info: {
+          DEFAULT: "hsl(var(--nexus-blue))",
+          foreground: "hsl(var(--background))",
+        },
         muted: {
           DEFAULT: "hsl(var(--muted))",
           foreground: "hsl(var(--muted-foreground))",

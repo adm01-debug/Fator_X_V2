@@ -44,7 +44,7 @@ export default function NLPPipelinePage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
-        title="🧬 NLP Pipeline"
+        title="NLP Pipeline"
         description="Extração de entidades (NER), análise de sentimento e parsing de pedidos estruturados"
       />
 

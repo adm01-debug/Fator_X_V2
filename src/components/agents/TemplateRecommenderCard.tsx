@@ -92,7 +92,7 @@ export function TemplateRecommenderCard({ onUseTemplate, isBusy }: TemplateRecom
             Informe um objetivo ou selecione um departamento para ver sugestões.
           </p>
         ) : (
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {recommendations.map((rec) => (
               <li
                 key={rec.skill.id}

@@ -228,7 +228,7 @@ export default function BrowserAgentPage() {
 
       {activeSession && activeSession.status === 'running' && (
         <Card className="border-primary/40">
-          <CardHeader className="flex flex-row items-center justify-between">
+          <CardHeader>
             <div>
               <CardTitle className="flex items-center gap-2">
                 <Loader2 className="h-4 w-4 animate-spin" /> Sessão ativa

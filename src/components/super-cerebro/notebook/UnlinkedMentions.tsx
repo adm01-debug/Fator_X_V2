@@ -147,7 +147,7 @@ export function UnlinkedMentions({ noteId, collectionId }: Props) {
               onClick={() => setActiveNote(h.sourceId)}
             >
               <div className="flex items-center gap-2 text-meta font-medium">
-                <FileText className="h-3 w-3 text-nexus-primary" />
+                <FileText className="h-3 w-3 text-primary" />
                 <span className="truncate">{h.sourceTitle}</span>
               </div>
               <p className="text-meta text-muted-foreground mt-1 line-clamp-2">{h.snippet}</p>

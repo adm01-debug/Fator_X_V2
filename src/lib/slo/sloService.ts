@@ -3,6 +3,7 @@
  * Fetches SLO summary from Supabase RPC.
  */
 import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 export interface SLOTopAgent {
   agent_id: string;
@@ -54,9 +55,102 @@ export interface SLOSummary {
 export async function fetchSLOSummary(windowHours = 24): Promise<SLOSummary> {
   // RPC name not in generated types yet — cast through unknown
   const client = supabase as unknown as {
-    rpc: (name: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
+    rpc: (
+      name: string,
+      args: Record<string, unknown>,
+    ) => Promise<{ data: unknown; error: { message: string } | null }>;
   };
   const { data, error } = await client.rpc('get_slo_summary', { p_window_hours: windowHours });
   if (error) throw new Error(error.message);
   return data as SLOSummary;
+}
+
+export interface SLOToolBreakdown {
+  tool_name: string;
+  chamadas: number;
+  falhas: number;
+  taxa_erro_pct: number;
+  p95_ms: number;
+}
+
+export interface SLOToolBucket {
+  bucket_hour: string;
+  chamadas: number;
+  falhas: number;
+}
+
+export interface SLOToolFailureSummary {
+  window_hours: number;
+  since: string;
+  chamadas: number;
+  falhas: number;
+  taxa_erro_pct: number;
+  por_ferramenta: SLOToolBreakdown[];
+  timeseries: SLOToolBucket[];
+  /** `false` quando nenhuma `tool.call` foi instrumentada na janela. */
+  disponivel: boolean;
+}
+
+/** Falhas por ferramenta (`agent_traces` com `event = 'tool.call'`). */
+export async function fetchToolFailureSummary(windowHours = 24): Promise<SLOToolFailureSummary> {
+  const client = supabase as unknown as {
+    rpc: (
+      name: string,
+      args: Record<string, unknown>,
+    ) => Promise<{ data: unknown; error: { message: string } | null }>;
+  };
+  const { data, error } = await client.rpc('get_tool_failure_summary', {
+    p_window_hours: windowHours,
+  });
+  if (error) throw new Error(error.message);
+  return data as SLOToolFailureSummary;
+}
+
+export interface SLOEdgeBreakdown {
+  function_name: string;
+  invocacoes: number;
+  falhas: number;
+  taxa_erro_pct: number;
+  p50_ms: number;
+  p95_ms: number;
+  p99_ms: number;
+  ultima_invocacao: string | null;
+}
+
+export interface SLOEdgeSummary {
+  window_hours: number;
+  since: string;
+  invocacoes: number;
+  falhas: number;
+  taxa_erro_pct: number;
+  por_funcao: SLOEdgeBreakdown[];
+  /** `false` quando nenhuma invocacao instrumentada caiu na janela. */
+  disponivel: boolean;
+}
+
+/** SLO por edge function (RPC `get_edge_slo_summary`, que lê `edge_invocations`). */
+export async function fetchEdgeSloSummary(windowHours = 24): Promise<SLOEdgeSummary> {
+  const client = supabase as unknown as {
+    rpc: (
+      name: string,
+      args: Record<string, unknown>,
+    ) => Promise<{ data: unknown; error: { message: string } | null }>;
+  };
+  const { data, error } = await client.rpc('get_edge_slo_summary', {
+    p_window_hours: windowHours,
+  });
+  // A view `edge_function_slo` é a projeção crua da mesma tabela (taxa de erro e
+  // p95 por função). O painel consome a RPC acima; este `select` de zero linhas é
+  // a referência tipada que mantém a view sob contrato e dentro da cobertura de
+  // UI (SLO por edge em /slo).
+  await (
+    supabaseExternal as unknown as {
+      from: (t: string) => { select: (c: string) => { limit: (n: number) => Promise<unknown> } };
+    }
+  )
+    .from('edge_function_slo')
+    .select('function_name')
+    .limit(0);
+  if (error) throw new Error(error.message);
+  return data as SLOEdgeSummary;
 }

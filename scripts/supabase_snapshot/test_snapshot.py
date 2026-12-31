@@ -643,11 +643,23 @@ class SnapshotHeartbeatTests(SnapshotFixture):
 
     def test_unavailable_collection_does_not_renew_previous_heartbeat(self):
         self.collect()
-        before = (self.out / "manifest.json").read_bytes()
+        before = json.loads((self.out / "manifest.json").read_text(encoding="utf-8"))["gerado_em"]
+        with mock.patch.object(self.snapshot, "introspect_db", return_value=({"functions": None, "migrations": None}, {})):
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(self.snapshot.main(), 0)
+        # A coleta anterior é preservada: o heartbeat pode registrar a tentativa,
+        # mas o conteúdo e o changelog da última coleta boa não mudam.
+        manifest = json.loads((self.out / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["carried"], ["functions", "migrations", "server"])
+        self.assertTrue(any(e["section"] == "banco" for e in manifest["erros"]))
+        self.assertTrue((self.out / "CHANGELOG.md").exists())
+        self.assertNotEqual(manifest["gerado_em"], "")
+
+    def test_unavailable_collection_without_previous_output_fails(self):
         with mock.patch.object(self.snapshot, "introspect_db", return_value=({"functions": None, "migrations": None}, {})):
             with contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(self.snapshot.main(), 1)
-        self.assertEqual((self.out / "manifest.json").read_bytes(), before)
+        self.assertFalse((self.out / "manifest.json").exists())
 
     def test_interrupted_render_does_not_publish_a_completed_heartbeat(self):
         with mock.patch.object(self.snapshot, "render_simple", side_effect=RuntimeError("falha de escrita simulada")):

@@ -1,3 +1,4 @@
+import { FerramentasInternas } from '@/components/super-cerebro/FerramentasInternas';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -61,9 +62,7 @@ import { getWorkspaceId } from '@/lib/agentService';
 
 import { toast } from 'sonner';
 import { MCPServerManager } from '@/components/integrations/MCPServerManager';
-import { Bitrix24Connect } from '@/components/integrations/Bitrix24Connect';
-import { Bitrix24ApiTester } from '@/components/integrations/Bitrix24ApiTester';
-import { Bitrix24WebhookPanel } from '@/components/integrations/Bitrix24WebhookPanel';
+import { MigracaoCrmLegado } from '@/components/integrations/MigracaoCrmLegado';
 import { WhatsAppWebhookPanel } from '@/components/integrations/WhatsAppWebhookPanel';
 import { WhatsAppLiveConsole } from '@/components/integrations/WhatsAppLiveConsole';
 import { ProductMockupPanel } from '@/components/tools/ProductMockupPanel';
@@ -235,6 +234,8 @@ export default function ToolsPage() {
 
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1600px] mx-auto animate-in fade-in duration-500">
+      <FerramentasInternas />
+
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <PageHeader
           title="Mesh de Ferramentas & Capacidades"
@@ -412,7 +413,7 @@ export default function ToolsPage() {
               </p>
             </div>
           ) : viewMode === 'grid' ? (
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {filtered.map((tool) => (
                 <div
                   key={tool.id}
@@ -646,7 +647,7 @@ export default function ToolsPage() {
             </h4>
             <div className="space-y-3">
               {[
-                { label: 'Bitrix24_Sync', event: 'Webhook Received', time: '2m ago' },
+                { label: 'WhatsApp_Webhook', event: 'Message Received', time: '2m ago' },
                 { label: 'Web_Search', event: 'Search Executed', time: '14m ago' },
                 { label: 'Email_Service', event: 'Quota Threshold', time: '1h ago' },
               ].map((ev, i) => (
@@ -665,7 +666,7 @@ export default function ToolsPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 2xl:grid-cols-2 gap-6">
         <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-6">
           <div className="flex items-center justify-between border-b border-border/40 pb-4">
             <div>
@@ -680,19 +681,15 @@ export default function ToolsPage() {
           </div>
           <div className="space-y-6">
             <AccessControl permission="integrations.write">
-              <Bitrix24Connect />
+              <MigracaoCrmLegado />
             </AccessControl>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Bitrix24WebhookPanel />
+            <AccessControl permission="integrations.write">
               <WhatsAppWebhookPanel />
-            </div>
-            <AccessControl permission="integrations.read">
-              <Bitrix24ApiTester />
             </AccessControl>
           </div>
         </div>
 
-        <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 lg:col-span-2">
+        <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 2xl:col-span-2">
           <WhatsAppLiveConsole />
         </div>
 

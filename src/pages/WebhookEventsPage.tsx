@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useWorkspaceId } from '@/hooks/use-data';
+import { WebhookDeliveriesPanel } from '@/components/webhooks/WebhookDeliveriesPanel';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { PaginationControls } from '@/components/shared/PaginationControls';
 import { JanelaAviso } from '@/components/shared/JanelaAviso';
@@ -179,6 +180,7 @@ export default function WebhookEventsPage() {
           <TabsTrigger value="events">Eventos</TabsTrigger>
           <TabsTrigger value="idempotency">Idempotência</TabsTrigger>
           <TabsTrigger value="blocked">Bloqueios</TabsTrigger>
+          <TabsTrigger value="deliveries">Entregas</TabsTrigger>
         </TabsList>
 
         <TabsContent value="events">
@@ -299,6 +301,7 @@ export default function WebhookEventsPage() {
         </TabsContent>
 
         <TabsContent value="blocked">
+          <WebhookDeliveriesPanel />
           <Card>
             <CardHeader>
               <CardTitle>Acessos bloqueados</CardTitle>

@@ -81,7 +81,7 @@ export default function AgentSimulationPage() {
       <header className="space-y-2">
         <div className="flex items-center gap-3">
           <FlaskRound className="h-8 w-8 text-primary" />
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-primary-glow bg-clip-text text-transparent">
+          <h1 className="text-3xl font-bold text-foreground">
             Agent Simulation Lab
           </h1>
         </div>

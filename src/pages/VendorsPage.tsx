@@ -179,7 +179,7 @@ export default function VendorsPage() {
         }
       />
 
-      <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-5">
         <MetricCard title="Ativos" value={summary?.active ?? 0} icon={Building2} />
         <MetricCard title="Críticos" value={summary?.critical ?? 0} icon={AlertTriangle} />
         <MetricCard title="DPAs vencendo" value={summary?.dpa_expiring ?? 0} icon={Clock} />
@@ -472,7 +472,7 @@ function CreateVendorDialog({
         <DialogHeader>
           <DialogTitle>Novo fornecedor</DialogTitle>
         </DialogHeader>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="md:col-span-2">
             <Label>Nome *</Label>
             <Input

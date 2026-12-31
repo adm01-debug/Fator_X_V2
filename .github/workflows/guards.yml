@@ -55,6 +55,11 @@ on:
       # nenhum padrao acima: a PR nasce sem os required checks deste arquivo e fica
       # permanentemente em "Expected - Waiting for status to be reported".
       - '*.md'
+      # `graphify-out/**` e escrito pela rotina diaria do grafo (graphify-diario.yml), que
+      # toca SO GRAPH_REPORT.md e manifest.json. Sem este padrao a PR dela nasce sem os
+      # required checks e nunca mergeia: #613 e #639 foram abertas pela rotina e fechadas
+      # sem merge, e por isso o grafo da main ficou velho.
+      - 'graphify-out/**'
   push:
     branches: [main]
     paths:
@@ -82,6 +87,7 @@ on:
       - 'bundle-budget.json'
       - 'inventario/**'
       - '*.md'
+      - 'graphify-out/**'
   workflow_dispatch:
 
 concurrency:
@@ -154,6 +160,11 @@ jobs:
     name: Segredos no bundle e nos artefatos de E2E
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # actions: read e o que o listador de workflow orfao precisa para ler a API;
+    # o token padrao vem sem essa permissao e a API responde 403.
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -188,6 +199,16 @@ jobs:
         run: node scripts/ci/check-workspace-resolution.mjs
       - name: Variavel VITE_* lida no codigo existe no .env.example (etapa 059)
         run: node scripts/ci/check-env-vars.mjs
+      # Sem secret: o vigia le os .yml da arvore. O listador precisa de token com
+      # actions:read para ver workflows registrados sem arquivo (o que roda sozinho
+      # mesmo com o arquivo apagado) -- vem do GITHUB_TOKEN padrao, nao de secret.
+      - name: Workflow com acesso ao banco so dispara em main e so por decisao humana
+        run: node scripts/ci/check-workflow-db-trigger.mjs
+      - name: Workflow registrado sem arquivo na arvore aparece na lista
+        run: node scripts/ci/listar-workflows-orfaos.mjs --falhar
+        env:
+          # Token padrao do workflow: nao vira variavel de ambiente sozinho.
+          GH_TOKEN: ${{ github.token }}
 
   artefatos-gerados:
     name: Artefatos gerados em dia (matriz e manifesto de edges)

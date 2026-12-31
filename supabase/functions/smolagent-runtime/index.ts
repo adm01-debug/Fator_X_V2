@@ -1,5 +1,5 @@
-import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+import { serveComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import {
   checkRateLimit,
   createRateLimitResponse,
@@ -7,15 +7,9 @@ import {
   handleCorsPreflight,
   requireEnv,
   RATE_LIMITS,
+  parseBody,
 } from '../_shared/mod.ts';
-import { z } from '../_shared/mod.ts';
-
-const SmolagentBodySchema = z
-  .object({
-    action: z.string().min(1).max(120),
-    stream: z.boolean().optional(),
-  })
-  .passthrough();
+import { SmolagentRuntimeContracts } from '../_shared/contracts.ts';
 
 // jsonHeaders is set per-request inside the handler (dynamic CORS)
 let jsonHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
@@ -32,7 +26,7 @@ function jsonResponse(data: unknown, status = 200) {
  *
  * Tools available:
  *   - All Fator X Edge Functions (llm-gateway, datahub-query, image-analysis, etc.)
- *   - External MCPs (Bitrix24, N8N, Chrome Browser)
+ *   - External MCPs (MCPs externos, N8N, Chrome Browser)
  *   - HuggingFace Inference API (any model)
  *   - Web search via DuckDuckGo
  *
@@ -64,15 +58,17 @@ interface AgentStep {
   action_input: Record<string, unknown>;
   observation: string;
   timestamp: number;
+  /** Duracao da execucao da ferramenta (0 quando a acao nao executou nada). */
+  latency_ms?: number;
+  /** false quando a ferramenta estourou, nao existe ou nao devolveu resposta valida. */
+  tool_success?: boolean;
 }
 
 // O HTML de busca vem escapado. Decodificar depois de remover as tags pode recriar
 // uma (`&lt;scr` + `ipt&gt;`), entao sai dai um texto plano desescapado, sem `<` e
 // sem `>`: o agente le conteudo, nunca marcacao.
 function textoPlano(texto: string): string {
-  return decodeHtmlEntities(texto)
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+  return decodeHtmlEntities(texto).replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 /** Tira tags em passes sucessivos: remover uma tag pode RECRIAR outra (`<scr<script>ipt>`). */
@@ -615,6 +611,8 @@ async function runAgent(
 
       const tool = tools.find((t) => t.name === toolName);
       let observation: string;
+      let toolSuccess = true;
+      const toolStart = Date.now();
 
       if (tool) {
         try {
@@ -623,11 +621,14 @@ async function runAgent(
             observation = observation.substring(0, 3000) + '\n... [truncated]';
           }
         } catch (e) {
+          toolSuccess = false;
           observation = `Error executing ${toolName}: ${(e as Error).message}`;
         }
       } else {
+        toolSuccess = false;
         observation = `Tool "${toolName}" not found. Available tools: ${tools.map((t) => t.name).join(', ')}`;
       }
+      const toolLatencyMs = Date.now() - toolStart;
 
       onEvent?.({ type: 'TOOL_CALL_END', data: { name: toolName, result: observation } });
 
@@ -638,6 +639,8 @@ async function runAgent(
         action_input: toolInput,
         observation,
         timestamp: Date.now(),
+        latency_ms: toolLatencyMs,
+        tool_success: toolSuccess,
       });
 
       messages.push({ role: 'assistant', content: response });
@@ -699,7 +702,57 @@ async function runAgent(
 
 // ═══ MAIN HANDLER ═══
 
-serve(async (req) => {
+/**
+ * Grava uma linha de `agent_traces` por ferramenta executada (`event = 'tool.call'`),
+ * com `tool_name`/`tool_success`/`tool_latency_ms`.
+ *
+ * Sem isso a tabela so guarda um resumo por run (`smolagent_run`) e as telas de SLO
+ * nao separam falha de ferramenta de falha de modelo: os filtros "Tool failures"
+ * existiam na UI mas nunca recebiam dado. Best-effort - telemetria nunca derruba o run.
+ */
+async function registrarFerramentasExecutadas(
+  supabase: SupabaseClient,
+  userId: string,
+  agentId: string | null,
+  steps: AgentStep[],
+): Promise<void> {
+  const chamadas = steps.filter((s) => s.action !== 'final_answer' && s.action !== 'none');
+  if (chamadas.length === 0) return;
+  try {
+    const { data: member } = await supabase
+      .from('workspace_members')
+      .select('workspace_id')
+      .eq('user_id', userId)
+      .limit(1)
+      .single();
+    const workspaceId = (member as { workspace_id?: string | null } | null)?.workspace_id;
+    if (!workspaceId) return;
+
+    const rows = chamadas.map((s) => ({
+      agent_id: agentId,
+      user_id: userId,
+      workspace_id: workspaceId,
+      event: 'tool.call',
+      level: s.tool_success === false ? 'error' : 'info',
+      latency_ms: s.latency_ms ?? 0,
+      tool_name: s.action,
+      tool_success: s.tool_success !== false,
+      tool_latency_ms: s.latency_ms ?? 0,
+      input: s.action_input,
+      output: { observation: s.observation.substring(0, 2000) },
+      metadata: { runtime: 'smolagent-runtime', step: s.step },
+    }));
+    const { error } = await supabase.from('agent_traces').insert(rows);
+    if (error) console.warn('[smolagent] falha ao registrar tool.call:', error.message);
+  } catch (err) {
+    console.warn(
+      '[smolagent] telemetria de ferramenta falhou:',
+      err instanceof Error ? err.message : String(err),
+    );
+  }
+}
+
+serveComTelemetria('smolagent-runtime', async (req) => {
   jsonHeaders = { ...getCorsHeaders(req), 'Content-Type': 'application/json' };
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
@@ -724,15 +777,15 @@ serve(async (req) => {
 
     const hfToken = requireEnv('HF_API_TOKEN');
 
-    const rawBody = await req.json().catch(() => null);
-    const parsedBody = SmolagentBodySchema.safeParse(rawBody);
-    if (!parsedBody.success) {
-      return jsonResponse(
-        { error: 'Payload inválido', details: parsedBody.error.flatten().fieldErrors },
-        400,
-      );
-    }
-    const body = parsedBody.data as Record<string, unknown> & { action: string; stream?: boolean };
+    // Antes: 400 `{ error: 'Payload inválido', details: <fieldErrors do zod> }`, e o
+    // mesmo 400 quando o corpo nem era JSON. Agora e o 422 canonico com `fields[]`.
+    const { data: parsedBody, error: validationError } = await parseBody(
+      req,
+      SmolagentRuntimeContracts,
+      { defaultVersion: 'v1' },
+    );
+    if (validationError) return validationError;
+    const body = parsedBody!;
     const { action, stream } = body;
 
     const ctx: AgentContext = { supabaseUrl, supabaseKey, authHeader, hfToken };
@@ -814,34 +867,40 @@ serve(async (req) => {
         .limit(1)
         .single();
       if (member?.workspace_id) {
-        const { error: traceError } = await supabase
-          .from('agent_traces')
-          .insert({
-            agent_id: agent_id || '00000000-0000-0000-0000-000000000000',
-            user_id: user.id,
-            workspace_id: member.workspace_id,
-            event: 'smolagent_run',
-            level: 'info',
-            input: { task, model, max_steps: maxSteps },
-            output: { answer: result.answer.substring(0, 2000), steps_count: result.steps.length },
-            metadata: {
-              runtime: 'smolagent-runtime',
-              total_tokens: result.totalTokens,
-              total_cost_usd: result.totalCost,
-              latency_ms: totalMs,
-              tools_used: [
-                ...new Set(
-                  result.steps
-                    .map((s) => s.action)
-                    .filter((a) => a !== 'final_answer' && a !== 'none'),
-                ),
-              ],
-            },
-          });
+        const { error: traceError } = await supabase.from('agent_traces').insert({
+          agent_id: agent_id || '00000000-0000-0000-0000-000000000000',
+          user_id: user.id,
+          workspace_id: member.workspace_id,
+          event: 'smolagent_run',
+          level: 'info',
+          input: { task, model, max_steps: maxSteps },
+          output: { answer: result.answer.substring(0, 2000), steps_count: result.steps.length },
+          metadata: {
+            runtime: 'smolagent-runtime',
+            total_tokens: result.totalTokens,
+            total_cost_usd: result.totalCost,
+            latency_ms: totalMs,
+            tools_used: [
+              ...new Set(
+                result.steps
+                  .map((s) => s.action)
+                  .filter((a) => a !== 'final_answer' && a !== 'none'),
+              ),
+            ],
+          },
+        });
         if (traceError) {
           console.error('[smolagent-runtime] agent_trace nao gravado:', traceError.message);
         }
       }
+
+      await registrarFerramentasExecutadas(
+        supabase,
+        user.id,
+        // agent_traces.agent_id tem FK em agents: sem agente, grava nulo.
+        (agent_id as string) || null,
+        result.steps,
+      );
 
       return jsonResponse({
         answer: result.answer,
@@ -877,6 +936,13 @@ serve(async (req) => {
 
       const startTime = Date.now();
       const result = await runAgent(task, selectedTools, ctx, model, maxSteps);
+
+      await registrarFerramentasExecutadas(
+        supabase,
+        user.id,
+        '00000000-0000-0000-0000-000000000000',
+        result.steps,
+      );
 
       return jsonResponse({
         answer: result.answer,

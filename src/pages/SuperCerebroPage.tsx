@@ -146,7 +146,7 @@ export default function SuperCerebroPage() {
       }`}
     >
       <PageHeader
-        title="🧠 Super Cérebro"
+        title="Super Cérebro"
         description="Enterprise Memory Layer — Camada de Inteligência e Memória Institucional"
         gradient={false}
       />

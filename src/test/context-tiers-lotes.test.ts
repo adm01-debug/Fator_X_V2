@@ -77,16 +77,25 @@ describe('loadL1 / loadL2 — fatiamento do .in()', () => {
     expect(new Set(tiers.map((t) => t.chunk_id)).size).toBe(450);
   });
 
-  it('loadL1 não devolve conteúdo completo (o tier L2 é que carrega)', async () => {
-    const { b } = builderDeChunks({
-      c1: { id: 'c1', document_id: 'd1', content: 'x'.repeat(500), token_count: 7, metadata: {} },
+  it('loadL1 lê os tiers das colunas do banco e não baixa o conteúdo', async () => {
+    const { b, selects } = builderDeChunks({
+      c1: {
+        id: 'c1',
+        document_id: 'd1',
+        l0_abstract: 'resumo',
+        l1_overview: 'visão geral',
+        token_count: 7,
+        metadata: {},
+      },
     });
     fromMock.mockReturnValue(b);
 
     const [tier] = await loadL1(['c1']);
 
-    expect(tier.l1_overview).toBe('x'.repeat(500));
+    expect(tier.l0_abstract).toBe('resumo');
+    expect(tier.l1_overview).toBe('visão geral');
     expect(tier.l2_content).toBe('');
+    expect(selects[0]).not.toMatch(/\bcontent\b/);
   });
 
   it('lista vazia ou com ids repetidos não gera requisição inútil', async () => {

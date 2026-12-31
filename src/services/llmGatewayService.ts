@@ -165,14 +165,6 @@ export async function invokeA2AServer(body: Record<string, unknown>) {
   return tracedInvoke('a2a-server', body, { spanKind: 'http' });
 }
 
-export async function invokeBitrix24OAuth(body: Record<string, unknown>) {
-  return tracedInvoke('bitrix24-oauth', body, { spanKind: 'http' });
-}
-
-export async function invokeBitrix24Api(body: Record<string, unknown>) {
-  return tracedInvoke('bitrix24-api', body, { spanKind: 'http' });
-}
-
 export async function invokeTestRunner(body: Record<string, unknown>) {
   return tracedInvoke('test-runner', body, { spanKind: 'tool' });
 }
@@ -210,7 +202,12 @@ export async function saveWorkspaceSecret(
     } else {
       const { error } = await supabaseExternal
         .from('workspace_secrets')
-        .insert({ workspace_id: wsId, key_name: keyName, key_value: '', encrypted_value: value } as never);
+        .insert({
+          workspace_id: wsId,
+          key_name: keyName,
+          key_value: '',
+          encrypted_value: value,
+        } as never);
       if (error) throw error;
     }
   } catch (err) {

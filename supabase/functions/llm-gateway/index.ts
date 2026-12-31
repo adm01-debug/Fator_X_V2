@@ -1,5 +1,5 @@
 import 'https://deno.land/x/xhr@0.1.0/mod.ts';
-import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
+import { serveComTelemetria } from '../_shared/edgeTelemetry.ts';
 import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import {
   callLovable,
@@ -10,11 +10,35 @@ import {
   type LLMCallParams,
   type LLMResult,
 } from './providers.ts';
-import { getCorsHeaders, handleCorsPreflight, parseBody, errorResponse } from '../_shared/mod.ts';
-import { requireEnv } from '../_shared/requireEnv.ts';
+import {
+  getCorsHeaders,
+  handleCorsPreflight,
+  parseBody,
+  errorResponse,
+  requireEnv,
+} from '../_shared/mod.ts';
 import { LLMGatewayContracts } from '../_shared/contracts.ts';
 import { startEdgeTrace } from '../_shared/otel.ts';
 import { maybeInjectFault, applyFault } from '../_shared/chaos.ts';
+import {
+  aplicarEscolha,
+  conferirCarteira,
+  registrarNaCarteira,
+  segurarAteGravar,
+  tokensDaResposta,
+  type BancoDaCarteira,
+} from './carteira.ts';
+
+let clienteDaCarteira: BancoDaCarteira | null = null;
+/** Cliente de serviço: a carteira não responde à sessão da pessoa. */
+function bancoDaCarteira(): BancoDaCarteira {
+  clienteDaCarteira ??= createClient(
+    requireEnv('SUPABASE_URL'),
+    requireEnv('SUPABASE_SERVICE_ROLE_KEY'),
+    { auth: { persistSession: false } },
+  ) as unknown as BancoDaCarteira;
+  return clienteDaCarteira;
+}
 
 // CORS handled by _shared/cors.ts — dynamic origin whitelist
 // corsHeaders removed — using getCorsHeaders(req) from _shared/cors.ts
@@ -119,6 +143,29 @@ function redactPII(text: string): { redacted: string; detected: string[] } {
   return { redacted, detected };
 }
 
+// #21 — Guardrails fail-open: sem `HF_API_TOKEN` (ou com o controle desligado por env) a
+// detecção de injeção, o PII ML, o guardrail agêntico e a toxicidade da resposta voltavam sem
+// nenhum rastro — o chamador recebia a mesma resposta de um texto limpo. Agora cada controle
+// degradado avisa uma vez por isolate e o estado vai na resposta como `guardrails_degraded`.
+const DEGRADED_GUARDRAILS_WARNED = new Set<string>();
+
+function reportDegradedGuardrail(control: string, reason: string): void {
+  if (DEGRADED_GUARDRAILS_WARNED.has(control)) return;
+  DEGRADED_GUARDRAILS_WARNED.add(control);
+  console.warn(`guardrail degradado: ${control} desligado (${reason})`);
+}
+
+/** Controles de guardrail inertes por falta de `HF_API_TOKEN`. */
+function degradedGuardrails(): string[] {
+  if (Deno.env.get('HF_API_TOKEN')) return [];
+  const degradados: string[] = [];
+  if (!envDisabled('ENABLE_ML_INJECTION_CHECK')) degradados.push('injection_ml');
+  if (Deno.env.get('ENABLE_PII_ML') !== 'false') degradados.push('pii_ml');
+  if (Deno.env.get('ENABLE_AGENTIC_GUARDRAIL') !== 'false') degradados.push('agentic_guardrail');
+  if (Deno.env.get('ENABLE_OUTPUT_TOXICITY') !== 'false') degradados.push('output_toxicity');
+  return degradados;
+}
+
 // ═══ Prompt Injection Detection (ML — HuggingFace ProtectAI) ═══
 const HF_INJECTION_TIMEOUT_MS = 3000;
 
@@ -128,6 +175,7 @@ async function detectInjectionML(
 ): Promise<{ detected: boolean; label: string; score: number; method: 'ml' }> {
   const hfToken = Deno.env.get('HF_API_TOKEN');
   if (!hfToken || !config.enable_ml_injection || envDisabled('ENABLE_ML_INJECTION_CHECK')) {
+    if (!hfToken) reportDegradedGuardrail('injection_ml', 'HF_API_TOKEN ausente');
     return { detected: false, label: 'skipped', score: 0, method: 'ml' };
   }
   try {
@@ -392,6 +440,29 @@ async function checkBudget(
   return { allowed: true };
 }
 
+// ═══ Versao do agente (metrica por versao) ═══
+/**
+ * Le `agents.version` para gravar em `agent_traces.metadata.version`. Falha
+ * aqui nao pode derrubar a chamada do modelo: devolve `null` e a trace segue
+ * sem versao (o canary mostra essas execucoes separadas).
+ */
+async function agentVersionOf(
+  supabase: SupabaseClient,
+  agentId: string | undefined,
+): Promise<number | null> {
+  if (!agentId) return null;
+  try {
+    const { data } = await supabase
+      .from('agents')
+      .select('version')
+      .eq('id', agentId)
+      .maybeSingle();
+    return typeof data?.version === 'number' ? data.version : null;
+  } catch {
+    return null;
+  }
+}
+
 // ═══ Record Trace + Usage (non-blocking) ═══
 export async function recordTrace(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
@@ -415,6 +486,13 @@ export async function recordTrace(
     event: string;
     level: string;
     caller?: string;
+    /**
+     * Versao do prompt do agente no momento da chamada. Sem isso a trace fica
+     * sem como separar metricas por versao e o canary (`canaryService`) nao
+     * consegue comparar estavel x candidata — todas as execucoes caiam no mesmo
+     * balde. Resolvida em `agentVersionOf`.
+     */
+    agentVersion?: number | null;
   },
 ) {
   const caller = p.caller || 'external';
@@ -437,6 +515,7 @@ export async function recordTrace(
         completion_tokens: p.completionTokens,
         guardrails: p.guardrailsTriggered,
         caller,
+        version: p.agentVersion ?? null,
       },
     });
 
@@ -541,6 +620,13 @@ export async function recordUsage(
       });
       if (urErr) console.error('Telemetry usage_records failed:', urErr.message);
     }
+
+    // 3b. Carteira de tokens de quem pediu.
+    await registrarNaCarteira(
+      bancoDaCarteira(),
+      { userId: p.userId, funcao: caller },
+      { tokens: p.totalTokens, modelo: p.model, agentId: p.agentId, custoUsd: p.costUsd },
+    );
 
     // 4. Daily aggregate
     if (p.userId) {
@@ -799,7 +885,7 @@ async function callWithFallback(
 }
 
 // ═══ Main Handler ═══
-serve(async (req) => {
+serveComTelemetria('llm-gateway', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   // ═══ OTel root trace (Sprint 26) — accepts client `traceparent` for cross-tier correlation
@@ -862,6 +948,10 @@ serve(async (req) => {
     rootSpan.setAttribute('gen_ai.request.model', model);
     rootSpan.setAttribute('gen_ai.system', 'llm-gateway');
     if (agent_id) rootSpan.setAttribute('agent.id', agent_id);
+
+    // Versao do prompt em uso — vai para `metadata.version` de toda trace deste
+    // request, para o canary separar metricas por versao.
+    const agentVersion = await agentVersionOf(supabase, agent_id);
     if (session_id) rootSpan.setAttribute('session.id', session_id);
     const userMessage = messages.filter((m) => m.role === 'user').pop()?.content || '';
 
@@ -942,6 +1032,7 @@ serve(async (req) => {
         event: 'injection_block_ml',
         level: 'critical',
         caller,
+        agentVersion,
       });
       return new Response(
         JSON.stringify({
@@ -977,6 +1068,7 @@ serve(async (req) => {
         event: 'injection_block',
         level: 'critical',
         caller,
+        agentVersion,
       });
       return new Response(
         JSON.stringify({
@@ -1034,6 +1126,7 @@ serve(async (req) => {
                 event: 'toxicity_block',
                 level: 'warning',
                 caller,
+                agentVersion,
               });
               return new Response(
                 JSON.stringify({
@@ -1084,6 +1177,9 @@ serve(async (req) => {
 
     // #46 — PII Detection ML (Piiranha, 98.27% recall, 17 PII types)
     const hfPiiToken = Deno.env.get('HF_API_TOKEN');
+    if (!hfPiiToken && Deno.env.get('ENABLE_PII_ML') !== 'false') {
+      reportDegradedGuardrail('pii_ml', 'HF_API_TOKEN ausente (redacao por regex segue ativa)');
+    }
     if (hfPiiToken && Deno.env.get('ENABLE_PII_ML') !== 'false' && pii.detected.length === 0) {
       // Only run ML if regex didn't catch anything (avoid double-processing)
       try {
@@ -1128,6 +1224,13 @@ serve(async (req) => {
     // ═══ AGENTIC GUARDRAIL (#43) — Multi-turn jailbreak + tool manipulation detection ═══
     let agenticRisk: string | null = null;
     const hfAgenticToken = Deno.env.get('HF_API_TOKEN');
+    if (
+      !hfAgenticToken &&
+      Deno.env.get('ENABLE_AGENTIC_GUARDRAIL') !== 'false' &&
+      messages.length > 2
+    ) {
+      reportDegradedGuardrail('agentic_guardrail', 'HF_API_TOKEN ausente');
+    }
     if (
       hfAgenticToken &&
       Deno.env.get('ENABLE_AGENTIC_GUARDRAIL') !== 'false' &&
@@ -1205,6 +1308,7 @@ serve(async (req) => {
         event: 'guardrail_block',
         level: 'warning',
         caller,
+        agentVersion,
       });
       return new Response(
         JSON.stringify({ error: 'Blocked by guardrails', guardrails_triggered: gr.triggered }),
@@ -1223,29 +1327,60 @@ serve(async (req) => {
       ? { 'X-Budget-Warning': `${(budget.pct ?? 0).toFixed(0)}% used` }
       : {};
 
+    // ═══ CARTEIRA DE CRÉDITOS DO COLABORADOR ═══
+    // Depois do orçamento do workspace: o saldo é pessoal e acumula entre meses.
+    const carteira = await conferirCarteira(bancoDaCarteira(), {
+      userId: user.id,
+      funcao: caller,
+    });
+    if (!carteira.allowed)
+      return new Response(
+        JSON.stringify({
+          error: 'SEM_CREDITO',
+          reason: carteira.reason,
+          saldo_tokens: carteira.carteira?.saldo_tokens ?? 0,
+          renovacao_em: carteira.carteira?.renovacao_em ?? null,
+        }),
+        { status: 402, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+      );
+
     // ═══ RESOLVE PROVIDER CHAIN ═══
-    const chain = await resolveFallbackChain(supabase, workspaceId ?? undefined, model);
+    const chain = aplicarEscolha(
+      await resolveFallbackChain(supabase, workspaceId ?? undefined, model),
+      carteira.carteira,
+    );
     if (chain.length === 0)
       return new Response(JSON.stringify({ error: 'No API key configured for any provider' }), {
         status: 400,
         headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
       });
 
+    const textoEnviado = safeMessages
+      .map((m) => (typeof m.content === 'string' ? m.content : ''))
+      .join(' ');
+
     // ═══ STREAMING SSE BRANCH ═══
     if (stream) {
       const startTime = Date.now();
       const encoder = new TextEncoder();
+      let leitorSaiu = false;
+      let pararProvedor = () => {};
       const readable = new ReadableStream({
+        // Quem lê saiu: para de gerar. O que já foi gerado é registrado no `catch` abaixo.
+        cancel() {
+          leitorSaiu = true;
+          pararProvedor();
+        },
         async start(controller) {
           let streamSuccess = false;
           // Try each provider in the chain for streaming (fallback support)
-          for (let ci = 0; ci < chain.length && !streamSuccess; ci++) {
+          for (let ci = 0; ci < chain.length && !streamSuccess && !leitorSaiu; ci++) {
             const opt = chain[ci];
+            let fullContent = '';
+            let promptTokens = 0,
+              completionTokens = 0;
             try {
-              let fullContent = '';
               let insideThinkBlock = false; // Track <tool_call> blocks for filtering
-              let promptTokens = 0,
-                completionTokens = 0;
               const isAnthropic = opt.provider === 'anthropic';
               const isHuggingFace = opt.provider === 'huggingface';
               const isLovable = opt.provider === 'lovable';
@@ -1317,6 +1452,7 @@ serve(async (req) => {
               // Timeout for streaming connection (90s)
               const streamController = new AbortController();
               const streamTimeout = setTimeout(() => streamController.abort(), 90_000);
+              pararProvedor = () => streamController.abort();
               const resp = await fetch(url, {
                 method: 'POST',
                 headers,
@@ -1394,6 +1530,10 @@ serve(async (req) => {
               const cleanContent = fullContent
                 .replace(/<tool_call>[\s\S]*?<\/think>\s*/g, '')
                 .trim();
+              ({ entrada: promptTokens, saida: completionTokens } = tokensDaResposta(
+                { entrada: promptTokens, saida: completionTokens },
+                { entrada: textoEnviado, saida: fullContent },
+              ));
               // Final summary event
               const latencyMs = Date.now() - startTime;
               const totalTokens = promptTokens + completionTokens;
@@ -1428,26 +1568,54 @@ serve(async (req) => {
                 event: 'llm_call_stream',
                 level: injection.detected ? 'warning' : 'info',
                 caller,
+                agentVersion,
               });
-              recordUsage(supabase, {
-                workspaceId,
-                agentId: agent_id,
-                userId: user.id,
-                model: opt.model,
-                provider: opt.provider,
-                promptTokens,
-                completionTokens,
-                totalTokens,
-                costUsd,
-                latencyMs,
-                caller,
-              });
+              segurarAteGravar(
+                recordUsage(supabase, {
+                  workspaceId,
+                  agentId: agent_id,
+                  userId: user.id,
+                  model: opt.model,
+                  provider: opt.provider,
+                  promptTokens,
+                  completionTokens,
+                  totalTokens,
+                  costUsd,
+                  latencyMs,
+                  caller,
+                }),
+              );
             } catch (err) {
               console.error(
                 `Stream fallback ${ci + 1} (${chain[ci].provider}) failed:`,
                 err instanceof Error ? err.message : err,
               );
-              if (ci === chain.length - 1) {
+              if (fullContent) {
+                // Resposta interrompida: conta o que já foi gerado.
+                const uso = tokensDaResposta(
+                  { entrada: promptTokens, saida: completionTokens },
+                  { entrada: textoEnviado, saida: fullContent },
+                );
+                const gravacao = calculateCost(supabase, opt.model, uso.entrada, uso.saida).then(
+                  (costUsd) =>
+                    recordUsage(supabase, {
+                      workspaceId,
+                      agentId: agent_id,
+                      userId: user.id,
+                      model: opt.model,
+                      provider: opt.provider,
+                      promptTokens: uso.entrada,
+                      completionTokens: uso.saida,
+                      totalTokens: uso.entrada + uso.saida,
+                      costUsd,
+                      latencyMs: Date.now() - startTime,
+                      caller,
+                    }),
+                );
+                segurarAteGravar(gravacao);
+              }
+              if (leitorSaiu) return;
+              if (ci === chain.length - 1 || fullContent) {
                 // Last provider failed
                 controller.enqueue(
                   encoder.encode(
@@ -1512,6 +1680,20 @@ serve(async (req) => {
     const latencyMs = Date.now() - startTime;
     const llmMs = latencyMs; // LLM call time
     const totalMs = Date.now() - t0; // end-to-end
+    // Provedor que não informa os tokens: estima, como na resposta em partes. O total dele vale quando passa da soma.
+    const informado = result.usage;
+    const uso = tokensDaResposta(
+      { entrada: informado.prompt_tokens, saida: informado.completion_tokens },
+      { entrada: textoEnviado, saida: result.content },
+    );
+    result.usage = {
+      prompt_tokens: uso.entrada,
+      completion_tokens: uso.saida,
+      total_tokens:
+        informado.total_tokens > informado.prompt_tokens + informado.completion_tokens
+          ? informado.total_tokens
+          : uso.entrada + uso.saida,
+    };
     const costUsd = await calculateCost(
       supabase,
       usedModel,
@@ -1544,24 +1726,30 @@ serve(async (req) => {
       event: 'llm_call',
       level: fallbackErrors.length > 0 ? 'warning' : injection.detected ? 'warning' : 'info',
       caller,
+      agentVersion,
     });
-    recordUsage(supabase, {
-      workspaceId,
-      agentId: agent_id,
-      userId: user.id,
-      model: usedModel,
-      provider,
-      promptTokens: result.usage.prompt_tokens,
-      completionTokens: result.usage.completion_tokens,
-      totalTokens: result.usage.total_tokens,
-      costUsd,
-      latencyMs: totalMs,
-      caller,
-    });
+    segurarAteGravar(
+      recordUsage(supabase, {
+        workspaceId,
+        agentId: agent_id,
+        userId: user.id,
+        model: usedModel,
+        provider,
+        promptTokens: result.usage.prompt_tokens,
+        completionTokens: result.usage.completion_tokens,
+        totalTokens: result.usage.total_tokens,
+        costUsd,
+        latencyMs: totalMs,
+        caller,
+      }),
+    );
 
     // ═══ OUTPUT GUARDRAILS (fire-and-forget) ═══
     const hfOutputToken = Deno.env.get('HF_API_TOKEN');
     let outputToxicityScore = 0;
+    if (!hfOutputToken && Deno.env.get('ENABLE_OUTPUT_TOXICITY') !== 'false' && result.content) {
+      reportDegradedGuardrail('output_toxicity', 'HF_API_TOKEN ausente');
+    }
     let hallucinationScore: number | null = null;
 
     // #33 — Output Toxicity Check (toxic-bert on LLM response)
@@ -1760,6 +1948,8 @@ serve(async (req) => {
       })().catch(() => {}); // entire enrichment block is non-blocking
     }
 
+    const guardrailsDegraded = degradedGuardrails();
+
     return new Response(
       JSON.stringify({
         content: result.content,
@@ -1787,6 +1977,7 @@ serve(async (req) => {
             ? { attempt, requested_model: model, used_model: usedModel, errors: fallbackErrors }
             : undefined,
         guardrails_triggered: gr.triggered.length > 0 ? gr.triggered : undefined,
+        guardrails_degraded: guardrailsDegraded.length > 0 ? guardrailsDegraded : undefined,
         output_toxicity:
           outputToxicityScore > 0.1 ? Math.round(outputToxicityScore * 1000) / 1000 : undefined,
         hallucination_risk:

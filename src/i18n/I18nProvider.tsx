@@ -9,8 +9,24 @@
  *  2. Anywhere: const { t, locale, setLocale } = useI18n();
  */
 import { createContext, useContext, useState, useCallback, type ReactNode } from 'react';
-import { translations, DEFAULT_LOCALE, type Locale } from '@/i18n/translations';
+import { translations, DEFAULT_LOCALE, SUPPORTED_LOCALES, type Locale } from '@/i18n/translations';
 import { logger } from '@/lib/logger';
+
+/**
+ * Converte o que chega (botao da barra, `navigator.language`, valor salvo) para
+ * um idioma suportado. `en`, `EN` e `en_us` viram `en-US`; valor desconhecido ou
+ * vazio cai no padrao `pt-BR` — trocar o idioma nunca pode deixar a tela sem
+ * traducao.
+ */
+export function normalizarLocale(valor: string | null | undefined): Locale {
+  if (!valor) return DEFAULT_LOCALE;
+  const normalizado = valor.replace('_', '-').toLowerCase();
+  const exato = SUPPORTED_LOCALES.find((l) => l.toLowerCase() === normalizado);
+  if (exato) return exato;
+  const idioma = normalizado.split('-')[0];
+  const porIdioma = SUPPORTED_LOCALES.find((l) => l.toLowerCase().split('-')[0] === idioma);
+  return porIdioma ?? DEFAULT_LOCALE;
+}
 
 interface I18nContextValue {
   locale: Locale;

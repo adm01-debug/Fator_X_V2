@@ -27,6 +27,7 @@ import {
 import { Copy, Download, FlaskConical } from 'lucide-react';
 import { SkillPromptSimulatorReport } from '@/components/skills/SkillPromptSimulatorReport';
 import { SkillPromptDiffView } from '@/components/skills/SkillPromptDiffView';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { simulatePrompt, MAX_PROMPT_SKILLS } from '@/lib/skills/promptSimulation';
 import { diffPromptSimulations } from '@/lib/skills/promptDiff';
 import {
@@ -65,7 +66,12 @@ export function SkillPromptSimulator() {
   const [forceOverflow, setForceOverflow] = useState(false);
   const [showSanitization, setShowSanitization] = useState(false);
 
-  const { data: agents, isLoading: loadingAgents } = useQuery({
+  const {
+    data: agents,
+    isLoading: loadingAgents,
+    error: agentsError,
+    refetch: refetchAgents,
+  } = useQuery({
     queryKey: ['agent_options'],
     queryFn: fetchAgentOptions,
     staleTime: 300_000,
@@ -85,7 +91,12 @@ export function SkillPromptSimulator() {
   // O lado de comparação é sempre compilado SEM os toggles de estresse: os
   // toggles existem para inspecionar o agente principal, e aplicá-los aos dois
   // lados tornaria o diff sistematicamente vazio na parte sintética.
-  const { data: compareContext, isLoading: loadingCompare } = useQuery({
+  const {
+    data: compareContext,
+    isLoading: loadingCompare,
+    error: compareError,
+    refetch: refetchCompare,
+  } = useQuery({
     queryKey: ['agent_prompt_context', compareId],
     queryFn: () => fetchAgentPromptContext(compareId),
     enabled: compareId !== '',
@@ -216,7 +227,7 @@ export function SkillPromptSimulator() {
           </div>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 sm:items-center">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:items-center">
           <Select value={agentId} onValueChange={setAgentId} disabled={loadingAgents}>
             <SelectTrigger aria-label="Selecionar agente">
               <SelectValue placeholder={loadingAgents ? 'Carregando…' : 'Selecione um agente'} />
@@ -277,6 +288,24 @@ export function SkillPromptSimulator() {
       </CardHeader>
 
       <CardContent className="space-y-4">
+        {agentsError ? (
+          <QueryErrorState
+            error={agentsError}
+            onRetry={() => void refetchAgents()}
+            title="Não foi possível carregar os agentes"
+            variant="inline"
+          />
+        ) : null}
+
+        {compareError ? (
+          <QueryErrorState
+            error={compareError}
+            onRetry={() => void refetchCompare()}
+            title="Não foi possível carregar o agente de comparação"
+            variant="inline"
+          />
+        ) : null}
+
         {error ? (
           <p className="rounded-lg border border-nexus-rose/40 bg-nexus-rose/10 p-3 text-body-sm">
             Não foi possível carregar o agente: {(error as Error).message}
@@ -334,7 +363,7 @@ export function SkillPromptSimulator() {
                   rightLabel={context?.name ?? 'Atual'}
                 />
               ) : null}
-              {!loadingCompare && !diff ? (
+              {!loadingCompare && !compareError && !diff ? (
                 <p className="rounded-lg border border-dashed border-border/60 p-6 text-center text-body-sm text-muted-foreground">
                   Selecione um agente de comparação para ver o diff.
                 </p>

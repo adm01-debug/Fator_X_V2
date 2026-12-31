@@ -20,9 +20,9 @@ import {
 } from '@/services/crmScoringService';
 
 const TIER_STYLES: Record<LeadTier, string> = {
-  hot: 'bg-nexus-success/15 text-nexus-success border-nexus-success/30',
+  hot: 'bg-success/15 text-success border-success/30',
   qualified: 'bg-primary/15 text-primary border-primary/30',
-  nurture: 'bg-nexus-warning/15 text-nexus-warning border-nexus-warning/30',
+  nurture: 'bg-warning/15 text-warning border-warning/30',
   cold: 'bg-muted text-muted-foreground border-border',
 };
 
@@ -52,7 +52,7 @@ export function LeadScoreSimulator({ profile }: LeadScoreSimulatorProps) {
         </Badge>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="sim-industry">Setor</Label>
             <Input
@@ -106,7 +106,7 @@ export function LeadScoreSimulator({ profile }: LeadScoreSimulatorProps) {
         </ul>
 
         {result.missingSignals.length > 0 && (
-          <p className="text-caption text-nexus-warning">
+          <p className="text-caption text-warning">
             Sinais ausentes: {result.missingSignals.join(', ')} — enriquecimento aumentaria a
             confiança do score.
           </p>
