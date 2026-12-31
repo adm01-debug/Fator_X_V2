@@ -6,10 +6,13 @@
  * era recusado. E a RLS de insert exige `workspace_id` e `user_id`, que nao tem
  * default no banco. O mock abaixo recusa os dois casos.
  */
+vi.mock('@/lib/agentService', () => ({
+  getWorkspaceId: vi.fn().mockResolvedValue('ws-chamador'),
+  listAgents: vi.fn().mockResolvedValue([]),
+}));
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }));
-vi.mock('@/lib/agentService', () => ({ getWorkspaceId: vi.fn().mockResolvedValue('ws-chamador') }));
 vi.mock('@/lib/logger', () => ({ logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() } }));
 vi.mock('@/lib/audit', () => ({
   audit: { agentUpdated: vi.fn(), agentCreated: vi.fn(), agentDeleted: vi.fn() },
@@ -39,7 +42,7 @@ vi.mock('@/integrations/supabase/externalClient', () => {
       return {
         select: () => resposta(linha),
         insert: () => resposta(linha),
-        update: () => resposta(null),
+        update: () => resposta([{ id: 'ag-1' }]),
       };
     }
     return {

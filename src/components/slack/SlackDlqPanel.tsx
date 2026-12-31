@@ -6,6 +6,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { QueryErrorState } from "@/components/shared/QueryErrorState";
 
 import { AlertTriangle, RefreshCw, Trash2, Play } from "lucide-react";
 import { toast } from "sonner";
@@ -85,11 +86,19 @@ export function SlackDlqPanel() {
         <CardDescription>Monitoramento e reprocessamento de despachos falhados.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid grid-cols-3 gap-3">
-          <Stat label="Pendentes" value={s?.pending ?? 0} tone={hasPending ? "warning" : "muted"} />
-          <Stat label="Mortos" value={s?.dead ?? 0} tone={hasDead ? "danger" : "muted"} />
-          <Stat label="Resolvidos" value={s?.resolved ?? 0} tone="success" />
-        </div>
+        {statsQuery.isError ? (
+          <QueryErrorState
+            variant="inline"
+            title="Não foi possível ler a fila"
+            error={statsQuery.error}
+          />
+        ) : (
+          <div className="grid grid-cols-3 gap-3">
+            <Stat label="Pendentes" value={s?.pending ?? 0} tone={hasPending ? "warning" : "muted"} />
+            <Stat label="Mortos" value={s?.dead ?? 0} tone={hasDead ? "danger" : "muted"} />
+            <Stat label="Resolvidos" value={s?.resolved ?? 0} tone="success" />
+          </div>
+        )}
         {s?.oldest_pending_at && (
           <div className="text-meta text-muted-foreground">
             Mais antigo pendente: {new Date(s.oldest_pending_at).toLocaleString("pt-BR")}

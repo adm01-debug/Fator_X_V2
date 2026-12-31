@@ -55,7 +55,20 @@ describe('setMemberRole', () => {
       },
       { onConflict: 'user_id,workspace_id' },
     );
-    expect(external.calls.update).toHaveBeenCalledWith({ role: 'agent_editor' });
+    // `workspace_members.role` tem CHECK: recebe o equivalente legado, não a chave.
+    expect(external.calls.update).toHaveBeenCalledWith({ role: 'editor' });
+  });
+
+  it.each([
+    ['workspace_admin', 'admin'],
+    ['agent_editor', 'editor'],
+    ['auditor', 'viewer'],
+    ['operator', 'operator'],
+    ['editor', 'editor'],
+    ['viewer', 'viewer'],
+  ])('%s grava %s em workspace_members (CHECK de role)', async (roleKey, memberRole) => {
+    await setMemberRole('ws1', 'u2', roleKey);
+    expect(external.calls.update).toHaveBeenCalledWith({ role: memberRole });
   });
 
   it('aceita chave do catálogo que não está no tipo RoleKey (a FK é com roles(key))', async () => {

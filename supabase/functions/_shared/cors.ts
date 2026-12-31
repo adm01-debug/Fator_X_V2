@@ -1,3 +1,5 @@
+import { cabecalhosDescontinuacao } from './deprecation.ts';
+
 /**
  * Nexus Agents Studio - Shared CORS (HARDENED)
  * FIX P0-08: whitelist .lovable.app + x-workspace-id header + Vary: Origin
@@ -161,7 +163,11 @@ export function jsonResponse(req: Request, data: unknown, status = 200): Respons
   const corpo = JSON.stringify(data);
   return new Response(corpo, {
     status,
-    headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+    headers: {
+      ...getCorsHeaders(req),
+      ...cabecalhosDescontinuacao(req),
+      'Content-Type': 'application/json',
+    },
   });
 }
 // Mensagens de 4xx que o proprio produto escreve. So elas vao para o corpo: texto

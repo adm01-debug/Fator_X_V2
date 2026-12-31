@@ -158,6 +158,8 @@ export interface ConsumoLlmContexto {
   workspaceId?: string | null;
   agentId?: string | null;
   userId?: string | null;
+  /** Quem respondeu, quando não é DeepSeek nem OpenRouter (ex.: `huggingface`). */
+  provider?: string;
 }
 
 interface QueryBuilder {
@@ -199,7 +201,7 @@ export async function registrarConsumoLlm(
       cost_usd: aiCostUsd(model, promptTokens, completionTokens),
       metadata: {
         model,
-        provider: model === AI_CHAT_MODEL ? 'deepseek' : 'openrouter',
+        provider: ctx.provider ?? (model === AI_CHAT_MODEL ? 'deepseek' : 'openrouter'),
         caller: ctx.caller,
         prompt_tokens: promptTokens,
         completion_tokens: completionTokens,

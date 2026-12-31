@@ -133,3 +133,5 @@ export type { TraceContext, ObservabilityOptions } from './otel-edge.ts';
 export { withRuntimeAlert, reportRuntimeError, isFatalCodeError } from './runtimeAlerts.ts';
 export { installRuntimeAlerts } from './runtimeAlerts.ts';
 export type { RuntimeErrorContext } from './runtimeAlerts.ts';
+export { cabecalhosDescontinuacao, CHAVE_DESCONTINUADAS } from './deprecation.ts';
+export type { AvisoDescontinuacao, MapaDescontinuadas } from './deprecation.ts';

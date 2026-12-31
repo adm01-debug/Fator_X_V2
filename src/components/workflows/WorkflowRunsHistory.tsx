@@ -7,6 +7,17 @@ import { listWorkflowRuns } from '@/services/workflowsService';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { WorkflowTimeTravelPanel } from './WorkflowTimeTravelPanel';
 
+/**
+ * O motor grava o passo a passo em `workflow_runs.output.state` (não há checkpoints para
+ * um id de `workflow_runs`: a chave deles é `workflow_executions`).
+ */
+function passosGravados(output: unknown): Array<{ no: string; saida: string }> {
+  const state = (output as { state?: Record<string, unknown> } | null | undefined)?.state;
+  const historico = state?._history;
+  if (!state || !Array.isArray(historico)) return [];
+  return historico.map((id) => ({ no: String(id), saida: String(state[`${id}_output`] ?? '') }));
+}
+
 export function WorkflowRunsHistory() {
   const [executionAberta, setExecutionAberta] = useState<string | null>(null);
   const {
@@ -44,6 +55,7 @@ export function WorkflowRunsHistory() {
     <div className="space-y-3">
       {runs.map((run) => {
         const wfData = run.workflows;
+        const passos = passosGravados((run as { output?: unknown }).output);
         return (
           <div key={String(run.id)} className="nexus-card">
             <div className="flex items-center justify-between">
@@ -87,10 +99,27 @@ export function WorkflowRunsHistory() {
             </Button>
             {executionAberta === String(run.id) && (
               <div className="mt-3 border-t border-border pt-3">
-                <WorkflowTimeTravelPanel
-                  executionId={String(run.id)}
-                  onForkCreated={(novoId) => setExecutionAberta(novoId)}
-                />
+                {passos.length > 0 ? (
+                  <ol className="space-y-2" aria-label="Passos da execução">
+                    {passos.map((passo, i) => (
+                      <li key={`${passo.no}-${i}`} className="text-meta">
+                        <span className="font-semibold text-foreground">
+                          {i + 1}. {passo.no}
+                        </span>
+                        {passo.saida && (
+                          <p className="text-muted-foreground line-clamp-3 whitespace-pre-wrap">
+                            {passo.saida}
+                          </p>
+                        )}
+                      </li>
+                    ))}
+                  </ol>
+                ) : (
+                  <WorkflowTimeTravelPanel
+                    executionId={String(run.id)}
+                    onForkCreated={(novoId) => setExecutionAberta(novoId)}
+                  />
+                )}
               </div>
             )}
           </div>

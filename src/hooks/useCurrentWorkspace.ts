@@ -19,12 +19,27 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
+import { readStoredWorkspaceId } from '@/lib/activeWorkspace';
 
 /**
  * Resolve, de forma determinística, qual workspace responde pelo usuário.
  * Lança o erro do banco em vez de engolir: quem chama decide o que fazer.
  */
 export async function resolveWorkspaceId(userId: string): Promise<string | null> {
+  // A escolha do `WorkspaceSwitcher` vale para todo mundo que resolve o workspace;
+  // mas so se o usuario for membro dela — a RLS decide isso no `.eq()` abaixo.
+  const escolhido = readStoredWorkspaceId();
+  if (escolhido) {
+    const { data: proprio } = await supabaseExternal
+      .from('workspace_members')
+      .select('workspace_id')
+      .eq('user_id', userId)
+      .eq('workspace_id', escolhido)
+      .limit(1)
+      .maybeSingle();
+    if (proprio?.workspace_id) return proprio.workspace_id as string;
+  }
+
   const { data, error } = await supabaseExternal
     .from('workspace_members')
     .select('workspace_id')

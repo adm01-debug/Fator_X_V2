@@ -39,25 +39,26 @@ function percentile(values: number[], p: number): number {
   return sorted[idx];
 }
 
-/** Deterministic memory_mb fallback when metadata.memory_mb is missing. */
-function deriveMemoryMb(t: AgentTraceRow): number {
+/**
+ * Memoria so existe quando alguem a mediu e gravou em `metadata.memory_mb`.
+ * Antes daqui um hash do id do trace produzia 200..1000 MB estaveis: era um
+ * numero inventado com cara de medicao, capaz de disparar alerta falso.
+ */
+function memoryMeasuredMb(t: AgentTraceRow): number | null {
   const meta = (t.metadata ?? {}) as Record<string, unknown>;
-  if (typeof meta.memory_mb === 'number') return meta.memory_mb;
-  // Deterministic pseudo-random based on trace id (stable per render)
-  let h = 0;
-  for (let i = 0; i < t.id.length; i++) h = (h * 31 + t.id.charCodeAt(i)) | 0;
-  return 200 + (Math.abs(h) % 800); // 200..1000 MB
+  return typeof meta.memory_mb === 'number' ? meta.memory_mb : null;
 }
 
 /**
  * Returns a single numeric value for the given metric+aggregation
- * computed from the provided trace window.
+ * computed from the provided trace window. `null` quando a metrica nao foi
+ * medida nas traces (nunca inventa valor).
  */
 export function computeMetric(
   metric: AlertMetric,
   agg: AlertAggregation,
   traces: AgentTraceRow[],
-): number {
+): number | null {
   if (traces.length === 0) return 0;
 
   switch (metric) {
@@ -94,7 +95,8 @@ export function computeMetric(
       return traces.filter((t) => t.event === 'tool.call' && t.level === 'error').length;
 
     case 'memory_mb': {
-      const vals = traces.map(deriveMemoryMb);
+      const vals = traces.map(memoryMeasuredMb).filter((v): v is number => v !== null);
+      if (vals.length === 0) return null;
       if (agg === 'avg') return vals.reduce((s, v) => s + v, 0) / vals.length;
       return Math.max(...vals);
     }

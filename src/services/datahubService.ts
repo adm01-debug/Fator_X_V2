@@ -220,13 +220,8 @@ const DATAHUB_PROJECTS: Array<{ name: string; ref: string }> = [
   { name: 'supabaseExternal-fuchsia-kite', ref: 'doufsxqlfjyuvxuezpln' },
   { name: 'backupgiftstore', ref: 'rhqfnvvjdwvnulxybmrk' },
   { name: 'gestao_time_promo', ref: 'hncgwjbzdajfdztqgefe' },
-  { name: 'financeiro_promo', ref: 'xyykivpcdbfukaongpbw' },
 ];
 
-/**
- * Pings each DataHub project via the datahub-query Edge Function and
- * collects per-project health metrics. Used by the new Health tab.
- */
 // ============================================================================
 // LIVE RLS POLICIES (next-frontier #5 — Permissions tab)
 // ============================================================================
@@ -305,10 +300,13 @@ export async function getDatahubHealth(): Promise<DatahubHealthReport> {
       }
 
       const result = data as Record<string, unknown>;
+      // A edge responde 200 com `reachable: false` quando o banco não responde.
+      const reachable = result?.reachable !== false;
       projects.push({
         project: proj.name,
         ref: proj.ref,
-        reachable: true,
+        reachable,
+        ...(reachable ? {} : { error: String(result?.error || 'Banco não respondeu') }),
         latency_ms: latency,
         table_count: typeof result?.table_count === 'number' ? result.table_count : null,
         total_rows: typeof result?.total_rows === 'number' ? result.total_rows : null,

@@ -20,13 +20,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { toast } from "sonner";
 import { transcribeAudio, fileToBase64 } from "@/services/audioService";
 
@@ -35,8 +28,6 @@ const MAX_BYTES = 25 * 1024 * 1024;
 export function AudioUploadDialog() {
   const [open, setOpen] = useState(false);
   const [file, setFile] = useState<File | null>(null);
-  const [language, setLanguage] = useState("pt");
-  const [action, setAction] = useState<"transcribe" | "translate">("transcribe");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<string>("");
 
@@ -64,12 +55,7 @@ export function AudioUploadDialog() {
     setLoading(true);
     try {
       const audioBase64 = await fileToBase64(file);
-      const data = await transcribeAudio({
-        audioBase64,
-        language,
-        action,
-        format: "text",
-      });
+      const data = await transcribeAudio({ audioBase64, format: "text" });
       setResult(data.text);
       toast.success(
         `Transcrição concluída (${(data.audio_size_bytes / 1024).toFixed(1)} KB · ${data.model})`,
@@ -117,7 +103,7 @@ export function AudioUploadDialog() {
             Transcrever áudio
           </DialogTitle>
           <DialogDescription>
-            Whisper Large v3 Turbo · até 25MB · pt/en/es/etc.
+            Whisper Large v3 Turbo · até 25MB · idioma detectado automaticamente
           </DialogDescription>
         </DialogHeader>
 
@@ -139,36 +125,6 @@ export function AudioUploadDialog() {
                 {file.name} · {(file.size / 1024 / 1024).toFixed(2)} MB
               </p>
             )}
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-2">
-              <Label>Idioma</Label>
-              <Select value={language} onValueChange={setLanguage}>
-                <SelectTrigger className="bg-background border-border">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="pt">Português</SelectItem>
-                  <SelectItem value="en">English</SelectItem>
-                  <SelectItem value="es">Español</SelectItem>
-                  <SelectItem value="fr">Français</SelectItem>
-                  <SelectItem value="de">Deutsch</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label>Ação</Label>
-              <Select value={action} onValueChange={(v) => setAction(v as "transcribe" | "translate")}>
-                <SelectTrigger className="bg-background border-border">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="transcribe">Transcrever</SelectItem>
-                  <SelectItem value="translate">Traduzir p/ inglês</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
           </div>
 
           <Button

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Building2,
   KeyRound,
@@ -18,34 +18,78 @@ import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PageHeader } from '@/components/shared/PageHeader';
+import {
+  getSsoConfig,
+  salvarSsoConfig,
+  listSsoDomains,
+  adicionarSsoDominio,
+  removerSsoDominio,
+  type SsoProvider,
+  type SsoDomain,
+} from '@/services/ssoService';
 import { toast } from 'sonner';
 
-const PROVIDERS = [
+const PROVIDERS: Array<{ key: SsoProvider; name: string; color: string }> = [
   { key: 'okta', name: 'Okta', color: 'bg-nexus-blue' },
-  { key: 'azuread', name: 'Azure AD / Entra ID', color: 'bg-nexus-cyan' },
+  { key: 'azure-ad', name: 'Azure AD / Entra ID', color: 'bg-nexus-cyan' },
   { key: 'google', name: 'Google Workspace', color: 'bg-nexus-green' },
   { key: 'onelogin', name: 'OneLogin', color: 'bg-nexus-amber' },
-  { key: 'jumpcloud', name: 'JumpCloud', color: 'bg-nexus-purple' },
+  { key: 'auth0', name: 'Auth0', color: 'bg-nexus-purple' },
   { key: 'custom', name: 'Custom SAML 2.0', color: 'bg-muted' },
 ];
 
 export default function EnterpriseSSOPage() {
-  const [provider, setProvider] = useState('okta');
+  const [provider, setProvider] = useState<SsoProvider>('okta');
   const [enforced, setEnforced] = useState(false);
   const [scimEnabled, setScimEnabled] = useState(false);
   const [metadataUrl, setMetadataUrl] = useState('');
   const [entityId, setEntityId] = useState('');
   const [acsUrl] = useState('https://nexus.fatorx.app/auth/saml/callback');
   const [scimEndpoint] = useState('https://nexus.fatorx.app/scim/v2');
-  const [domains, setDomains] = useState<Array<{ domain: string; verified: boolean }>>([
-    { domain: 'fatorx.app', verified: true },
-    { domain: 'cliente-exemplo.com.br', verified: false },
-  ]);
+  const [domains, setDomains] = useState<SsoDomain[]>([]);
   const [newDomain, setNewDomain] = useState('');
+  const [carregando, setCarregando] = useState(true);
+  const [salvando, setSalvando] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+
+  useEffect(() => {
+    let vivo = true;
+    (async () => {
+      try {
+        const [config, lista] = await Promise.all([getSsoConfig(), listSsoDomains()]);
+        if (!vivo) return;
+        setProvider(config.provider);
+        setEnforced(config.enforced);
+        setScimEnabled(config.scim_enabled);
+        setMetadataUrl(config.metadata_url);
+        setEntityId(config.entity_id);
+        setDomains(lista);
+      } catch (e) {
+        if (vivo) setErro(e instanceof Error ? e.message : 'Falha ao carregar a configuração de SSO');
+      } finally {
+        if (vivo) setCarregando(false);
+      }
+    })();
+    return () => {
+      vivo = false;
+    };
+  }, []);
+
+  const salvarConfiguracao = async () => {
+    setSalvando(true);
+    try {
+      await salvarSsoConfig({ provider, metadata_url: metadataUrl, entity_id: entityId, enforced, scim_enabled: scimEnabled });
+      toast.success('Configuração de SSO salva.');
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Não foi possível salvar a configuração de SSO');
+    } finally {
+      setSalvando(false);
+    }
+  };
 
   const DOMAIN_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/;
 
-  const handleAddDomain = () => {
+  const handleAddDomain = async () => {
     const domain = newDomain
       .trim()
       .toLowerCase()
@@ -59,14 +103,24 @@ export default function EnterpriseSSOPage() {
       toast.error('Este domínio já foi adicionado.');
       return;
     }
-    setDomains((prev) => [...prev, { domain, verified: false }]);
-    setNewDomain('');
-    toast.success(`${domain} adicionado. Configure o registro DNS para verificar.`);
+    try {
+      const criado = await adicionarSsoDominio(domain);
+      setDomains((prev) => [...prev, criado]);
+      setNewDomain('');
+      toast.success(`${domain} adicionado. Configure o registro DNS para verificar.`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Não foi possível adicionar o domínio');
+    }
   };
 
-  const handleRemoveDomain = (domain: string) => {
-    setDomains((prev) => prev.filter((d) => d.domain !== domain));
-    toast.success(`${domain} removido.`);
+  const handleRemoveDomain = async (id: string, domain: string) => {
+    try {
+      await removerSsoDominio(id);
+      setDomains((prev) => prev.filter((d) => d.id !== id));
+      toast.success(`${domain} removido.`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Não foi possível remover o domínio');
+    }
   };
 
   const copy = (text: string, label: string) => {
@@ -210,15 +264,8 @@ export default function EnterpriseSSOPage() {
                     className="text-meta font-mono h-24"
                   />
                 </div>
-                <Button
-                  className="w-full"
-                  onClick={() =>
-                    toast.warning(
-                      'Configuracao SAML nao foi salva: persistencia de SSO ainda nao implementada',
-                    )
-                  }
-                >
-                  Salvar configuração
+                <Button className="w-full" onClick={salvarConfiguracao} disabled={salvando || carregando}>
+                  {salvando ? 'Salvando…' : 'Salvar configuração'}
                 </Button>
               </CardContent>
             </Card>
@@ -337,6 +384,11 @@ export default function EnterpriseSSOPage() {
                   Adicionar
                 </Button>
               </div>
+              {erro && (
+                <p className="text-body-sm text-destructive py-2" role="alert">
+                  {erro}
+                </p>
+              )}
               {domains.length === 0 ? (
                 <p className="text-body-sm text-muted-foreground py-4 text-center">
                   Nenhum domínio configurado.
@@ -344,7 +396,7 @@ export default function EnterpriseSSOPage() {
               ) : (
                 domains.map((d) => (
                   <div
-                    key={d.domain}
+                    key={d.id}
                     className="flex items-center justify-between p-3 border border-border/50 rounded-md"
                   >
                     <div className="flex items-center gap-2 min-w-0">
@@ -373,7 +425,7 @@ export default function EnterpriseSSOPage() {
                         variant="ghost"
                         size="sm"
                         className="h-7 w-7 p-0"
-                        onClick={() => handleRemoveDomain(d.domain)}
+                        onClick={() => handleRemoveDomain(d.id, d.domain)}
                         aria-label={`Remover ${d.domain}`}
                         title={`Remover ${d.domain}`}
                       >

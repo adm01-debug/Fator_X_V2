@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/heading-has-content -- a11y: forwardRef primitive renders content via children; tracked for dedicated a11y pass */
 import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 
@@ -29,12 +28,14 @@ const Alert = React.forwardRef<
 Alert.displayName = 'Alert';
 
 const AlertTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLHeadingElement>>(
-  ({ className, ...props }, ref) => (
+  ({ className, children, ...props }, ref) => (
     <h5
       ref={ref}
       className={cn('mb-1 font-medium leading-none tracking-tight', className)}
       {...props}
-    />
+    >
+      {children}
+    </h5>
   ),
 );
 AlertTitle.displayName = 'AlertTitle';

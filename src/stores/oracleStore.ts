@@ -12,7 +12,15 @@ export type {
   Citation,
   OracleResult,
 } from './types/oracleTypes';
-import type { OracleMode, OracleResult } from './types/oracleTypes';
+import type { ConsensusPoint, ModelResponse, OracleMode, OracleResult } from './types/oracleTypes';
+
+/** Eventos SSE emitidos pela edge `oracle-council`. */
+type EventoOracle =
+  | { type: 'stage'; data: { stage: number; label: string } }
+  | { type: 'member_response'; data: ModelResponse }
+  | { type: 'review_complete'; data: { consensus_points?: ConsensusPoint[] } }
+  | { type: 'final'; data: Partial<OracleResult> }
+  | { type: 'error'; data: string };
 
 /**
  * Etapa 243: teto de re-tentativas automaticas. O plano pede uma tentativa extra
@@ -224,8 +232,7 @@ export const useOracleStore = create<OracleStore>((set, get) => ({
 
       const processarLinha = (raw: string) => {
         if (!raw.startsWith('data: ')) return;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        let evento: { type?: string; data?: any };
+        let evento: EventoOracle;
         try {
           evento = JSON.parse(raw.slice(6));
         } catch {
@@ -233,19 +240,18 @@ export const useOracleStore = create<OracleStore>((set, get) => ({
           logger.warn('[oracle] evento SSE ilegivel, ignorado', { linha: raw.slice(0, 200) });
           return;
         }
-        const { type, data } = evento as { type: string; data: any }; // eslint-disable-line @typescript-eslint/no-explicit-any
 
-        if (type === 'stage') {
-          set({ currentStage: data.stage, stageLabel: data.label });
-        } else if (type === 'member_response') {
-          tempResults.stage1_results.push(data);
+        if (evento.type === 'stage') {
+          set({ currentStage: evento.data.stage, stageLabel: evento.data.label });
+        } else if (evento.type === 'member_response') {
+          tempResults.stage1_results.push(evento.data);
           set({ results: { ...tempResults } as unknown as OracleResult });
-        } else if (type === 'review_complete') {
-          tempResults.stage2_results = [data];
-          tempResults.consensus_points = data.consensus_points || [];
+        } else if (evento.type === 'review_complete') {
+          tempResults.stage2_results = [evento.data];
+          tempResults.consensus_points = evento.data.consensus_points || [];
           set({ results: { ...tempResults } as unknown as OracleResult });
-        } else if (type === 'final') {
-          const finalResults = { ...tempResults, ...data };
+        } else if (evento.type === 'final') {
+          const finalResults = { ...tempResults, ...evento.data } as unknown as OracleResult;
           set({
             results: finalResults,
             currentStage: modeConfig.stages.length,
@@ -278,8 +284,8 @@ export const useOracleStore = create<OracleStore>((set, get) => ({
               'Não foi possível salvar no histórico, mas o resultado está disponível abaixo.',
             );
           });
-        } else if (type === 'error') {
-          throw new Error(data);
+        } else if (evento.type === 'error') {
+          throw new Error(evento.data);
         }
       };
 

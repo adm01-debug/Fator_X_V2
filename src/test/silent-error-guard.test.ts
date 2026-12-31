@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative, sep } from 'node:path';
 
 /**
  * Guard contra erros engolidos em silêncio nas Edge Functions.
@@ -20,13 +20,13 @@ import { join } from 'node:path';
 const FUNCTIONS_DIR = join(process.cwd(), 'supabase', 'functions');
 const SERVICES_DIR = join(process.cwd(), 'src', 'services');
 
-function collectTsFiles(dir: string): string[] {
+function collectTsFiles(dir: string, ext = /\.ts$/): string[] {
   const out: string[] = [];
   for (const entry of readdirSync(dir)) {
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) {
-      out.push(...collectTsFiles(full));
-    } else if (entry.endsWith('.ts')) {
+      out.push(...collectTsFiles(full, ext));
+    } else if (ext.test(entry)) {
       out.push(full);
     }
   }
@@ -148,6 +148,88 @@ describe('services do front não engolem erro de banco', () => {
     expect(
       offenders,
       'Ramo de erro que só loga transforma falha em sucesso. Lance, ou devolva um valor que a UI trate como erro.',
+    ).toEqual([]);
+  });
+});
+
+/**
+ * Todo o `src` (componentes, páginas, hooks, stores, libs), incluindo a forma
+ * que os guards acima não viam: o `error` que nem é desestruturado.
+ */
+function srcFiles(dir: string): string[] {
+  return collectTsFiles(dir, /\.tsx?$/).filter(
+    (f) => !/[\\/](test|__tests__)[\\/]|\.(test|spec)\./.test(f),
+  );
+}
+
+/** `.catch(() => {})` / `.then(..., () => undefined)` — falha descartada. */
+const SWALLOW =
+  /(\.catch\(\s*|\.then\([^)]*,\s*)(\(\s*\w*\s*\)|\w+)\s*=>\s*(\{\s*\}|undefined)\s*\)/g;
+
+/** `await supabase…` como instrução solta: o `{ error }` devolvido é jogado fora. */
+const DISCARDED_RESULT =
+  /(^|[;{}][ \t]*\r?\n)[ \t]*await\s+supabase\w*\s*(\(|\.\s*(from|rpc|storage|functions)\b)/g;
+
+/**
+ * Dívida que já existia quando o guard nasceu. Catraca: nenhum arquivo passa do
+ * número daqui e arquivo novo parte de zero. Corrigiu um ponto? Baixe o número.
+ */
+const DEBT: Record<string, number> = {
+  'components/agent-builder/modules/DeployModule.tsx': 2,
+  'components/agent-builder/modules/ObservabilityModule.tsx': 3,
+  'components/evaluations/EvaluationDatasetsPanel.tsx': 2,
+  'components/integrations/MCPServerManager.tsx': 2,
+  'components/voice/VoiceWaveform.tsx': 1,
+  'contexts/AuthContext.tsx': 1,
+  'lib/mcp/mcpClient.ts': 1,
+  'lib/mcp/mcpRegistry.ts': 1,
+  'lib/tracing/tracingExporters.ts': 2,
+  'pages/PentestPage.tsx': 1,
+  'pages/SecurityPage.tsx': 1,
+  'pages/SyntheticMonitoringPage.tsx': 1,
+  'pages/VoiceAgentsPage.tsx': 3,
+  'services/credentialVaultService.ts': 1,
+  'services/notebookPodcastsService.ts': 1,
+  'stores/agentBuilderStore.ts': 3,
+};
+
+describe('src não engole erro em silêncio (catraca)', () => {
+  const root = join(process.cwd(), 'src');
+  const files = srcFiles(root);
+
+  it('encontra arquivos para inspecionar', () => {
+    expect(files.length).toBeGreaterThan(300);
+  });
+
+  it('reconhece as duas formas que proíbe', () => {
+    expect('x().catch(() => {});').toMatch(new RegExp(SWALLOW.source));
+    expect("{\n  await supabaseExternal.from('agents').insert(row);").toMatch(
+      new RegExp(DISCARDED_RESULT.source),
+    );
+    expect("{\n  const { error } = await supabaseExternal.from('agents').insert(row);").not.toMatch(
+      new RegExp(DISCARDED_RESULT.source),
+    );
+  });
+
+  it('não há catch vazio nem handler de rejeição vazio em .then()', () => {
+    const offenders = files.filter((f) => {
+      const src = readFileSync(f, 'utf-8');
+      return EMPTY_CATCH_BLOCK.test(src) || EMPTY_REJECTION_HANDLER.test(src);
+    });
+    expect(offenders).toEqual([]);
+  });
+
+  it('nenhum arquivo ganha erro descartado novo', () => {
+    const offenders: string[] = [];
+    for (const file of files) {
+      const src = readFileSync(file, 'utf-8');
+      const found = (src.match(SWALLOW)?.length ?? 0) + (src.match(DISCARDED_RESULT)?.length ?? 0);
+      const key = relative(root, file).split(sep).join('/');
+      if (found > (DEBT[key] ?? 0)) offenders.push(`${key}: ${found} (teto ${DEBT[key] ?? 0})`);
+    }
+    expect(
+      offenders,
+      'Leia o `error` devolvido pelo supabase e trate a rejeição (log ou aviso na tela).',
     ).toEqual([]);
   });
 });

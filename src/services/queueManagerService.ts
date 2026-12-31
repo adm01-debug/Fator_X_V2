@@ -143,11 +143,13 @@ export async function dequeue(
 ): Promise<QueueItem[]> {
   const queue = await getQueue(queueId);
   if (!queue || queue.is_paused) return [];
-  const { data: processing } = await supabaseExternal
+  const { data: processing, error: processingError } = await supabaseExternal
     .from('queue_items')
     .select('id')
     .eq('queue_id', queueId)
     .eq('status', 'processing');
+  // Sem a contagem não há como respeitar o limite de concorrência.
+  if (processingError) throw processingError;
   if ((processing?.length ?? 0) >= queue.max_concurrency) return [];
 
   let orderColumn = 'created_at';
@@ -184,8 +186,12 @@ export async function dequeue(
       .eq('id', item.id)
       .eq('status', 'pending')
       .select()
-      .single();
-    if (!lockError && updated) locked.push(updated as QueueItem);
+      .maybeSingle();
+    // Nenhuma linha = outro worker pegou o item. Erro não lança aqui para não
+    // abandonar em `processing` os itens já reservados neste lote.
+    // GUARD: best-effort por item.
+    if (lockError) logger.error('queue item lock failed', { itemId: item.id, error: lockError.message });
+    else if (updated) locked.push(updated as QueueItem);
   }
   return locked;
 }

@@ -7,6 +7,11 @@ import {
   BODY_TOO_LARGE_CODE,
   type ValidationFieldIssue,
 } from './cors.ts';
+import {
+  descontinuadasDoContrato,
+  marcarDescontinuada,
+  type MapaDescontinuadas,
+} from './deprecation.ts';
 
 // Max request body size (10MB)
 const MAX_BODY_SIZE = 10 * 1024 * 1024;
@@ -77,7 +82,10 @@ function excedeLimiteEmBytes(rawBody: string): boolean {
  */
 export async function parseBody<T>(
   req: Request,
-  schema: ZodSchema<T> | Record<string, ZodSchema<T>>,
+  // O objeto de contrato carrega, ao lado de `v1`/`v2`, a chave
+  // `__descontinuadas` (aviso RFC 9745/8594). Ela nao e schema: `parseBody`
+  // a ignora na resolucao da versao e so a le em `descontinuadasDoContrato`.
+  schema: ZodSchema<T> | { [versao: string]: ZodSchema<T> | MapaDescontinuadas | undefined },
   options: {
     returnRawBody?: boolean;
     defaultVersion?: string;
@@ -109,6 +117,17 @@ export async function parseBody<T>(
       Object.prototype.hasOwnProperty.call(registry, version) &&
       typeof (registry[version] as { safeParse?: unknown } | undefined)?.safeParse === 'function';
     activeSchema = propria ? registry[version] : (undefined as unknown as ZodSchema<T>);
+    // Versao resolvida e descontinuada: marca o aviso para os cabecalhos da
+    // resposta. Nao altera a validacao ? compatibilidade retroativa intacta.
+    if (propria) {
+      const descontinuadas = descontinuadasDoContrato(registry);
+      const aviso = descontinuadas
+        ? Object.prototype.hasOwnProperty.call(descontinuadas, version)
+          ? descontinuadas[version]
+          : undefined
+        : undefined;
+      if (aviso) marcarDescontinuada(req, version, aviso);
+    }
     if (!propria) {
       // Mesmo envelope do 422, com código próprio: o chamador precisa distinguir
       // "versão que não existe" de "payload inválido", e antes recebia um corpo

@@ -39,6 +39,14 @@ describe('guardrailsMLService', () => {
     expect(result).toBe(true);
   });
 
+  it('envia só os campos que a edge aceita', async () => {
+    const { checkInput } = await import('@/services/guardrailsMLService');
+    await checkInput('oi');
+    expect(mockInvoke).toHaveBeenCalledWith('guardrails-ml', {
+      body: { text: 'oi', direction: 'input' },
+    });
+  });
+
   it('throws on edge function error', async () => {
     mockInvoke.mockResolvedValueOnce({ data: null, error: { message: 'fail' } });
     const { checkInput } = await import('@/services/guardrailsMLService');

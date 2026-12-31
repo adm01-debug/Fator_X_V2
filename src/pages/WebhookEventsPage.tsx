@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { useWorkspaceId } from '@/hooks/use-data';
 import { WebhookDeliveriesPanel } from '@/components/webhooks/WebhookDeliveriesPanel';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -76,7 +76,7 @@ export default function WebhookEventsPage() {
       // Etapa 065: a policy isola por workspace; o filtro abaixo e a conveniencia que impede
       // trazer uma pagina inteira para depois nao enxergar nenhuma.
       const from = (eventsPage - 1) * EVENTS_PAGE_SIZE;
-      const { data, error, count } = await supabase
+      const { data, error, count } = await supabaseExternal
         .from('webhook_events' as never)
         .select('*', { count: 'exact' })
         .eq('workspace_id' as never, workspaceId as never)
@@ -94,7 +94,7 @@ export default function WebhookEventsPage() {
   const idem = useQuery({
     queryKey: ['webhook-events', 'idempotency', idemLimit],
     queryFn: async () => {
-      const { data, error, count } = await supabase
+      const { data, error, count } = await supabaseExternal
         .from('idempotency_keys' as never)
         .select('*', { count: 'exact' })
         .order('created_at', { ascending: false })
@@ -108,7 +108,7 @@ export default function WebhookEventsPage() {
   const blocked = useQuery({
     queryKey: ['webhook-events', 'blocked', blockedLimit],
     queryFn: async () => {
-      const { data, error, count } = await supabase
+      const { data, error, count } = await supabaseExternal
         .from('access_blocked_log' as never)
         .select('*', { count: 'exact' })
         .order('created_at', { ascending: false })

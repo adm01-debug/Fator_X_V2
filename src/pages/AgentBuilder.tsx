@@ -1,9 +1,11 @@
-import { useEffect, Suspense, lazy } from 'react';
+import { useEffect, Suspense, lazy, useRef } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { TABS } from '@/data/agentBuilderData';
 import { AgentBuilderLayout } from '@/components/agent-builder/AgentBuilderLayout';
 import { useAgentBuilderStore } from '@/stores/agentBuilderStore';
 import { Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { getDraftVersion } from '@/services/agentDraftVersionsService';
 import { Skeleton } from '@/components/ui/skeleton';
 
 // Lazy-load modules for better code splitting
@@ -153,21 +155,48 @@ function ActiveModule({ tabId }: { tabId: string }) {
 
 export default function AgentBuilder() {
   const { id } = useParams();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = useAgentBuilderStore((s) => s.activeTab);
   const isLoading = useAgentBuilderStore((s) => s.isLoading);
   const loadAgentFromDB = useAgentBuilderStore((s) => s.loadAgentFromDB);
   const resetAgent = useAgentBuilderStore((s) => s.resetAgent);
   const setActiveTab = useAgentBuilderStore((s) => s.setActiveTab);
+  // A URL muda enquanto o agente carrega; o ref evita recarregar a cada mudança de query.
+  const urlRef = useRef({ searchParams, setSearchParams });
+  urlRef.current = { searchParams, setSearchParams };
 
   useEffect(() => {
-    if (id) {
-      loadAgentFromDB(id);
-    } else {
+    if (!id) {
       resetAgent();
+      return;
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: run-on-mount/derived deps; adding unstable deps would loop
-  }, [id]);
+    const draftId = urlRef.current.searchParams.get('draft');
+    // Quem sai do Builder antes de carregar não pode ser puxado de volta pela URL.
+    let ativo = true;
+    void (async () => {
+      await loadAgentFromDB(id);
+      if (!draftId || !ativo) return;
+      // "Duplicar como rascunho" (versionamento): aplica o snapshot sem gravar no
+      // banco; `setState` direto não arma o autosave de `updateAgent`.
+      const draft = getDraftVersion(draftId);
+      if (draft?.agentId === id && useAgentBuilderStore.getState().agent.id === id) {
+        useAgentBuilderStore.setState({ agent: draft.snapshot, isDirty: true });
+        toast.success(`${draft.label} carregada — clique em Salvar para aplicar`, { id: draftId });
+      } else {
+        toast.error('Não foi possível carregar o rascunho', { id: draftId });
+      }
+      urlRef.current.setSearchParams(
+        (params) => {
+          params.delete('draft');
+          return params;
+        },
+        { replace: true },
+      );
+    })();
+    return () => {
+      ativo = false;
+    };
+  }, [id, loadAgentFromDB, resetAgent]);
 
   // Suporte a deep-link via ?tab=prompt|tools|brain etc. — usado por atalhos
   // como "Editar prompt" / "Gerenciar tools" / "Ajustar modelo" no preview do

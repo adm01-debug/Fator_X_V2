@@ -40,8 +40,9 @@ export function latestStatsMigration(migrations, readFile) {
   let best = null;
   for (const file of migrations) {
     const sql = readFile(file);
-    if (!/compute_experiment_stats\s*\(/i.test(sql)) continue;
-    if (!/CREATE\s+(OR\s+REPLACE\s+)?FUNCTION/i.test(sql)) continue;
+    // So a definicao da RPC conta; quem apenas a consulta (promocao de vencedor)
+    // nao pode ser lido como ultima definicao.
+    if (!/CREATE\s+(OR\s+REPLACE\s+)?FUNCTION\s+(public\.)?compute_experiment_stats\s*\(/i.test(sql)) continue;
     if (!best || file > best) best = file;
   }
   return best;
@@ -51,7 +52,9 @@ export function analisarCorpoStats(sql) {
   const problemas = [];
   // Só os SELECT de contagem por variante precisam do filtro; exigir o filtro em
   // toda cláusula "experiment_id = p_experiment_id AND variant" é o critério seguro.
-  const selects = sql.match(/WHERE\s+experiment_id\s*=\s*p_experiment_id\s+AND\s+variant\s*=\s*'[ab]'/gi) ?? [];
+  // A contagem por variante e a unica que nao projeta colunas antes do WHERE; a linha
+  // "COUNT(*) FILTER (WHERE success)" que precede o WHERE nao pode contar como variante.
+  const selects = sql.match(/(?<!FILTER\s\()\bWHERE\s+experiment_id\s*=\s*p_experiment_id\s+AND\s+variant\s*=\s*'[ab]'/gi) ?? [];
   const filtrados = sql.match(
     /WHERE\s+experiment_id\s*=\s*p_experiment_id\s+AND\s+variant\s*=\s*'[ab]'\s+AND\s+origin\s*=\s*'measured'/gi,
   ) ?? [];

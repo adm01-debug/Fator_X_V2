@@ -1,4 +1,5 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
+import { readFileSync, writeFileSync } from 'fs';
 import react from '@vitejs/plugin-react-swc';
 import path from 'path';
 import { componentTagger } from 'lovable-tagger';
@@ -7,7 +8,7 @@ import pkg from './package.json';
 
 // Etapas 047, 049 e 050 do docs/qa/04-PLANO.md.
 // `X-Frame-Options`, `X-Content-Type-Options` e `Permissions-Policy` sao IGNORADOS
-// pelo navegador em `<meta http-equiv>` — o Chromium recusa o primeiro em voz alta
+// pelo navegador em `<meta http-equiv>` Ã¢â‚¬â€ o Chromium recusa o primeiro em voz alta
 // ("may only be set via an HTTP header"). Enquanto estavam so no index.html nao
 // havia protecao nenhuma contra clickjacking. Aqui eles passam a ser cabecalho de
 // verdade em dev e preview; em producao, no `vercel.json` (o mesmo conteudo).
@@ -37,6 +38,28 @@ export const SECURITY_HEADERS: Record<string, string> = {
   'Content-Security-Policy': CSP,
 };
 
+// O `sw.js` sai de `public/` como estÃ¡: sem um nome de cache novo a cada build, o
+// navegador nÃ£o vÃª mudanÃ§a no arquivo e o cache do deploy anterior nunca Ã© apagado.
+export function swCacheVersion(buildId = Date.now().toString(36)): Plugin {
+  let outDir = 'dist';
+  return {
+    name: 'sw-cache-version',
+    apply: 'build',
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir);
+    },
+    // `writeBundle`, nÃ£o `closeBundle`: este tambÃ©m roda quando o build falha, e o
+    // ENOENT daqui esconderia o erro de compilaÃ§Ã£o.
+    writeBundle() {
+      const file = path.join(outDir, 'sw.js');
+      const source = readFileSync(file, 'utf8');
+      const marker = /const CACHE_VERSION = '[^']*';/;
+      if (!marker.test(source)) this.error('sw.js sem CACHE_VERSION para versionar');
+      writeFileSync(file, source.replace(marker, `const CACHE_VERSION = 'fator-x-${buildId}';`));
+    },
+  };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   define: {
@@ -56,6 +79,7 @@ export default defineConfig(({ mode }) => ({
     headers: SECURITY_HEADERS,
   },
   plugins: [
+    swCacheVersion(),
     react(),
     mode === 'development' && componentTagger(),
     mode === 'production' &&
@@ -80,7 +104,7 @@ export default defineConfig(({ mode }) => ({
     dedupe: ['react', 'react-dom', 'react/jsx-runtime', 'react/jsx-dev-runtime'],
   },
   build: {
-    // Sourcemaps só em dev (produção mantém apenas via Sentry upload no CI).
+    // Sourcemaps sÃƒÂ³ em dev (produÃƒÂ§ÃƒÂ£o mantÃƒÂ©m apenas via Sentry upload no CI).
     sourcemap: mode !== 'production',
     target: 'es2020',
     cssCodeSplit: true,

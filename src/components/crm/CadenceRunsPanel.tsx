@@ -63,7 +63,7 @@ function RunRow({ run }: { run: CrmCadenceRun }) {
       <Metric label="Enviadas" value={run.sent} tone="positive" />
       <Metric label="Concluídas" value={run.completed} />
       <Metric label="Interrompidas" value={run.stopped} />
-      <Metric label="Puladas" value={run.skipped} />
+      <Metric label="Não enviadas" value={run.skipped} />
       <Metric label="Teto diário" value={run.capped} tone="warning" />
       <Metric label="Falhas" value={run.failed} tone="danger" />
     </div>

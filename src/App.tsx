@@ -21,6 +21,7 @@ import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { TwoFactorChallengeGate } from '@/components/security/TwoFactorChallengeGate';
 import { I18nProvider } from '@/i18n/I18nProvider';
 import { ProtectedRoute } from '@/components/rbac/ProtectedRoute';
+import { PlatformAdminOnly } from '@/components/rbac/PlatformAdminOnly';
 import type { ReactNode } from 'react';
 
 // Lazy-loaded pages
@@ -150,6 +151,7 @@ const AgentSessionsPage = lazy(() => import('./pages/AgentSessionsPage'));
 const GraphExecutionsPage = lazy(() => import('./pages/GraphExecutionsPage'));
 const EntityResolutionLogsPage = lazy(() => import('./pages/EntityResolutionLogsPage'));
 const LlmCostByCallerPage = lazy(() => import('./pages/LlmCostByCallerPage'));
+const SaudePortaPage = lazy(() => import('./pages/SaudePortaPage'));
 const AgentExperimentsPage = lazy(() => import('./pages/AgentExperimentsPage'));
 const CreatorPayoutsPage = lazy(() => import('./pages/CreatorPayoutsPage'));
 const SLODashboard = lazy(() => import('./pages/SLODashboard'));
@@ -1064,7 +1066,9 @@ const App = () => {
                       element={
                         <SafePage>
                           <ProtectedRoute permission="settings.write">
-                            <CreditosIAAdminPage />
+                            <PlatformAdminOnly>
+                              <CreditosIAAdminPage />
+                            </PlatformAdminOnly>
                           </ProtectedRoute>
                         </SafePage>
                       }
@@ -1474,6 +1478,15 @@ const App = () => {
                         </SafePage>
                       }
                     />
+                    <Route
+                      path="/saude-da-porta"
+                      element={
+                        <SafePage>
+                          <SaudePortaPage />
+                        </SafePage>
+                      }
+                    />
+
                     <Route
                       path="/llm-cost-by-caller"
                       element={

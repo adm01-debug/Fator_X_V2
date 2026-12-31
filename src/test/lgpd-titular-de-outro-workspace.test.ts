@@ -7,7 +7,19 @@ import { z } from 'zod';
  */
 const ADMIN = '11111111-1111-4111-8111-111111111111';
 const TITULAR = '22222222-2222-4222-8222-222222222222';
-const TABELAS_DE_DADOS = ['agent_memories', 'sessions', 'traces', 'agent_eval_runs'];
+const TABELAS_DE_DADOS = [
+  'agent_memories',
+  'chat_messages',
+  'chat_threads',
+  'session_traces',
+  'sessions',
+  'traces',
+  'spans',
+  'agent_traces',
+  'workflow_runs',
+  'workflow_executions',
+  'agent_eval_runs',
+];
 
 const h = vi.hoisted(() => ({
   handler: null as null | ((req: Request) => Promise<Response>),
@@ -21,6 +33,13 @@ const h = vi.hoisted(() => ({
 }));
 
 const admin = {
+  // Conta de acesso: o próprio titular a exporta e a anonimiza.
+  auth: {
+    admin: {
+      getUserById: async () => ({ data: { user: {} }, error: null }),
+      updateUserById: async () => ({ error: null }),
+    },
+  },
   from: (table: string) => {
     h.tabelas.push(table);
     const filtros: Record<string, unknown> = {};
@@ -44,6 +63,7 @@ const admin = {
       match: (f: Record<string, unknown>) => (Object.assign(filtros, f), builder),
       neq: (_c: string, v: unknown) => ((filtros.neq = v), builder),
       limit: () => builder,
+      range: () => builder,
       maybeSingle: async () => ({ data: columns === 'role' ? { role: 'admin' } : null }),
       then: (ok: (v: unknown) => unknown) =>
         ok(

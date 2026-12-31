@@ -622,3 +622,4 @@ console.log(`RESULTADO: ${p} PASS, ${f} FAIL, ${info} INFO`);
 if (f === 0) console.log(`  🎉 TODAS AS VALIDAÇÕES PASSARAM!`);
 else console.log(`  ⚠️  ${f} FALHAS ENCONTRADAS — REQUER CORREÇÃO!`);
 console.log(`─────────────────────────────────────────────────────────────────`);
+if (f > 0) process.exitCode = 1;

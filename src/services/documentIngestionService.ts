@@ -79,9 +79,12 @@ export function subscribeIngestions(userId: string, onChange: (row: DocumentInge
 
 /**
  * Rasteriza páginas de um PDF em PNG base64 usando pdfjs-dist (browser only).
- * Usado como fallback quando o server detecta que o PDF é 100% escaneado.
+ * Usado quando o server detecta páginas escaneadas; `only` limita às que ele pediu.
  */
-async function rasterizePdfPages(file: File): Promise<Array<{ page: number; png_base64: string }>> {
+async function rasterizePdfPages(
+  file: File,
+  only?: number[],
+): Promise<Array<{ page: number; png_base64: string }>> {
   const pdfjs = await import('pdfjs-dist');
   // Vite: worker importado como URL
   const workerSrc = (await import('pdfjs-dist/build/pdf.worker.mjs?url')).default;
@@ -90,8 +93,9 @@ async function rasterizePdfPages(file: File): Promise<Array<{ page: number; png_
   const buf = await file.arrayBuffer();
   const pdf = await pdfjs.getDocument({ data: buf }).promise;
   const out: Array<{ page: number; png_base64: string }> = [];
-  const maxPages = Math.min(pdf.numPages, 30); // segurança
-  for (let p = 1; p <= maxPages; p++) {
+  const pedidas = only ?? Array.from({ length: pdf.numPages }, (_, i) => i + 1);
+  // Teto de 30 páginas: segurança.
+  for (const p of pedidas.slice(0, 30)) {
     const page = await pdf.getPage(p);
     const viewport = page.getViewport({ scale: 1.6 });
     const canvas = document.createElement('canvas');
@@ -227,12 +231,17 @@ export async function uploadDocument(file: File, opts: UploadOptions): Promise<D
       },
     });
 
-  let res = await callParse();
+  let res = await callParse({ can_rasterize: true });
 
-  // 4. Retry com OCR se PDF escaneado
+  // 4. Retry com OCR se o PDF tem páginas escaneadas
   if (res.error) {
     const ctx = (res.error as { context?: Response }).context;
-    let errBody: { error?: string; message?: string } | null = null;
+    let errBody: {
+      error?: string;
+      message?: string;
+      scanned_pages?: number[];
+      partial?: boolean;
+    } | null = null;
     try {
       if (ctx && typeof ctx.text === 'function') {
         const raw = await ctx.text();
@@ -244,9 +253,19 @@ export async function uploadDocument(file: File, opts: UploadOptions): Promise<D
 
     if (errBody?.error === 'ocr_pages_required' && mime === 'application/pdf') {
       opts.onStage?.('rasterizing');
-      const ocrPages = await rasterizePdfPages(file);
+      let ocrPages: Array<{ page: number; png_base64: string }> = [];
+      try {
+        ocrPages = await rasterizePdfPages(file, errBody.scanned_pages);
+      } catch (e) {
+        // PDF misto ainda tem texto nativo: não perde o upload porque o OCR falhou.
+        if (!errBody.partial) throw e;
+        logger.warn('ingestao.rasterizar.falhou', {
+          ingestion_id: ingestion.id,
+          error: e instanceof Error ? e.message : String(e),
+        });
+      }
       opts.onStage?.('ocr');
-      res = await callParse({ ocr_pages: ocrPages });
+      res = await callParse(ocrPages.length ? { ocr_pages: ocrPages } : {});
     }
   }
 

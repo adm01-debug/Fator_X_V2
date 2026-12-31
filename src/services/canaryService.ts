@@ -177,6 +177,15 @@ export async function usuarioAtual(): Promise<{ id: string | null; workspaceId: 
   return { id, workspaceId };
 }
 
+/** Sessao ausente ou client sem `auth` nao pode derrubar a checagem de freeze. */
+async function usuarioAtualOuNulo(): Promise<{ id: string | null; workspaceId: string | null }> {
+  try {
+    return await usuarioAtual();
+  } catch {
+    return { id: null, workspaceId: null };
+  }
+}
+
 async function versaoNoAr(agentId: string): Promise<number | null> {
   const { data, error } = await supabaseExternal
     .from('agents')
@@ -192,7 +201,11 @@ async function versaoNoAr(agentId: string): Promise<number | null> {
  * canary so para a fatia sorteada. O percentual fica em `agents.config.canary`,
  * que e o mesmo documento lido por `getAgentConfig`.
  */
-export async function definirTrafegoCanary(agentId: string, percentual: number): Promise<void> {
+export async function definirTrafegoCanary(
+  agentId: string,
+  percentual: number,
+  versaoCandidata?: number,
+): Promise<void> {
   const alvo = Math.max(0, Math.min(100, Math.round(percentual)));
   const { data, error } = await supabaseExternal
     .from('agents')
@@ -207,16 +220,77 @@ export async function definirTrafegoCanary(agentId: string, percentual: number):
   const canaryAtual = (config.canary as Record<string, unknown> | undefined) ?? {};
   const { error: upErr } = await supabaseExternal
     .from('agents')
-    .update({ config: { ...config, canary: { ...canaryAtual, traffic: alvo } } })
+    .update({
+      config: {
+        ...config,
+        canary: {
+          ...canaryAtual,
+          traffic: alvo,
+          // Sem isso o runtime nao sabe qual versao servir na fatia sorteada.
+          ...(versaoCandidata !== undefined ? { candidate_version: versaoCandidata } : {}),
+        },
+      },
+    })
     .eq('id', agentId);
   if (upErr) throw upErr;
 }
 
 /**
- * Promove a canary: ela vira a versao "no ar" do agente e recebe `promoted_at`.
- * O trafego volta para 100% na nova estavel.
+ * Janela de freeze vigente para o workspace. `emergencia` libera a promocao quando
+ * a janela foi aberta com `allow_emergency` — o rollback nunca e barrado.
  */
-export async function promoverVersao(agentId: string, version: number): Promise<void> {
+async function freezeAtivo(
+  workspaceId: string,
+  emergencia: boolean,
+): Promise<{ name: string } | null> {
+  const agora = new Date().toISOString();
+  const { data, error } = await supabaseExternal
+    .from('freeze_windows')
+    .select('name, allow_emergency')
+    .eq('workspace_id', workspaceId)
+    .lte('starts_at', agora)
+    .gte('ends_at', agora)
+    .limit(1);
+  if (error) throw error;
+  const janela = (data?.[0] ?? null) as { name: string; allow_emergency: boolean } | null;
+  if (!janela) return null;
+  if (emergencia && janela.allow_emergency) return null;
+  return { name: janela.name };
+}
+
+/**
+ * Workspace do agente, para quando o chamador nao tem workspace na sessao.
+ */
+async function workspaceDoAgente(agentId: string): Promise<string | null> {
+  const { data, error } = await supabaseExternal
+    .from('agents')
+    .select('workspace_id')
+    .eq('id', agentId)
+    .single();
+  if (error) return null;
+  return (data?.workspace_id as string | null) ?? null;
+}
+
+/**
+ * Promove a canary: ela vira a versao "no ar" do agente e recebe `promoted_at`.
+ * O trafego volta para 100% na nova estavel. Barrada por janela de freeze aberta.
+ */
+export async function promoverVersao(
+  agentId: string,
+  version: number,
+  opts: { emergencia?: boolean } = {},
+): Promise<void> {
+  const { workspaceId } = await usuarioAtualOuNulo();
+  const ws = workspaceId ?? (await workspaceDoAgente(agentId));
+  if (ws) {
+    const janela = await freezeAtivo(ws, opts.emergencia === true);
+    if (janela) {
+      throw new Error(
+        `freeze ativo ("${janela.name}"): promocao bloqueada ate o fim da janela`,
+      );
+    }
+  }
+
   const { error: verErr } = await supabaseExternal
     .from('agent_versions')
     .update({ environment: 'production', promoted_at: new Date().toISOString() })

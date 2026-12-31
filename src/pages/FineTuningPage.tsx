@@ -263,7 +263,7 @@ export default function FineTuningPage() {
         max_samples: 500,
         task_type: 'text-generation',
       });
-      setSamplesCount(result.samples_count ?? 0);
+      setSamplesCount(result.dataset_size ?? 0);
       toast.success('Dataset preparado a partir das traces do agente');
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Falha ao preparar o dataset');
@@ -433,7 +433,7 @@ export default function FineTuningPage() {
                 </div>
                 <div className="text-meta text-muted-foreground">
                   {samplesCount === null
-                    ? 'Qualidade minima 0.7 - ate 500 exemplos'
+                    ? 'Ate 500 exemplos, sem filtro de qualidade'
                     : `${samplesCount} exemplos prontos a partir das traces`}
                 </div>
               </div>

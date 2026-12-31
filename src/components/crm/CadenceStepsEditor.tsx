@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Badge } from '@/components/ui/badge';
 import {
   Select,
@@ -95,6 +96,10 @@ export function CadenceStepsEditor({ cadenceId }: CadenceStepsEditorProps) {
 
   if (stepsQuery.isLoading) {
     return <Skeleton className="h-40 w-full" />;
+  }
+
+  if (stepsQuery.isError) {
+    return <QueryErrorState error={stepsQuery.error} onRetry={() => void stepsQuery.refetch()} />;
   }
 
   const steps = stepsQuery.data ?? [];

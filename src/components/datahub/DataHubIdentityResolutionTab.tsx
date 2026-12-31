@@ -172,12 +172,13 @@ export function DataHubIdentityResolutionTab() {
             </Select>
           </div>
           <Button onClick={handleSearch} disabled={isLoading || !query.trim()} className="gap-1.5">
-            {erroConsulta ? (
-              <QueryErrorState error={erroConsulta} onRetry={recarregar} />
-            ) : isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+            {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
             Resolver
           </Button>
         </div>
+        {/* O cartão de erro dentro do <Button> produzia HTML inválido (div/button
+            dentro de button) e o texto do erro era o rótulo do próprio botão. */}
+        {erroConsulta && <QueryErrorState error={erroConsulta} onRetry={recarregar} />}
         {queryType === 'auto' && query && (
           <p className="text-meta text-muted-foreground">
             Auto-detectado: <span className="font-mono text-primary">{detectQueryType(query)}</span>

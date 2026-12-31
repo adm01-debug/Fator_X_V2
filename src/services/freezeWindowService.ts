@@ -62,6 +62,8 @@ export async function createFreezeWindow(
     .insert(
       asJson({
         workspace_id: workspaceId,
+        // `title` é NOT NULL sem default no banco; a tela só pede o nome.
+        title: input.name,
         name: input.name,
         reason: input.reason ?? null,
         starts_at: input.starts_at,

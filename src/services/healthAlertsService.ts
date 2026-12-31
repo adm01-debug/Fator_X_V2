@@ -152,9 +152,11 @@ export async function checkOnce(): Promise<void> {
   // System health
   try {
     const sysHealth = await getSystemHealth();
-    const overall = normalizeSystemHealth(
-      Object.values(sysHealth.checks).map((c) => c.status)
-    );
+    // `down` geral é o banco (ou o gateway) fora: crítico mesmo com os provedores de pé.
+    const overall =
+      sysHealth.status === 'down'
+        ? 'critical'
+        : normalizeSystemHealth(Object.values(sysHealth.checks).map((c) => c.status));
     const alert = buildTransitionAlert(STATE.systemStatus, overall, 'Sistema');
     if (alert) emit(alert, '/monitoring');
     STATE.systemStatus = overall;

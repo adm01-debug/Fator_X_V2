@@ -48,6 +48,10 @@ export function AgentCard({
   onToggleSelect,
 }: AgentCardProps) {
   const config = (agent.config as Record<string, unknown>) ?? {};
+  // Metricas do card: sem dado medido mostra traco, nunca numero inventado.
+  const formatMetrico = (valor: unknown, formatar: (v: number) => string) =>
+    typeof valor === 'number' && Number.isFinite(valor) && valor > 0 ? formatar(valor) : '-';
+
   const metrics = (config.metrics as
     { calls?: number; accuracy?: number; latency?: number } | undefined) ?? {
     calls: 0,
@@ -191,7 +195,7 @@ export function AgentCard({
             <MessageSquare className="h-3 w-3" />
             <span className="text-[9px] font-semibold uppercase tracking-tighter">Calls</span>
           </div>
-          <span className="text-meta font-bold font-mono">{metrics.calls || '1.2k'}</span>
+          <span className="text-meta font-bold font-mono">{formatMetrico(metrics.calls, (v) => v.toLocaleString('pt-BR'))}</span>
         </div>
         <div className="flex flex-col items-center justify-center gap-1 border-x border-border/30">
           <div className="flex items-center gap-1 text-muted-foreground/60">
@@ -199,7 +203,7 @@ export function AgentCard({
             <span className="text-[9px] font-semibold uppercase tracking-tighter">Health</span>
           </div>
           <span className="text-meta font-bold font-mono text-nexus-emerald">
-            {metrics.accuracy || '98'}%
+            {formatMetrico(metrics.accuracy, (v) => v + '%')}
           </span>
         </div>
         <div className="flex flex-col items-center justify-center gap-1">
@@ -207,7 +211,7 @@ export function AgentCard({
             <Zap className="h-3 w-3" />
             <span className="text-[9px] font-semibold uppercase tracking-tighter">Lat</span>
           </div>
-          <span className="text-meta font-bold font-mono">{metrics.latency || '240'}ms</span>
+          <span className="text-meta font-bold font-mono">{formatMetrico(metrics.latency, (v) => v + 'ms')}</span>
         </div>
       </div>
 

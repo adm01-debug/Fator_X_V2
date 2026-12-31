@@ -30,6 +30,7 @@ import { Plus, Save, Play, Trash2, Loader2, BookOpen, Wand2, LayoutDashboard } f
 import { nodeTypes, NODE_PALETTE } from '../orchestrator/nodes/CustomNodes';
 import { toast } from 'sonner';
 import { SectionTitle } from '../ui';
+import { documentarFluxo } from '@/lib/agentBlueprint';
 
 export function OrchestratorModule() {
   const agent = useAgentBuilderStore((s) => s.agent);
@@ -97,29 +98,29 @@ export function OrchestratorModule() {
     }
   };
 
+  /**
+   * Antes isto era `setTimeout(2000)` + frases montadas por `includes()`: o
+   * texto saía igual para fluxos diferentes. Agora o modelo lê o grafo e, se
+   * falhar, a tela diz que veio do próprio grafo — não finge IA.
+   */
   const handleGenerateDoc = async () => {
     if (!active || nodes.length === 0) return;
     setIsGeneratingDoc(true);
     try {
-      // Simulação de IA analisando o grafo do workflow
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-
-      const nodeTypes = nodes.map((n) => n.type);
-      const hasAgent = nodeTypes.includes('agent');
-      const hasTool = nodeTypes.includes('tool');
-      const hasCondition = nodeTypes.includes('condition');
-
-      let doc = `Este workflow "${active.name}" orquestra `;
-      if (hasAgent && hasTool) doc += 'agentes especializados utilizando ferramentas externas ';
-      else if (hasAgent) doc += 'múltiplos agentes em cascata ';
-
-      if (hasCondition) doc += 'com lógica condicional para tratamento de exceções. ';
-
-      doc += `O fluxo inicia com ${nodes.filter((n) => edges.every((e) => e.target !== n.id)).length} ponto(s) de entrada e possui ${nodes.length} nós processuais.`;
-
-      setAutoDoc(doc);
-      toast.success('Documentação semântica gerada!');
-    } catch {
+      const resultado = await documentarFluxo({
+        nome: active.name,
+        nos: nodes.map((n) => ({
+          id: n.id,
+          type: n.type ?? null,
+          label: typeof n.data?.label === 'string' ? n.data.label : null,
+        })),
+        ligacoes: edges.map((e) => ({ source: e.source, target: e.target })),
+      });
+      setAutoDoc(resultado.documentacao);
+      if (resultado.pelaIa) toast.success('Documentação gerada pelo modelo.');
+      else toast.warning(`Documentação tirada do próprio grafo: ${resultado.motivoQueda}`);
+    } catch (e) {
+      logger.error('documentar fluxo falhou', e);
       toast.error('Erro ao gerar documentação');
     } finally {
       setIsGeneratingDoc(false);
@@ -294,7 +295,7 @@ export function OrchestratorModule() {
                   <div className="flex items-center gap-2 mb-1.5">
                     <BookOpen className="h-3.5 w-3.5 text-primary" />
                     <span className="text-meta font-bold text-primary uppercase">
-                      Documentação Automática (IA)
+                      Documentação do Fluxo
                     </span>
                     <button
                       onClick={() => setAutoDoc(null)}
@@ -303,7 +304,9 @@ export function OrchestratorModule() {
                       <Plus className="h-3 w-3 rotate-45" />
                     </button>
                   </div>
-                  <p className="text-meta text-foreground leading-relaxed italic">{autoDoc}</p>
+                  <p className="whitespace-pre-wrap text-meta text-foreground leading-relaxed">
+                    {autoDoc}
+                  </p>
                 </Card>
               )}
 
