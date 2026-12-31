@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { useRBAC } from '@/hooks/useRBAC';
+import { useCurrentWorkspace } from '@/hooks/useCurrentWorkspace';
 import { AlertTriangle, Loader2, RefreshCw, ShieldCheck, ShieldOff } from 'lucide-react';
 
 interface Administrador {
@@ -39,21 +40,42 @@ interface LinhaDoisFatores {
 
 export function SegundoFatorDosAdministradores() {
   const { isAdmin } = useRBAC();
+  // Resolvedor canonico (etapa 100): consultar `workspace_members` aqui seria a proxima copia
+  // com `.limit(1)` sem `order()`, que `check-workspace-resolution.mjs` recusa.
+  const { workspaceId } = useCurrentWorkspace();
   const [admins, setAdmins] = useState<Administrador[] | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(false);
 
   const carregar = useCallback(async () => {
+    if (!workspaceId) return;
     setCarregando(true);
     setErro(null);
     try {
-      const { data: papeis, error: erroPapeis } = await supabaseExternal
-        .from('user_roles')
-        .select('user_id')
-        .eq('role_key', 'workspace_admin');
-      if (erroPapeis) throw new Error(erroPapeis.message);
+      // Uma conta e administradora pelo catalogo de papeis (`user_roles.role_key`) OU pelo
+      // papel no espaco (`workspace_members.role`): is_workspace_admin aceita os dois caminhos.
+      const [papeis, donos, administradores] = await Promise.all([
+        supabaseExternal.from('user_roles').select('user_id').eq('role_key', 'workspace_admin'),
+        supabaseExternal.from('workspaces').select('owner_id').eq('id', workspaceId),
+        // workspace-members: uso legitimo (role do workspace ja resolvido)
+        supabaseExternal
+          .from('workspace_members')
+          .select('user_id')
+          .eq('workspace_id', workspaceId)
+          .in('role', ['owner', 'admin']),
+      ]);
+      const erroCatalogo = papeis.error ?? donos.error ?? administradores.error;
+      if (erroCatalogo) throw new Error(erroCatalogo.message);
 
-      const ids = [...new Set((papeis ?? []).map((p) => p.user_id).filter(Boolean))] as string[];
+      const ids = [
+        ...new Set(
+          [
+            ...(papeis.data ?? []).map((p) => p.user_id as string | null),
+            ...(donos.data ?? []).map((d) => d.owner_id as string | null),
+            ...(administradores.data ?? []).map((m) => m.user_id as string | null),
+          ].filter((id): id is string => Boolean(id)),
+        ),
+      ];
       if (ids.length === 0) {
         setAdmins([]);
         return;
@@ -65,20 +87,22 @@ export function SegundoFatorDosAdministradores() {
         .in('user_id', ids);
       if (erroMembros) throw new Error(erroMembros.message);
 
-      // get_my_2fa_status só devolve a própria linha; a policy de user_2fa é "cada um vê o seu".
-      // Por isso a consulta é por administrador e a RLS decide: onde ela barra, a linha não vem e
-      // o administrador aparece como "não confirmado", nunca como "sem segundo fator".
-      const consultas = ids.map(async (id) => {
-        const { data, error } = await supabaseExternal
-          .from('user_2fa')
-          .select('user_id, enabled, last_verified_at')
-          .eq('user_id', id)
-          .maybeSingle();
-        if (error) return { id, linha: null as LinhaDoisFatores | null };
-        return { id, linha: (data as LinhaDoisFatores | null) ?? null };
-      });
-      const resultados = await Promise.all(consultas);
-      const porId = new Map(resultados.map((r) => [r.id, r.linha]));
+      // A leitura direta em `user_2fa` nao serve: a policy da tabela e "cada um ve o seu"
+      // (user_2fa_own_select), e o administrador veria todos como "sem segundo fator".
+      // Quem responde e `get_workspace_2fa_status` (20261230100000), que confere
+      // is_workspace_admin no banco e nao devolve segredo nem codigos de recuperacao.
+      const { data: fatores, error: erroFatores } = await supabaseExternal.rpc(
+        'get_workspace_2fa_status',
+        { _workspace_id: workspaceId },
+      );
+      // Sem permissao para a RPC nao ha o que afirmar: o painel mostra o erro e nao inventa estado.
+      if (erroFatores) throw new Error(erroFatores.message);
+
+      const porId = new Map(
+        ((fatores ?? []) as LinhaDoisFatores[])
+          .filter((f) => Boolean(f.user_id))
+          .map((f) => [f.user_id, f] as const),
+      );
       const diretorio = new Map(
         ((membros ?? []) as LinhaMembro[]).map((m) => [m.user_id, m]),
       );
@@ -103,7 +127,7 @@ export function SegundoFatorDosAdministradores() {
     } finally {
       setCarregando(false);
     }
-  }, []);
+  }, [workspaceId]);
 
   useEffect(() => {
     if (isAdmin) void carregar();
