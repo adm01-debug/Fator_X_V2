@@ -25,7 +25,6 @@ import {
   Play,
   Copy,
   CheckCircle,
-  MessageSquare,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
@@ -41,8 +40,6 @@ import {
   pedidoTts,
   type PedidoEdge,
 } from '@/lib/aiStudio/contratoEdge';
-import { AtaPanel } from '@/components/ai-studio/AtaPanel';
-import { LlmPlaygroundTab } from '@/components/ai-studio/LlmPlaygroundTab';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyData = Record<string, any>;
@@ -213,7 +210,6 @@ function AudioTranscribeTab() {
                   {String(data.text)}
                 </div>
               )}
-              {data.text && <AtaPanel key={String(data.text)} transcricao={String(data.text)} />}
               {classificacao.data?.sentiment && (
                 <div className="space-y-1">
                   {categorias([classificacao.data.sentiment]).map((c, i) => (
@@ -710,13 +706,12 @@ export default function AIStudioPage() {
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="AI Studio"
-        description="Ferramentas de IA — Áudio, Visão, OCR, Geração de Imagens e Playground LLM"
+        description="Ferramentas de IA — Áudio, Visão, OCR, Geração de Imagens"
         gradient={false}
       />
       <InfoHint title="O que é o AI Studio?">
         O AI Studio reúne todas as ferramentas de IA: transcrição (Whisper), text-to-speech, OCR,
-        análise de imagens, mockups de produtos e um playground de LLM. O playground e a ata usam o
-        gateway de LLM e consomem créditos de IA.
+        análise de imagens e mockups de produtos. Todas usam HuggingFace Inference (gratuito).
       </InfoHint>
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="bg-secondary/50 border border-border/50 flex-wrap h-auto gap-1 p-1">
@@ -735,9 +730,6 @@ export default function AIStudioPage() {
           <TabsTrigger value="mockup" className="text-meta gap-1.5">
             <PackageOpen className="h-3.5 w-3.5" /> Mockup
           </TabsTrigger>
-          <TabsTrigger value="llm" className="text-meta gap-1.5">
-            <MessageSquare className="h-3.5 w-3.5" /> LLM
-          </TabsTrigger>
         </TabsList>
         <TabsContent value="audio" className="mt-4">
           <AudioTranscribeTab />
@@ -753,9 +745,6 @@ export default function AIStudioPage() {
         </TabsContent>
         <TabsContent value="mockup" className="mt-4">
           <ProductMockupTab />
-        </TabsContent>
-        <TabsContent value="llm" className="mt-4">
-          <LlmPlaygroundTab />
         </TabsContent>
       </Tabs>
     </div>
