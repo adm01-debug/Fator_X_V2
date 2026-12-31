@@ -18,11 +18,12 @@
 -- fator esta ativo e quando foi verificado; o segredo e os codigos de recuperacao
 -- continuam invisiveis a todos, inclusive a ele.
 --
--- Reversao: docs/db/voltas/20261230100000_administrador_ve_e_apaga_segundo_fator.volta.sql
+-- Volta: docs/db/voltas/20261230100000_administrador_ve_e_apaga_segundo_fator.sql
 
 BEGIN;
 
 -- ── 1. Leitura: quem administra o espaco ve se a pessoa tem o fator ativo ────
+
 CREATE OR REPLACE FUNCTION public.get_workspace_2fa_status(_workspace_id uuid)
 RETURNS TABLE (
   user_id uuid,
