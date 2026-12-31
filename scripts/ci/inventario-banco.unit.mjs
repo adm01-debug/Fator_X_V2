@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   extrairInventario, contarUsoNoCodigo, montarInventario, compararEdges, conferirOrigem, LIMIARES, PARECE_CREDENCIAL,
-  rodaTodoDia, versoesDoRepo,
+  rodaTodoDia, versoesDoRepo, tabelasDoManifesto,
 } from '../inventario/gerar-banco.mjs';
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -146,12 +146,11 @@ test('origem: resposta de outro banco (tabelas nao batem com o manifesto) e recu
   assert.deepEqual(conferirOrigem(dado, manifesto), { tabelas_em_comum_com_manifesto: 4, tabelas_no_manifesto: 4 });
   assert.throws(() => conferirOrigem(dado, ['x', 'y', 'z', 'orfa']), /nao parece ser do banco oficial/);
   assert.throws(() => conferirOrigem({ ...dado, tabelas: dado.tabelas.slice(0, 1) }, manifesto), /nao parece/);
-  // O manifesto vem do types-sync.yml; enquanto ele nao rodar neste repo, o arquivo nao existe.
-  const manifestoReal = path.join(raiz, 'supabase/schema-manifest.json');
-  if (fs.existsSync(manifestoReal)) {
-    const real = Object.keys(JSON.parse(fs.readFileSync(manifestoReal, 'utf8')).rls);
-    assert.ok(real.length > 100, 'manifesto real tem as tabelas de producao');
-  }
+  // O manifesto e o types.ts do repo: sem ele legivel o banco.json nunca e gerado.
+  const real = tabelasDoManifesto(raiz);
+  assert.ok(real.length > 200 && real.includes('agents') && real.includes('workspaces'), 'manifesto real tem as tabelas de producao');
+  const daProducao = { ...dado, tabelas: real.map((nome) => tabela(nome)) };
+  assert.equal(conferirOrigem(daProducao, real).tabelas_no_manifesto, real.length);
 });
 
 test('origem: banco irmao com as mesmas tabelas mas ledger parado ou diferente e recusado', () => {

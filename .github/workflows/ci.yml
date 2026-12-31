@@ -117,24 +117,8 @@ jobs:
       # exits non-zero on errors without crashing.
       - run: npx eslint src/ --ext .ts,.tsx --max-warnings 0 --format=json
       - name: Enforce nexus-design & no-explicit-any (zero regressions)
-        run: |
-          set -o pipefail
-          npx eslint src/ --ext .ts,.tsx \
-            --rule '{"@typescript-eslint/no-explicit-any":"error","nexus-design/no-hardcoded-colors":"error","nexus-design/no-adhoc-typography":"error","nexus-design/no-adhoc-shadows":"error"}' \
-            -f json -o eslint-report.json || true
-          node -e "
-            const r = require('./eslint-report.json');
-            const watched = new Set(['@typescript-eslint/no-explicit-any','nexus-design/no-hardcoded-colors','nexus-design/no-adhoc-typography','nexus-design/no-adhoc-shadows']);
-            const violations = [];
-            for (const f of r) for (const m of f.messages) if (watched.has(m.ruleId)) violations.push({file:f.filePath,line:m.line,rule:m.ruleId,msg:m.message});
-            if (violations.length) {
-              console.error('❌ ' + violations.length + ' violação(ões) das regras protegidas detectada(s):');
-              for (const v of violations.slice(0,50)) console.error('  ' + v.rule + ' — ' + v.file + ':' + v.line + ' — ' + v.msg);
-              if (violations.length > 50) console.error('  … +' + (violations.length-50) + ' outras');
-              process.exit(1);
-            }
-            console.log('✅ Nenhuma nova violação de nexus-design ou no-explicit-any.');
-          "
+        # src/, supabase/functions/, scripts/, e2e/ e tests/.
+        run: node scripts/ci/check-eslint-protegidas.mjs
       - name: Integridade das instruções de agentes (AGENTS.md + docs/agentes)
         # Falha se outra sessão apagar/esvaziar AGENTS.md, CLAUDE.md ou docs/agentes/*.md.
         run: |
@@ -377,8 +361,8 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      # Só `cumulative-layout-shift` é `error` nos lighthouserc; o resto avisa sem reprovar.
       - name: Lighthouse CI
-        continue-on-error: true
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             npx @lhci/cli@0.15.x autorun --config=./lighthouserc.mobile.json
@@ -450,10 +434,12 @@ jobs:
     runs-on: ubuntu-latest
     needs:
       [
+        detect-changes,
         security-audit,
         db-drift-check,
         lint-and-typecheck,
         unit-tests,
+        rls-tests,
         e2e-tests,
         edge-contracts,
         build,
@@ -514,10 +500,12 @@ jobs:
     # condicional): só roda quando os demais terminaram e nenhum deles falhou/cancelou.
     needs:
       [
+        detect-changes,
         security-audit,
         db-drift-check,
         lint-and-typecheck,
         unit-tests,
+        rls-tests,
         e2e-tests,
         edge-contracts,
         build,
