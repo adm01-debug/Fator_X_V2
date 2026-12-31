@@ -8,10 +8,13 @@ import {
   createRateLimitResponse,
   RATE_LIMITS,
   authenticateRequest,
+  parseBody,
 } from '../_shared/mod.ts';
 import { getBreaker } from '../_shared/circuitBreaker.ts';
 import { withRetry, fetchWithTimeout } from '../_shared/retry.ts';
 import { checkIdempotency, saveIdempotency } from '../_shared/idempotency.ts';
+import { OpenclawProxyContracts } from '../_shared/contracts.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // Ações mutativas que exigem idempotência
 const MUTATING_ACTIONS = new Set([
@@ -48,7 +51,7 @@ async function emitEvent(
   }
 }
 
-serve(async (req) => {
+serve(handlerComTelemetria('openclaw-proxy', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   const corsHeaders = getCorsHeaders(req);
 
@@ -96,8 +99,17 @@ serve(async (req) => {
     }
 
     const openclawUrl = rawUrl.replace(/\/+$/, '');
-    const body = await req.json().catch(() => ({}));
-    const { action, payload } = body as { action?: string; payload?: Record<string, unknown> };
+    // Era `req.json()` + cast manual, sem schema: `action` entrava em
+    // `endpoints[action]` e `payload.agent_id`/`payload.instance_name` iam
+    // interpolados no caminho da chamada ao upstream (:168, :169, :176).
+    const { data: corpo, error: validationError } = await parseBody(req, OpenclawProxyContracts, {
+      defaultVersion: 'v1',
+    });
+    if (validationError) return validationError;
+    const { action, payload } = corpo as {
+      action: string;
+      payload?: Record<string, unknown>;
+    };
 
     if (!action) {
       return new Response(JSON.stringify({ error: 'Missing action parameter' }), {
@@ -128,7 +140,12 @@ serve(async (req) => {
     }
 
     if (!breaker.canRequest()) {
-      await emitEvent('breaker_reject', 'warn', { action, workspace_id: workspaceId }, workspaceId);
+      await emitEvent(
+        'breaker_reject',
+        'warn',
+        { action, workspace_id: workspaceId },
+        workspaceId,
+      );
       return new Response(
         JSON.stringify({
           error: 'circuit_open',
@@ -305,4 +322,4 @@ serve(async (req) => {
       },
     );
   }
-});
+}));

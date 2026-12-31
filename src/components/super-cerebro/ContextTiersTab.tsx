@@ -86,7 +86,7 @@ export function ContextTiersTab() {
           </p>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid gap-3 md:grid-cols-[1fr_260px_auto]">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_260px_auto]">
             <div>
               <Label className="text-meta">Consulta</Label>
               <Input
@@ -113,7 +113,7 @@ export function ContextTiersTab() {
           </div>
 
           {loading && (
-            <div className="grid gap-3 md:grid-cols-4">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
               {Array.from({ length: 4 }).map((_, i) => (
                 <Skeleton key={i} className="h-24" />
               ))}
@@ -122,7 +122,7 @@ export function ContextTiersTab() {
 
           {result && (
             <>
-              <div className="grid gap-3 md:grid-cols-4">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
                 <MetricCard
                   icon={<Layers className="h-4 w-4" />}
                   label="L0 candidatos"
@@ -202,7 +202,7 @@ export function ContextTiersTab() {
             Gerar L0 / L1
           </Button>
           {preview && (
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <div className="rounded-md border border-border/50 bg-secondary/30 p-3">
                 <div className="flex items-center gap-2 mb-1">
                   <Badge>L0</Badge>

@@ -1,6 +1,5 @@
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { z } from '../_shared/mod.ts';
 
 import { getCorsHeaders } from '../_shared/cors.ts';
 import {
@@ -9,22 +8,21 @@ import {
   getRateLimitIdentifier,
   RATE_LIMITS,
   requireEnv,
+  parseBody,
 } from '../_shared/mod.ts';
 import {
   AI_API_KEY_ENV,
   AI_CHAT_COMPLETIONS_URL,
+  AI_CHAT_DEFAULTS,
   aiModel,
   registrarConsumoLlm,
 } from '../_shared/ai-provider.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { VoiceSynthesizeContracts } from '../_shared/contracts.ts';
 
 const MODELO_SINTESE = aiModel('google/gemini-2.5-flash');
-const InputSchema = z.object({
-  user_text: z.string().min(1).max(2048),
-  session_id: z.string().uuid().optional(),
-  agent_id: z.string().uuid().optional(),
-});
 
-Deno.serve(async (req) => {
+Deno.serve(handlerComTelemetria('voice-synthesize', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
   const identifier = getRateLimitIdentifier(req);
@@ -50,14 +48,15 @@ Deno.serve(async (req) => {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
 
-    const raw = await req.json().catch(() => null);
-    const parsed = InputSchema.safeParse(raw);
-    if (!parsed.success)
-      return new Response(
-        JSON.stringify({ error: 'Payload inválido', details: parsed.error.flatten() }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
-    const { user_text, session_id, agent_id } = parsed.data;
+    // Antes devolvia 400 `{ error: 'Payload inválido', details: flatten() }`; agora o
+    // 422 canônico `{ error, code, message, fields[] }`.
+    const { data: parsed, error: validationError } = await parseBody(
+      req,
+      VoiceSynthesizeContracts,
+      { defaultVersion: 'v1' },
+    );
+    if (validationError) return validationError;
+    const { user_text, session_id, agent_id } = parsed!;
 
     let agentPersona =
       'Você é um assistente conversacional natural e cordial, falando em português do Brasil.';
@@ -95,7 +94,7 @@ Deno.serve(async (req) => {
       method: 'POST',
       headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: MODELO_SINTESE,
+        ...AI_CHAT_DEFAULTS,
         messages: [
           { role: 'system', content: agentPersona },
           ...history,
@@ -171,4 +170,4 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-});
+}));

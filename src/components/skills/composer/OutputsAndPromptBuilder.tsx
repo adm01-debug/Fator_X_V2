@@ -66,7 +66,7 @@ export function OutputsBuilder({ outputs, onChange }: OutputsBuilderProps) {
       <ul className="space-y-2">
         {outputs.map((o) => (
           <li key={o.id} className="rounded-lg border border-border bg-card p-3 space-y-3">
-            <div className="grid gap-3 sm:grid-cols-[1fr_180px_auto]">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_180px_auto]">
               <div className="space-y-1.5">
                 <Label className="text-meta">Nome</Label>
                 <Input

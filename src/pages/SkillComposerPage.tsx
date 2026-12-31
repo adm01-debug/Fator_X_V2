@@ -158,7 +158,7 @@ export default function SkillComposerPage() {
         <em> não verificada </em>até revisão.
       </InfoHint>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
         <Card>
           <CardContent className="pt-6">
             <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}>
@@ -230,7 +230,7 @@ export default function SkillComposerPage() {
                   {errors.description && <p className="text-meta text-destructive">{errors.description}</p>}
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="space-y-1.5">
                     <Label>Categoria</Label>
                     <Select value={draft.category} onValueChange={handleCategoryChange}>

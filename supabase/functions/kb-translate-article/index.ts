@@ -1,7 +1,6 @@
 // Tradução com cache (translation memory) via Lovable AI
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { z } from '../_shared/mod.ts';
 import {
   checkRateLimit,
   createRateLimitResponse,
@@ -11,12 +10,10 @@ import {
   requireEnv,
   authenticateRequest,
   validateWorkspaceMembership,
+  parseBody,
 } from '../_shared/mod.ts';
-import { aiModel } from '../_shared/ai-provider.ts';
-const InputSchema = z.object({
-  article_id: z.string().uuid(),
-  target_language: z.string().min(2).max(10),
-});
+import { KbTranslateArticleContracts } from '../_shared/contracts.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 async function sha256(s: string): Promise<string> {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
@@ -25,7 +22,7 @@ async function sha256(s: string): Promise<string> {
     .join('');
 }
 
-Deno.serve(async (req) => {
+Deno.serve(handlerComTelemetria('kb-translate-article', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
@@ -42,14 +39,15 @@ Deno.serve(async (req) => {
   if (auth.error) return auth.error;
 
   try {
-    const raw = await req.json().catch(() => null);
-    const parsed = InputSchema.safeParse(raw);
-    if (!parsed.success)
-      return new Response(
-        JSON.stringify({ error: 'Payload inválido', details: parsed.error.flatten() }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
-    const { article_id, target_language } = parsed.data;
+    // Antes: 400 com `{ error: 'Payload inválido', details: <flatten() do zod> }`.
+    // Agora o 422 canônico com `fields[]`, pelo helper compartilhado.
+    const { data: parsed, error: validationError } = await parseBody(
+      req,
+      KbTranslateArticleContracts,
+      { defaultVersion: 'v1' },
+    );
+    if (validationError) return validationError;
+    const { article_id, target_language } = parsed!;
 
     const supabase = createClient(
       requireEnv('SUPABASE_URL'),
@@ -118,31 +116,29 @@ Deno.serve(async (req) => {
     // quick-agent-test/index.ts:126-141). O gateway devolve { content, tokens },
     // nao o envelope da OpenAI.
     const authHeader = req.headers.get('Authorization')!;
-    const r = await fetchWithTimeout(
-      `${requireEnv('SUPABASE_URL')}/functions/v1/llm-gateway`,
-      {
-        method: 'POST',
-        headers: {
-          Authorization: authHeader,
-          apikey: Deno.env.get('SUPABASE_ANON_KEY') ?? '',
-          'Content-Type': 'application/json',
-          'x-caller-function': 'kb-translate-article',
-        },
-        body: JSON.stringify({
-          model: aiModel('google/gemini-2.5-flash'),
-          messages: [
-            {
-              role: 'system',
-              content: `Você é tradutor profissional. Traduza para ${target_language} mantendo a estrutura JSON do TipTap. Responda APENAS com JSON: {"title": "...", "content": <tiptap json>}`,
-            },
-            {
-              role: 'user',
-              content: `Traduzir de ${article.language} para ${target_language}:\n\n${sourceText}`,
-            },
-          ],
-        }),
+    const r = await fetchWithTimeout(`${requireEnv('SUPABASE_URL')}/functions/v1/llm-gateway`, {
+      method: 'POST',
+      headers: {
+        Authorization: authHeader,
+        apikey: Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+        'Content-Type': 'application/json',
+        'x-caller-function': 'kb-translate-article',
       },
-    );
+      body: JSON.stringify({
+        // Id que a chave própria da OpenRouter aceita; sem ela, o gateway envia DeepSeek Flash.
+        model: 'deepseek/deepseek-chat-v3-0324',
+        messages: [
+          {
+            role: 'system',
+            content: `Você é tradutor profissional. Traduza para ${target_language} mantendo a estrutura JSON do TipTap. Responda APENAS com JSON: {"title": "...", "content": <tiptap json>}`,
+          },
+          {
+            role: 'user',
+            content: `Traduzir de ${article.language} para ${target_language}:\n\n${sourceText}`,
+          },
+        ],
+      }),
+    });
     if (!r.ok) throw new Error(`AI gateway error: ${r.status}`);
     const j = await r.json();
     const aiRaw = j.content ?? '{}';
@@ -177,4 +173,4 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-});
+}));

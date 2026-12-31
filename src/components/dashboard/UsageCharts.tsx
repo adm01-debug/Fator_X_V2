@@ -133,7 +133,7 @@ export function UsageCharts({ data }: UsageChartsProps) {
 
   if (!hasData) {
     return (
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {['Requests & Erros', 'Custo USD', 'Latência média', 'Tokens'].map((title) => (
           <div key={title} className="nexus-card">
             <h3 className="text-title-sm text-foreground mb-4">
@@ -180,7 +180,7 @@ export function UsageCharts({ data }: UsageChartsProps) {
   };
 
   return (
-    <div className="grid gap-8 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
       {/* Requests & Errors Elevated */}
       <div className="nexus-card bg-card/50 border-border/40 p-8 rounded-[2.5rem] shadow-nexus-lg shadow-primary/[0.02] hover:shadow-nexus-2xl hover:shadow-primary/[0.05] transition-all duration-500">
         <div className="flex items-center justify-between mb-8">

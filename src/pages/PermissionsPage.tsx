@@ -87,7 +87,7 @@ export default function PermissionsPage() {
                 <h3 className="text-body-sm font-bold text-foreground capitalize">{module}</h3>
                 <Badge variant="outline" className="text-meta">{modulePerms.length}</Badge>
               </div>
-              <div className="grid gap-2 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
                 {modulePerms.map((p) => (
                   <div
                     key={p.id}

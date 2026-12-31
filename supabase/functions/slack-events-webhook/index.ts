@@ -20,6 +20,9 @@ import {
 } from '../_shared/mod.ts';
 import { verifySlackSignature, slackApiCall, isDuplicateEvent } from '../_shared/slack.ts';
 import { SlackEventsWebhookContracts } from '../_shared/contracts.ts';
+import { UNSUPPORTED_VERSION_CODE, validationErrorResponse } from '../_shared/cors.ts';
+import { formatZodErrors } from '../_shared/validation.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 interface SlackEventEnvelope {
   type: 'url_verification' | 'event_callback';
@@ -61,7 +64,7 @@ async function callLlmGateway(text: string, agentId: string | null): Promise<str
   }
 }
 
-Deno.serve(async (req) => {
+Deno.serve(handlerComTelemetria('slack-events-webhook', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   const identifier = getRateLimitIdentifier(req);
   const rate = await checkRateLimit(identifier, RATE_LIMITS.light);
@@ -81,22 +84,28 @@ Deno.serve(async (req) => {
     return errorResponse(req, 'Invalid JSON', 400);
   }
 
-  const slackValidation = SlackEventsWebhookContracts.v1.safeParse(rawEnvelope);
-  if (!slackValidation.success) {
-    const corsHeaders = getCorsHeaders(req);
-    return new Response(
-      JSON.stringify({
-        error: 'Validation failed',
-        code: 'VALIDATION_ERROR',
-        message: 'The request payload is invalid.',
-        fields: slackValidation.error.issues.map((i) => ({
-          field: i.path.join('.') || '(root)',
-          message: i.message,
-          code: i.code,
-        })),
-      }),
-      { status: 422, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+  // A v1 segue como padrão (é o que o Slack manda hoje); `x-api-version: v2`
+  // opta pela versão estrita, que tipa os campos de `event`. O 422 vinha de um
+  // corpo montado a mão aqui dentro, idêntico ao do `parseBody` — agora é o helper.
+  const versao = req.headers.get('x-api-version') ?? 'v1';
+  const contrato =
+    SlackEventsWebhookContracts[versao as keyof typeof SlackEventsWebhookContracts];
+  if (!contrato) {
+    return validationErrorResponse(
+      req,
+      [
+        {
+          field: 'x-api-version',
+          message: 'Unsupported contract version',
+          code: 'invalid_value',
+        },
+      ],
+      { status: 400, code: UNSUPPORTED_VERSION_CODE },
     );
+  }
+  const slackValidation = contrato.safeParse(rawEnvelope);
+  if (!slackValidation.success) {
+    return validationErrorResponse(req, formatZodErrors(slackValidation.error));
   }
   const envelope: SlackEventEnvelope = slackValidation.data as SlackEventEnvelope;
 
@@ -201,4 +210,4 @@ Deno.serve(async (req) => {
   });
 
   return jsonResponse(req, { ok: true, replied: true });
-});
+}));

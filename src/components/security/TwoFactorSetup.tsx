@@ -13,11 +13,14 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { AlertTriangle } from 'lucide-react';
 
-const QRCodeSVG = lazy(() =>
-  import('qrcode.react').then((m) => ({ default: m.QRCodeSVG })),
-);
+const QRCodeSVG = lazy(() => import('qrcode.react').then((m) => ({ default: m.QRCodeSVG })));
 
-export function TwoFactorSetup() {
+export interface TwoFactorSetupProps {
+  /** Chamado quando o segundo fator termina de ser ativado. */
+  onEnabled?: () => void;
+}
+
+export function TwoFactorSetup({ onEnabled }: TwoFactorSetupProps = {}) {
   const { enabled, loading, error, generateSecret, enable, disable } = use2FA();
   const [enforcement, setEnforcement] = useState<{
     isAdmin: boolean;
@@ -71,6 +74,9 @@ export function TwoFactorSetup() {
       setSetup(null);
       setToken('');
       toast.success('2FA ativado com sucesso!');
+      // O bloqueio obrigatório desmonta esta tela: com códigos na mão, só depois de a pessoa
+      // confirmar que os guardou. Eles aparecem uma vez e são a única saída sem o aparelho.
+      if (codes.length === 0) onEnabled?.();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Falha ao ativar 2FA');
     } finally {
@@ -168,7 +174,13 @@ export function TwoFactorSetup() {
       )}
 
       {!enabled && !setup && (
-        <Button onClick={startSetup} size="sm" variant="outline" className="gap-2 text-primary" disabled={!!error}>
+        <Button
+          onClick={startSetup}
+          size="sm"
+          variant="outline"
+          className="gap-2 text-primary"
+          disabled={!!error}
+        >
           <ShieldCheck className="w-3 h-3" /> Ativar 2FA
         </Button>
       )}
@@ -178,9 +190,7 @@ export function TwoFactorSetup() {
           <div className="flex flex-col items-center gap-3">
             <div className="bg-white p-3 rounded-lg">
               <Suspense
-                fallback={
-                  <div style={{ width: 180, height: 180 }} aria-label="Gerando QR code…" />
-                }
+                fallback={<div style={{ width: 180, height: 180 }} aria-label="Gerando QR code…" />}
               >
                 <QRCodeSVG value={setup.uri} size={180} />
               </Suspense>
@@ -200,7 +210,12 @@ export function TwoFactorSetup() {
               maxLength={6}
               className="text-center font-mono tracking-widest"
             />
-            <Button onClick={confirmSetup} disabled={busy || token.length !== 6} size="sm">
+            <Button
+              aria-label="Confirmar código"
+              onClick={confirmSetup}
+              disabled={busy || token.length !== 6}
+              size="sm"
+            >
               {busy ? <Loader2 className="w-3 h-3 animate-spin" /> : <Check className="w-3 h-3" />}
             </Button>
           </div>
@@ -213,6 +228,12 @@ export function TwoFactorSetup() {
             Cancelar
           </Button>
         </div>
+      )}
+
+      {backupCodes && backupCodes.length > 0 && onEnabled && (
+        <Button onClick={onEnabled} size="sm">
+          Guardei os códigos, continuar
+        </Button>
       )}
 
       {enabled && !backupCodes && (

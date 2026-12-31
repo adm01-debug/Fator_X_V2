@@ -2,7 +2,7 @@
   "version": 1,
   "sessions": {
     "9fd1ad69-251b-476c-9fe0-cf84790ba892": {
-      "updatedAt": 1796777732903,
+      "updatedAt": 1798209520705,
       "files": {
         "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\embed-reproc\\src\\pages\\PromptEditorPage.tsx": {
           "editCount": 1,
@@ -99,6 +99,54 @@
           "editCount": 5,
           "findings": [],
           "cleanAcked": true
+        },
+        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\bumps\\src\\pages\\RoutingConfigPage.tsx": {
+          "editCount": 2,
+          "findings": [],
+          "cleanAcked": true
+        },
+        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\crm-nativo\\src\\components\\crm\\CrmEventAutomationPanel.tsx": {
+          "editCount": 1,
+          "findings": [],
+          "cleanAcked": true
+        },
+        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-orfao\\supabase\\functions\\slack-alert-dispatcher\\index.ts": {
+          "editCount": 1,
+          "findings": []
+        },
+        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-orfao\\src\\pages\\SettingsPage.tsx": {
+          "editCount": 3,
+          "findings": [],
+          "cleanAcked": true
+        },
+        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-orfao\\src\\pages\\ToolsPage.tsx": {
+          "editCount": 4,
+          "findings": ["border-accent-on-rounded:405"]
+        },
+        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-orfao\\src\\services\\crmEventDispatch.ts": {
+          "editCount": 3,
+          "findings": []
+        },
+        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-orfao\\src\\components\\routing\\RoutingEventsMonitor.tsx": {
+          "editCount": 1,
+          "findings": ["border-accent-on-rounded:85", "border-accent-on-rounded:91"]
+        },
+        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-orfao\\src\\test\\segredo-workspace-servidor.test.ts": {
+          "editCount": 1,
+          "findings": []
+        },
+        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-orfao\\src\\test\\architecture-edge-callers.test.ts": {
+          "editCount": 1,
+          "findings": []
+        },
+        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-orfao\\src\\test\\automacao-uma-porta-de-entrada.test.tsx": {
+          "editCount": 1,
+          "findings": [],
+          "cleanAcked": true
+        },
+        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-orfao\\supabase\\functions\\agent-invoke\\index.ts": {
+          "editCount": 3,
+          "findings": []
         }
       }
     }

@@ -204,7 +204,7 @@ export function LocalGraphView({ noteId }: { noteId: string }) {
                 tabIndex={0}
                 role="button"
                 aria-label={`Abrir ${n.label}`}
-                className="cursor-pointer hover:opacity-80 transition-opacity outline-none focus-visible:ring-2 focus-visible:ring-nexus-primary focus-visible:ring-offset-2"
+                className="cursor-pointer hover:opacity-80 transition-opacity outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();

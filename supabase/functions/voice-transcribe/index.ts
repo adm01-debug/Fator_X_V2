@@ -1,29 +1,28 @@
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { z } from '../_shared/mod.ts';
 
 import { getCorsHeaders } from '../_shared/cors.ts';
 import {
-  AI_API_KEY_ENV,
-  AI_CHAT_COMPLETIONS_URL,
+  OPENROUTER_API_KEY_ENV,
+  OPENROUTER_BASE_URL,
   registrarConsumoLlm,
 } from '../_shared/ai-provider.ts';
 
-const MODELO_TRANSCRICAO = 'google/gemini-2.5-flash';
+// Áudio continua na OpenRouter: o DeepSeek não aceita áudio no chat. O `gemini-2.5-flash` saiu do
+// catálogo da OpenRouter.
+const MODELO_TRANSCRICAO = 'google/gemini-3-flash-preview';
 import {
   checkRateLimit,
   createRateLimitResponse,
   getRateLimitIdentifier,
   RATE_LIMITS,
   requireEnv,
+  parseBody,
 } from '../_shared/mod.ts';
-const InputSchema = z.object({
-  audio_base64: z.string().min(1).max(14_000_000, 'audio too large (max ~10MB)'),
-  mime_type: z.string().min(3).max(64).default('audio/webm'),
-  session_id: z.string().uuid().optional(),
-});
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { VoiceTranscribeContracts } from '../_shared/contracts.ts';
 
-Deno.serve(async (req) => {
+Deno.serve(handlerComTelemetria('voice-transcribe', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
   const identifier = getRateLimitIdentifier(req);
@@ -49,18 +48,19 @@ Deno.serve(async (req) => {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
 
-    const raw = await req.json().catch(() => null);
-    const parsed = InputSchema.safeParse(raw);
-    if (!parsed.success)
-      return new Response(
-        JSON.stringify({ error: 'Payload inválido', details: parsed.error.flatten() }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
-    const { audio_base64, mime_type, session_id } = parsed.data;
+    // Antes devolvia 400 `{ error: 'Payload inválido', details: flatten() }`; agora o
+    // 422 canônico `{ error, code, message, fields[] }`.
+    const { data: parsed, error: validationError } = await parseBody(
+      req,
+      VoiceTranscribeContracts,
+      { defaultVersion: 'v1' },
+    );
+    if (validationError) return validationError;
+    const { audio_base64, mime_type, session_id } = parsed!;
 
-    const apiKey = requireEnv(AI_API_KEY_ENV);
+    const apiKey = requireEnv(OPENROUTER_API_KEY_ENV);
 
-    const aiResp = await fetchWithTimeout(AI_CHAT_COMPLETIONS_URL, {
+    const aiResp = await fetchWithTimeout(`${OPENROUTER_BASE_URL}/chat/completions`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -159,4 +159,4 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-});
+}));

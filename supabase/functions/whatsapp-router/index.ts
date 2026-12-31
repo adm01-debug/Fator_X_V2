@@ -20,15 +20,15 @@ import {
   getRateLimitIdentifier,
   RATE_LIMITS,
   requireEnv,
+  parseBody,
 } from '../_shared/mod.ts';
-import { z } from '../_shared/mod.ts';
-
-const BodySchema = z.object({ message_id: z.string().uuid() });
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { WhatsAppRouterContracts } from '../_shared/contracts.ts';
 
 const CONTEXT_TURNS = 10;
 const MAX_INBOUND_AGE_MS = 5 * 60_000;
 
-Deno.serve(async (req) => {
+Deno.serve(handlerComTelemetria('whatsapp-router', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   const identifier = getRateLimitIdentifier(req);
   const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
@@ -49,12 +49,13 @@ Deno.serve(async (req) => {
     }
   }
 
-  const raw = await req.json().catch(() => null);
-  const parsed = BodySchema.safeParse(raw);
-  if (!parsed.success) {
-    return json(400, { error: 'Payload inválido', details: parsed.error.flatten().fieldErrors });
-  }
-  const messageId = parsed.data.message_id;
+  // Contrato único: 422 com { error, code, message, fields[] } pelo helper
+  // compartilhado, em vez do 400 com `fieldErrors` que só esta edge falava.
+  const { data: parsed, error: validationError } = await parseBody(req, WhatsAppRouterContracts, {
+    defaultVersion: 'v1',
+  });
+  if (validationError) return validationError;
+  const messageId = parsed!.message_id;
 
   const supabase = createClient(
     requireEnv('SUPABASE_URL'),
@@ -83,7 +84,9 @@ Deno.serve(async (req) => {
 
   const { data: msg, error: msgErr } = await supabase
     .from('openclaw_whatsapp_messages')
-    .select('id, workspace_id, instance_id, remote_phone, direction, body, created_at, handled_by')
+    .select(
+      'id, workspace_id, instance_id, remote_phone, direction, body, created_at, handled_by',
+    )
     .eq('id', messageId)
     .maybeSingle();
 
@@ -292,4 +295,4 @@ Deno.serve(async (req) => {
     );
     return json(502, { error: 'send_exception' });
   }
-});
+}));

@@ -184,7 +184,7 @@ export function GuardrailsPolicyEditor({ agentId }: Props) {
               <Badge variant="secondary" className="text-meta uppercase">{layer === 'input' ? 'Entrada' : 'Saída'}</Badge>
               <span className="text-meta text-muted-foreground">{list.length} rail(s)</span>
             </div>
-            <div className="grid gap-2 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
               {list.map((r) => (
                 <div key={r.rail} className="rounded-lg border border-border/60 bg-background/40 p-3 space-y-2">
                   <div className="flex items-start justify-between gap-2">

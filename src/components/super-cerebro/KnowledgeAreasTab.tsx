@@ -98,7 +98,7 @@ export function KnowledgeAreasTab() {
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
           {KNOWLEDGE_AREAS.map((area) => {
             const s = stats?.[area.domain];
             const populated = (s?.documents ?? 0) > 0 || (s?.knowledge_bases ?? 0) > 0;

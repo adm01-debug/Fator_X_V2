@@ -1,5 +1,4 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { z } from '../_shared/mod.ts';
 import { checkIdempotency, saveIdempotency } from '../_shared/idempotency.ts';
 import {
   checkRateLimit,
@@ -8,16 +7,16 @@ import {
   RATE_LIMITS,
   getCorsHeaders,
   fetchWithTimeout,
+  parseBody,
+  createAdminClient,
 } from '../_shared/mod.ts';
-import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL, aiModel } from '../_shared/ai-provider.ts';
-const CodeInterpBodySchema = z
-  .object({
-    runtime: z.enum(['python', 'node', 'deno']),
-    code: z.string().min(1).max(200_000),
-    timeout_ms: z.number().int().min(100).max(300_000).optional(),
-    session_id: z.string().max(200).optional(),
-  })
-  .passthrough();
+import {
+  AI_API_KEY_ENV,
+  AI_CHAT_COMPLETIONS_URL,
+  AI_CHAT_DEFAULTS,
+} from '../_shared/ai-provider.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { CodeInterpreterExecuteContracts } from '../_shared/contracts.ts';
 
 interface ExecuteBody {
   runtime: 'python' | 'node' | 'deno';
@@ -86,7 +85,7 @@ async function simulateExecution(
 }> {
   const start = Date.now();
   const apiKey = Deno.env.get(AI_API_KEY_ENV);
-  if (!apiKey) throw new Error('OPENROUTER_API_KEY not configured');
+  if (!apiKey) throw new Error(`${AI_API_KEY_ENV} not configured`);
 
   const systemPrompt = `Você é um sandbox virtual de execução de ${runtime}. Analise o código estaticamente e retorne APENAS um JSON com os campos:
 {
@@ -114,7 +113,7 @@ Se houver erro de sintaxe óbvio, simule a mensagem de erro real do interpretado
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      model: aiModel('google/gemini-2.5-flash'),
+      ...AI_CHAT_DEFAULTS,
       messages: [
         { role: 'system', content: systemPrompt },
         { role: 'user', content: `Código ${runtime}:\n\`\`\`\n${code}\n\`\`\`` },
@@ -141,7 +140,8 @@ Se houver erro de sintaxe óbvio, simule a mensagem de erro real do interpretado
   };
 }
 
-Deno.serve(async (req) => {
+Deno.serve(
+  handlerComTelemetria('code-interpreter-execute', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
@@ -175,18 +175,15 @@ Deno.serve(async (req) => {
       });
     }
 
-    const rawBody = await req.json().catch(() => null);
-    const parsedBody = CodeInterpBodySchema.safeParse(rawBody);
-    if (!parsedBody.success) {
-      return new Response(
-        JSON.stringify({
-          error: 'Payload inválido',
-          details: parsedBody.error.flatten().fieldErrors,
-        }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
-    }
-    const body = parsedBody.data as ExecuteBody;
+    // Antes: 400 com `{ error: 'Payload inválido', details: fieldErrors }`.
+    // Agora é o 422 canônico com `fields[]` campo a campo.
+    const { data: parsed, error: validationError } = await parseBody(
+      req,
+      CodeInterpreterExecuteContracts,
+      { defaultVersion: 'v1' },
+    );
+    if (validationError) return validationError;
+    const body = parsed! as ExecuteBody;
     if (new TextEncoder().encode(body.code).length > MAX_CODE_BYTES) {
       return new Response(JSON.stringify({ error: `Code exceeds ${MAX_CODE_BYTES} bytes` }), {
         status: 400,
@@ -198,8 +195,11 @@ Deno.serve(async (req) => {
     const idemKeyHeader = req.headers.get('Idempotency-Key');
     const idemKey =
       !body.stream && idemKeyHeader ? `code-interpreter:${user.id}:${idemKeyHeader}` : '';
+      // `idempotency_keys` só com service_role: o helper não grava user_id/workspace_id e a
+      // RLS recusa a linha do client do usuário. A chave já leva `user.id`.
+      const idemClient = createAdminClient();
     if (idemKey) {
-      const dup = await checkIdempotency(idemKey, supabase);
+        const dup = await checkIdempotency(idemKey, idemClient);
       if (dup.isDuplicate && dup.response) return dup.response;
     }
 
@@ -420,7 +420,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    if (idemKey) await saveIdempotency(idemKey, 200, inserted, supabase);
+      if (idemKey) await saveIdempotency(idemKey, 200, inserted, idemClient);
     return new Response(JSON.stringify(inserted), {
       status: 200,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -432,4 +432,5 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-});
+  }),
+);

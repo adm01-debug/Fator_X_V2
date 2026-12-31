@@ -8,9 +8,9 @@
  * criando divergência silenciosa entre repo e produção (39/215 tabelas
  * com RLS, cron vazio, funções declaradas e inexistentes).
  *
- * Este script consulta o banco de produção via MCP (URL em DB_MCP_URL)
- * e valida três invariantes:
- *   1. Toda migration do repo está registrada no banco (e vice-versa);
+ * Este script consulta o banco de producao por psql direto (SUPABASE_DB_URL)
+ * ou, se nao houver URL, via MCP (URL em DB_MCP_URL) - o MCP de bancos desta
+ * stack nao existe mais em workers.dev, entao psql e o caminho primario.
  *   2. RLS cobertura = 100% das tabelas public;
  *   3. Zero grants de escrita (INSERT/UPDATE/DELETE/TRUNCATE) para anon;
  *   4. (etapa 071) Nenhuma policy de leitura em public sem separação de inquilino
@@ -38,14 +38,15 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { COLETA_SQL, avaliar } from './ci/db-policy-tenant.mjs';
 
+const DB_URL = process.env.SUPABASE_DB_URL;
 const MCP_URL = process.env.DB_MCP_URL;
 const MIGRATIONS_DIR = join(process.cwd(), 'supabase', 'migrations');
 
 const ALLOW_SKIP = process.argv.includes('--allow-skip') || process.env.DB_DRIFT_ALLOW_SKIP === '1';
 const NOT_CI = process.env.GITHUB_ACTIONS !== 'true';
 
-if (!MCP_URL) {
-  const msg = 'DB_MCP_URL não configurado — db-drift-check não verificou nada.';
+if (!DB_URL && !MCP_URL) {
+  const msg = 'SUPABASE_DB_URL e DB_MCP_URL ausentes - db-drift-check nao verificou nada.';
   if (!NOT_CI && !ALLOW_SKIP) {
     // Sem o secret no CI, o check obrigatório ficaria verde sem medir.
     console.error(`::error::${msg} Configure o secret ou passe --allow-skip conscientemente.`);
@@ -97,7 +98,65 @@ async function rpc(method, params, isNotification = false) {
   return payload.result;
 }
 
+const VIA_PSQL = Boolean(DB_URL);
+
+// O secret SUPABASE_DB_URL desta stack guarda SO A SENHA do banco (hex de 64), nao
+// a URL de conexao - descoberto em 2026-12-24 ao tentar conectar por pooler: o
+// projeto esta em us-west-2 e a senha funciona, mas o que esta no secret e ela.
+// Para nao depender de alguem reescrever o secret, se o valor nao for uma URL nos
+// montamos a do pooler IPv4, que e o unico host que conecta de fora do Supabase.
+const REGIAO = process.env.SUPABASE_DB_REGION || 'us-west-2';
+function urlDeConexao() {
+  if (/^postgres(ql)?:\/\//.test(DB_URL)) return DB_URL;
+  const ref = process.env.SUPABASE_PROJECT_REF;
+  if (!ref) {
+    sairSemMedir(new Error('SUPABASE_DB_URL tem a senha mas nao a URL, e SUPABASE_PROJECT_REF nao esta definido para montar a do pooler'));
+  }
+  const senha = encodeURIComponent(DB_URL.trim());
+  return `postgresql://postgres.${ref}:${senha}@aws-1-${REGIAO}.pooler.supabase.com:5432/postgres`;
+}
+const DB_CONN = VIA_PSQL ? urlDeConexao() : null;
+
+// psql direto: e o caminho primario. O MCP de banco desta stack foi removido do
+// workers.dev (HTTP 404 em qualquer host candidato), entao depender dele deixava
+// o check obrigatorio vermelho em toda PR sem medir nada.
+function psqlAtivo() {
+  try {
+    execFileSync('psql', ['--version'], { stdio: 'ignore' });
+    return true;
+  } catch {
+    return false;
+  }
+}
+if (VIA_PSQL && !psqlAtivo()) {
+  sairSemMedir(new Error('psql nao esta instalado no runner e DB_MCP_URL nao serve de reserva'));
+}
+
+function sqlViaPsql(query) {
+  // -tA: sem cabecalho/rodape e com UMA linha so, senao o JSON quebra em varias
+  // linhas e o JSON.parse estoura com "Unexpected non-whitespace character".
+  const out = execFileSync(
+    'psql',
+    [DB_CONN, '-tA', '-q', '-v', 'ON_ERROR_STOP=1', '-c',
+      `BEGIN READ ONLY; SET LOCAL statement_timeout='120s'; ${query}; COMMIT;`],
+    { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
+  );
+  return JSON.parse(out.trim());
+}
+
 async function sql(query) {
+  if (VIA_PSQL) {
+    let wrapped = `SELECT COALESCE(json_agg(q), '[]'::json) FROM (${query}) q`;
+    try {
+      return sqlViaPsql(wrapped);
+    } catch (e) {
+      // Subconsulta sem FROM (ex.: SELECT now()) nao passa pelo json_agg assim;
+      // cai para o caminho sem agregacao antes de desistir.
+      if (!/syntax error|missing FROM/i.test(String(e.message))) throw e;
+      wrapped = `SELECT COALESCE(json_agg(q), '[]'::json) FROM (SELECT * FROM (${query}) z) q`;
+      return sqlViaPsql(wrapped);
+    }
+  }
   const result = await rpc('tools/call', {
     name: 'supabase_db_query',
     arguments: { query, read_only: true },
@@ -108,15 +167,50 @@ async function sql(query) {
   return parsed.results?.[0]?.rows ?? parsed.rows ?? [];
 }
 
+// Views de public com GRANT de escrita para authenticated hoje (medido em 2026-12-30 no banco
+// de producao por information_schema.role_table_grants). Todas tem security_invoker=true, entao
+// a RLS da tabela base decide com WITH CHECK por inquilino. Lista fechada: view nova que aceite
+// escrita reprova ate alguem registrar a decisao aqui (etapa 099).
+const ESCREVE_ATRAVES = new Set([
+  'agent_daily_metrics',
+  'agent_memories_v',
+  'agent_traces_v',
+  'audit_log_safe',
+  'audit_log_v',
+  'forum_posts_public',
+  'forum_posts_safe',
+  'forum_threads_public',
+  'forum_threads_safe',
+  'ia_credito_saldo',
+  'knowledge_graph_health_v',
+  'llm_cost_by_caller',
+  'oncall_schedule_safe',
+  'skill_registry_safe',
+  'slack_dispatch_health',
+  'slack_dlq_stats',
+  'slo_metrics_hourly',
+  'trace_events_v',
+  'usage_records_cost_safe',
+  'webhook_endpoints_public',
+  'workspace_members_directory',
+  'workspace_members_public',
+  'workspace_members_safe',
+]);
+
 try {
   // ── Handshake MCP (Streamable HTTP exige initialize + initialized) ──
-  const init = await rpc('initialize', {
-    protocolVersion: '2025-03-26',
-    capabilities: {},
-    clientInfo: { name: 'ci-db-drift-check', version: '1.0.0' },
-  });
-  console.log(`MCP conectado: ${init?.serverInfo?.name ?? 'desconhecido'} ${init?.serverInfo?.version ?? ''}`.trim());
-  await rpc('notifications/initialized', {}, true);
+  if (!VIA_PSQL) {
+    const init = await rpc('initialize', {
+      protocolVersion: '2025-03-26',
+      capabilities: {},
+      clientInfo: { name: 'ci-db-drift-check', version: '1.0.0' },
+    });
+    console.log(`MCP conectado: ${init?.serverInfo?.name ?? 'desconhecido'} ${init?.serverInfo?.version ?? ''}`.trim());
+    await rpc('notifications/initialized', {}, true);
+  } else {
+    // Nao imprimir a URL: ela carrega a senha. So o host, para diagnostico.
+    console.log(`Banco acessado por psql direto (${DB_CONN.replace(/^.*@/, '').replace(/\?.*$/, '')}).`);
+  }
 
   // ── Invariantes ─────────────────────────────────────────────────────
   const failures = [];
@@ -200,6 +294,45 @@ try {
   for (const k of polic.classes.legado) report.push(`  policy de leitura herdada sem dono: ${k}`);
   failures.push(...polic.falhas);
 
+  // 5. Nenhuma view de public aceita escrita de usuario logado (etapa 099)
+  const viewRows = await sql(
+    `SELECT c.relname AS nome,
+            coalesce(array_to_string(c.reloptions, ';'), '') AS opts
+       FROM pg_class c
+       JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE n.nspname = 'public'
+        AND c.relkind = 'v'
+        AND EXISTS (
+          SELECT 1 FROM information_schema.role_table_grants g
+           WHERE g.table_schema = 'public'
+             AND g.table_name = c.relname
+             AND g.grantee = 'authenticated'
+             AND g.privilege_type IN ('INSERT','UPDATE','DELETE')
+        )
+      ORDER BY c.relname`,
+  );
+  const viewNomes = viewRows.map((v) => v.nome);
+  const viewSemInvoker = viewRows.filter((v) => !String(v.opts).includes('security_invoker=true')).map((v) => v.nome);
+  const viewSumida = [...ESCREVE_ATRAVES].filter((n) => !viewNomes.includes(n)).sort();
+  const viewSemDeclaracao = viewNomes.filter((n) => !ESCREVE_ATRAVES.has(n));
+  report.push(`Views que aceitam escrita de authenticated: ${viewRows.length} (${ESCREVE_ATRAVES.size} declaradas)`);
+  for (const n of viewSemDeclaracao) report.push(`  view aceita escrita e nao esta declarada: ${n}`);
+  for (const n of viewSumida) report.push(`  view declarada nao aceita mais escrita: ${n}`);
+  for (const n of viewSemInvoker) report.push(`  view com escrita e sem security_invoker: ${n}`);
+  if (viewSemDeclaracao.length) {
+    failures.push(
+      `view(s) aceitando escrita de logado sem decisao registrada: ${viewSemDeclaracao.join(', ')} - feche o GRANT ou declare em ESCREVE_ATRAVES (etapa 099)`,
+    );
+  }
+  if (viewSumida.length) {
+    failures.push(`ESCREVE_ATRAVES desatualizado - sem escrita em: ${viewSumida.join(', ')} (etapa 099)`);
+  }
+  if (viewSemInvoker.length) {
+    failures.push(
+      `view(s) com escrita e sem security_invoker=true: ${viewSemInvoker.join(', ')} - a RLS da tabela base nao roda e a escrita escapa da checagem (etapa 099)`,
+    );
+  }
+
   console.log('── db-drift-check ──');
   for (const line of report) console.log(`  ${line}`);
 
@@ -209,7 +342,7 @@ try {
     process.exit(1);
   }
   console.log(
-    '\n✅ Banco sincronizado com o repositório (migrations, RLS 100%, zero escrita anon, toda policy de leitura separa inquilino).',
+    '\n✅ Banco sincronizado com o repositório (migrations, RLS 100%, zero escrita anon, toda policy de leitura separa inquilino, nenhuma view aceita escrita de logado sem declaracao).',
   );
 } catch (e) {
   if (e instanceof McpIndisponivel) sairSemMedir(e);

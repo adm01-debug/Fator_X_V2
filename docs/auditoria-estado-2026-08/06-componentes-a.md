@@ -1,5 +1,8 @@
 # Auditoria de Estado — Lote A (`src/components/`)
 
+> **Retrato histórico de 16/08/2026.** Os achados não foram reconferidos um a um depois disso; confirme no código e em
+> produção antes de agir. Estado atual: `ESTADO-ATUAL.md`.
+
 **Escopo:** `skills/`, `datahub/`, `shared/`, `workflows/`, `oracle/`, `security/`, `automation/`, `knowledge/`, `integrations/` — 171 arquivos, ~27.000 linhas.
 **Data:** 2026-08-16 · **Método:** leitura de código + grep de importadores + rastreio UI → serviço → tabela/edge function. Documentação do projeto **ignorada** por decisão de escopo.
 

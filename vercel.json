@@ -1,4 +1,15 @@
 {
+  "git": {
+    "deploymentEnabled": {
+      "claude/**": false,
+      "copilot/**": false,
+      "codex/**": false,
+      "devin/**": false,
+      "dependabot/**": false,
+      "automation/**": false,
+      "cursor/**": false
+    }
+  },
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
   "headers": [

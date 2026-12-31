@@ -1,4 +1,6 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
+// Converter a imagem com spread dentro do `btoa` estoura a pilha acima de ~125 KB.
+import { encode as paraBase64 } from 'https://deno.land/std@0.168.0/encoding/base64.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import {
   handleCorsPreflight,
@@ -7,15 +9,11 @@ import {
   createRateLimitResponse,
   getRateLimitIdentifier,
   RATE_LIMITS,
+  parseBody,
 } from '../_shared/mod.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
-import { z } from '../_shared/mod.ts';
-
-const MockupBodySchema = z
-  .object({
-    action: z.string().min(1).max(80),
-  })
-  .passthrough();
+import { ProductMockupContracts } from '../_shared/contracts.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // CORS handled by _shared/cors.ts — dynamic origin whitelist
 
@@ -41,7 +39,7 @@ const _SPACES = {
 
 const SPACE_TIMEOUT = 60000; // 60s for GPU-heavy operations
 
-serve(async (req) => {
+serve(handlerComTelemetria('product-mockup', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   // Helper local: as 19 chamadas abaixo usam (data, status) e o jsonResponse
@@ -70,15 +68,14 @@ serve(async (req) => {
     if (!user) return jsonResponse({ error: 'Unauthorized' }, 401);
 
     const hfToken = Deno.env.get('HF_API_TOKEN');
-    const rawBody = await req.json().catch(() => null);
-    const parsedBody = MockupBodySchema.safeParse(rawBody);
-    if (!parsedBody.success) {
-      return jsonResponse(
-        { error: 'Payload inválido', details: parsedBody.error.flatten().fieldErrors },
-        400,
-      );
-    }
-    const body = parsedBody.data as Record<string, unknown> & { action: string };
+    // Antes: 400 `{ error: 'Payload inválido', details: <fieldErrors do zod> }`.
+    const { data: parsedBody, error: validationError } = await parseBody(
+      req,
+      ProductMockupContracts,
+      { defaultVersion: 'v1' },
+    );
+    if (validationError) return validationError;
+    const body = parsedBody! as Record<string, unknown> & { action: string };
     const { action } = body;
 
     // ═══ ACTION: generate_mockup — Full product mockup pipeline (#51) ═══
@@ -104,7 +101,7 @@ serve(async (req) => {
           );
           if (bgResp.ok) {
             const resultBuffer = await bgResp.arrayBuffer();
-            cleanProductBase64 = btoa(String.fromCharCode(...new Uint8Array(resultBuffer)));
+            cleanProductBase64 = paraBase64(resultBuffer);
             steps.push({
               step: 'background_removal',
               status: 'ok',
@@ -145,7 +142,7 @@ serve(async (req) => {
           );
           if (genResp.ok) {
             const bgBuffer = await genResp.arrayBuffer();
-            const bgBase64 = btoa(String.fromCharCode(...new Uint8Array(bgBuffer)));
+            const bgBase64 = paraBase64(bgBuffer);
             steps.push({ step: 'background_generation', status: 'ok', details: 'FLUX.1-schnell' });
             // Note: In production, composite product onto generated background
             // For now, return both images for frontend compositing
@@ -195,7 +192,7 @@ serve(async (req) => {
           );
           if (upResp.ok) {
             const resultBuffer = await upResp.arrayBuffer();
-            const resultBase64 = btoa(String.fromCharCode(...new Uint8Array(resultBuffer)));
+            const resultBase64 = paraBase64(resultBuffer);
             return jsonResponse({
               image_base64: resultBase64,
               scale: scale || 2,
@@ -240,7 +237,7 @@ serve(async (req) => {
           );
           if (genResp.ok) {
             const resultBuffer = await genResp.arrayBuffer();
-            const resultBase64 = btoa(String.fromCharCode(...new Uint8Array(resultBuffer)));
+            const resultBase64 = paraBase64(resultBuffer);
             return jsonResponse({
               image_base64: resultBase64,
               prompt: inpPrompt,
@@ -301,4 +298,4 @@ serve(async (req) => {
     console.error('product-mockup error:', error);
     return jsonResponse({ error: 'Internal server error' }, 500);
   }
-});
+}));

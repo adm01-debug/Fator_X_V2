@@ -138,7 +138,7 @@ export default function DashboardPage() {
               </div>
             </div>
           </div>
-          <div className="flex flex-col sm:flex-row items-center gap-4">
+          <div className="flex flex-wrap items-center justify-end gap-4">
             <DateRangePicker value={dateRange} onChange={setDateRange} />
             <AccessControl permission="agents.create">
               <Button

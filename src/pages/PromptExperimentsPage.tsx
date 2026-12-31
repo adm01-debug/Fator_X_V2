@@ -182,7 +182,7 @@ function ExperimentCard({
             role="button"
             tabIndex={0}
             onKeyDown={handleKeyboardClick}
-            className="flex items-center gap-2 shrink-0"
+            className="flex shrink-0 flex-wrap items-center gap-2"
             onClick={(e) => e.stopPropagation()}
           >
             <Badge variant={STATUS_VARIANT[experiment.status]}>

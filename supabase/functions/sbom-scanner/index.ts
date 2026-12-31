@@ -1,5 +1,4 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { z } from '../_shared/mod.ts';
 
 import {
   checkRateLimit,
@@ -8,12 +7,10 @@ import {
   RATE_LIMITS,
   requireEnv,
   getCorsHeaders,
+  parseBody,
 } from '../_shared/mod.ts';
-const ScanRequestSchema = z.object({
-  workspace_id: z.string().uuid(),
-  snapshot_id: z.string().uuid(),
-});
-type ScanRequest = z.infer<typeof ScanRequestSchema>;
+import { SbomScannerContracts } from '../_shared/contracts.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 interface OSVVuln {
   id: string;
@@ -71,7 +68,7 @@ function getFixedVersion(vuln: OSVVuln, pkgName: string): string | null {
   return null;
 }
 
-Deno.serve(async (req) => {
+Deno.serve(handlerComTelemetria('sbom-scanner', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
@@ -105,24 +102,14 @@ Deno.serve(async (req) => {
       });
     }
 
-    const rawBody = await req.json().catch(() => null);
-    const parsedBody = ScanRequestSchema.safeParse(rawBody);
-    if (!parsedBody.success) {
-      return new Response(
-        JSON.stringify({
-          error: 'Payload inválido',
-          details: parsedBody.error.flatten().fieldErrors,
-        }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
-    }
-    const body: ScanRequest = parsedBody.data;
-    if (!body.workspace_id || !body.snapshot_id) {
-      return new Response(JSON.stringify({ error: 'workspace_id and snapshot_id required' }), {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
+    // Antes: 400 com { error: 'Payload inválido', details: fieldErrors } (e um 400
+    // 'workspace_id and snapshot_id required' inalcançável, porque o schema já
+    // exigia os dois). Agora é o 422 canônico { error, code, message, fields[] }.
+    const { data: parsed, error: validationError } = await parseBody(req, SbomScannerContracts, {
+      defaultVersion: 'v1',
+    });
+    if (validationError) return validationError;
+    const body = parsed!;
 
     // Verify admin via RLS-aware query
     const { data: snap, error: snapErr } = await userClient
@@ -195,4 +182,4 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-});
+}));

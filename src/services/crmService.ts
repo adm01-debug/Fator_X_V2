@@ -1,14 +1,16 @@
 /**
  * CRM Service — Núcleo de Sales Automation (Fase 1).
  *
- * Modelo canônico próprio (crm_*), espelhado a partir do Bitrix24 via
- * `external_ref`. Todo acesso passa por `fromTable()` (banco de dados externo),
- * respeitando a fronteira dual-client travada em architecture-dual-client.test.ts.
+ * Modelo canônico próprio (crm_*), dono do dado: `external_ref` é só o
+ * vínculo histórico com registros que vieram de fora (ex.: Bitrix24). Todo
+ * acesso passa por `fromTable()` (banco de dados externo), respeitando a
+ * fronteira dual-client travada em architecture-dual-client.test.ts.
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { getWorkspaceId } from '@/lib/agentService';
 import { logger } from '@/lib/logger';
 import { asJson } from '@/lib/supabaseExtended';
+import { emitCrmEvent } from '@/services/crmEventDispatch';
 
 // ═══ Tipos de domínio ═══
 
@@ -219,7 +221,20 @@ export async function createDeal(
     logger.error('createDeal failed', { error: error?.message });
     throw error ?? new Error('Falha ao criar negócio');
   }
-  return normalizeDeal(data as Record<string, unknown>);
+  const created = normalizeDeal(data as Record<string, unknown>);
+  void emitCrmEvent({
+    event_type: 'deal.created',
+    entity_type: 'deal',
+    entity_id: created.id,
+    payload: {
+      title: created.title,
+      stage_id: created.stage_id,
+      pipeline_id: created.pipeline_id,
+      amount: created.amount,
+      currency: created.currency,
+    },
+  });
+  return created;
 }
 
 export async function updateDeal(id: string, patch: Partial<CrmDeal>): Promise<void> {
@@ -227,6 +242,21 @@ export async function updateDeal(id: string, patch: Partial<CrmDeal>): Promise<v
   if (error) {
     logger.error('updateDeal failed', { error: error.message });
     throw error;
+  }
+  const changed = Object.keys(patch);
+  void emitCrmEvent({
+    event_type: 'deal.updated',
+    entity_type: 'deal',
+    entity_id: id,
+    payload: { changed_fields: changed, ...patch },
+  });
+  if (patch.status === 'won' || patch.status === 'lost') {
+    void emitCrmEvent({
+      event_type: patch.status === 'won' ? 'deal.won' : 'deal.lost',
+      entity_type: 'deal',
+      entity_id: id,
+      payload: { status: patch.status, ...patch },
+    });
   }
 }
 
@@ -258,6 +288,17 @@ export async function moveDealToStage(
     activity_type: 'stage_change',
     body: meta.stageName ? `Movido para "${meta.stageName}"` : 'Mudança de estágio',
     metadata: { from_stage_id: meta.fromStageId ?? null, to_stage_id: stageId },
+  });
+
+  void emitCrmEvent({
+    event_type: 'deal.stage_changed',
+    entity_type: 'deal',
+    entity_id: dealId,
+    payload: {
+      from_stage_id: meta.fromStageId ?? null,
+      to_stage_id: stageId,
+      stage_name: meta.stageName ?? null,
+    },
   });
 }
 
@@ -397,7 +438,19 @@ export async function createContact(
     logger.error('createContact failed', { error: error?.message });
     throw error ?? new Error('Falha ao criar contato');
   }
-  return data as CrmContact;
+  const created = data as CrmContact;
+  void emitCrmEvent({
+    event_type: 'contact.created',
+    entity_type: 'contact',
+    entity_id: created.id,
+    payload: {
+      full_name: created.full_name,
+      email: created.email,
+      phone: created.phone,
+      company_id: created.company_id,
+    },
+  });
+  return created;
 }
 
 export async function updateContact(id: string, patch: Partial<CrmContact>): Promise<void> {
@@ -406,6 +459,12 @@ export async function updateContact(id: string, patch: Partial<CrmContact>): Pro
     logger.error('updateContact failed', { error: error.message });
     throw error;
   }
+  void emitCrmEvent({
+    event_type: 'contact.updated',
+    entity_type: 'contact',
+    entity_id: id,
+    payload: { changed_fields: Object.keys(patch), ...patch },
+  });
 }
 
 export async function softDeleteContact(id: string): Promise<void> {
@@ -432,7 +491,18 @@ export async function createCompany(
     logger.error('createCompany failed', { error: error?.message });
     throw error ?? new Error('Falha ao criar empresa');
   }
-  return normalizeCompany(data as Record<string, unknown>);
+  const created = normalizeCompany(data as Record<string, unknown>);
+  void emitCrmEvent({
+    event_type: 'company.created',
+    entity_type: 'company',
+    entity_id: created.id,
+    payload: {
+      name: created.name,
+      domain: created.domain,
+      industry: created.industry,
+    },
+  });
+  return created;
 }
 
 export async function updateCompany(id: string, patch: Partial<CrmCompany>): Promise<void> {
@@ -583,6 +653,52 @@ export async function syncFromBitrix24(
     } | null
   )?.summary;
   return summary ?? {};
+}
+
+export interface Bitrix24Probe {
+  connected: boolean;
+  domain: string | null;
+  error?: string;
+}
+
+/**
+ * Diz se o workspace ainda tem credencial válida do Bitrix24.
+ *
+ * A edge `bitrix24-oauth` (action `status`) foi aposentada junto com o
+ * `bitrix24-api`. Em vez de manter um endpoint público só para responder
+ * "está conectado?", usamos a própria edge de migração com `entities: []`:
+ * ela autentica, valida o vínculo com o workspace e lê o token, mas não
+ * pagina nenhuma entidade — custo desprezível e nenhuma superfície nova.
+ */
+export async function syncFromBitrix24Probe(): Promise<Bitrix24Probe> {
+  // O dominio vem da propria edge (ela le o portal do token no workspace), e
+  // nao de `VITE_BITRIX24_DOMAIN`: uma env de build por workspace nunca
+  // funcionaria, e o valor aparecia no bundle de todo mundo.
+  let domain: string | null = null;
+  const extrairDominio = (data: unknown): string | null => {
+    const d = (data as { domain?: unknown; portal?: unknown } | null)?.domain;
+    return typeof d === 'string' && d ? d : null;
+  };
+  try {
+    const wsId = await getWorkspaceId();
+    const { data, error } = await supabaseExternal.functions.invoke('crm-bitrix-sync', {
+      body: { workspace_id: wsId, entities: [] },
+    });
+    domain = extrairDominio(data) ?? domain;
+    if (error) {
+      const message = 'message' in error ? String(error.message) : 'falha ao consultar';
+      // "não configurado" / "não conectado" = ainda não migrou, não é erro de app.
+      if (/conectado|configurado/i.test(message))
+        return { connected: false, domain, error: message };
+      throw error;
+    }
+    return { connected: true, domain };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    if (/conectado|configurado/i.test(message)) return { connected: false, domain, error: message };
+    logger.warn('syncFromBitrix24Probe falhou', { error: message });
+    return { connected: false, domain, error: message };
+  }
 }
 
 export interface EnrichOutcome {

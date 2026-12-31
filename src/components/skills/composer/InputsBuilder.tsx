@@ -157,7 +157,7 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
 
               {isOpen && (
                 <div className="border-t border-border p-4 space-y-4 bg-secondary/20">
-                  <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div className="space-y-1.5">
                       <Label>Nome do parâmetro</Label>
                       <Input
@@ -195,7 +195,7 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
                     />
                   </div>
 
-                  <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div className="space-y-1.5">
                       <Label>Valor padrão</Label>
                       <Input
@@ -220,7 +220,7 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
                     <Label className="text-body-sm font-semibold">Validações</Label>
 
                     {(input.type === 'string' || input.type === 'number') && (
-                      <div className="grid gap-3 sm:grid-cols-2">
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <div className="space-y-1.5">
                           <Label className="text-meta">
                             {input.type === 'number' ? 'Mínimo' : 'Tamanho mín.'}

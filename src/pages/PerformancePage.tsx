@@ -95,7 +95,7 @@ export default function PerformancePage() {
         <CardHeader className="flex flex-row items-start justify-between">
           <div>
             <CardTitle className="flex items-center gap-2 text-body">
-              <AlertTriangle className="h-4 w-4 text-nexus-primary" />
+              <AlertTriangle className="h-4 w-4 text-primary" />
               Alertas de queries lentas (últimos 7 dias)
             </CardTitle>
             <CardDescription>
@@ -145,7 +145,7 @@ export default function PerformancePage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-body">
-            <Sparkles className="h-4 w-4 text-nexus-primary" />
+            <Sparkles className="h-4 w-4 text-primary" />
             Auto-EXPLAIN — sugestão de índice
           </CardTitle>
           <CardDescription>

@@ -48,7 +48,7 @@
 - **Grafo Local (a11y):** Nós SVG agora recebem `tabIndex=0`, `role=button`, `focus-visible:ring` e handler `Enter`/`Space` para navegação por teclado.
 - **Normalização Unicode:** Novo helper `stripDiacritics` + `foldForSearch` em `src/lib/normalize.ts` (NFD strip).
 - **FAB de busca (mobile):** Botão flutuante no `NoteQuickOpen` para dispositivos sem `⌘K`.
-- **Simulação v1.5:** 400 novos cenários documentados em `docs/SIMULACAO-SUPER-CEREBRO-V1.5-2026-07-22.md` — score 10/10.
+- **Simulação v1.5:** 400 novos cenários documentados em `docs/SIMULACAO-SUPER-CEREBRO-V1.5-2026-07-22.md`. É revisão escrita à mão, não teste executado; o "10/10" do documento é autoavaliação.
 
 ### Fixed
 
@@ -75,7 +75,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Edge function `notebook-podcast-generate` (JWT-guarded, Zod-validated, CORS dinâmico) que gera roteiro PT-BR via Gemini 2.5 Flash e áudio via Lovable AI Gateway (`openai/tts-1`), armazenando em `knowledge-uploads/podcasts/`.
   - Fluxo com estados granulares (`queued`/`generating`/`ready`/`failed`/`canceled`), cancelamento cooperativo entre chunks e reaproveitamento cacheado por SHA-256 de conteúdo+voz.
   - UI `PodcastPanel` com player HTML5, regenerar, cancelar, excluir e signed URLs cacheadas (9min TTL) via `getCachedSignedUrl`.
-- **Simulação 300 cenários**: `docs/SIMULACAO-SUPER-CEREBRO-2026-07-22.md` cobrindo Grafo (80), Deep-link (60), Quick-open (40), Studio IA (50), Podcast (40) e regressão RAG (30). Baseline 9.9/10 aprovado.
+- **Simulação 300 cenários**: `docs/SIMULACAO-SUPER-CEREBRO-2026-07-22.md` cobrindo Grafo (80), Deep-link (60), Quick-open (40), Studio IA (50), Podcast (40) e regressão RAG (30). É revisão escrita à mão, não teste executado; o "9.9/10" é autoavaliação.
 - **Testes unitários**:
   - `src/test/deep-link-sources.test.ts` — parse/serialize/round-trip de `?sources=`, cap, dedup, case-insensitive.
   - `src/test/local-graph-view.test.tsx` — empty state, in/out, clique navega, cap visual, truncamento de labels.
@@ -159,7 +159,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **Logging**: Ativada regra `no-console: error` no ESLint e limpos logs residuais em serviços frontend.
-- **Test Infrastructure**: Reforçado threshold de 80% de cobertura no `vitest.config.ts`.
+- **Test Infrastructure**: Reforçado threshold de 80% de cobertura no `vitest.config.ts`. (Não vale mais: o piso atual é 42 lines / 39 functions / 36 branches / 40 statements.)
 
 ## [1.0.0] - 2026-05-13
 
@@ -182,7 +182,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **Logging**: Removidos todos os `console.log` residuais e ativada regra de ESLint `no-console: error`.
-- **Test Infrastructure**: Definido threshold de 80% de cobertura obrigatória no CI.
+- **Test Infrastructure**: Definido threshold de 80% de cobertura obrigatória no CI. (Não vale mais: ver o piso atual em `vitest.config.ts`.)
 
 ---
 

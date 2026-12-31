@@ -64,7 +64,7 @@ export default function RolesPage() {
           <Loader2 className="w-6 h-6 animate-spin text-primary" />
         </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {roles.map((role) => {
             const Icon = ICONS[role.icon] ?? Shield;
             const permCount = permsByRole[role.id] ?? 0;

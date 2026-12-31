@@ -8,22 +8,14 @@
  *
  * MCP Resources: 12 entity types
  * MCP Tools: search_entities, get_entity_detail, run_query,
- *            get_schema, get_stats, cross_reference
+ *            get_stats, cross_reference
  *
  * Transport: Streamable HTTP (per MCP 2026 spec)
  * ═══════════════════════════════════════════════════════════════
  */
 
-import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
+import { serveComTelemetria } from '../_shared/edgeTelemetry.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { z } from '../_shared/mod.ts';
-
-const JSONRPCRequestSchema = z.object({
-  jsonrpc: z.literal('2.0'),
-  id: z.union([z.string(), z.number(), z.null()]).optional(),
-  method: z.string().min(1).max(200),
-  params: z.record(z.string(), z.unknown()).optional(),
-});
 import {
   handleCorsPreflight,
   getCorsHeaders,
@@ -32,6 +24,8 @@ import {
   getRateLimitIdentifier,
   RATE_LIMITS,
 } from '../_shared/mod.ts';
+import { DatahubMcpServerContracts } from '../_shared/contracts.ts';
+import { formatZodErrors } from '../_shared/validation.ts';
 
 // ═══ MCP Protocol Types ═══
 interface JSONRPCRequest {
@@ -49,7 +43,15 @@ interface JSONRPCResponse {
 }
 
 // ═══ Entity Definitions ═══
-const ENTITIES = [
+interface EntidadeDatahub {
+  name: string;
+  table: string;
+  /** Conexão do DataHub onde a tabela vive de verdade (ver CONNECTION_REGISTRY). */
+  db: string;
+  filter?: Record<string, boolean>;
+}
+
+const ENTITIES: EntidadeDatahub[] = [
   { name: 'Clientes', table: 'companies', db: 'bancodadosclientes', filter: { is_customer: true } },
   {
     name: 'Fornecedores',
@@ -62,6 +64,63 @@ const ENTITIES = [
   { name: 'Colaboradores', table: 'profiles', db: 'gestao_time_promo' },
   { name: 'Departamentos', table: 'departments', db: 'gestao_time_promo' },
 ];
+
+/**
+ * Cadastros vivem em bancos de OUTROS sistemas. `createClient(SUPABASE_URL)`
+ * aponta para o próprio Fator X, onde `companies`, `products` e `contacts` não
+ * existem — era por isso que toda tool de entidade devolvia erro.
+ *
+ * Os nomes batem com o `CONNECTION_REGISTRY` da `datahub-query`, que é a fonte
+ * única das conexões do DataHub. Só a origem é acessada; nada de escrita.
+ */
+const CONNECTION_REGISTRY: Record<string, { urlEnv: string; keyEnv: string }> = {
+  bancodadosclientes: {
+    urlEnv: 'DATAHUB_URL_BANCODADOSCLIENTES',
+    keyEnv: 'DATAHUB_ANON_KEY_BANCODADOSCLIENTES',
+  },
+  'supabase-fuchsia-kite': {
+    urlEnv: 'DATAHUB_URL_FUCHSIAKITE',
+    keyEnv: 'DATAHUB_ANON_KEY_FUCHSIAKITE',
+  },
+  gestao_time_promo: { urlEnv: 'DATAHUB_URL_GESTAO', keyEnv: 'DATAHUB_ANON_KEY_GESTAO' },
+};
+
+function clientDaOrigem(db: string) {
+  const reg = CONNECTION_REGISTRY[db];
+  if (!reg) {
+    throw new Error(
+      `Conexão desconhecida: "${db}". Disponíveis: ${Object.keys(CONNECTION_REGISTRY).join(', ')}`,
+    );
+  }
+  const url = Deno.env.get(reg.urlEnv);
+  const key = Deno.env.get(reg.keyEnv);
+  if (!url || !key) {
+    throw new Error(`Conexão "${db}" sem credenciais: faltam ${reg.urlEnv} / ${reg.keyEnv}`);
+  }
+  return createClient(url, key);
+}
+
+/** Resultado de uma consulta já filtrada — o mínimo que os handlers consomem. */
+interface ResultadoConsulta {
+  data: Record<string, unknown>[] | null;
+  error: { message: string } | null;
+  count?: number | null;
+}
+
+interface ConsultaFiltravel {
+  eq: (coluna: string, valor: boolean) => ConsultaFiltravel;
+}
+
+/**
+ * Aplica o filtro declarado na entidade (ex.: `is_customer` em `companies`).
+ * O builder do supabase-js tem tipo recursivo e não sobrevive a um genérico
+ * (`TS2589`); por isso a entrada é `unknown` e a saída é o mínimo acima.
+ */
+function comFiltro(consulta: unknown, filtro?: Record<string, boolean>) {
+  let q = consulta as ConsultaFiltravel;
+  for (const [coluna, valor] of Object.entries(filtro ?? {})) q = q.eq(coluna, valor);
+  return q as unknown as PromiseLike<ResultadoConsulta>;
+}
 
 // ═══ MCP Tools ═══
 const MCP_TOOLS = [
@@ -144,19 +203,21 @@ const MCP_RESOURCES = ENTITIES.map((e) => ({
   mimeType: 'application/json',
 }));
 
-// ═══ Tool Execution ═══
-async function executeTool(
-  name: string,
-  args: Record<string, unknown>,
-  supabaseUrl: string,
-  supabaseKey: string,
-): Promise<unknown> {
-  const supabase = createClient(supabaseUrl, supabaseKey);
+const CAMPOS_SENSIVEIS = new Set(['cpf', 'salario', 'conta_bancaria', 'pix']);
 
+function semSensiveis(linhas: unknown): Record<string, unknown>[] {
+  return ((linhas ?? []) as Record<string, unknown>[]).map((linha) =>
+    Object.fromEntries(Object.entries(linha).filter(([campo]) => !CAMPOS_SENSIVEIS.has(campo))),
+  );
+}
+
+// ═══ Tool Execution ═══
+async function executeTool(name: string, args: Record<string, unknown>): Promise<unknown> {
   switch (name) {
     case 'search_entities': {
       const entityType = String(args.entity_type || '');
-      const query = String(args.query || '');
+      // Vírgula, parênteses e aspas mudariam a expressão do .or().
+      const query = String(args.query || '').replace(/[,()"\\]/g, ' ');
       const limit = Math.min(Number(args.limit) || 10, 100);
 
       const entity = ENTITIES.find((e) => e.name.toLowerCase() === entityType.toLowerCase());
@@ -165,7 +226,7 @@ async function executeTool(
           error: `Unknown entity type: ${entityType}. Available: ${ENTITIES.map((e) => e.name).join(', ')}`,
         };
 
-      let dbQuery = supabase.from(entity.table).select('*').limit(limit);
+      let dbQuery = clientDaOrigem(entity.db).from(entity.table).select('*').limit(limit);
 
       if (query) {
         dbQuery = dbQuery.or(
@@ -173,15 +234,9 @@ async function executeTool(
         );
       }
 
-      if (entity.filter) {
-        for (const [key, val] of Object.entries(entity.filter)) {
-          dbQuery = dbQuery.eq(key, val);
-        }
-      }
-
-      const { data, error } = await dbQuery;
+      const { data, error } = await comFiltro(dbQuery, entity.filter);
       if (error) return { error: error.message };
-      return { results: data, count: data?.length || 0, entity_type: entityType };
+      return { results: semSensiveis(data), count: data?.length || 0, entity_type: entityType };
     }
 
     case 'get_entity_detail': {
@@ -191,13 +246,13 @@ async function executeTool(
       const entity = ENTITIES.find((e) => e.name.toLowerCase() === entityType.toLowerCase());
       if (!entity) return { error: `Unknown entity type` };
 
-      const { data, error } = await supabase
+      const { data, error } = await clientDaOrigem(entity.db)
         .from(entity.table)
         .select('*')
         .eq('id', entityId)
         .single();
       if (error) return { error: error.message };
-      return data;
+      return semSensiveis([data])[0];
     }
 
     case 'get_stats': {
@@ -205,27 +260,40 @@ async function executeTool(
       const entity = ENTITIES.find((e) => e.name.toLowerCase() === entityType.toLowerCase());
       if (!entity) return { error: `Unknown entity type` };
 
-      const { count } = await supabase
-        .from(entity.table)
-        .select('*', { count: 'exact', head: true });
+      // Clientes e Fornecedores são a mesma tabela recortada por flag: sem o
+      // filtro os dois reportavam o total inteiro de `companies`.
+      const { count, error } = await comFiltro(
+        clientDaOrigem(entity.db).from(entity.table).select('*', { count: 'exact', head: true }),
+        entity.filter,
+      );
+      if (error) return { error: error.message };
       return { entity_type: entityType, total_records: count || 0 };
     }
 
     case 'run_query': {
       // Sem esta allowlist qualquer usuario autenticado lia qualquer tabela com
       // service_role, incluindo workspace_secrets e managed_secrets. A lista
-      // segue as tabelas que o DataHub declara (ENTITIES).
-      const allowedTables = [...new Set(ENTITIES.map((e) => e.table))];
+      // segue as tabelas que o DataHub declara (ENTITIES) e a origem de cada uma.
       const table = String(args.table || '');
-      if (!allowedTables.includes(table)) {
+      const dbInformado = String(args.db || '');
+      const candidatas = ENTITIES.filter(
+        (e) => e.table === table && (!dbInformado || e.db === dbInformado),
+      );
+      if (candidatas.length === 0) {
+        const allowedTables = [...new Set(ENTITIES.map((e) => `${e.db}.${e.table}`))];
         return {
-          error: `Table not allowed: ${table}. Allowed: ${allowedTables.join(', ')}`,
+          error: `Table not allowed: ${dbInformado ? `${dbInformado}.` : ''}${table}. Allowed: ${allowedTables.join(', ')}`,
         };
       }
+      const origem = dbInformado ? dbInformado : candidatas[0].db;
       const selectFields = String(args.select || '*');
+      // Só nomes de coluna: `select` livre permitiria embutir tabelas fora da allowlist.
+      if (selectFields !== '*' && !/^\s*\w+(\s*,\s*\w+)*\s*$/.test(selectFields)) {
+        return { error: 'select aceita apenas nomes de coluna separados por vírgula' };
+      }
       const limit = Math.min(Number(args.limit) || 20, 100);
 
-      let dbQuery = supabase.from(table).select(selectFields).limit(limit);
+      let dbQuery = clientDaOrigem(origem).from(table).select(selectFields).limit(limit);
 
       if (args.filters && typeof args.filters === 'object') {
         for (const [key, val] of Object.entries(args.filters as Record<string, unknown>)) {
@@ -235,7 +303,7 @@ async function executeTool(
 
       const { data, error } = await dbQuery;
       if (error) return { error: error.message };
-      return { data, count: data?.length || 0 };
+      return { data: semSensiveis(data), count: data?.length || 0 };
     }
 
     case 'cross_reference': {
@@ -250,11 +318,7 @@ async function executeTool(
 }
 
 // ═══ MCP Request Handler ═══
-function handleMCPRequest(
-  request: JSONRPCRequest,
-  supabaseUrl: string,
-  supabaseKey: string,
-): Promise<JSONRPCResponse> | JSONRPCResponse {
+async function handleMCPRequest(request: JSONRPCRequest): Promise<JSONRPCResponse> {
   const { method, params, id } = request;
 
   switch (method) {
@@ -292,23 +356,78 @@ function handleMCPRequest(
         result: { resources: MCP_RESOURCES },
       };
 
+    case 'resources/read': {
+      const uri = String((params as Record<string, unknown>)?.uri ?? '');
+      const alvo = MCP_RESOURCES.find((r) => r.uri === uri);
+      if (!alvo) {
+        return {
+          jsonrpc: '2.0',
+          id,
+          error: { code: -32002, message: `Resource not found: ${uri}` },
+        };
+      }
+      const entidade = ENTITIES.find((e) => e.name === alvo.name)!;
+      try {
+        const { data, error } = await comFiltro(
+          clientDaOrigem(entidade.db).from(entidade.table).select('*').limit(20),
+          entidade.filter,
+        );
+        if (error) return { jsonrpc: '2.0', id, error: { code: -32603, message: error.message } };
+        return {
+          jsonrpc: '2.0',
+          id,
+          result: {
+            contents: [
+              {
+                uri,
+                mimeType: alvo.mimeType,
+                text: JSON.stringify(
+                  { entity: alvo.name, origem: entidade.db, amostra: 20, records: data ?? [] },
+                  null,
+                  2,
+                ),
+              },
+            ],
+          },
+        };
+      } catch (e) {
+        return {
+          jsonrpc: '2.0',
+          id,
+          error: { code: -32603, message: e instanceof Error ? e.message : String(e) },
+        };
+      }
+    }
+
     case 'tools/call': {
       const toolName = (params as Record<string, unknown>)?.name as string;
       const toolArgs =
         ((params as Record<string, unknown>)?.arguments as Record<string, unknown>) || {};
 
-      return executeTool(toolName, toolArgs, supabaseUrl, supabaseKey).then((result) => ({
-        jsonrpc: '2.0',
-        id,
-        result: {
-          content: [
-            {
-              type: 'text',
-              text: JSON.stringify(result, null, 2),
-            },
-          ],
-        },
-      }));
+      // Origem fora do ar ou sem credencial é falha da tool, não erro de parse:
+      // o cliente MCP precisa de `isError` para tratar como falha.
+      try {
+        const resultado = await executeTool(toolName, toolArgs);
+        return {
+          jsonrpc: '2.0',
+          id,
+          result: { content: [{ type: 'text', text: JSON.stringify(resultado, null, 2) }] },
+        };
+      } catch (e) {
+        return {
+          jsonrpc: '2.0',
+          id,
+          result: {
+            content: [
+              {
+                type: 'text',
+                text: JSON.stringify({ error: e instanceof Error ? e.message : String(e) }),
+              },
+            ],
+            isError: true,
+          },
+        };
+      }
     }
 
     default:
@@ -321,7 +440,7 @@ function handleMCPRequest(
 }
 
 // ═══ HTTP Server ═══
-serve(async (req) => {
+serveComTelemetria('datahub-mcp-server', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   const cors = getCorsHeaders(req);
@@ -350,7 +469,15 @@ serve(async (req) => {
     const {
       data: { user },
     } = await caller.auth.getUser();
-    if (user) authorized = true;
+    // As ferramentas leem os bancos de origem, sem recorte por workspace: só
+    // administrador da plataforma. Erro na conferência nega.
+    if (user) {
+      const { data: ehAdmin, error: erroAdmin } = await caller.rpc('is_platform_admin', {
+        _user_id: user.id,
+      });
+      if (erroAdmin) console.error('datahub-mcp-server is_platform_admin:', erroAdmin.message);
+      authorized = !erroAdmin && ehAdmin === true;
+    }
   }
   if (!authorized) {
     return new Response(
@@ -365,8 +492,25 @@ serve(async (req) => {
   if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, cors);
 
   try {
+    // Exceção deliberada ao envelope 422 canônico: o corpo de erro aqui é ditado pelo
+    // JSON-RPC 2.0, que o cliente MCP desserializa por `error.code`. Trocar por
+    // `{ error, code, message, fields[] }` quebraria o protocolo, não só a conveniência.
+    // O que o contrato traz é o schema versionado e a lista completa de campos em `data`,
+    // no lugar do `fieldErrors` do Zod. Registrado em scripts/ci/check-edge-validation.mjs.
     const rawBody = await req.json().catch(() => null);
-    const parsedBody = JSONRPCRequestSchema.safeParse(rawBody);
+    const versao = req.headers.get('x-api-version') ?? 'v1';
+    const contrato =
+      DatahubMcpServerContracts[versao as keyof typeof DatahubMcpServerContracts];
+    if (!contrato) {
+      return new Response(
+        JSON.stringify({
+          jsonrpc: '2.0',
+          error: { code: -32600, message: 'Unsupported API version', data: { 'x-api-version': versao } },
+        }),
+        { status: 400, headers: { ...cors, 'Content-Type': 'application/json' } },
+      );
+    }
+    const parsedBody = contrato.safeParse(rawBody);
     if (!parsedBody.success) {
       return new Response(
         JSON.stringify({
@@ -374,17 +518,15 @@ serve(async (req) => {
           error: {
             code: -32600,
             message: 'Payload inválido',
-            data: parsedBody.error.flatten().fieldErrors,
+            data: { fields: formatZodErrors(parsedBody.error) },
           },
         }),
         { status: 400, headers: { ...cors, 'Content-Type': 'application/json' } },
       );
     }
     const body = parsedBody.data as JSONRPCRequest;
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 
-    const response = await handleMCPRequest(body, supabaseUrl, supabaseKey);
+    const response = await handleMCPRequest(body);
 
     return new Response(JSON.stringify(response), {
       headers: { ...cors, 'Content-Type': 'application/json' },

@@ -85,7 +85,7 @@ export default function PublicHelpCenterPage() {
               {hc.title}
             </Link>
           </div>
-          <h1 className="text-4xl font-heading font-bold text-foreground mb-3">
+          <h1 className="break-words text-4xl font-heading font-bold text-foreground mb-3">
             Como podemos ajudar?
           </h1>
           <p className="text-muted-foreground mb-6">{hc.description}</p>
@@ -288,7 +288,7 @@ function ArticleView({
 
   return (
     <article className="max-w-3xl mx-auto">
-      <h1 className="text-3xl font-heading font-bold text-foreground mb-3">{article.title}</h1>
+      <h1 className="break-words text-3xl font-heading font-bold text-foreground mb-3">{article.title}</h1>
       <div className="flex items-center gap-4 text-meta text-muted-foreground mb-6">
         <span className="flex items-center gap-1">
           <Clock className="h-3 w-3" />

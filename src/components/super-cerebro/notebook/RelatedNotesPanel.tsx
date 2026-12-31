@@ -32,7 +32,7 @@ export function RelatedNotesPanel({ noteId, collectionId }: Props) {
   if (!related || related.length === 0) {
     return (
       <div className="p-4 text-meta text-muted-foreground">
-        <Sparkles className="h-4 w-4 mb-2 text-nexus-primary" />
+        <Sparkles className="h-4 w-4 mb-2 text-primary" />
         Nenhuma nota similar encontrada. Escreva mais conteúdo, adicione tags
         ou wikilinks <code>[[como este]]</code> para gerar conexões.
       </div>
@@ -45,7 +45,7 @@ export function RelatedNotesPanel({ noteId, collectionId }: Props) {
         <button
           key={r.id}
           onClick={() => setActiveNote(r.id)}
-          className="w-full text-left p-2.5 rounded-md border border-border/50 hover:border-nexus-primary/60 hover:bg-secondary/40 transition-colors group"
+          className="w-full text-left p-2.5 rounded-md border border-border/50 hover:border-primary/60 hover:bg-secondary/40 transition-colors group"
         >
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 flex-1">
@@ -58,7 +58,7 @@ export function RelatedNotesPanel({ noteId, collectionId }: Props) {
               <Badge variant="secondary" className="text-[9px]">
                 {(score * 100).toFixed(0)}%
               </Badge>
-              <ArrowRight className="h-3 w-3 text-muted-foreground group-hover:text-nexus-primary transition-colors" />
+              <ArrowRight className="h-3 w-3 text-muted-foreground group-hover:text-primary transition-colors" />
             </div>
           </div>
           {(sharedTags.length > 0 || sharedLinks.length > 0) && (

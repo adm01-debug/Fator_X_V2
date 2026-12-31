@@ -1,6 +1,6 @@
 {
   "_doc": "Grau 1 = arquivo de src/components ou src/pages sem consumidor de producao. Ver scripts/components-orphans.mjs. Baixar o baseline a cada limpeza; subir nao e caminho.",
-  "grau1": 15,
+  "grau1": 14,
   "grau1Arquivos": [
     "src/components/shared/LoadingSpinner.tsx",
     "src/components/ui/accordion.tsx",
@@ -15,23 +15,16 @@
     "src/components/ui/menubar.tsx",
     "src/components/ui/navigation-menu.tsx",
     "src/components/ui/pagination.tsx",
-    "src/components/ui/resizable.tsx",
-    "src/pages/Index.tsx"
+    "src/components/ui/resizable.tsx"
   ],
   "naoUi": {
     "_doc": "Arquivos de src/hooks, src/lib, src/utils, src/config e src/services sem consumidor de producao. Veredito de cada um em docs/qa/06-ORFAOS-UI.md. Baixar a cada limpeza; subir nao e caminho.",
-    "grau1": 5,
-    "grau1Arquivos": [
-      "src/config/env.ts",
-      "src/config/huggingface-models.ts",
-      "src/config/huggingface.ts",
-      "src/hooks/useRetryAction.ts",
-      "src/services/skillsSimulationService.ts"
-    ]
+    "grau1": 1,
+    "grau1Arquivos": ["src/config/huggingface-models.ts"]
   },
   "alcancabilidade": {
     "_doc": "Arquivos de producao de src/ inalcancaveis a partir de src/main.tsx, pelo compilador do TypeScript (medirInalcancaveis). Pega o que o medidor por string nao ve: barrel que so re-exporta, homonimo e pastas fora da lista. Veredito em docs/qa/06-ORFAOS-UI.md. Baixar a cada limpeza; subir nao e caminho.",
-    "total": 31,
+    "total": 26,
     "arquivos": [
       "src/components/agent-builder/ui/StepIndicator.tsx",
       "src/components/automation/index.ts",
@@ -51,16 +44,11 @@
       "src/components/ui/pagination.tsx",
       "src/components/ui/resizable.tsx",
       "src/components/ui/use-toast.ts",
-      "src/config/env.ts",
       "src/config/huggingface-models.ts",
-      "src/config/huggingface.ts",
       "src/data/curatedSkills.ts",
       "src/hooks/index.ts",
-      "src/hooks/useRetryAction.ts",
       "src/integrations/supabase/types.extended.ts",
-      "src/pages/Index.tsx",
       "src/services/middlewarePipelineService.ts",
-      "src/services/skillsSimulationService.ts",
       "src/services/types/middlewarePipelineTypes.ts",
       "src/stores/index.ts",
       "src/types/hfTypes.ts"

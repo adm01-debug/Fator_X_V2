@@ -244,7 +244,7 @@ export default function GameDaysPage() {
                       {gd.runbook_section && <span>Runbook: {gd.runbook_section}</span>}
                     </div>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     {gd.status === "scheduled" && (
                       <Button size="sm" onClick={() => transition(gd.id, "running")}>
                         <Play className="h-4 w-4 mr-1" />

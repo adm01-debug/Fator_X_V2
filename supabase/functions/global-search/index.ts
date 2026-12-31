@@ -9,7 +9,6 @@
  * Se o LLM falhar ou estiver indisponível, retorna ranking lexical puro (graceful).
  */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { z } from '../_shared/mod.ts';
 
 import {
   checkRateLimit,
@@ -19,16 +18,18 @@ import {
   requireEnv,
   getCorsHeaders,
   fetchWithTimeout,
+  parseBody,
 } from '../_shared/mod.ts';
-import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL, aiModel } from '../_shared/ai-provider.ts';
+import {
+  AI_API_KEY_ENV,
+  AI_CHAT_COMPLETIONS_URL,
+  AI_CHAT_DEFAULTS,
+} from '../_shared/ai-provider.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { GlobalSearchContracts } from '../_shared/contracts.ts';
 // Re-rank semântico é opcional: se a IA não responder rápido, a busca volta só com o
 // ranking lexical em vez de prender a tela do usuário.
 const RERANK_TIMEOUT_MS = 8_000;
-const InputSchema = z.object({
-  query: z.string().max(500).default(''),
-  limit: z.number().int().min(1).max(20).default(8),
-  semantic: z.boolean().optional(),
-});
 
 interface SearchHit {
   type:
@@ -49,7 +50,7 @@ interface SearchHit {
   meta?: Record<string, unknown>;
 }
 
-Deno.serve(async (req) => {
+Deno.serve(handlerComTelemetria('global-search', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
@@ -58,20 +59,15 @@ Deno.serve(async (req) => {
   if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
 
   try {
-    const raw = await req.json().catch(() => null);
-    const parsed = InputSchema.safeParse(raw);
-    if (!parsed.success) {
-      return new Response(
-        JSON.stringify({ error: 'Payload inválido', details: parsed.error.flatten() }),
-        {
-          status: 400,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        },
-      );
-    }
-    const query = parsed.data.query.trim();
-    const limit = parsed.data.limit;
-    const semanticEnabled = parsed.data.semantic !== false;
+    // Antes: 400 `{ error: 'Payload inválido', details: <flatten() do zod> }`. Agora o
+    // contrato único: 422 com { error, code, message, fields[] }.
+    const { data: parsed, error: validationError } = await parseBody(req, GlobalSearchContracts, {
+      defaultVersion: 'v1',
+    });
+    if (validationError) return validationError;
+    const query = parsed!.query.trim();
+    const limit = parsed!.limit;
+    const semanticEnabled = parsed!.semantic !== false;
 
     if (query.length < 2) {
       return new Response(JSON.stringify({ results: [], total: 0, mode: 'empty' }), {
@@ -287,7 +283,7 @@ Deno.serve(async (req) => {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            model: aiModel('google/gemini-2.5-flash-lite'),
+            ...AI_CHAT_DEFAULTS,
             messages: [
               {
                 role: 'system',
@@ -383,4 +379,4 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-});
+}));

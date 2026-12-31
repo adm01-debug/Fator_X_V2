@@ -53,6 +53,7 @@ export interface ModelPricingRow {
   output_cost_per_1k: number;
 }
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { classificarErro, type DisponibilidadeObjeto } from '@/lib/postgrestAvailability';
 
 // ═══ Usage ═══
 
@@ -152,9 +153,12 @@ export async function listBudgets(
 ): Promise<{ data: BudgetRow[]; total: number }> {
   const { data, error, count } = await supabaseExternal
     .from('budgets')
-    .select('id, workspace_id, name, limit_usd, current_usd, alert_threshold, period, is_active, created_at', {
-      count: 'exact',
-    })
+    .select(
+      'id, workspace_id, name, limit_usd, current_usd, alert_threshold, period, is_active, created_at',
+      {
+        count: 'exact',
+      },
+    )
     .order('created_at', { ascending: false })
     .range(offset, offset + limit - 1);
   if (error) throw error;
@@ -235,4 +239,46 @@ export async function getModelPricing(
   if (error) throw error;
   const rows = (data as unknown as ModelPricingRow[]) ?? [];
   return { data: rows, total: count ?? rows.length };
+}
+
+export interface UsoDiarioLinha {
+  usage_date: string;
+  total_tokens: number;
+  total_cost_usd: number;
+}
+
+export interface UsoDiario {
+  /** Nome do objeto citado quando ele falta ou nega permissao. */
+  objeto: string;
+  disponibilidade: DisponibilidadeObjeto;
+  linhas: UsoDiarioLinha[];
+}
+
+/**
+ * Consumo agregado por dia, lido da funcao `get_workspace_daily_usage_v2`
+ * (ja agrega no banco por workspace e janela).
+ *
+ * A agregacao fica no banco de proposito: somar `usage_records` no cliente
+ * exigia trazer o historico inteiro e devolvia zero consumo quando a leitura
+ * estourava o teto.
+ */
+export async function getUsoDiario(workspaceId: string, dias = 30): Promise<UsoDiario> {
+  const objeto = 'get_workspace_daily_usage_v2';
+  const { data, error } = await supabaseExternal.rpc(objeto, {
+    p_workspace_id: workspaceId,
+    p_days: dias,
+  });
+
+  if (error) {
+    const disponibilidade = classificarErro(error);
+    if (disponibilidade === 'ok' || disponibilidade === null) throw error;
+    return { objeto, disponibilidade, linhas: [] };
+  }
+
+  const linhas = ((data ?? []) as UsoDiarioLinha[]).map((l) => ({
+    usage_date: String(l.usage_date),
+    total_tokens: Number(l.total_tokens ?? 0),
+    total_cost_usd: Number(l.total_cost_usd ?? 0),
+  }));
+  return { objeto, disponibilidade: 'ok', linhas };
 }

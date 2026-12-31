@@ -33,6 +33,7 @@ import {
   z,
 } from '../_shared/mod.ts';
 import { CANONICAL_DIM, hasExactDimension, hashEmbed, HF_MODEL_MAP } from './embedder.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // ═══ Input Schema ═══
 // CANONICAL_DIM, HF_MODEL_MAP, hasExactDimension e hashEmbed vivem em
@@ -144,7 +145,7 @@ async function embedWithOpenRouter(
 }
 
 // ═══ Server ═══
-serve(async (req) => {
+serve(handlerComTelemetria('rag-embed-v2', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
@@ -322,4 +323,4 @@ serve(async (req) => {
     const message = err instanceof Error ? err.message : 'Unknown error';
     return errorResponse(req, message, 500);
   }
-});
+}));

@@ -25,7 +25,6 @@
  *  - 429 e 402 propagam o status original para que a fila distinga "espere"
  *    (re-tentável) de "acabaram os créditos" (fatal para o lote).
  */
-import { z } from '../_shared/mod.ts';
 import {
   checkRateLimit,
   createRateLimitResponse,
@@ -34,14 +33,18 @@ import {
   getCorsHeaders,
   getRateLimitIdentifier,
   requireEnv,
+  parseBody,
 } from '../_shared/mod.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import {
   AI_API_KEY_ENV,
   AI_CHAT_COMPLETIONS_URL,
+  AI_CHAT_DEFAULTS,
   aiModel,
   registrarConsumoLlm,
 } from '../_shared/ai-provider.ts';
+import { SkillDescribeLlmContracts } from '../_shared/contracts.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 /**
  * Mesmo teto do `skill-classify-llm` e pela mesma razão: este endpoint existe
@@ -62,18 +65,6 @@ const MAX_README = 4000;
 /** Espelha os limites do CHECK da RPC `apply_skill_description`. */
 export const MIN_DESCRIPTION = 40;
 export const MAX_DESCRIPTION = 600;
-
-const InputSchema = z.object({
-  skill_id: z.string().min(1).max(100),
-  name: z.string().min(1).max(MAX_NAME),
-  slug: z.string().max(MAX_NAME).optional().default(''),
-  category: z.string().max(60).optional().default(''),
-  department: z.string().max(40).nullable().optional(),
-  tags: z.array(z.string().max(MAX_TAG)).max(MAX_TAGS).optional().default([]),
-  source_repo: z.string().max(MAX_REPO).optional().default(''),
-  /** Trecho do README/manifesto capturado no harvest, se houver. */
-  readme_excerpt: z.string().max(MAX_README).optional().default(''),
-});
 
 /**
  * Achata o texto para uma linha sem marcação.
@@ -234,7 +225,7 @@ function json(body: unknown, status: number, cors: Record<string, string>, extra
   });
 }
 
-Deno.serve(async (req) => {
+Deno.serve(handlerComTelemetria('skill-describe-llm', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
   if (req.method !== 'POST') return json({ error: 'Método não permitido' }, 405, corsHeaders);
@@ -264,17 +255,20 @@ Deno.serve(async (req) => {
     const rate = checkRateLimit(getRateLimitIdentifier(req, userId), DESCRIBE_RATE_LIMIT);
     if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
 
-    const parsed = InputSchema.safeParse(await req.json().catch(() => null));
-    if (!parsed.success) {
-      return json({ error: 'Payload inválido', details: parsed.error.flatten() }, 400, corsHeaders);
-    }
-    const skill = parsed.data;
+    // Antes: 400 `{ error: 'Payload inválido', details: <flatten do zod> }`, e o
+    // mesmo 400 quando o corpo nem era JSON. Agora e o 422 canonico com `fields[]`.
+    const { data: skill, error: validationError } = await parseBody(
+      req,
+      SkillDescribeLlmContracts,
+      { defaultVersion: 'v1' },
+    );
+    if (validationError) return validationError;
 
-    const nome = sanitize(skill.name, MAX_NAME);
-    const slug = sanitize(skill.slug ?? '', MAX_NAME);
-    const repo = sanitize(skill.source_repo ?? '', MAX_REPO);
-    const readme = sanitize(skill.readme_excerpt ?? '', MAX_README);
-    const tags = (skill.tags ?? [])
+    const nome = sanitize(skill!.name, MAX_NAME);
+    const slug = sanitize(skill!.slug ?? '', MAX_NAME);
+    const repo = sanitize(skill!.source_repo ?? '', MAX_REPO);
+    const readme = sanitize(skill!.readme_excerpt ?? '', MAX_README);
+    const tags = (skill!.tags ?? [])
       .map((t) => sanitize(t, MAX_TAG))
       .filter((t) => t.length > 0)
       .slice(0, MAX_TAGS);
@@ -282,7 +276,7 @@ Deno.serve(async (req) => {
     const vazio = (motivo: string) =>
       json(
         {
-          skill_id: skill.skill_id,
+          skill_id: skill!.skill_id,
           description: '',
           confidence: 0,
           model: aiModel(MODEL),
@@ -303,8 +297,8 @@ Deno.serve(async (req) => {
       '<skill>',
       `nome: ${nome}`,
       `slug: ${slug || '(nenhum)'}`,
-      `categoria: ${sanitize(skill.category ?? '', 60) || '(nenhuma)'}`,
-      `departamento: ${sanitize(skill.department ?? '', 40) || '(nenhum)'}`,
+      `categoria: ${sanitize(skill!.category ?? '', 60) || '(nenhuma)'}`,
+      `departamento: ${sanitize(skill!.department ?? '', 40) || '(nenhum)'}`,
       `tags: ${tags.length > 0 ? tags.join(', ') : '(nenhuma)'}`,
       `repositorio: ${repo || '(nenhum)'}`,
       `material: ${readme || '(nenhum)'}`,
@@ -333,7 +327,7 @@ Deno.serve(async (req) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: aiModel(MODEL),
+        ...AI_CHAT_DEFAULTS,
         temperature: 0.2,
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
@@ -413,7 +407,7 @@ Deno.serve(async (req) => {
 
     return json(
       {
-        skill_id: skill.skill_id,
+        skill_id: skill!.skill_id,
         description: texto,
         confidence: Number(conf.toFixed(3)),
         model: aiModel(MODEL),
@@ -431,4 +425,4 @@ Deno.serve(async (req) => {
       corsHeaders,
     );
   }
-});
+}));

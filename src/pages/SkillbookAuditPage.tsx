@@ -597,7 +597,7 @@ export default function SkillbookAuditPage() {
                   description="Instale ou aprenda skills para começar a correlacionar com execuções."
                 />
               ) : (
-                <div className="grid gap-3 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   {(impactQuery.data ?? []).map((row) => (
                     <div key={row.agent_id} className="nexus-card space-y-3">
                       <div className="flex items-center justify-between">

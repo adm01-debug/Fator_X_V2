@@ -46,6 +46,7 @@ export function StreamingChat({
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<Array<{ role: string; content: string }>>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const jaRolou = useRef(false);
   const {
     text,
     tokens,
@@ -60,7 +61,13 @@ export function StreamingChat({
   } = useStreamingResponse();
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    // So depois da primeira interacao: ao montar, rolar aqui puxava a pagina inteira
+    // para o fim da conversa e a tela abria sem titulo.
+    if (!jaRolou.current) {
+      jaRolou.current = true;
+      return;
+    }
+    messagesEndRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [text, messages]);
 
   async function sendMessage(texto: string) {

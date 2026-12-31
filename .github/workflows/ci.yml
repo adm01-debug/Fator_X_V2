@@ -89,9 +89,15 @@ jobs:
           node-version: '22'
       - name: Run db drift check (banco × repo)
         # Valida 3 invariantes: migrations repo=banco, RLS 100%, zero
-        # escrita anon. Opt-in via DB_MCP_URL (sem secret → warning+skip).
+        # Vai por psql em SUPABASE_DB_URL (pooler IPv4, mesmo das
+        # migrations); DB_MCP_URL e so reserva. Sem os dois ? skip.
         env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
           DB_MCP_URL: ${{ secrets.DB_MCP_URL }}
+          # O secret SUPABASE_DB_URL desta stack guarda so a senha; com o ref o
+          # script monta a URL do pooler IPv4. Sem ele, valor que nao e URL falha.
+          SUPABASE_PROJECT_REF: qdlnzopxrlsoljcrcmzv
+          SUPABASE_DB_REGION: us-west-2
         run: node scripts/db-drift-check.mjs
 
   lint-and-typecheck:
@@ -303,12 +309,29 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - name: Run edge function contract tests
+      # Suite OFFLINE: 1192 casos de contrato que NAO dependem de segredo nenhum
+      # (o arquivo define o proprio SUPABASE_URL). Antes ela so rodava dentro de
+      # edge-contract_test.ts, atras do `if [ -z "$VITE_SUPABASE_URL" ]` abaixo,
+      # entao um segredo que nao resolvesse pulava as 1192 em silencio, com a
+      # etapa marcada como verde. Medido sem os tres env: 1192 passed / 0 failed.
+      - name: Testes de contrato das edges (offline, sem segredo)
         run: |
-          if [ -z "${VITE_SUPABASE_URL}" ]; then
-            echo "::warning::VITE_SUPABASE_URL secret not configured — edge contract tests skipped. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY to enable live contract tests."
-            exit 0
-          fi
+          deno test --allow-net --allow-env --allow-read --no-check \
+            supabase/functions/_shared/contract-schemas_test.ts
+
+      # Suite VIVA: bate nas edges publicadas por HTTP.
+      #
+      # Em 30/12/2026 ela gerava ~2.300 chamadas/dia com 401 nas edges: o caso
+      # `400 <= status < 500` lia o 401 de autenticacao como "payload invalido
+      # rejeitado". Medido no runner (run 52760889400): o preflight responde
+      # 200/204 SEM chave, e as edges autenticam antes do Zod, entao a chave anon
+      # (sem usuario) so faz sentido para o preflight. Os casos de payload
+      # dependem de EDGE_CONTRACT_USER_JWT e, sem ele, nao sao registrados - nao
+      # geram mais chamada nenhuma. Sem `|| true`: preflight quebrado reprova.
+      - name: Testes de contrato das edges (vivos - preflight e payload com usuario)
+        env:
+          EDGE_CONTRACT_USER_JWT: ${{ secrets.EDGE_CONTRACT_USER_JWT }}
+        run: |
           deno test --allow-net --allow-env --allow-read --no-check \
             supabase/functions/_shared/edge-contract_test.ts
 

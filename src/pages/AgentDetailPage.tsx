@@ -59,9 +59,11 @@ import {
   AlertDialogCancel,
 } from '@/components/ui/alert-dialog';
 import { toast } from 'sonner';
+import { useAvisoNotificacao } from '@/hooks/useAvisoNotificacao';
 import type { DbRow } from '@/types/dbRow';
 
 export default function AgentDetailPage() {
+  const aviso = useAvisoNotificacao();
   const { id } = useParams();
   const navigate = useNavigate();
 
@@ -110,11 +112,15 @@ export default function AgentDetailPage() {
         );
         setSimSummary(summary);
         setSimRunning(false);
-        toast.success(`Simulação concluída: ${summary.passed}/${summary.total} aprovadas`);
+        aviso(
+          'agent.status',
+          'success',
+          `Simulação concluída: ${summary.passed}/${summary.total} aprovadas`,
+        );
       }, delay);
     } catch (e) {
       setSimRunning(false);
-      toast.error(e instanceof Error ? e.message : 'Erro ao simular');
+      aviso('agent.error', 'error', e instanceof Error ? e.message : 'Erro ao simular');
     }
   };
 

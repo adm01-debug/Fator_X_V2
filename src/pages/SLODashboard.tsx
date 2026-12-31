@@ -4,8 +4,9 @@
  * Real-time view of Service Level Objectives.
  * Sprint 27 — Continuous Hardening.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
+import { SloHourlySeriesPanel } from '@/components/slo/SloHourlySeriesPanel';
 import {
   Activity,
   AlertTriangle,
@@ -49,6 +50,13 @@ import { exportDrilldownPdf, type DrilldownSection } from '@/lib/slo/exportDrill
 import { useDrilldownAuditLog } from '@/lib/slo/useDrilldownAuditLog';
 import { DrilldownAuditPanel } from '@/components/slo/DrilldownAuditPanel';
 import { toast } from 'sonner';
+
+const SloEdgeFunctionsPanel = lazy(() =>
+  import('@/components/slo/SloEdgeFunctionsPanel').then((m) => ({
+    default: m.SloEdgeFunctionsPanel,
+  })),
+);
+const SloToolFailuresPanel = lazy(() => import('@/components/slo/SloToolFailuresPanel'));
 
 /** Auto-refresh interval options (ms). 0 = disabled. */
 const AUTO_REFRESH_OPTIONS: Array<{ value: number; label: string }> = [
@@ -779,6 +787,11 @@ export default function SLODashboard() {
           <p className="text-muted-foreground mt-1">
             Service Level Objectives — saúde do sistema em tempo real
           </p>
+          <SloHourlySeriesPanel />
+          <Suspense fallback={null}>
+            <SloEdgeFunctionsPanel />
+            <SloToolFailuresPanel windowHours={windowHours} />
+          </Suspense>
           {/* Scope chip — surfaces the active drill-down so a shared link's
               recipient instantly sees the view is filtered to one agent. */}
           {selectedAgentId &&
@@ -1034,7 +1047,7 @@ export default function SLODashboard() {
       )}
 
       {loading ? (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
             <Skeleton key={i} className="h-32" />
           ))}
@@ -1061,7 +1074,7 @@ export default function SLODashboard() {
       ) : (
         summary && (
           <>
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
               <MetricCard
                 title="Taxa de Sucesso"
                 value={`${summary.success_rate.toFixed(2)}%`}
@@ -1639,7 +1652,7 @@ export default function SLODashboard() {
 
                         if (!compareToolModes || !sectionsCompare) {
                           return (
-                            <div className="grid gap-4 md:grid-cols-3">
+                            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                               {sections.map((section) => (
                                 <div key={section.title} className="space-y-2">
                                   <div className="flex items-center justify-between">
@@ -1693,7 +1706,7 @@ export default function SLODashboard() {
                                       {section.kpi}
                                     </Badge>
                                   </div>
-                                  <div className="grid gap-3 md:grid-cols-2">
+                                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                                     <div className="space-y-1.5 rounded-md border border-primary/20 bg-primary/[0.03] p-2">
                                       <p className="text-meta font-semibold uppercase tracking-wide text-primary/80">
                                         {leftLabel}
@@ -1768,7 +1781,7 @@ export default function SLODashboard() {
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-4">
-                    <div className="grid gap-3 md:grid-cols-4">
+                    <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
                       <div className="rounded-lg border border-border/40 p-3">
                         <p className="text-meta uppercase text-muted-foreground tracking-wide">
                           Traces analisados
@@ -2193,7 +2206,7 @@ export default function SLODashboard() {
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
                       {rows.map((row) => (
                         <div
                           key={row.label}
@@ -2230,7 +2243,7 @@ export default function SLODashboard() {
               );
             })()}
 
-            <div className="grid gap-4 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
               <Card className="lg:col-span-2">
                 <CardHeader>
                   <div className="flex items-start justify-between gap-3 flex-wrap">

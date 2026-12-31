@@ -8,6 +8,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { withTrace } from '@/lib/tracing';
 import type { Json } from '@/integrations/supabase/types';
+import { getWorkspaceId } from '@/lib/agentService';
 
 export interface WorkflowNode {
   id: string;
@@ -135,9 +136,7 @@ export async function listWorkflowSummaries(
         status: (r.status as string | null) ?? null,
         created_at: (r.created_at as string | null) ?? null,
         step_count: agregado?.[0]?.count ?? 0,
-        ...(incluirConfig
-          ? { config: (r.config as WorkflowSummary["config"]) ?? null }
-          : {}),
+        ...(incluirConfig ? { config: (r.config as WorkflowSummary['config']) ?? null } : {}),
       };
     }),
     total: count ?? (data ?? []).length,
@@ -169,6 +168,26 @@ export async function saveWorkflow(
   } = await supabase.auth.getUser();
   if (!user) throw new Error('Not authenticated');
 
+  // `workspace_id` e o inquilino do workflow e o motor de execucao o usa para
+  // resolver as credenciais de CRM/MCP. Na criacao ele e obrigatorio; num
+  // UPDATE nunca reescrevemos o inquilino de um workflow existente.
+  let workspaceId: string | undefined;
+  if (workflow.id) {
+    const { data: atual } = await supabaseExternal
+      .from('workflows')
+      .select('workspace_id')
+      .eq('id', workflow.id)
+      .maybeSingle();
+    workspaceId = (atual?.workspace_id as string | undefined) ?? undefined;
+  }
+  if (!workspaceId) {
+    try {
+      workspaceId = await getWorkspaceId();
+    } catch {
+      workspaceId = undefined;
+    }
+  }
+
   const row = {
     name: workflow.name,
     description: workflow.description || '',
@@ -177,6 +196,7 @@ export async function saveWorkflow(
       edges: workflow.edges || [],
     } as unknown as Json,
     status: workflow.status || 'draft',
+    ...(workspaceId ? { workspace_id: workspaceId } : {}),
     ...(workflow.id ? { id: workflow.id } : {}),
   };
 
@@ -313,7 +333,7 @@ export async function executeWorkflow(
   workflowId: string,
   workflowName: string,
   steps: string[],
-): Promise<{ stepsExecuted: number; cost: number }> {
+): Promise<{ stepsExecuted: number; cost: number; viaFallback: boolean; motivoFallback?: string }> {
   // Wrap the entire execution in a trace so each engine call and each
   // step becomes a span. The tree shows up automatically in
   // MonitoringPage > Traces > SpanTreeView via parent_span_id chains.
@@ -343,8 +363,21 @@ export async function executeWorkflow(
           }
           throw new Error(`workflow-engine status ${data?.status ?? 'unknown'}`);
         });
-        return engineResult;
-      } catch {
+        return { ...engineResult, viaFallback: false };
+      } catch (erroDoMotor) {
+        // O fallback existe para o motor fora do ar, mas era indistinguível de
+        // sucesso: o `catch` era vazio, sem log, e quem chama recebia só
+        // `stepsExecuted` — a tela mostrava "Workflow executado" para uma
+        // execução que, na verdade, foi um LLM improvisando etapa por etapa, com
+        // custo real por nó. Agora a falha é registrada e volta rotulada.
+        const motivoFallback =
+          erroDoMotor instanceof Error ? erroDoMotor.message : String(erroDoMotor);
+        logger.warn('workflow-engine-v2 indisponível; executando em modo degradado', {
+          workflowId,
+          workflowName,
+          steps: steps.length,
+          motivo: motivoFallback,
+        });
         const pipelineContext = steps.map((s, i) => `${i + 1}. ${s}`).join('\n');
         let previousOutput = '';
         let totalCost = 0;
@@ -396,7 +429,7 @@ export async function executeWorkflow(
             executed += 1;
           });
         }
-        return { stepsExecuted: executed, cost: totalCost };
+        return { stepsExecuted: executed, cost: totalCost, viaFallback: true, motivoFallback };
       }
     },
     { workflowId },

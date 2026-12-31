@@ -42,7 +42,7 @@ export function CanvasesPanel({ notebookId, workspaceId, activeCanvasId, onSelec
   return (
     <div className="border-r border-border/50 h-full flex flex-col bg-secondary/10">
       <div className="p-2 border-b border-border/50 flex items-center gap-2">
-        <LayoutDashboard className="h-3.5 w-3.5 text-nexus-primary" />
+        <LayoutDashboard className="h-3.5 w-3.5 text-primary" />
         <span className="text-meta font-semibold">Canvases</span>
         <Button
           size="icon"

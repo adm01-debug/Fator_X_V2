@@ -28,6 +28,7 @@ import {
 } from '../_shared/mod.ts';
 import { WhatsAppWebhookContracts } from '../_shared/contracts.ts';
 import { verifyHmac } from '../_shared/webhookSignature.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // Replay protection window: reject signed events with a provider timestamp
 // older than 5 minutes (mitigates captured-body replay attacks).
@@ -62,7 +63,7 @@ function extractProviderTimestampMs(
   return null;
 }
 
-/** Check whether we already persisted this (provider, message_id) pair. */
+/** Check whether a signed event already persisted this (provider, message_id) pair. */
 async function isReplay(
   client: SupabaseClient,
   provider: Provider,
@@ -74,6 +75,7 @@ async function isReplay(
     .select('id')
     .eq('provider', provider)
     .eq('message_id', messageId)
+    .eq('signature_valid', true)
     .limit(1)
     .maybeSingle();
   return !!data;
@@ -406,7 +408,8 @@ async function writeAudit(client: SupabaseClient, row: AuditRow): Promise<void> 
 }
 
 // ─── Main handler ───
-serve(async (req) => {
+serve(
+  handlerComTelemetria('whatsapp-webhook', async (req) => {
   if (req.method === 'OPTIONS') {
     return handleCorsPreflight(req);
   }
@@ -488,9 +491,18 @@ serve(async (req) => {
   };
 
   if (!signatureValid) {
-    audit.routing_status = 'invalid_signature';
-    audit.routing_error = 'HMAC validation failed';
-    await writeAudit(client, audit);
+      // Corpo não autenticado não é persistido: fica só o registro da recusa.
+      await writeAudit(client, {
+        ...audit,
+        event_type: 'unknown',
+        message_id: null,
+        from_phone: null,
+        to_phone: null,
+        body_preview: null,
+        raw_payload: {},
+        routing_status: 'invalid_signature',
+        routing_error: 'HMAC validation failed',
+      });
     return jsonResponse(req, { error: 'Invalid signature', trace_id: traceId }, 401);
   }
 
@@ -557,7 +569,11 @@ serve(async (req) => {
     audit.routing_error = `No agent_routing_config for event ${event.event_type}`;
     await writeAudit(client, audit);
     return new Response(
-      JSON.stringify({ ok: true, message: `No agent for ${event.event_type}`, trace_id: traceId }),
+        JSON.stringify({
+          ok: true,
+          message: `No agent for ${event.event_type}`,
+          trace_id: traceId,
+        }),
       {
         headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
       },
@@ -578,7 +594,8 @@ serve(async (req) => {
   // aqui ele e replicado para os providers que postam direto neste webhook.
   // ---------------------------------------------------------------------
   const deliverText = event.body_full ?? event.body_preview ?? '';
-  const isInboundText = event.event_type.startsWith('message.') && !event.event_type.includes('status');
+    const isInboundText =
+      event.event_type.startsWith('message.') && !event.event_type.includes('status');
 
   if (isInboundText && deliverText && event.from_phone) {
     const { data: instance } = await client
@@ -611,7 +628,10 @@ serve(async (req) => {
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
     const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-    const authHeader = { Authorization: `Bearer ${serviceKey}`, 'Content-Type': 'application/json' };
+      const authHeader = {
+        Authorization: `Bearer ${serviceKey}`,
+        'Content-Type': 'application/json',
+      };
 
     let replyText = '';
     try {
@@ -765,4 +785,5 @@ serve(async (req) => {
       headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
     },
   );
-});
+  }),
+);

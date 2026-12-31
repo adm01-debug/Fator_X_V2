@@ -216,7 +216,7 @@ export default function PartitioningDocsPage() {
             {TRIGGERS.map((t) => (
               <div key={t.metric} className="rounded-lg border border-border bg-card p-4 hover-lift">
                 <div className="flex items-center gap-2">
-                  <AlertTriangle className="h-4 w-4 text-nexus-warning" />
+                  <AlertTriangle className="h-4 w-4 text-warning" />
                   <h3 className="text-title-sm font-heading">{t.metric}</h3>
                 </div>
                 <p className="text-body-sm mt-1"><span className="font-medium text-foreground">Limiar:</span> <span className="text-numeric">{t.threshold}</span></p>
@@ -259,7 +259,7 @@ export default function PartitioningDocsPage() {
       </Card>
 
       {/* Regra de ouro FK/CASCADE */}
-      <Alert className="border-nexus-warning/40">
+      <Alert className="border-warning/40">
         <ShieldCheck className="h-4 w-4" />
         <AlertTitle className="font-heading">Regra de ouro — FKs e ON DELETE CASCADE</AlertTitle>
         <AlertDescription className="space-y-2 text-body-sm">

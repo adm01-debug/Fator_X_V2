@@ -41,11 +41,11 @@ export function StudioPanel({ noteId, notebookId }: Props) {
         {notebookId && (
           <div className="flex-1 overflow-auto">
             <div className="px-3 py-2 border-b border-border/50 flex items-center gap-1 text-meta font-semibold">
-              <Hash className="h-3 w-3 text-nexus-primary" /> Tags do notebook
+              <Hash className="h-3 w-3 text-primary" /> Tags do notebook
             </div>
             <TagsGlobalPanel collectionId={notebookId} />
             <div className="px-3 py-2 border-y border-border/50 flex items-center gap-1 text-meta font-semibold">
-              <Mic className="h-3 w-3 text-nexus-primary" /> Podcast
+              <Mic className="h-3 w-3 text-primary" /> Podcast
             </div>
             <PodcastPanel notebookId={notebookId} />
           </div>

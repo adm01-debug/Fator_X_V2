@@ -284,7 +284,7 @@ export default function KnowledgeDecayPage() {
                             {item.content_preview}
                           </p>
                         )}
-                        <div className="flex items-center gap-3 text-meta text-muted-foreground">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-meta text-muted-foreground">
                           <span>{item.age_days} dias</span>
                           {item.importance !== null && (
                             <span>Relevância: {item.importance.toFixed(2)}</span>

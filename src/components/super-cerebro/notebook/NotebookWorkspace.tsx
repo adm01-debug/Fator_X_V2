@@ -140,7 +140,7 @@ export function NotebookWorkspace() {
   return (
     <div className="flex flex-col h-[calc(100dvh-16rem)] border rounded-lg overflow-hidden">
       <div className="flex items-center gap-3 p-2 border-b border-border/50 bg-secondary/30">
-        <NotebookPen className="h-4 w-4 text-nexus-primary" />
+        <NotebookPen className="h-4 w-4 text-primary" />
         <span className="text-meta font-semibold">Workspace</span>
         <div className="ml-auto"><NotebookSelector allowAll={false} /></div>
       </div>

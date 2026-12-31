@@ -77,16 +77,16 @@ const STATUSES: RiskStatus[] = ['identified', 'assessed', 'treated', 'monitored'
 const statusColor: Record<RiskStatus, string> = {
   identified: 'bg-nexus-muted/40 text-foreground',
   assessed: 'bg-nexus-info/20 text-nexus-info',
-  treated: 'bg-nexus-warning/20 text-nexus-warning',
-  monitored: 'bg-nexus-primary/20 text-nexus-primary',
-  closed: 'bg-nexus-success/20 text-nexus-success',
+  treated: 'bg-warning/20 text-warning',
+  monitored: 'bg-primary/20 text-primary',
+  closed: 'bg-success/20 text-success',
 };
 
 function scoreColor(score: number): string {
-  if (score >= 20) return 'bg-nexus-danger/80 text-white';
-  if (score >= 12) return 'bg-nexus-danger/50 text-white';
-  if (score >= 6) return 'bg-nexus-warning/60 text-foreground';
-  return 'bg-nexus-success/40 text-foreground';
+  if (score >= 20) return 'bg-destructive/80 text-white';
+  if (score >= 12) return 'bg-destructive/50 text-white';
+  if (score >= 6) return 'bg-warning/60 text-foreground';
+  return 'bg-success/40 text-foreground';
 }
 
 export default function RiskRegisterPage() {
@@ -400,9 +400,9 @@ interface StatCardProps {
 function StatCard({ icon: Icon, label, value, tone }: StatCardProps) {
   const toneClass = {
     muted: 'text-muted-foreground',
-    warning: 'text-nexus-warning',
-    danger: 'text-nexus-danger',
-    success: 'text-nexus-success',
+    warning: 'text-warning',
+    danger: 'text-destructive',
+    success: 'text-success',
   }[tone];
   return (
     <Card>
@@ -541,7 +541,7 @@ function NewRiskDialog({ onSubmit, isPending }: NewRiskDialogProps) {
           />
         </div>
         <div className="rounded-md bg-muted p-3 flex items-center gap-3">
-          <CheckCircle2 className="h-4 w-4 text-nexus-primary" />
+          <CheckCircle2 className="h-4 w-4 text-primary" />
           <span className="text-body-sm">
             Score inerente:{' '}
             <strong className={cn('px-2 py-0.5 rounded', scoreColor(likelihood * impact))}>

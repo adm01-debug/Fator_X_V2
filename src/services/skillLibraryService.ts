@@ -42,7 +42,7 @@ export interface SkillLibraryOverview {
 }
 
 /** Limiar abaixo do qual a classificação automática pede revisão humana. */
-export const REVIEW_CONFIDENCE_THRESHOLD = 0.5;
+const REVIEW_CONFIDENCE_THRESHOLD =0.5;
 
 /** Conta linhas de `skill_registry` aplicando um recorte, sem trazer payload. */
 async function countSkills(
