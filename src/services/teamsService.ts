@@ -84,19 +84,21 @@ export interface MembroDoisFatores {
 export async function listTwoFactorStatus(
   workspaceId: string,
 ): Promise<Map<string, MembroDoisFatores>> {
-  const { data, error } = await supabase.rpc('get_workspace_2fa_status', {
+  // A migration desta PR ainda nao esta em producao, entao os tipos gerados nao
+  // trazem a funcao. O cast segue o padrao do repositorio (as never).
+  const { data, error } = await supabase.rpc('get_workspace_2fa_status' as never, {
     _workspace_id: workspaceId,
-  });
+  } as never);
   if (error) return new Map();
   const linhas = (Array.isArray(data) ? data : []) as MembroDoisFatores[];
   return new Map(linhas.map((linha) => [linha.user_id, linha]));
 }
 
 export async function resetMemberTwoFactor(workspaceId: string, userId: string): Promise<void> {
-  const { error } = await supabase.rpc('reset_user_2fa', {
+  const { error } = await supabase.rpc('reset_user_2fa' as never, {
     _workspace_id: workspaceId,
     _user_id: userId,
-  });
+  } as never);
   if (error) throw error;
 }
 
