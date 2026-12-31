@@ -7,6 +7,7 @@ import { parseBody, z } from '../_shared/validation.ts';
 import {
   checkRateLimit,
   createRateLimitResponse,
+  errorResponse,
   getRateLimitIdentifier,
   RATE_LIMITS,
   requireEnv,
@@ -396,7 +397,11 @@ Deno.serve(
 
     try {
       const auth = req.headers.get('Authorization');
-      if (!auth) throw new Error('Unauthorized');
+      // Identidade ausente ou token recusado e erro do CHAMADOR (401), nunca 500: o catch
+      // abaixo transformava os dois `throw` num "Internal server error", e o painel de
+      // saude (synthetic-runner) contava o executor como fora do ar. As demais edges ja
+      // respondem 401 nestes casos (authenticateRequest/errorResponse).
+      if (!auth) return errorResponse(req, 'Missing Authorization header', 401);
 
       const supa = createClient(
         requireEnv('SUPABASE_URL'),
@@ -409,7 +414,7 @@ Deno.serve(
       const {
         data: { user },
       } = await userClient.auth.getUser();
-      if (!user) throw new Error('Unauthorized');
+      if (!user) return errorResponse(req, 'Invalid or expired token', 401);
 
       const parsed = await parseBody(req, WorkflowRunSchema);
       if (parsed.error) return parsed.error;
