@@ -177,7 +177,12 @@ DECLARE
   r record;
 BEGIN
   FOR r IN SELECT * FROM volta_objetos WHERE tipo = 'view' LOOP
-    EXECUTE r.ddl;
+    -- A visao so volta se as colunas que ela le ainda existirem.
+    BEGIN
+      EXECUTE r.ddl;
+    EXCEPTION WHEN OTHERS THEN
+      RAISE WARNING 'naoVolta % => %', r.nome, SQLERRM;
+    END;
   END LOOP;
   FOR r IN SELECT * FROM volta_objetos WHERE tipo = 'policy' LOOP
     -- Refeita sem as colunas: se a expressao as citava, a policy fica so com o que
