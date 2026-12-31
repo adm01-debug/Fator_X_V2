@@ -35,6 +35,8 @@ import {
   type Avisador,
   type ErroDeProvedor,
 } from './falhasDeProvedor.ts';
+import { CHAVES_DA_PORTA, testarChavesDeProvedor } from './chavesDeProvedor.ts';
+import { identifyCaller } from '../_shared/callerIdentity.ts';
 
 let clienteDaCarteira: BancoDaCarteira | null = null;
 /** Cliente de serviço: a carteira não responde à sessão da pessoa. */
@@ -930,6 +932,40 @@ serveComTelemetria('llm-gateway', async (req) => {
     'external'
   ).slice(0, 64);
   let workspaceId: string | undefined;
+  // Etapa 447: o cron diario das chaves de provedor chega por `x-cron-secret` (nenhum
+  // usuario no cabecalho). O token e conferido contra `internal.cron_tokens` pelo
+  // `identifyCaller`, o mesmo caminho do synthetic-runner; quem nao e cron nem usuario
+  // autenticado segue para a checagem de sempre e recebe 401.
+  {
+    const cronSecreto = req.headers.get('x-cron-secret');
+    if (cronSecreto) {
+      const admin = createClient(
+        Deno.env.get('SUPABASE_URL')!,
+        Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+        { auth: { persistSession: false } },
+      );
+      const quem = await identifyCaller(req, admin, {
+        jobName: 'llm-gateway-chaves',
+        requireWorkspace: false,
+      });
+      if (quem.kind === 'denied') return quem.error;
+      if (quem.kind === 'cron') {
+        const vereditos = await testarChavesDeProvedor(
+          {
+            lerEnv: (nome) => Deno.env.get(nome),
+            pedir: async (url, cabecalhos) => {
+              const r = await fetch(url, { headers: cabecalhos });
+              return { status: r.status, corpo: await r.text() };
+            },
+          },
+          avisadorDeProvedor.avisarGestor,
+        );
+        return new Response(JSON.stringify({ ok: true, chaves: vereditos }), {
+          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        });
+      }
+    }
+  }
   try {
     const authHeader = req.headers.get('Authorization');
     if (!authHeader) return errorResponse(req, 'Missing authorization', 401);
