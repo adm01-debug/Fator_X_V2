@@ -48,6 +48,7 @@ export default function AgentOrchestrationPage() {
       .catch((erro) => {
         // GUARD: a falha anterior não pode travar a fila, mas também não some —
         // quem chamou `gravarGrafo` recebe o erro na promise desta chamada.
+        // eslint-disable-next-line no-console -- GUARD: a falha anterior precisa ficar visivel no log
         console.warn('gravação anterior do grafo falhou:', erro);
       })
       .then(() => agentGraphService.updateGraph(id, patch));
