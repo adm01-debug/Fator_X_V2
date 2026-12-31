@@ -1,5 +1,8 @@
 # Auditoria de Estado — Lote `src/pages/` (141 arquivos)
 
+> **Retrato histórico de 16/08/2026.** Os achados não foram reconferidos um a um depois disso; confirme no código e em
+> produção antes de agir. Estado atual: `ESTADO-ATUAL.md`.
+
 > **Método:** medição direta no código. Nada de README/CLAUDE.md/docs.
 > Rotas extraídas de `src/App.tsx` (linhas 28–167 = imports lazy; 238–1527 = `<Route>`).
 > Cada linha cita `arquivo:linha` verificado. Serviços/hooks/edge functions foram

@@ -107,8 +107,12 @@ export default function CreditosIAAdminPage() {
 
   const salvar = useMutation({
     mutationFn: (payload: Record<string, unknown>) => creditosIAService.salvarRegra(payload),
-    onSuccess: () => {
-      toast.success('Regra salva');
+    onSuccess: (r) => {
+      toast.success(
+        r.sua_cota_mantida
+          ? 'Regra salva. A sua cota não mudou: outra pessoa precisa defini-la.'
+          : 'Regra salva',
+      );
       setMotivo('');
       qc.invalidateQueries({ queryKey: ['creditos-ia-painel'] });
       qc.invalidateQueries({ queryKey: ['creditos-ia-meus'] });
@@ -130,7 +134,7 @@ export default function CreditosIAAdminPage() {
   const excecoes = useMemo(() => regra?.excecoes ?? {}, [regra]);
   const pedidosPendentes = (data?.pedidos ?? []).filter((p) => p.situacao === 'pendente');
   const pedidosDecididos = (data?.pedidos ?? []).filter(
-    (p) => p.situacao === 'aprovado' || p.situacao === 'negado',
+    (p) => p.situacao === 'aprovado' || p.situacao === 'recusado',
   );
   const indisponivel = error instanceof Error && error.message === CARTEIRA_AUSENTE;
 
@@ -571,7 +575,7 @@ export default function CreditosIAAdminPage() {
                       </span>
                       <div className="flex items-center gap-2">
                         <Badge variant={p.situacao === 'aprovado' ? 'secondary' : 'destructive'}>
-                          {p.situacao === 'aprovado' ? 'aprovado' : 'negado'}
+                          {p.situacao === 'aprovado' ? 'aprovado' : 'recusado'}
                         </Badge>
                         <span className="text-meta text-muted-foreground">
                           {fmtData(p.decidido_em)}

@@ -67,7 +67,7 @@ expor documentação de design ou simulador de teste ao cliente final é ruído 
 ## Comandos
 
 ```bash
-npm ci                                  # CI usa Node 20; npm, não bun
+npm ci                                  # CI usa Node 22 (ci.yml); npm, não bun
 npm run dev                             # Vite
 npx tsc --noEmit                        # typecheck
 npx eslint <arquivos>                   # nexus-design/* e no-explicit-any são gate de CI
@@ -79,8 +79,8 @@ node scripts/check-agents-md-integrity.mjs
 node scripts/db-drift-check.mjs         # precisa de DB_MCP_URL
 ```
 
-Hook de git: só `.husky/pre-commit` → `npx lint-staged` (eslint --fix + prettier nos arquivos staged).
-Não há `commit-msg`: a convenção de commit é responsabilidade sua.
+Hooks de git (Husky): `.husky/pre-commit` → `npx lint-staged` (eslint --fix + prettier nos arquivos staged);
+`.husky/commit-msg` → `node scripts/ci/commit-msg-lint.mjs` (recusa mensagem fora de Conventional Commits).
 
 ## Grafo de código (graphify) — detalhes
 

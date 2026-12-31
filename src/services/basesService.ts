@@ -213,7 +213,7 @@ export function applyView(rows: BaseRow[], view: BaseView): BaseRow[] {
 }
 
 /** Descobre colunas dinâmicas presentes em qualquer nota (frontmatter). */
-export function discoverColumns(rows: BaseRow[]): string[] {
+function discoverColumns(rows: BaseRow[]): string[] {
   const set = new Set<string>();
   for (const r of rows) for (const k of Object.keys(r.props)) set.add(k);
   return Array.from(set).sort();

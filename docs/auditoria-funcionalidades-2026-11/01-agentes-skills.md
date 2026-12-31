@@ -1,5 +1,8 @@
 # Auditoria 01 — Construção de agentes e Skills (HEAD `f58e5b0`, 2026-11-28)
 
+> **Retrato histórico de 28/11/2026.** Os achados não foram reconferidos um a um depois disso; confirme no código e em
+> produção antes de agir. Estado atual: `ESTADO-ATUAL.md`.
+
 Método: leitura das fontes pedidas + verificação no código (rota `src/App.tsx` → página → service/hook → edge → tabela em `supabase/migrations/`). Somente leitura; nenhum teste executado (todas as menções a testes são "existem", NÃO VERIFICADO que passam). Banco: `docs/banco/estado-verificado.md:15` diz "Remote database is up to date" → tabela presente em migration = presente em produção; conteúdo das tabelas NÃO VERIFICADO (sem MCP do projeto `qdlnzopxrlsoljcrcmzv`). Auditoria de ago/2026 (`05-ui-agentes.md:20`) mediu `agents`, `agent_skills`, `prompt_versions` etc. com 0 linhas.
 
 Abreviações: FDS = `FUNCIONALIDADES-DO-SISTEMA.md`; AAI = `docs/AGENTES-A-IMPLEMENTAR.md`; ABS = `docs/ARQUITETURA-BIBLIOTECA-SKILLS.md`; S1010 = `docs/SKILLS-10-10-2026-07-23.md`; HAF = `HANDOFF-AGENTIC-FRAMEWORK-ANALYSIS.md`; BKL = `BACKLOG-10-10.md`; FSC = `docs/FUNCIONALIDADES-SISTEMA-COMPLETO.md`; SIV1/SIV2 = `docs/FUNCIONALIDADES-SEM-INTERFACE-VISUAL(-V2).md`; CHK = `docs/CHECKLIST-COMPLETO-LOVABLE-vs-CODIGO-REAL.md`; A11 = `docs/auditoria-estado-2026-08/11-intencoes-planejado-sugerido.md`; A05 = `docs/auditoria-estado-2026-08/05-ui-agentes.md`.
