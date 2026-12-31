@@ -47,10 +47,20 @@
         "scripts/automation.unit.mjs",
         "scripts/maintenance/maintenance.unit.mjs",
         "scripts/graphify-local.unit.mjs",
-        "scripts/sync-dependabot-findings.unit.mjs"
+        "scripts/sync-dependabot-findings.unit.mjs",
+        "scripts/ci/check-eslint-protegidas.unit.mjs",
+        "scripts/ci/ci-workflow.unit.mjs"
       ],
       "manual": ["node", "scripts/automation.mjs", "test"],
       "triggers": ["manual", "precommit", "prepush", "PR", "pushmain"]
+    },
+    {
+      "id": "ci-guard-eslint-protegidas",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-eslint-protegidas.mjs"],
+      "manual": ["node", "scripts/ci/check-eslint-protegidas.mjs"],
+      "triggers": ["manual"],
+      "reason": "Roda no passo Enforce nexus-design & no-explicit-any do job Lint & Typecheck em .github/workflows/ci.yml. O dispatcher local nao executa esta operacao."
     },
     {
       "id": "motor-isolado",
@@ -785,6 +795,14 @@
       "manual": ["node", "scripts/ci/db-policy-tenant.mjs"],
       "triggers": ["manual"],
       "reason": "Guard de policy RLS sem dono de tenant (etapa 071). Roda no CI."
+    },
+    {
+      "id": "legacy-objetos-declarados-1",
+      "kind": "legacy",
+      "files": ["scripts/ci/db-objetos-declarados.mjs"],
+      "manual": ["node", "scripts/ci/db-objetos-declarados.mjs"],
+      "triggers": ["manual"],
+      "reason": "Leitor de objetos que as migrations declaram (cron, publicacao realtime, indice, CHECK). Importado por scripts/db-drift-check.mjs, que roda no CI."
     },
     {
       "id": "legacy-d672cd32fc6296af",

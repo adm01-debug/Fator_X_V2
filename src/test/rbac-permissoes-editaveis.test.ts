@@ -60,7 +60,9 @@ describe('a tela de permissões é editável', () => {
   });
 
   it('só administrador pode gravar', () => {
-    expect(page).toContain('const canEdit = isAdmin;');
+    // Papel global (sem workspace) só é alterado por administrador da plataforma;
+    // dentro do workspace, pelo administrador do próprio workspace.
+    expect(page).toContain('const canEdit = papelGlobal ? isPlatformAdmin === true : isAdmin;');
     expect(page).toContain('disabled={!canEdit || savingId === p.id}');
   });
 });
