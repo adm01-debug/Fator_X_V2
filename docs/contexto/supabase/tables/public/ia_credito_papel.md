@@ -72,4 +72,7 @@
 
 ## Grants
 
-_nenhum_
+| role | privilégios |
+|---|---|
+| authenticated | SELECT |
+| service_role | REFERENCES, SELECT, TRIGGER |

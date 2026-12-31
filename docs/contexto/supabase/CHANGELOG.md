@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-31 12:52 UTC
+
+- **grants** adicionado (921): `arquivo.bitrix24_webhook_events:service_role`, `arquivo.bitrix:service_role`, `internal.db_health_samples:service_role`, `internal.detector_slo_state:service_role`, `public._audit_rls_automation:service_role`, `public._audit_security_definer:service_role`, `public.access_blocked_log:anon`, `public.access_blocked_log:authenticated`, `public.access_blocked_log:service_role`, `public.account_lockouts:anon`, `public.account_lockouts:authenticated`, `public.account_lockouts:service_role`, `public.agent_configs:authenticated`, `public.agent_configs:service_role`, `public.agent_daily_metrics:anon`, `public.agent_daily_metrics:authenticated`, `public.agent_daily_metrics:service_role`, `public.agent_eval_datasets:anon`, `public.agent_eval_datasets:authenticated`, `public.agent_eval_datasets:service_role`, `public.agent_eval_results:anon`, `public.agent_eval_results:authenticated`, `public.agent_eval_results:service_role`, `public.agent_eval_runs:anon`, `public.agent_eval_runs:authenticated`, `public.agent_eval_runs:service_role`, `public.agent_experiment_runs:anon`, `public.agent_experiment_runs:authenticated`, `public.agent_experiment_runs:service_role`, `public.agent_experiments:anon`, `public.agent_experiments:authenticated`, `public.agent_experiments:service_role`, `public.agent_graphs:anon`, `public.agent_graphs:authenticated`, `public.agent_graphs:service_role`, `public.agent_installed_skills:anon`, `public.agent_installed_skills:authenticated`, `public.agent_installed_skills:service_role`, `public.agent_memories:anon`, `public.agent_memories:authenticated` … (+881)
+
 ## 2026-12-31 12:30 UTC
 
 - **functions** alterado (1): `public.ia_credito_renovar_carteira(p_carteira text, p_competencia date, p_desde date)`

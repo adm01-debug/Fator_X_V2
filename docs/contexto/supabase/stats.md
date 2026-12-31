@@ -6,7 +6,7 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 
 | métrica | valor |
 |---|---|
-| tamanho | 172.4 MB |
+| tamanho | 172.5 MB |
 | schema public | 42.5 MB |
 | schema internal | 28.9 MB |
 | schema arquivo | 40.0 KB |
@@ -23,7 +23,7 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | internal.table_activity_snapshots | ~19.7k | 4.5 MB | 2.8 MB | 1.7 MB | 0 | ~50 | ~20 | 2026-12-30 |
 | internal.query_stats_snapshots | ~7.1k | 3.8 MB | 3.2 MB | 608.0 KB | 0 | ~10 | 3 | 2026-12-25 |
 | public.security_alerts | ~7.5k | 2.8 MB | 2.5 MB | 312.0 KB | ~20 | ~5k | ~90 | 2026-12-23 |
-| internal.rollback_snapshots | ~18.3k | 2.5 MB | 1.2 MB | 1.2 MB | 0 | 8 | ~67.8k | 2026-12-30 |
+| internal.rollback_snapshots | ~18.3k | 2.5 MB | 1.2 MB | 1.2 MB | 0 | 8 | ~67.9k | 2026-12-30 |
 | public.spans | ~5.2k | 1.6 MB | 1.3 MB | 216.0 KB | 0 | ~80 | ~20 | 2026-12-30 |
 | public.auth_attempts | ~4.3k | 1.5 MB | 584.0 KB | 920.0 KB | 0 | ~90 | ~2.8k | 2026-12-31 |
 | internal.db_health_samples | ~9.7k | 1.5 MB | 832.0 KB | 664.0 KB | ~20 | ~220 | ~11.1k | 2026-12-30 |
@@ -48,7 +48,7 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public.chat_threads | 1 | 80.0 KB | 8.0 KB | 64.0 KB | 4 | ~60 | 0 |  |
 | public.documents | 2 | 80.0 KB | 8.0 KB | 64.0 KB | 7 | ~140 | ~20 |  |
 | public.workspaces | ~10 | 80.0 KB | 8.0 KB | 32.0 KB | ~20 | ~27.9k | ~220 | 2026-12-31 |
-| internal.detector_slo_state | 4 | 64.0 KB | 8.0 KB | 16.0 KB | ~30 | ~20 | ~6.5k | 2026-12-31 |
+| internal.detector_slo_state | 4 | 64.0 KB | 8.0 KB | 16.0 KB | ~40 | ~20 | ~6.5k | 2026-12-31 |
 | public.agent_traces | 0 | 64.0 KB | 0 B | 56.0 KB | 0 | ~2k | 0 |  |
 | public.document_ingestion_events | ~20 | 64.0 KB | 8.0 KB | 48.0 KB | 2 | ~40 | 0 |  |
 | public.security_events | 0 | 64.0 KB | 8.0 KB | 48.0 KB | 1 | ~60 | 0 |  |
@@ -214,7 +214,7 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public.crm_icp_profiles | 0 | 16.0 KB | 0 B | 8.0 KB | 0 | ~20 | 0 |  |
 | public.crm_pipelines | 0 | 16.0 KB | 0 B | 8.0 KB | 0 | ~30 | 0 |  |
 | public.crm_stages | 0 | 16.0 KB | 0 B | 8.0 KB | 0 | ~30 | 0 |  |
-| public.cron_schedules | 0 | 16.0 KB | 0 B | 8.0 KB | 0 | ~24.7k | 0 |  |
+| public.cron_schedules | 0 | 16.0 KB | 0 B | 8.0 KB | 0 | ~24.8k | 0 |  |
 | public.data_breach_log | 0 | 16.0 KB | 0 B | 8.0 KB | 0 | ~1.9k | 0 |  |
 | public.data_processing_register | 0 | 16.0 KB | 0 B | 8.0 KB | 0 | ~1.9k | 0 |  |
 | public.dead_letter_queue | 0 | 16.0 KB | 0 B | 8.0 KB | 0 | ~40 | 0 |  |
@@ -347,21 +347,21 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 ## Consultas mais custosas (pg_stat_statements, desde o último reset)
 | role | chamadas (~) | total ms (~) | média ms | query |
 |---|---|---|---|---|
-| postgres | ~1.6k | ~392.7k | 240.90 | `SELECT internal.detect_slo_breach_and_alert()` |
-| postgres | ~24.5k | ~266.8k | 10.91 | `SELECT internal.sample_rollback_stats()` |
-| postgres | ~24.5k | ~194.9k | 7.97 | `SELECT internal.sample_wal_stats()` |
-| postgres | ~31k | ~181.2k | 5.85 | `SELECT net.http_post( url := $1, headers := jsonb_build_object( $2, $3, $4, (SELECT token FROM internal.cron_tokens WHERE name = $5) ), body := $6::jsonb, timeout_milliseconds := $7 )` |
+| postgres | ~1.6k | ~393.3k | 240.99 | `SELECT internal.detect_slo_breach_and_alert()` |
+| postgres | ~24.5k | ~267k | 10.91 | `SELECT internal.sample_rollback_stats()` |
+| postgres | ~24.5k | ~195.1k | 7.97 | `SELECT internal.sample_wal_stats()` |
+| postgres | ~31k | ~181.3k | 5.85 | `SELECT net.http_post( url := $1, headers := jsonb_build_object( $2, $3, $4, (SELECT token FROM internal.cron_tokens WHERE name = $5) ), body := $6::jsonb, timeout_milliseconds := $7 )` |
 | service_role | ~6.6k | ~140.6k | 21.31 | `WITH pgrst_source AS (SELECT pgrst_call.pgrst_scalar FROM (SELECT $1 AS json_data) pgrst_payload, LATERAL (SELECT "query" FROM json_to_record(pgrst_payload.json_data) AS _("query" text) LIMIT $4) pgrst_body , LATERAL (SE` |
-| postgres | ~4.9k | ~124.3k | 25.41 | `SELECT internal.capture_db_health_sample()` |
+| postgres | ~4.9k | ~124.3k | 25.40 | `SELECT internal.capture_db_health_sample()` |
 | service_role | ~84.7k | ~48.7k | 0.58 | `WITH pgrst_source AS (SELECT pgrst_call.pgrst_scalar FROM (SELECT $1 AS json_data) pgrst_payload, LATERAL (SELECT "_name", "_token" FROM json_to_record(pgrst_payload.json_data) AS _("_name" text, "_token" text) LIMIT $4)` |
-| postgres | ~2.4k | ~30.5k | 12.46 | `SELECT internal.cleanup_orphan_sessions()` |
-| postgres | ~180 | ~29.1k | 166.20 | `SELECT n.nspname AS schema, c.relname AS "table", a.attnum AS position, a.attname AS name, format_type(a.atttypid, a.atttypmod) AS type, NOT a.attnotnull AS nullable, pg_get_expr(d.adbin, d.adrelid) AS "default", NULLIF(` |
-| postgres | ~1.6k | ~27.6k | 16.95 | `SELECT internal.detect_health_trend_and_alert()` |
-| postgres | ~370 | ~25.5k | 69.08 | `SELECT COALESCE(json_agg(q), $1::json) FROM (SELECT c.relname AS tbl, p.polname, p.polcmd::text AS polcmd, coalesce(pg_get_expr(p.polqual, p.polrelid), $2) AS expr, (p.polroles = ARRAY[(SELECT oid FROM pg_roles WHERE rol` |
+| postgres | ~2.4k | ~30.5k | 12.45 | `SELECT internal.cleanup_orphan_sessions()` |
+| postgres | ~180 | ~29.2k | 166.15 | `SELECT n.nspname AS schema, c.relname AS "table", a.attnum AS position, a.attname AS name, format_type(a.atttypid, a.atttypmod) AS type, NOT a.attnotnull AS nullable, pg_get_expr(d.adbin, d.adrelid) AS "default", NULLIF(` |
+| postgres | ~1.6k | ~27.6k | 16.94 | `SELECT internal.detect_health_trend_and_alert()` |
+| postgres | ~370 | ~25.7k | 69.10 | `SELECT COALESCE(json_agg(q), $1::json) FROM (SELECT c.relname AS tbl, p.polname, p.polcmd::text AS polcmd, coalesce(pg_get_expr(p.polqual, p.polrelid), $2) AS expr, (p.polroles = ARRAY[(SELECT oid FROM pg_roles WHERE rol` |
 | postgres | 1 | ~23.5k | 23532.94 | `with s as (select captured_at, wal_bytes, connections_pct from internal.db_health_samples), x as (select a.captured_at, a.wal_bytes, (select b.wal_bytes from s b where b.captured_at <= a.captured_at - interval $1 and b.c` |
-| postgres | ~180 | ~23.1k | 132.28 | `SELECT e.extname AS name, e.extversion AS version, n.nspname AS schema, (SELECT default_version FROM pg_available_extensions a WHERE a.name = e.extname) AS available_version FROM pg_extension e JOIN pg_namespace n ON n.o` |
-| postgres | ~180 | ~22k | 125.92 | `SELECT jobid, runid, status, start_time, end_time, EXTRACT($2 FROM (end_time - start_time))::numeric(10,2) AS seconds, left(return_message, $3) AS return_message FROM (SELECT *, row_number() OVER (PARTITION BY jobid ORDE` |
-| service_role | ~77.8k | ~21.8k | 0.28 | `WITH pgrst_source AS (INSERT INTO "public"."edge_invocations"("error_message", "function_name", "latency_ms", "ok", "status_code") SELECT "pgrst_body"."error_message", "pgrst_body"."function_name", "pgrst_body"."latency_` |
+| postgres | ~180 | ~23.3k | 132.23 | `SELECT e.extname AS name, e.extversion AS version, n.nspname AS schema, (SELECT default_version FROM pg_available_extensions a WHERE a.name = e.extname) AS available_version FROM pg_extension e JOIN pg_namespace n ON n.o` |
+| postgres | ~180 | ~22.2k | 125.95 | `SELECT jobid, runid, status, start_time, end_time, EXTRACT($2 FROM (end_time - start_time))::numeric(10,2) AS seconds, left(return_message, $3) AS return_message FROM (SELECT *, row_number() OVER (PARTITION BY jobid ORDE` |
+| service_role | ~77.9k | ~21.8k | 0.28 | `WITH pgrst_source AS (INSERT INTO "public"."edge_invocations"("error_message", "function_name", "latency_ms", "ok", "status_code") SELECT "pgrst_body"."error_message", "pgrst_body"."function_name", "pgrst_body"."latency_` |
 
 
 ## Conexões
@@ -371,6 +371,6 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | pgbouncer | idle | 2 |
 | postgres | active | 1 |
 | postgres | idle | 1 |
-| supabase_admin | active | 1 |
-| supabase_admin | idle | 8 |
+| supabase_admin | idle | 2 |
 | supabase_admin |  | 1 |
+| supabase_auth_admin | idle | 1 |

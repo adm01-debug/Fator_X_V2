@@ -112,4 +112,8 @@ _nenhum_
 
 ## Grants
 
-_nenhum_
+| role | privilégios |
+|---|---|
+| anon | REFERENCES, SELECT, TRIGGER |
+| authenticated | REFERENCES, SELECT, TRIGGER |
+| service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

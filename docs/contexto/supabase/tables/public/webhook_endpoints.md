@@ -142,4 +142,38 @@ _nenhum_
 
 ## Grants
 
-_nenhum_
+| role | privilégios |
+|---|---|
+| authenticated | DELETE |
+| service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+
+
+Grants por coluna:
+
+| coluna | role | privilégios |
+|---|---|---|
+| auth_config | authenticated | INSERT, SELECT, UPDATE |
+| auth_type | authenticated | INSERT, SELECT, UPDATE |
+| created_at | authenticated | SELECT |
+| created_by | authenticated | INSERT, SELECT |
+| description | authenticated | INSERT, SELECT, UPDATE |
+| headers_filter | authenticated | INSERT, SELECT, UPDATE |
+| id | anon | SELECT |
+| id | authenticated | SELECT |
+| ip_whitelist | authenticated | INSERT, SELECT, UPDATE |
+| is_public | authenticated | SELECT, UPDATE |
+| last_triggered_at | authenticated | SELECT |
+| methods | authenticated | INSERT, SELECT, UPDATE |
+| name | authenticated | INSERT, SELECT, UPDATE |
+| path | authenticated | INSERT, SELECT, UPDATE |
+| rate_limit_per_minute | authenticated | INSERT, SELECT, UPDATE |
+| request_count | authenticated | SELECT |
+| secret | authenticated | INSERT |
+| status | authenticated | INSERT, SELECT, UPDATE |
+| target_config | authenticated | INSERT, SELECT, UPDATE |
+| target_id | authenticated | INSERT, SELECT, UPDATE |
+| target_type | authenticated | INSERT, SELECT, UPDATE |
+| transform_script | authenticated | INSERT, SELECT, UPDATE |
+| updated_at | authenticated | SELECT, UPDATE |
+| user_id | authenticated | INSERT, SELECT, UPDATE |
+| workspace_id | authenticated | INSERT, SELECT, UPDATE |

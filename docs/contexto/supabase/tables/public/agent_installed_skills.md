@@ -113,4 +113,8 @@ agent_installed_skills_skill_id_fkey: FOREIGN KEY (skill_id) REFERENCES skill_re
 
 ## Grants
 
-_nenhum_
+| role | privilégios |
+|---|---|
+| anon | REFERENCES, SELECT, TRIGGER |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

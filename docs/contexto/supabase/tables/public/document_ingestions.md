@@ -143,4 +143,8 @@ document_ingestions_status_check: CHECK (status = ANY (ARRAY['pending'::text, 'u
 
 ## Grants
 
-_nenhum_
+| role | privilégios |
+|---|---|
+| anon | REFERENCES, SELECT, TRIGGER |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

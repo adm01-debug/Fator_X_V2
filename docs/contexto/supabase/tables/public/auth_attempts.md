@@ -112,4 +112,8 @@ auth_attempts_pkey: PRIMARY KEY (id)
 
 ## Grants
 
-_nenhum_
+| role | privilégios |
+|---|---|
+| anon | REFERENCES, SELECT, TRIGGER |
+| authenticated | REFERENCES, SELECT, TRIGGER |
+| service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

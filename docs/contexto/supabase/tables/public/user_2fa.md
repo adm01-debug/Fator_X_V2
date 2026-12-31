@@ -110,4 +110,8 @@ CREATE UNIQUE INDEX user_2fa_user_id_key ON public.user_2fa USING btree (user_id
 
 ## Grants
 
-_nenhum_
+| role | privilégios |
+|---|---|
+| anon | REFERENCES, SELECT, TRIGGER |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
