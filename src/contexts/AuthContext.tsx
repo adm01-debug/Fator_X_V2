@@ -10,6 +10,7 @@ import {
 import { supabase, isSupabaseConfigured } from '@/integrations/supabase/client';
 import { syncExternalAuth } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
+import { limparEstadoDoNavegador } from '@/lib/limparEstadoDoNavegador';
 import type { User, Session } from '@supabase/supabase-js';
 
 interface AuthContextType {
@@ -179,6 +180,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setPending2fa(false);
     setPendingMfaSetup(null);
     await supabase.auth.signOut();
+    limparEstadoDoNavegador();
   }, []);
 
   // Chamado quando o usuario desiste do desafio: encerra a sessao parcial.
