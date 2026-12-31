@@ -1272,12 +1272,46 @@ serveComTelemetria('llm-gateway', async (req) => {
       }
     }
 
-    const safeMessages =
+    let safeMessages =
       pii.detected.length > 0
         ? messages.map((m) =>
             m.role === 'user' && m.content === userMessage ? { ...m, content: pii.redacted } : m,
           )
         : messages;
+
+    // ═══ E101 — SENHA, CHAVE E SEGREDO SAEM ANTES DO MODELO ═══
+    // Depois da máscara de PII e em TODA mensagem que vai ao provedor, não só na última do
+    // usuário: histórico e mensagem de sistema também chegam ao modelo. Nome, CPF, telefone e
+    // e-mail ficam como estão (decisão D21) — aqui só saem credencial e segredo.
+    let segredosBarrados = 0;
+    safeMessages = safeMessages.map((m) => {
+      const r = barrarSegredos(typeof m.content === 'string' ? m.content : '');
+      if (!r.barrou) return m;
+      segredosBarrados += r.achados.reduce((n, a) => n + a.vezes, 0);
+      return { ...m, content: r.texto };
+    });
+    if (segredosBarrados > 0) {
+      recordTrace(supabase, {
+        workspaceId,
+        agentId: agent_id,
+        sessionId: session_id,
+        userId: user.id,
+        userInput: '[SEGREDO BARRADO]',
+        assistantOutput: '',
+        model,
+        provider: 'none',
+        promptTokens: 0,
+        completionTokens: 0,
+        totalTokens: 0,
+        costUsd: 0,
+        latencyMs: 0,
+        guardrailsTriggered: [],
+        event: 'segredo_barrado',
+        level: 'warning',
+        caller,
+        agentVersion,
+      });
+    }
 
     // ═══ AGENTIC GUARDRAIL (#43) — Multi-turn jailbreak + tool manipulation detection ═══
     let agenticRisk: string | null = null;

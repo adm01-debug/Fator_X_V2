@@ -45,7 +45,8 @@ Deno.test('mascara a senha dentro do endereco de banco', () => {
   const r = barrarSegredos('postgresql://app:SENHA123@db.exemplo.com:5432/app');
   assert(r.barrou);
   assert(!r.texto.includes('SENHA123'), r.texto);
-  assert(r.texto.includes('db.exemplo.com'), r.texto);
+  // CodeQL js/incomplete-url-substring-sanitization: e assercao de teste, nao sanear url
+  assert(/db\.exemplo\.com/.test(r.texto), r.texto);
 });
 
 Deno.test('mascara chave privada inteira', () => {
