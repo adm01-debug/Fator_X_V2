@@ -725,6 +725,10 @@ async function recordUsage(
     costUsd: number | null;
     latencyMs: number;
     caller?: string;
+    /** trace_id da requisição: torna o consumo da carteira idempotente. */
+    requestId?: string;
+    /** Chamador que não pode recusar depois do fato (streaming) avisa por aqui. */
+    aoFalharTrilha?: (falhas: string[]) => void;
   },
 ): Promise<string[]> {
   const caller = p.caller || 'external';
@@ -2194,6 +2198,51 @@ serveComTelemetria('llm-gateway', async (req) => {
     rootSpan.setAttribute('http.status_code', 200);
     const latencyBreakdown = { guardrail_ms: guardrailMs, llm_ms: llmMs, total_ms: totalMs };
 
+    const falhasDeTrilha = await recordUsage(supabase, {
+      workspaceId,
+      agentId: agent_id,
+      userId: user.id,
+      model: usedModel,
+      provider,
+      promptTokens: result.usage.prompt_tokens,
+      completionTokens: result.usage.completion_tokens,
+      totalTokens: result.usage.total_tokens,
+      costUsd,
+      latencyMs: totalMs,
+      caller,
+      requestId: trace.traceId,
+    });
+    // Etapa 023: sem trilha, a chamada é recusada. O provedor já cobrou, mas entregar a
+    // resposta sem registro esconde o gasto — e o dono foi explícito: se o registro falhar,
+    // a chamada falha. O custo da chamada recusada vai no corpo para não sumir.
+    if (falhasDeTrilha.length > 0) {
+      return refuse(
+        new Response(
+          JSON.stringify({
+            error: 'audit_failed',
+            message:
+              'A chamada foi feita, mas o registro de consumo falhou; a resposta não é entregue para o gasto não ficar sem trilha.',
+            falhas: falhasDeTrilha,
+            gasto_nao_registrado: {
+              model: usedModel,
+              provider,
+              tokens: result.usage.total_tokens,
+              cost_usd: costUsd === null ? null : Math.round(costUsd * 1000000) / 1000000,
+            },
+            trace_id: trace.traceId,
+          }),
+          {
+            status: 500,
+            headers: {
+              ...getCorsHeaders(req),
+              'Content-Type': 'application/json',
+              'x-trace-id': trace.traceId,
+            },
+          },
+        ),
+        'audit_failed',
+      );
+    }
     // ═══ TRACE (non-blocking) ═══
     const traceRowId = crypto.randomUUID();
     const traceRecorded = recordTrace(supabase, {
