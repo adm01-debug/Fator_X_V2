@@ -1,6 +1,7 @@
 // HuggingFace Provider — with free model fallback pool
 
 import type { LLMCallParams, LLMResult } from "../types.ts";
+import { toolPayload } from "../utils.ts";
 
 const HF_FREE_MODELS = [
   'Qwen/Qwen3-30B-A3B',
@@ -29,6 +30,7 @@ async function callHuggingFaceSingle(
     max_tokens: params.max_tokens,
   };
   if (params.response_format) body.response_format = params.response_format;
+  Object.assign(body, toolPayload(params));
   if (model.includes('Qwen3') || model.includes('DeepSeek')) {
     body.chat_template_kwargs = { enable_thinking: false };
   }

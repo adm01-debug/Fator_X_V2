@@ -89,6 +89,19 @@ export const LLMGatewayContracts = {
     workspace_id: z.string().uuid().optional(),
     agent_id: z.string().uuid().optional(),
     session_id: z.string().uuid().optional(),
+    // Etapa 016: ferramentas opcionais no v1 tambem, para quem nao manda
+    // `x-api-version: v2` conseguir chamar ferramenta (retrocompativel).
+    tools: z
+      .array(
+        z.object({
+          name: z.string().min(1),
+          description: z.string().optional(),
+          parameters: z.record(z.string(), z.unknown()).optional(),
+        }),
+      )
+      .max(20)
+      .optional(),
+    tool_choice: z.enum(['auto', 'none', 'required']).optional(),
   }),
   /** v2: workspace_id and agent_id are required; adds tools and tool_choice */
   v2: z.object({

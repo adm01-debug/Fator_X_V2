@@ -113,3 +113,32 @@ Deno.test('sem regra nem material, o system fica como antes', () => {
   });
   assertEquals(system.content, `Você é o vendedor.\n\n${REGRAS_INVARIANTES}`);
 });
+
+Deno.test('etapa 017: memoria vai para o system, antes das invariantes', () => {
+  const [system] = montarMensagens({
+    systemPrompt: 'Voce e o vendedor.',
+    sistemaOrigem: 'zapp-web',
+    contextoTexto: '',
+    mensagem: 'voltei',
+    memorias: ['prefere entrega em Sao Paulo', 'cliente da conta 4471'],
+  });
+  const pos = [
+    'Voce e o vendedor.',
+    'MEMORIA DO AGENTE',
+    'prefere entrega em Sao Paulo',
+    REGRAS_INVARIANTES,
+  ].map((t) => system.content.indexOf(t));
+  assertEquals(pos.includes(-1), false);
+  assertEquals(pos, [...pos].sort((a, b) => a - b));
+});
+
+Deno.test('etapa 017: memoria vazia nao inventa bloco', () => {
+  const [system] = montarMensagens({
+    systemPrompt: 'Voce e o vendedor.',
+    sistemaOrigem: 'zapp-web',
+    contextoTexto: '',
+    mensagem: 'oi',
+    memorias: [],
+  });
+  assertEquals(system.content.includes('MEMORIA DO AGENTE'), false);
+});

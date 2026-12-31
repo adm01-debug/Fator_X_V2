@@ -236,8 +236,32 @@ serve(
             : 'sem_material_recuperado',
       };
 
-      const config = (agent.config ?? {}) as Record<string, unknown>;
-      const systemPrompt =
+      // Etapa 017: memoria do agente. Antes o atendimento so lia a base de
+      // conhecimento e esquecia tudo entre conversas. Lemos as memorias mais
+      // fortes (pinned primeiro, depois por relevancia de tier/forca) e falha
+      // aqui tambem nao derruba o atendimento: o trace guarda o motivo.
+      const { data: linhasMemoria, error: erroMemoria } = await admin
+        .from('agent_memories_v2')
+        .select('content, memory_type, memory_tier, importance_score, pinned')
+        .eq('agent_id', agent.id)
+        .neq('memory_tier', 'archive')
+        .order('pinned', { ascending: false })
+        .order('importance_score', { ascending: false })
+        .limit(12);
+      if (erroMemoria) console.error('[agent-invoke] agent_memories_v2', erroMemoria.message);
+      const memorias = (linhasMemoria ?? [])
+        .map((m) => (typeof m.content === 'string' ? m.content.trim() : ''))
+        .filter((m) => m.length > 0);
+      const memoria = {
+        lembrancas: memorias.length,
+        ausente: erroMemoria
+          ? 'falha_ao_consultar_memoria'
+          : memorias.length === 0
+            ? 'sem_memoria'
+            : null,
+      };
+
+      const config = (agent.config ?? {}) as Record<string, unknown>;      const systemPrompt =
         typeof config.system_prompt === 'string' && config.system_prompt.trim().length > 0
           ? config.system_prompt.trim()
           : `Você é ${agent.name}, agente de IA da Promo Brindes.`;
@@ -254,6 +278,7 @@ serve(
         mensagem,
         regrasFixas: base?.regras_fixas ?? [],
         conhecimento: base?.contexto ?? '',
+        memorias,
       });
 
       const gwResp = await fetch(`${supabaseUrl}/functions/v1/llm-gateway`, {
@@ -319,6 +344,7 @@ serve(
           colaborador,
           via_api_key: claims.valid,
           conhecimento,
+          memoria,
         },
       });
       if (traceError) {
@@ -335,8 +361,11 @@ serve(
           resposta,
           sugestoes: [],
           acoes_propostas: [],
-          capacidades: { ferramentas: false },
+          // `ferramentas` dizia `false` fixo mesmo depois de o gateway passar a
+          // aceitar `tools` (etapa 016); o valor agora reflete o contrato real.
+          capacidades: { ferramentas: true, memoria: memoria.ausente === null },
           conhecimento,
+          memoria,
           custo: { usd: custoUsd, tokens: tokens.total ?? null },
           modelo: gw.model ?? null,
           provedor: gw.provider ?? null,
