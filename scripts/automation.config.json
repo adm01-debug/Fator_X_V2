@@ -200,6 +200,30 @@
       "reason": "Executado pelo job 'Produtor codigo/' do .github/workflows/contexto.yml (run node --test scripts/ai-context/gerar.unit.mjs). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
+      "id": "legacy-check-eslint-protegidas",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-eslint-protegidas.mjs"],
+      "manual": ["node", "scripts/ci/check-eslint-protegidas.mjs"],
+      "triggers": ["manual"],
+      "reason": "Executado pelo job 'Lint & Typecheck' do .github/workflows/ci.yml (step 'Enforce nexus-design & no-explicit-any'). Sem gatilho proprio; execucao manual controlada."
+    },
+    {
+      "id": "legacy-check-eslint-protegidas-unit",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-eslint-protegidas.unit.mjs"],
+      "manual": ["node", "--test", "scripts/ci/check-eslint-protegidas.unit.mjs"],
+      "triggers": ["manual"],
+      "reason": "Suite node:test do gate de regras protegidas; roda junto do job 'Lint & Typecheck' da CI. Sem gatilho proprio."
+    },
+    {
+      "id": "legacy-ci-workflow-unit",
+      "kind": "legacy",
+      "files": ["scripts/ci/ci-workflow.unit.mjs"],
+      "manual": ["node", "--test", "scripts/ci/ci-workflow.unit.mjs"],
+      "triggers": ["manual"],
+      "reason": "Suite node:test que valida o alerta de CI vermelha (jobs do needs em .github/workflows/ci.yml). Sem gatilho proprio."
+    },
+    {
       "id": "legacy-469b8afb27eea348",
       "kind": "legacy",
       "files": ["scripts/ci/a11y-button-name-ratchet.mjs"],
