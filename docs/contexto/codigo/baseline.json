@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1df43fbbe713c7cae0ecd3fc65d3ea42f57b952a",
+  "commit": "4fe7f4b844a04823702e535844b047bce906dbbc",
   "branch": "main",
-  "data_commit": "2026-12-30T16:39:18-03:00",
+  "data_commit": "2026-12-31T09:41:42-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "4fe7f4b",
+    "data": "2026-12-31",
+    "assunto": "fix(contexto): seção de permissões do banco deixa de sair vazia por tempo esgotado (#764)"
+   },
    {
     "sha": "1df43fb",
     "data": "2026-12-30",
@@ -126,11 +131,6 @@
     "sha": "a52256e",
     "data": "2026-12-27",
     "assunto": "fix(db): rotinas internas e limite de login (#687)"
-   },
-   {
-    "sha": "17efebc",
-    "data": "2026-12-27",
-    "assunto": "feat(garimpo): traz para a main o trabalho preso na #607, em 15 branches e na #676 (#673)"
    }
   ],
   "arquivos_mudados_7d": 676,
@@ -177,7 +177,7 @@
    },
    {
     "pasta": "package-lock.json",
-    "mudancas": 20
+    "mudancas": 19
    },
    {
     "pasta": "supabase/functions/llm-gateway",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 2631,
   "arquivos_codigo": 1857,
-  "linhas_codigo": 395232,
+  "linhas_codigo": 395253,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -520,7 +520,7 @@
   },
   "scripts/supabase_snapshot": {
    "arquivos": 2,
-   "linhas": 2709
+   "linhas": 2730
   },
   "scripts/sync-dependabot-findings.mjs": {
    "arquivos": 1,
@@ -662,7 +662,7 @@
   },
   {
    "arquivo": "scripts/supabase_snapshot/snapshot.py",
-   "linhas": 1819
+   "linhas": 1840
   },
   {
    "arquivo": "src/components/agents/wizard/QuickCreateWizard.tsx",

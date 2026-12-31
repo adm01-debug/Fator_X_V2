@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `1df43fbbe713c7cae0ecd3fc65d3ea42f57b952a` (2026-12-30T16:39:18-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `4fe7f4b844a04823702e535844b047bce906dbbc` (2026-12-31T09:41:42-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2631 |
 | arquivos_codigo | 1857 |
-| linhas_codigo | 395232 |
+| linhas_codigo | 395253 |
 | rotas | 153 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -450,7 +450,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 20937 nós · 51158 arestas · 1652 comunidades · grafo do commit `1df43fbb`
+- 20937 nós · 51158 arestas · 1652 comunidades · grafo do commit `4fe7f4b8`
 - comunidades maiores: vitest (276), App.tsx (252), Tabelas (249), mod.ts (247), card.tsx (245), sonner (237), button.tsx (218), badge.tsx (201), authenticateRequest (196), ref_node_url (165), @testing-library/react (144), 7. Achados por tela (143)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), useWorkspaceId() (src/hooks/use-data.ts), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCerebroStore (src/stores/cerebroStore.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -610,6 +610,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-31 `4fe7f4b` fix(contexto): seção de permissões do banco deixa de sair vazia por tempo esgotado (#764)
 - 2026-12-30 `1df43fb` fix(creditos): renovacao da carteira de IA nao derruba saldo acima do teto (E448) (#721)
 - 2026-12-30 `36fed1a` chore(deps)(deps): bump @sentry/react (#694)
 - 2026-12-30 `7427127` fix(ci): prova de CORS volta ao CI e os casos de payload deixam de passar com 401 (#725)
@@ -624,7 +625,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-29 `97505e6` feat: carteira de tokens de IA, banco e porta, desligada [banco: espera liberação] (#685)
 - 2026-12-29 `615480e` chore(deps)(deps): bump react-router-dom (#692)
 - 2026-12-29 `5ae3240` chore(docs): lote de documentos e testes (#681, #683, #686) (#700)
-- 2026-12-29 `aa76e08` chore: lote com prévia da Vercel, limite do Vitest e prova ao vivo (#674, #678, #682, #688) (#699)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

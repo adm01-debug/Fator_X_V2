@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "1df43fbbe713c7cae0ecd3fc65d3ea42f57b952a",
+  "sha": "4fe7f4b844a04823702e535844b047bce906dbbc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-30 19:42 UTC",
+  "generated_at": "2026-12-31 12:46 UTC",
   "files_total": 2640,
   "code_files": 2324,
-  "code_lines": 451292
+  "code_lines": 451313
  },
  "version": "1.3.2",
- "facts_hash": "50d127cc2e97308c",
+ "facts_hash": "94dcc5c5de6c2acb",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -70652,7 +70652,7 @@
   {
    "module": "scripts",
    "files": 106,
-   "lines": 28455,
+   "lines": 28476,
    "tables": [
     "a",
     "agents",
@@ -174859,7 +174859,7 @@
   },
   "scripts/supabase_snapshot/snapshot.py": {
    "path": "scripts/supabase_snapshot/snapshot.py",
-   "lines": 1819,
+   "lines": 1840,
    "exports": [
     "def env_int",
     "def log",
@@ -232311,10 +232311,19 @@
   }
  },
  "git": {
-  "sha": "1df43fbbe713c7cae0ecd3fc65d3ea42f57b952a",
+  "sha": "4fe7f4b844a04823702e535844b047bce906dbbc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "4fe7f4b",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(contexto): seção de permissões do banco deixa de sair vazia por tempo esgotado (#764)",
+    "files": [
+     "scripts/supabase_snapshot/snapshot.py"
+    ]
+   },
    {
     "sha": "1df43fb",
     "date": "2026-12-30",
@@ -232967,24 +232976,12 @@
      ".github/workflows/automation-local.yml",
      ".github/workflows/dependency-review.yml"
     ]
-   },
-   {
-    "sha": "a2a3fca",
-    "date": "2026-12-26",
-    "author": "adm01-debug",
-    "subject": "fix(edge): executor de workflows restrito ao workspace do chamador (#669)",
-    "files": [
-     "src/test/safe-expression.test.ts",
-     "supabase/deployment-manifest.json",
-     "supabase/functions/_shared/safe-expression.ts",
-     "supabase/functions/agent-workflow-runner/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    7
+    6
    ],
    [
     "supabase/functions/_shared/edge-contract_test.ts",
