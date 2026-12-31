@@ -19,6 +19,10 @@
 --      (`account_lockouts`) é o que protege a conta;
 --   3. falha de quem já tem sessão é recusada em `record_auth_attempt`.
 
+-- Volta: docs/db/voltas/20261230040000_tentativa_de_login_fora_da_visita_anonima.sql
+
+BEGIN;
+
 CREATE OR REPLACE FUNCTION internal.origem_da_requisicao()
 RETURNS text
 LANGUAGE plpgsql
@@ -243,3 +247,5 @@ COMMENT ON FUNCTION public.record_auth_attempt(text, boolean, text, boolean, tex
   'E099: grava tentativa de login com a origem da requisicao (nunca so a do corpo) e recusa falha de quem ja tem sessao.';
 COMMENT ON FUNCTION public.check_auth_security(text, text, text) IS
   'E099: consulta publica "posso tentar login?". Precisa de anon: o visitante chama antes de ter login. Limite por origem so para quem avisa pelo servidor.';
+
+COMMIT;
