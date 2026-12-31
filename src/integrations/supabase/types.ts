@@ -17211,6 +17211,14 @@ export type Database = {
       }
     }
     Functions: {
+      get_workspace_2fa_status: {
+        Args: { _workspace_id: string }
+        Returns: { user_id: string; email: string | null; role: string | null; enabled: boolean; last_verified_at: string | null; configured_at: string | null }[]
+      }
+      reset_user_2fa: {
+        Args: { _workspace_id: string; _user_id: string }
+        Returns: boolean
+      }
       accept_workspace_invitation: {
         Args: { p_member_id: string }
         Returns: undefined
@@ -17411,6 +17419,7 @@ export type Database = {
         Returns: string
       }
       ia_credito_portao: { Args: { p_user_id: string }; Returns: Json }
+      ia_credito_ve_painel: { Args: Record<string, never>; Returns: boolean }
       ia_creditos_autorizar: {
         Args: {
           p_dp_colaborador_id?: string

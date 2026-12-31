@@ -3,7 +3,7 @@
 // quem pode e do banco (get_workspace_2fa_status/reset_user_2fa com
 // is_workspace_admin); aqui provamos que a tela le, mostra e chama.
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 

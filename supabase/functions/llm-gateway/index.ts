@@ -10,6 +10,7 @@ import {
   type LLMCallParams,
   type LLMResult,
 } from './providers.ts';
+import { TETO_POR_TIPO, tipoDaChamada } from './types.ts';
 import {
   getCorsHeaders,
   handleCorsPreflight,
@@ -27,25 +28,10 @@ import {
 import { LLMGatewayContracts } from '../_shared/contracts.ts';
 import { startEdgeTrace } from '../_shared/otel.ts';
 import { maybeInjectFault, applyFault } from '../_shared/chaos.ts';
-import {
-  aplicarEscolha,
-  conferirCarteira,
-  registrarNaCarteira,
-  segurarAteGravar,
-  tokensDaResposta,
-  type BancoDaCarteira,
-} from './carteira.ts';
-
-let clienteDaCarteira: BancoDaCarteira | null = null;
-/** Cliente de serviço: a carteira não responde à sessão da pessoa. */
-function bancoDaCarteira(): BancoDaCarteira {
-  clienteDaCarteira ??= createClient(
-    requireEnv('SUPABASE_URL'),
-    requireEnv('SUPABASE_SERVICE_ROLE_KEY'),
-    { auth: { persistSession: false } },
-  ) as unknown as BancoDaCarteira;
-  return clienteDaCarteira;
-}
+import { checkRateLimitShared } from '../_shared/rate-limiter-db.ts';
+import { saveIdempotency } from '../_shared/idempotency.ts';
+import { createThinkFilter, decodeByteaText, redactConversation } from './utils.ts';
+import { injectAgentContext } from './agent-context.ts';
 
 // CORS handled by _shared/cors.ts — dynamic origin whitelist
 // corsHeaders removed — using getCorsHeaders(req) from _shared/cors.ts
@@ -121,7 +107,49 @@ async function calculateCost(
 }
 
 // ═══ PII Detection (Brazilian + International) ═══
+// D21/D242: o dado do cliente (CPF, CNPJ, telefone) vai REAL ao provedor. Mascarar aqui
+// fazia o modelo responder sobre `[CPF]` e o agente não enxergar o cliente. Só segredo
+// (senha, chave, token) e dado de pagamento (cartão) são barrados — etapa 031.
 const PII_PATTERNS = [
+  {
+    name: 'secret',
+    regex:
+      /\b(?:senha|password|passwd|secret|token|api[_-]?key|apikey|bearer|chave\s+de\s+acesso)\s*[:=]\s*\S{4,}/gi,
+    repl: (m: string) => `${m.split(/[:=]/)[0].trim()}: [SECRET]`,
+  },
+  {
+    name: 'token_shape',
+    regex: /\b(?:sk|pk|rk|xox[abp])[-_][A-Za-z0-9_-]{16,}\b/g,
+    repl: '[SECRET]',
+  },
+  {
+    name: 'jwt',
+    regex: /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g,
+    repl: '[SECRET]',
+  },
+  { name: 'credit_card', regex: /\b(?:\d{4}[-\s]?){3}\d{4}\b/g, repl: '[CARD]' },
+];
+
+/**
+ * Barrar segredo e dado de pagamento antes do provedor. CPF, CNPJ, telefone e e-mail
+ * ficam intactos por decisão do dono (D21); a máscara deles existe como opção por agente,
+ * aplicada por quem chama (`mascarar_pii`), não aqui.
+ */
+function redactPII(text: string): { redacted: string; detected: string[] } {
+  let redacted = text;
+  const detected: string[] = [];
+  for (const p of PII_PATTERNS) {
+    const re = new RegExp(p.regex.source, p.regex.flags);
+    if (re.test(text)) {
+      detected.push(p.name);
+      redacted = redacted.replace(re, p.repl as (s: string) => string);
+    }
+  }
+  return { redacted, detected };
+}
+
+/** Opção por agente (D115): quando ligada, o dado do cliente também é mascarado. */
+const MASK_CUSTOMER_DATA = [
   { name: 'cpf', regex: /\b\d{3}[.\s-]?\d{3}[.\s-]?\d{3}[.\s-]?\d{2}\b/g, repl: '[CPF]' },
   {
     name: 'cnpj',
@@ -134,18 +162,17 @@ const PII_PATTERNS = [
     repl: '[PHONE]',
   },
   { name: 'email', regex: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/g, repl: '[EMAIL]' },
-  { name: 'credit_card', regex: /\b(?:\d{4}[-\s]?){3}\d{4}\b/g, repl: '[CARD]' },
 ];
 
-function redactPII(text: string): { redacted: string; detected: string[] } {
+function mascararDadoDoCliente(text: string): { redacted: string; detected: string[] } {
   let redacted = text;
   const detected: string[] = [];
-  for (const p of PII_PATTERNS) {
-    if (p.regex.test(text)) {
+  for (const p of MASK_CUSTOMER_DATA) {
+    const re = new RegExp(p.regex.source, p.regex.flags);
+    if (re.test(text)) {
       detected.push(p.name);
-      redacted = redacted.replace(p.regex, p.repl);
+      redacted = redacted.replace(re, p.repl);
     }
-    p.regex.lastIndex = 0; // reset global regex
   }
   return { redacted, detected };
 }
@@ -170,6 +197,21 @@ function degradedGuardrails(): string[] {
   if (Deno.env.get('ENABLE_PII_ML') !== 'false') degradados.push('pii_ml');
   if (Deno.env.get('ENABLE_AGENTIC_GUARDRAIL') !== 'false') degradados.push('agentic_guardrail');
   if (Deno.env.get('ENABLE_OUTPUT_TOXICITY') !== 'false') degradados.push('output_toxicity');
+  return degradados;
+}
+
+/**
+ * Etapa 030 / D242: trava degradada **barra** a resposta, em vez de deixar passar em silêncio.
+ *
+ * O passo antigo só avisava no corpo (`guardrails_degraded`) e entregava. Quem precisar rodar
+ * sem a trava para diagnóstico liga `GUARDRAILS_FAIL_OPEN=true`; o padrão é fechar.
+ * Chamada marcada como `modo: 'diagnostico'` também passa — é o ensaio do próprio dono.
+ */
+function travaDegradadaBarra(modoDiagnostico: boolean): string[] | null {
+  const degradados = degradedGuardrails();
+  if (degradados.length === 0) return null;
+  if (modoDiagnostico) return null;
+  if (Deno.env.get('GUARDRAILS_FAIL_OPEN') === 'true') return null;
   return degradados;
 }
 
@@ -210,6 +252,37 @@ async function detectInjectionML(
     };
   } catch {
     return { detected: false, label: 'timeout', score: 0, method: 'ml' }; // fail-open
+  }
+}
+
+// ═══ Output Toxicity (toxic-bert na resposta) — sinaliza, não bloqueia ═══
+const HF_OUTPUT_TIMEOUT_MS = 5000;
+
+async function scoreOutputToxicity(content: string): Promise<number> {
+  if (!content || Deno.env.get('ENABLE_OUTPUT_TOXICITY') === 'false') return 0;
+  const hfToken = Deno.env.get('HF_API_TOKEN');
+  if (!hfToken) {
+    reportDegradedGuardrail('output_toxicity', 'HF_API_TOKEN ausente');
+    return 0;
+  }
+  try {
+    const resp = await fetch(
+      'https://router.huggingface.co/hf-inference/models/unitary/toxic-bert',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${hfToken}` },
+        body: JSON.stringify({ inputs: content.substring(0, 512) }),
+        signal: AbortSignal.timeout(HF_OUTPUT_TIMEOUT_MS),
+      },
+    );
+    if (!resp.ok) return 0;
+    const result = await resp.json();
+    const toxic = Array.isArray(result?.[0])
+      ? result[0].find((l: Record<string, unknown>) => l.label === 'toxic')
+      : null;
+    return (toxic?.score as number) || 0;
+  } catch {
+    return 0; // fail-open
   }
 }
 
@@ -352,8 +425,14 @@ async function checkWorkspaceGuardrailPolicies(
         'x-caller-function': 'llm-gateway',
       },
       body: JSON.stringify({ action: 'check_input', text: userMessage, agent_id: agentId }),
+      signal: AbortSignal.timeout(5000),
     });
-    if (!res.ok) return { blocked: false, triggered: [] };
+    if (!res.ok) {
+      console.error(
+        `guardrails-engine respondeu ${res.status}: política do agente ${agentId} não avaliada`,
+      );
+      return { blocked: false, triggered: [] };
+    }
     const body = (await res.json()) as {
       action?: string;
       results?: Array<{ rail?: string; action?: string; score?: number }>;
@@ -372,6 +451,66 @@ async function checkWorkspaceGuardrailPolicies(
   } catch (err) {
     console.error('guardrails-engine indisponível:', err instanceof Error ? err.message : err);
     return { blocked: false, triggered: [] };
+  }
+}
+
+// ═══ Carteira de créditos de IA por colaborador ═══
+// Item 1 da TAREFA do coordenador (14/12 20:48). Regras R1-R9 do dono: cada
+// colaborador tem saldo mensal em tokens; o que sobra acumula; venda dá crédito
+// para closer e SDR; quando o crédito acaba o sistema continua funcionando sem IA.
+// A migration `20261215234500_ia_creditos_carteira.sql` é a dona da regra —
+// aqui só se pergunta. Sem vínculo com o DP ou com a carteira desligada, a IA
+// segue liberada; erro na conferência bloqueia (não gastamos o que não sabemos
+// se existe).
+type CarteiraCredito = {
+  aplicavel: boolean;
+  autorizado: boolean;
+  motivo?: string;
+  saldo_tokens?: number;
+  renovacao_em?: string;
+};
+
+type SupabaseComRpc = {
+  rpc: (
+    fn: string,
+    args?: Record<string, unknown>,
+  ) => PromiseLike<{ data: unknown; error: { code?: string; message?: string } | null }>;
+};
+
+async function checkCarteiraCredito(
+  supabase: SupabaseComRpc,
+  userId: string | undefined,
+): Promise<{ allowed: boolean; reason?: string; carteira?: CarteiraCredito }> {
+  if (!userId) return { allowed: true };
+  try {
+    const { data, error } = await supabase.rpc('ia_credito_portao', { p_user_id: userId });
+    if (error) {
+      // Enquanto a migration da carteira não estiver aplicada, a função não
+      // existe (PGRST202). Isso não pode cortar a IA de todo mundo: nesse caso
+      // tratamos como "carteira ausente" e seguimos. Qualquer outro erro é
+      // bloqueio — não gastamos o que não conseguimos conferir.
+      const ausente =
+        error.code === 'PGRST202' ||
+        /could not find the function|does not exist/i.test(error.message ?? '');
+      if (ausente) {
+        console.log('Carteira de créditos ainda não instalada; seguindo sem carteira.');
+        return { allowed: true };
+      }
+      console.error('Carteira de créditos indisponível:', error.message);
+      return { allowed: false, reason: 'carteira_indisponivel' };
+    }
+    const carteira = (data ?? {}) as CarteiraCredito;
+    if (carteira.autorizado === false) {
+      return {
+        allowed: false,
+        reason: carteira.motivo ?? 'sem_credito',
+        carteira,
+      };
+    }
+    return { allowed: true, carteira };
+  } catch (e: unknown) {
+    console.error('Carteira de créditos falhou:', e instanceof Error ? e.message : e);
+    return { allowed: false, reason: 'carteira_indisponivel' };
   }
 }
 
@@ -500,13 +639,26 @@ export async function recordTrace(
      * balde. Resolvida em `agentVersionOf`.
      */
     agentVersion?: number | null;
+    /** `agent_traces.id` escolhido por quem chama, para enriquecer a mesma linha depois. */
+    traceRowId?: string;
+    extraMetadata?: Record<string, unknown>;
   },
-) {
+): Promise<Record<string, unknown>> {
   const caller = p.caller || 'external';
+  const metadata: Record<string, unknown> = {
+    prompt_tokens: p.promptTokens,
+    completion_tokens: p.completionTokens,
+    guardrails: p.guardrailsTriggered,
+    caller,
+    version: p.agentVersion ?? null,
+    ...p.extraMetadata,
+  };
   try {
     // 1. agent_traces (primary observability)
-    await supabase.from('agent_traces').insert({
-      agent_id: p.agentId || '00000000-0000-0000-0000-000000000000',
+    // Sem agente o campo vai nulo: o UUID zerado violava a FK e a trace (com o custo) se perdia.
+    const { error: traceErr } = await supabase.from('agent_traces').insert({
+      ...(p.traceRowId ? { id: p.traceRowId } : {}),
+      agent_id: p.agentId || null,
       user_id: p.userId,
       workspace_id: p.workspaceId,
       session_id: p.sessionId,
@@ -517,14 +669,9 @@ export async function recordTrace(
       cost_usd: p.costUsd,
       input: { user_message: p.userInput, model: p.model, provider: p.provider },
       output: { content: p.assistantOutput?.substring(0, 5000) },
-      metadata: {
-        prompt_tokens: p.promptTokens,
-        completion_tokens: p.completionTokens,
-        guardrails: p.guardrailsTriggered,
-        caller,
-        version: p.agentVersion ?? null,
-      },
+      metadata,
     });
+    if (traceErr) console.error('Telemetry agent_trace failed:', traceErr.message);
 
     // 2. Sessions lifecycle — upsert session + insert session_trace
     // Cada passo tem o seu proprio tratamento: falhar ao gravar a sessao NAO pode
@@ -532,7 +679,7 @@ export async function recordTrace(
     // estava num `if` so e o `.catch()` pendurado num builder do PostgREST estourava
     // `TypeError`, matando os blocos 3 e 4 junto.
     if (p.sessionId && p.userId) {
-      const agentId = p.agentId || '00000000-0000-0000-0000-000000000000';
+      const agentId = p.agentId || null;
       const { data: existingSession, error: sessErr } = await supabase
         .from('sessions')
         .select('id')
@@ -540,9 +687,13 @@ export async function recordTrace(
         .maybeSingle();
       if (sessErr) console.error('Telemetry session read failed:', sessErr.message);
       else if (!existingSession) {
-        const { error: insErr } = await supabase
-          .from('sessions')
-          .insert({ id: p.sessionId, agent_id: agentId, user_id: p.userId, status: 'active' });
+        const { error: insErr } = await supabase.from('sessions').insert({
+          id: p.sessionId,
+          agent_id: agentId,
+          workspace_id: p.workspaceId,
+          user_id: p.userId,
+          status: 'active',
+        });
         if (insErr) console.error('Telemetry session insert failed:', insErr.message);
       }
 
@@ -550,6 +701,9 @@ export async function recordTrace(
         .from('session_traces')
         .insert({
           session_id: p.sessionId,
+          agent_id: agentId,
+          workspace_id: p.workspaceId,
+          user_id: p.userId,
           trace_type: p.event,
           input: { message: p.userInput },
           output: { content: p.assistantOutput?.substring(0, 2000) },
@@ -590,13 +744,21 @@ export async function recordTrace(
   } catch (e: unknown) {
     console.error('Trace failed:', e instanceof Error ? e.message : e);
   }
+  return metadata;
 }
 
-// ═══ Usage + Aggregate (non-blocking) ═══
-// Irmaos do bloco de sessao, nao filhos: o registro de consumo exige `workspaceId`
-// e o agregado diario exige `userId`. Estavam dentro do `if (sessionId && userId)`,
-// entao uma chamada sem sessao nao gravava custo nenhum.
-export async function recordUsage(
+// ═══ Usage + Aggregate (etapa 023) ═══
+/**
+ * Registra o consumo. **Devolve a lista de falhas em vez de engolir** (etapa 023).
+ *
+ * Antes cada escrita logava e seguia: a chamada cobrava do provedor, o consumo não
+ * entrava na carteira e ninguém ficava sabendo. Agora o chamador decide — e no caminho
+ * HTTP a resposta é recusada, porque gastar sem trilha é pior que não responder.
+ */
+async function recordUsage(
+  // Irmãos do bloco de sessão, não filhos: o registro de consumo exige `workspaceId`
+  // e o agregado diário exige `userId`. Estavam dentro do `if (sessionId && userId)`,
+  // então uma chamada sem sessão não gravava custo nenhum.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
   supabase: any,
   p: {
@@ -611,9 +773,14 @@ export async function recordUsage(
     costUsd: number | null;
     latencyMs: number;
     caller?: string;
+    /** trace_id da requisição: torna o consumo da carteira idempotente. */
+    requestId?: string;
+    /** Chamador que não pode recusar depois do fato (streaming) avisa por aqui. */
+    aoFalharTrilha?: (falhas: string[]) => void;
   },
-) {
+): Promise<string[]> {
   const caller = p.caller || 'external';
+  const falhas: string[] = [];
   try {
     // 3. usage_records
     if (p.workspaceId) {
@@ -625,19 +792,38 @@ export async function recordUsage(
         cost_usd: p.costUsd,
         metadata: { model: p.model, provider: p.provider, latency_ms: p.latencyMs, caller },
       });
-      if (urErr) console.error('Telemetry usage_records failed:', urErr.message);
+      if (urErr) {
+        falhas.push(`usage_records: ${urErr.message}`);
+        console.error('Telemetry usage_records failed:', urErr.message);
+      }
     }
 
-    // 3b. Carteira de tokens de quem pediu.
-    await registrarNaCarteira(
-      bancoDaCarteira(),
-      { userId: p.userId, funcao: caller },
-      { tokens: p.totalTokens, modelo: p.model, agentId: p.agentId, custoUsd: p.costUsd },
-    );
+    // 3b. Carteira de créditos do colaborador (saldo pessoal em tokens).
+    // `p_referencia` = trace_id da requisição: repetir a mesma requisição não
+    // cobra duas vezes. Se a migration ainda não estiver aplicada (PGRST202),
+    // não há carteira e nada é cobrado.
+    if (p.userId && p.totalTokens > 0) {
+      const { error: credErr } = await supabase.rpc('ia_creditos_consumir', {
+        p_user_id: p.userId,
+        p_tokens: p.totalTokens,
+        p_referencia: `llm:${p.requestId ?? crypto.randomUUID()}`,
+        p_sistema_origem: 'fator_x',
+        p_funcao: caller,
+        p_agente_id: p.agentId || null,
+        p_modelo: p.model,
+        p_custo_usd: p.costUsd,
+      });
+      if (credErr && credErr.code !== 'PGRST202') {
+        falhas.push(`carteira: ${credErr.message}`);
+        console.error('Carteira de créditos (consumo) falhou:', credErr.message);
+      }
+    }
 
     // 4. Daily aggregate
     if (p.userId) {
       const today = new Date().toISOString().split('T')[0];
+      // Sem filtro por workspace: o índice único é (agent_id, date), então procurar também por
+      // workspace não acha a linha do dia e o insert seguinte é recusado, perdendo o consumo.
       const { data: existing, error: selErr } = await supabase
         .from('agent_usage')
         .select('id, requests, tokens_input, tokens_output, total_cost_usd')
@@ -646,8 +832,9 @@ export async function recordUsage(
         .eq('date', today)
         .maybeSingle();
       if (selErr) {
+        falhas.push(`agent_usage read: ${selErr.message}`);
         console.error('Telemetry agent_usage read failed:', selErr.message);
-        return;
+        return falhas;
       }
       const { error: writeErr } = existing
         ? await supabase
@@ -662,17 +849,31 @@ export async function recordUsage(
         : await supabase.from('agent_usage').insert({
             agent_id: p.agentId || '00000000-0000-0000-0000-000000000000',
             user_id: p.userId,
+            workspace_id: p.workspaceId ?? null,
             date: today,
             requests: 1,
             tokens_input: p.promptTokens,
             tokens_output: p.completionTokens,
             total_cost_usd: p.costUsd ?? 0,
           });
-      if (writeErr) console.error('Telemetry agent_usage write failed:', writeErr.message);
+      if (writeErr) {
+        falhas.push(`agent_usage write: ${writeErr.message}`);
+        console.error('Telemetry agent_usage write failed:', writeErr.message);
+      }
     }
   } catch (e: unknown) {
-    console.error('Usage recording failed:', e instanceof Error ? e.message : e);
+    const msg = e instanceof Error ? e.message : String(e);
+    falhas.push(`excecao: ${msg}`);
+    console.error('Usage recording failed:', msg);
   }
+  if (falhas.length > 0 && p.aoFalharTrilha) {
+    try {
+      p.aoFalharTrilha(falhas);
+    } catch {
+      /* o aviso do aviso não pode derrubar nada */
+    }
+  }
+  return falhas;
 }
 
 // ═══ API Key Resolution — Fallback Chain ═══
@@ -681,6 +882,8 @@ interface ProviderOption {
   provider: string;
   model: string;
   priority: number;
+  /** Chave própria do workspace: o circuit breaker dela não vale para os outros. */
+  byoWorkspaceId?: string;
 }
 
 async function resolveFallbackChain(
@@ -697,9 +900,9 @@ async function resolveFallbackChain(
    * fica nulo e a chave BYO do workspace nunca entra na cadeia. Resultado: quem
    * cadastrava a própria chave de OpenAI/Anthropic/Google/OpenRouter era cobrado
    * silenciosamente na chave da plataforma. O valor agora vem de
-   * `public.workspace_secret_value()`, que só o `service_role` executa; com o client
-   * do usuário a função nem é alcançável, e a requisição segue sem a chave em vez
-   * de quebrar.
+   * `public.workspace_secret_value()`, que só o `service_role` executa: por isso o
+   * handler passa aqui um client com essa chave, e só com o workspace já confirmado.
+   * Se a leitura falhar, a requisição segue sem a chave em vez de quebrar.
    */
   async function providerKey(supabase: SupabaseClient, workspaceId: string, keyName: string) {
     const { data, error } = await supabase.rpc('workspace_secret_value', {
@@ -710,7 +913,7 @@ async function resolveFallbackChain(
       console.warn(`workspace_secret_value(${keyName}) falhou:`, error.message);
       return null;
     }
-    return typeof data === 'string' && data.length > 0 ? data : null;
+    return typeof data === 'string' && data.length > 0 ? decodeByteaText(data) : null;
   }
   // 1. Direct provider mapping for requested model
   const providerMap: Array<{ match: string; keyName: string; provider: string }> = [
@@ -731,6 +934,7 @@ async function resolveFallbackChain(
             provider: pm.provider,
             model: requestedModel,
             priority: 1,
+            byoWorkspaceId: workspaceId,
           });
         break;
       }
@@ -757,6 +961,7 @@ async function resolveFallbackChain(
         provider: 'openrouter',
         model: requestedModel,
         priority: 2,
+        byoWorkspaceId: workspaceId,
       });
     // Tertiary: other providers with model mapping (cross-provider fallback)
     const fallbackModels: Record<string, string> = {
@@ -775,6 +980,7 @@ async function resolveFallbackChain(
             provider: pm.provider,
             model: fallbackModel,
             priority: 3,
+            byoWorkspaceId: workspaceId,
           });
         }
       }
@@ -818,6 +1024,55 @@ async function resolveFallbackChain(
   return chain.sort((a, b) => a.priority - b.priority);
 }
 
+// ═══ Cache de resposta (etapas 032 e 056 do plano de IA) ═══
+/**
+ * Chave do cache/idempotência do gateway.
+ *
+ * Duas fontes, e a diferença importa:
+ * - `idempotency_key` vem do chamador e serve para **o mesmo pedido reenviado** dar o mesmo
+ *   resultado sem cobrar duas vezes (etapa 056). O escopo inclui o usuário, para uma chave
+ *   de um inquilino não devolver a resposta de outro.
+ * - Sem chave do chamador, a chave é o **conteúdo do pedido** (etapa 032): pergunta igual,
+ *   resposta igual, sem pagar de novo. Aqui o escopo inclui o workspace, porque cache entre
+ *   workspaces vazaria conteúdo de um cliente para outro.
+ *
+ * `stream: true` nunca entra: o chamador espera os eventos, e devolver um JSON inteiro
+ * quebraria o parser dele.
+ */
+async function chaveDeCache(
+  escopo: string,
+  modelo: string,
+  messages: Array<{ role: string; content: string }>,
+  temperatura: number,
+): Promise<string> {
+  const material = JSON.stringify({
+    escopo,
+    model: modelo,
+    temperature: temperatura,
+    messages: messages.map((m) => [m.role, m.content]),
+  });
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(material));
+  return `llm:${escopo}:${[...new Uint8Array(digest)]
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')}`;
+}
+
+/**
+ * Cache é seguro só quando a resposta não deveria variar entre duas chamadas iguais.
+ * Temperatura alta é pedido explícito de variedade; histórico de conversa e pedido com
+ * ferramenta mudam a cada turno. Nesses casos o cache é pulado mesmo que o chamador peça.
+ */
+function cachePermitido(
+  pediuCache: boolean | undefined,
+  temperatura: number,
+  messages: Array<{ role: string }>,
+): boolean {
+  if (pediuCache === false) return false;
+  if (temperatura > 0.3) return false;
+  if (messages.some((m) => m.role === 'assistant' || m.role === 'tool')) return false;
+  return messages.filter((m) => m.role === 'user').length <= 1;
+}
+
 // ═══ Call with Fallback — tries each provider in chain (com Circuit Breaker) ═══
 import {
   AI_API_KEY_ENV,
@@ -838,6 +1093,7 @@ function hermesUrl(): string {
 /** Evita repetir o aviso de provedor ausente em toda requisição da mesma instância. */
 let hermesMissingNoted = false;
 import { getBreaker } from '../_shared/circuitBreaker.ts';
+import { corpoDaReserva, reservaLiberada, ultimoPedido } from '../_shared/reservaLlm.ts';
 import { drainBreakerTransition } from '../_shared/breakerEvents.ts';
 import { loadHfConfig, envDisabled, type HfConfig } from '../_shared/hf-config.ts';
 
@@ -863,7 +1119,9 @@ async function callWithFallback(
 
   for (let i = 0; i < chain.length; i++) {
     const opt = chain[i];
-    const breaker = getBreaker(`llm:${opt.provider}`);
+    const breaker = getBreaker(
+      opt.byoWorkspaceId ? `llm:${opt.provider}:${opt.byoWorkspaceId}` : `llm:${opt.provider}`,
+    );
     if (!breaker.canRequest()) {
       const msg = `[${opt.provider}/${opt.model}] circuit_open`;
       errors.push(msg);
@@ -884,11 +1142,17 @@ async function callWithFallback(
                 : await callOpenAICompatible(params, opt.apiKey, opt.provider);
 
       breaker.recordSuccess();
-      drainBreakerTransition(breaker, { function: 'llm-gateway' });
+      drainBreakerTransition(breaker, {
+        function: 'llm-gateway',
+        workspaceId: opt.byoWorkspaceId,
+      });
       return { result, provider: opt.provider, model: opt.model, attempt: i + 1, errors };
     } catch (err) {
       breaker.recordFailure(err);
-      drainBreakerTransition(breaker, { function: 'llm-gateway' });
+      drainBreakerTransition(breaker, {
+        function: 'llm-gateway',
+        workspaceId: opt.byoWorkspaceId,
+      });
       const errMsg = `[${opt.provider}/${opt.model}] ${err instanceof Error ? err.message : 'Unknown error'}`;
       errors.push(errMsg);
       console.error(`Fallback attempt ${i + 1} failed:`, errMsg);
@@ -921,6 +1185,139 @@ async function callWithFallback(
     );
   }
   throw new Error(`Todos os ${chain.length} provedores falharam: ${errors.join(' | ')}`);
+  throw new Error(
+    chain.length > 0
+      ? `Todos os ${chain.length} provedores falharam: ${errors.join(' | ')}`
+      : 'Nenhum provedor configurado para esta chamada',
+  );
+}
+
+/**
+ * Etapa 028: o provedor nao atendeu nenhum da cadeia. Carrega o motivo para o
+ * chamador entregar a reserva local — o sistema continua de pe, sem IA.
+ */
+class SemProvedorDisponivel extends Error {
+  constructor(
+    readonly motivo: string,
+    readonly detalhe: string,
+  ) {
+    super(detalhe);
+    this.name = 'SemProvedorDisponivel';
+  }
+}
+
+// ═══ Saude da porta (etapa 026) ═══
+// Painel do dono: no ar, taxa de erro e tempo de resposta. Le o consumo gravado
+// (`usage_records`, record_type `llm_call`) e o estado do disjuntor de cada provedor.
+// A leitura usa a chave do servidor e devolve so agregado por provedor - nenhum
+// prompt, resposta ou dado de cliente sai daqui.
+interface SaudeProvedor {
+  provedor: string;
+  chamadas: number;
+  erros: number;
+  taxa_erro: number;
+  latencia_media_ms: number;
+  latencia_p95_ms: number;
+  disjuntor: string;
+}
+
+interface SaudePorta {
+  no_ar: boolean;
+  janela_min: number;
+  gerado_em: string;
+  travas_degradadas: string[];
+  total: { chamadas: number; erros: number; taxa_erro: number; latencia_media_ms: number };
+  provedores: SaudeProvedor[];
+}
+
+async function lerSaude(janelaMin: number, workspaceId: string): Promise<SaudePorta> {
+  const base = Deno.env.get('SUPABASE_URL')!;
+  const chave = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || Deno.env.get('SUPABASE_ANON_KEY')!;
+  const desde = new Date(Date.now() - janelaMin * 60_000).toISOString();
+  const travas = degradedGuardrails();
+
+  const resposta: SaudePorta = {
+    no_ar: false,
+    janela_min: janelaMin,
+    gerado_em: new Date().toISOString(),
+    travas_degradadas: travas,
+    total: { chamadas: 0, erros: 0, taxa_erro: 0, latencia_media_ms: 0 },
+    provedores: [],
+  };
+
+  try {
+    const url = new URL(`${base}/rest/v1/usage_records`);
+    url.searchParams.set('select', 'metadata,cost_usd,created_at');
+    url.searchParams.set('record_type', 'eq.llm_call');
+    // So o consumo do workspace de quem pediu: o painel nunca soma chamada de outro cliente.
+    url.searchParams.set('workspace_id', `eq.${workspaceId}`);
+    url.searchParams.set('created_at', `gte.${desde}`);
+    url.searchParams.set('limit', '5000');
+    const resp = await fetch(url.toString(), {
+      headers: { apikey: chave, Authorization: `Bearer ${chave}` },
+    });
+    if (!resp.ok) throw new Error(`usage_records ${resp.status}`);
+    const linhas = (await resp.json()) as Array<{
+      metadata?: { provider?: string; latency_ms?: number; erro?: boolean; error?: string } | null;
+      cost_usd?: number | null;
+    }>;
+
+    const porProvedor = new Map<string, { chamadas: number; erros: number; lat: number[] }>();
+    let soma = 0;
+    let erros = 0;
+    let latTotal = 0;
+    let latN = 0;
+    for (const l of linhas) {
+      const prov = l.metadata?.provider || 'desconhecido';
+      const erro = l.metadata?.erro === true || Boolean(l.metadata?.error);
+      const lat = Number(l.metadata?.latency_ms ?? 0) || 0;
+      if (!porProvedor.has(prov)) porProvedor.set(prov, { chamadas: 0, erros: 0, lat: [] });
+      const d = porProvedor.get(prov)!;
+      d.chamadas++;
+      if (erro) d.erros++;
+      if (lat > 0) {
+        d.lat.push(lat);
+        latTotal += lat;
+        latN++;
+      }
+      soma++;
+      if (erro) erros++;
+    }
+    for (const [provedor, d] of porProvedor) {
+      d.lat.sort((a, b) => a - b);
+      const p95 =
+        d.lat.length > 0 ? d.lat[Math.min(d.lat.length - 1, Math.floor(d.lat.length * 0.95))] : 0;
+      const media =
+        d.lat.length > 0 ? Math.round(d.lat.reduce((a, b) => a + b, 0) / d.lat.length) : 0;
+      let disjuntor = 'desconhecido';
+      try {
+        disjuntor = getBreaker(provedor).snapshot().state;
+      } catch {
+        /* provedor ainda sem disjuntor registrado */
+      }
+      resposta.provedores.push({
+        provedor,
+        chamadas: d.chamadas,
+        erros: d.erros,
+        taxa_erro: d.chamadas > 0 ? Math.round((d.erros / d.chamadas) * 1000) / 1000 : 0,
+        latencia_media_ms: media,
+        latencia_p95_ms: p95,
+        disjuntor,
+      });
+    }
+    resposta.provedores.sort((a, b) => b.chamadas - a.chamadas);
+    resposta.total = {
+      chamadas: soma,
+      erros,
+      taxa_erro: soma > 0 ? Math.round((erros / soma) * 1000) / 1000 : 0,
+      latencia_media_ms: latN > 0 ? Math.round(latTotal / latN) : 0,
+    };
+    resposta.no_ar = travas.length === 0;
+  } catch (e) {
+    console.error('lerSaude falhou:', e instanceof Error ? e.message : String(e));
+    resposta.no_ar = false;
+  }
+  return resposta;
 }
 
 // ═══ Main Handler ═══
@@ -932,6 +1329,17 @@ serveComTelemetria('llm-gateway', async (req) => {
   const rootSpan = trace.startSpan('llm-gateway.handle', 'server');
   rootSpan.setAttribute('http.method', req.method);
   rootSpan.setAttribute('http.route', '/llm-gateway');
+  /** Recusa antecipada: fecha o trace como erro antes que o `finally` o feche como ok. */
+  const refuse = (response: Response, reason: string): Response => {
+    rootSpan.setStatus('error', reason);
+    rootSpan.setAttribute('http.status_code', response.status);
+    trace.endSpan(rootSpan, 'error');
+    trace.end('error');
+    return response;
+  };
+
+  /** Mensagens da requisicao: a reserva (etapa 028) cita o pedido mesmo se falhar depois. */
+  let mensagensDaRequisicao: Array<{ role: string; content: string }> = [];
 
   try {
     const authHeader = req.headers.get('Authorization');
@@ -967,7 +1375,18 @@ serveComTelemetria('llm-gateway', async (req) => {
       trace.end('error');
       return errorResponse(req, 'Unauthorized', 401);
     }
-    if (!checkRateLimit(user.id)) {
+    // O contador local barra a rajada no isolate sem ida ao banco; o compartilhado
+    // faz o mesmo teto valer somando todos os isolates.
+    const dentroDoTeto =
+      checkRateLimit(user.id) &&
+      (
+        await checkRateLimitShared(supabase, `user:${user.id}`, {
+          windowMs: RATE_LIMIT_WINDOW_MS,
+          maxRequests: RATE_LIMIT_MAX,
+          name: 'llm-gateway',
+        })
+      ).allowed;
+    if (!dentroDoTeto) {
       rootSpan.setStatus('error', 'rate_limited');
       trace.endSpan(rootSpan, 'error');
       trace.end('error');
@@ -984,10 +1403,13 @@ serveComTelemetria('llm-gateway', async (req) => {
       trace.end('error');
       return validationError;
     }
-    if (!body) return errorResponse(req, 'Invalid request body', 400);
+    if (!body) return refuse(errorResponse(req, 'Invalid request body', 400), 'invalid_body');
 
     const { model, messages, temperature, max_tokens, stream, workspace_id, agent_id, session_id } =
       body;
+    mensagensDaRequisicao = messages as Array<{ role: string; content: string }>;
+    const idempotencyKey = (body as { idempotency_key?: string }).idempotency_key;
+    const pediuCache = (body as { cache?: boolean }).cache;
     rootSpan.setAttribute('gen_ai.request.model', model);
     rootSpan.setAttribute('gen_ai.system', 'llm-gateway');
     if (agent_id) rootSpan.setAttribute('agent.id', agent_id);
@@ -1005,9 +1427,8 @@ serveComTelemetria('llm-gateway', async (req) => {
     // usuario na UI e precisa ser aceito — mas so depois de confirmada a associacao.
     //
     // A checagem usa o client anon+JWT que ja esta em maos (`supabase`), nao
-    // `service_role`: assim a RLS de `workspace_members` e a segunda barreira, e esta
-    // function continua sem nenhum privilegio elevado (e por isso que os segredos de
-    // `workspace_secrets` seguem protegidos dela).
+    // `service_role`: assim a RLS de `workspace_members` e a segunda barreira. O unico
+    // uso de `service_role` aqui e ler o segredo do workspace ja confirmado.
     let workspaceId: string | undefined;
     if (workspace_id) {
       const { data: claimed } = await supabase
@@ -1017,7 +1438,7 @@ serveComTelemetria('llm-gateway', async (req) => {
         .eq('workspace_id', workspace_id)
         .maybeSingle();
       if (!claimed?.workspace_id) {
-        return errorResponse(req, 'Unauthorized', 403);
+        return refuse(errorResponse(req, 'Unauthorized', 403), 'workspace_forbidden');
       }
       workspaceId = claimed.workspace_id;
     } else {
@@ -1030,6 +1451,100 @@ serveComTelemetria('llm-gateway', async (req) => {
         .limit(1)
         .maybeSingle();
       workspaceId = member?.workspace_id ?? undefined;
+    }
+
+    // Etapa 026: painel de saude da porta. Fica DEPOIS da sessao e da filiacao de proposito:
+    // os numeros sao de um workspace, e quem nao e gestor daquele workspace nao recebe nada.
+    // O papel vem de `ia_credito_ve_painel()`, chamado com o client da propria pessoa — nao
+    // com a chave de servico, que responderia por qualquer um.
+    if (req.method === 'GET' && new URL(req.url).pathname.endsWith('/saude')) {
+      if (!workspaceId)
+        return refuse(errorResponse(req, 'Unauthorized', 403), 'health_no_workspace');
+      const { data: podeVer, error: papelErro } = await supabase.rpc('ia_credito_ve_painel');
+      if (papelErro) {
+        return refuse(errorResponse(req, 'Forbidden', 403), 'health_role_check_failed');
+      }
+      if (podeVer !== true) {
+        return refuse(errorResponse(req, 'Forbidden', 403), 'health_not_manager');
+      }
+      const bruto = Number(new URL(req.url).searchParams.get('janela_min') || 60);
+      const janela = Math.min(1440, Math.max(5, Number.isFinite(bruto) ? bruto : 60));
+      const saude = await lerSaude(janela, workspaceId);
+      return new Response(JSON.stringify(saude), {
+        status: saude.no_ar ? 200 : 503,
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+      });
+    }
+
+    // ═══ TRAVAS DEGRADADAS (etapa 030 / D242) ═══
+    // Antes de gastar com o provedor: sem a trava no ar, a resposta é recusada. Recusar aqui,
+    // e não depois, evita cobrar uma chamada que seria descartada.
+    const travadas = travaDegradadaBarra((body as { modo?: string }).modo === 'diagnostico');
+    if (travadas && travadas.length > 0) {
+      rootSpan.setAttribute('guardrails.degraded', travadas.join(','));
+      return refuse(
+        new Response(
+          JSON.stringify({
+            error: 'guardrails_unavailable',
+            message:
+              'A trava de segurança está fora do ar; a chamada não foi enviada ao provedor para nenhum texto passar sem checagem.',
+            travas_fora_do_ar: travadas,
+            como_liberar:
+              'Configure HF_API_TOKEN, ou ligue GUARDRAILS_FAIL_OPEN=true apenas para diagnóstico.',
+            trace_id: trace.traceId,
+          }),
+          {
+            status: 503,
+            headers: {
+              ...getCorsHeaders(req),
+              'Content-Type': 'application/json',
+              'x-trace-id': trace.traceId,
+            },
+          },
+        ),
+        'guardrails_unavailable',
+      );
+    }
+
+    // ═══ CACHE E IDEMPOTÊNCIA (etapas 032 e 056) ═══
+    // Antes de qualquer chamada paga ao provedor: se a mesma pergunta já foi respondida,
+    // devolve a resposta guardada. `chaveDeCache` é null quando não pode haver cache
+    // (streaming, temperatura alta, conversa com histórico).
+    let chaveCache: string | null = null;
+    if (!stream) {
+      if (idempotencyKey) {
+        chaveCache = await chaveDeCache(`idem:${user.id}`, model, messages, temperature ?? 0.7);
+      } else if (cachePermitido(pediuCache, temperature ?? 0.7, messages) && workspaceId) {
+        chaveCache = await chaveDeCache(`ws:${workspaceId}`, model, messages, temperature ?? 0.7);
+      }
+    }
+    if (chaveCache) {
+      const { data: guardada } = await supabase
+        .from('idempotency_keys')
+        .select('response_body, status_code')
+        .eq('key', chaveCache)
+        .gt('expires_at', new Date().toISOString())
+        .maybeSingle();
+      if (guardada?.response_body) {
+        rootSpan.setAttribute('llm.cache', idempotencyKey ? 'idempotent' : 'hit');
+        const corpo = guardada.response_body as Record<string, unknown>;
+        return new Response(
+          JSON.stringify({
+            ...corpo,
+            cached: true,
+            cost_usd: 0,
+            cache_kind: idempotencyKey ? 'idempotency_key' : 'content',
+          }),
+          {
+            headers: {
+              ...getCorsHeaders(req),
+              'Content-Type': 'application/json',
+              'x-trace-id': trace.traceId,
+              'x-llm-cache': idempotencyKey ? 'IDEMPOTENT' : 'HIT',
+            },
+          },
+        );
+      }
     }
 
     // ═══ CHAOS ENGINEERING — fault injection (Sprint 28) ═══
@@ -1077,12 +1592,15 @@ serveComTelemetria('llm-gateway', async (req) => {
         caller,
         agentVersion,
       });
-      return new Response(
-        JSON.stringify({
-          error: 'Request blocked: prompt injection detected (ML)',
-          detection: { label: injectionML.label, score: injectionML.score, method: 'ml' },
-        }),
-        { status: 403, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+      return refuse(
+        new Response(
+          JSON.stringify({
+            error: 'Request blocked: prompt injection detected (ML)',
+            detection: { label: injectionML.label, score: injectionML.score, method: 'ml' },
+          }),
+          { status: 403, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+        ),
+        'injection_block_ml',
       );
     }
 
@@ -1113,12 +1631,15 @@ serveComTelemetria('llm-gateway', async (req) => {
         caller,
         agentVersion,
       });
-      return new Response(
-        JSON.stringify({
-          error: 'Request blocked: potential prompt injection detected',
-          patterns: injection.patterns,
-        }),
-        { status: 403, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+      return refuse(
+        new Response(
+          JSON.stringify({
+            error: 'Request blocked: potential prompt injection detected',
+            patterns: injection.patterns,
+          }),
+          { status: 403, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+        ),
+        'injection_block',
       );
     }
 
@@ -1171,15 +1692,18 @@ serveComTelemetria('llm-gateway', async (req) => {
                 caller,
                 agentVersion,
               });
-              return new Response(
-                JSON.stringify({
-                  error: 'Request blocked: toxic content detected',
-                  score: toxicityScore,
-                }),
-                {
-                  status: 403,
-                  headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-                },
+              return refuse(
+                new Response(
+                  JSON.stringify({
+                    error: 'Request blocked: toxic content detected',
+                    score: toxicityScore,
+                  }),
+                  {
+                    status: 403,
+                    headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+                  },
+                ),
+                'toxicity_block',
               );
             }
           }
@@ -1230,8 +1754,19 @@ serveComTelemetria('llm-gateway', async (req) => {
       );
     }
 
-    // ═══ PII REDACTION (input) ═══
+    // ═══ PII REDACTION (input) — etapa 031 / D21 ═══
+    // CPF, telefone e e-mail só são mascarados quando o agente pediu (D115), porque o dado do
+    // cliente deve chegar real ao provedor. Senha, chave e segredo já saíram acima.
+    const mascararCliente = body.mascarar_pii === true;
+    const barrarDoTexto = (texto: string): string => {
+      const semSegredo = redactPII(texto).redacted;
+      return mascararCliente ? mascararDadoDoCliente(semSegredo).redacted : semSegredo;
+    };
     const pii = redactPII(userMessage);
+    if (mascararCliente) {
+      const cliente = mascararDadoDoCliente(userMessage);
+      pii.detected.push(...cliente.detected);
+    }
 
     // #46 — PII Detection ML (Piiranha, 98.27% recall, 17 PII types)
     const hfPiiToken = Deno.env.get('HF_API_TOKEN');
@@ -1402,77 +1937,101 @@ serveComTelemetria('llm-gateway', async (req) => {
         caller,
         agentVersion,
       });
-      return new Response(
-        JSON.stringify({ error: 'Blocked by guardrails', guardrails_triggered: gr.triggered }),
-        { status: 403, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+      return refuse(
+        new Response(
+          JSON.stringify({ error: 'Blocked by guardrails', guardrails_triggered: gr.triggered }),
+          { status: 403, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+        ),
+        'guardrail_block',
       );
     }
 
     // ═══ BUDGET ═══
     const budget = await checkBudget(supabase, workspaceId ?? undefined, agent_id);
     if (!budget.allowed)
-      return new Response(JSON.stringify({ error: 'Budget exceeded', reason: budget.reason }), {
-        status: 402,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
-    const _budgetWarningHeader: Record<string, string> = budget.warning
-      ? { 'X-Budget-Warning': `${(budget.pct ?? 0).toFixed(0)}% used` }
+      return refuse(
+        new Response(JSON.stringify({ error: 'Budget exceeded', reason: budget.reason }), {
+          status: 402,
+          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        }),
+        'budget_exceeded',
+      );
+    const budgetWarningHeader: Record<string, string> = budget.warning
+      ? {
+          'X-Budget-Warning': `${(budget.pct ?? 0).toFixed(0)}% used`,
+          'Access-Control-Expose-Headers': 'X-Budget-Warning',
+        }
       : {};
 
     // ═══ CARTEIRA DE CRÉDITOS DO COLABORADOR ═══
     // Depois do orçamento do workspace: o saldo é pessoal e acumula entre meses.
-    const carteira = await conferirCarteira(bancoDaCarteira(), {
-      userId: user.id,
-      funcao: caller,
-    });
+    const carteira = await checkCarteiraCredito(supabase, user.id);
     if (!carteira.allowed)
-      return new Response(
-        JSON.stringify({
-          error: 'SEM_CREDITO',
-          reason: carteira.reason,
-          saldo_tokens: carteira.carteira?.saldo_tokens ?? 0,
-          renovacao_em: carteira.carteira?.renovacao_em ?? null,
-        }),
-        { status: 402, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+      return refuse(
+        new Response(
+          JSON.stringify({
+            error: 'SEM_CREDITO',
+            reason: carteira.reason,
+            saldo_tokens: carteira.carteira?.saldo_tokens ?? 0,
+            renovacao_em: carteira.carteira?.renovacao_em ?? null,
+          }),
+          { status: 402, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+        ),
+        'sem_credito',
       );
 
     // ═══ RESOLVE PROVIDER CHAIN ═══
-    const chain = aplicarEscolha(
-      await resolveFallbackChain(supabase, workspaceId ?? undefined, model),
-      carteira.carteira,
-    );
+    // `workspace_secret_value` só aceita `service_role`; `workspaceId` já foi conferido acima.
+    const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    const secretsClient = serviceKey
+      ? createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } })
+      : supabase;
+    const chain = await resolveFallbackChain(secretsClient, workspaceId ?? undefined, model);
     if (chain.length === 0)
-      return new Response(JSON.stringify({ error: 'No API key configured for any provider' }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
+      return refuse(
+        new Response(JSON.stringify({ error: 'No API key configured for any provider' }), {
+          status: 400,
+          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        }),
+        'no_provider',
+      );
 
-    const textoEnviado = safeMessages
-      .map((m) => (typeof m.content === 'string' ? m.content : ''))
-      .join(' ');
+    // ═══ SKILLS, SKILLBOOK E MEMÓRIA DO AGENTE ═══
+    const promptMessages = await injectAgentContext(supabase, {
+      agentId: agent_id,
+      userId: user.id,
+      messages: safeMessages,
+      redact: barrarDoTexto,
+    });
 
     // ═══ STREAMING SSE BRANCH ═══
     if (stream) {
       const startTime = Date.now();
       const encoder = new TextEncoder();
-      let leitorSaiu = false;
-      let pararProvedor = () => {};
       const readable = new ReadableStream({
-        // Quem lê saiu: para de gerar. O que já foi gerado é registrado no `catch` abaixo.
-        cancel() {
-          leitorSaiu = true;
-          pararProvedor();
-        },
         async start(controller) {
           let streamSuccess = false;
+          // Depois do primeiro token no cliente não dá para trocar de provedor.
+          let sentToClient = false;
+          let streamError = 'All streaming providers failed';
           // Try each provider in the chain for streaming (fallback support)
-          for (let ci = 0; ci < chain.length && !streamSuccess && !leitorSaiu; ci++) {
+          for (let ci = 0; ci < chain.length && !streamSuccess && !sentToClient; ci++) {
             const opt = chain[ci];
-            let fullContent = '';
-            let promptTokens = 0,
-              completionTokens = 0;
             try {
-              let insideThinkBlock = false; // Track <tool_call> blocks for filtering
+              let visibleContent = '';
+              const thinkFilter = createThinkFilter();
+              const emit = (token: string) => {
+                if (!token) return;
+                visibleContent += token;
+                controller.enqueue(
+                  encoder.encode(
+                    `data: ${JSON.stringify({ token, model: opt.model, provider: opt.provider })}\n\n`,
+                  ),
+                );
+                sentToClient = true;
+              };
+              let promptTokens = 0,
+                completionTokens = 0;
               const isAnthropic = opt.provider === 'anthropic';
               const isHuggingFace = opt.provider === 'huggingface';
               const isLovable = opt.provider === 'lovable';
@@ -1515,7 +2074,7 @@ serveComTelemetria('llm-gateway', async (req) => {
                     : opt.model;
               const streamBody: Record<string, unknown> = {
                 model: streamModel,
-                messages: safeMessages,
+                messages: promptMessages,
                 temperature,
                 max_tokens,
                 stream: true,
@@ -1534,8 +2093,8 @@ serveComTelemetria('llm-gateway', async (req) => {
               const body = isAnthropic
                 ? JSON.stringify({
                     model: opt.model.replace('anthropic/', ''),
-                    messages: safeMessages.filter((m) => m.role !== 'system'),
-                    system: safeMessages.find((m) => m.role === 'system')?.content,
+                    messages: promptMessages.filter((m) => m.role !== 'system'),
+                    system: promptMessages.find((m) => m.role === 'system')?.content,
                     max_tokens,
                     temperature,
                     stream: true,
@@ -1544,7 +2103,6 @@ serveComTelemetria('llm-gateway', async (req) => {
               // Timeout for streaming connection (90s)
               const streamController = new AbortController();
               const streamTimeout = setTimeout(() => streamController.abort(), 90_000);
-              pararProvedor = () => streamController.abort();
               const resp = await fetch(url, {
                 method: 'POST',
                 headers,
@@ -1559,7 +2117,6 @@ serveComTelemetria('llm-gateway', async (req) => {
                 );
                 continue; // Try next provider
               }
-              streamSuccess = true;
               const reader = resp.body.getReader();
               const decoder = new TextDecoder();
               let buffer = '';
@@ -1593,39 +2150,16 @@ serveComTelemetria('llm-gateway', async (req) => {
                         completionTokens = parsed.usage.completion_tokens || 0;
                       }
                     }
-                    if (token) {
-                      fullContent += token;
-                      // Filter out <tool_call>...<tool_call> blocks from streaming output
-                      if (token.includes('<tool_call>')) {
-                        insideThinkBlock = true;
-                        continue;
-                      }
-                      if (insideThinkBlock) {
-                        if (token.includes('<tool_call>')) {
-                          insideThinkBlock = false;
-                        }
-                        continue; // Skip tokens inside think block
-                      }
-                      controller.enqueue(
-                        encoder.encode(
-                          `data: ${JSON.stringify({ token, model: opt.model, provider: opt.provider })}\n\n`,
-                        ),
-                      );
-                    }
+                    if (token) emit(thinkFilter.push(token));
                   } catch {
                     /* skip unparseable lines */
                   }
                 }
               }
               clearTimeout(streamTimeout);
-              // Strip <tool_call> tags from Qwen models
-              const cleanContent = fullContent
-                .replace(/<tool_call>[\s\S]*?<\/think>\s*/g, '')
-                .trim();
-              ({ entrada: promptTokens, saida: completionTokens } = tokensDaResposta(
-                { entrada: promptTokens, saida: completionTokens },
-                { entrada: textoEnviado, saida: fullContent },
-              ));
+              emit(thinkFilter.flush());
+              streamSuccess = true;
+              const cleanContent = visibleContent.trim();
               // Final summary event
               const latencyMs = Date.now() - startTime;
               const totalTokens = promptTokens + completionTokens;
@@ -1635,13 +2169,22 @@ serveComTelemetria('llm-gateway', async (req) => {
                 promptTokens,
                 completionTokens,
               );
-              controller.enqueue(
-                encoder.encode(
-                  `data: ${JSON.stringify({ done: true, model: opt.model, provider: opt.provider, tokens: { prompt: promptTokens, completion: completionTokens, total: totalTokens }, cost_usd: costUsd, latency_ms: latencyMs })}\n\n`,
-                ),
-              );
-              controller.enqueue(encoder.encode('data: [DONE]\n\n'));
-              controller.close();
+              // Mesmo guardrail de saída da chamada sem streaming (sinaliza, não bloqueia).
+              const toxicity = await scoreOutputToxicity(cleanContent);
+              const outputToxicity =
+                toxicity > 0.1 ? Math.round(toxicity * 1000) / 1000 : undefined;
+              const degraded = degradedGuardrails();
+              // Cliente que saiu durante a checagem acima não pode impedir o registro do consumo.
+              try {
+                controller.enqueue(
+                  encoder.encode(
+                    `data: ${JSON.stringify({ done: true, model: opt.model, provider: opt.provider, tokens: { prompt: promptTokens, completion: completionTokens, total: totalTokens }, cost_usd: costUsd, latency_ms: latencyMs, output_toxicity: outputToxicity, guardrails_degraded: degraded.length > 0 ? degraded : undefined })}\n\n`,
+                  ),
+                );
+                controller.enqueue(encoder.encode('data: [DONE]\n\n'));
+              } catch {
+                /* cliente desconectou */
+              }
               recordTrace(supabase, {
                 workspaceId,
                 agentId: agent_id,
@@ -1661,77 +2204,53 @@ serveComTelemetria('llm-gateway', async (req) => {
                 level: injection.detected ? 'warning' : 'info',
                 caller,
                 agentVersion,
+                extraMetadata:
+                  outputToxicity === undefined ? undefined : { output_toxicity: outputToxicity },
               });
-              segurarAteGravar(
-                recordUsage(supabase, {
-                  workspaceId,
-                  agentId: agent_id,
-                  userId: user.id,
-                  model: opt.model,
-                  provider: opt.provider,
-                  promptTokens,
-                  completionTokens,
-                  totalTokens,
-                  costUsd,
-                  latencyMs,
-                  caller,
-                }),
-              );
+              recordUsage(supabase, {
+                workspaceId,
+                agentId: agent_id,
+                userId: user.id,
+                model: opt.model,
+                provider: opt.provider,
+                promptTokens,
+                completionTokens,
+                totalTokens,
+                costUsd,
+                latencyMs,
+                caller,
+                requestId: trace.traceId,
+                // Em streaming os eventos já foram entregues; recusar aqui apagaria conteúdo
+                // que o cliente já leu. A etapa 023 vale no caminho HTTP, onde ainda dá para
+                // recusar. Aqui o alerta sai no log do isolate, com o valor que ficou sem trilha.
+                aoFalharTrilha: (falhas) =>
+                  console.error('[llm-gateway] stream sem trilha de consumo:', falhas.join(' | ')),
+              });
             } catch (err) {
               console.error(
                 `Stream fallback ${ci + 1} (${chain[ci].provider}) failed:`,
                 err instanceof Error ? err.message : err,
               );
-              if (fullContent) {
-                // Resposta interrompida: conta o que já foi gerado.
-                const uso = tokensDaResposta(
-                  { entrada: promptTokens, saida: completionTokens },
-                  { entrada: textoEnviado, saida: fullContent },
-                );
-                const gravacao = calculateCost(supabase, opt.model, uso.entrada, uso.saida).then(
-                  (costUsd) =>
-                    recordUsage(supabase, {
-                      workspaceId,
-                      agentId: agent_id,
-                      userId: user.id,
-                      model: opt.model,
-                      provider: opt.provider,
-                      promptTokens: uso.entrada,
-                      completionTokens: uso.saida,
-                      totalTokens: uso.entrada + uso.saida,
-                      costUsd,
-                      latencyMs: Date.now() - startTime,
-                      caller,
-                    }),
-                );
-                segurarAteGravar(gravacao);
-              }
-              if (leitorSaiu) return;
-              if (ci === chain.length - 1 || fullContent) {
-                // Last provider failed
-                controller.enqueue(
-                  encoder.encode(
-                    `data: ${JSON.stringify({ error: err instanceof Error ? err.message : 'Stream error' })}\n\n`,
-                  ),
-                );
-                controller.close();
-              }
-              // Otherwise continue to next provider
+              streamError = err instanceof Error ? err.message : 'Stream error';
+              // Sem nada enviado ao cliente, o laço tenta o próximo provedor.
             }
           }
-          if (!streamSuccess) {
-            controller.enqueue(
-              encoder.encode(
-                `data: ${JSON.stringify({ error: 'All streaming providers failed' })}\n\n`,
-              ),
-            );
+          try {
+            if (!streamSuccess) {
+              controller.enqueue(
+                encoder.encode(`data: ${JSON.stringify({ error: streamError })}\n\n`),
+              );
+            }
             controller.close();
+          } catch {
+            /* cliente desconectou */
           }
         },
       });
       return new Response(readable, {
         headers: {
           ...getCorsHeaders(req),
+          ...budgetWarningHeader,
           'Content-Type': 'text/event-stream',
           'Cache-Control': 'no-cache',
           Connection: 'keep-alive',
@@ -1746,9 +2265,24 @@ serveComTelemetria('llm-gateway', async (req) => {
     const startTime = Date.now();
     const callParams: LLMCallParams = {
       model,
-      messages: safeMessages,
+      messages: promptMessages,
       temperature: temperature ?? 0.7,
       max_tokens: max_tokens ?? 4000,
+      // Etapa 037: o teto vem do tipo da chamada, não de um número fixo para tudo.
+      ...(() => {
+        const tipo = tipoDaChamada({
+          model,
+          messages: promptMessages,
+          temperature: temperature ?? 0.7,
+          max_tokens: max_tokens ?? 4000,
+        });
+        const teto = TETO_POR_TIPO[tipo];
+        const pedido = (body as { timeout_ms?: number }).timeout_ms;
+        // O chamador não consegue esticar além do teto do tipo; só encolher.
+        return {
+          timeoutMs: typeof pedido === 'number' && pedido > 0 ? Math.min(pedido, teto) : teto,
+        };
+      })(),
     };
     const {
       result,
@@ -1778,20 +2312,6 @@ serveComTelemetria('llm-gateway', async (req) => {
     const latencyMs = Date.now() - startTime;
     const llmMs = latencyMs; // LLM call time
     const totalMs = Date.now() - t0; // end-to-end
-    // Provedor que não informa os tokens: estima, como na resposta em partes. O total dele vale quando passa da soma.
-    const informado = result.usage;
-    const uso = tokensDaResposta(
-      { entrada: informado.prompt_tokens, saida: informado.completion_tokens },
-      { entrada: textoEnviado, saida: result.content },
-    );
-    result.usage = {
-      prompt_tokens: uso.entrada,
-      completion_tokens: uso.saida,
-      total_tokens:
-        informado.total_tokens > informado.prompt_tokens + informado.completion_tokens
-          ? informado.total_tokens
-          : uso.entrada + uso.saida,
-    };
     const costUsd = await calculateCost(
       supabase,
       usedModel,
@@ -1806,7 +2326,9 @@ serveComTelemetria('llm-gateway', async (req) => {
     const latencyBreakdown = { guardrail_ms: guardrailMs, llm_ms: llmMs, total_ms: totalMs };
 
     // ═══ TRACE (non-blocking) ═══
-    recordTrace(supabase, {
+    const traceRowId = crypto.randomUUID();
+    const traceRecorded = recordTrace(supabase, {
+      traceRowId,
       workspaceId,
       agentId: agent_id,
       sessionId: session_id,
@@ -1826,56 +2348,55 @@ serveComTelemetria('llm-gateway', async (req) => {
       caller,
       agentVersion,
     });
-    segurarAteGravar(
-      recordUsage(supabase, {
-        workspaceId,
-        agentId: agent_id,
-        userId: user.id,
-        model: usedModel,
-        provider,
-        promptTokens: result.usage.prompt_tokens,
-        completionTokens: result.usage.completion_tokens,
-        totalTokens: result.usage.total_tokens,
-        costUsd,
-        latencyMs: totalMs,
-        caller,
-      }),
-    );
-
-    // ═══ OUTPUT GUARDRAILS (fire-and-forget) ═══
-    const hfOutputToken = Deno.env.get('HF_API_TOKEN');
-    let outputToxicityScore = 0;
-    if (!hfOutputToken && Deno.env.get('ENABLE_OUTPUT_TOXICITY') !== 'false' && result.content) {
-      reportDegradedGuardrail('output_toxicity', 'HF_API_TOKEN ausente');
-    }
-    let hallucinationScore: number | null = null;
-
-    // #33 — Output Toxicity Check (toxic-bert on LLM response)
-    if (hfOutputToken && Deno.env.get('ENABLE_OUTPUT_TOXICITY') !== 'false' && result.content) {
-      try {
-        const otResp = await fetch(
-          'https://router.huggingface.co/hf-inference/models/unitary/toxic-bert',
-          {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${hfOutputToken}`,
+    const falhasDeTrilha = await recordUsage(supabase, {
+      workspaceId,
+      agentId: agent_id,
+      userId: user.id,
+      model: usedModel,
+      provider,
+      promptTokens: result.usage.prompt_tokens,
+      completionTokens: result.usage.completion_tokens,
+      totalTokens: result.usage.total_tokens,
+      costUsd,
+      latencyMs: totalMs,
+      caller,
+      requestId: trace.traceId,
+    });
+    // Etapa 023: sem trilha, a chamada é recusada. O provedor já cobrou, mas entregar a
+    // resposta sem registro esconde o gasto — e o dono foi explícito: se o registro falhar,
+    // a chamada falha. O custo da chamada recusada vai no corpo para não sumir.
+    if (falhasDeTrilha.length > 0) {
+      return refuse(
+        new Response(
+          JSON.stringify({
+            error: 'audit_failed',
+            message:
+              'A chamada foi feita, mas o registro de consumo falhou; a resposta não é entregue para o gasto não ficar sem trilha.',
+            falhas: falhasDeTrilha,
+            gasto_nao_registrado: {
+              model: usedModel,
+              provider,
+              tokens: result.usage.total_tokens,
+              cost_usd: costUsd === null ? null : Math.round(costUsd * 1000000) / 1000000,
             },
-            body: JSON.stringify({ inputs: result.content.substring(0, 512) }),
+            trace_id: trace.traceId,
+          }),
+          {
+            status: 500,
+            headers: {
+              ...getCorsHeaders(req),
+              'Content-Type': 'application/json',
+              'x-trace-id': trace.traceId,
+            },
           },
-        );
-        if (otResp.ok) {
-          const otResult = await otResp.json();
-          const toxicLabel = Array.isArray(otResult?.[0])
-            ? otResult[0].find((l: Record<string, unknown>) => l.label === 'toxic')
-            : null;
-          outputToxicityScore = toxicLabel?.score || 0;
-          // If output is highly toxic, flag but don't block (user asked the question)
-        }
-      } catch {
-        /* non-blocking */
-      }
+        ),
+        'audit_failed',
+      );
     }
+    // #33 — Output Toxicity Check (toxic-bert on LLM response); sinaliza, não bloqueia.
+    const hfOutputToken = Deno.env.get('HF_API_TOKEN');
+    const outputToxicityScore = await scoreOutputToxicity(result.content);
+    let hallucinationScore: number | null = null;
 
     // #29 — Hallucination Detection (NLI check: is response grounded in context?)
     if (hfOutputToken && Deno.env.get('ENABLE_HALLUCINATION_CHECK') !== 'false' && result.content) {
@@ -1897,6 +2418,7 @@ serveComTelemetria('llm-gateway', async (req) => {
                 inputs: `${systemMsg.substring(0, 800)}. ${result.content.substring(0, 300)}`,
                 parameters: { candidate_labels: ['grounded', 'hallucinated'] },
               }),
+              signal: AbortSignal.timeout(HF_OUTPUT_TIMEOUT_MS),
             },
           );
           if (nliResp.ok) {
@@ -1915,7 +2437,7 @@ serveComTelemetria('llm-gateway', async (req) => {
     const hfTokenClassify = Deno.env.get('HF_API_TOKEN');
     if (hfTokenClassify) {
       // Run all enrichments in parallel, then do ONE metadata update
-      (async () => {
+      const enrichment = (async () => {
         const metadata: Record<string, unknown> = {};
         // Add pre-computed values
         if (detectedLanguage) metadata.detected_language = detectedLanguage;
@@ -2032,66 +2554,98 @@ serveComTelemetria('llm-gateway', async (req) => {
         // Wait for ALL enrichments to complete
         await Promise.allSettled(enrichmentPromises);
 
-        // Single atomic update with ALL metadata merged
+        // Single atomic update with ALL metadata merged, na linha desta requisição e sem
+        // apagar o que `recordTrace` gravou (tokens, guardrails, versão).
         if (Object.keys(metadata).length > 0) {
-          supabase
+          const { error: enrichErr } = await supabase
             .from('agent_traces')
-            .update({ metadata })
-            .eq('agent_id', agent_id || '00000000-0000-0000-0000-000000000000')
-            .eq('user_id', user.id)
-            .order('created_at', { ascending: false })
-            .limit(1)
-            .then(() => {});
+            .update({ metadata: { ...(await traceRecorded), ...metadata } })
+            .eq('id', traceRowId);
+          if (enrichErr) console.error('Telemetry enrichment failed:', enrichErr.message);
         }
       })().catch(() => {}); // entire enrichment block is non-blocking
+      // Sem `waitUntil` o isolate pode morrer junto com a resposta, antes da gravação.
+      (
+        globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }
+      ).EdgeRuntime?.waitUntil?.(enrichment);
     }
 
     const guardrailsDegraded = degradedGuardrails();
 
-    return new Response(
-      JSON.stringify({
-        content: result.content,
-        model: usedModel,
-        provider,
-        tokens: {
-          prompt: result.usage.prompt_tokens,
-          completion: result.usage.completion_tokens,
-          total: result.usage.total_tokens,
-        },
-        cost_usd: costUsd === null ? null : Math.round(costUsd * 1000000) / 1000000,
-        latency_ms: totalMs,
-        latency_breakdown: latencyBreakdown,
-        finish_reason: result.finish_reason,
-        pii_detected: pii.detected.length > 0 ? pii.detected : undefined,
-        injection_risk: injection.detected
-          ? injection.riskLevel
-          : injectionML.label !== 'skipped'
-            ? `ml_scanned:${injectionML.label}`
-            : undefined,
-        detected_language: detectedLanguage || undefined,
-        toxicity_score: toxicityScore > 0.1 ? Math.round(toxicityScore * 1000) / 1000 : undefined,
-        fallback:
-          attempt > 1
-            ? { attempt, requested_model: model, used_model: usedModel, errors: fallbackErrors }
-            : undefined,
-        guardrails_triggered: gr.triggered.length > 0 ? gr.triggered : undefined,
-        guardrails_degraded: guardrailsDegraded.length > 0 ? guardrailsDegraded : undefined,
-        output_toxicity:
-          outputToxicityScore > 0.1 ? Math.round(outputToxicityScore * 1000) / 1000 : undefined,
-        hallucination_risk:
-          hallucinationScore !== null && hallucinationScore > 0.3 ? hallucinationScore : undefined,
-        agentic_risk: agenticRisk || undefined,
-        trace_id: trace.traceId,
-      }),
-      {
+    const corpoResposta = {
+      content: result.content,
+      model: usedModel,
+      provider,
+      tokens: {
+        prompt: result.usage.prompt_tokens,
+        completion: result.usage.completion_tokens,
+        total: result.usage.total_tokens,
+      },
+      cost_usd: costUsd === null ? null : Math.round(costUsd * 1000000) / 1000000,
+      latency_ms: totalMs,
+      latency_breakdown: latencyBreakdown,
+      finish_reason: result.finish_reason,
+      pii_detected: pii.detected.length > 0 ? pii.detected : undefined,
+      injection_risk: injection.detected
+        ? injection.riskLevel
+        : injectionML.label !== 'skipped'
+          ? `ml_scanned:${injectionML.label}`
+          : undefined,
+      detected_language: detectedLanguage || undefined,
+      toxicity_score: toxicityScore > 0.1 ? Math.round(toxicityScore * 1000) / 1000 : undefined,
+      fallback:
+        attempt > 1
+          ? { attempt, requested_model: model, used_model: usedModel, errors: fallbackErrors }
+          : undefined,
+      guardrails_triggered: gr.triggered.length > 0 ? gr.triggered : undefined,
+      guardrails_degraded: guardrailsDegraded.length > 0 ? guardrailsDegraded : undefined,
+      output_toxicity:
+        outputToxicityScore > 0.1 ? Math.round(outputToxicityScore * 1000) / 1000 : undefined,
+      hallucination_risk:
+        hallucinationScore !== null && hallucinationScore > 0.3 ? hallucinationScore : undefined,
+      agentic_risk: agenticRisk || undefined,
+      trace_id: trace.traceId,
+    };
+
+    // Guarda a resposta para o próximo pedido igual não pagar o provedor de novo (032/056).
+    // Falha aqui não pode derrubar uma resposta que já foi cobrada do provedor.
+    if (chaveCache) {
+      try {
+        await saveIdempotency(chaveCache, 200, corpoResposta, supabase);
+      } catch (err) {
+        console.error('[llm-gateway] cache save failed:', err instanceof Error ? err.message : err);
+      }
+    }
+
+    return new Response(JSON.stringify(corpoResposta), {
+      headers: {
+        ...getCorsHeaders(req),
+        ...budgetWarningHeader,
+        'Content-Type': 'application/json',
+        'x-trace-id': trace.traceId,
+      },
+    });
+  } catch (error: unknown) {
+    // Etapa 028: nenhum provedor atendeu. Com a reserva ligada, o sistema nao cai:
+    // entrega a contingencia deterministica (custo zero, sem chamar modelo) e segue
+    // de pe. A resposta vai marcada para o chamador saber que nao veio do provedor.
+    if (error instanceof SemProvedorDisponivel && reservaLiberada((k) => Deno.env.get(k))) {
+      console.warn('[llm-gateway] reserva local acionada:', error.motivo);
+      rootSpan.setStatus('error', error.motivo);
+      rootSpan.setAttribute('llm.reserva_local', error.motivo);
+      trace.endSpan(rootSpan, 'error');
+      trace.end('error');
+      const pedido = ultimoPedido(mensagensDaRequisicao);
+      return new Response(JSON.stringify(corpoDaReserva(error.motivo, pedido, trace.traceId)), {
+        status: 200,
         headers: {
           ...getCorsHeaders(req),
           'Content-Type': 'application/json',
+          'x-llm-reserva': error.motivo,
           'x-trace-id': trace.traceId,
         },
-      },
-    );
-  } catch (error: unknown) {
+      });
+    }
     const msg = error instanceof Error ? error.message : 'Internal error';
     rootSpan.setStatus('error', msg);
     trace.endSpan(rootSpan, 'error');
