@@ -9,6 +9,7 @@ import {
   callHuggingFace,
   type LLMCallParams,
   type LLMResult,
+  type ProviderOption,
 } from './providers.ts';
 import {
   getCorsHeaders,
@@ -18,6 +19,7 @@ import {
   requireEnv,
   barrarSegredos,
 } from '../_shared/mod.ts';
+import { acharSegredos, montarCallParams, safeMessagesParaProvider } from './mensagensSeguras.ts';
 import { LLMGatewayContracts } from '../_shared/contracts.ts';
 import { startEdgeTrace } from '../_shared/otel.ts';
 import { maybeInjectFault, applyFault } from '../_shared/chaos.ts';
@@ -670,12 +672,6 @@ export async function recordUsage(
 }
 
 // ═══ API Key Resolution — Fallback Chain ═══
-interface ProviderOption {
-  apiKey: string;
-  provider: string;
-  model: string;
-  priority: number;
-}
 
 async function resolveFallbackChain(
   supabase: SupabaseClient,
@@ -858,7 +854,7 @@ async function callWithFallback(
       continue;
     }
     try {
-      const params = { ...callParams, model: opt.model };
+      const params = montarCallParams(callParams, opt);
       const result =
         opt.provider === 'huggingface'
           ? await callHuggingFace(params, opt.apiKey)
@@ -1215,22 +1211,13 @@ serveComTelemetria('llm-gateway', async (req) => {
       }
     }
 
-    const baseMessages =
+    const safeMessages = safeMessagesParaProvider(
       pii.detected.length > 0
         ? messages.map((m) =>
             m.role === 'user' && m.content === userMessage ? { ...m, content: pii.redacted } : m,
           )
-        : messages;
-
-    // E101: senha, chave e token colados pelo cliente sao mascarados antes de qualquer
-    // provider (inclusive streaming e fallback). O nome/CPF/telefone seguem reais (D21).
-    const segredos: Array<{ nome: string; vezes: number }> = [];
-    const safeMessages = baseMessages.map((m) => {
-      if (typeof m.content !== 'string') return m;
-      const r = barrarSegredos(m.content);
-      for (const a of r.achados) segredos.push(a);
-      return r.barrou ? { ...m, content: r.texto } : m;
-    });
+        : messages,
+    );
 
     // ═══ AGENTIC GUARDRAIL (#43) — Multi-turn jailbreak + tool manipulation detection ═══
     let agenticRisk: string | null = null;
@@ -1976,7 +1963,7 @@ serveComTelemetria('llm-gateway', async (req) => {
         latency_breakdown: latencyBreakdown,
         finish_reason: result.finish_reason,
         pii_detected: pii.detected.length > 0 ? pii.detected : undefined,
-        segredos_barrados: segredos.length > 0 ? segredos.map((a) => a.nome) : undefined,
+        segredos_barrados: acharSegredos(safeMessages),
         injection_risk: injection.detected
           ? injection.riskLevel
           : injectionML.label !== 'skipped'
