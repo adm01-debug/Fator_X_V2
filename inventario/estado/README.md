@@ -13,14 +13,11 @@ Portado do Zapp Web V2 (`scripts/inventario/`). Rotas/telas **não** saem daqui:
 | `banco.json` | `SUPABASE_ACCESS_TOKEN=... node scripts/inventario/gerar-banco.mjs` (Management API: `/database/query/read-only` + `/functions`, só leitura) **ou**, sem token, rodar `scripts/inventario/banco.sql` no MCP do Supabase, salvar a resposta e `node scripts/inventario/gerar-banco.mjs --entrada <arquivo>` | banco oficial `qdlnzopxrlsoljcrcmzv`, só leitura: cada tabela (RLS, policies, triggers, linhas, tamanho, se é citada em função/view e quantos `.from()` e `/rest/v1/<tabela>` tem em `src/` e `supabase/functions/`), tabelas órfãs, cada cron job (agenda, funções chamadas, falhas e taxa em 24 h/7 d, duração máxima), horas em que o cron ficou parado, tamanho do histórico do cron, edge functions publicadas × pastas do repo (só com token) e a lista `alertas` |
 | `tabelas-uso.json` (não versionado) | `node scripts/inventario/gerar-repo.mjs < lista-de-tabelas.txt` | quantos `.from('tabela')` cada tabela tem — hoje também sai em `banco.json` → `tabelas[].uso_no_codigo` |
 
-## Pré-requisitos do `banco.json` (ainda não atendidos neste repo)
+## Pré-requisito do `banco.json`
 
-1. Secret `SUPABASE_ACCESS_TOKEN` (Settings → Secrets and variables → Actions) com acesso de leitura
-   ao projeto `qdlnzopxrlsoljcrcmzv`.
-2. `supabase/schema-manifest.json` no repo — é a foto do schema contra a qual a resposta do banco é
-   conferida antes de gravar. Produzido pelo `types-sync` (não portado ainda).
-
-Sem os dois, o `inventario-estado-semanal.yml` sai verde com aviso e refaz só o `edges.json`.
+Secret `SUPABASE_ACCESS_TOKEN` (Settings → Secrets and variables → Actions) com acesso de leitura
+ao projeto `qdlnzopxrlsoljcrcmzv`. Sem ele, o `inventario-estado-semanal.yml` sai verde com aviso e
+refaz só o `edges.json`.
 
 ## Como ler `banco.json`
 
@@ -38,7 +35,7 @@ Sem os dois, o `inventario-estado-semanal.yml` sai verde com aviso e refaz só o
 - Contagens rodam com o papel da conexão. Com um papel sem `rolbypassrls`, tabelas com RLS e
   `cron.job` podem vir incompletas.
 - A resposta só é gravada se as tabelas baterem (≥ 90 %, nos dois sentidos) com
-  `supabase/schema-manifest.json` **e** o ledger bater com `supabase/migrations/`: maior versão
+  `src/integrations/supabase/types.ts` **e** o ledger bater com `supabase/migrations/`: maior versão
   aplicada entre as 20 migrations mais recentes do repo (ou à frente) e quantidade de registros a até
   10 % da de arquivos. Barra resposta colada de outro banco.
 - O PR semanal só abre quando algo **estrutural** mudou: tabela nova/apagada, alerta novo,
