@@ -11,10 +11,12 @@ const rpc = vi.fn();
 const from = vi.fn();
 
 vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
-    rpc: (...args: unknown[]) => rpc(...args),
-    from: (...args: unknown[]) => from(...args),
-  },
+  supabase: { auth: { getUser: async () => ({ data: { user: { id: 'eu' } } }) } },
+}));
+
+// ADR 006: from()/rpc() de dado saem pelo client externo.
+vi.mock('@/integrations/supabase/externalClient', () => ({
+  supabaseExternal: { from, rpc },
 }));
 
 vi.mock('@/contexts/AuthContext', () => ({
