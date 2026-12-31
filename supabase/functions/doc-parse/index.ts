@@ -35,6 +35,7 @@ import {
 
 import { chunkText, normalizeChunkOptions } from '../_shared/chunker.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { segurarAteGravar } from '../llm-gateway/carteira.ts';
 
 const MAX_BYTES = 20 * 1024 * 1024;
 const OCR_MIN_TEXT_PER_PAGE = 40;
@@ -728,12 +729,17 @@ serve(
       await supabase.from('documents').update({ status: 'indexed' }).eq('id', doc.id);
       await updateStatus('ready', 100);
 
-      // Dispara embeddings em background via rag-embed-backfill (best-effort)
-      supabase.functions
-        .invoke('rag-embed-backfill', {
-          body: { document_id: doc.id },
-        })
-        .catch(() => {});
+      // Dispara embeddings em background via rag-embed-backfill (best-effort).
+      // Sem segurar a promessa o isolate morre ao responder e o fetch e cancelado
+      // em silencio (`document_chunks.embedding` fica nulo e `match_documents`
+      // sem dados). Mesmo mecanismo de `segurarAteGravar`.
+      segurarAteGravar(
+        Promise.resolve(
+          supabase.functions.invoke('rag-embed-backfill', {
+            body: { document_id: doc.id },
+          }),
+        ).catch(() => {}),
+      );
 
       return jsonResponse(req, {
         status: 'ok',
