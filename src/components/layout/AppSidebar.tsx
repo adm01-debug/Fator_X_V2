@@ -245,6 +245,7 @@ const navSections = [
       { title: 'Configurações', url: '/settings', icon: Settings },
       { title: 'Admin BD', url: '/admin', icon: ServerCog },
       { title: 'Creditos de IA', url: '/settings/creditos-ia', icon: Coins },
+      { title: 'Concorrentes Monitorados', url: '/settings/concorrentes-monitorados', icon: Radar },
       { title: 'Meus Creditos', url: '/creditos-ia', icon: Wallet },
       { title: 'Ferramentas Internas', url: '/tools', icon: Wrench },
     ],
