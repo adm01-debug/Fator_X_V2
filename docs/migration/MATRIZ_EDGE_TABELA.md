@@ -29,7 +29,7 @@
 | `crm-enrich` | `crm_activities`, `crm_companies`, `crm_contacts` |
 | `crm-event-dispatch` | `agent_routing_config`, `crm_events`, `trace_events`, `workspace_members` |
 | `cron-executor` | `cron_schedule_executions`, `cron_schedules` |
-| `datahub-mcp-server` | — |
+| `datahub-mcp-server` | `crm_activities`, `crm_companies`, `crm_contacts`, `crm_deals`, `crm_pipelines`, `crm_stages`, `crm_tasks` |
 | `datahub-query` | `datahub_sync_state` |
 | `doc-ocr` | — |
 | `doc-parse` | `audit_events`, `chunks`, `collections`, `document_ingestions`, `documents` |
@@ -128,15 +128,18 @@
 | `code_executions` | `code-interpreter-execute` |
 | `collections` | `cerebro-query`, `doc-parse`, `notebook-podcast-generate` |
 | `consent_records` | `lgpd-manager` |
-| `crm_activities` | `crm-bitrix-sync`, `crm-cadence-runner`, `crm-enrich` |
+| `crm_activities` | `crm-bitrix-sync`, `crm-cadence-runner`, `crm-enrich`, `datahub-mcp-server` |
 | `crm_cadence_enrollments` | `crm-cadence-runner` |
 | `crm_cadence_runs` | `crm-cadence-runner` |
 | `crm_cadence_steps` | `crm-cadence-runner` |
 | `crm_cadences` | `crm-cadence-runner` |
-| `crm_companies` | `agent-workflow-runner`, `crm-cadence-runner`, `crm-enrich` |
-| `crm_contacts` | `agent-workflow-runner`, `crm-cadence-runner`, `crm-enrich`, `notification-sender` |
-| `crm_deals` | `agent-workflow-runner`, `crm-cadence-runner` |
+| `crm_companies` | `agent-workflow-runner`, `crm-cadence-runner`, `crm-enrich`, `datahub-mcp-server` |
+| `crm_contacts` | `agent-workflow-runner`, `crm-cadence-runner`, `crm-enrich`, `datahub-mcp-server`, `notification-sender` |
+| `crm_deals` | `agent-workflow-runner`, `crm-cadence-runner`, `datahub-mcp-server` |
 | `crm_events` | `crm-event-dispatch` |
+| `crm_pipelines` | `datahub-mcp-server` |
+| `crm_stages` | `datahub-mcp-server` |
+| `crm_tasks` | `datahub-mcp-server` |
 | `cron_schedule_executions` | `cron-executor` |
 | `cron_schedules` | `cron-executor` |
 | `data_deletion_requests` | `lgpd-manager` |
