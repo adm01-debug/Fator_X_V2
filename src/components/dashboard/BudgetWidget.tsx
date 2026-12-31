@@ -66,7 +66,7 @@ export function BudgetWidget() {
               de ${Number(status.monthly_limit ?? 0).toFixed(2)}
             </span>
           </div>
-          <Progress value={Math.min(monthlyPct, 100)} className="h-2" />
+          <Progress alertaNoLimite value={Math.min(monthlyPct, 100)} className="h-2" />
           <p className="text-meta text-muted-foreground text-numeric">
             {formatPercent(monthlyPct, 1, 'cem')} utilizado
           </p>

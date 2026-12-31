@@ -113,7 +113,7 @@ export default function BudgetSettingsPage() {
     dailyPct >= 100 ? 'text-destructive' : dailyPct >= threshold ? 'text-warning' : 'text-success';
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-8 max-w-[1400px] mx-auto animate-page-enter">
       {/* Budget Industrial Header */}
       <PageHeader
         title="Orçamento e limites"
@@ -143,7 +143,7 @@ export default function BudgetSettingsPage() {
                   / ${Number(status.monthly_limit ?? 0).toFixed(2)}
                 </span>
               </div>
-              <Progress value={Math.min(monthlyPct, 100)} className="h-2" />
+              <Progress alertaNoLimite value={Math.min(monthlyPct, 100)} className="h-2" />
               <p className="text-meta text-muted-foreground">
                 {formatPercent(monthlyPct, 1, 'cem')} utilizado
               </p>
@@ -162,7 +162,7 @@ export default function BudgetSettingsPage() {
                   / ${Number(status.daily_limit ?? 0).toFixed(2)}
                 </span>
               </div>
-              <Progress value={Math.min(dailyPct, 100)} className="h-2" />
+              <Progress alertaNoLimite value={Math.min(dailyPct, 100)} className="h-2" />
               <p className="text-meta text-muted-foreground">
                 {formatPercent(dailyPct, 1, 'cem')} utilizado
               </p>

@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { ChevronRight, LayoutDashboard } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useTrilha } from './breadcrumbsRotulos';
@@ -17,6 +17,7 @@ export function BreadcrumbsDaPagina({
   forcarVisivel?: boolean;
 }) {
   const caminho = useTrilha();
+  const atual = useLocation().pathname.replace(/\/+$/, '');
   if (caminho.length === 0) return null;
   return (
     <nav
@@ -36,7 +37,8 @@ export function BreadcrumbsDaPagina({
       </Link>
 
       {caminho.map((degrau, indice) => {
-        const ultimo = indice === caminho.length - 1;
+        // Numa tela sem nome próprio (um registro), o degrau acima continua sendo um link.
+        const ultimo = indice === caminho.length - 1 && degrau.caminho === atual;
         return (
           <span key={degrau.caminho} className="flex items-center">
             <ChevronRight className="mx-0.5 h-3 w-3" aria-hidden="true" />

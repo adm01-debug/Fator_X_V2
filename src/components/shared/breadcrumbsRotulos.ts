@@ -145,7 +145,7 @@ export function useTrilha(): Degrau[] {
   let acumulado = '';
   for (const segmento of segmentos) {
     acumulado += `/${segmento}`;
-    const rotulo = rotuloDoSegmento(segmento);
+    const rotulo = rotuloDoSegmento(acumulado.slice(1)) ?? rotuloDoSegmento(segmento);
     if (rotulo) caminho.push({ caminho: acumulado, rotulo });
   }
   return caminho;

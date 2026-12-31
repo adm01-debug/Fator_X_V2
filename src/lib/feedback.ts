@@ -59,7 +59,8 @@ export function classificarErro(erro: unknown): TipoDeErro {
 
 /**
  * Aviso de erro para o usuário: diz qual ação não deu certo e o que fazer.
- * A mensagem técnica vai só para o log/Sentry, nunca para a tela.
+ * `acao` é um verbo com objeto ("criar o workflow"): completa "Não foi possível …".
+ * A mensagem técnica fica no log/Sentry e no botão "Detalhes".
  */
 export function toastError(acao: string, erro?: unknown, orientacao?: string) {
   const tipo = classificarErro(erro);
@@ -69,8 +70,12 @@ export function toastError(acao: string, erro?: unknown, orientacao?: string) {
   const detalhe = textoDoErro(erro);
   logger.error(titulo, { erro: detalhe, tipo });
 
+  // Mensagem escrita pelo próprio sistema (em português) explica melhor que a genérica;
+  // a do banco e a da rede vêm em inglês e ficam só em "Detalhes".
+  const doSistema = tipo === 'desconhecido' && /[à-ÿ]/i.test(detalhe) ? detalhe : undefined;
+
   toast.error(titulo, {
-    description: orientacao ?? ORIENTACAO[tipo],
+    description: orientacao ?? doSistema ?? ORIENTACAO[tipo],
     // O detalhe técnico fica acessível para copiar no relato de suporte,
     // sem ocupar o espaço do aviso.
     action: detalhe ? { label: 'Detalhes', onClick: () => toast.message(detalhe) } : undefined,

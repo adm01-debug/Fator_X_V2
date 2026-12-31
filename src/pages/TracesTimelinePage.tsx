@@ -264,7 +264,7 @@ export default function TracesTimelinePage() {
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1600px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Traces & Observabilidade"
         description="Timeline interativa LangSmith-grade — waterfall hierárquico de spans, heatmap por tipo, filtros avançados e export OTLP."

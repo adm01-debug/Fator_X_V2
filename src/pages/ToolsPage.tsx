@@ -249,7 +249,7 @@ export default function ToolsPage() {
     .sort((a, b) => (sortByLatency ? latencyOf(a.latency) - latencyOf(b.latency) : 0));
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1600px] mx-auto animate-in fade-in duration-200">
+    <div className="p-4 md:p-6 space-y-8 max-w-[1400px] mx-auto animate-in fade-in duration-200">
       <FerramentasInternas />
 
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">

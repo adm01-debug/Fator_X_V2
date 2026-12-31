@@ -189,7 +189,7 @@ export default function PromptEditorPage() {
 
   if (versionsError) {
     return (
-      <div className="mx-auto max-w-[1400px] space-y-6 p-6 sm:p-8 lg:p-10">
+      <div className="mx-auto max-w-[1400px] space-y-6 p-4 md:p-6">
         <QueryErrorState
           error={versionsErrorObj}
           onRetry={() => refetchVersions()}
@@ -200,7 +200,7 @@ export default function PromptEditorPage() {
   }
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title={agent?.name || 'Editor de prompt'}
         description={`${versions.length} versão(ões) • Editor com versionamento completo`}

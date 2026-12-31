@@ -183,7 +183,7 @@ export default function PromptABTestPage() {
       : [];
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="A/B Testing de Prompts"
         description="Experimentos reais de prompt: os números vêm de compute_experiment_stats, que só conta execuções medidas."

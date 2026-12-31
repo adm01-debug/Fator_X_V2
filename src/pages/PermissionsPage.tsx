@@ -58,7 +58,7 @@ export default function PermissionsPage() {
   }, [perms, query]);
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Permissões"
         description="Catálogo completo de permissões disponíveis no sistema"
@@ -86,7 +86,7 @@ export default function PermissionsPage() {
           <Loader2 className="w-6 h-6 animate-spin text-primary" />
         </div>
       ) : grouped.length === 0 ? (
-        <Card className="p-10 text-center text-body-sm text-muted-foreground">
+        <Card className="p-6 text-center text-body-sm text-muted-foreground">
           Nenhuma permissão encontrada.
         </Card>
       ) : (

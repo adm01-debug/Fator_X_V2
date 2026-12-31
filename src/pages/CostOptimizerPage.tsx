@@ -180,7 +180,7 @@ export default function CostOptimizerPage() {
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1440px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Otimização de custos"
         description="Gasto real do workspace, orçamento vigente, anomalias detectáveis e custo por agente"
@@ -402,7 +402,7 @@ export default function CostOptimizerPage() {
                       : 'sem limite'}
                   </span>
                 </div>
-                <Progress value={monthlyPct} className="h-1.5" />
+                <Progress alertaNoLimite value={monthlyPct} className="h-1.5" />
               </div>
               <div className="space-y-2">
                 <div className="flex justify-between text-meta font-bold">
@@ -413,7 +413,7 @@ export default function CostOptimizerPage() {
                       : 'sem limite'}
                   </span>
                 </div>
-                <Progress value={dailyPct} className="h-1.5" />
+                <Progress alertaNoLimite value={dailyPct} className="h-1.5" />
               </div>
               {budget?.configured && (
                 <div className="pt-2 space-y-1 text-meta text-muted-foreground">

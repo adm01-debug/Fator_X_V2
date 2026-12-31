@@ -52,7 +52,7 @@ import { AccessControl } from '@/components/rbac';
 
 function DashboardLoadingSkeleton() {
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto" aria-busy="true">
+    <div className="p-4 md:p-6 space-y-8 max-w-[1400px] mx-auto" aria-busy="true">
       <SkeletonLoader variant="dashboard" />
     </div>
   );
@@ -113,7 +113,7 @@ export default function DashboardPage() {
 
   if (isError) {
     return (
-      <div className="mx-auto max-w-[1440px] space-y-6 p-6 sm:p-8 lg:p-10">
+      <div className="mx-auto max-w-[1400px] space-y-6 p-4 md:p-6">
         <QueryErrorState
           error={error}
           onRetry={() => refetch()}
@@ -124,7 +124,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-10 max-w-[1440px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-10 max-w-[1400px] mx-auto animate-page-enter">
       {/* Faixa de abertura (E072): cabeçalho curto; os números vêm logo abaixo. */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
@@ -271,7 +271,7 @@ export default function DashboardPage() {
 
           <div className="grid lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2 space-y-8">
-              <div className="bg-card/30 border border-border/40 p-10 rounded-xl shadow-nexus-sm shadow-primary/[0.02]">
+              <div className="bg-card/30 border border-border/40 p-6 rounded-xl shadow-nexus-sm shadow-primary/[0.02]">
                 <div className="flex items-center justify-between mb-10">
                   <div className="flex items-center gap-4">
                     <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center">
@@ -418,7 +418,7 @@ export default function DashboardPage() {
             </div>
 
             <div className="space-y-8">
-              <div className="bg-card/30 border border-border/40 p-10 rounded-xl shadow-nexus-sm shadow-primary/[0.02]">
+              <div className="bg-card/30 border border-border/40 p-6 rounded-xl shadow-nexus-sm shadow-primary/[0.02]">
                 <div className="flex items-center gap-4 mb-8">
                   <div className="h-12 w-12 rounded-xl bg-nexus-purple/10 flex items-center justify-center">
                     <Activity className="h-6 w-6 text-nexus-purple" />
@@ -430,7 +430,7 @@ export default function DashboardPage() {
                 <ActivityFeed />
               </div>
 
-              <div className="bg-card/30 border border-border/40 p-10 rounded-xl shadow-nexus-sm shadow-primary/[0.02]">
+              <div className="bg-card/30 border border-border/40 p-6 rounded-xl shadow-nexus-sm shadow-primary/[0.02]">
                 <div className="flex items-center gap-4 mb-8">
                   <div className="h-12 w-12 rounded-xl bg-nexus-cyan/10 flex items-center justify-center">
                     <Target className="h-6 w-6 text-nexus-cyan" />

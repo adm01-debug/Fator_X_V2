@@ -203,7 +203,7 @@ export default function RiskRegisterPage() {
   const topRisks = [...risks].sort((a, b) => b.inherent_score - a.inherent_score).slice(0, 5);
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Registro de Riscos"
         description="Identifique, avalie e trate riscos operacionais, técnicos e de compliance com heatmap 5x5."

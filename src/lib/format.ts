@@ -3,7 +3,9 @@ const MOEDA = { BRL: 'BRL', USD: 'USD' } as const;
 /** Converte texto, numero ou Date em Date, sem estourar em valor vazio. */
 function paraData(valor: string | number | Date | null | undefined): Date | null {
   if (valor === null || valor === undefined || valor === '') return null;
-  const d = valor instanceof Date ? valor : new Date(valor);
+  // Coluna DATE (`AAAA-MM-DD`) não tem hora: lida como UTC, viraria o dia anterior em São Paulo.
+  const soData = typeof valor === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(valor);
+  const d = valor instanceof Date ? valor : new Date(soData ? `${valor}T12:00:00-03:00` : valor);
   return Number.isNaN(d.getTime()) ? null : d;
 }
 

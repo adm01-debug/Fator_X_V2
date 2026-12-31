@@ -129,7 +129,7 @@ export default function MCPServersPage() {
   const connectedCount = servers.filter((s) => s.status === 'connected').length;
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="MCP Servers"
         description="Gerencie servidores Model Context Protocol conectados ao workspace. Descubra e invoque tools remotas de forma padronizada."

@@ -94,7 +94,7 @@ export default function CostSimulatorPage() {
   const monthlyB = resultB ? resultB.totalCostUsd * callsPerMonth : 0;
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Simulador de Custos"
         description="Estime custos de LLM por chamada e projete o gasto mensal. Compare dois modelos lado a lado com preços reais em USD e BRL."

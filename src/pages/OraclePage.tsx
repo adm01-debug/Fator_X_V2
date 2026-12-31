@@ -31,7 +31,7 @@ export default function OraclePage() {
   };
 
   return (
-    <div className="p-6 sm:p-10 lg:p-12 space-y-8 max-w-[1400px] mx-auto animate-page-enter bg-secondary/5 min-h-screen">
+    <div className="p-4 md:p-6 space-y-8 max-w-[1400px] mx-auto animate-page-enter bg-secondary/5 min-h-screen">
       <div className="bg-card border border-border p-8 rounded-xl shadow-nexus-sm mb-8 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-64 h-64 bg-primary/[0.03] rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative">

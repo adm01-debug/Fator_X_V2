@@ -85,7 +85,7 @@ export default function CreditosIAMeusPage() {
   const extrato = data?.extrato ?? [];
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-8 max-w-[1400px] mx-auto animate-page-enter">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
           <div className="h-14 w-14 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20">
@@ -173,7 +173,7 @@ export default function CreditosIAMeusPage() {
                   <span className="text-title-lg font-bold">{fmt(gasto)}</span>
                   <span className="text-body-sm text-muted-foreground">/ {fmt(cota)}</span>
                 </div>
-                <Progress value={usoPct} className="h-2" />
+                <Progress alertaNoLimite value={usoPct} className="h-2" />
                 <p className="text-meta text-muted-foreground">
                   {usoPct.toFixed(1)}% da cota mensal
                 </p>

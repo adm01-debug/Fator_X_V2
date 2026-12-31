@@ -411,7 +411,7 @@ export default function AgentVersioningPage() {
 
   if (!agent) {
     return (
-      <div className="p-10 text-center">
+      <div className="p-6 text-center">
         <p className="text-body-sm text-muted-foreground">Agente não encontrado.</p>
         <Button onClick={() => navigate('/agents')} className="mt-4">
           Voltar
@@ -421,7 +421,7 @@ export default function AgentVersioningPage() {
   }
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Versões"
         description={`${agent.name} — compare versões, reverta para estados anteriores e veja o que mudou em cada passo.`}

@@ -109,7 +109,7 @@ export default function SchemaDictionaryPage() {
   const coverage = stats.total > 0 ? Math.round((stats.documented / stats.total) * 100) : 0;
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Dicionário do banco"
         description="Todo o catálogo de esquema com descrição -- schemas, tabelas e colunas"

@@ -105,7 +105,8 @@ export const MetricCard = memo(function MetricCard({
     muted: 'text-muted-foreground',
     primary: 'text-primary',
   }[tone];
-  const texto = String(value ?? '');
+  // Elemento pronto (ex.: `AnimatedCounter`) vai para a tela como veio; dica só para texto.
+  const dica = typeof value === 'string' || typeof value === 'number' ? String(value) : undefined;
   return (
     <div
       className={`nexus-metric-card group rounded-xl border bg-card text-card-foreground shadow-nexus-sm ${highlight ? 'border-destructive/40' : 'border-border/50'} ${className} ${compact ? 'p-4' : 'p-5'}`}
@@ -132,9 +133,9 @@ export const MetricCard = memo(function MetricCard({
               className={`mt-1.5 truncate font-bold text-numeric animate-number-pop ${
                 tone !== 'default' ? toneClass : 'text-foreground'
               } ${compact ? 'text-title-lg' : 'text-hero'}`}
-              title={texto}
+              title={dica}
             >
-              {texto}
+              {value}
             </p>
           )}
           {subtitle && (
@@ -156,19 +157,9 @@ export const MetricCard = memo(function MetricCard({
             </div>
           )}
         </div>
-        {(temIcone || (sparklineData && sparklineData.length > 1)) && (
+        {sparklineData && sparklineData.length > 1 && (
           <div className="flex shrink-0 flex-col items-end gap-2">
-            {temIcone && (
-              <div
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition-all group-hover:bg-primary/15 group-hover:scale-110"
-                aria-hidden="true"
-              >
-                {Icon ? <Icon className="h-4 w-4 icon-hover-bounce" /> : iconNode}
-              </div>
-            )}
-            {sparklineData && sparklineData.length > 1 && (
-              <Sparkline data={sparklineData} color={sparklineColor} />
-            )}
+            <Sparkline data={sparklineData} color={sparklineColor} />
           </div>
         )}
       </div>

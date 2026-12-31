@@ -85,7 +85,7 @@ export default function MarketplaceMonetizedPage() {
   const totalInstalls = useMemo(() => skills.reduce((s, k) => s + k.install_count, 0), [skills]);
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Marketplace Monetizado"
         description="Publique skills e receba revenue share. Free, one-time ou subscription."

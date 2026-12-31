@@ -96,7 +96,7 @@ export default function SwarmOrchestrationPage() {
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-8 max-w-[1400px] mx-auto animate-page-enter">
       {/* Header */}
       <PageHeader
         title="Orquestração de vários agentes"

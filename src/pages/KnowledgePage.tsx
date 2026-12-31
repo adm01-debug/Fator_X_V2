@@ -113,7 +113,7 @@ export default function KnowledgePage() {
 
   if (selectedKb) {
     return (
-      <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1600px] mx-auto animate-in fade-in slide-in-from-bottom-4 duration-200">
+      <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-in fade-in slide-in-from-bottom-4 duration-200">
         <KnowledgeBaseDetail
           kbId={selectedKb.id}
           kbName={selectedKb.name}
@@ -124,7 +124,7 @@ export default function KnowledgePage() {
   }
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-10 max-w-[1440px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-10 max-w-[1400px] mx-auto animate-page-enter">
       {/* Header Elevated 10/10 */}
       <PageHeader
         title="Conhecimento & RAG"

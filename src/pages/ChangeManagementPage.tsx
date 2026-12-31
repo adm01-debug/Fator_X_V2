@@ -287,7 +287,7 @@ export default function ChangeManagementPage() {
   });
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Mudanças (CAB)"
         description="Change Advisory Board — ITIL 4 / SOC2 CC8.1 / ISO 27001 A.12.1.2"

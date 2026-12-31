@@ -238,7 +238,7 @@ export default function LGPDGovernancePage() {
     : (requests.data ?? []);
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto">
       <PageHeader
         title="Governança LGPD"
         description="Registro de operações, solicitações do titular, incidentes e retenção — os prazos legais em um só lugar."

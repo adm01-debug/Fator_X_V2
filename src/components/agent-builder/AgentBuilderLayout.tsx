@@ -273,7 +273,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
 
       {/* ═══ ÁREA DE CONSTRUÇÃO ═══ */}
       <main className="flex-1 overflow-y-auto bg-gradient-to-b from-secondary/5 to-background">
-        <div className="max-w-[1200px] mx-auto px-6 py-8 sm:px-8 sm:py-10">
+        <div className="max-w-[1400px] mx-auto px-6 py-8 sm:px-8 sm:py-10">
           <div className="bg-card/30 border border-border/40 p-8 rounded-xl shadow-nexus-sm relative overflow-hidden group/content">
             {/* Background glow for the content area */}
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary/20 to-transparent" />

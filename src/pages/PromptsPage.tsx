@@ -76,7 +76,7 @@ export default function PromptsPage() {
   });
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-10 max-w-[1440px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-10 max-w-[1400px] mx-auto animate-page-enter">
       <CreatePromptDialog
         agents={agents}
         open={createOpen}

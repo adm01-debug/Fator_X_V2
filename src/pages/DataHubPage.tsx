@@ -157,7 +157,7 @@ export default function DataHubPage() {
 
   if (browsingEntity) {
     return (
-      <div className="p-6 sm:p-8 lg:p-10 space-y-10 max-w-[1440px] mx-auto animate-page-enter">
+      <div className="p-4 md:p-6 space-y-10 max-w-[1400px] mx-auto animate-page-enter">
         <div className="flex items-center gap-4 mb-6">
           <Button
             variant="outline"
@@ -176,7 +176,7 @@ export default function DataHubPage() {
   }
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-10 max-w-[1440px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-10 max-w-[1400px] mx-auto animate-page-enter">
       {/* Header Elevated 10/10 */}
       <PageHeader
         title="DataHub"

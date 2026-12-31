@@ -159,7 +159,7 @@ export default function AgentTemplatesPage() {
   });
 
   return (
-    <div className="p-6 sm:p-10 lg:p-12 space-y-4 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-4 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Modelos de agente"
         description="Estruturas prontas para criar um agente em poucos passos."

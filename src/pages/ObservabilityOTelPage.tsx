@@ -85,7 +85,7 @@ export default function ObservabilityOTelPage() {
   })();
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-8 max-w-[1400px] mx-auto animate-page-enter">
       {/* OTel Industrial Header */}
       <PageHeader
         title="OpenTelemetry"
@@ -175,7 +175,7 @@ export default function ObservabilityOTelPage() {
             <CardContent className="p-0">
               <div className="divide-y divide-border/40">
                 {tracesLoading ? (
-                  <div className="p-10 text-center text-muted-foreground">
+                  <div className="p-6 text-center text-muted-foreground">
                     <Activity className="h-10 w-10 mx-auto mb-4 animate-pulse opacity-20" />
                     <p className="text-meta uppercase font-bold tracking-widest">
                       Interceptando Fluxo...

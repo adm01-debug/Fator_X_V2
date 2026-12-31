@@ -342,7 +342,7 @@ export default function IRPlaybooksPage() {
   );
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Playbooks de IR"
         description="Procedimentos formais por tipo de incidente — NIST SP 800-61, SOC2 CC7.4, ISO 27035"

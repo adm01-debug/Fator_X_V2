@@ -166,7 +166,7 @@ export default function AuthPage() {
     <div className="min-h-screen relative flex bg-background overflow-hidden">
       <GridBackground />
       <AuthBrandingPanel />
-      <div className="flex-1 flex items-center justify-center p-6 sm:p-8 lg:p-12 relative z-10">
+      <div className="flex-1 flex items-center justify-center p-4 md:p-6 relative z-10">
         <div className="w-full max-w-[420px] space-y-8 animate-fade-in">
           <div className="lg:hidden text-center space-y-3">
             <div className="flex items-center justify-center gap-3">

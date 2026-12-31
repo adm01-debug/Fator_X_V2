@@ -205,7 +205,7 @@ export default function VoiceAgentStudioPage() {
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Estúdio de Voz"
         description="Pipeline industrial WebRTC ↔ Real-time LLM ↔ Low-latency TTS com suporte a Barge-in e VAD avançado."
@@ -216,7 +216,7 @@ export default function VoiceAgentStudioPage() {
           <Card className="border-primary/20 bg-card/50 backdrop-blur-xl shadow-nexus-sm overflow-hidden relative">
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-nexus-purple via-primary to-nexus-blue opacity-50" />
 
-            <CardContent className="p-10">
+            <CardContent className="p-6">
               <div className="flex flex-col items-center gap-8">
                 <div className="relative group">
                   <div

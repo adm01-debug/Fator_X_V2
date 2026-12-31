@@ -24,7 +24,8 @@ describe('Trilha de navegação legível (E128)', () => {
     renderizar('/agents/9f3a1c8e-3d2b-4f4a-9c1e-8a1b2c3d4e5f');
     const trilha = screen.getByLabelText('Navegação hierárquica');
     expect(trilha.textContent).not.toMatch(/9f3a1c8e|\?\?\?/);
-    expect(trilha.querySelectorAll('[aria-current="page"]')).toHaveLength(1);
+    // A tela atual é o registro, sem nome na trilha: "Agentes" serve para voltar à lista.
+    expect(screen.getByRole('link', { name: 'Agentes' })).toHaveAttribute('href', '/agents');
   });
 
   it('segmentos sem nome não viram degrau', () => {
@@ -38,5 +39,11 @@ describe('Trilha de navegação legível (E128)', () => {
     const trilha = screen.getByLabelText('Navegação hierárquica');
     expect(trilha.className).toContain('text-caption');
     expect(trilha.className).not.toContain('uppercase');
+  });
+
+  it('usa o nome da tela quando a rota tem dois níveis', () => {
+    renderizar('/security/vendors');
+    expect(screen.getByText('Fornecedores')).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Segurança' })).toHaveAttribute('href', '/security');
   });
 });

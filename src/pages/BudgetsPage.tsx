@@ -192,7 +192,7 @@ export default function BudgetsPage() {
   const ws = wsBudgetQ.data;
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Orçamentos e Custos"
         description="Controle limites de gastos por workspace e por escopo, com alertas automáticos"
@@ -222,6 +222,7 @@ export default function BudgetsPage() {
           </div>
           <div className="text-h2 font-heading mt-1">{fmtUsd(totalCurrent)}</div>
           <Progress
+            alertaNoLimite
             className="mt-2"
             value={totalLimit > 0 ? Math.min(100, (totalCurrent / totalLimit) * 100) : 0}
           />
@@ -371,7 +372,7 @@ export default function BudgetsPage() {
                       />
                     </div>
                   </div>
-                  <Progress className="mt-3" value={Math.min(100, pct)} />
+                  <Progress alertaNoLimite className="mt-3" value={Math.min(100, pct)} />
                 </Card>
               );
             })}

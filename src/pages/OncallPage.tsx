@@ -130,7 +130,7 @@ export default function OncallPage() {
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-fade-in">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-fade-in">
       <PageHeader
         title="Escala On-Call"
         description="Quem responde a incidentes em cada janela"
