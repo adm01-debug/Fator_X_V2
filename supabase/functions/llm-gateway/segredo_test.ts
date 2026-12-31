@@ -40,7 +40,8 @@ Deno.test('JWT e senha de endereco de banco saem; endereco do banco fica', () =>
   const r = barrarSegredos(`Authorization: Bearer ${jwt} e banco postgresql://app:SENHA123@db.exemplo.com:5432/app`);
   assertFalse(r.texto.includes(jwt));
   assertFalse(r.texto.includes('SENHA123'));
-  assert(r.texto.includes('db.exemplo.com'), r.texto);
+  // CodeQL js/incomplete-url-substring-sanitization: isto e assercao de teste, nao sanear url
+  assert(/db\.exemplo\.com/.test(r.texto), r.texto);
 });
 
 Deno.test('texto limpo passa igual e nao marca barrou', () => {
