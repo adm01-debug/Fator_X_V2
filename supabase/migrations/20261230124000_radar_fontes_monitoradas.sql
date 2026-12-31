@@ -24,8 +24,9 @@
 -- de coleta, estimativa de custo e teto mensal, pausa automatica de perfil privado e o
 -- aviso de cliente ativo no Singu.
 --
--- Reversao (manual, so com o dono): DROP das quatro funcoes radar_fonte*/radar_fontes*,
--- de radar_administra(), radar_fonte_trava() e das duas tabelas, nesta ordem.
+-- Volta: docs/db/voltas/20261230124000_radar_fontes_monitoradas.volta.sql (derruba o que esta
+-- migration criou e recusa quando ha fonte cadastrada). Na tela, retirar uma fonte nao apaga:
+-- a linha continua em radar_fonte, entao a volta so roda quando a lista esta vazia.
 
 CREATE TABLE IF NOT EXISTS public.radar_fonte (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
