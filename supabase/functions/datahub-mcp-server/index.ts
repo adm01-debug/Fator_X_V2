@@ -8,7 +8,7 @@
  *
  * MCP Resources: 12 entity types
  * MCP Tools: search_entities, get_entity_detail, run_query,
- *            get_stats, cross_reference
+ *            get_stats, cross_reference, crm_* (CRM nativo do Fator X)
  *
  * Transport: Streamable HTTP (per MCP 2026 spec)
  * ═══════════════════════════════════════════════════════════════
@@ -193,6 +193,103 @@ const MCP_TOOLS = [
       required: ['source_entity', 'target_entity'],
     },
   },
+  {
+    name: 'crm_list_deals',
+    description:
+      'Lista negocios do CRM nativo do Fator X, com o nome do estagio e da empresa. ' +
+      'Filtra por status, pipeline e busca textual. Escopado pelo workspace do chamador.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        workspace_id: { type: 'string', description: 'UUID do workspace' },
+        status: { type: 'string', description: 'open, won ou lost' },
+        pipeline_id: { type: 'string', description: 'UUID do pipeline' },
+        query: { type: 'string', description: 'Busca no titulo do negocio' },
+        limit: { type: 'number', description: 'Maximo de resultados (default: 20, max: 100)' },
+      },
+      required: ['workspace_id'],
+    },
+  },
+  {
+    name: 'crm_search',
+    description:
+      'Busca negocios, contatos, empresas e tarefas do CRM nativo por texto. ' +
+      'Devolve os quatro grupos; grupo vazio quando nada casa.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        workspace_id: { type: 'string', description: 'UUID do workspace' },
+        query: { type: 'string', description: 'Texto para buscar' },
+        limit: { type: 'number', description: 'Maximo por grupo (default: 10, max: 50)' },
+      },
+      required: ['workspace_id', 'query'],
+    },
+  },
+  {
+    name: 'crm_pipeline_summary',
+    description: 'Resumo do funil: total e valor por estagio, separado em aberto, ganho e perdido.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        workspace_id: { type: 'string', description: 'UUID do workspace' },
+        pipeline_id: { type: 'string', description: 'UUID do pipeline (default: o padrao)' },
+      },
+      required: ['workspace_id'],
+    },
+  },
+  {
+    name: 'crm_create_deal',
+    description: 'Cria um negocio no CRM nativo. Estagio, empresa e contato sao opcionais.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        workspace_id: { type: 'string', description: 'UUID do workspace' },
+        title: { type: 'string', description: 'Titulo do negocio' },
+        amount: { type: 'number', description: 'Valor em reais' },
+        pipeline_id: { type: 'string' },
+        stage_id: { type: 'string' },
+        company_id: { type: 'string' },
+        contact_id: { type: 'string' },
+        expected_close_at: { type: 'string', description: 'Data ISO de previsao de fechamento' },
+      },
+      required: ['workspace_id', 'title'],
+    },
+  },
+  {
+    name: 'crm_create_task',
+    description:
+      'Cria uma tarefa ligada a um negocio, contato ou empresa. A tabela propria e ' +
+      'crm_tasks; a atividade de tipo task em crm_activities registra o historico.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        workspace_id: { type: 'string', description: 'UUID do workspace' },
+        title: { type: 'string', description: 'O que precisa ser feito' },
+        due_at: { type: 'string', description: 'Prazo em ISO 8601' },
+        priority: { type: 'string', description: 'low, normal, high ou urgent' },
+        deal_id: { type: 'string' },
+        contact_id: { type: 'string' },
+        company_id: { type: 'string' },
+        assignee_id: { type: 'string', description: 'UUID do responsavel' },
+      },
+      required: ['workspace_id', 'title'],
+    },
+  },
+  {
+    name: 'crm_list_tasks',
+    description: 'Lista tarefas do workspace, com filtro por status, prazo e vinculo.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        workspace_id: { type: 'string', description: 'UUID do workspace' },
+        status: { type: 'string', description: 'open, done ou cancelled' },
+        deal_id: { type: 'string' },
+        overdue: { type: 'boolean', description: 'Somente tarefas abertas com prazo vencido' },
+        limit: { type: 'number', description: 'Maximo de resultados (default: 20, max: 100)' },
+      },
+      required: ['workspace_id'],
+    },
+  },
 ];
 
 // ═══ MCP Resources ═══
@@ -212,6 +309,318 @@ function semSensiveis(linhas: unknown): Record<string, unknown>[] {
 }
 
 // ═══ Tool Execution ═══
+// --- CRM nativo (substitui as ferramentas de CRM que vinham do MCP do Bitrix24) ---
+/**
+ * Workspace do chamador, carimbado no request. O CRM vive no proprio Fator X e
+ * as policies de `crm_*` recortam por `get_user_workspace_ids(auth.uid())`.
+ * Usar o JWT do chamador (e nao o service_role) faz a RLS ser a barreira: mesmo
+ * que alguem informe o `workspace_id` de outro workspace, o banco devolve vazio.
+ */
+let jwtDoChamador: string | null = null;
+
+function clienteCrm() {
+  const url = Deno.env.get('SUPABASE_URL');
+  const anon = Deno.env.get('SUPABASE_ANON_KEY');
+  if (!url || !anon || !jwtDoChamador) {
+    throw new Error(
+      'CRM indisponivel: chamador sem JWT de usuario (service_role nao tem workspace).',
+    );
+  }
+  return createClient(url, anon, {
+    global: { headers: { Authorization: `Bearer ${jwtDoChamador}` } },
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
+const STATUS_DE_TAREFA = new Set(['open', 'done', 'cancelled']);
+const PRIORIDADES_DE_TAREFA = new Set(['low', 'normal', 'high', 'urgent']);
+const STATUS_DE_NEGOCIO = new Set(['open', 'won', 'lost']);
+
+/** Limite numerico saneado: nunca NaN, nunca acima do teto. */
+function limitar(valor: unknown, teto = 100, padrao = 20) {
+  const n = Number(valor);
+  if (!Number.isFinite(n) || n <= 0) return padrao;
+  return Math.min(Math.trunc(n), teto);
+}
+
+/** Texto livre: vazio vira `null` e aspas/separadores do filtro sao neutralizados. */
+function textoLimpo(valor: unknown, max = 500): string | null {
+  if (valor === undefined || valor === null) return null;
+  const limpo = String(valor)
+    .replace(/[,()"\\]/g, ' ')
+    .trim()
+    .slice(0, max);
+  return limpo || null;
+}
+
+function uuidOuNulo(valor: unknown): string | null {
+  const v = typeof valor === 'string' ? valor.trim() : '';
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v) ? v : null;
+}
+
+async function crmListDeals(args: Record<string, unknown>) {
+  const workspaceId = uuidOuNulo(args.workspace_id);
+  if (!workspaceId) return { error: 'workspace_id precisa ser um UUID.' };
+  const status = textoLimpo(args.status, 20);
+  if (status && !STATUS_DE_NEGOCIO.has(status)) {
+    return { error: `status invalido: use ${[...STATUS_DE_NEGOCIO].join(', ')}.` };
+  }
+  const pipelineId = uuidOuNulo(args.pipeline_id);
+  const termo = textoLimpo(args.query, 120);
+
+  let q = clienteCrm()
+    .from('crm_deals')
+    .select(
+      'id,title,amount,currency,status,lead_score,expected_close_at,closed_at,' +
+        'last_activity_at,created_at,updated_at,pipeline_id,stage_id,company_id,contact_id,' +
+        'crm_stages(name,is_won,is_lost),crm_companies(name)',
+    )
+    .eq('workspace_id', workspaceId)
+    .is('deleted_at', null)
+    .order('last_activity_at', { ascending: false, nullsFirst: false })
+    .limit(limitar(args.limit));
+  if (status) q = q.eq('status', status);
+  if (pipelineId) q = q.eq('pipeline_id', pipelineId);
+  if (termo) q = q.ilike('title', `%${termo}%`);
+
+  const { data, error } = await q;
+  if (error) return { error: error.message };
+  return { deals: semSensiveis(data), count: data?.length ?? 0, workspace_id: workspaceId };
+}
+
+async function crmSearch(args: Record<string, unknown>) {
+  const workspaceId = uuidOuNulo(args.workspace_id);
+  if (!workspaceId) return { error: 'workspace_id precisa ser um UUID.' };
+  const termo = textoLimpo(args.query, 120);
+  if (!termo) return { error: 'query nao pode ser vazia.' };
+  const teto = limitar(args.limit, 50, 10);
+  const db = clienteCrm();
+  const padrao = `%${termo}%`;
+
+  const [negocios, contatos, empresas, tarefas] = await Promise.all([
+    db
+      .from('crm_deals')
+      .select('id,title,amount,currency,status,stage_id,last_activity_at')
+      .eq('workspace_id', workspaceId)
+      .is('deleted_at', null)
+      .ilike('title', padrao)
+      .limit(teto),
+    db
+      .from('crm_contacts')
+      .select('id,full_name,email,phone,job_title,company_id,opted_out')
+      .eq('workspace_id', workspaceId)
+      .is('deleted_at', null)
+      .or(`full_name.ilike.${padrao},email.ilike.${padrao},phone.ilike.${padrao}`)
+      .limit(teto),
+    db
+      .from('crm_companies')
+      .select('id,name,domain,industry,size_band,icp_score')
+      .eq('workspace_id', workspaceId)
+      .is('deleted_at', null)
+      .or(`name.ilike.${padrao},domain.ilike.${padrao}`)
+      .limit(teto),
+    db
+      .from('crm_tasks')
+      .select('id,title,status,priority,due_at,deal_id,contact_id,company_id')
+      .eq('workspace_id', workspaceId)
+      .is('deleted_at', null)
+      .ilike('title', padrao)
+      .limit(teto),
+  ]);
+
+  const falhas = [negocios, contatos, empresas, tarefas]
+    .map((r) => r.error?.message)
+    .filter((m): m is string => Boolean(m));
+  if (falhas.length > 0) return { error: falhas.join('; ') };
+
+  return {
+    query: termo,
+    deals: negocios.data ?? [],
+    contacts: semSensiveis(contatos.data),
+    companies: empresas.data ?? [],
+    tasks: tarefas.data ?? [],
+  };
+}
+
+async function crmPipelineSummary(args: Record<string, unknown>) {
+  const workspaceId = uuidOuNulo(args.workspace_id);
+  if (!workspaceId) return { error: 'workspace_id precisa ser um UUID.' };
+  const pipelineId = uuidOuNulo(args.pipeline_id);
+  const db = clienteCrm();
+
+  let pipeline = pipelineId;
+  if (!pipeline) {
+    const { data: padrao, error: erroPadrao } = await db
+      .from('crm_pipelines')
+      .select('id,name')
+      .eq('workspace_id', workspaceId)
+      .is('deleted_at', null)
+      .order('is_default', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (erroPadrao) return { error: erroPadrao.message };
+    if (!padrao) return { error: 'Workspace sem pipeline: crie um funil antes de resumir.' };
+    pipeline = padrao.id as string;
+  }
+
+  const { data: estagios, error: erroEstagios } = await db
+    .from('crm_stages')
+    .select('id,name,position,is_won,is_lost')
+    .eq('workspace_id', workspaceId)
+    .eq('pipeline_id', pipeline)
+    .is('deleted_at', null)
+    .order('position', { ascending: true });
+  if (erroEstagios) return { error: erroEstagios.message };
+
+  const { data: negocios, error: erroNegocios } = await db
+    .from('crm_deals')
+    .select('amount,status,stage_id,currency')
+    .eq('workspace_id', workspaceId)
+    .eq('pipeline_id', pipeline)
+    .is('deleted_at', null);
+  if (erroNegocios) return { error: erroNegocios.message };
+
+  const porStatus: Record<string, number> = { open: 0, won: 0, lost: 0 };
+  const porEstagio = new Map<string, { total: number; valor: number }>();
+  let valorTotal = 0;
+  for (const negocio of negocios ?? []) {
+    const valor = Number(negocio.amount ?? 0);
+    valorTotal += valor;
+    const status = String(negocio.status);
+    porStatus[status] = (porStatus[status] ?? 0) + 1;
+    const chave = String(negocio.stage_id ?? 'sem_estagio');
+    const atual = porEstagio.get(chave) ?? { total: 0, valor: 0 };
+    porEstagio.set(chave, { total: atual.total + 1, valor: atual.valor + valor });
+  }
+
+  return {
+    pipeline_id: pipeline,
+    deals_total: negocios?.length ?? 0,
+    amount_total: valorTotal,
+    currency: negocios?.[0]?.currency ?? 'BRL',
+    by_status: porStatus,
+    by_stage: (estagios ?? []).map((estagio) => ({
+      stage_id: estagio.id,
+      name: estagio.name,
+      is_won: estagio.is_won,
+      is_lost: estagio.is_lost,
+      ...(porEstagio.get(String(estagio.id)) ?? { total: 0, valor: 0 }),
+    })),
+  };
+}
+
+async function crmCreateDeal(args: Record<string, unknown>) {
+  const workspaceId = uuidOuNulo(args.workspace_id);
+  if (!workspaceId) return { error: 'workspace_id precisa ser um UUID.' };
+  const titulo = textoLimpo(args.title, 300);
+  if (!titulo) return { error: 'title e obrigatorio.' };
+  const valor = Number(args.amount ?? 0);
+  if (!Number.isFinite(valor) || valor < 0) return { error: 'amount precisa ser numero >= 0.' };
+
+  const registro: Record<string, unknown> = {
+    workspace_id: workspaceId,
+    title: titulo,
+    amount: valor,
+    status: 'open',
+  };
+  for (const campo of ['pipeline_id', 'stage_id', 'company_id', 'contact_id'] as const) {
+    const alvo = uuidOuNulo(args[campo]);
+    if (alvo) registro[campo] = alvo;
+  }
+  const previsao = textoLimpo(args.expected_close_at, 40);
+  if (previsao) {
+    const data = new Date(previsao);
+    if (Number.isNaN(data.getTime())) return { error: 'expected_close_at nao e uma data valida.' };
+    registro.expected_close_at = data.toISOString();
+  }
+
+  const { data, error } = await clienteCrm()
+    .from('crm_deals')
+    .insert(registro)
+    .select('*')
+    .single();
+  if (error) return { error: error.message };
+  return { deal: data };
+}
+
+async function crmCreateTask(args: Record<string, unknown>) {
+  const workspaceId = uuidOuNulo(args.workspace_id);
+  if (!workspaceId) return { error: 'workspace_id precisa ser um UUID.' };
+  const titulo = textoLimpo(args.title, 300);
+  if (!titulo) return { error: 'title e obrigatorio.' };
+  const prioridade = textoLimpo(args.priority, 20) ?? 'normal';
+  if (!PRIORIDADES_DE_TAREFA.has(prioridade)) {
+    return { error: `priority invalida: use ${[...PRIORIDADES_DE_TAREFA].join(', ')}.` };
+  }
+
+  const registro: Record<string, unknown> = {
+    workspace_id: workspaceId,
+    title: titulo,
+    status: 'open',
+    priority: prioridade,
+  };
+  for (const campo of ['deal_id', 'contact_id', 'company_id', 'assignee_id'] as const) {
+    const alvo = uuidOuNulo(args[campo]);
+    if (alvo) registro[campo] = alvo;
+  }
+  const prazo = textoLimpo(args.due_at, 40);
+  if (prazo) {
+    const data = new Date(prazo);
+    if (Number.isNaN(data.getTime())) return { error: 'due_at nao e uma data valida.' };
+    registro.due_at = data.toISOString();
+  }
+
+  const db = clienteCrm();
+  const { data, error } = await db.from('crm_tasks').insert(registro).select('*').single();
+  if (error) return { error: error.message };
+
+  // A trilha de atividade e o que a linha do tempo do negocio le; sem ela a
+  // tarefa existiria no banco mas sumiria da tela.
+  const { error: erroAtividade } = await db.from('crm_activities').insert({
+    workspace_id: workspaceId,
+    deal_id: registro.deal_id ?? null,
+    contact_id: registro.contact_id ?? null,
+    company_id: registro.company_id ?? null,
+    activity_type: 'task',
+    source: 'mcp',
+    body: titulo,
+    metadata: { task_id: (data as Record<string, unknown>).id, due_at: registro.due_at ?? null },
+  });
+  if (erroAtividade) {
+    return { task: data, warning: `tarefa criada, historico falhou: ${erroAtividade.message}` };
+  }
+  return { task: data };
+}
+
+async function crmListTasks(args: Record<string, unknown>) {
+  const workspaceId = uuidOuNulo(args.workspace_id);
+  if (!workspaceId) return { error: 'workspace_id precisa ser um UUID.' };
+  const status = textoLimpo(args.status, 20);
+  if (status && !STATUS_DE_TAREFA.has(status)) {
+    return { error: `status invalido: use ${[...STATUS_DE_TAREFA].join(', ')}.` };
+  }
+  const dealId = uuidOuNulo(args.deal_id);
+
+  let q = clienteCrm()
+    .from('crm_tasks')
+    .select(
+      'id,title,status,priority,due_at,completed_at,deal_id,contact_id,company_id,assignee_id,created_at',
+    )
+    .eq('workspace_id', workspaceId)
+    .is('deleted_at', null)
+    .order('due_at', { ascending: true, nullsFirst: false })
+    .limit(limitar(args.limit));
+  if (status) q = q.eq('status', status);
+  if (dealId) q = q.eq('deal_id', dealId);
+  if (args.overdue === true) {
+    q = q.eq('status', 'open').lt('due_at', new Date().toISOString());
+  }
+
+  const { data, error } = await q;
+  if (error) return { error: error.message };
+  return { tasks: data ?? [], count: data?.length ?? 0, workspace_id: workspaceId };
+}
+
 async function executeTool(name: string, args: Record<string, unknown>): Promise<unknown> {
   switch (name) {
     case 'search_entities': {
@@ -311,6 +720,24 @@ async function executeTool(name: string, args: Record<string, unknown>): Promise
         message: 'Cross-reference requires DataHub query engine. Use datahub-query Edge Function.',
       };
     }
+
+    case 'crm_list_deals':
+      return crmListDeals(args);
+
+    case 'crm_search':
+      return crmSearch(args);
+
+    case 'crm_pipeline_summary':
+      return crmPipelineSummary(args);
+
+    case 'crm_create_deal':
+      return crmCreateDeal(args);
+
+    case 'crm_create_task':
+      return crmCreateTask(args);
+
+    case 'crm_list_tasks':
+      return crmListTasks(args);
 
     default:
       return { error: `Unknown tool: ${name}` };
@@ -486,6 +913,10 @@ serveComTelemetria('datahub-mcp-server', async (req) => {
     );
   }
 
+  // As tools de CRM leem o Fator X com o JWT do chamador, para a RLS recortar
+  // por workspace. service_role nao tem workspace: as tools recusam.
+  jwtDoChamador = token === serviceKey ? null : token;
+
   // Rate limiting
   const identifier = getRateLimitIdentifier(req);
   const rateCheck = checkRateLimit(identifier, RATE_LIMITS.datahub ?? RATE_LIMITS.standard);
@@ -499,13 +930,16 @@ serveComTelemetria('datahub-mcp-server', async (req) => {
     // no lugar do `fieldErrors` do Zod. Registrado em scripts/ci/check-edge-validation.mjs.
     const rawBody = await req.json().catch(() => null);
     const versao = req.headers.get('x-api-version') ?? 'v1';
-    const contrato =
-      DatahubMcpServerContracts[versao as keyof typeof DatahubMcpServerContracts];
+    const contrato = DatahubMcpServerContracts[versao as keyof typeof DatahubMcpServerContracts];
     if (!contrato) {
       return new Response(
         JSON.stringify({
           jsonrpc: '2.0',
-          error: { code: -32600, message: 'Unsupported API version', data: { 'x-api-version': versao } },
+          error: {
+            code: -32600,
+            message: 'Unsupported API version',
+            data: { 'x-api-version': versao },
+          },
         }),
         { status: 400, headers: { ...cors, 'Content-Type': 'application/json' } },
       );
