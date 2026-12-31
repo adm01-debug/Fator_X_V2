@@ -16,6 +16,7 @@ import {
   parseBody,
   errorResponse,
   requireEnv,
+  barrarSegredos,
 } from '../_shared/mod.ts';
 import { LLMGatewayContracts } from '../_shared/contracts.ts';
 import { startEdgeTrace } from '../_shared/otel.ts';
@@ -1214,12 +1215,22 @@ serveComTelemetria('llm-gateway', async (req) => {
       }
     }
 
-    const safeMessages =
+    const baseMessages =
       pii.detected.length > 0
         ? messages.map((m) =>
             m.role === 'user' && m.content === userMessage ? { ...m, content: pii.redacted } : m,
           )
         : messages;
+
+    // E101: senha, chave e token colados pelo cliente sao mascarados antes de qualquer
+    // provider (inclusive streaming e fallback). O nome/CPF/telefone seguem reais (D21).
+    const segredos: Array<{ nome: string; vezes: number }> = [];
+    const safeMessages = baseMessages.map((m) => {
+      if (typeof m.content !== 'string') return m;
+      const r = barrarSegredos(m.content);
+      for (const a of r.achados) segredos.push(a);
+      return r.barrou ? { ...m, content: r.texto } : m;
+    });
 
     // ═══ AGENTIC GUARDRAIL (#43) — Multi-turn jailbreak + tool manipulation detection ═══
     let agenticRisk: string | null = null;
@@ -1965,6 +1976,7 @@ serveComTelemetria('llm-gateway', async (req) => {
         latency_breakdown: latencyBreakdown,
         finish_reason: result.finish_reason,
         pii_detected: pii.detected.length > 0 ? pii.detected : undefined,
+        segredos_barrados: segredos.length > 0 ? segredos.map((a) => a.nome) : undefined,
         injection_risk: injection.detected
           ? injection.riskLevel
           : injectionML.label !== 'skipped'
