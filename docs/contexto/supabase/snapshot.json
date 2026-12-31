@@ -78800,12 +78800,12 @@
           "triggers": [],
           "views": []
         },
-        "comment": null,
+        "comment": "Acrescenta a cota do mês respeitando o teto de acúmulo: acima do teto não acrescenta nada e não derruba o saldo.",
         "config": [
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "041aced4714c469b",
+        "definition_sha": "9b449048b9b78198",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -98275,6 +98275,12 @@
         "statements": 3,
         "statements_sha": "ebf66bcd6fb66d8c",
         "version": "20261230020000"
+      },
+      {
+        "name": "creditos_consumo_debita_e_renovacao_nao_derruba_saldo",
+        "statements": 4,
+        "statements_sha": "35794ca52a911993",
+        "version": "20261230080000"
       }
     ],
     "policies": [

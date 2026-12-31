@@ -2,6 +2,11 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-31 12:30 UTC
+
+- **functions** alterado (1): `public.ia_credito_renovar_carteira(p_carteira text, p_competencia date, p_desde date)`
+- **migrations** adicionado (1): `20261230080000_creditos_consumo_debita_e_renovacao_nao_derruba_saldo`
+
 ## 2026-12-30 20:14 UTC
 
 - **functions** alterado (2): `public.ia_credito_cota_do_colaborador(p_dp_colaborador_id text)`, `public.ia_credito_lancar(p_dp_colaborador_id text, p_tipo text, p_tokens bigint, p_referencia text, p_sistema_origem text, p_funcao text, p_agente_id uuid, p_modelo text, p_custo_usd numeric, p_competencia date)`
