@@ -46,9 +46,9 @@ const JANELAS: Record<string, number> = { '15m': 15, '1h': 60, '24h': 1440 };
 
 const disjuntorTom = (estado: string) =>
   estado === 'closed'
-    ? 'bg-emerald-500/15 text-emerald-700 border-emerald-500/30'
+    ? 'bg-nexus-emerald/15 text-nexus-emerald border-nexus-emerald/30'
     : estado === 'half-open'
-      ? 'bg-amber-500/15 text-amber-700 border-amber-500/30'
+      ? 'bg-nexus-amber/15 text-nexus-amber border-nexus-amber/30'
       : estado === 'open'
         ? 'bg-destructive/15 text-destructive border-destructive/30'
         : 'bg-muted text-muted-foreground';
@@ -127,14 +127,14 @@ export default function SaudePortaPage() {
           <div className="grid gap-4 sm:grid-cols-3">
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Estado</CardTitle>
+                <CardTitle className="text-body-sm font-medium text-muted-foreground">Estado</CardTitle>
               </CardHeader>
               <CardContent>
                 <Badge className={saude.no_ar ? disjuntorTom('closed') : disjuntorTom('open')}>
                   {saude.no_ar ? 'No ar' : 'Fora do ar'}
                 </Badge>
                 {saude.travas_degradadas.length > 0 && (
-                  <p className="mt-2 text-xs text-amber-700">
+                  <p className="mt-2 text-meta text-nexus-amber">
                     Travas degradadas: {saude.travas_degradadas.join(', ')}
                   </p>
                 )}
@@ -142,7 +142,7 @@ export default function SaudePortaPage() {
             </Card>
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">
+                <CardTitle className="text-body-sm font-medium text-muted-foreground">
                   Taxa de erro
                 </CardTitle>
               </CardHeader>
@@ -150,25 +150,25 @@ export default function SaudePortaPage() {
                 <p className="text-2xl font-semibold">
                   {(saude.total.taxa_erro * 100).toFixed(1)}%
                 </p>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-meta text-muted-foreground">
                   {saude.total.erros} de {saude.total.chamadas} chamadas
                 </p>
               </CardContent>
             </Card>
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">
+                <CardTitle className="text-body-sm font-medium text-muted-foreground">
                   Tempo de resposta
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="text-2xl font-semibold">{saude.total.latencia_media_ms} ms</p>
-                <p className="text-xs text-muted-foreground">media na janela</p>
+                <p className="text-meta text-muted-foreground">media na janela</p>
               </CardContent>
             </Card>
           </div>
 
-          <p className="text-xs text-muted-foreground">
+          <p className="text-meta text-muted-foreground">
             Ultimos {saude.janela_min} min · atualizado em{' '}
             {new Date(saude.gerado_em).toLocaleString('pt-BR')} · renova sozinho a cada minuto
           </p>
@@ -181,10 +181,10 @@ export default function SaudePortaPage() {
           ) : (
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Por provedor</CardTitle>
+                <CardTitle className="text-body">Por provedor</CardTitle>
               </CardHeader>
               <CardContent className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="w-full text-body-sm">
                   <thead>
                     <tr className="text-left text-muted-foreground">
                       <th className="py-2 pr-4">Provedor</th>
