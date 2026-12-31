@@ -59,7 +59,6 @@ const MAPA_ESPERADO: Record<string, string> = {
   '/security/performance': 'security.write',
   '/security/risks': 'security.write',
   '/security/sbom': 'security.read',
-  '/saude-da-porta': 'monitoring.read',
   '/security/secrets-rotation': 'settings.api_keys',
   '/security/vendors': 'security.write',
   '/security/vulnerabilities': 'security.read',

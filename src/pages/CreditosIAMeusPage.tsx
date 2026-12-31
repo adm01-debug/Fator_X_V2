@@ -35,12 +35,13 @@ const TIPO_LABEL: Record<
   CreditoLancamento['tipo'],
   { text: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }
 > = {
-  cota_mensal: { text: 'Cota mensal', variant: 'secondary' },
+  renovacao_mensal: { text: 'Renovação mensal', variant: 'secondary' },
   consumo: { text: 'Consumo', variant: 'outline' },
-  pedido_extra: { text: 'Pedido extra', variant: 'secondary' },
-  ajuste_manual: { text: 'Ajuste manual', variant: 'secondary' },
-  venda_credito: { text: 'Crédito de venda', variant: 'secondary' },
-  estorno: { text: 'Estorno', variant: 'destructive' },
+  medicao: { text: 'Medição (não cobra)', variant: 'outline' },
+  credito_extra: { text: 'Crédito extra', variant: 'secondary' },
+  ajuste: { text: 'Ajuste', variant: 'secondary' },
+  venda: { text: 'Crédito de venda', variant: 'secondary' },
+  estorno_venda: { text: 'Estorno de venda', variant: 'destructive' },
 };
 
 function fmt(n: number | null | undefined): string {
@@ -197,6 +198,13 @@ export default function CreditosIAMeusPage() {
             <div className="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/5 p-3 text-body-sm text-warning">
               <Info className="h-4 w-4 mt-0.5" />A carteira está desligada pelo Coordenador de TI: o
               saldo é registrado, mas não bloqueia o uso de IA.
+            </div>
+          )}
+
+          {data.carteira_ativa && !data.bloqueia && (
+            <div className="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/5 p-3 text-body-sm text-warning">
+              <Info className="h-4 w-4 mt-0.5" />A carteira está em medição: o gasto é registrado,
+              mas o saldo ainda não barra chamadas de IA.
             </div>
           )}
 
