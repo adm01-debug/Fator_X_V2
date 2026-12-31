@@ -37,6 +37,7 @@ import {
 } from '../_shared/mod.ts';
 import { chunkText, normalizeChunkOptions } from '../_shared/chunker.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { segurarAteGravar } from '../llm-gateway/carteira.ts';
 
 const Input = z.object({
   document_id: z.string().uuid(),
@@ -220,12 +221,15 @@ serve(handlerComTelemetria('doc-rechunk', async (req) => {
         (e) => console.warn(`[audit] falha ao registrar document.rechunk: ${e?.message ?? e}`),
       );
 
-    // Fire embeddings in background
-    supabase.functions
-      .invoke('rag-embed-backfill', {
-        body: { document_id: doc.id },
-      })
-      .catch(() => {});
+    // Fire embeddings in background; segura ate o envio sair (senao o isolate
+    // encerra ao responder e os chunks reescritos ficam sem vetor).
+    segurarAteGravar(
+      Promise.resolve(
+        supabase.functions.invoke('rag-embed-backfill', {
+          body: { document_id: doc.id },
+        }),
+      ).catch(() => {}),
+    );
 
     return jsonResponse(req, {
       status: 'ok',

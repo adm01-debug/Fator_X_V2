@@ -325,13 +325,13 @@
     },
     {
       "path": "supabase/functions/doc-parse/index.ts",
-      "bytes": 27543,
-      "sha256": "5c2f13573ee3855fb09f7da7551cb7c458f72d9e04a2728241287fff3134e4bb"
+      "bytes": 27889,
+      "sha256": "676aa35ddf9e4a95be460815e8ade1220175d981906e95a1c5eeec4f325ff136"
     },
     {
       "path": "supabase/functions/doc-rechunk/index.ts",
-      "bytes": 8413,
-      "sha256": "0d516e25310ee973284c88eca7d8460378f1a89aa0f0336ce6f94ad6c764b43a"
+      "bytes": 8642,
+      "sha256": "e048ff3776790e62f2d423175fb1f58cb3376666b22c6a395b972d1c87ddbe23"
     },
     {
       "path": "supabase/functions/dr-orchestrator/index.ts",
@@ -1342,7 +1342,7 @@
       "name": "doc-parse",
       "entrypoint": "supabase/functions/doc-parse/index.ts",
       "verify_jwt": true,
-      "source_sha256": "cd9ee65cebbf9fcf33fbe08a20f67ce125f7295c0b05be6b2dff6e3e73e4b040",
+      "source_sha256": "88aed2ff446f7ae6a05154123e00d3884cb10444e25d8a8fb432297e0e31636c",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -1361,14 +1361,15 @@
         "supabase/functions/_shared/validation.ts",
         "supabase/functions/_shared/webhookSender.ts",
         "supabase/functions/_shared/webhookSignature.ts",
-        "supabase/functions/doc-parse/index.ts"
+        "supabase/functions/doc-parse/index.ts",
+        "supabase/functions/llm-gateway/carteira.ts"
       ]
     },
     {
       "name": "doc-rechunk",
       "entrypoint": "supabase/functions/doc-rechunk/index.ts",
       "verify_jwt": true,
-      "source_sha256": "f4863cd3c2499853b1ec83f38669b98ec1e030465dc37c54327cf286cbf857a8",
+      "source_sha256": "349b1a79a524a011099c79c068e07cce0626707fccc1fb21fcf400ebf2af44a7",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -1387,7 +1388,8 @@
         "supabase/functions/_shared/validation.ts",
         "supabase/functions/_shared/webhookSender.ts",
         "supabase/functions/_shared/webhookSignature.ts",
-        "supabase/functions/doc-rechunk/index.ts"
+        "supabase/functions/doc-rechunk/index.ts",
+        "supabase/functions/llm-gateway/carteira.ts"
       ]
     },
     {
@@ -3152,5 +3154,5 @@
       ]
     }
   ],
-  "manifest_sha256": "339409f4c3fa509b8bc158bbb8a78143f5ba83df7a2f415be8a31035ce9684aa"
+  "manifest_sha256": "2000b1eb6002ac6cff160cde418b2c916501a780d7ec866e442ed27f7734995b"
 }
