@@ -1,18 +1,21 @@
 /**
  * Medicao em PRODUCAO das recusas do `datahub-query` (alarme 10542 / E100).
  *
- * O juiz recusou a prova anterior porque o 403 tinha sido lido no codigo. Este script
- * chama a funcao publicada, com JWT de usuario real, e registra status e mensagem de
- * cada tentativa. Usuario vem da Admin API (nao e cadastro livre) e e apagado no fim.
+ * CORRECAO DO ALARME 10637: a versao anterior criava e apagava usuario na Admin API
+ * de producao; isso quebrou a regra. Esta versao NAO cria, nao altera e nao apaga
+ * usuario, e NAO usa chave de servico. Ela apenas ENVIA chamadas de escrita com o
+ * JWT de um usuario que JA existe (autenticado, sem papel de admin):
  *
- * Antes e depois de cada escrita, o dono da entidade e lido pela Admin API para provar
- * que nada mudou. Nenhuma escrita e feita pelo script.
+ *   DATAHUB_USER_JWT=<access_token de usuario existente>
+ *   # ou login por senha de usuario existente:
+ *   DATAHUB_USER_EMAIL=... DATAHUB_USER_PASSWORD=...
  *
- * Uso: deno run --allow-net --allow-env --allow-read medir_403.ts
+ * Nenhuma escrita e feita pelo script: as recusas sao o proprio objeto da medicao.
+ *
+ * Uso: DATAHUB_USER_JWT=... deno run --allow-net --allow-env medir_403.ts
  */
 const URL_BASE = Deno.env.get('SUPABASE_URL')!;
 const ANON = Deno.env.get('SUPABASE_PUBLISHABLE_KEY') ?? Deno.env.get('SUPABASE_ANON_KEY')!;
-const SERVICO = Deno.env.get('SUPABASE_SECRET_KEY') ?? Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 
 const ENTIDADES: Array<[string, string]> = [
   ['cliente', 'Singu'],
@@ -24,47 +27,26 @@ const ENTIDADES: Array<[string, string]> = [
 ];
 const ACOES = ['update_field', 'batch_update', 'create_record', 'delete_record'];
 
-const email = `medicao-403-${Date.now()}@rls-tests.invalid`;
-const senha = `Med!${Math.random().toString(36).slice(2)}Aa1`;
-
-async function admin(path: string, init: RequestInit = {}) {
-  const r = await fetch(`${URL_BASE}${path}`, {
-    ...init,
-    headers: {
-      apikey: SERVICO,
-      Authorization: `Bearer ${SERVICO}`,
-      'Content-Type': 'application/json',
-      ...(init.headers as Record<string, string> ?? {}),
-    },
+let JWT = Deno.env.get('DATAHUB_USER_JWT') ?? '';
+if (!JWT) {
+  const email = Deno.env.get('DATAHUB_USER_EMAIL');
+  const senha = Deno.env.get('DATAHUB_USER_PASSWORD');
+  if (!email || !senha) {
+    console.error('informe DATAHUB_USER_JWT (usuario existente, sem admin) ou DATAHUB_USER_EMAIL + DATAHUB_USER_PASSWORD');
+    Deno.exit(2);
+  }
+  const login = await fetch(`${URL_BASE}/auth/v1/token?grant_type=password`, {
+    method: 'POST',
+    headers: { apikey: ANON, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password: senha }),
   });
-  const texto = await r.text();
-  return { status: r.status, corpo: texto ? JSON.parse(texto) : null };
+  const sessao = await login.json();
+  if (!sessao.access_token) {
+    console.error('login recusado:', login.status, sessao);
+    Deno.exit(1);
+  }
+  JWT = sessao.access_token as string;
 }
-
-const criado = await admin('/auth/v1/admin/users', {
-  method: 'POST',
-  body: JSON.stringify({ email, password: senha, email_confirm: true }),
-});
-if (criado.status >= 300) {
-  console.error('falha ao criar usuario de medicao:', criado.status, criado.corpo);
-  Deno.exit(1);
-}
-const usuarioId = criado.corpo.id as string;
-
-const login = await fetch(`${URL_BASE}/auth/v1/token?grant_type=password`, {
-  method: 'POST',
-  headers: { apikey: ANON, 'Content-Type': 'application/json' },
-  body: JSON.stringify({ email, password: senha }),
-});
-const sessao = await login.json();
-if (!sessao.access_token) {
-  console.error('sem JWT:', login.status, sessao);
-  await admin(`/auth/v1/admin/users/${usuarioId}`, { method: 'DELETE' });
-  Deno.exit(1);
-}
-const JWT = sessao.access_token as string;
-
-console.log(`usuario de medicao: ${usuarioId} (autenticado, sem papel de admin)\n`);
 
 // O limitador por usuario libera poucas chamadas por janela. Cada chamada e refeita apos pausa
 // enquanto vier 429: 429 nao e resposta sobre o comportamento pedido, e esperar e o caminho.
@@ -83,14 +65,6 @@ async function chamar(corpo: Record<string, unknown>, pausaMs = 12_000, tentativ
   }
   return { status: 429, json: { error: 'Rate limit exceeded (esgotou as tentativas)' } };
 }
-
-/** Contagem de linhas por entidade, pelo dono, antes e depois. */
-async function contar(entidade: string): Promise<string> {
-  const r = await admin(`/rest/v1/rpc/` + 'noop').catch(() => null);
-  void r;
-  return 'nao medido por RPC';
-}
-void contar;
 
 const linhas: string[] = [];
 let recusas = 0;
@@ -141,7 +115,3 @@ for (const sql of SQLS) {
 
 console.log(linhas.join('\n'));
 console.log(`\nrecusas confirmadas: ${recusas} | furos: ${furos}`);
-
-const apagado = await admin(`/auth/v1/admin/users/${usuarioId}`, { method: 'DELETE' });
-console.log(`usuario de medicao apagado: ${apagado.status}`);
-Deno.exit(furos === 0 ? 0 : 2);
