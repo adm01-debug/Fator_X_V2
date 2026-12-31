@@ -1,13 +1,13 @@
 # Auditoria de branches — 31/12/2026
 
 Branch padrão: `main` (única protegida), em `1df43fbbe713c7cae0ecd3fc65d3ea42f57b952a` durante as provas.
-Inventário: 120 branches além da `main` (mais 1 criada por outro agente no meio da auditoria).
+Inventário: 120 branches além da `main`, contando 1 que outro agente criou no meio da auditoria.
 
 | Veredito | Quantidade |
 | --- | --- |
 | EXCLUÍDA | 57 |
 | MANTIDA | 27 |
-| ATIVA (commit há menos de 24h) | 37 |
+| ATIVA (commit há menos de 24h) | 36 |
 
 Restaurar uma excluída: criar a branch de novo apontando para o SHA completo da tabela.
 
@@ -128,7 +128,7 @@ Nome, título de PR e status "merged" não foram usados como prova.
 | `dependabot/npm_and_yarn/radix-11e2de15d2` | `2df4c1635` | Robô, PR #695 |
 | `dependabot/npm_and_yarn/supabase-988e27ef25` | `2b0a5e3c5` | Robô, PR #693; também ativa |
 
-## ATIVAS (37): não tocadas
+## ATIVAS (36): não tocadas
 
 SHA às 11h50 UTC; podem ter avançado depois.
 
