@@ -1229,7 +1229,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Status:** [x]
 - **Nota:** O cartão "Fluxo de Ingestão Neural" (5 etapas fixas, só decorativo) e o selo "Vector DB Nominal / Auto-Scaling Ingestion" saíram; a constante `pipeline` e o import `ShieldCheck` foram removidos com eles. Busca `h-14` → `h-10`, alternador grade/lista e "Filtros" na mesma altura, `space-y-8` da aba → `space-y-4`, então busca e lista ficam logo abaixo das abas. "Decompor Base Neural" → "Excluir base de conhecimento" / "Excluir base". `tsc` 0, `eslint --quiet` 0.
 
-### [x] E080 — Aproximar a busca da lista de fluxos e manter um só Salvar
+### E080 — Aproximar a busca da lista de fluxos e manter um só Salvar
 
 - **Onda:** 5 Telas das tarefas frequentes
 - **Tipo:** Ajuste
@@ -1259,7 +1259,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Status:** [x]
 - **Nota:** `ChatComposer` passou a `flex-wrap`: o `textarea` fica em `order-1 w-full` abaixo de `sm` e os botões (emoji, anexo, enviar/parar) descem para a linha de baixo em `order-2`; a partir de `sm` os botões voltam ao fluxo original (`sm:contents`). `DirectionalTransition` só anima quando o caminho (path + search) muda de fato e, com `prefers-reduced-motion`, aplica o estado final sem transição. `EmptyChatState`: "salvas localmente" → "salvas na sua conta" e o atalho passou de `/agents/create` (rota inexistente) para `/agents/new`. `tsc` 0, `eslint --quiet` 0, `vitest run src/test` 397/398 arquivos (só o instável `curation-feed`).
 
-### [x] E082 — Equilibrar as colunas do Oráculo
+### E082 — Equilibrar as colunas do Oráculo
 
 - **Onda:** 5 Telas das tarefas frequentes
 - **Tipo:** Ajuste
@@ -1274,7 +1274,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Status:** [x]
 - **Nota:** Coluna lateral extinta: comparacao e situacao do conselho lado a lado (`lg:grid-cols-2`) abaixo da consulta; Historico virou aba (so quando ha historico); botao "Deep Research" removido; CTA principal `variant=gradient` com texto "Convocar conselho". TSC 0, eslint 0, vitest 7341/7341.
 
-### [x] E083 — Mostrar os números do monitoramento na primeira tela
+### E083 — Mostrar os números do monitoramento na primeira tela
 
 - **Onda:** 5 Telas das tarefas frequentes
 - **Tipo:** Ajuste
@@ -1289,7 +1289,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Status:** [x]
 - **Nota:** Titulo "Monitoramento"; filtros avancados na mesma linha das abas; abas `px-3 py-2`; botoes de acao `h-9`; selo HEALTHY repetido removido do cabecalho da faixa de saude. TSC 0, eslint 0, vitest 7341/7341.
 
-### [x] E084 — Preencher o painel vazio das execuções
+### E084 — Preencher o painel vazio das execuções
 
 - **Onda:** 5 Telas das tarefas frequentes
 - **Tipo:** Ajuste
@@ -1319,7 +1319,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Status:** [x]
 - **Nota:** "Aprovar" (`variant="gradient" size="sm"`) e "Rejeitar" (`destructive`) aparecem em todos os cartões fechados, acima de "Detalhes e feedback" (`ghost` com `aria-expanded`). O selo "Aguardando aprovação" virou tempo de espera via helper `espera()` ("há menos de 1 h", "há 3 h", "há 2 dias"). "Nodo: HITL Gate" → "Etapa: aprovação humana". Cabeçalho do cartão com `flex-wrap` e data `whitespace-nowrap`, então empilha no celular. `tsc` 0, `eslint --quiet` 0, `approval-service` 5/5.
 
-### [x] E086 — Unificar a trilha de auditoria e encurtar as abas de segurança
+### E086 — Unificar a trilha de auditoria e encurtar as abas de segurança
 
 - **Onda:** 5 Telas das tarefas frequentes
 - **Tipo:** Ajuste
@@ -1334,7 +1334,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Status:** [ ]
 - **Nota:** Seguranca em portugues claro: titulo "Seguranca", selos removidos, `AuditLogSection` 1x (aba Auditoria), altura `max-h-[60vh]`, botoes "Exportar CSV"/"Exportar JSON", icone `ShieldAlert` no OpenClaw. `tsc` 0, `eslint --quiet` 0, `vitest run src/test` 7341/7341.
 
-### [x] E087 — Reduzir a linha da lista de vulnerabilidades
+### E087 — Reduzir a linha da lista de vulnerabilidades
 
 - **Onda:** 5 Telas das tarefas frequentes
 - **Tipo:** Ajuste
@@ -1349,7 +1349,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Status:** [x]
 - **Nota:** Linha compacta: acoes em `flex justify-end gap-2 whitespace-nowrap` com botoes `xs`, CVE `whitespace-nowrap`, filtros `w-48`, titulo "Vulnerabilidades" e acao "Marcar como corrigida". TSC 0, eslint 0.
 
-### [x] E088 — Ordenar o que importa nos relatórios de conformidade
+### E088 — Ordenar o que importa nos relatórios de conformidade
 
 - **Onda:** 5 Telas das tarefas frequentes
 - **Tipo:** Ajuste
