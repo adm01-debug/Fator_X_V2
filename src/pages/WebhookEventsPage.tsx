@@ -300,8 +300,11 @@ export default function WebhookEventsPage() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="blocked">
+        <TabsContent value="deliveries">
           <WebhookDeliveriesPanel />
+        </TabsContent>
+
+        <TabsContent value="blocked">
           <Card>
             <CardHeader>
               <CardTitle>Acessos bloqueados</CardTitle>

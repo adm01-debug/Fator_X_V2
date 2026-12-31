@@ -139,6 +139,8 @@ export default function VoiceAgentsPage() {
                   };
                   recorderRef.current = newRec;
                   newRec.start(250);
+                  // O laço parou quando o gravador do turno anterior ficou inativo.
+                  tick();
                 }
               });
             }

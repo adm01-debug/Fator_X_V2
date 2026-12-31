@@ -2,6 +2,7 @@
  * Risk Register — enterprise GRC page.
  * Manages workspace-scoped risks with 5x5 heatmap, treatment tracking and review scheduling.
  */
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -94,7 +95,12 @@ export default function RiskRegisterPage() {
   const qc = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
 
-  const { data: risks = [], isLoading } = useQuery({
+  const {
+    data: risks = [],
+    isLoading,
+    error: erroRiscos,
+    refetch: recarregarRiscos,
+  } = useQuery({
     queryKey: ['risk_register', workspaceId],
     queryFn: async () => {
       return listRisks(workspaceId!);
@@ -110,6 +116,8 @@ export default function RiskRegisterPage() {
     enabled: !!workspaceId,
   });
 
+  // Sem leitura, o cartão mostra traço: zero diria que não há risco.
+  const semLeitura = erroRiscos ? '—' : undefined;
   const [reviewTarget, setReviewTarget] = useState<RiskListItem | null>(null);
 
   // Heatmap 5x5: matrix[likelihood - 1][impact - 1] = riscos abertos naquela célula
@@ -217,19 +225,19 @@ export default function RiskRegisterPage() {
         <StatCard
           icon={ShieldAlert}
           label="Total"
-          value={summary ? summary.total + summary.closed : stats.total}
+          value={summary ? summary.total + summary.closed : (semLeitura ?? stats.total)}
           tone="muted"
         />
         <StatCard
           icon={AlertTriangle}
           label="Abertos"
-          value={summary?.total ?? stats.open}
+          value={summary?.total ?? semLeitura ?? stats.open}
           tone="warning"
         />
         <StatCard
           icon={TrendingUp}
           label="Críticos (≥15)"
-          value={summary?.critical ?? stats.critical}
+          value={summary?.critical ?? semLeitura ?? stats.critical}
           tone="danger"
         />
         <StatCard
@@ -295,6 +303,8 @@ export default function RiskRegisterPage() {
         <CardContent>
           {isLoading ? (
             <p className="text-body-sm text-muted-foreground">Carregando...</p>
+          ) : erroRiscos ? (
+            <QueryErrorState error={erroRiscos} onRetry={() => void recarregarRiscos()} />
           ) : risks.length === 0 ? (
             <p className="text-body-sm text-muted-foreground">
               Nenhum risco registrado. Clique em "Novo Risco" para começar.
@@ -393,7 +403,7 @@ export default function RiskRegisterPage() {
 interface StatCardProps {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
-  value: number;
+  value: number | string;
   tone: 'muted' | 'warning' | 'danger' | 'success';
 }
 

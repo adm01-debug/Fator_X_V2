@@ -1,3 +1,4 @@
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { logger } from '@/lib/logger';
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -131,7 +132,12 @@ export default function VendorsPage() {
         .catch((e) => logger.error('ws', e));
   }, [userId]);
 
-  const { data: vendors = [], isLoading } = useQuery({
+  const {
+    data: vendors = [],
+    isLoading,
+    error: erroLista,
+    refetch: recarregarLista,
+  } = useQuery({
     queryKey: ['vendors', workspaceId],
     queryFn: () => listVendors(workspaceId!),
     enabled: !!workspaceId,
@@ -255,6 +261,8 @@ export default function VendorsPage() {
         <CardContent>
           {isLoading ? (
             <p className="text-body-sm text-muted-foreground py-8 text-center">Carregando…</p>
+          ) : erroLista ? (
+            <QueryErrorState error={erroLista} onRetry={() => void recarregarLista()} />
           ) : filtered.length === 0 ? (
             <EmptyState
               icon={Building2}
@@ -872,7 +880,7 @@ function AssessmentsTab({ vendor, onChanged }: { vendor: Vendor; onChanged: () =
                       Compliance: <strong>{a.compliance_score}/5</strong>
                     </span>
                     <span>
-                      Operacional: <strong>{a.operational_score}/5</strong>
+                      Operacional (não entra no risco): <strong>{a.operational_score}/5</strong>
                     </span>
                   </div>
                   {a.findings?.length > 0 && (
