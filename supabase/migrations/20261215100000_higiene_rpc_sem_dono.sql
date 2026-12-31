@@ -222,7 +222,7 @@ DECLARE
   v_agent_owner uuid;
 BEGIN
   IF p_agent_id IS NULL OR v_name = '' THEN
-    RAISE EXCEPTION 'agent_id e skill_name sÃ£o obrigatÃ³rios'
+    RAISE EXCEPTION 'agent_id e skill_name são obrigatórios'
       USING ERRCODE = '22023';
   END IF;
 

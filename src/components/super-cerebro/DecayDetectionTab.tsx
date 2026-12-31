@@ -116,7 +116,10 @@ export function DecayDetectionTab() {
                 title="Arquivar memórias decaídas"
                 description={
                   <>
-                    <p>{report?.archive_count} memórias serão removidas permanentemente da base.</p>
+                    <p>
+                      {report?.archive_count} memórias deixam de ser usadas pelos agentes e saem
+                      desta análise. O registro não é apagado.
+                    </p>
                     <p>Apenas itens marcados como "Arquivar" (score &gt;= 0.75) serão afetados.</p>
                   </>
                 }

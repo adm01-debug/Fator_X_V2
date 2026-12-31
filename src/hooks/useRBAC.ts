@@ -11,7 +11,8 @@
  *   if (can(['agents.update', 'agents.delete'], 'all')) { ... }
  */
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useSyncExternalStore } from 'react';
+import { readStoredWorkspaceId, subscribeActiveWorkspace } from '@/lib/activeWorkspace';
 import { resolveWorkspaceId } from '@/hooks/useCurrentWorkspace';
 import { useAuth } from '@/contexts/AuthContext';
 import {
@@ -37,9 +38,12 @@ export function useRBAC() {
     loading: true,
     error: null,
   });
+  // Trocar de workspace no seletor recarrega as permissoes.
+  const userId = user?.id;
+  const escolhido = useSyncExternalStore(subscribeActiveWorkspace, readStoredWorkspaceId);
 
   useEffect(() => {
-    if (!user?.id) {
+    if (!userId) {
       setState({ role: null, permissions: new Set(), loading: false, error: null });
       return;
     }
@@ -52,7 +56,7 @@ export function useRBAC() {
         // saiu daqui. Era `.limit(1)` sem `order()`, e este workspace decide o
         // conjunto de permissoes que libera 44 rotas — a mesma pessoa podia ver
         // telas diferentes a cada F5. Agora vem do resolvedor canonico, que ordena.
-        const workspaceId = await resolveWorkspaceId(user!.id);
+        const workspaceId = await resolveWorkspaceId(userId!);
 
         if (!workspaceId) {
           if (!cancelled) {
@@ -62,8 +66,8 @@ export function useRBAC() {
         }
 
         const [userRole, permissions] = await Promise.all([
-          getUserRole(user!.id, workspaceId),
-          getUserPermissions(user!.id, workspaceId),
+          getUserRole(userId!, workspaceId),
+          getUserPermissions(userId!, workspaceId),
         ]);
 
         if (!cancelled) {
@@ -89,8 +93,7 @@ export function useRBAC() {
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: run-on-mount/derived deps; adding unstable deps would loop
-  }, [user?.id]);
+  }, [userId, escolhido]);
 
   /**
    * Check if user has permission(s).
@@ -114,9 +117,11 @@ export function useRBAC() {
       const levels: Record<string, number> = {
         workspace_admin: 100,
         agent_editor: 70,
+        editor: 50,
         operator: 50,
         auditor: 40,
         agent_viewer: 30,
+        viewer: 10,
       };
       if (!state.role) return false;
       return (levels[state.role] ?? 0) >= (levels[requiredRole] ?? 0);

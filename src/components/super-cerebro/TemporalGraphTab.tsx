@@ -100,7 +100,12 @@ export function TemporalGraphTab() {
   const erroConsulta = snapshotError;
   const recarregar = refetchSnap;
 
-  const { data: timeline = [], isLoading: timelineLoading } = useQuery({
+  const {
+    data: timeline = [],
+    isLoading: timelineLoading,
+    error: erroTimeline,
+    refetch: refetchTimeline,
+  } = useQuery({
     queryKey: ['temporal-timeline'],
     queryFn: async () => {
       try {
@@ -230,12 +235,15 @@ export function TemporalGraphTab() {
       {/* Recent timeline */}
       <div className="nexus-card">
         <h4 className="text-meta font-semibold text-foreground mb-3 flex items-center gap-1.5">
-          <Calendar className="h-3.5 w-3.5" /> Eventos Recentes ({timeline.length})
+          <Calendar className="h-3.5 w-3.5" /> Eventos Recentes
+          {!erroTimeline && ` (${timeline.length})`}
         </h4>
         {timelineLoading ? (
           <div className="flex justify-center py-8">
             <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
           </div>
+        ) : erroTimeline ? (
+          <QueryErrorState error={erroTimeline} onRetry={refetchTimeline} variant="inline" />
         ) : timeline.length === 0 ? (
           <p className="text-center text-meta text-muted-foreground py-8 italic">
             Sem eventos recentes

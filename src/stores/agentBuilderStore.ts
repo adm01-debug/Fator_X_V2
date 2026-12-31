@@ -4,7 +4,14 @@ import { DEFAULT_AGENT, TABS } from '@/data/agentBuilderData';
 import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { audit } from '@/lib/auditService';
-import { agentToDbRow, dbRowToAgent, generateChangeSummary } from './agentBuilderHelpers';
+import {
+  agentToDbRow,
+  dbRowToAgent,
+  agentFromDraft,
+  agentDraftKey,
+  generateChangeSummary,
+  type AgentDraftStored,
+} from './agentBuilderHelpers';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
 import { getWorkspaceId } from '@/lib/agentService';
@@ -66,6 +73,24 @@ interface AgentBuilderStore {
 
 let autoSaveTimer: number | undefined;
 
+/**
+ * Le e **consome** o rascunho de sessionStorage gravado por "Duplicar como
+ * rascunho". Consumir uma vez evita que recarregar a tela reaplique o conteudo
+ * antigo por cima do que esta no banco, e JSON invalido nao derruba o Builder.
+ */
+function lerRascunhoDoAgente(agentId: string): AgentDraftStored | null {
+  try {
+    const bruto = window.sessionStorage.getItem(agentDraftKey(agentId));
+    if (!bruto) return null;
+    window.sessionStorage.removeItem(agentDraftKey(agentId));
+    const lido = JSON.parse(bruto) as unknown;
+    return lido && typeof lido === 'object' ? (lido as AgentDraftStored) : null;
+  } catch {
+    return null;
+  }
+}
+
+
 export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
   agent: { ...DEFAULT_AGENT },
   activeTab: TABS[0].id,
@@ -109,13 +134,20 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
     // no agendamento e descarta o disparo se o agente aberto ja for outro.
     if (autoSaveTimer) clearTimeout(autoSaveTimer);
     const agendadoPara = get().agent.id;
-    autoSaveTimer = window.setTimeout(() => {
+    const disparar = () => {
       const state = get();
       if (state.agent.id !== agendadoPara) return;
+      // Gravar por cima de um save em andamento disputaria a versao com ele mesmo
+      // e acusaria conflito que nao houve: espera a vez.
+      if (state.isSaving) {
+        autoSaveTimer = window.setTimeout(disparar, 5000);
+        return;
+      }
       if (state.isDirty && state.agent.id) {
         state.saveAgent();
       }
-    }, 5000);
+    };
+    autoSaveTimer = window.setTimeout(disparar, 5000);
   },
 
   resetAgent: () => {
@@ -139,7 +171,15 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
       .maybeSingle();
 
     if (!error && data) {
-      const agent = dbRowToAgent(data);
+      let agent = dbRowToAgent(data);
+      // "Duplicar como rascunho" grava em sessionStorage e manda o usuario para
+      // ca: sem ler a chave, o botao anunciava "conteudo carregado" e nada carregava.
+      const rascunho = lerRascunhoDoAgente(id);
+      if (rascunho) {
+        agent = agentFromDraft(agent, rascunho);
+        set({ agent, isDirty: true, isLoading: false });
+        return;
+      }
       set({ agent, isDirty: false, isLoading: false });
     } else {
       set({ isLoading: false });
@@ -239,10 +279,31 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
       // fecha. O gate acima vale para a criacao, onde a coluna e preenchida.
       delete (row as Record<string, unknown>).workspace_id;
 
-      const { error: e } = await supabaseExternal
+      // Compare-and-set: a leitura acima e a escrita abaixo nao sao atomicas. Sem a
+      // versao lida no filtro, dois saves simultaneos gravavam a mesma versao e o
+      // ultimo apagava o primeiro em silencio.
+      let update = supabaseExternal
         .from('agents')
         .update(row)
         .eq('id', agent.id as string);
+      if (current) {
+        update =
+          current.version == null
+            ? update.is('version', null)
+            : update.eq('version', current.version);
+      }
+      const { data: gravadas, error: e } = await update.select('id');
+
+      // Zero linhas sem erro: a versao mudou no meio do caminho, ou a RLS recusou.
+      // Nos dois casos nada foi gravado e nao pode aparecer como salvo.
+      if (!e && !gravadas?.length) {
+        set({ isSaving: false });
+        toast.error('O agente não foi salvo', {
+          description:
+            'Outra gravação aconteceu ao mesmo tempo, ou você não tem permissão para editar este agente. Recarregue antes de salvar de novo.',
+        });
+        return;
+      }
 
       // FIX P1-01: Audit update
       if (!e) {

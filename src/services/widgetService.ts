@@ -11,9 +11,9 @@
 
 import { logger } from '@/lib/logger';
 import { supabase } from '@/integrations/supabase/client';
+import { env } from '@/config/env';
 
-const PROJECT_REF = 'qdlnzopxrlsoljcrcmzv';
-const FUNCTIONS_BASE = `https://${PROJECT_REF}.supabase.co/functions/v1/widget-proxy`;
+const FUNCTIONS_BASE = `https://${env.SUPABASE_PROJECT_ID}.supabase.co/functions/v1/widget-proxy`;
 
 export interface WidgetEmbedSnippet {
   scriptUrl: string;

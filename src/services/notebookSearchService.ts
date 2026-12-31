@@ -39,7 +39,10 @@ async function embedQuery(query: string): Promise<number[] | null> {
       body: { texts: [query] },
     });
     if (error) return null;
-    const embeddings = (data as { embeddings?: number[][] } | null)?.embeddings;
+    const payload = data as { embeddings?: number[][]; degraded?: boolean } | null;
+    // `degraded` = vetor de hash, sem significado semântico: busca só textual.
+    if (payload?.degraded) return null;
+    const embeddings = payload?.embeddings;
     const first = embeddings?.[0];
     return Array.isArray(first) && first.length > 0 ? first : null;
   } catch {
@@ -62,7 +65,8 @@ export async function searchNotebookChunks(
   const embedding = await embedQuery(trimmed);
   const { data, error } = await supabaseExternal.rpc('hybrid_search_notebook', {
     p_query: trimmed,
-    p_notebook_id: notebookId ?? '',
+    // `null` = todos os notebooks; '' não é uuid. O tipo gerado não admite null.
+    p_notebook_id: notebookId as string,
     p_query_embedding: embedding ? toVectorLiteral(embedding) : undefined,
     p_limit: limit,
   });

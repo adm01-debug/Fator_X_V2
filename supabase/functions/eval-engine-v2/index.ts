@@ -12,7 +12,9 @@
  *   • answer_correctness   — answer matches expected (if provided)
  *
  * Strategy: LLM-as-judge via llm-gateway with structured JSON output.
- * Falls back to lexical heuristics (Jaccard) if LLM unavailable.
+ * Falls back to lexical heuristics (Jaccard) if LLM unavailable; the response
+ * reports which method scored the cases (`judge`), and `metric_type` records it.
+ * The agent and the retrieval are NOT executed: only what the caller sends is scored.
  *
  * Persists results to `eval_runs` table for trend analysis.
  *
@@ -200,10 +202,18 @@ serve(handlerComTelemetria('eval-engine-v2', async (req) => {
 
     // Score each test case (try LLM, fall back to lexical)
     const perCaseScores: RAGASScores[] = [];
+    let lexicalCases = 0;
     for (const tc of test_cases) {
       const llmScores = await evalLLM(tc, supabaseUrl, authHeader);
+      if (!llmScores) lexicalCases += 1;
       perCaseScores.push(llmScores ?? evalLexical(tc));
     }
+    const judgeMethod =
+      lexicalCases === 0
+        ? 'llm_judge'
+        : lexicalCases === test_cases.length
+          ? 'lexical'
+          : 'mixed';
 
     // Average all scores across test cases
     const n = perCaseScores.length;
@@ -292,7 +302,9 @@ serve(handlerComTelemetria('eval-engine-v2', async (req) => {
       const { error: evalErr } = await supabase.from('eval_runs').insert({
         workspace_id,
         agent_id,
-        metric_type: 'ragas',
+        metric_type: { llm_judge: 'ragas', lexical: 'ragas_lexical', mixed: 'ragas_mixed' }[
+          judgeMethod
+        ],
         scores: { ...avg, overall_score },
         sample_count: n,
         created_by: user.id,
@@ -308,6 +320,11 @@ serve(handlerComTelemetria('eval-engine-v2', async (req) => {
       // `persisted` existe para o chamador (e o teste) poderem distinguir "avaliei e
       // gravei" de "avaliei e a gravacao falhou". Antes os dois casos eram o mesmo 200.
       persisted,
+      judge: {
+        method: judgeMethod,
+        llm_cases: n - lexicalCases,
+        lexical_cases: lexicalCases,
+      },
       ragas: {
         ...avg,
         overall_score,

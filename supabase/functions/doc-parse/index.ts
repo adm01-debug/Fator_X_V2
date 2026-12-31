@@ -32,6 +32,7 @@ import {
   validateWorkspaceMembership,
   z,
 } from '../_shared/mod.ts';
+import { sharedRateLimitResponse } from '../_shared/rate-limiter-db.ts';
 
 import { chunkText, normalizeChunkOptions } from '../_shared/chunker.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
@@ -248,6 +249,15 @@ serve(
 
       const rate = checkRateLimit(getRateLimitIdentifier(req, user.id), RATE_LIMITS.heavy);
       if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
+      // Teto global: o contador acima vive no isolate.
+      const limited = await sharedRateLimitResponse(
+        auth.supabase,
+        user.id,
+        'doc-parse',
+        RATE_LIMITS.heavy,
+        getCorsHeaders(req),
+      );
+      if (limited) return limited;
 
       const parsed = await parseBody(req, Input);
       if (parsed.error) return parsed.error;

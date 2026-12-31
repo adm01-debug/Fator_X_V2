@@ -10,9 +10,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { getSharedSupabaseMock } from './utils/supabaseMock';
 
-vi.mock('@/integrations/supabase/client', async () => {
+vi.mock('@/integrations/supabase/externalClient', async () => {
   const m = await import('./utils/supabaseMock');
-  return { supabase: m.getSharedSupabaseMock('metrics-embedding').client };
+  return { supabaseExternal: m.getSharedSupabaseMock('metrics-embedding').client };
 });
 
 import { EmbeddingCoverageCard } from '@/components/metrics/EmbeddingCoverageCard';
@@ -51,6 +51,18 @@ describe('EmbeddingCoverageCard', () => {
     expect(db.calls.rpc).toHaveBeenCalledWith('get_chunk_embedding_coverage', {
       _workspace_id: 'ws1',
     });
+  });
+
+  it('informa a varredura agendada em vez de negar o agendamento', async () => {
+    db.setRpcResult('get_embedding_coverage', {
+      data: [{ total: 10, embedded: 9, dead_letter: 0, pct: 90 }],
+      error: null,
+    });
+
+    render(<EmbeddingCoverageCard workspaceId="ws1" />);
+
+    expect(await screen.findByText(/varredura automática de 15 min/)).toBeInTheDocument();
+    expect(screen.queryByText(/Sem agendamento/)).toBeNull();
   });
 
   it('não derruba o card quando a cobertura de chunks falha', async () => {

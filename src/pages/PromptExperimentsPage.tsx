@@ -413,7 +413,8 @@ function ExperimentDetail({ experimentId }: { experimentId: string }) {
                       colSpan={6}
                       className="text-center text-body-sm text-muted-foreground py-8"
                     >
-                      Sem runs ainda
+                      Sem runs ainda. Nenhum runtime aplica o split nem grava execuções
+                      automaticamente.
                     </TableCell>
                   </TableRow>
                 ) : (

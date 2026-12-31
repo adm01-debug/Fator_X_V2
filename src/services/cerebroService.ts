@@ -1,9 +1,10 @@
 /**
- * Nexus Agents Studio — Super Cérebro Service
+ * Nexus Agents Studio Ã¢â‚¬â€ Super CÃƒÂ©rebro Service
  * Enterprise Memory Layer: collections, graph, facts, health.
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { supabase } from '@/integrations/supabase/client';
+import { resolveWorkspaceIdAtual } from '@/hooks/useCurrentWorkspace';
 import { tieredSearch } from './contextTiersService';
 
 /** Hierarchical search via Context Tiers */
@@ -14,30 +15,37 @@ export async function queryTiered(
   return tieredSearch(query, options?.collectionId, options);
 }
 export async function getHealthScore() {
-  const [docsResult, chunksResult, collectionsResult] = await Promise.all([
-    supabaseExternal.from('documents').select('*', { count: 'exact', head: true }),
-    supabaseExternal.from('chunks').select('*', { count: 'exact', head: true }),
-    supabaseExternal.from('collections').select('*', { count: 'exact', head: true }),
-  ]);
+  const chunkCount = () =>
+    supabaseExternal.from('chunks').select('*', { count: 'exact', head: true });
+  const [docsResult, chunksResult, collectionsResult, ativosResult, embedadosResult] =
+    await Promise.all([
+      supabaseExternal.from('documents').select('*', { count: 'exact', head: true }),
+      chunkCount(),
+      supabaseExternal.from('collections').select('*', { count: 'exact', head: true }),
+      chunkCount().eq('is_active', true),
+      chunkCount().eq('is_active', true).eq('embedding_status', 'done'),
+    ]);
 
-  // Sem isto, falha do banco vira score 0 ("Crítico") como se o Cérebro estivesse vazio.
-  const falha = docsResult.error ?? chunksResult.error ?? collectionsResult.error;
+  // Sem isto, falha do banco vira score 0 ("CrÃ­tico") como se o CÃ©rebro estivesse vazio.
+  const falha =
+    docsResult.error ??
+    chunksResult.error ??
+    collectionsResult.error ??
+    ativosResult.error ??
+    embedadosResult.error;
   if (falha) throw falha;
 
   const docs = docsResult.count || 0;
   const chunks = chunksResult.count || 0;
   const collections = collectionsResult.count || 0;
 
-  // Simple health score based on content volume
-  let score = 0;
-  if (collections > 0) score += 20;
-  if (docs > 0) score += 20;
-  if (chunks > 0) score += 20;
-  if (docs > 10) score += 15;
-  if (chunks > 100) score += 15;
-  if (collections > 3) score += 10;
+  // O numero era uma soma arbitraria de volumes e subia com o CÃ©rebro parado.
+  // Agora e a fracao dos chunks ativos que ja tem embedding: os demais nao entram
+  // na busca semantica. Sem chunk ativo nao ha o que medir (`null`, nao zero).
+  const ativos = ativosResult.count || 0;
+  const score = ativos > 0 ? Math.floor(((embedadosResult.count || 0) / ativos) * 100) : null;
 
-  return { score: Math.min(100, score), docs, chunks, collections };
+  return { score, docs, chunks, collections };
 }
 
 export async function queryBrain(query: string, options?: Record<string, unknown>) {
@@ -79,7 +87,13 @@ export async function getMemories(options?: { type?: string; limit?: number }) {
 
 /** Invoke cerebro-brain edge function */
 export async function invokeCerebroBrain(body: Record<string, unknown>) {
-  const { data, error } = await supabaseExternal.functions.invoke('cerebro-brain', { body });
+  // O workspace ativo do `WorkspaceSwitcher`; a edge valida a filiacao. Sem ele,
+  // quem tem dois workspaces ve os dois na mesma tela.
+  const workspaceId = await resolveWorkspaceIdAtual();
+  const { data, error } = await supabaseExternal.functions.invoke('cerebro-brain', {
+    body,
+    ...(workspaceId ? { headers: { 'x-workspace-id': workspaceId } } : {}),
+  });
   if (error) throw error;
   return data;
 }
@@ -109,7 +123,7 @@ export async function invokeCerebroQuery(body: Record<string, unknown>) {
 }
 
 // ============================================================================
-// KNOWLEDGE AREAS — domain breakdown for SuperCerebro KnowledgeAreasTab
+// KNOWLEDGE AREAS Ã¢â‚¬â€ domain breakdown for SuperCerebro KnowledgeAreasTab
 // ============================================================================
 
 export interface KnowledgeAreaStats {
@@ -143,18 +157,22 @@ export async function getKnowledgeAreaStats(): Promise<Record<string, KnowledgeA
   const result: Record<string, KnowledgeAreaStats> = {};
 
   for (const domain of domains) {
+    // A area vem de `metadata.domain` (campo "Área" de Nova base) ou do proprio
+    // nome. Antes so o nome contava, e base marcada com a area ficava de fora.
+    const daArea = `name.ilike.${domain},metadata->>domain.eq.${domain}`;
+
     // Count knowledge bases tagged with this domain
     const { count: kbCount, error: kbCountError } = await supabaseExternal
       .from('knowledge_bases')
       .select('*', { count: 'exact', head: true })
-      .eq('name', domain);
+      .or(daArea);
     if (kbCountError) throw kbCountError;
 
     // Count documents linked to KBs in this domain
     const { data: kbsInDomain, error: kbsError } = await supabaseExternal
       .from('knowledge_bases')
       .select('id')
-      .eq('name', domain);
+      .or(daArea);
     if (kbsError) throw kbsError;
 
     const kbIds = ((kbsInDomain ?? []) as Array<{ id: string }>).map((r) => r.id);

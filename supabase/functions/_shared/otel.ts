@@ -228,7 +228,13 @@ export class EdgeTraceContext {
       trace_id: this.traceId,
       parent_trace_id: this.parentSpanIdFromHeader ? null : null,
       root_name: this.rootName,
-      user_id: this.userId,
+      // Sem dono a RLS de `traces`/`spans` esconde a linha. Quem não passa `userId` na
+      // abertura (llm-gateway) grava o atributo `user.id` depois de validar o token.
+      user_id:
+        this.userId ??
+        this.spans
+          .map((s) => s.snapshot().attributes['user.id'])
+          .find((v): v is string => typeof v === 'string'),
       agent_id: this.agentId,
       session_id: this.sessionId,
       workflow_id: this.workflowId,
@@ -310,6 +316,7 @@ async function exportTrace(record: TraceRecord): Promise<void> {
       const rows = record.spans.map((s) => ({
         span_id: s.span_id,
         trace_id: s.trace_id,
+        user_id: record.user_id ?? null,
         parent_span_id: s.parent_span_id,
         name: s.name,
         kind: s.kind,

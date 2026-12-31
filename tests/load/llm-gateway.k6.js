@@ -8,7 +8,10 @@
  *   Load  (default scenario): ramp 0→20 VUs in 1m, sustain 3m, ramp-down 30s
  *
  * Required env:
- *   SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY
+ *   SUPABASE_URL, SUPABASE_ANON_KEY
+ *
+ * Nunca envia a service_role: o gateway exige usuário (auth.getUser) e responde 401
+ * tanto para ela quanto para a chave anon, então a chave privilegiada não media nada a mais.
  *
  * Run:
  *   k6 run tests/load/llm-gateway.k6.js                   # full load
@@ -22,17 +25,13 @@ import { Trend, Rate } from "k6/metrics";
 
 const SUPABASE_URL = __ENV.SUPABASE_URL || __ENV.VITE_SUPABASE_URL;
 const SUPABASE_ANON_KEY = __ENV.SUPABASE_ANON_KEY || __ENV.VITE_SUPABASE_PUBLISHABLE_KEY;
-const SERVICE_ROLE_KEY = __ENV.SUPABASE_SERVICE_ROLE_KEY;
 
-// Graceful skip when secrets absent (CI without service role)
-if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !SERVICE_ROLE_KEY) {
-  console.warn(
-    "⚠️  SKIP — SUPABASE_URL / SUPABASE_ANON_KEY / SUPABASE_SERVICE_ROLE_KEY not set. Load test requires all three.",
-  );
+// Graceful skip when secrets absent
+if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+  console.warn("⚠️  SKIP — SUPABASE_URL / SUPABASE_ANON_KEY not set. Load test requires both.");
 }
 
-// O teste é "auth-only": o check aceita 200 e 4xx (o gateway pode recusar a service role por cota ou
-// autorização). Sem isto o k6 conta todo 4xx em http_req_failed e o threshold rate<0.01 NUNCA passava
+// O teste é "auth-only": o check aceita 200 e 4xx (o gateway recusa quem não é usuário). Sem isto o k6 conta todo 4xx em http_req_failed e o threshold rate<0.01 NUNCA passava
 // (13/11: "Checks passed 100%" com "Failed requests 100%"). Falha = 5xx ou erro de rede.
 http.setResponseCallback(http.expectedStatuses({ min: 200, max: 499 }));
 
@@ -66,7 +65,7 @@ export const options = {
 const ENDPOINT = `${SUPABASE_URL}/functions/v1/llm-gateway`;
 
 export default function () {
-  if (!SERVICE_ROLE_KEY) {
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
     sleep(1);
     return;
   }
@@ -83,8 +82,7 @@ export default function () {
   const params = {
     headers: {
       "Content-Type": "application/json",
-      // Use service role for synthetic load — bypasses user quota
-      Authorization: `Bearer ${SERVICE_ROLE_KEY}`,
+      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
       apikey: SUPABASE_ANON_KEY,
     },
     timeout: "30s",

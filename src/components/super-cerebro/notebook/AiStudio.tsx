@@ -28,12 +28,19 @@ interface CerebroResult {
   citations: Citation[];
 }
 
-async function askCerebro(query: string, notebookId: string | null, sourceIds: string[]): Promise<CerebroResult> {
+/** Teto de `query` no schema da edge `cerebro-query`. */
+const MAX_QUERY_CHARS = 10_000;
+
+async function askCerebro(query: string, notebookId: string | null): Promise<CerebroResult> {
+  // Sem `source_ids`: a edge filtra `chunks.document_id`, e o id de uma nota nunca casa.
   const { data, error } = await supabaseExternal.functions.invoke("cerebro-query", {
-    body: { query, notebook_id: notebookId, source_ids: sourceIds, stream: false },
+    body: { query, notebook_id: notebookId, stream: false },
   });
   if (error) throw error;
-  return data as CerebroResult;
+  // A edge devolve o texto em `response`.
+  const res = data as { response?: string; citations?: Citation[] } | null;
+  if (!res?.response) throw new Error("cerebro-query sem texto na resposta");
+  return { answer: res.response, citations: res.citations ?? [] };
 }
 
 export function AiStudio({ noteId, notebookId }: { noteId: string; notebookId: string }) {
@@ -51,11 +58,17 @@ export function AiStudio({ noteId, notebookId }: { noteId: string; notebookId: s
     }
     setLoading(kind);
     try {
-      const query =
+      const pedido =
         kind === "summary"
-          ? `Gere um resumo executivo em português (5-8 bullets) da nota "${note.title}", usando SOMENTE as fontes selecionadas. Cite trechos com [n] quando aplicável.`
-          : `Liste 5 perguntas relevantes que ainda não têm resposta clara no material da nota "${note.title}". Use as fontes disponíveis e cite [n] quando referenciar algo.`;
-      const result = await askCerebro(query, notebookId, [noteId]);
+          ? `Gere um resumo executivo em português (5-8 bullets) da nota "${note.title}".`
+          : `Liste 5 perguntas relevantes que ainda não têm resposta clara na nota "${note.title}".`;
+      // A nota não é indexada em `chunks`: o texto dela precisa ir na própria pergunta.
+      const prefixo = `${pedido} A fonte é o texto da nota abaixo, mesmo que o bloco RAG esteja vazio.\n\n--- NOTA ---\n`;
+      const espaco = MAX_QUERY_CHARS - prefixo.length;
+      if (note.body_md.length > espaco) {
+        toast.info(`Nota longa: só os primeiros ${espaco} caracteres foram analisados.`);
+      }
+      const result = await askCerebro(prefixo + note.body_md.slice(0, espaco), notebookId);
       if (kind === "summary") setSummary(result);
       else setQuestions(result);
     } catch (e) {
@@ -82,7 +95,7 @@ export function AiStudio({ noteId, notebookId }: { noteId: string; notebookId: s
             <CitedMarkdown text={summary.answer} citations={summary.citations} />
           </div>
         ) : (
-          <p className="text-meta text-muted-foreground">Gere um resumo executivo com citações da própria nota.</p>
+          <p className="text-meta text-muted-foreground">Gere um resumo executivo a partir do texto da nota.</p>
         )}
       </section>
 

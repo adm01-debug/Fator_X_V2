@@ -11,6 +11,7 @@ import { Fingerprint, ShieldCheck, ShieldAlert, Search, Link2, Eye } from 'lucid
 import { supabase } from '@/integrations/supabase/client';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { JanelaAviso } from '@/components/shared/JanelaAviso';
+import { ConferirCadeiaForense } from '@/components/security/ConferirCadeiaForense';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -159,15 +160,15 @@ export default function ForensicSnapshotsPage() {
       )}
 
       <JanelaAviso
-        carregados={chainStats.total}
+        carregados={snapshots.length}
         total={snapTotal}
         passo={200}
         onMais={() => setSnapLimit((l) => Math.min(l + 200, snapTotal))}
         loading={isLoading}
       >
-        Os elos válidos e quebrados são conferidos só nesta janela — {snapTotal - chainStats.total}{' '}
-        snapshots mais antigos não entram no cálculo. Para auditar uma execução específica, filtre
-        pelo <code>execution_id</code>: o filtro roda no banco, não sobre a janela.
+        {`Os elos válidos e quebrados são conferidos só nesta janela — ${snapTotal - snapshots.length} snapshots mais antigos não entram no cálculo. Para auditar uma execução específica, filtre pelo `}
+        <code>execution_id</code>
+        {`: o filtro roda no banco, não sobre a janela.`}
       </JanelaAviso>
 
       <Card>
@@ -255,6 +256,9 @@ export default function ForensicSnapshotsPage() {
                 <div>
                   <p className="text-meta text-muted-foreground">Execução</p>
                   <p className="font-mono text-meta break-all">{detail.execution_id}</p>
+                  <div className="mt-2">
+                    <ConferirCadeiaForense executionId={detail.execution_id} />
+                  </div>
                 </div>
                 <div>
                   <p className="text-meta text-muted-foreground">Agente</p>

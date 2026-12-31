@@ -18,14 +18,18 @@ import { join } from 'node:path';
 const COMPONENTS_DIR = join(process.cwd(), 'src', 'components');
 
 /**
- * Órfãos do inventário §3.1: componentes sem importador. Ligá-los ao guard
- * exigiria corrigir código que ninguém renderiza. Qualquer nome novo nesta
- * lista é sinal de que alguém está contornando o guard em vez de tratar a tela.
+ * Dívida conhecida: telas que ainda não leem o erro de nenhuma consulta. Antes passavam
+ * por conterem a palavra "error" em outro lugar (ou estavam isentas como "órfãs").
+ * Só pode diminuir: nome novo aqui é contornar o guard em vez de tratar a tela.
  */
-const ORFAOS = new Set([
-  'src/components/dashboard/BudgetWidget.tsx',
-  'src/components/dashboard/CostAnomalyWidget.tsx',
+const DIVIDA = new Set([
+  'src/components/agents/TemplateLinkedSkillsPanel.tsx',
+  'src/components/crm/CadencesPanel.tsx',
+  'src/components/crm/CrmEventAutomationPanel.tsx',
+  'src/components/datahub/HibernatedDatabasesPanel.tsx',
+  'src/components/deployments/WhatsAppInboxPanel.tsx',
   'src/components/integrations/WhatsAppLiveConsole.tsx',
+  'src/components/knowledge/KnowledgeBaseDetail.tsx',
 ]);
 
 /**
@@ -50,23 +54,20 @@ function collectTsxFiles(dir: string): string[] {
 
 const USA_QUERY = /\buse(?:Infinite)?Query\s*\(/;
 
-/** `logger.error(…)`, `console.error(…)` e `toast.error(…)` não são tratamento de consulta. */
-const LOG_APENAS = /\b(?:logger|console|toast)\.error\s*\(/g;
+/** Destructure do próprio `useQuery` que pega `error` (aceita um nível de chaves aninhadas). */
+const DESESTRUTURA_ERRO =
+  /\{(?:[^{}]|\{[^{}]*\})*\berror\b(?:[^{}]|\{[^{}]*\})*\}\s*=\s*use(?:Infinite)?Query\b/;
 
 /**
- * Marcadores de leitura observável do estado de erro.
- * `isError` cobre o destruture do react-query; `error` isolado cobre o alias
- * (`const erroConsulta = error`), e `<QueryErrorState` cobre o render direto.
+ * Leitura observável do erro DA CONSULTA: `isError`, `<QueryErrorState`, `error` tirado do
+ * `useQuery` ou `consulta.error`. A palavra "error" solta (de mutation, log, toast) não conta.
  */
-const TRATA_ERRO = /\bisError\b|\bQueryErrorState\b|(?:^|[^.\w])error(?:[^.\w]|$)/;
-
-/**
- * Remove as chamadas de log para que um `catch` de mutation não faça o arquivo
- * parecer tratado. Esta é a armadilha registrada no plano: `SkillsModule.tsx`
- * casava "error" três vezes e não tratava consulta nenhuma.
- */
-function semLogs(conteudo: string): string {
-  return conteudo.replace(LOG_APENAS, '/* log */');
+function trataErroDeConsulta(conteudo: string): boolean {
+  if (/\bisError\b|<QueryErrorState\b/.test(conteudo)) return true;
+  if (DESESTRUTURA_ERRO.test(conteudo)) return true;
+  return [...conteudo.matchAll(/\bconst\s+(\w+)\s*=\s*use(?:Infinite)?Query\b/g)].some(([, nome]) =>
+    new RegExp(`\\b${nome}\\??\\.(?:error|status|failureReason)\\b`).test(conteudo),
+  );
 }
 
 describe('toda tela com useQuery lê o estado de erro da consulta', () => {
@@ -76,7 +77,7 @@ describe('toda tela com useQuery lê o estado de erro da consulta', () => {
   const alvo = candidatos.filter((f) => {
     const rel = f.replace(/\\/g, '/');
     const idx = rel.indexOf('src/components/');
-    return idx >= 0 && !ORFAOS.has(rel.slice(idx));
+    return idx >= 0 && !DIVIDA.has(rel.slice(idx));
   });
 
   it('a varredura encontra o universo esperado de componentes', () => {
@@ -86,42 +87,42 @@ describe('toda tela com useQuery lê o estado de erro da consulta', () => {
   });
 
   it('não há tela lendo apenas os dados da consulta', () => {
-    const ofensores = alvo.filter((f) => !TRATA_ERRO.test(semLogs(readFileSync(f, 'utf-8'))));
+    const ofensores = alvo.filter((f) => !trataErroDeConsulta(readFileSync(f, 'utf-8')));
     expect(
       ofensores.map((f) => f.replace(process.cwd(), '').replace(/\\/g, '/')),
       'A consulta pode falhar; leia `isError`/`error` e mostre o aviso antes do conteúdo. ' +
-        'Se a falha for intencionalmente tolerada, registre a exceção em ORFAOS com justificativa.',
+        'A palavra "error" de uma mutation não conta.',
     ).toEqual([]);
   });
 
-  it('a lista de órfãos continua existindo no código', () => {
+  it('a lista de dívida só aponta para arquivos que existem', () => {
     const existentes = new Set(collectTsxFiles(COMPONENTS_DIR).map((f) => f.replace(/\\/g, '/')));
-    const sumiram = [...ORFAOS].filter(
+    const sumiram = [...DIVIDA].filter(
       (rel) => !existentes.has(join(process.cwd(), rel).replace(/\\/g, '/')),
     );
     expect(
       sumiram,
-      'Órfão apagado: remova da lista para o guard não mascarar arquivo futuro.',
+      'Arquivo apagado: remova da lista para o guard não mascarar arquivo futuro.',
     ).toEqual([]);
   });
 
-  it('`logger.error` sozinho não aprova uma tela', () => {
-    // Prova negativa da exclusão de log: um arquivo que só registra o erro não
-    // trata a consulta. Sem esta garantia, a armadilha registrada no plano
-    // (log de mutation casando "error" sem nenhuma leitura de consulta) volta.
-    const soLog = [
+  it('a palavra "error" fora da consulta não aprova uma tela', () => {
+    const semLeitura = [
       "const { data } = useQuery({ queryKey: ['x'], queryFn: f });",
       "logger.error('falhou', e);",
       "toast.error('erro');",
-      'console.error(e);',
+      'const m = useMutation({ onError: (error) => notify(error) });',
     ].join('\n');
-    // PROVA NEGATIVA EXECUTADA: este assert já foi invertido (toBe(true)) e o
-    // caso falhou, confirmando que a exclusão de log é o que faz isto passar.
-    expect(TRATA_ERRO.test(semLogs(soLog))).toBe(false);
+    expect(trataErroDeConsulta(semLeitura)).toBe(false);
 
-    expect(TRATA_ERRO.test(semLogs(soLog + '\nconst erroConsulta = error;'))).toBe(true);
-    expect(TRATA_ERRO.test(semLogs(soLog + '\nif (isError) return null;'))).toBe(true);
-    expect(TRATA_ERRO.test(semLogs(soLog + '\nreturn <QueryErrorState error={e} />;'))).toBe(true);
+    for (const leitura of [
+      'if (isError) return null;',
+      'return <QueryErrorState error={e} />;',
+      'const { data = {}, error } = useQuery(opts);',
+      'const q = useQuery(opts); if (q.error) return null;',
+    ]) {
+      expect(trataErroDeConsulta(`${semLeitura}\n${leitura}`)).toBe(true);
+    }
   });
 });
 

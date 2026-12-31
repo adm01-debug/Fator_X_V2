@@ -50,10 +50,16 @@ export async function fetchAgentDailyMetrics(
     const ids = Array.from(new Set(rows.map((r) => r.agent_id)));
     if (ids.length === 0) return [];
 
-    const { data: agents } = await supabaseExternal
+    const { data: agents, error: agentsError } = await supabaseExternal
       .from('agents')
       .select('id, name')
       .in('id', ids);
+    if (agentsError) {
+      // Sem os nomes, toda a tabela mostraria "Agente desconhecido" — um dado
+      // errado que parece legítimo. Melhor falhar do que inventar.
+      logger.error('fetchAgentDailyMetrics: falha ao ler agents', { error: agentsError.message });
+      throw new Error(agentsError.message);
+    }
 
     const nameMap = new Map<string, string>();
     for (const a of (agents ?? []) as Array<{ id: string; name: string }>) {
@@ -72,6 +78,6 @@ export async function fetchAgentDailyMetrics(
     }));
   } catch (e) {
     logger.error('fetchAgentDailyMetrics crashed', { error: String(e) });
-    return [];
+    throw e;
   }
 }

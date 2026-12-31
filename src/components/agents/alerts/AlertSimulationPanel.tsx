@@ -110,7 +110,8 @@ export function AlertSimulationPanel({ rule, traces, onEdit }: Props) {
 function SimulationBody({ rule, sim }: { rule: AlertRule; sim: NonNullable<ReturnType<typeof simulateRule24h>> }) {
   const chartData = sim.buckets.map((b) => ({
     hour: b.hour,
-    valor: Number(b.value.toFixed(4)),
+    // Bucket sem medicao entra como 0 no grafico, mas nao dispara nem vira pico.
+    valor: b.value === null ? 0 : Number(b.value.toFixed(4)),
     threshold: rule.threshold,
   }));
 
@@ -153,7 +154,7 @@ function SimulationBody({ rule, sim }: { rule: AlertRule; sim: NonNullable<Retur
                 className="flex items-center justify-between text-meta py-1.5 px-2 rounded bg-destructive/5 border border-destructive/20"
               >
                 <span className="font-mono text-foreground">{new Date(b.ts).toLocaleString('pt-BR')}</span>
-                <span className="font-mono tabular-nums text-destructive">{formatMetricValue(rule.metric, b.value)}</span>
+                <span className="font-mono tabular-nums text-destructive">{b.value === null ? 'sem medição' : formatMetricValue(rule.metric, b.value)}</span>
                 <Badge variant="outline" className="text-[9px] h-4">{b.trace_ids.length} traces</Badge>
               </li>
             ))}

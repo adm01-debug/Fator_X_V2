@@ -16,7 +16,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
-import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
 
@@ -41,10 +40,9 @@ interface Props {
 
 /**
  * O card mede ESTADO, não progresso. Os rótulos anteriores ("Backfill em
- * andamento" / "Backfill pendente") afirmavam um processo em curso que não
- * existe: medido em produção em 02/12/2026, nenhum dos 27 jobs de `cron.job`
- * chama `rag-embed-backfill` e a tabela `cron_schedules`, que o
- * `cron-executor` varre a cada minuto, tem 0 linhas.
+ * andamento" / "Backfill pendente") afirmavam um processo em curso que o card
+ * não mede. A recuperação é agendada: o job `rag-embed-backfill` do `cron.job`
+ * roda a cada 15 min (migration 20261204020000).
  */
 function toneFor(pct: number): { label: string; variant: 'default' | 'secondary' | 'outline' } {
   if (pct >= 95) return { label: 'Semântica ativa', variant: 'default' };
@@ -64,8 +62,7 @@ export function EmbeddingCoverageCard({ workspaceId }: Props) {
     setLoading(true);
     setError(null);
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data: rows, error: rpcErr } = await (supabase.rpc as any)('get_embedding_coverage', {
+      const { data: rows, error: rpcErr } = await supabaseExternal.rpc('get_embedding_coverage', {
         _workspace_id: workspaceId,
       });
       if (rpcErr) throw rpcErr;
@@ -93,11 +90,9 @@ export function EmbeddingCoverageCard({ workspaceId }: Props) {
   async function loadChunkCoverage() {
     if (!workspaceId) return;
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data: rows, error: rpcErr } = await (supabase.rpc as any)(
-        'get_chunk_embedding_coverage',
-        { _workspace_id: workspaceId },
-      );
+      const { data: rows, error: rpcErr } = await supabaseExternal.rpc('get_chunk_embedding_coverage', {
+        _workspace_id: workspaceId,
+      });
       if (rpcErr) throw rpcErr;
       const row = Array.isArray(rows) ? rows[0] : rows;
       setChunks({
@@ -119,13 +114,9 @@ export function EmbeddingCoverageCard({ workspaceId }: Props) {
     if (!workspaceId) return;
     setResetting(true);
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data: count, error: rpcErr } = await (supabase.rpc as any)(
-        'reset_embedding_dead_letter',
-        {
-          _workspace_id: workspaceId,
-        },
-      );
+      const { data: count, error: rpcErr } = await supabaseExternal.rpc('reset_embedding_dead_letter', {
+        _workspace_id: workspaceId,
+      });
       if (rpcErr) throw rpcErr;
       // Zero memórias em dead-letter não impede reprocessar as pendências comuns
       // do workspace — a edge devolve o que conseguiu vetorizar agora.
@@ -233,8 +224,8 @@ export function EmbeddingCoverageCard({ workspaceId }: Props) {
             )}
 
             <p className="text-meta text-muted-foreground">
-              Sem agendamento: o reprocessamento roda quando algum documento é enviado ou refatiado
-              · até 200 memórias por ciclo · máx. 3 tentativas.
+              Pendências entram na varredura automática de 15 min · até 200 memórias por ciclo ·
+              máx. 3 tentativas.
             </p>
           </>
         )}

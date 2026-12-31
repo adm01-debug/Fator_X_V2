@@ -39,6 +39,7 @@ import {
 import { PageHeader } from '@/components/shared/PageHeader';
 import { InfoHint } from '@/components/shared/InfoHint';
 import { EmptyState } from '@/components/shared/EmptyState';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { CardGridSkeleton } from '@/components/shared/PageSkeleton';
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -62,7 +63,13 @@ export default function MarketplaceMonetizedPage() {
   const [search, setSearch] = useState('');
   const [selectedSkillId, setSelectedSkillId] = useState<string | null>(null);
 
-  const { data: skills = [], isLoading } = useQuery({
+  const {
+    data: skills = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['mkt-skills', filters, search],
     queryFn: () => listSkills({ ...filters, search: search || undefined }),
   });
@@ -105,7 +112,7 @@ export default function MarketplaceMonetizedPage() {
         <StatCard
           icon={Download}
           label="Total instalações"
-          value={totalInstalls.toLocaleString('pt-BR')}
+          value={isError ? '—' : totalInstalls.toLocaleString('pt-BR')}
         />
         <StatCard icon={TrendingUp} label="Revenue share" value="70 / 30 (padrão)" />
       </div>
@@ -187,6 +194,8 @@ export default function MarketplaceMonetizedPage() {
 
           {isLoading ? (
             <CardGridSkeleton count={9} cols={3} />
+          ) : isError ? (
+            <QueryErrorState error={error} onRetry={() => void refetch()} />
           ) : skills.length === 0 ? (
             <EmptyState
               icon={Store}
@@ -395,7 +404,13 @@ function SkillDetailDialog({ skillId, onClose }: { skillId: string; onClose: () 
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
 
-  const { data: skill, isLoading } = useQuery({
+  const {
+    data: skill,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['mkt-skill', skillId],
     queryFn: () => getSkill(skillId),
   });
@@ -439,7 +454,14 @@ function SkillDetailDialog({ skillId, onClose }: { skillId: string; onClose: () 
       }}
     >
       <DialogContent className="max-w-2xl">
-        {isLoading || !skill ? (
+        {isError ? (
+          <>
+            <DialogHeader>
+              <DialogTitle>Skill</DialogTitle>
+            </DialogHeader>
+            <QueryErrorState error={error} onRetry={() => void refetch()} />
+          </>
+        ) : isLoading || !skill ? (
           <div className="flex items-center justify-center py-12">
             <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
           </div>

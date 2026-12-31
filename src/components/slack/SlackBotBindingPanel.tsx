@@ -4,7 +4,7 @@
  */
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { supabaseExternal } from "@/integrations/supabase/externalClient";
 import { useCurrentWorkspace } from "@/hooks/useCurrentWorkspace";
 import { useSlackBotBinding } from "@/hooks/useSlackConfig";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -28,7 +28,7 @@ function useAgents() {
     queryKey: ["agents-min", workspaceId],
     enabled: !!workspaceId,
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await supabaseExternal
         .from("agents")
         .select("id, name")
         .eq("workspace_id", workspaceId!)

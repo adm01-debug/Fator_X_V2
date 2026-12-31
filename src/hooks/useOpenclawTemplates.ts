@@ -49,8 +49,7 @@ export function useOpenclawTemplates(options: UseOpenclawTemplatesOptions = {}) 
     queryFn: async () => {
       let query = supabaseExternal
         .from('openclaw_agent_templates')
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        .select('*' as any)
+        .select('*')
         .order('difficulty', { ascending: true })
         .order('name_pt', { ascending: true });
 

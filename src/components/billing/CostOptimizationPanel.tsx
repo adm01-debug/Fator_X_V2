@@ -16,7 +16,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { getAgentUsage, getModelPricing } from '@/services/billingService';
-import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { useNavigate } from 'react-router-dom';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
@@ -50,7 +50,7 @@ export function CostOptimizationPanel() {
   const { data: agents = [] } = useQuery({
     queryKey: ['agents_for_opt'],
     queryFn: async () => {
-      const { data } = await supabase.from('agents').select('id, name, model, status, updated_at');
+      const { data } = await supabaseExternal.from('agents').select('id, name, model, status, updated_at');
       return data ?? [];
     },
   });

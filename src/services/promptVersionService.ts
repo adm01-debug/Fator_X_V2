@@ -6,6 +6,7 @@
 import { logger } from '@/lib/logger';
 import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { asJson } from '@/lib/supabaseExtended';
 
 export async function getAgentBasic(agentId: string) {
   const { data, error } = await supabaseExternal
@@ -89,6 +90,40 @@ export async function listPromptVersions(
   return { data: rows, total: count ?? rows.length };
 }
 
+/**
+ * O runtime lê `agents.config.system_prompt`, não `prompt_versions`: a versão só vale
+ * em execução depois de publicada no agente.
+ */
+async function publishPromptToAgent(agentId: string, content: string) {
+  // A RLS de `agents` só deixa o dono alterar; sem linha, a versão fica salva e não publicada.
+  const semPermissao =
+    'A versão foi salva, mas não publicada: só o dono do agente altera o prompt em execução';
+  const { data: agent, error: readError } = await supabaseExternal
+    .from('agents')
+    .select('config')
+    .eq('id', agentId)
+    .maybeSingle();
+  if (readError) {
+    logger.error('Failed to read agent config', { agentId, error: readError.message });
+    throw readError;
+  }
+  if (!agent) throw new Error(semPermissao);
+  const config = {
+    ...((agent.config as Record<string, unknown> | null) ?? {}),
+    system_prompt: content,
+  };
+  const { data, error } = await supabaseExternal
+    .from('agents')
+    .update({ config: asJson(config) })
+    .eq('id', agentId)
+    .select('id');
+  if (error) {
+    logger.error('Failed to publish prompt to agent', { agentId, error: error.message });
+    throw error;
+  }
+  if (!data?.length) throw new Error(semPermissao);
+}
+
 export async function createPromptVersion(params: {
   agentId: string;
   content: string;
@@ -128,17 +163,21 @@ export async function createPromptVersion(params: {
     });
     throw deactivateError;
   }
+  await publishPromptToAgent(params.agentId, params.content);
 }
 
 export async function updatePromptVersion(versionId: string, content: string) {
-  const { error } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('prompt_versions')
     .update({ content })
-    .eq('id', versionId);
+    .eq('id', versionId)
+    .select('agent_id, is_active')
+    .maybeSingle();
   if (error) {
     logger.error('Failed to update prompt version', { versionId, error: error.message });
     throw error;
   }
+  if (data?.is_active && data.agent_id) await publishPromptToAgent(data.agent_id, content);
 }
 
 export async function deletePromptVersion(versionId: string) {
@@ -161,14 +200,18 @@ export async function restorePromptVersion(agentId: string, versionId: string) {
     });
     throw deactivateError;
   }
-  const { error } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('prompt_versions')
     .update({ is_active: true })
-    .eq('id', versionId);
+    .eq('id', versionId)
+    .select('content')
+    .single();
   if (error) {
     logger.error('Failed to restore prompt version', { versionId, error: error.message });
     throw error;
   }
+  // Versão sem texto não apaga o prompt que o agente está usando.
+  if (data.content) await publishPromptToAgent(agentId, data.content);
 }
 
 /**

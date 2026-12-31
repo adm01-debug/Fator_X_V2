@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { fetchWithTimeout } from "../_shared/retry.ts";
+import { encode as paraBase64 } from 'https://deno.land/std@0.168.0/encoding/base64.ts';
 import {
   getCorsHeaders,
   handleCorsPreflight, jsonResponse, errorResponse,
@@ -8,9 +9,17 @@ import {
   parseBody, z,
 } from "../_shared/mod.ts";
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { sharedRateLimitResponse } from '../_shared/rate-limiter-db.ts';
+import { registrarConsumoLlm } from '../_shared/ai-provider.ts';
+import { fetchPublic, UrlGuardError } from '../_shared/urlGuard.ts';
+import { detectFileType } from '../_shared/magic-bytes.ts';
+
+const IMAGE_FETCH_TIMEOUT_MS = 15000;
+const IMAGE_MAX_BYTES = 10 * 1024 * 1024;
 
 const ImageInput = z.object({
-  action: z.enum(['analyze', 'classify', 'nsfw_check', 'mockup', 'compare']).default('analyze'),
+  // Sem `mockup`/`compare`: nenhuma era implementada aqui (mockup é a edge product-mockup).
+  action: z.enum(['analyze', 'classify', 'nsfw_check']).default('analyze'),
   image_base64: z.string().min(100).optional(),
   image_url: z.string().url().optional(),
   prompt: z.string().max(2000).optional(),
@@ -51,6 +60,15 @@ serve(handlerComTelemetria('image-analysis', async (req) => {
     const identifier = getRateLimitIdentifier(req, user.id);
     const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
     if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
+    // Teto global: o contador acima é por isolate.
+    const limited = await sharedRateLimitResponse(
+      auth.supabase,
+      user.id,
+      'image-analysis',
+      RATE_LIMITS.standard,
+      getCorsHeaders(req),
+    );
+    if (limited) return limited;
 
     const parsed = await parseBody(req, ImageInput);
     if (parsed.error) return parsed.error;
@@ -59,15 +77,35 @@ serve(handlerComTelemetria('image-analysis', async (req) => {
     const hfToken = Deno.env.get('HF_API_TOKEN');
     if (!hfToken) return errorResponse(req, 'HF_API_TOKEN not configured', 503);
 
+    // Chamada paga: respeita o hard stop do orçamento do workspace (mesma RPC do llm-gateway).
+    const { data: budget, error: budgetError } = await auth.supabase.rpc('check_budget', {
+      p_workspace_id: auth.workspaceId,
+    });
+    if (budgetError) console.error('image-analysis: check_budget falhou', budgetError.message);
+    if (budget?.configured && !budget.allowed) {
+      return errorResponse(req, `Budget exceeded: ${budget.reason}`, 402);
+    }
+
     let imageBytes: Uint8Array;
     if (image_base64) {
       const raw = atob(image_base64);
       imageBytes = new Uint8Array(raw.length);
       for (let i = 0; i < raw.length; i++) imageBytes[i] = raw.charCodeAt(i);
     } else if (image_url) {
-      const resp = await fetchWithTimeout(image_url);
-      if (!resp.ok) return errorResponse(req, `Failed to fetch image`, 400);
-      imageBytes = new Uint8Array(await resp.arrayBuffer());
+      try {
+        const resp = await fetchPublic(image_url, {
+          timeoutMs: IMAGE_FETCH_TIMEOUT_MS,
+          maxBytes: IMAGE_MAX_BYTES,
+        });
+        if (!resp.ok) return errorResponse(req, `Failed to fetch image`, 400);
+        imageBytes = new Uint8Array(await resp.arrayBuffer());
+      } catch (error) {
+        if (error instanceof UrlGuardError) {
+          const status = error.code === 'too_large' ? 413 : 400;
+          return errorResponse(req, `Failed to fetch image: ${error.message}`, status);
+        }
+        throw error;
+      }
     } else {
       return errorResponse(req, 'No image provided', 400);
     }
@@ -107,6 +145,9 @@ serve(handlerComTelemetria('image-analysis', async (req) => {
       }
       default: {
         // Vision LLM analysis
+        // Só MIME de imagem: HEIC/AVIF casam com a assinatura `ftyp` e sairiam como video/mp4.
+        const detectado = detectFileType(imageBytes)?.mime;
+        const mime = detectado?.startsWith('image/') ? detectado : 'image/jpeg';
         const resp = await fetchWithTimeout('https://router.huggingface.co/v1/chat/completions', {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${hfToken}`, 'Content-Type': 'application/json' },
@@ -114,7 +155,7 @@ serve(handlerComTelemetria('image-analysis', async (req) => {
             model: 'ibm-granite/granite-vision-3.3-2b',
             messages: [{ role: 'user', content: [
               { type: 'text', text: visionPrompt(prompt, categories) },
-              { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${image_base64 || btoa(String.fromCharCode(...imageBytes))}` } },
+              { type: 'image_url', image_url: { url: `data:${mime};base64,${image_base64 || paraBase64(imageBytes)}` } },
             ]}],
             max_tokens: 2048,
           }),
@@ -122,6 +163,12 @@ serve(handlerComTelemetria('image-analysis', async (req) => {
         modelUsed = 'ibm-granite/granite-vision-3.3-2b';
         if (!resp.ok) return errorResponse(req, `HuggingFace recusou a chamada (${resp.status})`, 502);
         const data = await resp.json();
+        await registrarConsumoLlm(
+          auth.supabaseAdmin,
+          { caller: 'image-analysis', workspaceId: auth.workspaceId, userId: user.id, provider: 'huggingface' },
+          modelUsed,
+          data.usage,
+        );
         result = { analysis: (data as Record<string, Array<Record<string, Record<string, string>>>>).choices?.[0]?.message?.content };
         break;
       }

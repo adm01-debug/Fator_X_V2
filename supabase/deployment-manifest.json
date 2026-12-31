@@ -4,12 +4,21 @@
   "legacy_unmanaged_functions": [],
   "config": {
     "path": "supabase/config.toml",
+<<<<<<< HEAD
     "sha256": "1eecdc85c41906b596b462880bbc6b9c4fa21053ec35bb637fb9a5884821b2cb"
   },
   "summary": {
     "function_count": 90,
     "source_file_count": 149,
     "verify_jwt_true": 77,
+=======
+    "sha256": "93b6562229bcea777186c81f85008a239f25348307a9db134ab7d5445aa79b6c"
+  },
+  "summary": {
+    "function_count": 89,
+    "source_file_count": 149,
+    "verify_jwt_true": 76,
+>>>>>>> origin/copilot/feat-hibernated-config-3001
     "verify_jwt_false": 13
   },
   "source_files": [
@@ -44,6 +53,11 @@
       "sha256": "f3088f32754457e5965f8b349789b5fcee7680055e55718b911c504a589a552e"
     },
     {
+      "path": "supabase/functions/_shared/canaryCoorte.ts",
+      "bytes": 1758,
+      "sha256": "2a1c8636e40c31da7bdcfb698fb07144f62f328284aadb5a8d7080ba78beeaca"
+    },
+    {
       "path": "supabase/functions/_shared/chaos.ts",
       "bytes": 2851,
       "sha256": "4ab9947636ac4a63d61d4d37fdfbf7881d6ce0b57beeafaf65f2a41a15472cac"
@@ -65,8 +79,8 @@
     },
     {
       "path": "supabase/functions/_shared/cors.ts",
-      "bytes": 20610,
-      "sha256": "256893f2457f28e1d42f94bd1c51e371dba5b9796390ca76d7fb840f66387494"
+      "bytes": 20729,
+      "sha256": "09309187a8081a06e8bf21a9bb3aedeb16c7922b5aba57c31c81725f2f5ddb21"
     },
     {
       "path": "supabase/functions/_shared/crmNormalize.ts",
@@ -74,9 +88,19 @@
       "sha256": "ca821fc36a78996b7e50126a9ce997517bf68ef2bfb798967995893fa33abf43"
     },
     {
+      "path": "supabase/functions/_shared/deprecation.ts",
+      "bytes": 2698,
+      "sha256": "cb4d38646c263db7836cbf0e749554d655af43ff3ec59496be83ca0bc995fc26"
+    },
+    {
       "path": "supabase/functions/_shared/edgeTelemetry.ts",
       "bytes": 2845,
       "sha256": "854fa14ae10314c76c0a89b31392c39f8f40366b7c50bb9cf1cf2ef370f079e8"
+    },
+    {
+      "path": "supabase/functions/_shared/forensicSnapshot.ts",
+      "bytes": 8340,
+      "sha256": "1ba7aab22d7839aebcea0b00efd22b49c2e42fe8d3343fbb6acd9cef2860973c"
     },
     {
       "path": "supabase/functions/_shared/hf-config.ts",
@@ -95,8 +119,8 @@
     },
     {
       "path": "supabase/functions/_shared/mod.ts",
-      "bytes": 3772,
-      "sha256": "ed5a03be0784855ffa8e8bc4056ec78c3b8564a207acff0e763dbcd7087bab31"
+      "bytes": 3936,
+      "sha256": "470e8b163b6ec944bc6e9ee4585c3bb79c2443f69d6701e0ee1f76e9b3e26641"
     },
     {
       "path": "supabase/functions/_shared/otel-edge.ts",
@@ -180,8 +204,8 @@
     },
     {
       "path": "supabase/functions/_shared/validation.ts",
-      "bytes": 11660,
-      "sha256": "f8b108f2e84ae6c786535d0dc0d6870d05246e370d047fb6411cfa584e9c2927"
+      "bytes": 12523,
+      "sha256": "a099fd6aeadff0af8a3e822cb9cef456c37e027ea25fcd21970cee6c4f43bf5a"
     },
     {
       "path": "supabase/functions/_shared/webhookHeaders.ts",
@@ -230,8 +254,8 @@
     },
     {
       "path": "supabase/functions/agent-workflow-runner/index.ts",
-      "bytes": 19846,
-      "sha256": "d2179fc6fbf3ef9cf63b2fc5843d3d8246b1a0b50d7f149740367291024f1a9c"
+      "bytes": 20576,
+      "sha256": "f291712e4b682b5a0b4516c2ef1703b16e1e4d11fc105d858914c4c8a42f1852"
     },
     {
       "path": "supabase/functions/audio-transcribe/index.ts",
@@ -265,8 +289,8 @@
     },
     {
       "path": "supabase/functions/code-interpreter-execute/index.ts",
-      "bytes": 14810,
-      "sha256": "029573368d71f459615dc555b74a317a817472ae12827577a0162addb5293c73"
+      "bytes": 14800,
+      "sha256": "c7f41af5220e22a4f361084b6eb8b9631d7da5182ccaca07d03dcfcc4c486da2"
     },
     {
       "path": "supabase/functions/computer-use-execute/index.ts",
@@ -445,8 +469,13 @@
     },
     {
       "path": "supabase/functions/llm-gateway/index.ts",
+<<<<<<< HEAD
       "bytes": 78950,
       "sha256": "5cc65f9952a89beb897ba4567387bb301e187845cee0c06c22a174915dfa4c93"
+=======
+      "bytes": 81234,
+      "sha256": "f05a70830683c4db0194cf44d661b2feeff59089cf846787b7cc4ae7b091c41a"
+>>>>>>> origin/copilot/feat-hibernated-config-3001
     },
     {
       "path": "supabase/functions/llm-gateway/providers.ts",
@@ -710,8 +739,8 @@
     },
     {
       "path": "supabase/functions/visual-search/index.ts",
-      "bytes": 9762,
-      "sha256": "94919f0de3c6bd8881d660acc0a58f6fe42962c8be103034fc9032467ef1187d"
+      "bytes": 9738,
+      "sha256": "17527a9ce32d25667c2d71cacb3aab71b25c0a9c8ea6194983e7a1893aaa6b3f"
     },
     {
       "path": "supabase/functions/voice-session/index.ts",
@@ -755,8 +784,8 @@
     },
     {
       "path": "supabase/functions/workflow-engine-v2/index.ts",
-      "bytes": 24877,
-      "sha256": "aee3d3a1835dadcc88a59671b41cc03ac4f4d150a7e47ebb9e10289fa3d0d9df"
+      "bytes": 55007,
+      "sha256": "17734bef7374b8380d2bba4b94b2c62e17008c1ff89d3d3d11081c403271bb8f"
     }
   ],
   "functions": [
@@ -764,12 +793,17 @@
       "name": "a2a-server",
       "entrypoint": "supabase/functions/a2a-server/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "14853076efc2e8e1c2548b9cf3abfaa3b99b917520f2bd3a87e1826a992bf009",
+=======
+      "source_sha256": "82e01d8a0f7d15a9ddf62ff3ab520be486b26d6bfeaaf57b6602596553567eae",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -790,12 +824,17 @@
       "name": "agent-conversational-builder",
       "entrypoint": "supabase/functions/agent-conversational-builder/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "f5ea9d75d9c3c29c88cdbdf5d2ad5f2858ec0fb756a1d616bf252b2e56e2a628",
+=======
+      "source_sha256": "df5b3dd637474448c7798b48c69347ca1b4f9083d323d5731eb9fa9cbd1cae17",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -816,12 +855,17 @@
       "name": "agent-eval-runner",
       "entrypoint": "supabase/functions/agent-eval-runner/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "9bf848b23180217804982f6d8fbbaf4a3301ca5c57c462ae70cf1cb4174163a4",
+=======
+      "source_sha256": "d56c42b5d6797130f3e272725d7178a2de36e12958f0e1247dfe30222d10d88a",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/idempotency.ts",
         "supabase/functions/_shared/json.ts",
@@ -843,12 +887,17 @@
       "name": "agent-invoke",
       "entrypoint": "supabase/functions/agent-invoke/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "1c3266aa6cbe4271d15a302bb17006dd04afe09389e38fd27534fb2dfc115f1d",
+=======
+      "source_sha256": "ef0a156ae22465e1546e9e06b75eaaadd0916f4473b9eb07764ec4cf497648f9",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -870,13 +919,15 @@
       "name": "agent-workflow-runner",
       "entrypoint": "supabase/functions/agent-workflow-runner/index.ts",
       "verify_jwt": true,
-      "source_sha256": "63f8efbad6b21790b80938b05b44351fb558293f5b0d58909c5f6b9a5c7a56c5",
+      "source_sha256": "68bdc1273cc44a8de1d4a6d9540bdbdb2b2a246e1ea28da20f65b8fe55fb8301",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/chaos.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
+        "supabase/functions/_shared/forensicSnapshot.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
         "supabase/functions/_shared/otel-edge.ts",
@@ -899,11 +950,12 @@
       "name": "audio-transcribe",
       "entrypoint": "supabase/functions/audio-transcribe/index.ts",
       "verify_jwt": true,
-      "source_sha256": "00c9a1b6d9a2f076ae9fa6fad41f6170fc6d812bc9f015ae9654985170b26b50",
+      "source_sha256": "31bcc2188a1a195009a281876ed36ccfcfa1fc2a120b30a124658268ad217715",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -924,12 +976,17 @@
       "name": "automation-pipeline",
       "entrypoint": "supabase/functions/automation-pipeline/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "cb78027f9ec926c33ddcfb1844267a509a3f0a9d586837fe3265636d924c470e",
+=======
+      "source_sha256": "9e0b2414100da4b621d9e1b1160824905d37a652899f3dd737bc401cb2bf94d9",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -950,12 +1007,17 @@
       "name": "browser-agent-run",
       "entrypoint": "supabase/functions/browser-agent-run/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "cf226b2be6a71cc927568b84126928919816c0f2bcd76f7d131381620f0c0168",
+=======
+      "source_sha256": "df9f06f4f35b91580a9ff66c97de12c1d02e53d2b18ed96b6010554388f21f09",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -976,12 +1038,17 @@
       "name": "browser-session-cancel",
       "entrypoint": "supabase/functions/browser-session-cancel/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "78b5dfa3a1b63bf7656f93d4c81aa6e0bc601ed292606896e571dbeced2643bb",
+=======
+      "source_sha256": "cb6c2a4c42f9b5702af82813d41c628afeea9b9ee40ecbd242155cfcc460b5c0",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -1002,11 +1069,12 @@
       "name": "cerebro-brain",
       "entrypoint": "supabase/functions/cerebro-brain/index.ts",
       "verify_jwt": true,
-      "source_sha256": "96de68cdc9900ae3ba3234c5e1061fa0c12291c326636e4b6007505262c3d24e",
+      "source_sha256": "7584be18f4dc2194b99ed8dfa237a6b85bc7c78c3258be858b274d926a159b95",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -1027,12 +1095,17 @@
       "name": "cerebro-query",
       "entrypoint": "supabase/functions/cerebro-query/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "4b9800e1425d286b6520310be0b26dbabebb3eaaf0e6cbd1481cc3bf1cc1e8c5",
+=======
+      "source_sha256": "632a5116511eb2da10c94ce75b56a67417e255c56ccde1afc2f94a18fdf5091a",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -1053,12 +1126,17 @@
       "name": "code-interpreter-execute",
       "entrypoint": "supabase/functions/code-interpreter-execute/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "b52d0ed158fe16bc54a54172e86887168f232e889811773d32e4518d29651ef1",
+=======
+      "source_sha256": "6e284b9e3fc93ff889016bbb0c3b14ac4dfb756ac6ba0611bb5d0fd5c0d10c67",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/idempotency.ts",
         "supabase/functions/_shared/json.ts",
@@ -1080,12 +1158,17 @@
       "name": "computer-use-execute",
       "entrypoint": "supabase/functions/computer-use-execute/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "81006cb94c6a23ff6ecbf675b3cec6439cbd017cd00b77449a47edd8a1a0a705",
+=======
+      "source_sha256": "6ca051b39c4659951d33e51b2a92d2adc4c9a2094084d65232b154d6f9a2387a",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -1106,12 +1189,13 @@
       "name": "cost-calculator",
       "entrypoint": "supabase/functions/cost-calculator/index.ts",
       "verify_jwt": true,
-      "source_sha256": "8cb8c83a8f5e73ec71827c665987f2261565d362c9c915ee6dcf0ef098dd0576",
+      "source_sha256": "d406c45b5e9afde1149a25a4518809b1a85671f08d9607aee92e8cb0a7cb6b09",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cambio.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -1132,12 +1216,13 @@
       "name": "crm-bitrix-sync",
       "entrypoint": "supabase/functions/crm-bitrix-sync/index.ts",
       "verify_jwt": true,
-      "source_sha256": "f89307c1d07a2bac57cc4dec890f80daf552bd60e663b20fb098304fec207ade",
+      "source_sha256": "fb96168dbde0db5f1ab9ca158bca3f20920b99c8d2918e2176f091af9082616c",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
         "supabase/functions/_shared/crmNormalize.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -1157,13 +1242,14 @@
     {
       "name": "crm-cadence-runner",
       "entrypoint": "supabase/functions/crm-cadence-runner/index.ts",
-      "verify_jwt": true,
-      "source_sha256": "caca8e3567606f900f5f5a09da27f34d250721b4816e0863c7757254d583361a",
+      "verify_jwt": false,
+      "source_sha256": "359f0fc414c621adadf79b9cf33059a680b0930205ec2551e89e1af2268e30fa",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/circuitBreaker.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -1185,11 +1271,12 @@
       "name": "crm-enrich",
       "entrypoint": "supabase/functions/crm-enrich/index.ts",
       "verify_jwt": true,
-      "source_sha256": "b30b4f4edc9f08cc3d6c80ff5bba252f8a1a293c91a9aa67d6253ca2114a1541",
+      "source_sha256": "8a9558215202f4be5e0a7770457abd062d8a9a43de753aea98cdb8a660d331a9",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -1210,12 +1297,17 @@
       "name": "crm-event-dispatch",
       "entrypoint": "supabase/functions/crm-event-dispatch/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "c6f2fc1446fc86b8cc6ff6d21144280906004b838b538be52198f239b4fbfa5a",
+=======
+      "source_sha256": "25fc723425a54d5c2985ed0a515376aeb9c2dd5179e6b37e83e4b4eed920e68b",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -1236,13 +1328,18 @@
       "name": "cron-executor",
       "entrypoint": "supabase/functions/cron-executor/index.ts",
       "verify_jwt": false,
+<<<<<<< HEAD
       "source_sha256": "c470cd7157b2e1b571439d1a531feb00f9f208bd323876010dda544daac110c0",
+=======
+      "source_sha256": "04eabf5fc13f53088582bff6ba949239fac8bf780c39646835ee1abb5ebeaf8a",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/callerIdentity.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -1264,12 +1361,17 @@
       "name": "datahub-mcp-server",
       "entrypoint": "supabase/functions/datahub-mcp-server/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "15420a20ceeafc9611da280cd2e07d1e9ba758eca035bc32519fbe7f1d229ac3",
+=======
+      "source_sha256": "44b5e926cda852d9e5ca7d7f0a869e2656dd0aab3d81d73ce76c65a93e262a65",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -1290,12 +1392,17 @@
       "name": "datahub-query",
       "entrypoint": "supabase/functions/datahub-query/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "a4603b0f40143dfcf376950808d6a83b4716b3074efacea0828d7deafa1d3564",
+=======
+      "source_sha256": "56ee3204d0ec3c9dd575e8ebf7c287d93a9f921fe17013674fb60e3415e07492",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -1317,11 +1424,12 @@
       "name": "doc-ocr",
       "entrypoint": "supabase/functions/doc-ocr/index.ts",
       "verify_jwt": true,
-      "source_sha256": "305ce057d9ccd16900caf4ece80ad9d47edf4e219f360ed2511b1650fb10d526",
+      "source_sha256": "87c3e23b89458c89b541d42373ac66aadafb46deb61f0536808cd70a0a31f34f",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -1342,12 +1450,13 @@
       "name": "doc-parse",
       "entrypoint": "supabase/functions/doc-parse/index.ts",
       "verify_jwt": true,
-      "source_sha256": "cd9ee65cebbf9fcf33fbe08a20f67ce125f7295c0b05be6b2dff6e3e73e4b040",
+      "source_sha256": "a6c9a40624e1bad986fecc4a96b97747f17dc7f25544ce2b1bcfa65d304476a8",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/chunker.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -1368,12 +1477,13 @@
       "name": "doc-rechunk",
       "entrypoint": "supabase/functions/doc-rechunk/index.ts",
       "verify_jwt": true,
-      "source_sha256": "f4863cd3c2499853b1ec83f38669b98ec1e030465dc37c54327cf286cbf857a8",
+      "source_sha256": "2dfc329cc1588d5acff8550490aedde0c95c3c169df5c1f245d0eceb925a4561",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/chunker.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -1394,12 +1504,17 @@
       "name": "dr-orchestrator",
       "entrypoint": "supabase/functions/dr-orchestrator/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "8d760e3e07b934757de20281755bf2890a84249e103aad4aedb2c3ce65a682c8",
+=======
+      "source_sha256": "a97f56e61b82ae507d0b76786570827cf1c8a673e11bc7d44338b028ade23ea3",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -1420,11 +1535,12 @@
       "name": "eval-engine-v2",
       "entrypoint": "supabase/functions/eval-engine-v2/index.ts",
       "verify_jwt": true,
-      "source_sha256": "a1d2aa1f35930b2c5f127b331a8a04b7f527f7bec3d03cd45df663338347a920",
+      "source_sha256": "e80f46188b2d7b27832064334c4a3147fdd25a14b60c5d3a67c28da25232f6b2",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -1445,12 +1561,17 @@
       "name": "eval-judge",
       "entrypoint": "supabase/functions/eval-judge/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "8a2bf053267d9c198fe1e68d5cfb15f287d1847f5d4671d98ae59f5378f7c5d5",
+=======
+      "source_sha256": "f1ef10d240deb79b545b003f34a45d3cd9c9bdd3cd0d90255463dc4931b45b0f",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -1472,12 +1593,17 @@
       "name": "eventos-despachante",
       "entrypoint": "supabase/functions/eventos-despachante/index.ts",
       "verify_jwt": false,
+<<<<<<< HEAD
       "source_sha256": "b54fb09691724c06dc6d348b528dc9412ba98a77c346c95f14b443d924e85b33",
+=======
+      "source_sha256": "2e564aca294161ca5b6f86d9da92f9e1f594596a9612b77a5ec997693f53508f",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -1501,12 +1627,17 @@
       "name": "eventos-inbox",
       "entrypoint": "supabase/functions/eventos-inbox/index.ts",
       "verify_jwt": false,
+<<<<<<< HEAD
       "source_sha256": "c6b99e0aad13e8c1e65002e3b10c2db8c050c135302233b5b056ec50ca03eadd",
+=======
+      "source_sha256": "dfcbff3daa1ca6f2c21eabfd37bc10da0d5c589bfcacd57c133d848d437ba505",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -1530,12 +1661,17 @@
       "name": "geo-code",
       "entrypoint": "supabase/functions/geo-code/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "ef2fb07848998b847291de9963adcd87e874af841d8466d5930939d26725f3c5",
+=======
+      "source_sha256": "0ae17d2cc6bc24bd9d00d77874318edbc34b62252e5481da2ae489512fa0aaa6",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -1557,12 +1693,17 @@
       "name": "global-search",
       "entrypoint": "supabase/functions/global-search/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "2ca144a6754e8a0e1d60ec802c50df08f0ef3eb00079be8fc98b5e3b9b1e0434",
+=======
+      "source_sha256": "9603e9a2d612d418b0d50cbb3085f5d798f8b51e31832632f8b1832e5da519e4",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -1583,12 +1724,17 @@
       "name": "graph-execute",
       "entrypoint": "supabase/functions/graph-execute/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "f5521e30c2fe5117154ffd714355b7514207d7c7e4a167dd0c24b6c3aa592c43",
+=======
+      "source_sha256": "dda64b18d13eba034863871f71cdb9fda2a13199952f170ab5363d2ee3bf2e17",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/idempotency.ts",
         "supabase/functions/_shared/json.ts",
@@ -1611,11 +1757,12 @@
       "name": "guardrails-engine",
       "entrypoint": "supabase/functions/guardrails-engine/index.ts",
       "verify_jwt": true,
-      "source_sha256": "67299563cff0a44c26bc9fbf9d45755bc70ee4262c065abd13e1a27b30795d75",
+      "source_sha256": "de77ea2aaedc02f54719d3ead3f452393aa21b591f9ea3c6d8e4a9dc5bf0a15c",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -1636,11 +1783,12 @@
       "name": "guardrails-ml",
       "entrypoint": "supabase/functions/guardrails-ml/index.ts",
       "verify_jwt": true,
-      "source_sha256": "805d5b71d976102f81ec22898f9d4bc44a0f793773e0e3523317cbe6b054f737",
+      "source_sha256": "57d4f45c7665e1ce0451daba9b977ff4208eeff2020174fa1bc47d196cf02cc3",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -1661,11 +1809,12 @@
       "name": "health-check",
       "entrypoint": "supabase/functions/health-check/index.ts",
       "verify_jwt": true,
-      "source_sha256": "50ab0b66da1b9bc35ce4b55b81b0d28c15186cd5f685f0827eeda12d8cebaa28",
+      "source_sha256": "d10c3d007c64ff8dbc7b4baa3320d14470ff2de27093180a328e3c60d2bed7de",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -1686,12 +1835,17 @@
       "name": "hf-autotrain",
       "entrypoint": "supabase/functions/hf-autotrain/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "eed081dea5f672b6d8f241ed435f985b7878c7cd8ba5fb59a8addedba6abc9cf",
+=======
+      "source_sha256": "24d31fd64003d40aad2afce8fb4bbe129beb8b07a274ba47ab295356ccb77d67",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -1740,11 +1894,12 @@
       "name": "image-analysis",
       "entrypoint": "supabase/functions/image-analysis/index.ts",
       "verify_jwt": true,
-      "source_sha256": "02b60d50751c48147bbbefcd8e264f12f85518b16860a4567124dfe61053b34d",
+      "source_sha256": "5a214a74a93f7d50c37df3856b01264d06514bdcb087c9cefee8756ee929963d",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -1765,12 +1920,17 @@
       "name": "incident-orchestrator",
       "entrypoint": "supabase/functions/incident-orchestrator/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "dc27dc696c0afeebafda7038825130ccd2abab98091c549c25ee18ff5b751967",
+=======
+      "source_sha256": "9884f6f11619208c79ae0cb5a47ac99478c26c962dda256ad0e6b07a2cb303a7",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -1792,12 +1952,17 @@
       "name": "kb-analyze-gaps",
       "entrypoint": "supabase/functions/kb-analyze-gaps/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "3638b7f4b53c8770ec90230b137060fe32742528e23ced8d8582017b54ce93a8",
+=======
+      "source_sha256": "6794a8719d49b193cda490f94771c48ba24ac5ab22c5ef471ade571e209cb8ec",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -1818,12 +1983,17 @@
       "name": "kb-translate-article",
       "entrypoint": "supabase/functions/kb-translate-article/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "0f832216b64f9038aa80d2f488bb4cec64d2a530c29f320a3356ad5d47462658",
+=======
+      "source_sha256": "451e06e52384508607a0825cee68205a52a9baaff3c477037fdc8795c3924c9e",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -1844,11 +2014,12 @@
       "name": "lgpd-manager",
       "entrypoint": "supabase/functions/lgpd-manager/index.ts",
       "verify_jwt": true,
-      "source_sha256": "93735ff38a6c1e63e8d8cd1c7e27ea23d2237da1a200807f8ef54e6ce0f48a3b",
+      "source_sha256": "3baa71d82455da4793bd89612a09c6662b58bd2f156085721b01fb030a269f33",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -1869,15 +2040,21 @@
       "name": "llm-gateway",
       "entrypoint": "supabase/functions/llm-gateway/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "2bfe139b120d6a3ed295bf4b15e80992cff1ce5e2a39ee8b724735d20e012537",
+=======
+      "source_sha256": "1a7437bde12e8e30eb24e0bddaa0cedc2ea5007057bbe5635d960a75aa074921",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/breakerEvents.ts",
+        "supabase/functions/_shared/canaryCoorte.ts",
         "supabase/functions/_shared/chaos.ts",
         "supabase/functions/_shared/circuitBreaker.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/hf-config.ts",
         "supabase/functions/_shared/json.ts",
@@ -1909,11 +2086,12 @@
       "name": "memory-manager",
       "entrypoint": "supabase/functions/memory-manager/index.ts",
       "verify_jwt": true,
-      "source_sha256": "0e41c7e939173a7d38901351467f887099a726fd22e9265868f62afa052d9625",
+      "source_sha256": "30f47bc4100de4a53b2f5ec027e839b9068664cd2bd61c5fd287276be6d6f18b",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -1934,12 +2112,17 @@
       "name": "memory-tools",
       "entrypoint": "supabase/functions/memory-tools/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "87be6c5bcc31d8a7fc408eacbda7fd5b2fbc591068ccd829daa1be8ff794162f",
+=======
+      "source_sha256": "9fb939af9e081b53d988547b2d5634a83d9b5363f481dc6da93c86bd2cbf63bc",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -1960,11 +2143,12 @@
       "name": "nlp-pipeline",
       "entrypoint": "supabase/functions/nlp-pipeline/index.ts",
       "verify_jwt": true,
-      "source_sha256": "eb9d412edec0f5be4024f7354b18b882f2bf7a3681a24c3f61fa476cf2f49b14",
+      "source_sha256": "4e03e30cf82b7995578aa47349c0cf3698f239446c6c0f7d179373d65b22ebd1",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -1985,12 +2169,17 @@
       "name": "notebook-podcast-generate",
       "entrypoint": "supabase/functions/notebook-podcast-generate/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "fe2f1df3a2f36e4d6cdd3265f18f7112017cdfb4f8f6e99afdfc96493a497341",
+=======
+      "source_sha256": "36ecc7424807b2104a41fe3dd2ccf4824f140aa3db01e8c812680b913bddc3d2",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2012,12 +2201,17 @@
       "name": "notification-sender",
       "entrypoint": "supabase/functions/notification-sender/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "6c5689ca515d1390e617ecf4cb925f709cede8e677b4213ee05c71a17ba247f1",
+=======
+      "source_sha256": "417fbc219aab2bba53040e4f23cb729e438d6a797d5af9e9f9e758e01cd0bc1d",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2038,13 +2232,18 @@
       "name": "openclaw-proxy",
       "entrypoint": "supabase/functions/openclaw-proxy/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "a0150bdf072c2577bd39ac11794803d702e4fecc64c3502839e65e761036feb6",
+=======
+      "source_sha256": "f39757da731b34ec4e42adb575761c66cd6bd1c3dde905bde581afad351732b7",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/circuitBreaker.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/idempotency.ts",
         "supabase/functions/_shared/json.ts",
@@ -2066,12 +2265,17 @@
       "name": "openclaw-webhook",
       "entrypoint": "supabase/functions/openclaw-webhook/index.ts",
       "verify_jwt": false,
+<<<<<<< HEAD
       "source_sha256": "5f124283a5c30548cee8a5cd437365125df02c878283b638ae50eb706ee4db85",
+=======
+      "source_sha256": "87973cd30d9ce0a19b0f0563cc78a0fb69bca127c4d36d076c2390223b15a54a",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2092,12 +2296,17 @@
       "name": "oracle-council",
       "entrypoint": "supabase/functions/oracle-council/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "e9deaf68e57a41e1cfa77c9382784f0a924b816fa7db5eb9126b71558c91c35b",
+=======
+      "source_sha256": "4253b23cb089d6c9ee9d541b3c6b998e0b997cf0892c55a71aece7eb0365298d",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2118,11 +2327,12 @@
       "name": "oracle-research",
       "entrypoint": "supabase/functions/oracle-research/index.ts",
       "verify_jwt": true,
-      "source_sha256": "c2accb0daf0804a08806dbfd66ee912944c0f9513329bc2ae71b5f7cea6032e9",
+      "source_sha256": "14061aed9dfbf8291ed260221290957c21494f243b5b9e7413babf98c1fc04ee",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2143,12 +2353,17 @@
       "name": "pg-net-smoke-test",
       "entrypoint": "supabase/functions/pg-net-smoke-test/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "9668519d8d8625fa9e179fe770fb77e1249ec180f27d222c26d3127feb277c81",
+=======
+      "source_sha256": "94f0e46e26644173803efdc59df3d4703dbeae839b223723e1b7d01f4be8ddc8",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2169,12 +2384,17 @@
       "name": "product-mockup",
       "entrypoint": "supabase/functions/product-mockup/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "ac1f53dd5d6036a79f80732d4fcc25c959e082ddfafd45ce855f612c4861c698",
+=======
+      "source_sha256": "dfbe503adbb5b23fcee2733d6033888bc1f12cc3118274b36a3158629cd7b8e8",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2195,13 +2415,18 @@
       "name": "queue-worker",
       "entrypoint": "supabase/functions/queue-worker/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "7f32d4d14c935369e66d1d68865ff6e2a59ea2d3ed1b89606833857509b3fee6",
+=======
+      "source_sha256": "e11398661f55e386f6e0b15b0e442caa07a1e0e76eb4c5037332a9fde093dd09",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/callerIdentity.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2223,12 +2448,17 @@
       "name": "quick-agent-test",
       "entrypoint": "supabase/functions/quick-agent-test/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "05501129749b6ce91b00bf26b5c154fa7ec4b6998c22e4b9549e3f50fd142299",
+=======
+      "source_sha256": "7347cfb328173dd6273be42b86e0c4775254e6de1399cee31520b85381c145cf",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2250,13 +2480,18 @@
       "name": "rag-embed-backfill",
       "entrypoint": "supabase/functions/rag-embed-backfill/index.ts",
       "verify_jwt": false,
+<<<<<<< HEAD
       "source_sha256": "bfc42c9d82c43f5a793be40e91f218385fe1df9366eb87bd41e53ff501ffde1f",
+=======
+      "source_sha256": "f0e2ce334232fc980411cf0987d609ed1af4a9464dde5d4ca3cb11250c72bb30",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/callerIdentity.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2277,11 +2512,12 @@
       "name": "rag-embed-v2",
       "entrypoint": "supabase/functions/rag-embed-v2/index.ts",
       "verify_jwt": true,
-      "source_sha256": "c0ec5a3a760cf0c74bb6e7fd27a2efcae42dffc166b18396ae69579dafd3e910",
+      "source_sha256": "c907740b290736cb0b344474e66aa3e6d9748dec03f43ca6ca27d0d49ba34039",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2304,12 +2540,17 @@
       "name": "rag-ingest",
       "entrypoint": "supabase/functions/rag-ingest/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "a81cc2e1d79ce040a3bfb060ef06a06365a9abb0d7900a0520cedde79106347b",
+=======
+      "source_sha256": "75f5403f7dc36f8c38b79c53b2c1b59442aff6b8b448bd38da049c30e5da9dc5",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2332,11 +2573,12 @@
       "name": "rag-rerank",
       "entrypoint": "supabase/functions/rag-rerank/index.ts",
       "verify_jwt": true,
-      "source_sha256": "81f15fcad6d322c7e5f7a06605e968d560c175b301633c07daae2e50f8662318",
+      "source_sha256": "9c85f0f0f51529551f64c6db4eb19d07f3f5a641fcfefbc24e86eb5061865632",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/hf-config.ts",
         "supabase/functions/_shared/json.ts",
@@ -2359,11 +2601,12 @@
       "name": "rag-rerank-v2",
       "entrypoint": "supabase/functions/rag-rerank-v2/index.ts",
       "verify_jwt": true,
-      "source_sha256": "0c84a0e0e16ac8d0a767c1766813fb496b223d00e95bdaac91cee138b72a2469",
+      "source_sha256": "77d156aeb85dece643b4b432f9c3a4a198993e37281980564e4c7ad50b05590e",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2385,12 +2628,17 @@
       "name": "replay-fork-execute",
       "entrypoint": "supabase/functions/replay-fork-execute/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "8fa7c33be81ff85d408437aeab4fea0121a4c6245f93b779dc312d3cee4420c4",
+=======
+      "source_sha256": "c8b0c696f9c27e8315a3638c4fc32ae28998c84ae7c56898dbe42997cdad7a22",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2411,12 +2659,17 @@
       "name": "sbom-scanner",
       "entrypoint": "supabase/functions/sbom-scanner/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "69b6c70ce26c4a2879b360fe3f33338659941e91eac649a552928af549028cfb",
+=======
+      "source_sha256": "606cbdf42066db081b54bd4234a8e82fb8640eacf60dfb1d7be879ab0bc46cfa",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2437,12 +2690,17 @@
       "name": "semantic-search",
       "entrypoint": "supabase/functions/semantic-search/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "5ea5f0d9dfa32a526cd84653c1a16cd7666bf972bd95676cf32472f36a5f5bfa",
+=======
+      "source_sha256": "967f3be90848ee99f647cc9e0414ce0878f7527a9458d0dc39a38bbfa9d274a4",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2463,12 +2721,17 @@
       "name": "skill-classify-llm",
       "entrypoint": "supabase/functions/skill-classify-llm/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "05b752101e546686b8baaff951be88b6194bd602063d820312ad5f4ae4c247aa",
+=======
+      "source_sha256": "0d997ece779825fa205331bff486efac8ee689fb94da7d572d366013de3a8c0f",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2490,12 +2753,17 @@
       "name": "skill-describe-llm",
       "entrypoint": "supabase/functions/skill-describe-llm/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "3c237dedcf2f431121cd0e589eae358701422aadae4b252f6ad0576708a5791a",
+=======
+      "source_sha256": "705a46d926069daba370012db510dfe5ac3e1ec5ef26f2e820fe1e22e59b0558",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2516,11 +2784,12 @@
       "name": "skill-harvester",
       "entrypoint": "supabase/functions/skill-harvester/index.ts",
       "verify_jwt": true,
-      "source_sha256": "791d679734c993eab2a08ec3eff4737e642104584d40fa9a852ddff9f833cefe",
+      "source_sha256": "83e38abdc0ca3de4eaf35ee93103b6d42e22b4baf4ea290fe569b133e7fc1db6",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2544,13 +2813,18 @@
       "name": "slack-agent-notify",
       "entrypoint": "supabase/functions/slack-agent-notify/index.ts",
       "verify_jwt": false,
+<<<<<<< HEAD
       "source_sha256": "5c25862a5a2d99105c0b1d7777a891c3179ee2d206f6e096ea1f2672b1aa9351",
+=======
+      "source_sha256": "a8eefb936c40e4730028aa46f835db42490ae2578291c7a565feb85d90e2c1e5",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/circuitBreaker.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2572,13 +2846,18 @@
       "name": "slack-alert-dispatcher",
       "entrypoint": "supabase/functions/slack-alert-dispatcher/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "5884e9ccb3b20020be1073b4d0d2719c5e0d640878959deb2ced6d8440e4ce16",
+=======
+      "source_sha256": "951e40d3507cac731957bae3b3a94fe19823b41a42cab02efaee837c2f8b51ae",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/circuitBreaker.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2600,12 +2879,17 @@
       "name": "slack-dlq-discard",
       "entrypoint": "supabase/functions/slack-dlq-discard/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "f33788bd25e6893e43c090a50e415846593aae5ce8b28c6b809be48e084fad5c",
+=======
+      "source_sha256": "da74197e3cbe0a7acfc7ac04d2ae761d1dbbb33e7df9e32bd47a903abb964da0",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2627,12 +2911,13 @@
       "name": "slack-dlq-retry",
       "entrypoint": "supabase/functions/slack-dlq-retry/index.ts",
       "verify_jwt": false,
-      "source_sha256": "e0069d3cc86dcfa83d115526e4784ca69b98e5711fd0aa520e54364470cd77f5",
+      "source_sha256": "b6ae22f743629d4bcc0864c7d7530eb13903cebbf6e85b9a37a661d64592be2a",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/circuitBreaker.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2654,13 +2939,18 @@
       "name": "slack-events-webhook",
       "entrypoint": "supabase/functions/slack-events-webhook/index.ts",
       "verify_jwt": false,
+<<<<<<< HEAD
       "source_sha256": "4fd26d49831b4668f6dbb03d6cd5760b3966b18f2c8cdafa41733670ba09dbd3",
+=======
+      "source_sha256": "f469ed55cadac423ce9924db947d08967b8e1c6d397afc75c662af7176b6e4dc",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/circuitBreaker.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2682,7 +2972,11 @@
       "name": "slack-rag-sync",
       "entrypoint": "supabase/functions/slack-rag-sync/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "f9af4751b94b94f80c1beabb74d024f113e21dbadf1ab898d6eba9cb1fc47ba2",
+=======
+      "source_sha256": "223dbc6d955828544c260bdc868f6b177b8c4194dd72e8d5fc556d79b37b60c7",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2690,6 +2984,7 @@
         "supabase/functions/_shared/circuitBreaker.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2711,13 +3006,18 @@
       "name": "slack-verify-connection",
       "entrypoint": "supabase/functions/slack-verify-connection/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "d82d8abd80f423d2ffc8d9e6cca5020e69177c3cbe1e7681cf9891c05217f291",
+=======
+      "source_sha256": "2bebdb3d6c263cfa198441f085c4ed4484bc9f252c43b26db0d561bd282e382b",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/circuitBreaker.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2739,11 +3039,12 @@
       "name": "smart-model-router",
       "entrypoint": "supabase/functions/smart-model-router/index.ts",
       "verify_jwt": true,
-      "source_sha256": "09f278f74afe28d7e8713e0a27018793a3c99fce59660ef869f0f28b73fda35b",
+      "source_sha256": "580e740bde0e542b3a1ce521e9d9496c28bb05cb21aee40d864219c29545f671",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2764,12 +3065,17 @@
       "name": "smolagent-runtime",
       "entrypoint": "supabase/functions/smolagent-runtime/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "f70d6d8803e9b231247d8724528ba64f9d71b46032c245e108dcd81af336c9a3",
+=======
+      "source_sha256": "0e545c843618344ea7b37a3870efaf704ef977fc65a55edb0885c0c72e21d3b1",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2790,13 +3096,18 @@
       "name": "synthetic-runner",
       "entrypoint": "supabase/functions/synthetic-runner/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "481b8689b5752bf20ed9bfbe91af5dbb17c16a4eb65c15ee8ea44d0a757ea610",
+=======
+      "source_sha256": "b7ee4260ba584b5e02cf664d746c6c05a300f5d744cd14cf522f77937350d735",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/callerIdentity.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2817,11 +3128,12 @@
       "name": "test-runner",
       "entrypoint": "supabase/functions/test-runner/index.ts",
       "verify_jwt": true,
-      "source_sha256": "d15c05e39edf8c40385d52de13fc059625b4939a7277b233feec70b322c0d134",
+      "source_sha256": "dff651b8367bb6cf5e4fa165e8e208d67421c83209d3f13fb81356e91c40b379",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2842,11 +3154,12 @@
       "name": "text-to-speech",
       "entrypoint": "supabase/functions/text-to-speech/index.ts",
       "verify_jwt": true,
-      "source_sha256": "ba828a5ce7bc0beedfa588f12ed3a0af28eeeb6821776074813700dce98dbfeb",
+      "source_sha256": "1494a42c5d9ef8fafaa4a94b6bf0f14c6e7a26334d7f5a59100286fd9d98b91e",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2867,12 +3180,17 @@
       "name": "validate-access",
       "entrypoint": "supabase/functions/validate-access/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "0fba4855dc862555ec8857811a14be7f35330bf4899bb6f52bdfe27d88a77381",
+=======
+      "source_sha256": "c53d7461beb1b1029595e5d522eec7057baa48b0d1105717eeef91bacd34e417",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2893,12 +3211,17 @@
       "name": "visual-search",
       "entrypoint": "supabase/functions/visual-search/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "70a4b78d1d49767f2ecf2825603e107bc3df5894b7998fd062d4da91a3c77dd2",
+=======
+      "source_sha256": "ab8dae22dca1b99be3ac5e4019c0df05ff95dfca31ce278478fa31caa6eb574e",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2919,12 +3242,17 @@
       "name": "voice-session",
       "entrypoint": "supabase/functions/voice-session/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "0cb247b488c2d2cf6e33f4ae34cf8ee4f97a5e3868f1ab4b2608bf47a10fdd47",
+=======
+      "source_sha256": "5bfabe85303ddc8f325116f0907d95d22581e29672c04a6cdfb08ed0dbe23a0f",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2945,12 +3273,17 @@
       "name": "voice-synthesize",
       "entrypoint": "supabase/functions/voice-synthesize/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "4b4e804f257ce684d40b45063077cc1212783e43277d698b521dbbf8d23f281d",
+=======
+      "source_sha256": "24deaa5aeb86497d87fca45584da49609eb8a803ae57bdae0e8c8bb004d72edb",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2971,12 +3304,17 @@
       "name": "voice-transcribe",
       "entrypoint": "supabase/functions/voice-transcribe/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "1313b41760a4706c82059984e121c22dbd322f5760f161f58ef184415089c7b2",
+=======
+      "source_sha256": "c1d610a4168be8f6ebdf417a8fbc9c964c578ea171259f5ba1ee0298953ff998",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2997,12 +3335,17 @@
       "name": "webhook-receiver",
       "entrypoint": "supabase/functions/webhook-receiver/index.ts",
       "verify_jwt": false,
+<<<<<<< HEAD
       "source_sha256": "c38671e7849c494e923700dcce31696167d0526d12369fe133a3f66146f37e2e",
+=======
+      "source_sha256": "d918d5d5d9475965b48c67e92988b7dec0d85c1dffc68bccbe6f4ffb19d49af1",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -3024,12 +3367,17 @@
       "name": "whatsapp-outbound",
       "entrypoint": "supabase/functions/whatsapp-outbound/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "bb64f3daabb3f85c5e79110f424e711a89745d56560006869803673d243a71df",
+=======
+      "source_sha256": "2102ee1a7346b99680259c129568dd63d390fe5a974edcac21f4109c73093d66",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -3050,13 +3398,18 @@
       "name": "whatsapp-router",
       "entrypoint": "supabase/functions/whatsapp-router/index.ts",
       "verify_jwt": false,
+<<<<<<< HEAD
       "source_sha256": "54e2d7010cdbb8fd8ee3d2df24cb812b653e9427d268f171744d64a79fbab5ed",
+=======
+      "source_sha256": "c1deac8554bbbad800164a617bd58f47caf48006d331e772b90816f14f7d8ea4",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/alternation.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -3077,12 +3430,17 @@
       "name": "whatsapp-webhook",
       "entrypoint": "supabase/functions/whatsapp-webhook/index.ts",
       "verify_jwt": false,
+<<<<<<< HEAD
       "source_sha256": "44d2869a390e68f513f5d924675db8658ee959461e13273df76242fb9ecf4445",
+=======
+      "source_sha256": "cc371c8e0664d2d3811003759eadff64a08eb5ca0cb5a7d2f48f95ef608fed86",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -3103,12 +3461,17 @@
       "name": "widget-proxy",
       "entrypoint": "supabase/functions/widget-proxy/index.ts",
       "verify_jwt": false,
+<<<<<<< HEAD
       "source_sha256": "c9a6c231343a3dd55b13897b667cebfe3bd90aec32c641ad37a768a1b0ffa890",
+=======
+      "source_sha256": "ba53382891197b8a7825e8c0e06600f9ca467c4728edf06da7781dd004d3ae76",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -3129,12 +3492,17 @@
       "name": "workflow-engine-v2",
       "entrypoint": "supabase/functions/workflow-engine-v2/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "21792b71d24a665f73eb1f6896c70da2f4f040cbb75162c236cc31b3ab61138f",
+=======
+      "source_sha256": "5427afb7601671e0cbe6dfeeb8baa600c1994701e3305d129595e32737faaeb1",
+>>>>>>> origin/copilot/feat-hibernated-config-3001
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/deprecation.ts",
         "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -3152,5 +3520,9 @@
       ]
     }
   ],
+<<<<<<< HEAD
   "manifest_sha256": "339409f4c3fa509b8bc158bbb8a78143f5ba83df7a2f415be8a31035ce9684aa"
+=======
+  "manifest_sha256": "096c25f4136f28df9cdeab121b48b9b0c2685c077c8a8d6ed8586eebe11462ff"
+>>>>>>> origin/copilot/feat-hibernated-config-3001
 }

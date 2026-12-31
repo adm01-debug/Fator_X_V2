@@ -13,6 +13,7 @@ import {
 } from '../_shared/mod.ts';
 import { withRetry } from '../_shared/retry.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { sharedRateLimitResponse } from '../_shared/rate-limiter-db.ts';
 
 const TTS_MODELS: Record<string, string> = {
   pt: 'facebook/mms-tts-por',
@@ -37,6 +38,15 @@ serve(handlerComTelemetria('text-to-speech', async (req) => {
     const identifier = getRateLimitIdentifier(req, user.id);
     const rateCheck = checkRateLimit(identifier, RATE_LIMITS.heavy);
     if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
+    // Teto global: o contador acima vive no isolate.
+    const limited = await sharedRateLimitResponse(
+      auth.supabase,
+      user.id,
+      'text-to-speech',
+      RATE_LIMITS.heavy,
+      getCorsHeaders(req),
+    );
+    if (limited) return limited;
 
     const parsed = await parseBody(req, TTSInput);
     if (parsed.error) return parsed.error;
@@ -72,6 +82,33 @@ serve(handlerComTelemetria('text-to-speech', async (req) => {
 
       const audioBuffer = await resp.arrayBuffer();
       const cors = getCorsHeaders(req);
+
+      // A sintese e paga por caractere. Sem preco tabelado aqui, grava custo
+      // zero marcado como desconhecido para o gasto nao sumir do relatorio.
+      const admin = (auth as { supabaseAdmin?: { from: (t: string) => { insert: (r: unknown) => PromiseLike<{ error: unknown }> } } })
+        .supabaseAdmin;
+      if (admin && auth.workspaceId) {
+        try {
+          const { error } = await admin.from('usage_records').insert({
+            workspace_id: auth.workspaceId,
+            agent_id: null,
+            user_id: user.id,
+            record_type: 'llm_call',
+            tokens: text.length,
+            cost_usd: 0,
+            metadata: {
+              model,
+              provider: 'huggingface',
+              caller: 'text-to-speech',
+              cost_unknown: true,
+              characters: text.length,
+            },
+          });
+          if (error) console.error('[text-to-speech] falha ao gravar usage_records', error);
+        } catch (err) {
+          console.error('[text-to-speech] falha ao gravar usage_records', err);
+        }
+      }
 
       return new Response(audioBuffer, {
         headers: {
