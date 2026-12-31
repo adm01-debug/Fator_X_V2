@@ -64,7 +64,7 @@ export const replayForkService = {
       return {};
     }
     const map: Record<string, string> = {};
-    for (const a of (data as unknown as { id: string; name: string | null }[]) ?? []) {
+    for (const a of data ?? []) {
       if (a.name) map[a.id] = a.name;
     }
     return map;
