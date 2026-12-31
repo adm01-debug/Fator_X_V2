@@ -11,6 +11,7 @@ export { default as AlertTriangle } from 'lucide-react/icons/triangle-exclamatio
 export { default as Apple } from 'lucide-react/icons/apple';
 export { default as Archive } from 'lucide-react/icons/archive';
 export { default as ArchiveRestore } from 'lucide-react/icons/archive-arrow-up';
+export { default as ArchiveX } from 'lucide-react/icons/archive-x';
 export { default as ArrowDown } from 'lucide-react/icons/arrow-down';
 export { default as ArrowDownRight } from 'lucide-react/icons/arrow-down-right';
 export { default as ArrowDownUp } from 'lucide-react/icons/arrow-down-up';
@@ -66,6 +67,7 @@ export { default as CircleCheckBig } from 'lucide-react/icons/circle-check-big';
 export { default as CircleDot } from 'lucide-react/icons/circle-dot';
 export { default as Clipboard } from 'lucide-react/icons/clipboard';
 export { default as ClipboardCheck } from 'lucide-react/icons/clipboard-check';
+export { default as ClipboardList } from 'lucide-react/icons/clipboard-list';
 export { default as ClipboardPaste } from 'lucide-react/icons/clipboard-paste';
 export { default as Clock } from 'lucide-react/icons/clock';
 export { default as Cloud } from 'lucide-react/icons/cloud';
