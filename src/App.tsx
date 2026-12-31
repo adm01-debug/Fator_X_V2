@@ -651,6 +651,16 @@ const App = () => {
                     />
                     <Route path="/vendas" element={<Navigate to="/crm" replace />} />
                     <Route
+                      path="/concorrentes"
+                      element={
+                        <SafePage>
+                          <ProtectedRoute permission="team.read">
+                            <ConcorrentesMonitoradosPage />
+                          </ProtectedRoute>
+                        </SafePage>
+                      }
+                    />
+                    <Route
                       path="/monitoring"
                       element={
                         <SafePage>
