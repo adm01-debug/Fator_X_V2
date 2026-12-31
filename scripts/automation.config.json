@@ -47,10 +47,20 @@
         "scripts/automation.unit.mjs",
         "scripts/maintenance/maintenance.unit.mjs",
         "scripts/graphify-local.unit.mjs",
-        "scripts/sync-dependabot-findings.unit.mjs"
+        "scripts/sync-dependabot-findings.unit.mjs",
+        "scripts/ci/check-eslint-protegidas.unit.mjs",
+        "scripts/ci/ci-workflow.unit.mjs"
       ],
       "manual": ["node", "scripts/automation.mjs", "test"],
       "triggers": ["manual", "precommit", "prepush", "PR", "pushmain"]
+    },
+    {
+      "id": "ci-guard-eslint-protegidas",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-eslint-protegidas.mjs"],
+      "manual": ["node", "scripts/ci/check-eslint-protegidas.mjs"],
+      "triggers": ["manual"],
+      "reason": "Roda no passo Enforce nexus-design & no-explicit-any do job Lint & Typecheck em .github/workflows/ci.yml. O dispatcher local nao executa esta operacao."
     },
     {
       "id": "motor-isolado",
