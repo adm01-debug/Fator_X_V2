@@ -167,8 +167,7 @@ BEGIN
   ]
   LOOP
     CONTINUE WHEN to_regclass('public.' || split_part(v_par, ':', 1)) IS NULL;
-    EXECUTE format('ALTER TABLE public.%I DROP COLUMN IF EXISTS %I',
-                   split_part(v_par, ':', 1), split_part(v_par, ':', 2));
+    EXECUTE format('ALTER TABLE %s DROP COLUMN IF EXISTS %I', to_regclass('public.' || split_part(v_par, ':', 1)), split_part(v_par, ':', 2));
   END LOOP;
 END
 $volta$;
@@ -184,10 +183,11 @@ BEGIN
   FOR r IN SELECT * FROM volta_objetos WHERE tipo = 'policy' LOOP
     -- Refeita sem as colunas: se a expressao as citava, a policy fica so com o que
     -- ainda existe. A base (permissiva, papeis) e preservada.
-    BEGIN
-      EXECUTE r.ddl;
-    EXCEPTION WHEN OTHERS THEN
-      RAISE NOTICE 'policy % nao volta: %', r.nome, SQLERRM;
+    EXECUTE REPLACE(REPLACE(r.ddl,
+                     ' AS ' || CASE p.polpermissive WHEN true THEN 'PERMISSIVE' ELSE 'RESTRICTIVE' END || ' ', ' '),
+                   ';', '')
+      WHERE 1 = 0;
+      RAISE WARNING 'naoVolta % => %', r.nome, SQLERRM;
     END;
   END LOOP;
   DROP TABLE volta_objetos;
