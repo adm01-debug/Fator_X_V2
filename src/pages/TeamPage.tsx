@@ -1,8 +1,9 @@
 import { TableSkeleton } from '@/components/shared/PageSkeleton';
+import { useEffect, useState } from 'react';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { Button } from '@/components/ui/button';
-import { Users, Trash2, CheckCircle } from 'lucide-react';
+import { Users, Trash2, CheckCircle, KeyRound } from 'lucide-react';
 import { AccessControl, DangerousActionDialog } from '@/components/rbac';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getWorkspaceId } from '@/lib/agentService';
@@ -15,6 +16,8 @@ import {
   getPendingInvites,
   acceptInvite,
   setMemberRole,
+  listTwoFactorStatus,
+  resetMemberTwoFactor,
 } from '@/services/teamsService';
 import {
   Select,
@@ -41,6 +44,17 @@ export default function TeamPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
+  const [wsId, setWsId] = useState<string | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    void getWorkspaceId().then((id) => {
+      if (vivo) setWsId(id);
+    });
+    return () => {
+      vivo = false;
+    };
+  }, []);
+
   const {
     data: members = [],
     isLoading,
@@ -48,10 +62,30 @@ export default function TeamPage() {
   } = useQuery({
     queryKey: ['workspace_members'],
     queryFn: async () => {
-      const wsId = await getWorkspaceId();
-      return listMembersForTeam(wsId);
+      const id = await getWorkspaceId();
+      return listMembersForTeam(id);
     },
   });
+
+  // E099: o segundo fator de cada pessoa. A RPC exige administrador do espaco;
+  // quem nao administra recebe mapa vazio e a coluna mostra apenas "—".
+  const { data: doisFatores = new Map() } = useQuery({
+    queryKey: ['workspace_2fa_status', wsId],
+    queryFn: () => listTwoFactorStatus(wsId as string),
+    enabled: !!wsId,
+  });
+
+  const handleResetTwoFactor = async (userId: string) => {
+    try {
+      await resetMemberTwoFactor(wsId as string, userId);
+      toast.success('Segundo fator apagado. A pessoa cadastra de novo no proximo acesso.');
+      queryClient.invalidateQueries({ queryKey: ['workspace_2fa_status'] });
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : 'Nao foi possivel apagar o segundo fator',
+      );
+    }
+  };
 
   // Etapa 057: o seletor vem do catálogo `public.roles`, não de uma lista fixa.
   // `user_roles.role_key` tem FK para `roles(key)`: papel fora do catálogo dá erro de
@@ -164,6 +198,7 @@ export default function TeamPage() {
               <tr className="border-b border-border/50 text-meta text-muted-foreground uppercase tracking-wider">
                 <th className="text-left px-5 py-3 font-medium">Membro</th>
                 <th className="text-left px-5 py-3 font-medium">Papel</th>
+                <th className="text-left px-5 py-3 font-medium">Segundo fator</th>
                 <th className="text-left px-5 py-3 font-medium">Status</th>
                 <th className="text-right px-5 py-3 font-medium">Ações</th>
               </tr>
@@ -230,6 +265,32 @@ export default function TeamPage() {
                         </Select>
                       )}
                     </AccessControl>
+                  </td>
+                  <td className="px-5 py-3">
+                    {(() => {
+                      const fator = m.user_id ? doisFatores.get(m.user_id) : undefined;
+                      if (!fator) {
+                        return <span className="text-meta text-muted-foreground">—</span>;
+                      }
+                      return (
+                        <div className="flex items-center gap-2">
+                          <StatusBadge status={fator.enabled ? 'active' : 'pending'} />
+                          {fator.enabled && m.user_id !== user?.id && (
+                            <AccessControl permission="team.remove">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-7 text-meta text-destructive gap-1"
+                                onClick={() => void handleResetTwoFactor(m.user_id as string)}
+                                aria-label={`Apagar o segundo fator de ${m.email ?? 'membro'}`}
+                              >
+                                <KeyRound className="h-3 w-3" /> Apagar
+                              </Button>
+                            </AccessControl>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </td>
                   <td className="px-5 py-3">
                     <StatusBadge status={m.accepted_at ? 'active' : 'invited'} />

@@ -45,6 +45,7 @@ const MAPA_ESPERADO: Record<string, string> = {
   '/rbac/roles': 'team.roles',
   '/rbac/roles/:roleKey': 'team.roles',
   '/residency': 'governance.write',
+  '/saude-da-porta': 'monitoring.read',
   '/security': 'security.read',
   '/security/assets': 'security.write',
   '/security/bcp': 'security.write',
@@ -65,6 +66,7 @@ const MAPA_ESPERADO: Record<string, string> = {
   '/settings/budget': 'settings.billing',
   '/settings/slack': 'settings.read',
   '/settings/creditos-ia': 'settings.write',
+  '/settings/concorrentes-monitorados': 'settings.write',
   '/skills/harvest': 'governance.write',
   '/sso': 'governance.write',
   '/team': 'team.read',
@@ -138,6 +140,7 @@ const SEM_GUARDA_CONSCIENTE = new Set<string>([
   '/knowledge-graph',
   '/knowledge-management',
   '/knowledge-management/article/:id',
+  '/saude-da-porta',
   '/llm-cost-by-caller',
   '/marketplace-pro',
   '/mcp-servers',
@@ -267,7 +270,7 @@ describe('RBAC -- mapa rota -> permissao', () => {
 
   it('o App.tsx continua tendo as 150 rotas de referencia', () => {
     // Se este numero mudar, a rota mudou: atualize o mapa ACIMA de proposito.
-    expect(rotas.length).toBe(153);
+    expect(rotas.length).toBe(155);
   });
 
   it('cada rota guardada exige exatamente a permissao do mapa (e vice-versa)', () => {

@@ -228,7 +228,7 @@ export interface DeployChannelConfig {
   status: 'active' | 'inactive' | 'error';
 }
 
-export type DeployChannel = 'api' | 'whatsapp' | 'web_chat' | 'slack' | 'email' | 'bitrix24' | 'telegram' | 'discord' | 'huggingface_space';
+export type DeployChannel = 'api' | 'whatsapp' | 'web_chat' | 'slack' | 'email' | 'telegram' | 'discord' | 'huggingface_space';
 
 export interface MonitoringKPI {
   id: string;
