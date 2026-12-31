@@ -84,17 +84,16 @@ DECLARE
 BEGIN
   FOR r IN
     SELECT c.oid AS rel, n.nspname AS schema, c.relname AS tabela, p.polname,
-format('CREATE POLICY %I ON %I.%I AS %s FOR %s TO %s%s%s%s;',
+format('CREATE POLICY %I ON %I.%I FOR %s TO %s%s%s%s',
                   p.polname, n.nspname, c.relname,
-                  CASE WHEN p.polpermissive THEN 'PERMISSIVE' ELSE 'RESTRICTIVE' END,
                   CASE p.polcmd WHEN 'a' THEN 'INSERT' WHEN 'r' THEN 'SELECT'
                                 WHEN 'w' THEN 'UPDATE' WHEN 'd' THEN 'DELETE'
                                 ELSE 'ALL' END,
                   (SELECT string_agg(CASE WHEN x = 0 THEN 'PUBLIC' ELSE pg_get_userbyid(x) END, ', ')
                      FROM unnest(p.polroles) x),
+       CASE WHEN NOT p.polpermissive THEN ' AS RESTRICTIVE' ELSE '' END,
                   CASE WHEN p.polqual IS NULL THEN '' ELSE ' USING (' || pg_get_expr(p.polqual, p.polrelid) || ')' END,
-                  CASE WHEN p.polwithcheck IS NULL THEN '' ELSE ' WITH CHECK (' || pg_get_expr(p.polwithcheck, p.polrelid) || ')' END,
-                  '') AS ddl
+       CASE WHEN p.polwithcheck IS NULL THEN '' ELSE ' WITH CHECK (' || pg_get_expr(p.polwithcheck, p.polrelid) || ')' END) AS ddl
       FROM pg_policy p
       JOIN pg_class c ON c.oid = p.polrelid
       JOIN pg_namespace n ON n.oid = c.relnamespace
@@ -178,15 +177,19 @@ DECLARE
   r record;
 BEGIN
   FOR r IN SELECT * FROM volta_objetos WHERE tipo = 'view' LOOP
-    EXECUTE r.ddl;
+    -- A visao so volta se as colunas que ela le ainda existirem.
+    BEGIN
+      EXECUTE r.ddl;
+    EXCEPTION WHEN OTHERS THEN
+      RAISE WARNING 'naoVolta % => %', r.nome, SQLERRM;
+    END;
   END LOOP;
   FOR r IN SELECT * FROM volta_objetos WHERE tipo = 'policy' LOOP
     -- Refeita sem as colunas: se a expressao as citava, a policy fica so com o que
     -- ainda existe. A base (permissiva, papeis) e preservada.
-    EXECUTE REPLACE(REPLACE(r.ddl,
-                     ' AS ' || CASE p.polpermissive WHEN true THEN 'PERMISSIVE' ELSE 'RESTRICTIVE' END || ' ', ' '),
-                   ';', '')
-      WHERE 1 = 0;
+    BEGIN
+      EXECUTE r.ddl;
+    EXCEPTION WHEN OTHERS THEN
       RAISE WARNING 'naoVolta % => %', r.nome, SQLERRM;
     END;
   END LOOP;
