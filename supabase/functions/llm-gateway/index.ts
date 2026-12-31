@@ -32,6 +32,12 @@ import {
   tokensDaResposta,
   type BancoDaCarteira,
 } from './carteira.ts';
+import {
+  lerErroLancado,
+  tratarFalhaDaCadeia,
+  type Avisador,
+  type ErroDeProvedor,
+} from './falhasDeProvedor.ts';
 
 let clienteDaCarteira: BancoDaCarteira | null = null;
 /** Cliente de serviço: a carteira não responde à sessão da pessoa. */
@@ -45,6 +51,21 @@ function bancoDaCarteira(): BancoDaCarteira {
 }
 
 // CORS handled by _shared/cors.ts — dynamic origin whitelist
+/**
+ * Etapas 446 e 450: aviso ao gestor de TI pelo mesmo canal da carteira
+ * (`ia_credito_avisar_gestor`, que nao repete o mesmo `origem`).
+ */
+const avisadorDeProvedor: Avisador = {
+  avisarGestor: async (assunto, texto, origem) => {
+    const { error } = await bancoDaCarteira().rpc('ia_credito_avisar_gestor', {
+      p_assunto: assunto,
+      p_texto: texto,
+      p_origem: origem,
+    });
+    if (error) throw new Error(error.message ?? error.code);
+  },
+};
+
 // corsHeaders removed — using getCorsHeaders(req) from _shared/cors.ts
 
 // ═══ Rate Limiting ═══
@@ -842,8 +863,11 @@ async function callWithFallback(
   model: string;
   attempt: number;
   errors: string[];
+  /** Etapas 446/450: as mesmas falhas de `errors`, agora com status e provedor separados. */
+  falhas: ErroDeProvedor[];
 }> {
   const errors: string[] = [];
+  const falhas: ErroDeProvedor[] = [];
 
   for (let i = 0; i < chain.length; i++) {
     const opt = chain[i];
@@ -869,17 +893,21 @@ async function callWithFallback(
 
       breaker.recordSuccess();
       drainBreakerTransition(breaker, { function: 'llm-gateway' });
-      return { result, provider: opt.provider, model: opt.model, attempt: i + 1, errors };
+      return { result, provider: opt.provider, model: opt.model, attempt: i + 1, errors, falhas };
     } catch (err) {
       breaker.recordFailure(err);
       drainBreakerTransition(breaker, { function: 'llm-gateway' });
       const errMsg = `[${opt.provider}/${opt.model}] ${err instanceof Error ? err.message : 'Unknown error'}`;
       errors.push(errMsg);
+      falhas.push(lerErroLancado(opt.provider, err));
       console.error(`Fallback attempt ${i + 1} failed:`, errMsg);
       // Continue to next provider
     }
   }
-  throw new Error(`Todos os ${chain.length} provedores falharam: ${errors.join(' | ')}`);
+  throw Object.assign(
+    new Error(`Todos os ${chain.length} provedores falharam: ${errors.join(' | ')}`),
+    { falhasDaCadeia: falhas },
+  );
 }
 
 // ═══ Main Handler ═══
@@ -892,13 +920,15 @@ serveComTelemetria('llm-gateway', async (req) => {
   rootSpan.setAttribute('http.method', req.method);
   rootSpan.setAttribute('http.route', '/llm-gateway');
 
+  // Fora do `try` porque o aviso de falha permanente (446/450), no `catch`, precisa dele.
+  const caller = (
+    req.headers.get('x-caller-function') ||
+    req.headers.get('x-caller') ||
+    'external'
+  ).slice(0, 64);
+  let workspaceId: string | undefined;
   try {
     const authHeader = req.headers.get('Authorization');
-    const caller = (
-      req.headers.get('x-caller-function') ||
-      req.headers.get('x-caller') ||
-      'external'
-    ).slice(0, 64);
     if (!authHeader) return errorResponse(req, 'Missing authorization', 401);
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
@@ -973,7 +1003,6 @@ serveComTelemetria('llm-gateway', async (req) => {
     // `service_role`: assim a RLS de `workspace_members` e a segunda barreira, e esta
     // function continua sem nenhum privilegio elevado (e por isso que os segredos de
     // `workspace_secrets` seguem protegidos dela).
-    let workspaceId: string | undefined;
     if (workspace_id) {
       const { data: claimed } = await supabase
         .from('workspace_members')
@@ -1378,6 +1407,7 @@ serveComTelemetria('llm-gateway', async (req) => {
         },
         async start(controller) {
           let streamSuccess = false;
+          const falhasDaCadeia: ErroDeProvedor[] = [];
           // Try each provider in the chain for streaming (fallback support)
           for (let ci = 0; ci < chain.length && !streamSuccess && !leitorSaiu; ci++) {
             const opt = chain[ci];
@@ -1472,6 +1502,11 @@ serveComTelemetria('llm-gateway', async (req) => {
                 console.error(
                   `Stream provider ${opt.provider} failed (${resp.status}): ${errText.substring(0, 200)}`,
                 );
+                falhasDaCadeia.push({
+                  provedor: opt.provider,
+                  status: resp.status,
+                  mensagem: `HTTP ${resp.status}: ${errText.substring(0, 200)}`,
+                });
                 continue; // Try next provider
               }
               streamSuccess = true;
@@ -1597,6 +1632,10 @@ serveComTelemetria('llm-gateway', async (req) => {
                 `Stream fallback ${ci + 1} (${chain[ci].provider}) failed:`,
                 err instanceof Error ? err.message : err,
               );
+              {
+                const lido = lerErroLancado(opt.provider, err);
+                if (lido.status !== undefined) falhasDaCadeia.push(lido);
+              }
               if (fullContent) {
                 // Resposta interrompida: conta o que já foi gerado.
                 const uso = tokensDaResposta(
@@ -1635,9 +1674,18 @@ serveComTelemetria('llm-gateway', async (req) => {
             }
           }
           if (!streamSuccess) {
+            // Etapas 446/450: erro permanente (chave, credito, modelo) avisa o gestor de TI.
+            const tratada = await tratarFalhaDaCadeia(
+              falhasDaCadeia,
+              { ehRotina: false, funcao: caller, workspaceId: workspaceId ?? null },
+              avisadorDeProvedor,
+            );
             controller.enqueue(
               encoder.encode(
-                `data: ${JSON.stringify({ error: 'All streaming providers failed' })}\n\n`,
+                `data: ${JSON.stringify({
+                  error: 'All streaming providers failed',
+                  ...(tratada.motivo ? { pausar: true, motivo: tratada.motivo } : {}),
+                })}\n\n`,
               ),
             );
             controller.close();
@@ -2008,6 +2056,17 @@ serveComTelemetria('llm-gateway', async (req) => {
     rootSpan.setStatus('error', msg);
     trace.endSpan(rootSpan, 'error');
     trace.end('error');
+    // Etapas 446/450: quando a cadeia inteira caiu, erro permanente (chave, credito, modelo)
+    // abre aviso para o gestor de TI. Falha passageira segue so na telemetria.
+    const falhasDaCadeia = (error as { falhasDaCadeia?: ErroDeProvedor[] } | null)
+      ?.falhasDaCadeia;
+    if (falhasDaCadeia?.length) {
+      await tratarFalhaDaCadeia(
+        falhasDaCadeia,
+        { ehRotina: false, funcao: caller, workspaceId: workspaceId ?? null },
+        avisadorDeProvedor,
+      );
+    }
     return new Response(JSON.stringify({ error: msg, trace_id: trace.traceId }), {
       status: 500,
       headers: {
