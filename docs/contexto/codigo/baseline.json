@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "35a54c1f0b496f434370b906d3e4e8b009f21136",
+  "commit": "3adc4d778b673337e7ed7b243c24baee6bdee5b5",
   "branch": "main",
-  "data_commit": "2026-12-31T10:09:31-03:00",
+  "data_commit": "2026-12-31T16:36:55Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "3adc4d7",
+    "data": "2026-12-31",
+    "assunto": "chore(deps)(deps): bump @supabase/supabase-js (#693)"
+   },
    {
     "sha": "35a54c1",
     "data": "2026-12-31",
@@ -126,11 +131,6 @@
     "sha": "004d856",
     "data": "2026-12-28",
     "assunto": "chore: inventario do estado real [auto] (#698)"
-   },
-   {
-    "sha": "8568078",
-    "data": "2026-12-28",
-    "assunto": "chore: atualiza o grafo do Graphify [auto] (#697)"
    }
   ],
   "arquivos_mudados_7d": 677,
@@ -177,7 +177,7 @@
    },
    {
     "pasta": "package-lock.json",
-    "mudancas": 19
+    "mudancas": 20
    },
    {
     "pasta": "supabase/functions/llm-gateway",
@@ -202,11 +202,11 @@
     "mudancas": 68
    },
    {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 21
+    "arquivo": "package-lock.json",
+    "mudancas": 22
    },
    {
-    "arquivo": "package-lock.json",
+    "arquivo": "docs/qa/05-PROGRESSO.md",
     "mudancas": 21
    },
    {
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 16
+    "mudancas": 17
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -305,7 +305,7 @@
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 16
+    "commits": 17
    },
    {
     "autor": "github-actions[bot]",

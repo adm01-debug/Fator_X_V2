@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `35a54c1f0b496f434370b906d3e4e8b009f21136` (2026-12-31T10:09:31-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `3adc4d778b673337e7ed7b243c24baee6bdee5b5` (2026-12-31T16:36:55Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -450,17 +450,17 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 20948 nós · 51168 arestas · 1647 comunidades · grafo do commit `35a54c1f`
+- 20948 nós · 51168 arestas · 1647 comunidades · grafo do commit `3adc4d77`
 - comunidades maiores: card.tsx (306), Tabelas (249), select.tsx (237), lucide-react (234), mod.ts (229), vitest (219), sonner (212), ref_node_fs (205), authenticateRequest (204), VendorsPage.tsx (193), ref_node_url (162), App.tsx (160)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), useWorkspaceId() (src/hooks/use-data.ts), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCerebroStore (src/stores/cerebroStore.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/deployment-manifest.json (68)
+- package-lock.json (22)
 - docs/qa/05-PROGRESSO.md (21)
-- package-lock.json (21)
 - docs/migration/MATRIZ_EDGE_TABELA.md (19)
-- package.json (16)
+- package.json (17)
 - src/integrations/supabase/types.ts (16)
 - .github/workflows/ci.yml (15)
 - .github/workflows/guards.yml (14)
@@ -611,6 +611,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-31 `3adc4d7` chore(deps)(deps): bump @supabase/supabase-js (#693)
 - 2026-12-31 `35a54c1` docs(auditoria): limpeza de branches de 31/12/2026, com a prova de cada uma (#765)
 - 2026-12-31 `4fe7f4b` fix(contexto): seção de permissões do banco deixa de sair vazia por tempo esgotado (#764)
 - 2026-12-30 `1df43fb` fix(creditos): renovacao da carteira de IA nao derruba saldo acima do teto (E448) (#721)
@@ -625,7 +626,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-30 `3eae91f` fix(ia): fecha a leitura direta dos parametros de IA com migration nova (#713)
 - 2026-12-29 `aef0306` feat(ia): parametros de comportamento da IA com padrao reversivel (E766) (#711)
 - 2026-12-29 `97505e6` feat: carteira de tokens de IA, banco e porta, desligada [banco: espera liberação] (#685)
-- 2026-12-29 `615480e` chore(deps)(deps): bump react-router-dom (#692)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

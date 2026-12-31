@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "chore(deps)(deps): bump @supabase/supabase-js (#693)",
    "docs(auditoria): limpeza de branches de 31/12/2026, com a prova de cada uma (#765)",
    "fix(contexto): seção de permissões do banco deixa de sair vazia por tempo esgotado (#764)",
    "fix(creditos): renovacao da carteira de IA nao derruba saldo acima do teto (E448) (#721)",
-   "chore(deps)(deps): bump @sentry/react (#694)",
-   "fix(ci): prova de CORS volta ao CI e os casos de payload deixam de passar com 401 (#725)"
+   "chore(deps)(deps): bump @sentry/react (#694)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "35a54c1f0b496f434370b906d3e4e8b009f21136",
+  "sha": "3adc4d778b673337e7ed7b243c24baee6bdee5b5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-31 13:15 UTC",
+  "generated_at": "2026-12-31 16:37 UTC",
   "files_total": 2641,
   "code_files": 2324,
   "code_lines": 451313
  },
  "version": "1.3.2",
- "facts_hash": "94dcc5c5de6c2acb",
+ "facts_hash": "d2dde1cdf9185839",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -22,7 +22,7 @@
     "in": "package.json"
    },
    "@supabase/supabase-js": {
-    "version": "2.120.1",
+    "version": "2.121.0",
     "role": "Supabase (DB/Auth/Storage/Functions)",
     "in": "package.json"
    },
@@ -232311,10 +232311,20 @@
   }
  },
  "git": {
-  "sha": "35a54c1f0b496f434370b906d3e4e8b009f21136",
+  "sha": "3adc4d778b673337e7ed7b243c24baee6bdee5b5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "3adc4d7",
+    "date": "2026-12-31",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps)(deps): bump @supabase/supabase-js (#693)",
+    "files": [
+     "package-lock.json",
+     "package.json"
+    ]
+   },
    {
     "sha": "35a54c1",
     "date": "2026-12-31",
@@ -232965,16 +232975,6 @@
      "supabase/functions/widget-proxy/index.ts",
      "supabase/functions/workflow-engine-v2/index.ts"
     ]
-   },
-   {
-    "sha": "373b32c",
-    "date": "2026-12-27",
-    "author": "github-actions[bot]",
-    "subject": "chore: atualiza o grafo do Graphify [auto] (#675)",
-    "files": [
-     "graphify-out/GRAPH_REPORT.md",
-     "graphify-out/manifest.json"
-    ]
    }
   ],
   "hot_files": [
@@ -232983,20 +232983,12 @@
     6
    ],
    [
+    "package-lock.json",
+    4
+   ],
+   [
     "supabase/functions/_shared/edge-contract_test.ts",
     4
-   ],
-   [
-    "graphify-out/GRAPH_REPORT.md",
-    4
-   ],
-   [
-    "graphify-out/manifest.json",
-    4
-   ],
-   [
-    "package-lock.json",
-    3
    ],
    [
     ".github/workflows/ci.yml",
@@ -233004,6 +232996,14 @@
    ],
    [
     "scripts/automation.config.json",
+    3
+   ],
+   [
+    "graphify-out/GRAPH_REPORT.md",
+    3
+   ],
+   [
+    "graphify-out/manifest.json",
     3
    ],
    [
@@ -233031,6 +233031,10 @@
     3
    ],
    [
+    "package.json",
+    2
+   ],
+   [
     "docs/migration/MATRIZ_EDGE_TABELA.md",
     2
    ],
@@ -233052,10 +233056,6 @@
    ],
    [
     "docs/garimpo/PLANEJADO.csv",
-    2
-   ],
-   [
-    "src/test/busca-score-link.test.ts",
     2
    ]
   ]
