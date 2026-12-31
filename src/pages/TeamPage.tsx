@@ -1,8 +1,9 @@
 import { TableSkeleton } from '@/components/shared/PageSkeleton';
+import { useEffect, useState } from 'react';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { Button } from '@/components/ui/button';
-import { Users, Trash2, CheckCircle } from 'lucide-react';
+import { Users, Trash2, CheckCircle, KeyRound } from 'lucide-react';
 import { AccessControl, DangerousActionDialog } from '@/components/rbac';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getWorkspaceId } from '@/lib/agentService';
@@ -54,7 +55,11 @@ export default function TeamPage() {
     };
   }, []);
 
-  const { data: members = [], isLoading, refetch } = useQuery({
+  const {
+    data: members = [],
+    isLoading,
+    refetch,
+  } = useQuery({
     queryKey: ['workspace_members'],
     queryFn: async () => {
       const id = await getWorkspaceId();
