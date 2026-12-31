@@ -4,8 +4,10 @@
 --
 -- Objetos que ja existiam e usam essas colunas (policies, visao, restricoes) precisam
 -- sair antes e voltar depois, senao o DROP falha com "other objects depend on it".
--- A lista de objetos dependentes e a que o proprio PostgreSQL registra em pg_depend,
--- conferida no banco de ensaio com a estrutura real em 31/12/2026.
+-- A captura por pg_depend cobre a visao slo_metrics_hourly. As policies que citam as
+-- colunas nao registram dependencia de coluna (o PostgreSQL so as liga a tabela), por
+-- isso elas sao derrubadas e refeitas explicitamente no passo 2.1. Conferido no banco
+-- de ensaio com a estrutura real em 31/12/2026.
 
 BEGIN;
 
@@ -34,7 +36,11 @@ dep AS (
   JOIN pg_depend d
     ON d.refobjid = a.attrelid AND d.refobjsubid = a.attnum
    AND d.refclassid = 'pg_class'::regclass
-  WHERE a.attrelid::regclass::text <> d.objid::regclass::text
+)
+-- A visao aparece como pg_rewrite: a regra aponta para o pg_class dela.
+, view_dep AS (
+  SELECT DISTINCT 'pg_class'::regclass::oid AS classid, r.ev_class AS objid
+  FROM pg_rewrite r JOIN dep ON dep.classid = 'pg_rewrite'::regclass AND dep.objid = r.oid
 )
 SELECT 'policy' AS tipo, p.polrelid::regclass::text AS rel, p.polname AS nome,
        format('CREATE POLICY %I ON %s FOR %s TO %s%s%s%s',
@@ -52,8 +58,8 @@ SELECT 'view', c.oid::regclass::text, c.relname,
        c.oid::regclass || ' WITH (security_invoker = ' ||
        COALESCE((SELECT option_value FROM pg_options_to_table(c.reloptions) WHERE option_name = 'security_invoker'), 'false') ||
        ') AS ' || pg_get_viewdef(c.oid, true)
-FROM pg_class c JOIN dep ON dep.classid = 'pg_class'::regclass AND dep.objid = c.oid
-WHERE c.relkind IN ('v', 'm');
+FROM pg_class c JOIN view_dep on view_dep.objid = c.oid
+WHERE c.relkind IN ('v', 'm') AND c.relnamespace = 'public'::regnamespace;
 
 -- 2. Derruba os objetos guardados (policies antes das colunas; visao antes das colunas).
 DO $volta$
@@ -65,6 +71,34 @@ BEGIN
   END LOOP;
   FOR r IN SELECT * FROM volta_objetos WHERE tipo = 'view' LOOP
     EXECUTE format('DROP VIEW IF EXISTS %s', r.rel);
+  END LOOP;
+END
+$volta$;
+
+-- 2.1 Policies que citam as colunas removidas. Nao aparecem em pg_depend por coluna,
+-- entao sao refeitas a partir da definicao atual, guardada antes de derrubar.
+INSERT INTO volta_objetos
+SELECT 'policy', p.polrelid::regclass::text, p.polname,
+       format('CREATE POLICY %I ON %s FOR %s TO %s%s%s',
+              p.polname, p.polrelid::regclass,
+              CASE p.polcmd WHEN 'r' THEN 'SELECT' WHEN 'a' THEN 'INSERT' WHEN 'w' THEN 'UPDATE'
+                            WHEN 'd' THEN 'DELETE' ELSE 'ALL' END,
+              (SELECT string_agg(quote_ident(rolname), ', ') FROM pg_roles WHERE oid = ANY(p.polroles)),
+              CASE WHEN p.polqual IS NULL THEN '' ELSE ' USING (' || pg_get_expr(p.polqual, p.polrelid) || ')' END,
+              CASE WHEN p.polwithcheck IS NULL THEN '' ELSE ' WITH CHECK (' || pg_get_expr(p.polwithcheck, p.polrelid) || ')' END)
+FROM pg_policy p
+JOIN pg_class c ON c.oid = p.polrelid AND c.relnamespace = 'public'::regnamespace
+CROSS JOIN LATERAL (SELECT COALESCE(pg_get_expr(p.polqual, p.polrelid), '') || ' ' || COALESCE(pg_get_expr(p.polwithcheck, p.polrelid), '') AS expr) e
+WHERE (e.expr ~ ('(^|[^a-z_])' || c.relname || '[.]?(user_id|workspace_id|agent_id)')
+       OR (e.expr ~ '(user_id|workspace_id|agent_id)' AND c.relname IN ('roles', 'role_permissions', 'collections')))
+  AND NOT EXISTS (SELECT 1 FROM volta_objetos v WHERE v.tipo = 'policy' AND v.rel = p.polrelid::regclass::text AND v.nome = p.polname);
+
+DO $volta$
+DECLARE
+  r record;
+BEGIN
+  FOR r IN SELECT * FROM volta_objetos WHERE tipo = 'policy' LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON %s', r.nome, r.rel);
   END LOOP;
 END
 $volta$;
