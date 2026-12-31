@@ -18,6 +18,14 @@
 -- antes de chamar provedor). O que se mede e "a porta responde", que e o que cai
 -- quando a edge quebra.
 --
+-- MEDIDO em 31/12/2026: o `llm-gateway` exige token de USUARIO (auth.getUser) e a
+-- sonda sai com service_role -> 401 sempre. Ate esta rodada o runner contava esse
+-- 401 como sucesso ("< 500"), entao a sonda nunca media o modelo. O runner agora
+-- marca 401/403 como "sonda nao autenticada (nao mediu o alvo)" e nao como verde;
+-- o `agent-workflow-runner` estava devolvendo 500 a qualquer chamada sem token
+-- (catch generico em cima de `throw new Error('Unauthorized')`) e passou a
+-- responder 401, que tambem e "nao mediu" e nao "fora do ar".
+--
 -- `created_by` e NOT NULL sem default e a coluna referencia o autor humano da
 -- sonda. A sonda e do sistema, nao de uma pessoa: usa o dono do workspace
 -- (`workspaces.owner_id`). Workspace sem dono legivel nao ganha sonda.
