@@ -16,7 +16,14 @@ import {
   parseBody,
   errorResponse,
   requireEnv,
+  barrarSegredos,
 } from '../_shared/mod.ts';
+import {
+  avisarGestorDeProvedor,
+  erroPermanenteDoProvedor,
+  pausarRotinaSePermanente,
+  statusDoErroDoProvedor,
+} from '../_shared/avisoDeProvedor.ts';
 import { LLMGatewayContracts } from '../_shared/contracts.ts';
 import { startEdgeTrace } from '../_shared/otel.ts';
 import { maybeInjectFault, applyFault } from '../_shared/chaos.ts';
@@ -838,6 +845,10 @@ async function callWithFallback(
   chain: ProviderOption[],
   callParams: LLMCallParams,
   supabaseUrl: string,
+  /** Chave de serviço: o aviso e a pausa valem para a plataforma, não para o chamador. */
+  adminKey?: string,
+  /** Quando a chamada vem de uma rotina, o nome dela (etapa 450). */
+  rotina?: string | null,
 ): Promise<{
   result: LLMResult;
   provider: string;
@@ -846,6 +857,9 @@ async function callWithFallback(
   errors: string[];
 }> {
   const errors: string[] = [];
+  // Aviso e pausa (446/447/450) acontecem no máximo uma vez por requisição, e valem a
+  // recusa permanente da última tentativa: nas anteriores a porta ainda podia tentar a reserva.
+  const permanentFailures: { provedor: string; codigo: string }[] = [];
 
   for (let i = 0; i < chain.length; i++) {
     const opt = chain[i];
@@ -878,8 +892,33 @@ async function callWithFallback(
       const errMsg = `[${opt.provider}/${opt.model}] ${err instanceof Error ? err.message : 'Unknown error'}`;
       errors.push(errMsg);
       console.error(`Fallback attempt ${i + 1} failed:`, errMsg);
+
+      const doProvedor = statusDoErroDoProvedor(err);
+      const codigo = doProvedor ? erroPermanenteDoProvedor(doProvedor.status, doProvedor.corpo) : null;
+      if (codigo) {
+        permanentFailures.push({ provedor: opt.provider, codigo });
+        // Etapa 446: na primeira recusa permanente, o gestor de TI é avisado — mesmo que a
+        // reserva atenda, para a chave ser trocada antes de a reserva também cair.
+        if (adminKey) {
+          const admin = createClient(supabaseUrl, adminKey, { auth: { persistSession: false } });
+          await avisarGestorDeProvedor(admin, {
+            codigo,
+            provedor: opt.provider,
+            contornado: i + 1 < chain.length,
+            detalhe: doProvedor ? `HTTP ${doProvedor.status}.` : undefined,
+          });
+          if (rotina) await pausarRotinaSePermanente(admin, { codigo, provedor: opt.provider, rotina });
+        }
+      }
       // Continue to next provider
     }
+  }
+  if (permanentFailures.length > 0) {
+    const nomes = permanentFailures.map((p) => `${p.provedor}:${p.codigo}`).join(', ');
+    throw Object.assign(
+      new Error(`Todos os ${chain.length} provedores falharam: ${errors.join(' | ')}`),
+      { erroPermanente: true, codigos: permanentFailures.map((p) => p.codigo), resumoPermanente: nomes },
+    );
   }
   throw new Error(`Todos os ${chain.length} provedores falharam: ${errors.join(' | ')}`);
 }
@@ -905,6 +944,10 @@ serveComTelemetria('llm-gateway', async (req) => {
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_ANON_KEY')!;
+    // Aviso e pausa (446/447/450) escrevem em `alerts`, `security_alerts` e `cron_schedules`.
+    const adminKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    // Rotina que chamou (etapa 450): o nome do agendamento, quando foi o job que pediu.
+    const rotinaDoChamador = req.headers.get('x-rotina')?.trim() || null;
     const supabase = createClient(supabaseUrl, supabaseKey, {
       global: { headers: { Authorization: authHeader } },
     });
@@ -1172,6 +1215,21 @@ serveComTelemetria('llm-gateway', async (req) => {
       }
     }
 
+    // ═══ E101 — SENHA/CHAVE/SEGREDO (input) ═══
+    // `redactPII` mascara nome, documento e contato porque é de log; o modelo precisa
+    // ver esses dados (D21). Senha, chave e token são outra história: se vazam no texto,
+    // saem antes de qualquer provedor e o atendimento recebe o aviso.
+    const segredo = barrarSegredos(userMessage);
+    if (segredo.barrou) {
+      return errorResponse(
+        req,
+        `O texto parece conter senha, chave ou segredo (${segredo.achados.map((a) => a.nome).join(', ')}). ` +
+          'Retire esse trecho antes de enviar. Chave de API só fica em variável de ambiente do serviço.',
+        400,
+        { codigo: 'SEGREDO_NO_TEXTO', achados: segredo.achados.map((a) => a.nome) },
+      );
+    }
+
     // ═══ PII REDACTION (input) ═══
     const pii = redactPII(userMessage);
 
@@ -1214,12 +1272,46 @@ serveComTelemetria('llm-gateway', async (req) => {
       }
     }
 
-    const safeMessages =
+    let safeMessages =
       pii.detected.length > 0
         ? messages.map((m) =>
             m.role === 'user' && m.content === userMessage ? { ...m, content: pii.redacted } : m,
           )
         : messages;
+
+    // ═══ E101 — SENHA, CHAVE E SEGREDO SAEM ANTES DO MODELO ═══
+    // Depois da máscara de PII e em TODA mensagem que vai ao provedor, não só na última do
+    // usuário: histórico e mensagem de sistema também chegam ao modelo. Nome, CPF, telefone e
+    // e-mail ficam como estão (decisão D21) — aqui só saem credencial e segredo.
+    let segredosBarrados = 0;
+    safeMessages = safeMessages.map((m) => {
+      const r = barrarSegredos(typeof m.content === 'string' ? m.content : '');
+      if (!r.barrou) return m;
+      segredosBarrados += r.achados.reduce((n, a) => n + a.vezes, 0);
+      return { ...m, content: r.texto };
+    });
+    if (segredosBarrados > 0) {
+      recordTrace(supabase, {
+        workspaceId,
+        agentId: agent_id,
+        sessionId: session_id,
+        userId: user.id,
+        userInput: '[SEGREDO BARRADO]',
+        assistantOutput: '',
+        model,
+        provider: 'none',
+        promptTokens: 0,
+        completionTokens: 0,
+        totalTokens: 0,
+        costUsd: 0,
+        latencyMs: 0,
+        guardrailsTriggered: [],
+        event: 'segredo_barrado',
+        level: 'warning',
+        caller,
+        agentVersion,
+      });
+    }
 
     // ═══ AGENTIC GUARDRAIL (#43) — Multi-turn jailbreak + tool manipulation detection ═══
     let agenticRisk: string | null = null;
@@ -1667,7 +1759,13 @@ serveComTelemetria('llm-gateway', async (req) => {
     } = await trace.withSpan('provider.call', 'llm', async (span) => {
       span.setAttribute('gen_ai.request.model', model);
       span.setAttribute('llm.fallback_chain_size', chain.length);
-      const r = await callWithFallback(chain, callParams, supabaseUrl);
+      const r = await callWithFallback(
+        chain,
+        callParams,
+        supabaseUrl,
+        adminKey ?? undefined,
+        rotinaDoChamador ?? null,
+      );
       span.setAttribute('gen_ai.response.model', r.model);
       span.setAttribute('gen_ai.response.provider', r.provider);
       span.setAttribute('gen_ai.usage.input_tokens', r.result.usage.prompt_tokens);
