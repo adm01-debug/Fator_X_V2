@@ -1,23 +1,84 @@
 -- Volta da 20261223180500_roles_colunas_de_escopo.sql.
 -- A mudanca so ACRESCENTA colunas anulaveis. Remover as colunas devolve o banco ao
--- estado anterior; nada de dado e apagado alem do que a propria mudanca criou.
+-- estado anterior; nenhuma linha de dado e apagada.
 --
--- Dependencia: as policies de roles/role_permissions criadas em 20261223181000
--- (roles_member_*, role_permissions_member_*) usam workspace_id e user_id, entao
--- precisam sair ANTES das colunas e ser refeitas sem elas. Sem este passo o DROP
--- falha com "other objects depend on it".
+-- Objetos que ja existiam e usam essas colunas (policies, visao, restricoes) precisam
+-- sair antes e voltar depois, senao o DROP falha com "other objects depend on it".
+-- A lista de objetos dependentes e a que o proprio PostgreSQL registra em pg_depend,
+-- conferida no banco de ensaio com a estrutura real em 31/12/2026.
 
 BEGIN;
 
-DROP POLICY IF EXISTS roles_member_select ON public.roles;
-DROP POLICY IF EXISTS roles_member_insert ON public.roles;
-DROP POLICY IF EXISTS roles_member_update ON public.roles;
-DROP POLICY IF EXISTS roles_member_delete ON public.roles;
-DROP POLICY IF EXISTS role_permissions_member_select ON public.role_permissions;
-DROP POLICY IF EXISTS role_permissions_member_insert ON public.role_permissions;
-DROP POLICY IF EXISTS role_permissions_member_update ON public.role_permissions;
-DROP POLICY IF EXISTS role_permissions_member_delete ON public.role_permissions;
+-- 1. Guarda as definicoes dos objetos dependentes (policies e visao) antes de derrubar.
+CREATE TEMP TABLE volta_objetos ON COMMIT PRESERVE ROWS AS
+WITH alvo AS (
+  SELECT * FROM (VALUES
+    ('roles','agent_id'),('roles','workspace_id'),('roles','user_id'),('roles','version'),
+    ('role_permissions','agent_id'),('role_permissions','workspace_id'),('role_permissions','user_id'),
+    ('role_permissions','updated_at'),('role_permissions','version'),
+    ('collections','user_id'),('kb_articles','workspace_id'),('deploy_connections','user_id'),
+    ('permissions','workspace_id'),('permissions','user_id'),
+    ('openclaw_deployments','workspace_id'),('openclaw_deployments','user_id'),
+    ('agent_versions','workspace_id'),('agent_versions','user_id'),
+    ('agent_traces','workspace_id'),('agent_traces','user_id'),
+    ('workspace_secrets','agent_id'),('workspace_secrets','version'),
+    ('workspace_secrets','workspace_id'),('workspace_secrets','user_id'),
+    ('whatsapp_webhook_events','agent_id'),
+    ('ir_playbooks','title'),('ir_tabletop_exercises','title')
+  ) v(tabela, coluna)
+),
+dep AS (
+  SELECT DISTINCT d.classid, d.objid
+  FROM pg_attribute a
+  JOIN alvo x ON to_regclass('public.' || x.tabela) = a.attrelid AND x.coluna = a.attname
+  JOIN pg_depend d
+    ON d.refobjid = a.attrelid AND d.refobjsubid = a.attnum
+   AND d.refclassid = 'pg_class'::regclass
+  WHERE a.attrelid::regclass::text <> d.objid::regclass::text
+)
+SELECT 'policy' AS tipo, p.polrelid::regclass::text AS rel, p.polname AS nome,
+       format('CREATE POLICY %I ON %s FOR %s TO %s%s%s%s',
+              p.polname, p.polrelid::regclass,
+              CASE p.polcmd WHEN 'r' THEN 'SELECT' WHEN 'a' THEN 'INSERT' WHEN 'w' THEN 'UPDATE'
+                            WHEN 'd' THEN 'DELETE' ELSE 'ALL' END,
+              (SELECT string_agg(quote_ident(rolname), ', ') FROM pg_roles WHERE oid = ANY(p.polroles)),
+              CASE WHEN p.polqual IS NULL THEN '' ELSE ' USING (' || pg_get_expr(p.polqual, p.polrelid) || ')' END,
+              CASE WHEN p.polwithcheck IS NULL THEN '' ELSE ' WITH CHECK (' || pg_get_expr(p.polwithcheck, p.polrelid) || ')' END,
+              '') AS ddl
+FROM pg_policy p JOIN dep ON dep.classid = 'pg_policy'::regclass AND dep.objid = p.oid
+UNION ALL
+SELECT 'view', c.oid::regclass::text, c.relname,
+       'CREATE ' || CASE WHEN c.relkind = 'm' THEN 'MATERIALIZED ' ELSE '' END || 'VIEW ' ||
+       c.oid::regclass || ' WITH (security_invoker = ' ||
+       COALESCE((SELECT option_value FROM pg_options_to_table(c.reloptions) WHERE option_name = 'security_invoker'), 'false') ||
+       ') AS ' || pg_get_viewdef(c.oid, true)
+FROM pg_class c JOIN dep ON dep.classid = 'pg_class'::regclass AND dep.objid = c.oid
+WHERE c.relkind IN ('v', 'm');
 
+-- 2. Derruba os objetos guardados (policies antes das colunas; visao antes das colunas).
+DO $volta$
+DECLARE
+  r record;
+BEGIN
+  FOR r IN SELECT * FROM volta_objetos WHERE tipo = 'policy' LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON %s', r.nome, r.rel);
+  END LOOP;
+  FOR r IN SELECT * FROM volta_objetos WHERE tipo = 'view' LOOP
+    EXECUTE format('DROP VIEW IF EXISTS %s', r.rel);
+  END LOOP;
+END
+$volta$;
+
+-- 3. Restricoes que nasceram depois das colunas (nao existiam antes da mudanca).
+DO $volta$
+BEGIN
+  IF to_regclass('public.workspace_secrets') IS NOT NULL THEN
+    ALTER TABLE public.workspace_secrets DROP CONSTRAINT IF EXISTS workspace_secrets_workspace_id_key_name_key;
+  END IF;
+END
+$volta$;
+
+-- 4. Remove as colunas.
 DO $volta$
 DECLARE
   v_par text;
@@ -71,18 +132,18 @@ BEGIN
 END
 $volta$;
 
--- Policies refeitas no estado sem colunas de escopo: quem e de algum workspace
--- pode ler; escrita fica com quem tem permissao de administrar o workspace.
-CREATE POLICY roles_member_select ON public.roles FOR SELECT TO authenticated
-  USING (EXISTS (
-    SELECT 1 FROM public.workspace_members wm
-    WHERE wm.user_id = (SELECT auth.uid())
-  ));
-
-CREATE POLICY role_permissions_member_select ON public.role_permissions FOR SELECT TO authenticated
-  USING (EXISTS (
-    SELECT 1 FROM public.workspace_members wm
-    WHERE wm.user_id = (SELECT auth.uid())
-  ));
+-- 5. Refaz os objetos guardados no estado sem as colunas.
+DO $volta$
+DECLARE
+  r record;
+BEGIN
+  FOR r IN SELECT * FROM volta_objetos WHERE tipo = 'view' LOOP
+    EXECUTE r.ddl;
+  END LOOP;
+  FOR r IN SELECT * FROM volta_objetos WHERE tipo = 'policy' LOOP
+    EXECUTE r.ddl;
+  END LOOP;
+END
+$volta$;
 
 COMMIT;
