@@ -15,7 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { useRBAC } from '@/hooks/useRBAC';
-import { getWorkspaceId } from '@/lib/agentService';
+import { useCurrentWorkspace } from '@/hooks/useCurrentWorkspace';
 import { AlertTriangle, Loader2, RefreshCw, ShieldCheck, ShieldOff } from 'lucide-react';
 
 interface Administrador {
@@ -40,20 +40,12 @@ interface LinhaDoisFatores {
 
 export function SegundoFatorDosAdministradores() {
   const { isAdmin } = useRBAC();
-  const [workspaceId, setWorkspaceId] = useState<string | null>(null);
+  // Resolvedor canonico (etapa 100): consultar `workspace_members` aqui seria a proxima copia
+  // com `.limit(1)` sem `order()`, que `check-workspace-resolution.mjs` recusa.
+  const { workspaceId } = useCurrentWorkspace();
   const [admins, setAdmins] = useState<Administrador[] | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(false);
-
-  useEffect(() => {
-    let vivo = true;
-    void getWorkspaceId().then((id) => {
-      if (vivo) setWorkspaceId(id);
-    });
-    return () => {
-      vivo = false;
-    };
-  }, []);
 
   const carregar = useCallback(async () => {
     if (!workspaceId) return;
@@ -65,6 +57,7 @@ export function SegundoFatorDosAdministradores() {
       const [papeis, donos, administradores] = await Promise.all([
         supabaseExternal.from('user_roles').select('user_id').eq('role_key', 'workspace_admin'),
         supabaseExternal.from('workspaces').select('owner_id').eq('id', workspaceId),
+        // workspace-members: uso legitimo (role do workspace ja resolvido)
         supabaseExternal
           .from('workspace_members')
           .select('user_id')

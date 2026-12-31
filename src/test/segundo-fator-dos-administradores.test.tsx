@@ -20,7 +20,9 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@/hooks/useRBAC', () => ({ useRBAC: () => ({ isAdmin: mocks.isAdmin }) }));
 
-vi.mock('@/lib/agentService', () => ({ getWorkspaceId: async () => 'ws-1' }));
+vi.mock('@/hooks/useCurrentWorkspace', () => ({
+  useCurrentWorkspace: () => ({ workspaceId: 'ws-1', loading: false }),
+}));
 
 // ADR 006: todo `from()` sai pelo client externo; o client de auth fica so para `auth.*`.
 vi.mock('@/integrations/supabase/client', () => ({ supabase: {} }));
