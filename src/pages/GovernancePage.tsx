@@ -57,8 +57,9 @@ import {
   Loader2,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { format, formatDistanceToNow } from 'date-fns';
+import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { formatDateTime } from '@/lib/format';
 import { Link } from 'react-router-dom';
 import type { DbRow } from '@/types/dbRow';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
@@ -118,13 +119,6 @@ const isActive = (w: FreezeWindow) => {
   const now = Date.now();
   return new Date(w.starts_at).getTime() <= now && new Date(w.ends_at).getTime() >= now;
 };
-
-/** Data ausente ou invalida vira `—`; `format` de data-fns lanca `Invalid time value`. */
-function formatarData(valor: string | null | undefined) {
-  const data = valor ? new Date(valor) : null;
-  if (!data || Number.isNaN(data.getTime())) return '—';
-  return format(data, 'dd/MM/yyyy HH:mm', { locale: ptBR });
-}
 
 export default function GovernancePage() {
   const { data: workspaceId } = useWorkspaceId();
@@ -307,7 +301,7 @@ export default function GovernancePage() {
           <ShieldAlert className="h-4 w-4 text-nexus-amber" />
           <AlertTitle>Janela de congelamento ativa</AlertTitle>
           <AlertDescription>
-            <b>{activeFreeze.name}</b> — encerra em {formatarData(activeFreeze.ends_at)}.{' '}
+            <b>{activeFreeze.name}</b> — encerra em {formatDateTime(activeFreeze.ends_at)}.{' '}
             {activeFreeze.allow_emergency
               ? 'Deploys emergenciais permitidos com aprovação.'
               : 'Deploys totalmente bloqueados.'}
@@ -536,7 +530,7 @@ export default function GovernancePage() {
                   <CardContent className="text-body-sm space-y-1">
                     {w.reason && <p className="text-muted-foreground">{w.reason}</p>}
                     <div className="text-meta text-muted-foreground">
-                      {formatarData(w.starts_at)} → {formatarData(w.ends_at)}
+                      {formatDateTime(w.starts_at)} → {formatDateTime(w.ends_at)}
                     </div>
                   </CardContent>
                 </Card>

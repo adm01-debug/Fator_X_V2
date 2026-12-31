@@ -33,6 +33,7 @@ import {
 } from '@/services/agentEvolutionService';
 import { installSkill } from '@/services/skillsRegistryService';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -369,17 +370,21 @@ export default function AgentInstalledSkillsPage() {
                   <Button variant="outline" size="sm" onClick={() => openConfig(row)}>
                     <Settings2 className="size-4 mr-2" /> Config
                   </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => {
-                      if (window.confirm(`Remover skill "${row.skill?.name}"?`)) {
-                        uninstall.mutate(row.id);
-                      }
-                    }}
-                  >
-                    <Trash2 className="size-4 text-destructive" />
-                  </Button>
+                  <ConfirmDialog
+                    trigger={
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Remover a skill ${row.skill?.name ?? ''}`.trim()}
+                      >
+                        <Trash2 className="size-4 text-destructive" />
+                      </Button>
+                    }
+                    title={`Remover a skill "${row.skill?.name ?? 'sem nome'}"?`}
+                    description="O agente deixa de usar esta skill. Ela continua disponível na biblioteca."
+                    confirmLabel="Remover"
+                    onConfirm={() => uninstall.mutate(row.id)}
+                  />
                 </div>
               </div>
             ))}

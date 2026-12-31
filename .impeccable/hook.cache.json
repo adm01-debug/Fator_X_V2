@@ -2,7 +2,7 @@
   "version": 1,
   "sessions": {
     "9fd1ad69-251b-476c-9fe0-cf84790ba892": {
-      "updatedAt": 1798527476839,
+      "updatedAt": 1798209520705,
       "files": {
         "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\embed-reproc\\src\\pages\\PromptEditorPage.tsx": {
           "editCount": 1,
@@ -140,103 +140,13 @@
           "findings": []
         },
         "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-orfao\\src\\test\\automacao-uma-porta-de-entrada.test.tsx": {
-          "editCount": 2,
+          "editCount": 1,
           "findings": [],
           "cleanAcked": true
         },
         "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-orfao\\supabase\\functions\\agent-invoke\\index.ts": {
           "editCount": 3,
           "findings": []
-        },
-        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-orfao\\src\\pages\\IRPlaybooksPage.tsx": {
-          "editCount": 2,
-          "findings": [],
-          "cleanAcked": true
-        },
-        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-orfao\\src\\components\\agent-builder\\modules\\EvalsModule.tsx": {
-          "editCount": 1,
-          "findings": [],
-          "cleanAcked": true
-        },
-        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-orfao\\src\\pages\\AgentEvalsPage.tsx": {
-          "editCount": 1,
-          "findings": [],
-          "cleanAcked": true
-        },
-        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-orfao\\src\\components\\agent-builder\\modules\\ObservabilityModule.tsx": {
-          "editCount": 1,
-          "findings": [],
-          "cleanAcked": true
-        },
-        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-orfao\\src\\components\\agent-builder\\modules\\SkillsModule.tsx": {
-          "editCount": 1,
-          "findings": [],
-          "cleanAcked": true
-        },
-        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-orfao\\src\\components\\skills\\SkillLibraryInstallPanel.tsx": {
-          "editCount": 1,
-          "findings": [],
-          "cleanAcked": true
-        },
-        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-orfao\\src\\components\\crm\\CadenceStepsEditor.tsx": {
-          "editCount": 1,
-          "findings": [],
-          "cleanAcked": true
-        },
-        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-orfao\\src\\components\\agents\\TemplateLinkedSkillsPanel.tsx": {
-          "editCount": 1,
-          "findings": [],
-          "cleanAcked": true
-        },
-        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-orfao\\src\\pages\\PostmortemEditorPage.tsx": {
-          "editCount": 1,
-          "findings": [],
-          "cleanAcked": true
-        },
-        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-orfao\\src\\components\\replay\\ForkHistoryPanel.tsx": {
-          "editCount": 1,
-          "findings": [],
-          "cleanAcked": true
-        },
-        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-orfao\\src\\components\\super-cerebro\\notebook\\PodcastPanel.tsx": {
-          "editCount": 1,
-          "findings": [],
-          "cleanAcked": true
-        },
-        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-orfao\\src\\components\\super-cerebro\\notebook\\PropertiesPanel.tsx": {
-          "editCount": 1,
-          "findings": [],
-          "cleanAcked": true
-        },
-        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-orfao\\src\\components\\oracle\\OracleHistory.tsx": {
-          "editCount": 1,
-          "findings": [],
-          "cleanAcked": true
-        },
-        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-orfao\\src\\components\\oracle\\ResearchHistoryPanel.tsx": {
-          "editCount": 1,
-          "findings": [],
-          "cleanAcked": true
-        },
-        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-orfao\\src\\pages\\BrowserAgentPage.tsx": {
-          "editCount": 1,
-          "findings": [],
-          "cleanAcked": true
-        },
-        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-orfao\\src\\pages\\VoiceAgentsPage.tsx": {
-          "editCount": 1,
-          "findings": [],
-          "cleanAcked": true
-        },
-        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-orfao\\src\\components\\skills\\HarvestCheckpointsCard.tsx": {
-          "editCount": 2,
-          "findings": [],
-          "cleanAcked": true
-        },
-        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\design-659-fix\\src\\components\\security\\RateLimitingPanel.tsx": {
-          "editCount": 1,
-          "findings": [],
-          "cleanAcked": true
         }
       }
     }

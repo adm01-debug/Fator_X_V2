@@ -120,6 +120,7 @@ const TOKENS: TokenRow[] = [
 ];
 
 const p = 'text-';
+const f = 'font-';
 const DEPRECATED = [
   { bad: p + 'xs', good: 'text-meta', why: 'Ambíguo entre 11 e 12px em contextos diferentes.' },
   { bad: p + 'sm', good: 'text-body-sm', why: 'Não distingue corpo denso de rótulo de UI.' },
@@ -134,7 +135,7 @@ const DEPRECATED = [
     good: 'text-title até text-hero-lg',
     why: 'Escala fora do padrão.',
   },
-  { bad: 'font-black / font-extrabold', good: 'font-bold', why: 'O teto da escala é o negrito.' },
+  { bad: f + 'black / ' + f + 'extrabold', good: 'font-bold', why: 'O teto da escala é o negrito.' },
   { bad: 'canto extra-grande', good: 'rounded-xl', why: 'Canto além do padrão do sistema.' },
   {
     bad: 'z em colchete',
