@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4fe7f4b844a04823702e535844b047bce906dbbc",
+  "commit": "35a54c1f0b496f434370b906d3e4e8b009f21136",
   "branch": "main",
-  "data_commit": "2026-12-31T09:41:42-03:00",
+  "data_commit": "2026-12-31T10:09:31-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "35a54c1",
+    "data": "2026-12-31",
+    "assunto": "docs(auditoria): limpeza de branches de 31/12/2026, com a prova de cada uma (#765)"
+   },
    {
     "sha": "4fe7f4b",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "8568078",
     "data": "2026-12-28",
     "assunto": "chore: atualiza o grafo do Graphify [auto] (#697)"
-   },
-   {
-    "sha": "a52256e",
-    "data": "2026-12-27",
-    "assunto": "fix(db): rotinas internas e limite de login (#687)"
    }
   ],
-  "arquivos_mudados_7d": 676,
+  "arquivos_mudados_7d": 677,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 230
+    "commits": 231
    },
    {
     "autor": "dependabot[bot]",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2631,
+  "arquivos_total": 2632,
   "arquivos_codigo": 1857,
   "linhas_codigo": 395253,
   "rotas": 153,
@@ -331,7 +331,7 @@
   "testes": 531,
   "workflows": 16,
   "scripts": 70,
-  "docs_md": 203
+  "docs_md": 204
  },
  "por_pasta": {
   "e2e/agent-builder.spec.ts": {

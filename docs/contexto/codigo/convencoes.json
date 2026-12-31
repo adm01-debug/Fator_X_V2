@@ -33,7 +33,7 @@
    "scripts/maintenance (4)"
   ],
   "docs": [
-   "docs (47)",
+   "docs (48)",
    "(raiz) (24)",
    ".github (2)"
   ]
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "docs(auditoria): limpeza de branches de 31/12/2026, com a prova de cada uma (#765)",
    "fix(contexto): seção de permissões do banco deixa de sair vazia por tempo esgotado (#764)",
    "fix(creditos): renovacao da carteira de IA nao derruba saldo acima do teto (E448) (#721)",
    "chore(deps)(deps): bump @sentry/react (#694)",
-   "fix(ci): prova de CORS volta ao CI e os casos de payload deixam de passar com 401 (#725)",
-   "chore(deps-dev)(deps-dev): bump minimatch from 11.0.12 to 11.0.31 (#724)"
+   "fix(ci): prova de CORS volta ao CI e os casos de payload deixam de passar com 401 (#725)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

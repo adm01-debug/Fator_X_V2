@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "4fe7f4b844a04823702e535844b047bce906dbbc",
+  "sha": "35a54c1f0b496f434370b906d3e4e8b009f21136",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-31 12:53 UTC",
-  "files_total": 2640,
+  "generated_at": "2026-12-31 13:15 UTC",
+  "files_total": 2641,
   "code_files": 2324,
   "code_lines": 451313
  },
@@ -232311,10 +232311,19 @@
   }
  },
  "git": {
-  "sha": "4fe7f4b844a04823702e535844b047bce906dbbc",
+  "sha": "35a54c1f0b496f434370b906d3e4e8b009f21136",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "35a54c1",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "docs(auditoria): limpeza de branches de 31/12/2026, com a prova de cada uma (#765)",
+    "files": [
+     "docs/auditoria-branches-261231.md"
+    ]
+   },
    {
     "sha": "4fe7f4b",
     "date": "2026-12-31",
@@ -232965,16 +232974,6 @@
     "files": [
      "graphify-out/GRAPH_REPORT.md",
      "graphify-out/manifest.json"
-    ]
-   },
-   {
-    "sha": "49e20f5",
-    "date": "2026-12-26",
-    "author": "adm01-debug",
-    "subject": "ci: automação local e revisão de dependências só quando a mudança as alcança (#671)",
-    "files": [
-     ".github/workflows/automation-local.yml",
-     ".github/workflows/dependency-review.yml"
     ]
    }
   ],

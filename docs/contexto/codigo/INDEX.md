@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `4fe7f4b844a04823702e535844b047bce906dbbc` (2026-12-31T09:41:42-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `35a54c1f0b496f434370b906d3e4e8b009f21136` (2026-12-31T10:09:31-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1753), SQL (468), Markdown (203), JavaScript (100), JSON (36), YAML (22), Shell (11), Python (5)
+- linguagens: TypeScript (1753), SQL (468), Markdown (204), JavaScript (100), JSON (36), YAML (22), Shell (11), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2631 |
+| arquivos_total | 2632 |
 | arquivos_codigo | 1857 |
 | linhas_codigo | 395253 |
 | rotas | 153 |
@@ -51,7 +51,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | testes | 531 |
 | workflows | 16 |
 | scripts | 70 |
-| docs_md | 203 |
+| docs_md | 204 |
 
 ## Onde ficam as coisas
 - telas: src/pages (141)
@@ -62,7 +62,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (28), scripts/inventario (4), scripts/maintenance (4)
-- docs: docs (47), (raiz) (24), .github (2)
+- docs: docs (48), (raiz) (24), .github (2)
 - nomenclatura: {"componentes":"PascalCase (93%)","hooks":"use + PascalCase","servicos":"camelCase (96%)","edge_functions":"kebab-case (100%)","tabelas":"snake_case (88%)"}
 - instruções para agentes no repo: AGENTS.md, CLAUDE.md
 
@@ -450,7 +450,10 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- não gerado neste run. uvx --from "graphifyy[sql]" graphify update .  (ou: bun run graph:update); saída em graphify-out/ — graph.json e graph.html NÃO são versionados (dezenas de MB); use `graphify query/path/explain` localmente
+- 20948 nós · 51168 arestas · 1647 comunidades · grafo do commit `35a54c1f`
+- comunidades maiores: card.tsx (306), Tabelas (249), select.tsx (237), lucide-react (234), mod.ts (229), vitest (219), sonner (212), ref_node_fs (205), authenticateRequest (204), VendorsPage.tsx (193), ref_node_url (162), App.tsx (160)
+- símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), useWorkspaceId() (src/hooks/use-data.ts), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCerebroStore (src/stores/cerebroStore.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
+- consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/deployment-manifest.json (68)
@@ -601,12 +604,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/SUBSTITUICAO-BITRIX24.md` — Substituição do Bitrix24 — mapa exaustivo e estado medido (54 linhas)
 - `docs/TROUBLESHOOTING.md` — Solução de problemas (19 linhas)
 - `docs/TYPOGRAPHY-MIGRATION-REPORT.md` — Relatório da Migração de Tipografia — Fator X (79 linhas)
+- `docs/auditoria-branches-261231.md` — Auditoria de branches — 31/12/2026 (188 linhas)
 - `docs/auditoria-src-lib.md` — Auditoria de `src/lib` (consumo, testes e varredura de riscos) (152 linhas)
 - `docs/prod-readiness.md` (59 linhas)
 - subpastas de docs/: docs/auditoria-2026-12-14 (24), docs/qa (15), docs/pendencias (14), docs/auditoria-estado-2026-08 (11), docs/adr (10), docs/auditoria-front-2026-12 (10), docs/auditoria-funcionalidades-2026-11 (10), docs/agentes (7), docs/auditoria-design (4), docs/architecture (2), docs/contexto (2), docs/migration (2), docs/runbooks (2), docs/banco (1)
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-31 `35a54c1` docs(auditoria): limpeza de branches de 31/12/2026, com a prova de cada uma (#765)
 - 2026-12-31 `4fe7f4b` fix(contexto): seção de permissões do banco deixa de sair vazia por tempo esgotado (#764)
 - 2026-12-30 `1df43fb` fix(creditos): renovacao da carteira de IA nao derruba saldo acima do teto (E448) (#721)
 - 2026-12-30 `36fed1a` chore(deps)(deps): bump @sentry/react (#694)
@@ -621,7 +626,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-29 `aef0306` feat(ia): parametros de comportamento da IA com padrao reversivel (E766) (#711)
 - 2026-12-29 `97505e6` feat: carteira de tokens de IA, banco e porta, desligada [banco: espera liberação] (#685)
 - 2026-12-29 `615480e` chore(deps)(deps): bump react-router-dom (#692)
-- 2026-12-29 `5ae3240` chore(docs): lote de documentos e testes (#681, #683, #686) (#700)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
