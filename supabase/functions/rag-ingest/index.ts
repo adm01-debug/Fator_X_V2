@@ -227,10 +227,36 @@ serve(handlerComTelemetria('rag-ingest', async (req) => {
 
     // Sync fallback
     const chunks = chunkText(content, chunk_size, chunk_overlap);
-    await supabase
+    // E158: sem `embedding_status: 'pending'` os chunks nascem com o status
+    // default (e ficam fora do filtro do backfill), e sem disparar o backfill
+    // o documento era marcado 'indexed' sem nenhum vetor: nunca entrava na busca.
+    const { data: syncChunkRows, error: syncChunkErr } = await supabase
       .from('chunks')
-      .insert(chunks.map((c, i) => ({ document_id, content: c, chunk_index: i })));
+      .insert(
+        chunks.map((c, i) => ({
+          document_id,
+          content: c,
+          chunk_index: i,
+          embedding_status: 'pending',
+        })),
+      )
+      .select('id');
+    if (syncChunkErr) throw syncChunkErr;
     await supabase.from('documents').update({ status: 'indexed' }).eq('id', document_id);
+
+    // Dispara embeddings em background via rag-embed-backfill (best-effort),
+    // como doc-parse e doc-rechunk ja fazem. O que faltar o cron de 15 min cobre.
+    const embedKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+    if ((syncChunkRows?.length ?? 0) > 0 && embedKey) {
+      fetch(`${supabaseUrl}/functions/v1/rag-embed-backfill`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${embedKey}`,
+        },
+        body: JSON.stringify({ document_id }),
+      }).catch(() => {});
+    }
     return jsonResponse(req, { status: 'ok', chunks: chunks.length });
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.

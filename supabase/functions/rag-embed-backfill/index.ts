@@ -456,7 +456,13 @@ Deno.serve(
       // marcados quando o embedder degradou possam se recuperar quando o provedor
       // voltar. Quando o chamador escopa por document_id, processa só aquele doc.
       let chunkPending: Array<{ id: string; content: string }> = [];
-      if (scopeDocumentId || (isInternal && pending.length === 0)) {
+      // E158: o documento novo (doc-parse/doc-rechunk/rag-ingest) precisa entrar
+      // na memoria de busca MESMO quando ha memoria vencida na fila. Antes o
+      // escopo por document_id e o global dependiam de `pending.length === 0`;
+      // com memoria antiga esperando, os chunks do documento novo nunca eram
+      // vetorizados e a busca nao o encontrava. O global passa a varrer os
+      // chunks sempre (os ja embedded ficam de fora pelo filtro embedding IS NULL).
+      if (scopeDocumentId || isInternal) {
         let chunkQuery = admin
           .from('chunks')
           .select('id, content')
