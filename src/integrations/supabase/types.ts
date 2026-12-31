@@ -17219,6 +17219,18 @@ export type Database = {
         Args: { p_alert_id: string }
         Returns: undefined
       }
+      e130_apagar_mensagens_depois: {
+        Args: { p_desde: string; p_thread_id: string }
+        Returns: number
+      }
+      e130_limpar_conversa: {
+        Args: { p_thread_id: string }
+        Returns: number
+      }
+      e130_marcar_mensagem_falha: {
+        Args: { p_failed: boolean; p_message_id: string }
+        Returns: undefined
+      }
       acknowledge_vulnerability: {
         Args: { p_finding_id: string; p_notes: string }
         Returns: undefined

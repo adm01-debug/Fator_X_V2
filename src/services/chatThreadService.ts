@@ -208,13 +208,16 @@ export async function appendMessage(input: AppendMessageInput): Promise<string |
   }
 }
 
-/** Marca uma mensagem como falha (ou limpa a marcação, no retry). */
+/**
+ * Marca uma mensagem como falha (ou limpa a marcação, no retry).
+ * E130: chat_messages nao aceita UPDATE do usuario; a marcacao passa pela funcao de dono.
+ */
 export async function markMessageFailed(messageId: string, failed: boolean): Promise<void> {
   try {
-    const { error } = await supabaseExternal
-      .from('chat_messages')
-      .update({ failed })
-      .eq('id', messageId);
+    const { error } = await supabaseExternal.rpc('e130_marcar_mensagem_falha', {
+      p_message_id: messageId,
+      p_failed: failed,
+    } as never);
     if (error) throw error;
   } catch (err) {
     logger.warn('Falha ao atualizar status da mensagem', err);
@@ -224,27 +227,26 @@ export async function markMessageFailed(messageId: string, failed: boolean): Pro
 /**
  * Remove todas as mensagens posteriores a `messageId` (inclusive
  * respostas quebradas), preparando o terreno para um retry limpo.
+ * E130: o apagamento no banco e feito pela funcao de dono da conversa.
  */
 export async function deleteMessagesAfter(threadId: string, createdAtMs: number): Promise<void> {
   try {
-    const { error } = await supabaseExternal
-      .from('chat_messages')
-      .delete()
-      .eq('thread_id', threadId)
-      .gt('created_at', new Date(createdAtMs).toISOString());
+    const { error } = await supabaseExternal.rpc('e130_apagar_mensagens_depois', {
+      p_thread_id: threadId,
+      p_desde: new Date(createdAtMs).toISOString(),
+    } as never);
     if (error) throw error;
   } catch (err) {
     logger.warn('Falha ao limpar mensagens posteriores', err);
   }
 }
 
-/** Apaga o histórico de uma thread, mantendo a thread em si. */
+/** Apaga o histórico de uma thread, mantendo a thread em si. E130: funcao de dono da conversa. */
 export async function clearThread(threadId: string): Promise<void> {
   try {
-    const { error } = await supabaseExternal
-      .from('chat_messages')
-      .delete()
-      .eq('thread_id', threadId);
+    const { error } = await supabaseExternal.rpc('e130_limpar_conversa', {
+      p_thread_id: threadId,
+    } as never);
     if (error) throw error;
   } catch (err) {
     logger.warn('Falha ao limpar conversa', err);
