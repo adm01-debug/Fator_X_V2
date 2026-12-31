@@ -63,4 +63,17 @@ describe('webhook-receiver — lista branca de auth_type', () => {
       idxDedupe,
     );
   });
+
+  it('reconhece evento repetido pelo identificador de cada provedor', () => {
+    for (const cabecalho of [
+      'x-github-delivery',
+      'x-event-id',
+      'x-request-id',
+      'x-idempotency-key',
+      'idempotency-key',
+      'x-gitlab-event-uuid',
+    ]) {
+      expect(compacto).toContain(`headers['${cabecalho}'] ||`);
+    }
+  });
 });

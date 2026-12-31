@@ -195,6 +195,8 @@ serve(
         headers['x-event-id'] ||
         headers['x-request-id'] ||
         headers['x-idempotency-key'] ||
+        headers['idempotency-key'] ||
+        headers['x-gitlab-event-uuid'] ||
         (typeof body === 'object' && body !== null
           ? ((body as Record<string, unknown>).id as string | undefined)
           : undefined) ||

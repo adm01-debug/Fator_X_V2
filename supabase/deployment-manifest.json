@@ -445,8 +445,8 @@
     },
     {
       "path": "supabase/functions/llm-gateway/index.ts",
-      "bytes": 78950,
-      "sha256": "5cc65f9952a89beb897ba4567387bb301e187845cee0c06c22a174915dfa4c93"
+      "bytes": 79046,
+      "sha256": "617e64dcc1e922b43fb3f769f38bfa296f4b7b59c629b5a51639842595c24368"
     },
     {
       "path": "supabase/functions/llm-gateway/providers.ts",
@@ -730,8 +730,8 @@
     },
     {
       "path": "supabase/functions/webhook-receiver/index.ts",
-      "bytes": 8921,
-      "sha256": "3ba8ca3a3980d282e9997ac71a4b68be1118b2152b3d1072c0d7b525fb8a5caa"
+      "bytes": 9001,
+      "sha256": "5b955c3735e1de0557a8c2d915724c6604391f750d9245df797ef7a19c127058"
     },
     {
       "path": "supabase/functions/whatsapp-outbound/index.ts",
@@ -1869,7 +1869,7 @@
       "name": "llm-gateway",
       "entrypoint": "supabase/functions/llm-gateway/index.ts",
       "verify_jwt": true,
-      "source_sha256": "2bfe139b120d6a3ed295bf4b15e80992cff1ce5e2a39ee8b724735d20e012537",
+      "source_sha256": "5fccf37675130e14ae8763d430017193020f6c3aeeb0dbc81290133f64351611",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2997,7 +2997,7 @@
       "name": "webhook-receiver",
       "entrypoint": "supabase/functions/webhook-receiver/index.ts",
       "verify_jwt": false,
-      "source_sha256": "c38671e7849c494e923700dcce31696167d0526d12369fe133a3f66146f37e2e",
+      "source_sha256": "b952dfad2c9a176bfa15385bfa3b8c3c7b3ab2807a2855cfa0f58de6cedfa59c",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -3152,5 +3152,5 @@
       ]
     }
   ],
-  "manifest_sha256": "339409f4c3fa509b8bc158bbb8a78143f5ba83df7a2f415be8a31035ce9684aa"
+  "manifest_sha256": "2ab33bca5445389c59ccfc3cff122b8086976d39b401bb1ba7d8256cb8a608d1"
 }
