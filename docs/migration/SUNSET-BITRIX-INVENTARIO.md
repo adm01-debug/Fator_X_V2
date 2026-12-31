@@ -30,14 +30,14 @@ Migration do sunset: `supabase/migrations/20261222120000_sunset_bitrix_tabelas.s
 
 ## 2. O que continua vivo de proposito — e por que **nao** pode sair agora
 
-| Dependencia                                               | Onde                                                                         | Por que fica                                                                                                                                                                                                                     |
-| --------------------------------------------------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `crm-bitrix-sync` (importa contatos/empresas/deals)       | edge, `supabase/functions/crm-bitrix-sync`                                   | **E o canal de migracao dos dados historicos.** O botao "Migrar dados" do CRM nativo chama `crmService.ts:643,677`. Remover antes da migracao conferida = perda de dado. Le `BITRIX24_DOMAIN` (linha 138) e o token no cofre.    |
-| `crmNormalize.ts` (normalizador Bitrix -> modelo `crm_*`) | `supabase/functions/_shared`                                                 | Importado por `crm-bitrix-sync:34` (`upsertFromBitrix`). Sai junto com o sincronizador.                                                                                                                                          |
-| `Bitrix24Connect.tsx` (formulario de conexao)             | `src/components/integrations`, usado em `SettingsPage:495` e `ToolsPage:684` | E a porta que grava o token do portal no cofre, sem a qual o `crm-bitrix-sync` nao autentica.                                                                                                                                    |
-| Env `BITRIX24_DOMAIN`                                     | `.env.example`                                                               | Lido por `crm-bitrix-sync:138`. Sai quando o sincronizador sair.                                                                                                                                                                 |
-| Servidor MCP `bitrix24`                                   | `agent.json`, `bitrix24-mcp-server.adm01.workers.dev`                        | Expoe deals/contatos/empresas/tarefas ao agente comercial. O `datahub-mcp-server` (MCP nativo) lista `companies`/`contacts` mas **nao tem ferramenta de CRM** (deals, pipeline, tarefas) — trocar hoje tiraria funcao do agente. |
-| Rotulo `"bitrix24"` nos templates do catalogo de agentes  | `20261201000000_catalogo_de_agentes_por_squad.sql`                           | Ver secao 4.                                                                                                                                                                                                                     |
+| Dependencia                                               | Onde                                                                         | Por que fica                                                                                                                                                                                                                                                                                                                                    |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `crm-bitrix-sync` (importa contatos/empresas/deals)       | edge, `supabase/functions/crm-bitrix-sync`                                   | **E o canal de migracao dos dados historicos.** O botao "Migrar dados" do CRM nativo chama `crmService.ts:643,677`. Remover antes da migracao conferida = perda de dado. Le `BITRIX24_DOMAIN` (linha 138) e o token no cofre.                                                                                                                   |
+| `crmNormalize.ts` (normalizador Bitrix -> modelo `crm_*`) | `supabase/functions/_shared`                                                 | Importado por `crm-bitrix-sync:34` (`upsertFromBitrix`). Sai junto com o sincronizador.                                                                                                                                                                                                                                                         |
+| `Bitrix24Connect.tsx` (formulario de conexao)             | `src/components/integrations`, usado em `SettingsPage:495` e `ToolsPage:684` | E a porta que grava o token do portal no cofre, sem a qual o `crm-bitrix-sync` nao autentica.                                                                                                                                                                                                                                                   |
+| Env `BITRIX24_DOMAIN`                                     | `.env.example`                                                               | Lido por `crm-bitrix-sync:138`. Sai quando o sincronizador sair.                                                                                                                                                                                                                                                                                |
+| Servidor MCP `bitrix24`                                   | `agent.json`, `bitrix24-mcp-server.adm01.workers.dev`                        | Expoe deals/contatos/empresas/tarefas ao agente comercial. **Substituto pronto na #705**: o `datahub-mcp-server` ganhou `crm_list_deals`, `crm_search`, `crm_pipeline_summary`, `crm_create_deal`, `crm_create_task` e `crm_list_tasks`, e o `agent.json` ja aponta para ele. Falta o aval da migration `crm_tarefas` para aplicar em producao. |
+| Rotulo `"bitrix24"` nos templates do catalogo de agentes  | `20261201000000_catalogo_de_agentes_por_squad.sql`                           | Ver secao 4.                                                                                                                                                                                                                                                                                                                                    |
 
 **Ordem para matar o que sobrou:** migrar dados com `crm-bitrix-sync` -> conferir contagem e
 amostra contra o Bitrix -> so entao remover `crm-bitrix-sync`, `crmNormalize.ts`,
@@ -68,3 +68,21 @@ Fica a divida maior, medida em 2026-12-24: das 10 ferramentas citadas no catalog
 `crm_action` tem no no `agent-workflow-runner`**; `catalogo_produtos`, `calculadora_precos`,
 `gerador_pdf`, `email_send`, `nps_survey`, `n8n`, `rastreio_transportadora`, `open_finance` e
 `boleto` nao tem executor. Ver `docs/qa/12-HEADS-ARQUIVADOS-AUDITORIA.md`.
+
+## Nota de 2026-12-29 - o que travava o sunset
+
+O bloqueio real era so a falta de ferramenta de CRM no MCP nativo, e essa parte esta feita (#705).
+Duas coisas que pareciam bloqueio e nao eram:
+
+- **`agent.json` e arquivo morto.** Nada no codigo o le: a unica ocorrencia e o `a2a-server`, que
+  serve `/.well-known/agent.json` **gerado do banco** por `getAgentCard`. Trocar o `url` dele e
+  declarativo, para consumo externo - nao muda o comportamento do nosso agente.
+  O `docs/auditoria-estado-2026-08/09-integracoes.md` ja registrava isso.
+- **`crm-bitrix-sync` nao pode ser removido agora.** Ele e o canal da migracao historica: e
+  chamado por `src/services/crmService.ts:643` e `:684`, com botao em
+  `src/components/integrations/MigracaoCrmLegado.tsx`. Apagar antes de migrar e conferir perde
+  dado. As branches que o removiam (#621, #630) estavam certas na intencao e erradas na ordem.
+
+Ordem que vale: aplicar a migration `crm_tarefas` -> migrar os dados pela tela existente ->
+conferir -> so entao remover `crm-bitrix-sync`, `_shared/crmNormalize.ts`, `Bitrix24Connect.tsx`
+e `BITRIX24_DOMAIN`.
