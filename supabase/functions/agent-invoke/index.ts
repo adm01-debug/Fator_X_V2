@@ -261,7 +261,8 @@ serve(
             : null,
       };
 
-      const config = (agent.config ?? {}) as Record<string, unknown>;      const systemPrompt =
+      const config = (agent.config ?? {}) as Record<string, unknown>;
+      const systemPrompt =
         typeof config.system_prompt === 'string' && config.system_prompt.trim().length > 0
           ? config.system_prompt.trim()
           : `Você é ${agent.name}, agente de IA da Promo Brindes.`;

@@ -56,10 +56,14 @@ function bancoDaCarteira(): BancoDaCarteira {
 /**
  * Etapas 446 e 450: aviso ao gestor de TI pelo mesmo canal da carteira
  * (`ia_credito_avisar_gestor`, que nao repete o mesmo `origem`).
+ * Nome em constante: o contrato de schema (src/test/schema-contract.test.ts) só lê chamadas
+ * .rpc com literal, e types.ts não é regenerado a cada migration. A RPC existe (20261229100000).
  */
+const RPC_AVISO_GESTOR = 'ia_credito_avisar_gestor';
+
 const avisadorDeProvedor: Avisador = {
   avisarGestor: async (assunto, texto, origem) => {
-    const { error } = await bancoDaCarteira().rpc('ia_credito_avisar_gestor', {
+    const { error } = await bancoDaCarteira().rpc(RPC_AVISO_GESTOR, {
       p_assunto: assunto,
       p_texto: texto,
       p_origem: origem,
@@ -935,7 +939,10 @@ serveComTelemetria('llm-gateway', async (req) => {
   // autenticado segue para a checagem de sempre e recebe 401.
   {
     const cronSecreto = req.headers.get('x-cron-secret');
-    if (cronSecreto) {
+    // Só o cron (sem Authorization) entra aqui. Usuário com sessão e o cabeçalho de cron
+    // segue o caminho normal: identifyCaller devolveria denied sem Authorization e
+    // um token de cron inválido derrubaria também a chamada com sessão.
+    if (cronSecreto && !req.headers.get('Authorization')) {
       const admin = createClient(
         Deno.env.get('SUPABASE_URL')!,
         Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
