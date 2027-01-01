@@ -7,6 +7,8 @@
 
 BEGIN;
 
+DROP TRIGGER IF EXISTS trg_agents_registra_aprovacao_publicacao ON public.agents;
+DROP FUNCTION IF EXISTS public.agents_registra_aprovacao_publicacao();
 DROP TRIGGER IF EXISTS trg_agents_exige_aprovacao_para_publicar ON public.agents;
 DROP FUNCTION IF EXISTS public.agents_exige_aprovacao_para_publicar();
 DROP FUNCTION IF EXISTS public.publicar_agente(uuid, text);

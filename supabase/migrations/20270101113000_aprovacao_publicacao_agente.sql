@@ -38,7 +38,7 @@ CREATE TABLE IF NOT EXISTS public.agent_publish_approvals (
 
 CREATE INDEX IF NOT EXISTS idx_agent_publish_approvals_agent_id ON public.agent_publish_approvals(agent_id);
 CREATE INDEX IF NOT EXISTS idx_agent_publish_approvals_approved_by ON public.agent_publish_approvals(approved_by);
-CREATE UNIQUE INDEX IF NOT EXISTS uq_agent_publish_approvals_agent_status ON public.agent_publish_approvals(agent_id, status);
+CREATE INDEX IF NOT EXISTS idx_agent_publish_approvals_agent_data ON public.agent_publish_approvals(agent_id, approved_at DESC);
 
 ALTER TABLE public.agent_publish_approvals ENABLE ROW LEVEL SECURITY;
 
@@ -104,13 +104,6 @@ BEGIN
   END IF;
 
   IF public.is_platform_admin(v_actor) THEN
-    INSERT INTO public.agent_publish_approvals(agent_id, workspace_id, approved_by, status)
-    VALUES (NEW.id, NEW.workspace_id, v_actor, NEW.status)
-    ON CONFLICT (agent_id, status) DO UPDATE
-      SET approved_by = EXCLUDED.approved_by,
-          approved_at = EXCLUDED.approved_at,
-          revoked_by = NULL,
-          revoked_at = NULL;
     RETURN NEW;
   END IF;
 
@@ -138,6 +131,46 @@ DROP TRIGGER IF EXISTS trg_agents_exige_aprovacao_para_publicar ON public.agents
 CREATE TRIGGER trg_agents_exige_aprovacao_para_publicar
   BEFORE INSERT OR UPDATE OF status ON public.agents
   FOR EACH ROW EXECUTE FUNCTION public.agents_exige_aprovacao_para_publicar();
+
+-- Registro da aprovacao: gatilho AFTER (o agente ja existe, a FK agent_id fica valida).
+-- Uma linha por aprovacao: republicar acrescenta ao historico, nao sobrescreve quem
+-- aprovou antes nem quando. So platform admin, so status publicado e, em UPDATE,
+-- somente quando o status anterior nao era publicado.
+CREATE OR REPLACE FUNCTION public.agents_registra_aprovacao_publicacao()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = 'pg_catalog', 'public'
+AS $$
+DECLARE
+  v_actor uuid := auth.uid();
+BEGIN
+  IF v_actor IS NULL THEN
+    RETURN NULL;
+  END IF;
+  IF NOT public.is_platform_admin(v_actor) THEN
+    RETURN NULL;
+  END IF;
+  IF NOT public.agent_status_publicado(NEW.status) THEN
+    RETURN NULL;
+  END IF;
+  IF TG_OP = 'UPDATE' AND public.agent_status_publicado(OLD.status) THEN
+    RETURN NULL;
+  END IF;
+
+  INSERT INTO public.agent_publish_approvals(agent_id, workspace_id, approved_by, status)
+  VALUES (NEW.id, NEW.workspace_id, v_actor, NEW.status);
+
+  RETURN NULL;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.agents_registra_aprovacao_publicacao() FROM PUBLIC, anon, authenticated;
+
+DROP TRIGGER IF EXISTS trg_agents_registra_aprovacao_publicacao ON public.agents;
+CREATE TRIGGER trg_agents_registra_aprovacao_publicacao
+  AFTER INSERT OR UPDATE OF status ON public.agents
+  FOR EACH ROW EXECUTE FUNCTION public.agents_registra_aprovacao_publicacao();
 
 -- Publicar a partir da tela: devolve o motivo da recusa em vez de zero linhas (sem corpo,
 -- o chamador nao tem como distinguir "gravou" de "recusou"). A linha continua sendo
