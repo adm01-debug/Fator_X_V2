@@ -357,16 +357,15 @@ export const useAgentBuilderStore = create<AgentBuilderStore>()((set, get) => ({
       }
     }
     const now = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-    set({
+    const estadoFinal = {
       isSaving: false,
-      // E131: se o banco recusou a publicacao, a tela continua com alteracao pendente;
-      // nos demais casos o estado de sujeira segue o resultado do salvamento.
-      isDirty: recusaDePublicacao ? true : !error,
+      isDirty: recusaDePublicacao ? true : Boolean(error),
       lastSaved: error ? undefined : now,
       saveBlocked: recusaDePublicacao ? PUBLISH_NOT_APPLIED_MESSAGE : undefined,
-      // Avisa o layout (que tem o React Query) que as chaves ficaram velhas.
       ...(error ? {} : { savedSignal: get().savedSignal + 1 }),
-    });
+    } as Partial<AgentBuilderStore>;
+    // E131: zustand v5 so publica o novo estado quando o objeto e novo a cada chamada.
+    set(Object.assign({}, estadoFinal));
 
     if (!error) {
       const savedAgent = get().agent;

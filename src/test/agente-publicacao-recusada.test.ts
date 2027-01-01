@@ -17,6 +17,7 @@ let inserirRecusado = false;
 let tabela = '';
 let campoPedido = '*';
 let erroDeOperacao: { message: string } | null = null;
+let erroUpdate: { message: string } | null = null;
 
 function cadeia(t: string) {
   const api: Record<string, unknown> = {};
@@ -31,6 +32,7 @@ function cadeia(t: string) {
   api.update = (row: Record<string, unknown>) => {
     if (t === 'agents') {
       update(row);
+      if (linhaAtual && 'status' in row) erroUpdate = null;
       if (linhaAtual && 'status' in row) {
         if (isPublished(row.status) && recusarStatus && !isPublished(linhaAtual.status)) {
           // o gatilho devolve NULL: nada gravado
@@ -65,6 +67,7 @@ function cadeia(t: string) {
     let result: unknown = { data: null, error: null };
     if (t === 'agents') {
       if (inserirRecusado && insert.length > 0) result = { data: null, error: { message: 'new row violates row-level security policy for table "agents"' } };
+      else if (update.length > 0) result = { data: null, error: erroUpdate };
       else result = { data: null, error: erroDeOperacao };
     }
     return Promise.resolve(result).then(a, b);
@@ -114,6 +117,7 @@ beforeEach(() => {
   recusarStatus = false;
   inserirRecusado = false;
   erroDeOperacao = null;
+  erroUpdate = null;
   getWorkspaceId.mockReset();
   getWorkspaceId.mockResolvedValue('ws-chamador');
 });
