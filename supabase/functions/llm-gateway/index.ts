@@ -38,7 +38,7 @@ import {
   type Avisador,
   type ErroDeProvedor,
 } from './falhasDeProvedor.ts';
-import { CHAVES_DA_PORTA, testarChavesDeProvedor } from './chavesDeProvedor.ts';
+import { testarChavesDeProvedor } from './chavesDeProvedor.ts';
 import { identifyCaller } from '../_shared/callerIdentity.ts';
 
 let clienteDaCarteira: BancoDaCarteira | null = null;
