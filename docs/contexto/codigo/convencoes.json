@@ -21,7 +21,7 @@
    "src/stores (12)"
   ],
   "testes": [
-   "co-localizado (*.test) (463)",
+   "co-localizado (*.test) (466)",
    "outro (46)",
    "e2e/ (13)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(db): lote de 57 correções de banco paradas na PR #755 (#779)",
    "feat(seguranca): barra senha, chave e segredo antes de chamar a IA (E101) (#782)",
    "fix(seguranca): expurgo de login deixa de apagar tentativa de acesso (E734) (#729)",
    "chore: atualiza o grafo do Graphify [auto] (#754)",
-   "fix(db): avisos em tempo real voltam a chegar na tela (#783)",
-   "fix(ia): custo dos modelos segue o preço oficial, inclusive na calculadora (#778)"
+   "fix(db): avisos em tempo real voltam a chegar na tela (#783)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

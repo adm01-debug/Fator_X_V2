@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2fd0f1b3c8` · branch `main` · 2027-01-01 13:08 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5ed34152b4` · branch `main` · 2027-01-01 13:29 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -311,7 +311,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `freeze_windows` | Admins manage freeze windows | ALL | public | permissive | `public.is_workspace_admin(auth.uid(), workspace_id)` | `public.is_workspace_admin(auth.uid(), workspace_id)` |
 | `ir_playbooks` | ir_playbooks_select | SELECT | public | permissive | `workspace_id IN (SELECT public.get_user_workspace_ids(auth.uid()))` |  |
 | `ir_playbooks` | ir_playbooks_admin_write | ALL | public | permissive | `public.is_workspace_admin(auth.uid(), workspace_id)` | `public.is_workspace_admin(auth.uid(), workspace_id)` |
-| … +386 linhas — lista completa em `context.json` | | | | | | |
+| … +409 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -391,6 +391,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `workspace_members` | `role` | default 'editor' |
 | `workspace_members` | `invited_at` | default NOW() |
 | `workspace_members` | `(tabela)` | UNIQUE(workspace_id, user_id) |
+| `workspace_members` | `(tabela)` | constraint workspace_members_role_check CHECK ((role = ANY (ARRAY['admin'::text, 'editor'::text, 'viewer'::text, 'operator'::text]))) NOT VALID |
 | `knowledge_bases` | `id` | PK; default gen_random_uuid() |
 | `knowledge_bases` | `workspace_id` | FK → workspaces.id ON DELETE CASCADE |
 | `knowledge_bases` | `name` | obrigatório |
@@ -425,7 +426,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `evaluation_runs` | `created_at` | default NOW() |
 | `evaluation_runs` | `judge_model` | default 'claude-haiku-4-5-20251001' |
 | `evaluation_runs` | `judge_scores` | default '{}'::jsonb |
-| `evaluation_runs` | `(tabela)` | constraint chk_evaluation_runs_status CHECK (status IS NULL OR status IN ('queued', 'running', 'completed', 'failed')) NOT VALID |
+| `evaluation_runs` | `(tabela)` | constraint chk_evaluation_runs_status CHECK (((status IS NULL) OR (status = ANY (ARRAY['queued'::text, 'running'::text, 'completed'::text, 'failed'::text])))) NOT VALID |
 | `workspace_secrets` | `id` | PK; default gen_random_uuid() |
 | `workspace_secrets` | `workspace_id` | FK → workspaces.id ON DELETE CASCADE |
 | `workspace_secrets` | `key_name` | obrigatório |
@@ -603,6 +604,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `workflow_runs` | `input` | default '{}' |
 | `workflow_runs` | `total_cost_usd` | default 0 |
 | `workflow_runs` | `total_tokens` | default 0 |
+| `workflow_runs` | `(tabela)` | constraint workflow_runs_status_check CHECK ((status = ANY (ARRAY['running'::text, 'completed'::text, 'failed'::text, 'cancelled'::text, 'timeout'::text]))) NOT VALID |
 | `workflow_step_runs` | `id` | PK; default gen_random_uuid() |
 | `workflow_step_runs` | `workflow_run_id` | FK → workflow_runs.id ON DELETE CASCADE |
 | `workflow_step_runs` | `workflow_step_id` | FK → workflow_steps.id ON DELETE SET NULL |
@@ -615,9 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `workflow_step_runs` | `latency_ms` | default 0 |
 | `deploy_connections` | `id` | PK; default gen_random_uuid() |
 | `deploy_connections` | `agent_id` | obrigatório; FK → agents.id ON DELETE CASCADE |
-| `deploy_connections` | `workspace_id` | FK → workspaces.id ON DELETE CASCADE |
-| `deploy_connections` | `channel` | obrigatório |
-| … +2219 linhas — lista completa em `context.json` | | |
+| … +2222 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -676,7 +676,6 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_asset_audit | AFTER INSERT | `asset_audits` | `handle_asset_audit` |  |
 | trg_assets_updated_at | BEFORE UPDATE | `assets` | `update_updated_at_column` |  |
 | trg_touch_user_filter_preferences | BEFORE UPDATE | `user_filter_preferences` | `touch_user_filter_preferences` |  |
-| trg_audit_log_partition | BEFORE INSERT | `audit_log` | `trg_auto_partition` |  |
 | trg_agent_traces_partition | BEFORE INSERT | `agent_traces` | `trg_auto_partition` |  |
 | increment_agent_graphs_version | BEFORE UPDATE | `agent_graphs` | `increment_version_column` |  |
 | increment_knowledge_bases_version | BEFORE UPDATE | `knowledge_bases` | `increment_version_column` |  |
@@ -746,6 +745,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_chunks_fill_context_tiers | BEFORE INSERT OR UPDATE OF CONTENT | `chunks` | `chunks_fill_context_tiers` |  |
 | agent_sandbox_configs_workspace | BEFORE INSERT OR UPDATE | `agent_sandbox_configs` | `agent_sandbox_config_workspace` |  |
 | datahub_sync_state_touch | BEFORE UPDATE | `datahub_sync_state` | `tg_datahub_sync_state_touch` |  |
+| trg_audit_log_partition | BEFORE INSERT | `audit_log` | `trg_auto_partition` |  |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
@@ -756,7 +756,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `get_change_summary` | Acesso negado | `supabase/migrations/20260418143754_22af56b9-e9e9-44ee-89c3-792d14d4af75.sql` |
 | `get_ir_summary` | forbidden | `supabase/migrations/20260418144313_34245c62-9cfd-42b3-ad13-f8a1aa177335.sql` |
 | `get_asset_summary` | forbidden | `supabase/migrations/20260418151333_f71cf0bb-06c1-4f23-820c-398fdd4b6ffc.sql` |
-| `get_slo_summary` | authentication required | `supabase/migrations/20260423115924_e275fccc-e6d1-4eda-880a-630f67958f81.sql` |
 | `reset_embedding_dead_letter` | unauthorized | `supabase/migrations/20260721224950_8bf5f6f9-9202-46b4-a4ae-c37e89f80164.sql` |
 | `get_db_health_snapshot` | Admin only | `supabase/migrations/20260722125118_5ca7daa2-9a79-43cf-90e6-2fa8734fad1e.sql` |
 | `get_wal_generation_rate` | access denied | `supabase/migrations/20260726205416_3215b858-4366-4e15-9634-11031376ad5c.sql` |
@@ -770,9 +769,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `complete_game_day` | game day not found | `supabase/migrations/20261121120000_finish_partial_work_entidades.sql` |
 | `complete_game_day` | forbidden | `supabase/migrations/20261121120000_finish_partial_work_entidades.sql` |
 | `purchase_skill` | auth required | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
-| `promote_experiment_winner` | invalid winner | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
-| `promote_experiment_winner` | experiment not found | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
-| `promote_experiment_winner` | forbidden | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 | `disable_all_chaos` | forbidden: workspace admin required | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 | `get_synthetic_summary` | forbidden | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 | `acknowledge_cost_alert` | alert not found | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
@@ -818,8 +814,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `start_dr_drill` | drill not found | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 | `start_dr_drill` | forbidden: workspace admin required | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 | `start_dr_drill` | drill not in scheduled state (current: %) | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
-| `record_dr_step` | Invalid step name: "%". Allowed: % | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
-| `record_dr_step` | Invalid step status: "%" | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 | `make_audit_log_immutable` | audit_log is append-only: UPDATE and DELETE are prohibited | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 | `validate_audit_log_fields` | Invalid action: NULL byte detected | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 | `validate_audit_log_fields` | Invalid entity_type: NULL byte detected | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
@@ -840,8 +834,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `decide_skill_reclassification` | Revisao ja decidida (%). | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 | `decide_skill_reclassification` | Conflito: departamento atual (%) difere do analisado (%). | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 | `rotate_cron_token` | Token de cron desconhecido: % | `supabase/migrations/20261127000000_recuperar_objetos_internos.sql` |
-| `smoke_test_connections_saturation` | detector ausente | `supabase/migrations/20261127000000_recuperar_objetos_internos.sql` |
-| `smoke_test_wal_growth` | detector ausente | `supabase/migrations/20261127000000_recuperar_objetos_internos.sql` |
 | `get_db_health_timeseries` | permission denied | `supabase/migrations/20261127000000_recuperar_objetos_internos.sql` |
 | `enable_my_2fa` | not authenticated | `supabase/migrations/20261129000000_2fa_operante.sql` |
 | `enable_my_2fa` | secret obrigatório | `supabase/migrations/20261129000000_2fa_operante.sql` |
@@ -852,7 +844,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `verify_my_2fa` | not authenticated | `supabase/migrations/20261129000000_2fa_operante.sql` |
 | `get_workspace_members_full` | forbidden: workspace admin required | `supabase/migrations/20261129001000_consertar_membros_e_oncall.sql` |
 | `get_oncall_with_contacts` | forbidden: workspace admin required | `supabase/migrations/20261129001000_consertar_membros_e_oncall.sql` |
-| `check_budget` | forbidden | `supabase/migrations/20261129006000_check_budget_guarda_escopo.sql` |
 | `registrar_evento_seguranca` | registrar_evento_seguranca exige usuario autenticado | `supabase/migrations/20261129018000_registrar_evento_seguranca.sql` |
 | `registrar_evento_seguranca` | event_type obrigatorio | `supabase/migrations/20261129018000_registrar_evento_seguranca.sql` |
 | `registrar_evento_seguranca` | severidade invalida: % | `supabase/migrations/20261129018000_registrar_evento_seguranca.sql` |
@@ -907,28 +898,14 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `review_risk` | residual score must be between 1 and 25 | `supabase/migrations/20261204180000_auditoria_todas_as_funcoes_na_trilha_particionada.sql` |
 | `update_pentest_finding_status` | finding not found | `supabase/migrations/20261204180000_auditoria_todas_as_funcoes_na_trilha_particionada.sql` |
 | `update_pentest_finding_status` | forbidden: workspace admin required | `supabase/migrations/20261204180000_auditoria_todas_as_funcoes_na_trilha_particionada.sql` |
-| `rotate_workspace_secret` | valor vazio | `supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql` |
-| `rotate_workspace_secret` | segredo inexistente | `supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql` |
-| `rotate_workspace_secret` | sem permissao para girar este segredo | `supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql` |
 | `agent_sandbox_config_workspace` | agente inexistente: % | `supabase/migrations/20261208010000_sandbox_config_por_agente.sql` |
-| `set_role_permission` | not authenticated | `supabase/migrations/20261215010000_rbac_escrita_de_permissoes.sql` |
-| `set_role_permission` | only workspace administrators can change role permissions | `supabase/migrations/20261215010000_rbac_escrita_de_permissoes.sql` |
-| `set_role_permission` | role not found | `supabase/migrations/20261215010000_rbac_escrita_de_permissoes.sql` |
-| `set_role_permission` | permission not found | `supabase/migrations/20261215010000_rbac_escrita_de_permissoes.sql` |
 | `vault_create_credential` | vault_create_credential exige sessao autenticada | `supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql` |
 | `vault_create_credential` | credencial vazia | `supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql` |
 | `vault_update_credential` | referencia de credencial invalida | `supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql` |
 | `vault_update_credential` | sem permissao para alterar esta credencial | `supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql` |
-| `learn_agent_skill` | agent_id e skill_name sÃ£o obrigatÃ³rios | `supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql` |
-| `learn_agent_skill` | learn_agent_skill exige sessao autenticada | `supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql` |
-| `learn_agent_skill` | agente inexistente | `supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql` |
-| `learn_agent_skill` | agente fora do workspace do usuario | `supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql` |
-| `learn_agent_skill` | agente sem workspace e de outro usuario | `supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql` |
 | `create_api_key_bcrypt` | apenas admin do workspace pode emitir chave de API | `supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql` |
 | `admin_audit_rls_automation` | Acesso negado: requer administrador do workspace | `supabase/migrations/20261224090300_recupera_rpcs_diagnostico.sql` |
 | `admin_audit_security_definer` | Acesso negado: requer administrador do workspace | `supabase/migrations/20261224090300_recupera_rpcs_diagnostico.sql` |
-| `get_edge_slo_summary` | authentication required | `supabase/migrations/20261224090300_recupera_rpcs_diagnostico.sql` |
-| `get_tool_failure_summary` | authentication required | `supabase/migrations/20261224090300_recupera_rpcs_diagnostico.sql` |
 | `agent_knowledge_context` | agente fora do alcance do usuario | `supabase/migrations/20261226160500_base_de_conhecimento_do_agente.sql` |
 | `compute_experiment_stats` | experimento fora do alcance do usuario | `supabase/migrations/20261226160700_estatistica_de_experimento_para_membro.sql` |
 | `check_auth_security` | email is required | `supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql` |
@@ -936,6 +913,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `explain_query_plan` | forbidden: admin required | `supabase/migrations/20261227155955_plano_de_consulta_com_a_permissao_de_quem_pede.sql` |
 | `explain_query_plan` | only SELECT/WITH queries are allowed | `supabase/migrations/20261227155955_plano_de_consulta_com_a_permissao_de_quem_pede.sql` |
 | `explain_query_plan` | mutating keywords are not allowed | `supabase/migrations/20261227155955_plano_de_consulta_com_a_permissao_de_quem_pede.sql` |
+| `agents_exige_permissao_de_deploy` | sem permissao agents.deploy neste workspace | `supabase/migrations/20261228300400_deploy_exige_permissao.sql` |
 | `ia_creditos_definir_papel` | ia_creditos_definir_papel: exige administrador da plataforma | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
 | `ia_creditos_definir_papel` | ia_creditos_definir_papel: papel inválido | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
 | `ia_creditos_definir_papel` | ia_creditos_definir_papel: informe conceder ou revogar, e o motivo | `supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql` |
@@ -987,6 +965,28 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `ia_parametros_salvar` | ia_parametros_salvar: valor fora da forma da chave % | `supabase/migrations/20261229181100_parametros_do_plano_de_ia.sql` |
 | `ia_parametros_ligar` | ia_parametros_ligar: exige gestor de TI da carteira de IA | `supabase/migrations/20261229181100_parametros_do_plano_de_ia.sql` |
 | `ia_parametros_ligar` | ia_parametros_ligar: informe ligar/desligar e o motivo | `supabase/migrations/20261229181100_parametros_do_plano_de_ia.sql` |
+| `smoke_test_connections_saturation` | detector ausente | `supabase/rollbacks/20261229500100_lote_da_pr_755.volta.sql` |
+| `smoke_test_wal_growth` | detector ausente | `supabase/rollbacks/20261229500100_lote_da_pr_755.volta.sql` |
+| `promote_experiment_winner` | invalid winner | `supabase/rollbacks/20261229500100_lote_da_pr_755.volta.sql` |
+| `promote_experiment_winner` | experiment not found | `supabase/rollbacks/20261229500100_lote_da_pr_755.volta.sql` |
+| `promote_experiment_winner` | forbidden | `supabase/rollbacks/20261229500100_lote_da_pr_755.volta.sql` |
+| `rotate_workspace_secret` | valor vazio | `supabase/rollbacks/20261229500100_lote_da_pr_755.volta.sql` |
+| `rotate_workspace_secret` | segredo inexistente | `supabase/rollbacks/20261229500100_lote_da_pr_755.volta.sql` |
+| `rotate_workspace_secret` | sem permissao para girar este segredo | `supabase/rollbacks/20261229500100_lote_da_pr_755.volta.sql` |
+| `learn_agent_skill` | agent_id e skill_name sÃ£o obrigatÃ³rios | `supabase/rollbacks/20261229500100_lote_da_pr_755.volta.sql` |
+| `learn_agent_skill` | learn_agent_skill exige sessao autenticada | `supabase/rollbacks/20261229500100_lote_da_pr_755.volta.sql` |
+| `learn_agent_skill` | agente inexistente | `supabase/rollbacks/20261229500100_lote_da_pr_755.volta.sql` |
+| `learn_agent_skill` | agente fora do workspace do usuario | `supabase/rollbacks/20261229500100_lote_da_pr_755.volta.sql` |
+| `learn_agent_skill` | agente sem workspace e de outro usuario | `supabase/rollbacks/20261229500100_lote_da_pr_755.volta.sql` |
+| `record_dr_step` | Invalid step name: "%". Allowed: % | `supabase/rollbacks/20261229500100_lote_da_pr_755.volta.sql` |
+| `record_dr_step` | Invalid step status: "%" | `supabase/rollbacks/20261229500100_lote_da_pr_755.volta.sql` |
+| `check_budget` | forbidden | `supabase/rollbacks/20261229500100_lote_da_pr_755.volta.sql` |
+| `set_role_permission` | not authenticated | `supabase/rollbacks/20261229500100_lote_da_pr_755.volta.sql` |
+| `set_role_permission` | only workspace administrators can change role permissions | `supabase/rollbacks/20261229500100_lote_da_pr_755.volta.sql` |
+| `set_role_permission` | role not found | `supabase/rollbacks/20261229500100_lote_da_pr_755.volta.sql` |
+| `set_role_permission` | permission not found | `supabase/rollbacks/20261229500100_lote_da_pr_755.volta.sql` |
+| `get_tool_failure_summary` | authentication required | `supabase/rollbacks/20261229500100_lote_da_pr_755.volta.sql` |
+| `get_edge_slo_summary` | authentication required | `supabase/rollbacks/20261229500100_lote_da_pr_755.volta.sql` |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -1004,7 +1004,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `workflows` | `status` | `active`, `archived`, `draft` | `draft` |
 | `workflow_steps` | `step_order` | **livre (sem enum/CHECK)** | `0` |
 | `sessions` | `status` | `active`, `ended`, `error` | `active` |
-| `workflow_runs` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `workflow_runs` | `status` | `cancelled`, `completed`, `failed`, `running`, `timeout` | `pending` |
 | `workflow_runs` | `current_step` | **livre (sem enum/CHECK)** | `0` |
 | `workflow_step_runs` | `step_order` | **livre (sem enum/CHECK)** |  |
 | `workflow_step_runs` | `status` | `completed`, `failed`, `pending`, `running`, `skipped` | `pending` |
@@ -1077,6 +1077,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `ir_tabletop_exercises` | `status` | **livre (sem enum/CHECK)** |  |
 | `assets` | `status` | `active`, `maintenance`, `decommissioned`, `lost` | `active` |
 | `asset_audits` | `status_after` | `active`, `maintenance`, `decommissioned`, `lost` | `active` |
+| `audit_log` | `status` | **livre (sem enum/CHECK)** |  |
 | `audit_log_v2` | `status` | **livre (sem enum/CHECK)** | `success` |
 | `trace_events_v2` | `status` | **livre (sem enum/CHECK)** | `ok` |
 | `retention_job_runs` | `status` | `failed`, `running`, `success` | `running` |
@@ -2259,7 +2260,7 @@ _nenhum item encontrado_
 
 | View | SELECT |
 |---|---|
-| `audit_log_safe` | `SELECT id, workspace_id, user_id, event_type as action, resource_type as resource, resource_id, ip_address, created_at FROM public.audit_events WHERE workspace_id IS NULL OR workspace_id IN ( SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid() )` |
+| `audit_log_safe` | `SELECT ae.id, ae.workspace_id, ae.user_id, ae.event_type AS action, ae.resource_type AS resource, ae.resource_id, ae.ip_address, ae.created_at FROM public.audit_events ae WHERE ae.workspace_id IS NULL OR ae.workspace_id IN (SELECT wm.workspace_id FROM public.workspace_members wm WHERE wm.user_id = a …` |
 | `workspace_members_safe` | `SELECT wm.id, wm.workspace_id, wm.user_id, wm.role, wm.name, wm.invited_at, wm.accepted_at, wme.email FROM public.workspace_members wm LEFT JOIN public.workspace_member_emails wme ON wme.member_id = wm.id AND (wme.user_id = auth.uid() OR public.is_workspace_admin(auth.uid(), wm.workspace_id)) WHERE …` |
 | `skill_registry_safe` | `SELECT sr.id, sr.name, sr.slug, sr.description, sr.category, sr.author, sr.version, sr.tags, sr.install_count, sr.rating, sr.skill_config, sr.is_verified, sr.is_public, sr.created_by, sr.created_at, sr.updated_at, CASE WHEN sr.created_by = auth.uid() THEN sr.mcp_server_url ELSE NULL END AS mcp_serve …` |
 | `workspace_members_directory` | `SELECT wm.id, wm.workspace_id, wm.user_id, wm.role, wm.name, wme.email, wm.accepted_at FROM public.workspace_members wm LEFT JOIN public.workspace_member_emails wme ON wme.member_id = wm.id AND (wme.user_id = auth.uid() OR public.is_workspace_admin(auth.uid(), wm.workspace_id)) WHERE wm.workspace_id …` |
@@ -3645,7 +3646,7 @@ _nenhum item encontrado_
 | `DELETE FROM public.security_events WHERE created_at < now() - interval '180 days';` | `supabase/migrations/20261213100000_retencao_webhook_events.sql` |
 | `DELETE FROM public.webhook_delivery_logs WHERE created_at < now() - interval '30 days';` | `supabase/migrations/20261213100000_retencao_webhook_events.sql` |
 | `DELETE FROM public.webhook_events WHERE created_at < now() - interval '90 days';` | `supabase/migrations/20261213100000_retencao_webhook_events.sql` |
-| … +23 linhas — lista completa em `context.json` | |
+| … +51 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -4073,7 +4074,7 @@ _nenhum item encontrado_
 | Falha ao exportar a trilha: ${(e as Error).message} | `src/components/security/AuditLogSection.tsx` |
 | Digite um texto para testar | `src/components/security/GuardrailPolicies.tsx` |
 | Nome é obrigatório | `src/components/security/GuardrailPolicies.tsx` |
-| … +685 linhas — lista completa em `context.json` | |
+| … +686 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4115,7 +4116,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4660 testes em 483 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4674 testes em 486 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4269,6 +4270,7 @@ _nenhum item encontrado_
 | `e2e/auth.spec.ts` | 9 | Auth Page · has no critical/serious a11y violations on initial render · renders login form with all required elements · shows validation errors for empty fields … |
 | `e2e/security.spec.ts` | 9 | Cabeçalhos de segurança (em vigor, não declarados) · X-Frame-Options vem como cabeçalho HTTP · X-Content-Type-Options vem como cabeçalho HTTP · Permissions-Policy vem como cabeçalho HTTP … |
 | `src/test/ai-studio-tts-e-classificacao.test.tsx` | 9 | AI Studio — TTS · o Content-Type da edge chega ao client como binário, não como texto · AI Studio — TTS na tela · o Play usa uma origem de áudio que a CSP de produção libera … |
+| `src/test/banco-podcast-realtime-alertas-workflow-cadencia.test.ts` | 9 | L05-008: audio do podcast no storage · o bucket aceita audio/mpeg e ha leitura e exclusao para a pasta podcasts · L11-020: publicacao supabase_realtime · cobre toda tabela que a tela assina … |
 | `src/test/basesService.test.ts` | 9 | basesService · extrai frontmatter, tags e wikilinks · filtra por eq no frontmatter · filtra por contains no title (case-insensitive) … |
 | `src/test/credential-vault-formulario.test.ts` | 9 | formulário do Credential Vault · rascunho nasce com um campo por item do template, vazio · recusa gravar sem nome, sem serviço ou sem nenhum campo · aceita quando ao menos um segredo é preenchido e converte no payload … |
 | `src/test/datahub-write-lock.test.ts` | 9 | DataHub nao grava dado de outro sistema · trava cliente, fornecedor e transportadora no Singu · trava produto no Promo Gifts · nao trava as entidades locais do Fator X … |
@@ -4418,8 +4420,7 @@ _nenhum item encontrado_
 | `src/test/voice-ciclo-real.test.ts` | 6 | voiceAgentService - edges reais do estudo de voz · abre a sessao na edge voice-session · encerra a sessao pelo id · transcreve o audio na edge voice-transcribe … |
 | `src/test/webhook-secret-csprng.test.ts` | 6 | geração de segredo e path de webhook · usa crypto.getRandomValues, não Math.random · descarta o byte que enviesaria a distribuição (rejeição de módulo) · mantém o formato que o resto do sistema espera … |
 | `src/test/widget-builder-escape-embed.test.ts` | 6 | escapeJsString do Widget Builder · escapa aspas duplas que fechariam a string · escapa a barra invertida antes da aspa (ordem importa) · impede que o texto encerre o bloco script … |
-| `src/test/workflow-canvas-salvar-etapas.test.ts` | 6 | saveCanvas — etapas do workflow · insert que falha preserva as etapas antigas · sucesso troca as etapas, gravadas com workspace e usuário · canvas vazio apaga as etapas antigas … |
-| … +183 linhas — lista completa em `context.json` | | |
+| … +186 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4618,6 +4619,11 @@ _nenhum item encontrado_
 | `notify_slack_on_agent_run` | `supabase/migrations/20261128000000_slack_agent_notify_trigger.sql` |
 | `notify_slack_on_agent_run` | `supabase/migrations/20261223182000_dispatch_alerta_colunas_reais.sql` |
 | `notify_slack_on_agent_run` | `supabase/migrations/20261224120000_promo_eventos_outbox.sql` |
+| `notify` | `supabase/migrations/20261228200900_aviso_slack_le_o_cofre.sql` |
+| `notify_slack_on_agent_run` | `supabase/migrations/20261228200900_aviso_slack_le_o_cofre.sql` |
+| `notify_slack_on_agent_run` | `supabase/migrations/20261229400100_eventos_despachar_le_o_cofre.sql` |
+| `notify` | `supabase/rollbacks/20261229500100_lote_da_pr_755.volta.sql` |
+| `notify_slack_on_agent_run` | `supabase/rollbacks/20261229500100_lote_da_pr_755.volta.sql` |
 
 ## N. Regras citadas em comentários do código
 
@@ -4923,4 +4929,4 @@ _nenhum item encontrado_
 | Inicialização da URL: roda APENAS na primeira chegada das versões (ou quando | `src/pages/AgentVersioningPage.tsx` |
 | Somente leitura: o criador vê seus próprios ciclos de payout, valores acumulados e status. | `src/pages/CreatorPayoutsPage.tsx` |
 | * Uma regra vale por workspace e e append-only: salvar cria uma linha nova com | `src/pages/CreditosIAAdminPage.tsx` |
-| … +428 linhas — lista completa em `context.json` | |
+| … +432 linhas — lista completa em `context.json` | |

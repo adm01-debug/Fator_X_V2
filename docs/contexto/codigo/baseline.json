@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "2fd0f1b3c89c40167988ef8e6a3b752d954570ba",
+  "commit": "5ed34152b452111e82a171aa06229ae61df22ccc",
   "branch": "main",
-  "data_commit": "2027-01-01T10:07:34-03:00",
+  "data_commit": "2027-01-01T10:28:32-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "5ed3415",
+    "data": "2027-01-01",
+    "assunto": "fix(db): lote de 57 correções de banco paradas na PR #755 (#779)"
+   },
    {
     "sha": "2fd0f1b",
     "data": "2027-01-01",
@@ -126,15 +131,14 @@
     "sha": "5002b94",
     "data": "2026-12-29",
     "assunto": "ci: publicação de funções termina em vez de ser cortada pela entrada seguinte (#691)"
-   },
-   {
-    "sha": "8638c92",
-    "data": "2026-12-29",
-    "assunto": "fix(edge): resgata 5 correcoes de seguranca presas em 2 branches orfas (#701)"
    }
   ],
-  "arquivos_mudados_7d": 686,
+  "arquivos_mudados_7d": 804,
   "pastas_mais_mudadas_30d": [
+   {
+    "pasta": "docs/db/voltas",
+    "mudancas": 62
+   },
    {
     "pasta": "supabase/functions/_shared",
     "mudancas": 55
@@ -190,10 +194,6 @@
    {
     "pasta": "src/components/skills",
     "mudancas": 16
-   },
-   {
-    "pasta": "package.json",
-    "mudancas": 15
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 222
+    "commits": 223
    },
    {
     "autor": "dependabot[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2641,
-  "arquivos_codigo": 1862,
-  "linhas_codigo": 395992,
+  "arquivos_total": 2759,
+  "arquivos_codigo": 1865,
+  "linhas_codigo": 396150,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -326,9 +326,9 @@
   "hooks": 77,
   "edge_functions": 90,
   "tabelas": 311,
-  "migrations": 459,
-  "cron_jobs": 48,
-  "testes": 534,
+  "migrations": 516,
+  "cron_jobs": 57,
+  "testes": 537,
   "workflows": 16,
   "scripts": 70,
   "docs_md": 204
@@ -432,7 +432,7 @@
   },
   "scripts/ci": {
    "arquivos": 61,
-   "linhas": 10994
+   "linhas": 10997
   },
   "scripts/components-orphans.d.mts": {
    "arquivos": 1,
@@ -591,8 +591,8 @@
    "linhas": 1928
   },
   "src/test": {
-   "arquivos": 451,
-   "linhas": 53774
+   "arquivos": 454,
+   "linhas": 53929
   },
   "src/tests": {
    "arquivos": 2,
@@ -914,6 +914,7 @@
    "asset_audits",
    "assets",
    "audit_log",
+   "audit_log_v2",
    "auth_attempts",
    "automation_logs",
    "automation_rules",
@@ -1017,7 +1018,6 @@
    "oncall_schedule",
    "oncall_schedule_emails",
    "openclaw_agent_templates",
-   "openclaw_deployments",
    "openclaw_whatsapp_instances",
    "openclaw_whatsapp_messages",
    "oracle_history",
@@ -1036,7 +1036,6 @@
    "replay_forks",
    "retention_job_runs",
    "risk_register",
-   "role_permissions",
    "roles",
    "sbom_components",
    "sbom_snapshots",

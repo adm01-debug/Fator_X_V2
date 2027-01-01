@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 534,
+ "total": 537,
  "por_tipo": {
   "contrato": 5,
   "e2e": 14,
   "pytest": 2,
-  "unit": 513
+  "unit": 516
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 463
+   "arquivos": 466
   },
   {
    "padrao": "outro",
@@ -1086,6 +1086,20 @@
     "src/services/promptVersionService.ts"
    ],
    "casos": 4
+  },
+  {
+   "arquivo": "src/test/aviso-slack-sem-null.test.ts",
+   "tipo": "unit",
+   "linhas": 19,
+   "testa": [],
+   "casos": 1
+  },
+  {
+   "arquivo": "src/test/banco-podcast-realtime-alertas-workflow-cadencia.test.ts",
+   "tipo": "unit",
+   "linhas": 100,
+   "testa": [],
+   "casos": 9
   },
   {
    "arquivo": "src/test/basesService.test.ts",
@@ -3291,6 +3305,13 @@
    "linhas": 62,
    "testa": [],
    "casos": 5
+  },
+  {
+   "arquivo": "src/test/rls-sem-policy-declarada.test.ts",
+   "tipo": "unit",
+   "linhas": 36,
+   "testa": [],
+   "casos": 2
   },
   {
    "arquivo": "src/test/rotas-alias-redirect.test.tsx",

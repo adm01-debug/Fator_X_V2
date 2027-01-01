@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2fd0f1b3c8` · branch `main` · 2027-01-01 13:08 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5ed34152b4` · branch `main` · 2027-01-01 13:29 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -42,11 +42,11 @@
 | `asset_audits` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
 | `assets` | _(sem COMMENT ON TABLE — significado não documentado)_ | 37 colunas | migration |
 | `audit_events` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
-| `audit_log` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
+| `audit_log` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
 | `audit_log_old` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
 | `audit_log_safe` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | types.ts |
 | `audit_log_v` | _(sem COMMENT ON TABLE — significado não documentado)_ | 1 colunas | types.ts |
-| `audit_log_v2` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
+| `audit_log_v2` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
 | `audit_log_v2_2026_09` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | types.ts |
 | `audit_log_v2_2026_10` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | types.ts |
 | `audit_log_v2_2026_11` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | types.ts |
@@ -524,8 +524,6 @@ _nenhum item encontrado_
 | segurança | função `is_user_locked_out` é SECURITY DEFINER sem `set search_path` (risco de escalação) | `supabase/migrations/20260513175210_4dba7ebe-924a-4906-af1c-31e94145799f.sql` |
 | segurança | função `update_budget_on_usage` é SECURITY DEFINER sem `set search_path` (risco de escalação) | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 | segurança | função `check_budget_alert` é SECURITY DEFINER sem `set search_path` (risco de escalação) | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
-| segurança | função `user_has_permission` é SECURITY DEFINER sem `set search_path` (risco de escalação) | `supabase/migrations/20260405000002_rbac_system.sql` |
-| segurança | função `auto_assign_admin_role` é SECURITY DEFINER sem `set search_path` (risco de escalação) | `supabase/migrations/20260405000002_rbac_system.sql` |
 | segurança | função `create_partition_if_not_exists` é SECURITY DEFINER sem `set search_path` (risco de escalação) | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 | webhook | edge function `skill-harvester` processa eventos de webhook sem sinal de idempotência (evento duplicado = efeito duplicado) | `supabase/functions/skill-harvester/index.ts` |
 
@@ -535,7 +533,6 @@ _nenhum item encontrado_
 - `vector_indexes.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `knowledge_bases.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `workflow_steps.step_order` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `workflow_runs.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `workflow_runs.current_step` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `workflow_step_runs.step_order` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `deploy_connections.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
@@ -563,6 +560,7 @@ _nenhum item encontrado_
 - `freeze_windows.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `ir_playbook_steps.step_order` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `ir_tabletop_exercises.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `audit_log.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `audit_log_v2.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `trace_events_v2.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `slack_rag_sources.last_sync_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.

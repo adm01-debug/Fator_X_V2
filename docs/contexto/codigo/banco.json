@@ -8,10 +8,10 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 459,
+ "migrations": 516,
  "seeds": [],
  "avisos": [
-  "472 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "478 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "pg_cron",
@@ -190,11 +190,14 @@
   "admin_list_account_lockouts",
   "admin_release_account_lockout",
   "agent_knowledge_context",
+  "agent_traces_sem_agente",
+  "agents_exige_permissao_de_deploy",
   "apply_skill_description",
   "apply_workspace_rls",
   "assess_vendor",
   "assign_variant",
   "audit_asset",
+  "audit_log_v2_preencher_workspace",
   "audit_trigger_fn",
   "auto_assign_admin_role",
   "base32_decode",
@@ -232,6 +235,7 @@
   "encrypt_secret_value",
   "enforce_budget",
   "enforce_freeze_window",
+  "espelhar_audit_log_na_trilha",
   "eventos_despachar_cron",
   "eventos_finalizar",
   "eventos_publicar",
@@ -264,6 +268,7 @@
   "get_masked_secrets",
   "get_mfa_enforcement_status",
   "get_my_2fa_status",
+  "get_my_readonly_workspace_ids",
   "get_oncall_with_contacts",
   "get_partition_health_snapshot",
   "get_pending_invites_for_email",
@@ -375,6 +380,8 @@
   "pg_net_smoke_post",
   "pg_net_smoke_response",
   "pg_temp",
+  "pode_fazer_deploy",
+  "pode_usar_skillbook",
   "promote_experiment_winner",
   "prune_traces_retention",
   "publish_compliance_report",
@@ -453,6 +460,7 @@
   "vault_update_credential",
   "verify_api_key",
   "verify_api_key_bcrypt",
+  "verify_audit_log_chain",
   "verify_cron_token",
   "verify_my_2fa",
   "verify_my_2fa_or_backup",
@@ -524,6 +532,13 @@
    "funcao": "trg_auto_partition"
   },
   {
+   "nome": "trg_agent_traces_sem_agente",
+   "quando": "before",
+   "evento": "insert",
+   "tabela": "agent_traces",
+   "funcao": "agent_traces_sem_agente"
+  },
+  {
    "nome": "trg_notify_slack_on_agent_trace",
    "quando": "after",
    "evento": "insert",
@@ -587,11 +602,25 @@
    "funcao": "make_audit_log_immutable"
   },
   {
-   "nome": "trg_audit_log_partition",
-   "quando": "before",
+   "nome": "trg_audit_log_espelho",
+   "quando": "after",
    "evento": "insert",
    "tabela": "audit_log",
-   "funcao": "trg_auto_partition"
+   "funcao": "espelhar_audit_log_na_trilha"
+  },
+  {
+   "nome": "trg_audit_log_v2_a_workspace",
+   "quando": "before",
+   "evento": "insert",
+   "tabela": "audit_log_v2",
+   "funcao": "audit_log_v2_preencher_workspace"
+  },
+  {
+   "nome": "trg_audit_log_v2_cadeia",
+   "quando": "before",
+   "evento": "insert",
+   "tabela": "audit_log_v2",
+   "funcao": "internal"
   },
   {
    "nome": "trg_auth_failure_alert",
@@ -1147,6 +1176,13 @@
    "funcao": "handle_secret_rotation_event"
   },
   {
+   "nome": "trg_agrupa_alerta_repetido",
+   "quando": "before",
+   "evento": "insert",
+   "tabela": "security_alerts",
+   "funcao": "internal"
+  },
+  {
    "nome": "trg_dispatch_security_alert_to_slack",
    "quando": "after",
    "evento": "insert",
@@ -1350,6 +1386,11 @@
    "migration": "20261223230000_agendar_recompute_memory_tier.sql"
   },
   {
+   "nome": "avaliar-regras-de-alerta",
+   "agenda": "2-59/5 * * * *",
+   "migration": "20261228300600_avaliador_de_regras_de_alerta.sql"
+  },
+  {
    "nome": "capture-db-health-every-5min",
    "agenda": "*/5 * * * *",
    "migration": "20260722145902_bffbbc2f-7da7-4f0e-b6a8-be6145c81fd8.sql"
@@ -1370,9 +1411,19 @@
    "migration": "20260712110111_d29cf27d-e265-45e4-9c07-ea47c7556b1d.sql"
   },
   {
+   "nome": "check-partition-health-daily",
+   "agenda": "17 4 * * *",
+   "migration": "20261228201000_saude_das_particoes_agendada.sql"
+  },
+  {
    "nome": "cleanup-orphan-sessions",
    "agenda": "*/10 * * * *",
    "migration": "20260712221325_43a8ea08-bda6-4ab8-a468-36bd9d01b3d3.sql"
+  },
+  {
+   "nome": "compute-cost-baselines-daily",
+   "agenda": "35 2 * * *",
+   "migration": "20261228200800_custos_baselines_e_anomalias_agendados.sql"
   },
   {
    "nome": "cost-anomalies-15min",
@@ -1389,6 +1440,11 @@
    "agenda": "* * * * *",
    "migration": "20261201020000_agendar_cron_executor.sql",
    "chama_edge": "cron-executor"
+  },
+  {
+   "nome": "detect-cost-anomalies-hourly",
+   "agenda": "52 * * * *",
+   "migration": "20261228200800_custos_baselines_e_anomalias_agendados.sql"
   },
   {
    "nome": "detect-health-trend-every-15min",
@@ -1409,6 +1465,11 @@
    "nome": "drop-old-partitions",
    "agenda": "0 4 2 * *",
    "migration": "20260711192756_81a71657-35d7-4b95-886e-5418c4366995.sql"
+  },
+  {
+   "nome": "enforce-budget",
+   "agenda": "4,19,34,49 * * * *",
+   "migration": "20261228300500_enforce_budget_para_admin_e_cron.sql"
   },
   {
    "nome": "ensure-monthly-partitions",
@@ -1527,9 +1588,19 @@
    "migration": "20261129014000_agendar_refresh_grafo.sql"
   },
   {
+   "nome": "refresh-secrets-status-daily",
+   "agenda": "25 5 * * *",
+   "migration": "20261228100900_rotinas_que_faltavam_agendar.sql"
+  },
+  {
    "nome": "reset-pg-stat-statements-weekly",
    "agenda": "0 4 * * 0",
    "migration": "20260722131714_a629dcc0-0085-420c-b3e8-cd4aa9ba2a44.sql"
+  },
+  {
+   "nome": "resolve-alertas-parados",
+   "agenda": "23 * * * *",
+   "migration": "20261228400500_alertas_sem_repeticao.sql"
   },
   {
    "nome": "retention-job-health-watchdog",
@@ -1583,9 +1654,19 @@
    "migration": "20260722154138_2ef2284f-1a62-42ab-86d6-2a9568b047aa.sql"
   },
   {
+   "nome": "test-partition-automation-monthly",
+   "agenda": "30 3 1 * *",
+   "migration": "20261228100900_rotinas_que_faltavam_agendar.sql"
+  },
+  {
    "nome": "traces-retention-90d",
    "agenda": "15 3 * * *",
    "migration": "20260711144656_374ce40c-5f54-4b86-8568-64aaaf7153b0.sql"
+  },
+  {
+   "nome": "watchdog-de-cron",
+   "agenda": "7,22,37,52 * * * *",
+   "migration": "20261228400600_watchdog_de_cron.sql"
   }
  ],
  "buckets": [
@@ -4529,6 +4610,13 @@
      "pk": false,
      "default": null,
      "ref": null
+    },
+    "workspace_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
     }
    },
    "rls": true,
@@ -4593,6 +4681,11 @@
      "nome": "idx_agent_traces_user_created_latency",
      "colunas": "user_id, created_at DESC",
      "unico": false
+    },
+    {
+     "nome": "idx_agent_traces_ws_sem_agente",
+     "colunas": "workspace_id, created_at",
+     "unico": false
     }
    ],
    "fks": [],
@@ -4623,8 +4716,7 @@
     ],
     "so_no_types": [
      "updated_at",
-     "version",
-     "workspace_id"
+     "version"
     ]
    },
    "usada_no_front": 10,
@@ -4638,6 +4730,7 @@
    ],
    "triggers": [
     "trg_agent_traces_partition",
+    "trg_agent_traces_sem_agente",
     "trg_notify_slack_on_agent_trace"
    ],
    "sem_rls": false,
@@ -5069,11 +5162,25 @@
      "default": null,
      "ref": null
     },
+    "user_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "version": {
      "tipo": "integer",
      "nn": true,
      "pk": false,
      "default": "1",
+     "ref": null
+    },
+    "workspace_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
      "ref": null
     }
    },
@@ -5114,6 +5221,24 @@
      "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
+    },
+    {
+     "nome": "versao_producao_exige_permissao_del",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "restrictive"
+    },
+    {
+     "nome": "versao_producao_exige_permissao_ins",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "restrictive"
+    },
+    {
+     "nome": "versao_producao_exige_permissao_upd",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "restrictive"
     }
    ],
    "indices": [
@@ -5150,9 +5275,7 @@
    "drift": {
     "so_na_migration": [],
     "so_no_types": [
-     "updated_at",
-     "user_id",
-     "workspace_id"
+     "updated_at"
     ]
    },
    "usada_no_front": 5,
@@ -6149,6 +6272,18 @@
    "rls": true,
    "policies": [
     {
+     "nome": "api_keys_insert_so_admin",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "restrictive"
+    },
+    {
+     "nome": "api_keys_update_so_admin",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "restrictive"
+    },
+    {
      "nome": "Users can create own api_keys",
      "comando": "insert",
      "para": "authenticated",
@@ -6964,6 +7099,13 @@
      "default": null,
      "ref": null
     },
+    "reason": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "resource_id": {
      "tipo": "text",
      "nn": false,
@@ -6971,7 +7113,21 @@
      "default": null,
      "ref": null
     },
+    "resource_name": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "resource_type": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "status": {
      "tipo": "text",
      "nn": false,
      "pk": false,
@@ -7002,6 +7158,12 @@
    },
    "rls": true,
    "policies": [
+    {
+     "nome": "audit_log_autor_insert",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
     {
      "nome": "audit_log_member_select",
      "comando": "select",
@@ -7068,7 +7230,11 @@
     "workspace_id": "string | null"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "status",
+     "reason",
+     "resource_name"
+    ],
     "so_no_types": [
      "user_agent"
     ]
@@ -7078,7 +7244,7 @@
    "triggers": [
     "prevent_audit_log_delete",
     "prevent_audit_log_update",
-    "trg_audit_log_partition"
+    "trg_audit_log_espelho"
    ],
    "sem_rls": false,
    "nao_usada": false
@@ -7127,6 +7293,13 @@
      "default": null,
      "ref": null
     },
+    "chain_seq": {
+     "tipo": "bigint",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "created_at": {
      "tipo": "timestamptz",
      "nn": false,
@@ -7169,6 +7342,13 @@
      "default": "'{}'::jsonb",
      "ref": null
     },
+    "prev_hash": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "reason": {
      "tipo": "text",
      "nn": false,
@@ -7193,6 +7373,13 @@
     "resource_type": {
      "tipo": "text",
      "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "row_hash": {
+     "tipo": "text",
+     "nn": false,
      "pk": false,
      "default": null,
      "ref": null
@@ -7229,13 +7416,18 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Admins only",
-     "comando": "all",
+     "nome": "Admins can view audit logs",
+     "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
     }
    ],
    "indices": [
+    {
+     "nome": "idx_audit_log_v2_chain",
+     "colunas": "chain_seq",
+     "unico": false
+    },
     {
      "nome": "idx_audit_log_v2_created_at",
      "colunas": "created_at DESC",
@@ -7267,12 +7459,19 @@
     "workspace_id": "string | null"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "chain_seq",
+     "prev_hash",
+     "row_hash"
+    ],
     "so_no_types": []
    },
    "usada_no_front": 0,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "trg_audit_log_v2_a_workspace",
+    "trg_audit_log_v2_cadeia"
+   ],
    "sem_rls": false,
    "nao_usada": true
   },
@@ -11177,6 +11376,13 @@
      "default": "now()",
      "ref": null
     },
+    "user_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "workspace_id": {
      "tipo": "uuid",
      "nn": false,
@@ -11255,7 +11461,6 @@
     "so_na_migration": [],
     "so_no_types": [
      "agent_id",
-     "user_id",
      "version"
     ]
    },
@@ -12654,7 +12859,13 @@
      "tipo": "permissive"
     }
    ],
-   "indices": [],
+   "indices": [
+    {
+     "nome": "cost_baselines_escopo_uidx",
+     "colunas": "workspace_id, scope, scope_id, hour_of_day, day_of_week",
+     "unico": true
+    }
+   ],
    "fks": [
     "workspace_id->workspaces"
    ],
@@ -16880,6 +17091,13 @@
      "default": "now()",
      "ref": null
     },
+    "user_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "webhook_url": {
      "tipo": "text",
      "nn": false,
@@ -16965,7 +17183,6 @@
      "key_method"
     ],
     "so_no_types": [
-     "user_id",
      "version"
     ]
    },
@@ -21038,6 +21255,12 @@
      "tipo": "permissive"
     },
     {
+     "nome": "help_centers_publico_select",
+     "comando": "select",
+     "para": "anon",
+     "tipo": "permissive"
+    },
+    {
      "nome": "help_centers_workspace_read",
      "comando": "select",
      "para": "public",
@@ -24646,10 +24869,23 @@
      "pk": false,
      "default": "0",
      "ref": null
+    },
+    "workspace_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
     }
    },
    "rls": true,
    "policies": [
+    {
+     "nome": "kb_articles_publico_select",
+     "comando": "select",
+     "para": "anon",
+     "tipo": "permissive"
+    },
     {
      "nome": "Public read published articles",
      "comando": "select",
@@ -24709,8 +24945,7 @@
     "so_no_types": [
      "agent_id",
      "user_id",
-     "version",
-     "workspace_id"
+     "version"
     ]
    },
    "usada_no_front": 1,
@@ -27478,6 +27713,13 @@
      "default": "now()",
      "ref": null
     },
+    "user_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "voice": {
      "tipo": "text",
      "nn": true,
@@ -27583,7 +27825,6 @@
     "so_na_migration": [],
     "so_no_types": [
      "agent_id",
-     "user_id",
      "version"
     ]
    },
@@ -28563,6 +28804,13 @@
      "default": "now()",
      "ref": null
     },
+    "user_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "version": {
      "tipo": "integer",
      "nn": true,
@@ -28572,7 +28820,7 @@
     },
     "workspace_id": {
      "tipo": "uuid",
-     "nn": true,
+     "nn": false,
      "pk": false,
      "default": null,
      "ref": null
@@ -28643,9 +28891,7 @@
    },
    "drift": {
     "so_na_migration": [],
-    "so_no_types": [
-     "user_id"
-    ]
+    "so_no_types": []
    },
    "usada_no_front": 0,
    "usada_em_edges": [],
@@ -29850,6 +30096,20 @@
      "pk": false,
      "default": null,
      "ref": null
+    },
+    "user_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "workspace_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
     }
    },
    "rls": true,
@@ -29863,6 +30123,30 @@
     {
      "nome": "Authenticated users can view permissions",
      "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "permissions_catalogo_select",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "permissions_member_delete",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "permissions_member_insert",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "permissions_member_update",
+     "comando": "update",
      "para": "authenticated",
      "tipo": "permissive"
     },
@@ -29897,9 +30181,7 @@
      "agent_id",
      "key",
      "updated_at",
-     "user_id",
-     "version",
-     "workspace_id"
+     "version"
     ]
    },
    "usada_no_front": 1,
@@ -32687,6 +32969,13 @@
   },
   "role_permissions": {
    "colunas": {
+    "agent_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "created_at": {
      "tipo": "timestamptz",
      "nn": true,
@@ -32714,6 +33003,34 @@
      "pk": false,
      "default": null,
      "ref": "roles"
+    },
+    "updated_at": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "user_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "version": {
+     "tipo": "integer",
+     "nn": false,
+     "pk": false,
+     "default": "1",
+     "ref": null
+    },
+    "workspace_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
     }
    },
    "rls": true,
@@ -32753,6 +33070,18 @@
      "comando": "update",
      "para": "authenticated",
      "tipo": "permissive"
+    },
+    {
+     "nome": "role_permissions_papel_do_workspace_ins",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "restrictive"
+    },
+    {
+     "nome": "role_permissions_papel_do_workspace_upd",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "restrictive"
     },
     {
      "nome": "Service role manages role_permissions",
@@ -32796,13 +33125,7 @@
    },
    "drift": {
     "so_na_migration": [],
-    "so_no_types": [
-     "agent_id",
-     "updated_at",
-     "user_id",
-     "version",
-     "workspace_id"
-    ]
+    "so_no_types": []
    },
    "usada_no_front": 1,
    "usada_em_edges": [],
@@ -32812,6 +33135,13 @@
   },
   "roles": {
    "colunas": {
+    "agent_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "color": {
      "tipo": "text",
      "nn": true,
@@ -32880,6 +33210,27 @@
      "nn": true,
      "pk": false,
      "default": "now()",
+     "ref": null
+    },
+    "user_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "version": {
+     "tipo": "integer",
+     "nn": false,
+     "pk": false,
+     "default": "1",
+     "ref": null
+    },
+    "workspace_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
      "ref": null
     }
    },
@@ -32957,11 +33308,7 @@
    "drift": {
     "so_na_migration": [],
     "so_no_types": [
-     "agent_id",
-     "key",
-     "user_id",
-     "version",
-     "workspace_id"
+     "key"
     ]
    },
    "usada_no_front": 1,
@@ -33428,6 +33775,18 @@
      "tipo": "permissive"
     },
     {
+     "nome": "security_alerts_platform_admin_select",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "security_alerts_platform_admin_update",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
      "nome": "Workspace members view security alerts",
      "comando": "select",
      "para": "public",
@@ -33435,6 +33794,11 @@
     }
    ],
    "indices": [
+    {
+     "nome": "idx_security_alerts_abertos_categoria",
+     "colunas": "category, created_at DESC",
+     "unico": false
+    },
     {
      "nome": "idx_security_alerts_resolved_by",
      "colunas": "resolved_by",
@@ -33484,6 +33848,7 @@
    "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [
+    "trg_agrupa_alerta_repetido",
     "trg_dispatch_security_alert_to_slack"
    ],
    "sem_rls": false,
@@ -33747,7 +34112,14 @@
     }
    },
    "rls": true,
-   "policies": [],
+   "policies": [
+    {
+     "nome": "admin_read_dictionary",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
    "indices": [],
    "fks": [],
    "criada_em": "20261224090200_recupera_tabelas_sem_migration.sql",
@@ -34625,7 +34997,7 @@
      "tipo": "permissive"
     },
     {
-     "nome": "skill_harvest_runs_public_read",
+     "nome": "skill_harvest_runs_plataforma_select",
      "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
@@ -37034,6 +37406,18 @@
    "rls": false,
    "policies": [
     {
+     "nome": "Author or admin delete workspace podcasts",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Members read workspace podcasts",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
      "nome": "Users delete own chat attachments",
      "comando": "delete",
      "para": "authenticated",
@@ -38999,6 +39383,24 @@
      "comando": "all",
      "para": "authenticated",
      "tipo": "permissive"
+    },
+    {
+     "nome": "usage_records_medicao_so_servidor",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "restrictive"
+    },
+    {
+     "nome": "usage_records_sem_alteracao",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "restrictive"
+    },
+    {
+     "nome": "usage_records_sem_exclusao",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "restrictive"
     }
    ],
    "indices": [
@@ -39453,6 +39855,18 @@
      "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
+    },
+    {
+     "nome": "user_roles_sem_plataforma_insert",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "restrictive"
+    },
+    {
+     "nome": "user_roles_sem_plataforma_update",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "restrictive"
     },
     {
      "nome": "Users can read roles in own workspace",

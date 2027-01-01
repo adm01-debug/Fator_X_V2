@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2fd0f1b3c8` · branch `main` · 2027-01-01 13:08 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5ed34152b4` · branch `main` · 2027-01-01 13:29 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -36,7 +36,7 @@
 | `agent_routing_config` | enabled | public: workspace_id IN ( SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid() )<br>public: workspace_id IN ( SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid() )<br>authenticated: public.is_workspace_admin(auth.uid(), workspace_id)<br>service_role: true | public: workspace_id IN ( SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid() )<br>service_role: true | public: workspace_id IN ( SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid() )<br>service_role: true | public: workspace_id IN ( SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid() )<br>service_role: true |
 | `agent_sandbox_configs` | enabled | authenticated: EXISTS ( SELECT 1 FROM public.workspace_members wm WHERE wm.workspace_id = agent_sandbox_configs.workspace_id AND wm.user_id <br>authenticated: public.is_workspace_admin((SELECT auth.uid()), workspace_id) | authenticated: public.is_workspace_admin((SELECT auth.uid()), workspace_id) | authenticated: public.is_workspace_admin((SELECT auth.uid()), workspace_id) | authenticated: public.is_workspace_admin((SELECT auth.uid()), workspace_id) |
 | `agent_skills` | enabled | public: workspace_id IN ( SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid() ) OR current_setting('request.jwt.cla | public: workspace_id IN ( SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid() AND role IN ('owner', 'admin', 'membe | public: workspace_id IN ( SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid() AND role IN ('owner', 'admin', 'membe | public: workspace_id IN ( SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid() AND role IN ('owner', 'admin') ) OR c |
-| `agent_templates` | enabled | authenticated: is_public = true OR created_by = auth.uid() | authenticated: created_by = (SELECT auth.uid()) AND ( workspace_id IS NULL OR workspace_id IN (SELECT public.get_user_workspace_ids((SELECT  | authenticated: created_by = (SELECT auth.uid()) | — |
+| `agent_templates` | enabled | authenticated: is_public = true OR created_by = auth.uid() | authenticated: ((created_by = ( SELECT auth.uid() AS uid)) AND ((workspace_id IS NULL) OR (workspace_id IN ( SELECT public.get_user_workspac | authenticated: (created_by = ( SELECT auth.uid() AS uid)) | — |
 | `agent_traces` | enabled | public: auth.uid() = user_id<br>authenticated: EXISTS ( SELECT 1 FROM public.agents a WHERE a.id = agent_traces.agent_id AND a.user_id = (SELECT auth.uid()) )<br>authenticated: EXISTS ( SELECT 1 FROM public.agents a WHERE a.id = agent_traces.agent_id AND public.is_workspace_admin((SELECT auth.uid()),  | authenticated: EXISTS ( SELECT 1 FROM public.agents a WHERE a.id = agent_traces.agent_id AND a.user_id = (SELECT auth.uid()) ) | — | — |
 | `agent_traces_v` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `agent_traces_v2` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
@@ -55,23 +55,23 @@
 | `audit_log_old` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `audit_log_safe` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `audit_log_v` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
-| `audit_log_v2` | enabled | authenticated: public.is_workspace_admin((SELECT auth.uid()), workspace_id) | authenticated: public.is_workspace_admin((SELECT auth.uid()), workspace_id) | authenticated: public.is_workspace_admin((SELECT auth.uid()), workspace_id) | authenticated: public.is_workspace_admin((SELECT auth.uid()), workspace_id) |
-| `audit_log_v2_2026_09` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
-| `audit_log_v2_2026_10` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
-| `audit_log_v2_2026_11` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
-| `audit_log_v2_2026_12` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
-| `audit_log_v2_2027_01` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
-| `audit_log_v2_2027_02` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
-| `audit_log_v2_2027_03` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
-| `audit_log_v2_2027_04` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
-| `audit_log_v2_2027_05` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
-| `audit_log_v2_2027_06` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
-| `audit_log_v2_2027_07` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
-| `audit_log_v2_2027_08` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
-| `audit_log_v2_2027_09` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
-| `audit_log_v2_2027_10` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
-| `audit_log_v2_2027_11` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
-| `audit_log_v2_2027_12` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `audit_log_v2` | enabled | authenticated: public.is_workspace_admin((SELECT auth.uid()), workspace_id)<br>public: (auth.uid() IN ( SELECT user_roles.user_id FROM public.user_roles WHERE (user_roles.role_key = 'admin'::text))) | authenticated: public.is_workspace_admin((SELECT auth.uid()), workspace_id) | authenticated: public.is_workspace_admin((SELECT auth.uid()), workspace_id) | authenticated: public.is_workspace_admin((SELECT auth.uid()), workspace_id) |
+| `audit_log_v2_2026_09` | não encontrado | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) |
+| `audit_log_v2_2026_10` | não encontrado | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) |
+| `audit_log_v2_2026_11` | não encontrado | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) |
+| `audit_log_v2_2026_12` | não encontrado | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) |
+| `audit_log_v2_2027_01` | não encontrado | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) |
+| `audit_log_v2_2027_02` | não encontrado | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) |
+| `audit_log_v2_2027_03` | não encontrado | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) |
+| `audit_log_v2_2027_04` | não encontrado | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) |
+| `audit_log_v2_2027_05` | não encontrado | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) |
+| `audit_log_v2_2027_06` | não encontrado | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) |
+| `audit_log_v2_2027_07` | não encontrado | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) |
+| `audit_log_v2_2027_08` | não encontrado | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) |
+| `audit_log_v2_2027_09` | não encontrado | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) |
+| `audit_log_v2_2027_10` | não encontrado | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) |
+| `audit_log_v2_2027_11` | não encontrado | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) |
+| `audit_log_v2_2027_12` | não encontrado | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) | authenticated: public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) |
 | `auth_attempts` | enabled | public: EXISTS (SELECT 1 FROM public.user_roles WHERE user_id = auth.uid() AND role_key = 'platform_admin') | public: auth.role() = 'authenticated' OR auth.role() = 'service_role' | — | — |
 | `automation_logs` | enabled | authenticated: workspace_id IN (SELECT public.get_user_workspace_ids(auth.uid())) | — | — | — |
 | `automation_rules` | enabled | authenticated: workspace_id IN (SELECT public.get_user_workspace_ids(auth.uid())) | authenticated: workspace_id IN (SELECT public.get_user_workspace_ids(auth.uid())) AND created_by = auth.uid() | authenticated: public.is_workspace_admin(auth.uid(), workspace_id) | authenticated: public.is_workspace_admin(auth.uid(), workspace_id) |
@@ -223,9 +223,9 @@
 | `oracle_history` | enabled | authenticated: auth.uid() = user_id | authenticated: auth.uid() = user_id | — | authenticated: auth.uid() = user_id |
 | `pentest_engagements` | enabled | public: workspace_id IN (SELECT public.get_user_workspace_ids(auth.uid())) | public: public.is_workspace_admin(auth.uid(), workspace_id) | public: public.is_workspace_admin(auth.uid(), workspace_id) | public: public.is_workspace_admin(auth.uid(), workspace_id) |
 | `pentest_findings` | enabled | public: workspace_id IN (SELECT public.get_user_workspace_ids(auth.uid()))<br>authenticated: workspace_id IN (SELECT public.get_user_workspace_ids(auth.uid())) OR created_by = auth.uid() | public: public.is_workspace_admin(auth.uid(), workspace_id)<br>authenticated: workspace_id IN (SELECT public.get_user_workspace_ids(auth.uid())) | public: public.is_workspace_admin(auth.uid(), workspace_id)<br>authenticated: created_by = auth.uid() OR public.is_workspace_admin(auth.uid(), workspace_id) | public: public.is_workspace_admin(auth.uid(), workspace_id)<br>authenticated: created_by = auth.uid() OR public.is_workspace_admin(auth.uid(), workspace_id) |
-| `permissions` | enabled | public: auth.role() = 'authenticated'<br>public: auth.role() = 'service_role'<br>authenticated: true | public: auth.role() = 'service_role' | public: auth.role() = 'service_role' | public: auth.role() = 'service_role' |
+| `permissions` | enabled | public: auth.role() = 'authenticated'<br>public: auth.role() = 'service_role'<br>authenticated: true | public: auth.role() = 'service_role'<br>authenticated: ((workspace_id IN ( SELECT public.get_user_workspace_ids(auth.uid()) AS get_user_workspace_ids)) AND ((user_id = auth.uid())  | public: auth.role() = 'service_role'<br>authenticated: ((user_id = auth.uid()) OR public.is_workspace_admin(auth.uid(), workspace_id)) | public: auth.role() = 'service_role'<br>authenticated: ((user_id = ( SELECT auth.uid() AS uid)) OR public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)) |
 | `personal_data_inventory` | enabled | public: workspace_id IN ( SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid() ) OR current_setting('request.jwt.cla<br>public: workspace_id IN ( SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid() AND role IN ('owner', 'admin') ) OR c | public: workspace_id IN ( SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid() AND role IN ('owner', 'admin') ) OR c | public: workspace_id IN ( SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid() AND role IN ('owner', 'admin') ) OR c | public: workspace_id IN ( SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid() AND role IN ('owner', 'admin') ) OR c |
-| `pg_net_smoke_runs` | enabled | authenticated: EXISTS ( SELECT 1 FROM public.user_roles ur WHERE ur.user_id = auth.uid() AND ur.role_key = 'platform_admin' ) | — | — | — |
+| `pg_net_smoke_runs` | enabled | authenticated: (EXISTS ( SELECT 1 FROM public.user_roles ur WHERE ((ur.user_id = auth.uid()) AND (ur.role_key = 'platform_admin'::text)))) | — | — | — |
 | `platform_admins` | forced | — | — | — | — |
 | `postmortem_action_items` | enabled | public: postmortem_id IN ( SELECT id FROM public.postmortems WHERE workspace_id IN (SELECT public.get_user_workspace_ids(auth.uid())) )<br>public: EXISTS ( SELECT 1 FROM public.postmortems p WHERE p.id = postmortem_id AND (p.author_id = auth.uid() OR public.is_workspace_admin(au | public: EXISTS ( SELECT 1 FROM public.postmortems p WHERE p.id = postmortem_id AND (p.author_id = auth.uid() OR public.is_workspace_admin(au | public: EXISTS ( SELECT 1 FROM public.postmortems p WHERE p.id = postmortem_id AND (p.author_id = auth.uid() OR public.is_workspace_admin(au | public: EXISTS ( SELECT 1 FROM public.postmortems p WHERE p.id = postmortem_id AND (p.author_id = auth.uid() OR public.is_workspace_admin(au |
 | `postmortems` | enabled | public: workspace_id IN (SELECT public.get_user_workspace_ids(auth.uid())) | public: workspace_id IN (SELECT public.get_user_workspace_ids(auth.uid())) AND author_id = auth.uid() | public: author_id = auth.uid() OR public.is_workspace_admin(auth.uid(), workspace_id) | public: author_id = auth.uid() OR public.is_workspace_admin(auth.uid(), workspace_id) |
@@ -250,7 +250,7 @@
 | `security_alerts` | enabled | public: workspace_id IN ( SELECT wm.workspace_id FROM public.workspace_members wm WHERE wm.user_id = (SELECT auth.uid()) ) | — | authenticated: public.is_workspace_admin(auth.uid(), security_alerts.workspace_id) | — |
 | `security_config` | enabled | — | — | — | — |
 | `security_events` | enabled | public: user_id = auth.uid() OR workspace_id IN ( SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid() )<br>public: auth.role() = 'service_role'<br>authenticated: workspace_id IS NOT NULL AND public.is_workspace_admin(auth.uid(), workspace_id)<br>service_role: true | public: auth.role() = 'service_role'<br>service_role: true | public: auth.role() = 'service_role'<br>service_role: true | public: auth.role() = 'service_role'<br>service_role: true |
-| `semantic_dictionary` | enabled | — | — | — | — |
+| `semantic_dictionary` | enabled | authenticated: public.is_workspace_admin(auth.uid()) | — | — | — |
 | `session_traces` | enabled | authenticated: session_id IN (SELECT id FROM sessions WHERE user_id = auth.uid()) | authenticated: session_id IN (SELECT id FROM sessions WHERE user_id = auth.uid()) | authenticated: false | authenticated: false |
 | `sessions` | enabled | authenticated: user_id = auth.uid() | authenticated: user_id = auth.uid() | authenticated: user_id = auth.uid() | authenticated: user_id = auth.uid() |
 | `skill_harvest_candidates` | enabled | authenticated: public.is_workspace_admin((SELECT auth.uid())) | authenticated: public.is_workspace_admin((SELECT auth.uid())) | authenticated: public.is_workspace_admin((SELECT auth.uid())) | authenticated: public.is_workspace_admin((SELECT auth.uid())) |
@@ -271,7 +271,7 @@
 | `slack_dispatch_dlq` | enabled | authenticated: workspace_id IN (SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid())<br>service_role: true | service_role: true | service_role: true | service_role: true |
 | `slack_dispatch_health` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `slack_dlq_stats` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
-| `slack_event_dedupe` | enabled | service_role: true<br>authenticated: EXISTS ( SELECT 1 FROM public.user_roles ur WHERE ur.user_id = auth.uid() AND ur.role_key IN ('admin', 'owner') ) | service_role: true | service_role: true | service_role: true |
+| `slack_event_dedupe` | enabled | service_role: true<br>authenticated: (EXISTS ( SELECT 1 FROM public.user_roles ur WHERE ((ur.user_id = auth.uid()) AND (ur.role_key = ANY (ARRAY['admin'::text, 'o | service_role: true | service_role: true | service_role: true |
 | `slack_rag_sources` | enabled | authenticated: public.is_workspace_admin(workspace_id)<br>service_role: true | authenticated: public.is_workspace_admin(workspace_id)<br>service_role: true | authenticated: public.is_workspace_admin(workspace_id)<br>service_role: true | authenticated: public.is_workspace_admin(workspace_id)<br>service_role: true |
 | `slack_user_cache` | enabled | authenticated: EXISTS ( SELECT 1 FROM public.user_roles ur WHERE ur.user_id = auth.uid() AND ur.role_key IN ('admin', 'owner') )<br>service_role: true | service_role: true | service_role: true | service_role: true |
 | `slack_workspace_config` | enabled | authenticated: public.is_workspace_admin(auth.uid(), workspace_id)<br>authenticated: EXISTS ( SELECT 1 FROM public.workspace_members wm WHERE wm.workspace_id = slack_workspace_config.workspace_id AND wm.user_id | authenticated: public.is_workspace_admin(auth.uid(), workspace_id) | authenticated: public.is_workspace_admin(auth.uid(), workspace_id) | authenticated: public.is_workspace_admin(auth.uid(), workspace_id) |
@@ -320,9 +320,32 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 296 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 348 arquivo(s)
 
+- `docs/db/voltas/20261227140100_set_role_permission_sem_public.sql`
+- `docs/db/voltas/20261228100000_poda_de_traces_so_servidor.sql`
+- `docs/db/voltas/20261228100100_segredo_do_workspace_em_texto.sql`
+- `docs/db/voltas/20261228100200_papel_de_plataforma_nao_autoatribuivel.sql`
+- `docs/db/voltas/20261228100300_papeis_de_membro_coerentes.sql`
+- `docs/db/voltas/20261228100500_busca_do_notebook_por_colecao.sql`
+- `docs/db/voltas/20261228100600_slo_summary_real.sql`
+- `docs/db/voltas/20261228100900_rotinas_que_faltavam_agendar.sql`
+- `docs/db/voltas/20261228101400_fila_de_cadencia_por_workspace.sql`
+- `docs/db/voltas/20261228101500_remove_hybrid_search_legada.sql`
+- `docs/db/voltas/20261228200300_deploy_exige_agents_deploy.sql`
+- `docs/db/voltas/20261228200900_aviso_slack_le_o_cofre.sql`
+- `docs/db/voltas/20261228300000_papeis_so_admin_da_plataforma.sql`
+- `docs/db/voltas/20261228300300_trilha_de_auditoria_le_audit_log_v2.sql`
+- `docs/db/voltas/20261228300500_enforce_budget_para_admin_e_cron.sql`
+- `docs/db/voltas/20261228301100_busca_hibrida.sql`
+- `docs/db/voltas/20261228400000_record_dr_step_exige_dono_ou_admin.sql`
+- `docs/db/voltas/20261228400200_rpc_de_slo_sem_anon.sql`
+- `docs/db/voltas/20261228400300_check_budget_soma_todo_consumo.sql`
+- `docs/db/voltas/20261228400700_lgpd_prazos_e_revisoes_agendados.sql`
+- `docs/db/voltas/20261228400900_leitura_admin_sem_papel_inexistente.sql`
+- `docs/db/voltas/20261228401200_learn_agent_skill_acentos.sql`
 - `docs/db/voltas/20261229100000_carteira_de_ia_conforme_decisoes.sql`
+- `docs/db/voltas/20261230080000_creditos_consumo_debita_e_renovacao_nao_derruba_saldo.sql`
 - `e2e/auth-flows.spec.ts`
 - `e2e/helpers/auth-fixtures.ts`
 - `e2e/helpers/backend-simulado.ts`
@@ -449,30 +472,7 @@
 - `supabase/migrations/20260410000001_rate_limiter_distributed.sql`
 - `supabase/migrations/20260418164947_0a3769f3-2b54-4782-9f30-2ca4646a5239.sql`
 - `supabase/migrations/20260513164034_c690469d-9095-4dbe-b955-e8bcfee5f937.sql`
-- `supabase/migrations/20260513165454_9d5a2fb7-f08e-4868-8bac-0b06f3cdabb6.sql`
-- `supabase/migrations/20260513175210_4dba7ebe-924a-4906-af1c-31e94145799f.sql`
-- `supabase/migrations/20260521103753_556d7413-1276-4089-9e14-0a2f061c5db4.sql`
-- `supabase/migrations/20260522143208_f7b4c2a0-e49e-48da-acd8-eb1b5d001644.sql`
-- `supabase/migrations/20260522143525_2c446b25-142e-417c-94c2-0e5d6b2d5cde.sql`
-- `supabase/migrations/20260522144648_0b86a9ec-1889-46f2-9f5d-2dee96ae4bd1.sql`
-- `supabase/migrations/20260711144656_374ce40c-5f54-4b86-8568-64aaaf7153b0.sql`
-- `supabase/migrations/20260711144725_90c1a7a9-3211-470b-a67f-0dadeaddb78c.sql`
-- `supabase/migrations/20260711145341_79d9091c-8cdd-400d-9a95-7be037c213ef.sql`
-- `supabase/migrations/20260711150135_879e4b00-5f30-4969-8123-c7caf4aa1e0c.sql`
-- `supabase/migrations/20260711150234_07411bfc-c242-43d2-8ee4-30ffdcfed949.sql`
-- `supabase/migrations/20260711150423_bba9de7c-1db3-4f2d-b5b6-0d350a14cd37.sql`
-- `supabase/migrations/20260711164855_cc5be0d0-5efc-49e7-af14-ebd6028eb3fc.sql`
-- `supabase/migrations/20260711184857_ce70aa1d-6251-4af5-875c-aab67f442443.sql`
-- `supabase/migrations/20260711184926_992578aa-e1ad-4639-9a11-c5569d30fdf3.sql`
-- `supabase/migrations/20260711192438_0faffc45-e93e-4815-aa19-74e1ca834c37.sql`
-- `supabase/migrations/20260711192512_df9581f3-1f61-47a0-bafc-96d3d92ecce7.sql`
-- `supabase/migrations/20260711192756_81a71657-35d7-4b95-886e-5418c4366995.sql`
-- `supabase/migrations/20260711194332_93dff7c1-e608-4558-a9d6-24098805ab3d.sql`
-- `supabase/migrations/20260712141949_f64f8ab6-c2f6-4d98-9414-3c8b9331391b.sql`
-- `supabase/migrations/20260712191012_84f3d98a-3d54-4105-b07d-9349dfc5db75.sql`
-- `supabase/migrations/20260712193727_3a4791ee-1993-4abe-b679-efc5b53ddeec.sql`
-- `supabase/migrations/20260712215454_215504ed-3c90-49f7-b332-c9a488eea328.sql`
-- … +146 (lista completa em `context.json`)
+- … +198 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
@@ -587,7 +587,6 @@
 - `handle_secret_rotation_event`
 - `handle_vendor_assessment`
 - `hash_api_key_bcrypt`
-- `hybrid_memory_search`
 - `hybrid_memory_search_notebook`
 - `hybrid_search_notebook`
 - `ia_credito_admin_da_plataforma`
@@ -818,12 +817,12 @@ Middleware matcher (Next.js): nenhum
 | grant | authenticated | select, insert, update | `citation_telemetry`, `skill_reclassification_reviews` |
 | grant | authenticated | select, insert, update, delete | `user_research_configs`, `mcp_servers`, `openclaw_deployments`, `openclaw_whatsapp_instances`, `openclaw_whatsapp_messages`, `slack_workspace_config`, `slack_channel_routes`, `slack_agent_notifications`, `slack_rag_sources`, `slack_bot_bindings`, `document_ingestions`, `collections`, `notebook_notes`, `knowledge_links`, `notebook_podcasts` … +23 |
 | grant | authenticated, anon | select | `forum_threads_safe`, `forum_posts_safe`, `forum_threads_safe`, `forum_posts_safe`, `forum_threads_public`, `forum_posts_public`, `forum_threads_safe`, `forum_posts_safe` |
-| grant | authenticated, service_role | execute | `is_user_locked_out`, `is_mfa_valid_for_role`, `increment_webhook_counter`, `get_db_rollback_rate`, `get_rollback_rate_per_min`, `get_slo_summary`, `get_slo_summary`, `memory_relevance`, `touch_memory`, `get_knowledge_graph_health`, `hybrid_memory_search`, `hybrid_memory_search`, `is_workspace_admin`, `touch_memory`, `get_slow_query_alerts_history` … +60 |
-| grant | authenticated, service_role | select | `agent_daily_metrics`, `agent_daily_metrics`, `agent_daily_metrics`, `edge_function_slo`, `evento_fila_saude` |
+| grant | authenticated, service_role | execute | `is_user_locked_out`, `is_mfa_valid_for_role`, `increment_webhook_counter`, `get_db_rollback_rate`, `get_rollback_rate_per_min`, `get_slo_summary`, `get_slo_summary`, `memory_relevance`, `touch_memory`, `get_knowledge_graph_health`, `hybrid_memory_search`, `hybrid_memory_search`, `is_workspace_admin`, `touch_memory`, `get_slow_query_alerts_history` … +93 |
+| grant | authenticated, service_role | select | `agent_daily_metrics`, `agent_daily_metrics`, `agent_daily_metrics`, `edge_function_slo`, `evento_fila_saude`, `audit_log_safe`, `audit_log_safe` |
 | grant | postgres | execute | `_fase8_snapshot_as`, `_fase8_snapshot_as` |
 | grant | postgres, service_role | execute | `handle_new_user` |
 | grant | service_role | all | `retention_job_runs`, `pg_net_smoke_runs`, `user_research_configs`, `mcp_servers`, `openclaw_deployments`, `openclaw_whatsapp_instances`, `openclaw_whatsapp_messages`, `openclaw_events`, `openclaw_agent_templates`, `slack_workspace_config`, `slack_channel_routes`, `slack_event_dedupe`, `slack_user_cache`, `slack_agent_notifications`, `slack_rag_sources` … +68 |
-| grant | service_role | execute | `cleanup_rate_limit_entries`, `increment_webhook_counter`, `prune_traces_retention`, `prune_traces_retention`, `run_prune_traces_retention_monitored`, `check_retention_job_health`, `pg_net_schema`, `pg_net_smoke_post`, `pg_net_smoke_response`, `pg_net_smoke_post`, `pg_net_smoke_response`, `run_pg_net_smoke_test`, `refresh_agent_daily_metrics`, `refresh_agent_daily_metrics`, `internal.ensure_monthly_partitions` … +120 |
+| grant | service_role | execute | `cleanup_rate_limit_entries`, `increment_webhook_counter`, `prune_traces_retention`, `prune_traces_retention`, `run_prune_traces_retention_monitored`, `check_retention_job_health`, `pg_net_schema`, `pg_net_smoke_post`, `pg_net_smoke_response`, `pg_net_smoke_post`, `pg_net_smoke_response`, `run_pg_net_smoke_test`, `refresh_agent_daily_metrics`, `refresh_agent_daily_metrics`, `internal.ensure_monthly_partitions` … +138 |
 | grant | service_role | insert, update, delete | `platform_admins` |
 | grant | service_role | select | `agent_daily_metrics`, `internal.agent_daily_metrics`, `llm_cost_by_caller`, `knowledge_graph_health`, `internal.agent_daily_metrics`, `llm_cost_by_caller`, `slack_dispatch_health`, `knowledge_graph_health`, `llm_cost_by_caller`, `slack_dispatch_health`, `platform_admins`, `ia_credito_saldo`, `ia_credito_papel` |
 | grant | service_role | select, insert | `ia_parametro` |
@@ -832,15 +831,16 @@ Middleware matcher (Next.js): nenhum
 | grant | service_role | usage, select | `ia_parametro_id_seq` |
 | grant | service_role, authenticated | execute | `ia_credito_portao`, `ia_creditos_consumir`, `ia_credito_autorizado` |
 | grant | supabase_admin | execute | `public` |
-| revoke | PUBLIC | all | `prune_traces_retention`, `pg_net_schema`, `pg_net_smoke_post`, `pg_net_smoke_response`, `internal.check_partition_health`, `get_db_rollback_rate`, `knowledge_graph_health`, `hybrid_memory_search`, `get_embedding_coverage`, `get_embedding_coverage`, `reset_embedding_dead_letter`, `claim_due_cadence_enrollments`, `internal.cron_tokens`, `decide_skill_reclassification`, `apply_skill_description` … +12 |
+| revoke | PUBLIC | all | `prune_traces_retention`, `pg_net_schema`, `pg_net_smoke_post`, `pg_net_smoke_response`, `internal.check_partition_health`, `get_db_rollback_rate`, `knowledge_graph_health`, `hybrid_memory_search`, `get_embedding_coverage`, `get_embedding_coverage`, `reset_embedding_dead_letter`, `claim_due_cadence_enrollments`, `internal.cron_tokens`, `decide_skill_reclassification`, `apply_skill_description` … +13 |
 | revoke | PUBLIC | execute | `get_user_workspace_ids`, `is_user_locked_out`, `is_mfa_valid_for_role`, `validate_oncall_workspace_consistency`, `memory_relevance`, `touch_memory`, `get_knowledge_graph_health`, `hybrid_memory_search`, `get_user_workspace_ids`, `is_workspace_admin`, `get_knowledge_graph_health`, `is_user_locked_out`, `refresh_secrets_status`, `record_auth_attempt`, `is_workspace_admin` |
-| revoke | PUBLIC, anon | all | `get_slo_summary`, `get_slo_summary`, `get_db_health_snapshot`, `get_db_health_snapshot`, `get_db_health_timeseries`, `get_detector_slo_status`, `get_partition_health_snapshot`, `match_documents`, `get_chunk_embedding_coverage`, `hybrid_memory_search_notebook`, `hybrid_search_notebook`, `enable_my_2fa`, `disable_my_2fa`, `verify_my_2fa`, `is_mfa_valid_for_role` … +28 |
-| revoke | PUBLIC, anon | execute | `get_db_health_snapshot`, `get_slow_query_alerts_history`, `get_db_health_snapshot`, `get_vendor_summary`, `get_asset_summary`, `get_bcp_summary`, `get_change_summary`, `get_ir_summary`, `get_secrets_status_summary`, `get_user_workspace_ids`, `is_workspace_admin`, `is_workspace_admin`, `compute_cost_baselines`, `detect_cost_anomalies`, `assign_variant` … +14 |
-| revoke | PUBLIC, anon, authenticated | all | `run_prune_traces_retention_monitored`, `check_retention_job_health`, `internal.check_partition_health`, `trg_openclaw_whatsapp_autoreply`, `knowledge_graph_health`, `internal.cleanup_slack_ephemeral`, `_fase8_snapshot_as`, `internal.db_health_samples`, `internal.capture_db_health_sample`, `internal.prune_db_health_samples`, `internal.detect_health_trend_and_alert`, `internal.smoke_test_health_alerts`, `internal.smoke_test_wal_growth`, `internal.smoke_test_connections_saturation`, `internal.detector_slo_state` … +48 |
-| revoke | PUBLIC, anon, authenticated | execute | `prune_traces_retention`, `pg_net_smoke_post`, `pg_net_smoke_response`, `run_pg_net_smoke_test`, `get_cron_job_health`, `get_db_rollback_rate`, `get_rollback_rate_per_min`, `get_wal_generation_rate`, `internal.test_partition_automation`, `detect_slow_queries_and_alert`, `internal.detect_slo_breach_and_alert`, `collections_fill_workspace`, `explain_query_plan`, `log_ingestion_event`, `snapshot_note_version` … +30 |
+| revoke | PUBLIC, anon | all | `get_slo_summary`, `get_slo_summary`, `get_db_health_snapshot`, `get_db_health_snapshot`, `get_db_health_timeseries`, `get_detector_slo_status`, `get_partition_health_snapshot`, `match_documents`, `get_chunk_embedding_coverage`, `hybrid_memory_search_notebook`, `hybrid_search_notebook`, `enable_my_2fa`, `disable_my_2fa`, `verify_my_2fa`, `is_mfa_valid_for_role` … +31 |
+| revoke | PUBLIC, anon | execute | `get_db_health_snapshot`, `get_slow_query_alerts_history`, `get_db_health_snapshot`, `get_vendor_summary`, `get_asset_summary`, `get_bcp_summary`, `get_change_summary`, `get_ir_summary`, `get_secrets_status_summary`, `get_user_workspace_ids`, `is_workspace_admin`, `is_workspace_admin`, `compute_cost_baselines`, `detect_cost_anomalies`, `assign_variant` … +28 |
+| revoke | PUBLIC, anon, authenticated | all | `run_prune_traces_retention_monitored`, `check_retention_job_health`, `internal.check_partition_health`, `trg_openclaw_whatsapp_autoreply`, `knowledge_graph_health`, `internal.cleanup_slack_ephemeral`, `_fase8_snapshot_as`, `internal.db_health_samples`, `internal.capture_db_health_sample`, `internal.prune_db_health_samples`, `internal.detect_health_trend_and_alert`, `internal.smoke_test_health_alerts`, `internal.smoke_test_wal_growth`, `internal.smoke_test_connections_saturation`, `internal.detector_slo_state` … +60 |
+| revoke | PUBLIC, anon, authenticated | execute | `prune_traces_retention`, `pg_net_smoke_post`, `pg_net_smoke_response`, `run_pg_net_smoke_test`, `get_cron_job_health`, `get_db_rollback_rate`, `get_rollback_rate_per_min`, `get_wal_generation_rate`, `internal.test_partition_automation`, `detect_slow_queries_and_alert`, `internal.detect_slo_breach_and_alert`, `collections_fill_workspace`, `explain_query_plan`, `log_ingestion_event`, `snapshot_note_version` … +34 |
+| revoke | PUBLIC, anon, authenticated, service_role | all | `internal.smoke_test_connections_saturation`, `internal.smoke_test_wal_growth`, `is_platform_admin`, `auto_assign_admin_role`, `check_rate_limit_shared`, `get_slo_summary`, `is_workspace_admin`, `log_audit_entry`, `promote_experiment_winner`, `read_skillbook`, `rotate_workspace_secret`, `workspace_secret_value`, `eventos_despachar_cron`, `claim_due_cadence_enrollments`, `audit_trigger_fn` … +20 |
 | revoke | PUBLIC, authenticated | execute | `recompute_memory_tier`, `refresh_knowledge_graph_health` |
 | revoke | PUBLIC, authenticated, anon | execute | `internal.slack_cleanup_dedupe` |
-| revoke | anon | all | `get_slow_query_alerts_history`, `explain_query_plan`, `claim_due_cadence_enrollments`, `get_partition_health_snapshot`, `get_cron_job_health`, `get_wal_generation_rate`, `chat_threads`, `chat_messages`, `registrar_evento_seguranca`, `webhook_endpoints`, `ia_credito_saldo` |
+| revoke | anon | all | `get_slow_query_alerts_history`, `explain_query_plan`, `claim_due_cadence_enrollments`, `get_partition_health_snapshot`, `get_cron_job_health`, `get_wal_generation_rate`, `chat_threads`, `chat_messages`, `registrar_evento_seguranca`, `webhook_endpoints`, `ia_credito_saldo`, `audit_log_safe` |
 | revoke | anon | execute | `validate_oncall_workspace_consistency`, `public`, `log_audit_entry`, `is_user_locked_out`, `refresh_secrets_status`, `log_audit_entry`, `set_role_permission` |
 | revoke | anon | insert, update, delete | `compliance_frameworks` |
 | revoke | anon | insert, update, delete, truncate | `rate_limit_entries` |

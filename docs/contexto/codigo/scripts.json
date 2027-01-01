@@ -214,7 +214,7 @@
   {
    "arquivo": "scripts/ci/check-experiment-origin.mjs",
    "descricao": "Guard da etapa 128/129 de `docs/qa/04-PLANO.md` (DATA-01). O defeito original: o botão \"Simular 50 runs\" gravava métricas fabricadas na",
-   "linhas": 133,
+   "linhas": 136,
    "env": [],
    "npm_scripts": [],
    "workflows": [
