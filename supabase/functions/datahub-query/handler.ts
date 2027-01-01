@@ -18,7 +18,6 @@ import {
   parseBody,
 } from '../_shared/mod.ts';
 import { tipoDeChave, vereditoDoSql } from './guardas.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 import { DatahubQueryContracts } from '../_shared/contracts.ts';
 
 const encoder = new TextEncoder();
