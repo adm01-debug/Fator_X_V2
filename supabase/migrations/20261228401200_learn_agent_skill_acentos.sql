@@ -3,6 +3,7 @@
 -- corpo, com o texto corrigido e o dono do workspace fora da lista de membros
 -- aceito, como em `pode_usar_skillbook` (20261228200500).
 
+-- Volta: docs/db/voltas/20261228401200_learn_agent_skill_acentos.sql
 CREATE OR REPLACE FUNCTION public.learn_agent_skill(
   p_agent_id uuid,
   p_skill_name text,

@@ -8,6 +8,7 @@
 -- seja o corpo de quem grava. O nome o faz disparar antes do encadeamento de
 -- hash (`trg_audit_log_v2_cadeia`), que inclui `workspace_id`.
 
+-- Volta: docs/db/voltas/20261228200700_trilha_de_auditoria_com_workspace.sql
 CREATE OR REPLACE FUNCTION public.audit_log_v2_preencher_workspace()
  RETURNS trigger
  LANGUAGE plpgsql

@@ -4,6 +4,7 @@
 -- Isolamento: workspace da colecao (ou da base); colecao sem workspace so para
 -- quem a criou. `knowledge_base_id` segue aceito como filtro.
 
+-- Volta: docs/db/voltas/20261228100500_busca_do_notebook_por_colecao.sql
 CREATE OR REPLACE FUNCTION public.hybrid_search_notebook(
   p_query text,
   p_notebook_id uuid,

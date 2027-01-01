@@ -5,6 +5,7 @@
 --
 -- A regra e a de `pode_fazer_deploy` (20261228200300).
 
+-- Volta: docs/db/voltas/20261228300400_deploy_exige_permissao.sql
 CREATE OR REPLACE FUNCTION public.agents_exige_permissao_de_deploy()
 RETURNS trigger
 LANGUAGE plpgsql

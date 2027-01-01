@@ -6,6 +6,7 @@
 -- L05-102: oracle-research chama `hybrid_memory_search` com p_query_embedding e a
 -- sobrecarga vetorial nao existia, entao a busca era sempre so textual.
 
+-- Volta: docs/db/voltas/20261228301100_busca_hibrida.sql
 CREATE OR REPLACE FUNCTION public.hybrid_search(
   p_query_embedding extensions.vector,
   p_query_text text,

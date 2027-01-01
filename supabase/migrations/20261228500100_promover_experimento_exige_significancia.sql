@@ -2,6 +2,7 @@
 -- e p < 0,05). O banco passa a conferir a amostra, a significancia pela funcao
 -- que a tela le (`compute_experiment_stats`) e a recusar vencedor nulo.
 
+-- Volta: docs/db/voltas/20261228500100_promover_experimento_exige_significancia.sql
 CREATE OR REPLACE FUNCTION public.promote_experiment_winner(p_experiment_id uuid, p_winner text)
  RETURNS jsonb
  LANGUAGE plpgsql

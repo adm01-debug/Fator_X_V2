@@ -7,6 +7,7 @@
 -- Como desfazer: recriar as tres policies com a condicao anterior
 -- (`user_id = auth.uid() OR is_workspace_admin(auth.uid(), workspace_id)`).
 
+-- Volta: docs/db/voltas/20261228200200_escrita_de_permissoes_so_admin.sql
 DROP POLICY IF EXISTS permissions_member_insert ON public.permissions;
 CREATE POLICY permissions_member_insert ON public.permissions FOR INSERT TO authenticated
   WITH CHECK (public.is_workspace_admin((SELECT auth.uid()), workspace_id));

@@ -11,6 +11,7 @@
 -- servico ou por membro dele: a policy de INSERT por user_id nao confere
 -- workspace_id.
 
+-- Volta: docs/db/voltas/20261228400300_check_budget_soma_todo_consumo.sql
 CREATE OR REPLACE FUNCTION public.agent_traces_sem_agente()
  RETURNS trigger
  LANGUAGE plpgsql

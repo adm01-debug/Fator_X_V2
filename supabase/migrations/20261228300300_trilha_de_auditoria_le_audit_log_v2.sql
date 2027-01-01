@@ -5,6 +5,7 @@
 
 -- `ip_address` e inet em producao e text no historico do repo: os dois ramos sao
 -- normalizados para inet, e o DROP permite trocar o tipo da coluna da view.
+-- Volta: docs/db/voltas/20261228300300_trilha_de_auditoria_le_audit_log_v2.sql
 DROP VIEW IF EXISTS public.audit_log_safe;
 CREATE VIEW public.audit_log_safe WITH (security_invoker = true) AS
   SELECT ae.id,

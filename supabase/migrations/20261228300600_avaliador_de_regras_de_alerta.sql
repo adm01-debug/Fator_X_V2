@@ -5,6 +5,7 @@
 -- e as do AlertRulesPanel. Sem execucao na janela nao ha alerta.
 -- Canais email/webhook da regra nao sao disparados aqui.
 
+-- Volta: docs/db/voltas/20261228300600_avaliador_de_regras_de_alerta.sql
 CREATE OR REPLACE FUNCTION internal.avaliar_regras_de_alerta()
 RETURNS integer
 LANGUAGE plpgsql

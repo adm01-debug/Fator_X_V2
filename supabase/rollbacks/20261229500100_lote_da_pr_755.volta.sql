@@ -2258,4 +2258,5 @@ create policy "Platform admins can read pg_net smoke runs" on public.pg_net_smok
    FROM public.user_roles ur
   WHERE ((ur.user_id = auth.uid()) AND (ur.role_key = 'platform_admin'::text)))));
 
+DROP TRIGGER IF EXISTS trg_audit_log_partition ON public.audit_log;
 CREATE TRIGGER trg_audit_log_partition BEFORE INSERT ON public.audit_log FOR EACH ROW EXECUTE FUNCTION public.trg_auto_partition();

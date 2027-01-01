@@ -9,6 +9,7 @@
 -- 20261228400900.)
 
 -- 1) Catalogo global so muda pela mao de admin da plataforma.
+-- Volta: docs/db/voltas/20261228300000_papeis_so_admin_da_plataforma.sql
 CREATE OR REPLACE FUNCTION public.set_role_permission(
   p_role_id uuid,
   p_permission_id uuid,

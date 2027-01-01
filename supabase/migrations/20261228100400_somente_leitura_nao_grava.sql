@@ -8,6 +8,7 @@
 --
 -- Como desfazer: DROP POLICY somente_leitura_ins/_upd/_del em cada tabela.
 
+-- Volta: docs/db/voltas/20261228100400_somente_leitura_nao_grava.sql
 CREATE OR REPLACE FUNCTION public.get_my_readonly_workspace_ids()
 RETURNS SETOF uuid
 LANGUAGE sql

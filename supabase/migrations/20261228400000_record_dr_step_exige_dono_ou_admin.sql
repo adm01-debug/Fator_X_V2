@@ -4,6 +4,7 @@
 -- service_role (dr-orchestrator), o dono/criador do drill ou o admin do
 -- workspace. O restante do corpo nao muda.
 
+-- Volta: docs/db/voltas/20261228400000_record_dr_step_exige_dono_ou_admin.sql
 CREATE OR REPLACE FUNCTION public.record_dr_step(p_drill_id uuid, p_step text, p_status text, p_metadata jsonb DEFAULT '{}'::jsonb, p_error text DEFAULT NULL::text)
  RETURNS uuid
  LANGUAGE plpgsql

@@ -6,6 +6,7 @@
 --  * `detect_cost_anomalies` sobrescrevia o custo observado com a media do
 --    baseline, e o alerta saia com os dois valores iguais.
 
+-- Volta: docs/db/voltas/20261228200800_custos_baselines_e_anomalias_agendados.sql
 CREATE UNIQUE INDEX IF NOT EXISTS cost_baselines_escopo_uidx
   ON public.cost_baselines (workspace_id, scope, scope_id, hour_of_day, day_of_week)
   NULLS NOT DISTINCT;

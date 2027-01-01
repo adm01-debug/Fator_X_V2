@@ -5,6 +5,7 @@
 -- saiu: 20261229100000 ja redefiniu quem ve e decide na carteira, e em producao, onde ela ja esta
 -- aplicada, o bloco original abortava com "checagem de admin nao trocada em ia_creditos_painel()".
 
+-- Volta: docs/db/voltas/20261228300200_creditos_ia_so_admin_da_plataforma.sql
 DO $$
 BEGIN
   IF to_regclass('public.semantic_dictionary') IS NULL THEN

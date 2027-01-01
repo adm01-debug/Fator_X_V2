@@ -2,6 +2,7 @@
 -- knowledge-uploads) era recusado pelo bucket e, mesmo gravado, ninguem o leria:
 -- as policies do bucket so abrem a pasta do proprio usuario.
 
+-- Volta: docs/db/voltas/20261228500200_podcast_audio_no_storage.sql
 UPDATE storage.buckets
 SET allowed_mime_types = array_append(allowed_mime_types, 'audio/mpeg')
 WHERE id = 'knowledge-uploads'

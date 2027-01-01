@@ -4,6 +4,7 @@
 -- Os alertas `database_health` (amostragem de WAL e rollback) nunca eram
 -- resolvidos: os com mais de 24h passam a ser fechados a cada rodada.
 
+-- Volta: docs/db/voltas/20261228100800_detector_de_saude_dispara_wal.sql
 CREATE OR REPLACE FUNCTION internal.detect_health_trend_and_alert()
 RETURNS jsonb
 LANGUAGE plpgsql

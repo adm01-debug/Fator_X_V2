@@ -4,6 +4,7 @@
 -- central: a policy de INSERT nao confere `help_center_id`, e o id da central
 -- publicada e publico.
 
+-- Volta: docs/db/voltas/20261228101100_central_de_ajuda_publica.sql
 DROP POLICY IF EXISTS help_centers_publico_select ON public.help_centers;
 CREATE POLICY help_centers_publico_select ON public.help_centers
   FOR SELECT TO anon
