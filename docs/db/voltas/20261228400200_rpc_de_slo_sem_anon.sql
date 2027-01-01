@@ -4,8 +4,8 @@ BEGIN;
 -- Pode rodar duas vezes sem erro. Depois da volta a versao continua em
 -- supabase_migrations.schema_migrations: para aplicar de novo, crie migration nova.
 REVOKE EXECUTE ON FUNCTION public.get_edge_slo_summary(integer) FROM anon;
-GRANT EXECUTE ON FUNCTION public.get_edge_slo_summary(integer) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.get_edge_slo_summary(integer) TO PUBLIC, authenticated, service_role;
 REVOKE EXECUTE ON FUNCTION public.get_tool_failure_summary(integer) FROM anon;
-GRANT EXECUTE ON FUNCTION public.get_tool_failure_summary(integer) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.get_tool_failure_summary(integer) TO PUBLIC, authenticated, service_role;
 
 COMMIT;

@@ -104,8 +104,7 @@ BEGIN
       EXECUTE format('DROP POLICY IF EXISTS "Admins only" ON %s', p);
       FOR r IN SELECT n.nspname, c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE c.oid = p::oid
       LOOP
-        EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM anon, authenticated', r.nspname, r.relname);
-        EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON TABLE %I.%I TO service_role', r.nspname, r.relname);
+        EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON TABLE %I.%I TO anon, authenticated, service_role', r.nspname, r.relname);
       END LOOP;
     END LOOP;
     RETURN;
