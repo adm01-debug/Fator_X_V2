@@ -7,6 +7,7 @@
 -- Como desfazer: recriar `is_platform_admin` de 20261202200000 e
 --   DROP POLICY user_roles_sem_plataforma_insert / _update ON public.user_roles;
 
+-- Volta: docs/db/voltas/20261228100200_papel_de_plataforma_nao_autoatribuivel.sql
 CREATE OR REPLACE FUNCTION public.is_platform_admin(_user_id uuid)
 RETURNS boolean
 LANGUAGE sql
