@@ -3,11 +3,14 @@
 -- Pode rodar duas vezes sem erro. Depois da volta a versao continua em
 -- supabase_migrations.schema_migrations: para aplicar de novo, crie migration nova.
 -- public.agent_traces_sem_agente: criada por esta migration. Desfazer = DROP.
-DROP FUNCTION IF EXISTS public.agent_traces_sem_agente CASCADE;
--- A funcao de trigger nasce no schema public via default privileges do role postgres:
--- sem o REVOKE ela ficaria executavel por PUBLIC (anon incluido).
-REVOKE ALL ON FUNCTION public.agent_traces_sem_agente() FROM PUBLIC, anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.agent_traces_sem_agente() TO service_role;
+DO $volta$
+BEGIN
+  IF to_regprocedure('public.agent_traces_sem_agente()') IS NOT NULL THEN
+    EXECUTE 'REVOKE ALL ON FUNCTION public.agent_traces_sem_agente() FROM PUBLIC, anon, authenticated, service_role';
+    EXECUTE 'DROP FUNCTION public.agent_traces_sem_agente() CASCADE';
+  END IF;
+END
+$volta$;
 -- policy "usage_records_medicao_so_servidor" ON public.usage_records: criada por esta migration. Desfazer = DROP.
 DROP POLICY IF EXISTS "usage_records_medicao_so_servidor" ON public.usage_records;
 -- policy "usage_records_sem_alteracao" ON public.usage_records: criada por esta migration. Desfazer = DROP.

@@ -1,14 +1,32 @@
-BEGIN;
 -- VOLTA de 20261228200700_trilha_de_auditoria_com_workspace.sql.
 -- Nao e migration: rodar a mao, com o dono, e so quando for voltar de verdade.
 -- Pode rodar duas vezes sem erro. Depois da volta a versao continua em
 -- supabase_migrations.schema_migrations: para aplicar de novo, crie migration nova.
--- internal.audit_log_v2_preencher_workspace: criada por esta migration. Desfazer = DROP.
-DROP FUNCTION IF EXISTS internal.audit_log_v2_preencher_workspace;
--- public.espelhar_audit_log_na_trilha: criada por esta migration. Desfazer = DROP.
-DROP FUNCTION IF EXISTS public.espelhar_audit_log_na_trilha CASCADE;
--- policy "audit_log_autor_insert" ON public.audit_log: criada por esta migration. Desfazer = DROP.
-DROP POLICY IF EXISTS "audit_log_autor_insert" ON public.audit_log;
+-- Desfaz exatamente o que a migration criou:
+--   * funcao public.audit_log_v2_preencher_workspace() e trigger trg_audit_log_v2_a_workspace
+--     (em audit_log_v2 e nas particoes);
+--   * policy audit_log_autor_insert e trigger trg_audit_log_espelho em public.audit_log;
+--   * public.log_audit_entry volta a versao de 20261204180000;
+--   * public.audit_log.status/reason/resource_name voltam a versao antiga se ninguem gravou nelas;
+--   * trigger trg_audit_log_partition em public.audit_log volta (o auditoria nao e particionada).
+BEGIN;
+
+DROP TRIGGER IF EXISTS trg_audit_log_v2_a_workspace ON public.audit_log_v2;
+DO $volta$
+DECLARE
+  p regclass;
+BEGIN
+  FOR p IN SELECT inhrelid::regclass FROM pg_inherits WHERE inhparent = 'public.audit_log_v2'::regclass
+  LOOP
+    EXECUTE format('DROP TRIGGER IF EXISTS trg_audit_log_v2_a_workspace ON %s', p);
+  END LOOP;
+END
+$volta$;
+DROP FUNCTION IF EXISTS public.audit_log_v2_preencher_workspace();
+
+DROP TRIGGER IF EXISTS trg_audit_log_espelho ON public.audit_log;
+DROP FUNCTION IF EXISTS public.espelhar_audit_log_na_trilha();
+DROP POLICY IF EXISTS audit_log_autor_insert ON public.audit_log;
 
 -- public.log_audit_entry: definicao anterior, de 20261204180000_auditoria_todas_as_funcoes_na_trilha_particionada.sql
 CREATE OR REPLACE FUNCTION public.log_audit_entry(
@@ -47,6 +65,17 @@ BEGIN
   ALTER TABLE public.audit_log DROP COLUMN IF EXISTS status;
   ALTER TABLE public.audit_log DROP COLUMN IF EXISTS reason;
   ALTER TABLE public.audit_log DROP COLUMN IF EXISTS resource_name;
+END
+$volta$;
+
+-- Trigger que a migration derrubou por engano (audit_log nao e particionada):
+-- volta o que a versao anterior tinha, sem inventar funcao.
+DO $volta$
+BEGIN
+  IF to_regprocedure('public.trg_auto_partition()') IS NOT NULL THEN
+    EXECUTE 'DROP TRIGGER IF EXISTS trg_audit_log_partition ON public.audit_log';
+    EXECUTE 'CREATE TRIGGER trg_audit_log_partition BEFORE INSERT ON public.audit_log FOR EACH ROW EXECUTE FUNCTION public.trg_auto_partition()';
+  END IF;
 END
 $volta$;
 
