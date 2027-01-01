@@ -222,8 +222,12 @@ BEGIN
     RETURN jsonb_build_object('ok', false, 'motivo', 'sem_aprovacao', 'id', v_agente.id);
   END IF;
 
-  INSERT INTO public.agent_publish_approvals(agent_id, workspace_id, approved_by, status)
-  VALUES (v_agente.id, v_agente.workspace_id, v_actor, p_status);
+  -- A aprovacao e gravada pelo gatilho AFTER do UPDATE abaixo, na mesma transacao: uma linha por publicacao.
+  -- Travamento da linha antes de decidir: quem publica ao mesmo tempo com o mesmo status espera aqui e cai no ja_publicado.
+  SELECT * INTO v_agente FROM public.agents WHERE id = p_agent_id FOR UPDATE;
+  IF public.agent_status_publicado(v_agente.status) THEN
+    RETURN jsonb_build_object('ok', true, 'id', v_agente.id, 'status', v_agente.status, 'ja_publicado', true);
+  END IF;
 
   UPDATE public.agents SET status = p_status WHERE id = p_agent_id AND status IS DISTINCT FROM p_status;
   IF NOT FOUND THEN
