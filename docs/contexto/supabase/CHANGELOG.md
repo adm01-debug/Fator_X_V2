@@ -2,6 +2,13 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2027-01-01 04:14 UTC
+
+- **lints** adicionado (14): `realtime_replica_identity:public.agent_traces`, `realtime_replica_identity:public.agents`, `realtime_replica_identity:public.alerts`, `realtime_replica_identity:public.budget_events`, `realtime_replica_identity:public.cost_alerts`, `realtime_replica_identity:public.dr_drills`, `realtime_replica_identity:public.dr_restore_logs`, `realtime_replica_identity:public.evaluation_runs`, `realtime_replica_identity:public.incident_runs`, `realtime_replica_identity:public.openclaw_whatsapp_messages`, `realtime_replica_identity:public.security_alerts`, `realtime_replica_identity:public.synthetic_results`, `realtime_replica_identity:public.template_skill_links`, `realtime_replica_identity:public.usage_records`
+- **migrations** adicionado (1): `20261228500300_realtime_tabelas_assinadas`
+- **policies (RLS)** alterado (1): `public.budget_events.Members can view budget events`
+- **realtime** adicionado (14): `supabase_realtime:public.agent_traces`, `supabase_realtime:public.agents`, `supabase_realtime:public.alerts`, `supabase_realtime:public.budget_events`, `supabase_realtime:public.cost_alerts`, `supabase_realtime:public.dr_drills`, `supabase_realtime:public.dr_restore_logs`, `supabase_realtime:public.evaluation_runs`, `supabase_realtime:public.incident_runs`, `supabase_realtime:public.openclaw_whatsapp_messages`, `supabase_realtime:public.security_alerts`, `supabase_realtime:public.synthetic_results`, `supabase_realtime:public.template_skill_links`, `supabase_realtime:public.usage_records`
+
 ## 2027-01-01 03:15 UTC
 
 - **colunas** adicionado (24): `public.audit_log_v2_2028_01.action`, `public.audit_log_v2_2028_01.created_at`, `public.audit_log_v2_2028_01.entity_id`, `public.audit_log_v2_2028_01.entity_type`, `public.audit_log_v2_2028_01.id`, `public.audit_log_v2_2028_01.ip_address`, `public.audit_log_v2_2028_01.metadata`, `public.audit_log_v2_2028_01.reason`, `public.audit_log_v2_2028_01.resource_id`, `public.audit_log_v2_2028_01.resource_name`, `public.audit_log_v2_2028_01.resource_type`, `public.audit_log_v2_2028_01.status`, `public.audit_log_v2_2028_01.user_agent`, `public.audit_log_v2_2028_01.user_id`, `public.audit_log_v2_2028_01.workspace_id`, `public.trace_events_v2_2028_01.agent_id`, `public.trace_events_v2_2028_01.created_at`, `public.trace_events_v2_2028_01.data`, `public.trace_events_v2_2028_01.duration_ms`, `public.trace_events_v2_2028_01.event_type`, `public.trace_events_v2_2028_01.id`, `public.trace_events_v2_2028_01.status`, `public.trace_events_v2_2028_01.trace_id`, `public.trace_events_v2_2028_01.workspace_id`

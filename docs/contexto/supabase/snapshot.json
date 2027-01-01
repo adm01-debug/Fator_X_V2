@@ -101943,6 +101943,36 @@
       {
         "code": "realtime_replica_identity",
         "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.agent_traces",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.agents",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.alerts",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.budget_events",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.cost_alerts",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
         "object": "public.document_ingestion_events",
         "severity": "INFO"
       },
@@ -101955,6 +101985,24 @@
       {
         "code": "realtime_replica_identity",
         "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.dr_drills",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.dr_restore_logs",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.evaluation_runs",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
         "object": "public.game_day_events",
         "severity": "INFO"
       },
@@ -101962,6 +102010,42 @@
         "code": "realtime_replica_identity",
         "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
         "object": "public.game_days",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.incident_runs",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.openclaw_whatsapp_messages",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.security_alerts",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.synthetic_results",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.template_skill_links",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.usage_records",
         "severity": "INFO"
       },
       {
@@ -104682,6 +104766,12 @@
         "version": "20261227155955"
       },
       {
+        "name": "realtime_tabelas_assinadas",
+        "statements": 1,
+        "statements_sha": "0322657728c14f6e",
+        "version": "20261228500300"
+      },
+      {
         "name": "carteira_de_ia_conforme_decisoes",
         "statements": 80,
         "statements_sha": "740c3d0ba87473d1",
@@ -106698,7 +106788,7 @@
         "name": "Members can view budget events",
         "permissive": "PERMISSIVE",
         "roles": [
-          "public"
+          "authenticated"
         ],
         "schema": "public",
         "table": "budget_events",
@@ -115772,6 +115862,31 @@
         {
           "publication": "supabase_realtime",
           "schema": "public",
+          "table": "agent_traces"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "agents"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "alerts"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "budget_events"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "cost_alerts"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
           "table": "document_ingestion_events"
         },
         {
@@ -115782,12 +115897,57 @@
         {
           "publication": "supabase_realtime",
           "schema": "public",
+          "table": "dr_drills"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "dr_restore_logs"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "evaluation_runs"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
           "table": "game_day_events"
         },
         {
           "publication": "supabase_realtime",
           "schema": "public",
           "table": "game_days"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "incident_runs"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "openclaw_whatsapp_messages"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "security_alerts"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "synthetic_results"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "template_skill_links"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "usage_records"
         },
         {
           "publication": "supabase_realtime_messages_publication",

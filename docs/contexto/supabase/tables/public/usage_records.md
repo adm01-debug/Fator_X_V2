@@ -20,7 +20,7 @@ usage_records_pkey: PRIMARY KEY (id)
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
 | policies | 4 |
-| realtime (publication) | não |
+| realtime (publication) | sim |
 | replica identity | default |
 | vem de extensão | não |
 | usada por views | public.llm_cost_by_caller, public.usage_records_cost_safe |

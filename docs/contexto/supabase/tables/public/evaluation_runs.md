@@ -22,7 +22,7 @@ evaluation_runs_workspace_id_fkey: FOREIGN KEY (workspace_id) REFERENCES workspa
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
 | policies | 4 |
-| realtime (publication) | não |
+| realtime (publication) | sim |
 | replica identity | default |
 | vem de extensão | não |
 

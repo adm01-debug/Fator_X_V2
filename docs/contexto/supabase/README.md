@@ -30,12 +30,12 @@ Gerado automaticamente a cada 10 min pelo workflow `contexto` (job `banco`). **N
 | extensões | 9 |
 | cron jobs | 34 |
 | filas pgmq | 0 |
-| migrations | 457 |
+| migrations | 458 |
 | buckets | 2 |
 | edge functions | n/d |
 | webhooks | 0 |
 | lints ALTA | 1 |
-| lints total | 504 |
+| lints total | 518 |
 
 ## Estado das fontes do mapa de referências
 

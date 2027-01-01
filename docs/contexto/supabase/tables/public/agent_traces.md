@@ -21,7 +21,7 @@ agent_traces_pkey: PRIMARY KEY (id)
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
 | policies | 7 |
-| realtime (publication) | não |
+| realtime (publication) | sim |
 | replica identity | default |
 | vem de extensão | não |
 | usada por views | internal.agent_daily_metrics, public.slo_metrics_hourly |
