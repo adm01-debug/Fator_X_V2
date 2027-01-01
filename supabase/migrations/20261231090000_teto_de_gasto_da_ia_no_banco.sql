@@ -11,7 +11,9 @@
 --    chamavam o modelo e só depois registravam o custo. Aqui entra a reserva: antes de chamar o modelo
 --    o gateway reserva o custo MÁXIMO daquela chamada (tokens de entrada estimados + `max_tokens` de
 --    saída, pelo preço do modelo). A soma que vale para o teto é custo gravado + reservas em aberto.
---    Reserva vencida (processo morreu no meio) deixa de contar depois de `validade_s`.
+--    Reserva vencida (processo morreu no meio, ou chamada que passou de `validade_s`) NAO deixa de contar:
+--    o gasto pode ter acontecido. `ia_liberar_gasto` so apaga reserva vigente; a vencida so sai por
+--    `ia_confirmar_gasto`, que grava o custo real em `usage_records` (recado 11947).
 --
 -- Nada aqui liga IA nem gasta sozinho: as funções só medem e reservam; quem chama o modelo é o gateway,
 -- e ele continua recusando quando não consegue medir.
@@ -27,10 +29,10 @@ CREATE TABLE IF NOT EXISTS public.ia_reserva_gasto (
 );
 
 COMMENT ON TABLE public.ia_reserva_gasto IS
-  'Custo máximo reservado por uma chamada de modelo ainda em andamento. Conta no teto até ser liberada ou expirar.';
+  'Custo máximo reservado por uma chamada de modelo. Conta no teto até ser liberada, confirmada por ia_confirmar_gasto ou virar reserva vencida (que ainda conta).';
 
--- Uma reserva vencida nunca mais é consultada (o filtro é `expira_em > now()`), mas fica no disco para
--- auditoria; a limpeza é feita por quem reserva, sem job novo.
+-- Reserva vencida conta no teto ate ser confirmada (ou ate o gateway voltar a versao anterior, quando
+-- o desfazer ignora vencidas). O indice serve para achar as vencidas em consultas e no desfazer.
 CREATE INDEX IF NOT EXISTS ia_reserva_gasto_expira_idx ON public.ia_reserva_gasto (expira_em);
 
 ALTER TABLE public.ia_reserva_gasto ENABLE ROW LEVEL SECURITY;
@@ -51,11 +53,14 @@ CREATE OR REPLACE FUNCTION public.ia_reservas_em_aberto()
 RETURNS NUMERIC
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
-  SELECT COALESCE((SELECT sum(estimado_usd) FROM public.ia_reserva_gasto WHERE expira_em > now()), 0)::numeric;
+  -- Toda reserva aberta conta, vencida inclusive: se a chamada passou da validade (ou o processo morreu),
+  -- o gasto dela pode ter acontecido e o teto tem de continuar guardando esse valor até a confirmacao.
+  -- Apagar vencida devolveria o espaco para outra chamada e as duas gastariam (recado 11947).
+  SELECT COALESCE((SELECT sum(estimado_usd) FROM public.ia_reserva_gasto), 0)::numeric;
 $$;
 
 COMMENT ON FUNCTION public.ia_reservas_em_aberto() IS
-  'Soma das reservas ainda válidas: chamadas em andamento que já podem virar custo.';
+  'Soma das reservas abertas, inclusive vencidas: gasto possivel de chamada que ainda nao confirmou custo.';
 
 -- ─── Reserva antes da chamada ────────────────────────────────────────────────────────────────────────
 -- Devolve o id da reserva quando cabe no teto e NULL quando não cabe. O `pg_advisory_xact_lock` serializa
@@ -83,9 +88,9 @@ BEGIN
 
   PERFORM pg_advisory_xact_lock(hashtext('ia_teto_de_gasto'));
 
-  -- Limpeza das reservas vencidas de quem reservou: a linha não conta mais no teto e não serve para nada.
-  DELETE FROM public.ia_reserva_gasto WHERE expira_em <= now();
-
+  -- Reserva vencida NAO e apagada aqui: ela vale como estimativa de gasto ate alguem confirmar
+  -- (`ia_confirmar_gasto`) ou liberar. Apagar devolveria o espaco para outra chamada e as duas
+  -- gastariam — a chamada que passou da validade ainda podia estar rodando (recado 11947).
   SELECT public.ia_gasto_total() + public.ia_reservas_em_aberto() INTO v_total;
 
   IF v_total + p_estimado_usd > p_teto_usd THEN
@@ -110,20 +115,50 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
 AS $$
 BEGIN
   IF p_reserva_id IS NULL THEN RETURN false; END IF;
-  DELETE FROM public.ia_reserva_gasto WHERE id = p_reserva_id;
+  -- So libera reserva VIGENTE (a chamada ainda corre): a vencida pode ter gastado e tem de virar
+  -- custo por `ia_confirmar_gasto`. Devolver false avisa quem chamou que passou da validade.
+  DELETE FROM public.ia_reserva_gasto WHERE id = p_reserva_id AND expira_em > now();
   RETURN FOUND;
 END;
 $$;
 
 COMMENT ON FUNCTION public.ia_liberar_gasto(uuid) IS
-  'Libera a reserva depois que o custo real foi gravado em usage_records (ou quando a chamada falhou).';
+  'Libera a reserva vigente depois que o custo real foi gravado em usage_records (ou quando a chamada falhou).';
+
+CREATE OR REPLACE FUNCTION public.ia_confirmar_gasto(
+  p_reserva_id UUID,
+  p_custo_usd NUMERIC
+)
+RETURNS boolean
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  v_reserva public.ia_reserva_gasto;
+BEGIN
+  IF p_reserva_id IS NULL OR p_custo_usd IS NULL OR p_custo_usd < 0 THEN RETURN false; END IF;
+  PERFORM pg_advisory_xact_lock(hashtext('ia_teto_de_gasto'));
+  SELECT * INTO v_reserva FROM public.ia_reserva_gasto WHERE id = p_reserva_id;
+  IF NOT FOUND THEN RETURN false; END IF;
+  -- O custo real substitui a reserva: confirmada uma vez, a linha sai e o valor real fica em usage_records.
+  -- Se o custo for MAIOR que o estimado, o excedente ja consome espaco de outras reservas no proximo calculo.
+  INSERT INTO public.usage_records (workspace_id, record_type, tokens, cost_usd, metadata)
+  VALUES (v_reserva.workspace_id, 'llm_call', 0, p_custo_usd, jsonb_build_object('modelo', v_reserva.modelo, 'origem', 'reserva_ia'));
+  DELETE FROM public.ia_reserva_gasto WHERE id = p_reserva_id;
+  RETURN true;
+END;
+$$;
+
+COMMENT ON FUNCTION public.ia_confirmar_gasto(uuid, numeric) IS
+  'Confirma o custo real de uma reserva (inclusive vencida) e a encerra. A reserva vencida vira custo, nao some.';
 
 -- ─── Permissões: só serviço ──────────────────────────────────────────────────────────────────────────
 REVOKE ALL ON FUNCTION public.ia_gasto_total() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.ia_reservas_em_aberto() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.ia_reservar_gasto(numeric, numeric, text, uuid, integer) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.ia_liberar_gasto(uuid) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.ia_confirmar_gasto(uuid, numeric) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.ia_gasto_total() TO service_role;
 GRANT EXECUTE ON FUNCTION public.ia_reservas_em_aberto() TO service_role;
 GRANT EXECUTE ON FUNCTION public.ia_reservar_gasto(numeric, numeric, text, uuid, integer) TO service_role;
 GRANT EXECUTE ON FUNCTION public.ia_liberar_gasto(uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.ia_confirmar_gasto(uuid, numeric) TO service_role;
