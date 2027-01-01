@@ -13,7 +13,7 @@ BEGIN
   END IF;
   EXECUTE 'DROP POLICY IF EXISTS admin_read_dictionary ON public.semantic_dictionary';
   EXECUTE 'CREATE POLICY admin_read_dictionary ON public.semantic_dictionary FOR SELECT TO authenticated '
-       || 'USING (public.is_workspace_admin((SELECT auth.uid())))';
+       || 'USING (is_workspace_admin(auth.uid()))';
 END $$;
 
 COMMIT;
