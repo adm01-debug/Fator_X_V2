@@ -80,46 +80,39 @@ CREATE POLICY "Admins can view audit logs" ON public.audit_log_v2
   USING (auth.uid() IN (SELECT user_roles.user_id FROM public.user_roles WHERE user_roles.role_key = 'admin'::text));
 
 -- Particoes de audit_log_v2: a definicao anterior vinha de 20261223230000_particoes_so_service_role.
--- Em producao as particoes ficam sem policy e so com service_role. No replay do
--- zero, a policy "Admins only" e os grants originais sao recriados. Em producao o
--- loop so fecha a RLS (ja fechada) e nao reabre acesso a ninguem.
+-- Familia que nasceu "so service_role" (producao): a migration nao tirou nada
+-- dessas particoes, entao a volta so garante a RLS ligada e nao toca em policy
+-- nem em grant. Familia comum (replay do zero): devolve "Admins only" e os grants
+-- que a migration retirou.
 DO $volta$
 DECLARE
   p regclass;
   r record;
-  v_service_only boolean := false;
+  v_ja_service_only boolean := false;
   v_tem_admins boolean;
 BEGIN
+  -- Em producao a familia ja nasceu "so service_role" (20261227130000): as particoes
+  -- existentes estao sem policy, sem direito de escrita e com anon so de leitura.
+  -- Nesse caso nao ha o que devolver: reabrir grant aqui seria piorar a seguranca.
   IF to_regclass('internal.partitioned_families') IS NOT NULL THEN
-    SELECT policy_kind = 'service_only' INTO v_service_only
+    SELECT policy_kind = 'service_only' INTO v_ja_service_only
       FROM internal.partitioned_families WHERE parent_table = 'audit_log_v2';
-    IF v_service_only IS NULL AND to_regprocedure('public.is_workspace_admin(uuid, uuid)') IS NOT NULL THEN
-      v_service_only := true;
-    END IF;
   END IF;
-  IF v_service_only IS TRUE THEN
-    FOR p IN SELECT inhrelid::regclass FROM pg_inherits WHERE inhparent = 'public.audit_log_v2'::regclass
-    LOOP
-      EXECUTE format('ALTER TABLE %s ENABLE ROW LEVEL SECURITY', p);
-      EXECUTE format('DROP POLICY IF EXISTS "Admins only" ON %s', p);
-      FOR r IN SELECT n.nspname, c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE c.oid = p::oid
-      LOOP
-        EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON TABLE %I.%I TO anon, authenticated, service_role', r.nspname, r.relname);
-      END LOOP;
-    END LOOP;
-    RETURN;
+  IF v_ja_service_only IS NULL THEN
+    v_ja_service_only := false;
   END IF;
   FOR p IN SELECT inhrelid::regclass FROM pg_inherits WHERE inhparent = 'public.audit_log_v2'::regclass
   LOOP
     EXECUTE format('ALTER TABLE %s ENABLE ROW LEVEL SECURITY', p);
-    CONTINUE WHEN v_service_only;
+    CONTINUE WHEN v_ja_service_only;
     SELECT EXISTS (SELECT 1 FROM pg_policy WHERE polrelid = p AND polname = 'Admins only') INTO v_tem_admins;
     IF NOT v_tem_admins THEN
-      EXECUTE format('CREATE POLICY "Admins only" ON %s FOR ALL TO authenticated USING (( SELECT user_roles.role_key FROM public.user_roles WHERE ((user_roles.user_id = auth.uid()) AND (user_roles.role_key = ANY (ARRAY[''admin''::text, ''owner''::text])))) IS NOT NULL)', p);
+      EXECUTE format($pol$ CREATE POLICY "Admins only" ON %s FOR ALL TO authenticated USING (public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)) WITH CHECK (public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)) $pol$, p);
     END IF;
     FOR r IN SELECT n.nspname, c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE c.oid = p::oid
     LOOP
-      EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON TABLE %I.%I TO anon, authenticated', r.nspname, r.relname);
+      EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON TABLE %I.%I TO authenticated', r.nspname, r.relname);
+      EXECUTE format('GRANT SELECT ON TABLE %I.%I TO anon', r.nspname, r.relname);
     END LOOP;
   END LOOP;
 END

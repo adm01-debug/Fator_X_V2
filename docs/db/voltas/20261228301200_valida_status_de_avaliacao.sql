@@ -5,4 +5,9 @@
 -- O que NAO se desfaz: VALIDATE de constraint e irreversivel; nada foi trocado.
 -- Nao ha DDL a executar. (Numa restauracao, a constraint volta NOT VALID pela
 -- definicao de 20261229500100; conferir antes com pg_constraint.convalidated.)
-SELECT 1;
+-- VALIDATE e irreversivel; o que da para desfazer e o que a constraint garante
+-- agora. Em producao ela e NOT VALID (nao garante nada): volta a esse estado,
+-- com o mesmo texto de pg_get_constraintdef.
+ALTER TABLE public.evaluation_runs DROP CONSTRAINT IF EXISTS chk_evaluation_runs_status;
+ALTER TABLE public.evaluation_runs ADD CONSTRAINT chk_evaluation_runs_status
+  CHECK (((status IS NULL) OR (status = ANY (ARRAY['queued'::text, 'running'::text, 'completed'::text, 'failed'::text])))) NOT VALID;
