@@ -69,7 +69,7 @@ interface AgentBuilderStore {
 
 let autoSaveTimer: number | undefined;
 
-export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
+export const useAgentBuilderStore = create<AgentBuilderStore>()((set, get) => ({
   agent: { ...DEFAULT_AGENT },
   activeTab: TABS[0].id,
   isDirty: false,
@@ -367,7 +367,6 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
       // Avisa o layout (que tem o React Query) que as chaves ficaram velhas.
       ...(error ? {} : { savedSignal: get().savedSignal + 1 }),
     });
-    console.log('DBG pos-set', get().isDirty, get().isSaving, !!error, recusaDePublicacao);
 
     if (!error) {
       const savedAgent = get().agent;
