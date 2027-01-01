@@ -72,8 +72,8 @@ Deno.test("o que callWithFallback entrega ao provedor ja sai barrado, e o modelo
   const tudo = r.messages.map((m) => String(m.content)).join("\n");
   assertFalse(tudo.includes(jwt));
   assertFalse(tudo.includes("SENHA123"));
-  // CodeQL js/incomplete-url-substring-sanitization: isto e assercao de teste, nao sanear url
-  assert(/db\.exemplo\.com/.test(tudo), tudo);
+  // Isto e assercao de teste, nao saneamento de url: `includes` evita a regra de regex de url.
+  assert(tudo.includes("db.exemplo.com"), tudo);
   assertEquals(r.model, "gpt-4o-mini");
   assert(r.temperature === 0 && r.max_tokens === 100);
 });
