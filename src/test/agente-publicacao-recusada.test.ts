@@ -14,7 +14,6 @@ let linhaAtual: Record<string, unknown> | null = null;
 let recusarStatus = false;
 let inserirRecusado = false;
 
-let tabela = '';
 let campoPedido = '*';
 let erroDeOperacao: { message: string } | null = null;
 let erroUpdate: { message: string } | null = null;
@@ -58,7 +57,8 @@ function cadeia(t: string) {
   api.single = () => {
     if (t === 'agents' && inserirRecusado) return Promise.resolve({ data: null, error: { message: 'violates row-level security' } });
     if (t === 'agents' && insert.length > 0) {
-      linhaAtual = { id: 'ag-novo', workspace_id: 'ws-chamador', status: insert[insert.length - 1].status };
+      const ultimo = insert.mock.calls[insert.mock.calls.length - 1][0] as { status: string };
+      linhaAtual = { id: 'ag-novo', workspace_id: 'ws-chamador', status: ultimo.status };
       return Promise.resolve({ data: { id: 'ag-novo', workspace_id: 'ws-chamador' }, error: null });
     }
     return Promise.resolve({ data: { id: 'ag-novo', workspace_id: 'ws-chamador' }, error: null });
@@ -79,9 +79,6 @@ vi.mock('@/lib/agentService', () => ({ getWorkspaceId: () => getWorkspaceId() })
 vi.mock('sonner', () => ({ toast: { error: (...a: unknown[]) => toastError(...a), success: vi.fn(), warning: vi.fn() } }));
 vi.mock('@/lib/auditService', () => ({
   audit: { agentUpdated: vi.fn(), agentCreated: vi.fn(), agentDeleted: vi.fn() },
-}));
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: { auth: { getUser: vi.fn().mockResolvedValue({ data: { user: { id: 'user-1' } } }) } },
 }));
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: { auth: { getUser: () => Promise.resolve({ data: { user: { id: 'user-1' } }, error: null }) } },

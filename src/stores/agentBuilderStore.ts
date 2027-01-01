@@ -205,12 +205,11 @@ export const useAgentBuilderStore = create<AgentBuilderStore>()((set, get) => ({
       // Etapa 240 do docs/qa/04-PLANO.md (HK-VER-01): sem `error` aqui, uma falha
       // de leitura virava `current === undefined` e o bloco de conflito abaixo era
       // pulado inteiro, em silencio — o save seguia como se ninguem mais editava.
-      // E131: este primeiro select nao pede status; a conferencia da recusa le
-      // status/name/mission direto do banco, com campos explicitos (o mock dos
-      // testes devolve so o que foi pedido).
+      // E131: a conferencia da recusa le status/name/mission direto do banco,
+      // com campos explicitos.
       const { data: current, error: readErr } = await supabaseExternal
         .from('agents')
-        .select('id, workspace_id, version')
+        .select('*')
         .eq('id', agent.id as string)
         .maybeSingle();
       if (readErr) {
@@ -364,8 +363,7 @@ export const useAgentBuilderStore = create<AgentBuilderStore>()((set, get) => ({
       saveBlocked: recusaDePublicacao ? PUBLISH_NOT_APPLIED_MESSAGE : undefined,
       ...(error ? {} : { savedSignal: get().savedSignal + 1 }),
     } as Partial<AgentBuilderStore>;
-    // E131: zustand v5 so publica o novo estado quando o objeto e novo a cada chamada.
-    set(Object.assign({}, estadoFinal));
+    set(estadoFinal);
 
     if (!error) {
       const savedAgent = get().agent;
