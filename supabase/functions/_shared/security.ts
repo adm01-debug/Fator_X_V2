@@ -152,17 +152,18 @@ export function getClientIp(req: Request): string {
 }
 
 /**
- * Segredo que veio no TEXTO do cliente: credencial de outro sistema, chave de API,
- * token de bot, senha de banco, cabeçalho de autorização ou chave privada.
+ * Barra segredo que veio no TEXTO do cliente: credencial de outro sistema, chave de API,
+ * token de bot, senha de banco, cabecalho de autorizacao ou chave privada.
  *
- * Motivo (E101): o que vai para o modelo é o texto do cliente; senha, chave e
- * segredo precisam sair dele antes. Nome, CPF, telefone e e-mail ficam como estão
- * (decisão D21): o atendimento precisa do dado real, e a máscara desses já existe
- * no Zapp, no DP e no Singu.
+ * Motivo (E101): senha, chave e segredo saem do texto antes de chamar o modelo.
+ * Nome, CPF, telefone e e-mail ficam reais (decisao D21): o atendimento precisa do dado
+ * real, e a mascara desses ja existe no Zapp, no DP e no Singu.
  *
- * O que sobra é `[SEGREDO BARRADO]`, de mesmo comprimento aproximado não importa:
- * o modelo não precisa saber o tamanho do segredo.
+ * O que sobra e `[SEGREDO BARRADO]`: o modelo nao precisa ver o tamanho do segredo.
  */
+/** Marca ?nica de toda troca; tamb?m serve para n?o reprocessar o que j? foi mascarado. */
+const MARCA_SEGREDO = '[SEGREDO BARRADO';
+
 const PADROES_SEGREDO: { nome: string; padrao: RegExp; troca: string }[] = [
   // Chave privada inteira (bloco PEM), de qualquer tipo.
   {
@@ -189,11 +190,19 @@ const PADROES_SEGREDO: { nome: string; padrao: RegExp; troca: string }[] = [
     padrao: /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g,
     troca: '[SEGREDO BARRADO: token]',
   },
-  // "password=..." / "senha: ..." / "api_key=" no texto.
+  // "password=..." / "senha: ..." / "api_key=" direto no rotulo. Os dois padroes vem
+  // antes de jwt/chave_provedor para o valor inteiro sair mascarado.
   {
     nome: 'atribuicao',
     padrao:
-      /\b(senha|password|passwd|pwd|secret|segredo|api[_-]?key|apikey|access[_-]?token|auth[_-]?token|client[_-]?secret|connection[_-]?string)\b\s*[:=]\s*["']?([^\s"',;]{6,})["']?/gi,
+      /\b(senha|password|passwd|pwd|secret|segredo|api[_-]?key|apikey|access[_-]?token|auth[_-]?token|client[_-]?secret|connection[_-]?string)\b\s*[:=]\s*["']?([^\s"',;]+)["']?/gi,
+    troca: '$1=[SEGREDO BARRADO]',
+  },
+  // Rotulo seguido de palavras curtas antes do separador ("Senha do banco: xxx").
+  {
+    nome: 'atribuicao',
+    padrao:
+      /\b(senha|password|passwd|pwd|secret|segredo|api[_-]?key|apikey|access[_-]?token|auth[_-]?token|client[_-]?secret|connection[_-]?string)\b(?:\s+(?:do|da|de)(?:\s+[a-z]+)?|\s+[a-z][a-z0-9_-]{0,12}){0,2}?\s*[:=]\s*["']?([^\s"',;]+)["']?/gi,
     troca: '$1=[SEGREDO BARRADO]',
   },
   // Senha dentro de endereço de banco: postgresql://usuario:SENHA@host/db
@@ -216,7 +225,7 @@ export type TextoSemSegredo = {
 };
 
 /**
- * Tira do texto a senha, a chave e o secredo que o cliente escreveu, deixando o
+ * Tira do texto a senha, a chave e o segredo que o cliente escreveu, deixando o
  * dado de identificação dele (nome, documento, telefone, e-mail) como está.
  *
  * Determinístico e sem rede: pode rodar antes de toda chamada de modelo.
@@ -229,12 +238,20 @@ export function barrarSegredos(texto: string): TextoSemSegredo {
   let saida = texto;
   const contagem = new Map<string, number>();
   for (const { nome, padrao, troca } of PADROES_SEGREDO) {
-    // RegExp com `g` guarda o último índice entre chamadas: zerar antes de cada uso.
+    // RegExp com `g` guarda o ?ltimo ?ndice entre chamadas: zerar antes de cada uso.
     padrao.lastIndex = 0;
-    saida = saida.replace(padrao, (...args) => {
-      contagem.set(nome, (contagem.get(nome) ?? 0) + 1);
-      return typeof troca === 'string' ? troca.replace('$1', String(args[1] ?? '')) : troca;
-    });
+    // A troca roda s? sobre o texto puro, nunca sobre a marca j? aplicada ("[SEGREDO
+    // BARRADO]"): assim o pr?ximo padr?o n?o rel? a marca como se fosse valor.
+    saida = saida
+      .split(MARCA_SEGREDO)
+      .map((trecho, i) => {
+        if (i % 2 === 1) return trecho;
+        return trecho.replace(padrao, (...args) => {
+          contagem.set(nome, (contagem.get(nome) ?? 0) + 1);
+          return typeof troca === 'string' ? troca.replace('$1', String(args[1] ?? '')) : troca;
+        });
+      })
+      .join(MARCA_SEGREDO);
   }
   const achados = [...contagem].map(([nome, vezes]) => ({ nome, vezes }));
   return { texto: saida, achados, barrou: achados.length > 0 };
