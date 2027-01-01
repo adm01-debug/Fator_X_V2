@@ -86,8 +86,6 @@ globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
 
 const { datahubQueryHandler } = await import('./handler.ts');
 
-const AUTORIZADO = { Authorization: 'Bearer jwt-de-teste', 'Content-Type': 'application/json' };
-
 let chamadas = 0;
 
 /** Cada tentativa e um usuario distinto: o limite em memoria e 5/min por usuario para acao de escrita. */
@@ -115,40 +113,49 @@ const ENTIDADES_DE_OUTRO_DONO: Array<[string, string]> = [
   ['conversa_whatsapp', 'Zapp'],
 ];
 
-Deno.test('as 4 acoes de escrita do DataHub recusam as 6 entidades de outro dono com 403', async () => {
-  for (const [entidade, dono] of ENTIDADES_DE_OUTRO_DONO) {
-    for (const acao of ACOES_DE_ESCRITA) {
-      const resposta = await chamar({
-        action: acao,
-        entity: entidade,
-        record_id: '1',
-        record_ids: ['1'],
-        field: 'nome',
-        value: 'valor-de-teste',
-        data: { nome: 'valor-de-teste' },
-      });
-      const corpo = await resposta.json();
-      assertEquals(resposta.status, 403, `${acao}/${entidade} deveria ser 403`);
-      assert(
-        String(corpo.error).includes(dono),
-        `${acao}/${entidade}: a mensagem deveria nomear o dono ${dono}, veio: ${corpo.error}`,
-      );
-      assert(
-        String(corpo.error).includes('somente leitura'),
-        `${acao}/${entidade}: a mensagem deveria dizer que o DataHub e somente leitura`,
-      );
+Deno.test(
+  'as 4 acoes de escrita do DataHub recusam as 6 entidades de outro dono com 403',
+  async () => {
+    for (const [entidade, dono] of ENTIDADES_DE_OUTRO_DONO) {
+      for (const acao of ACOES_DE_ESCRITA) {
+        const resposta = await chamar({
+          action: acao,
+          entity: entidade,
+          record_id: '1',
+          record_ids: ['1'],
+          field: 'nome',
+          value: 'valor-de-teste',
+          data: { nome: 'valor-de-teste' },
+        });
+        const corpo = await resposta.json();
+        assertEquals(resposta.status, 403, `${acao}/${entidade} deveria ser 403`);
+        assert(
+          String(corpo.error).includes(dono),
+          `${acao}/${entidade}: a mensagem deveria nomear o dono ${dono}, veio: ${corpo.error}`,
+        );
+        assert(
+          String(corpo.error).includes('somente leitura'),
+          `${acao}/${entidade}: a mensagem deveria dizer que o DataHub e somente leitura`,
+        );
+      }
     }
-  }
-  assertEquals(escritas, [], 'nenhuma acao recusada pode chegar ao banco como escrita');
-});
+    assertEquals(escritas, [], 'nenhuma acao recusada pode chegar ao banco como escrita');
+  },
+);
 
-Deno.test('delete_record e recusado em qualquer entidade, inclusive nas que o Fator X espelha', async () => {
-  const resposta = await chamar({ action: 'delete_record', entity: 'empresa' });
-  const corpo = await resposta.json();
-  assertEquals(resposta.status, 403);
-  assert(String(corpo.error).includes('nao exclui registros') || String(corpo.error).includes('não exclui registros'));
-  assertEquals(escritas, []);
-});
+Deno.test(
+  'delete_record e recusado em qualquer entidade, inclusive nas que o Fator X espelha',
+  async () => {
+    const resposta = await chamar({ action: 'delete_record', entity: 'empresa' });
+    const corpo = await resposta.json();
+    assertEquals(resposta.status, 403);
+    assert(
+      String(corpo.error).includes('nao exclui registros') ||
+        String(corpo.error).includes('não exclui registros'),
+    );
+    assertEquals(escritas, []);
+  },
+);
 
 Deno.test('acao de exportacao nao existe: 400 com lista de acoes e nada baixado', async () => {
   for (const acao of ['export_data', 'export_csv', 'download_records', 'export']) {
@@ -179,22 +186,34 @@ Deno.test('execute_sql: escrita e recusada pela porta, nunca pelo banco', async 
     const resposta = await chamar({ action: 'execute_sql', sql, project_ref: 'exemplo' });
     const corpo = await resposta.json();
     assertEquals(resposta.status, 400, `${sql} deveria ser recusada com 400`);
-    assert(/somente leitura/i.test(String(corpo.error)), `${sql}: motivo inesperado: ${corpo.error}`);
+    assert(
+      /somente leitura/i.test(String(corpo.error)),
+      `${sql}: motivo inesperado: ${corpo.error}`,
+    );
   }
   assertEquals(consultas, [], 'o SQL de escrita nao pode nem ser enviado ao banco de outro dono');
   assertEquals(escritas, [], 'nenhuma escrita chegou ao banco');
 });
 
-Deno.test('execute_sql: ate o SELECT volta vazio, porque o banco de outro dono nao expoe consulta livre', async () => {
-  escritas.length = 0;
-  consultas.length = 0;
-  const resposta = await chamar({ action: 'execute_sql', sql: 'SELECT 1', project_ref: 'exemplo' });
-  assertEquals(resposta.status, 400, 'o PostgREST do dono recusou a funcao exec_sql');
-  const corpo = await resposta.json();
-  assert(!('rows' in corpo) || (Array.isArray(corpo.rows) && corpo.rows.length === 0),
-    'nenhuma linha pode voltar de banco de outro dono');
-  assertEquals(escritas, [], 'nem o SELECT aprovado vira escrita');
-});
+Deno.test(
+  'execute_sql: ate o SELECT volta vazio, porque o banco de outro dono nao expoe consulta livre',
+  async () => {
+    escritas.length = 0;
+    consultas.length = 0;
+    const resposta = await chamar({
+      action: 'execute_sql',
+      sql: 'SELECT 1',
+      project_ref: 'exemplo',
+    });
+    assertEquals(resposta.status, 400, 'o PostgREST do dono recusou a funcao exec_sql');
+    const corpo = await resposta.json();
+    assert(
+      !('rows' in corpo) || (Array.isArray(corpo.rows) && corpo.rows.length === 0),
+      'nenhuma linha pode voltar de banco de outro dono',
+    );
+    assertEquals(escritas, [], 'nem o SELECT aprovado vira escrita');
+  },
+);
 
 Deno.test('execute_sql e restrito a administrador da plataforma', async () => {
   // Com o RPC de admin devolvendo `false`, a acao nem chega a ser avaliada.
@@ -212,10 +231,17 @@ Deno.test('execute_sql e restrito a administrador da plataforma', async () => {
     return original(input, init);
   }) as typeof fetch;
   try {
-    const resposta = await chamar({ action: 'execute_sql', sql: 'SELECT 1', project_ref: 'exemplo' });
+    const resposta = await chamar({
+      action: 'execute_sql',
+      sql: 'SELECT 1',
+      project_ref: 'exemplo',
+    });
     assertEquals(resposta.status, 403);
     const corpo = await resposta.json();
-    assert(/administradores da plataforma/i.test(String(corpo.error)), `motivo inesperado: ${corpo.error}`);
+    assert(
+      /administradores da plataforma/i.test(String(corpo.error)),
+      `motivo inesperado: ${corpo.error}`,
+    );
   } finally {
     globalThis.fetch = original;
   }
@@ -229,7 +255,10 @@ Deno.test('sem cabecalho Authorization a porta recusa e nao executa a acao pedid
     body: JSON.stringify({ action: 'update_field', entity: 'cliente', field: 'x', value: 1 }),
   });
   const resposta = await datahubQueryHandler(req);
-  assert(resposta.status === 401 || resposta.status === 400, `status inesperado: ${resposta.status}`);
+  assert(
+    resposta.status === 401 || resposta.status === 400,
+    `status inesperado: ${resposta.status}`,
+  );
   assertEquals(escritas.length, antes, 'sem usuario nao pode haver escrita');
   assertEquals(consultas, []);
 });
