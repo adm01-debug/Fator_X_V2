@@ -86,3 +86,20 @@ Deno.test("texto limpo passa igual e nao marca segredo", () => {
   assert(r[0].content === limpo);
   assertEquals(acharSegredos(r), undefined);
 });
+
+Deno.test("o corpo montado para o provedor leva a senha do banco mascarada e o dado real do cliente", () => {
+  const corpo = montarCallParams(
+    {
+      messages: [
+        { role: "user", content: "Senha do banco: xxx e CPF 123.456.789-00 da Maria Silva" },
+      ],
+      model: "antigo",
+    },
+    PROVEDOR,
+  );
+  const tudo = JSON.stringify(corpo);
+  assertFalse(tudo.includes("xxx"), tudo);
+  assert(tudo.includes("Maria Silva"), tudo);
+  assert(tudo.includes("123.456.789-00"), tudo);
+  assertEquals(corpo.model, "gpt-4o-mini");
+});
