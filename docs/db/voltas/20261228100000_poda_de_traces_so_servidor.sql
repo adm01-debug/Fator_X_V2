@@ -3,9 +3,6 @@
 -- estado da producao: so service_role executa (o dono confirmou que a funcao
 -- apaga particoes e nao deve voltar para anon/authenticated).
 
-BEGIN;
-
 REVOKE ALL ON FUNCTION public.prune_traces_retention(integer) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.prune_traces_retention(integer) TO service_role;
 
-COMMIT;

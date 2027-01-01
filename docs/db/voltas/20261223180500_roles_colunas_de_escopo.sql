@@ -17,18 +17,4 @@ DROP POLICY IF EXISTS role_permissions_papel_do_workspace_ins ON public.role_per
 DROP POLICY IF EXISTS role_permissions_papel_do_workspace_upd ON public.role_permissions;
 
 
--- Devolve as duas colunas com o mesmo texto de producao (integer NOT NULL DEFAULT 1).
-DO $volta_colunas$
-DECLARE
-  tabela text;
-BEGIN
-  FOREACH tabela IN ARRAY ARRAY['public.roles', 'public.role_permissions'] LOOP
-    CONTINUE WHEN EXISTS (
-      SELECT 1 FROM pg_attribute a
-       WHERE a.attrelid = tabela::regclass AND a.attname = 'version' AND NOT a.attisdropped);
-    EXECUTE format('ALTER TABLE %s ADD COLUMN IF NOT EXISTS version integer NOT NULL DEFAULT 1', tabela);
-  END LOOP;
-END
-$volta_colunas$;
-
 COMMIT;

@@ -56,7 +56,7 @@ BEGIN
 END;
 $$;
 
-REVOKE EXECUTE ON FUNCTION public.record_dr_step(uuid, text, text, jsonb, text) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.record_dr_step(uuid, text, text, jsonb, text) TO authenticated, service_role;
+REVOKE EXECUTE ON FUNCTION public.record_dr_step(uuid, text, text, jsonb, text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.record_dr_step(uuid, text, text, jsonb, text) TO service_role;
 
 COMMIT;
