@@ -12,6 +12,8 @@
 -- 'auth-attempts-cleanup-daily';`.
 -- VOLTA: docs/db/voltas/20261230160000_arquiva_agendamento_do_expurgo_de_login.sql
 
+-- cron.schedule(nome, horario, comando) nao recebe o parametro active: o religar do agendamento usa o comando exato, que bate com o da copia.
+
 BEGIN;
 
 -- 1) Onde fica a copia do agendamento.
@@ -68,8 +70,8 @@ BEGIN
           motivo = EXCLUDED.motivo;
 
     IF alvo.active
-       AND to_regprocedure('cron.alter_job(bigint,text,text,text,text,boolean)') IS NOT NULL THEN
-      PERFORM cron.alter_job(alvo.jobid, active := false);
+       AND EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'cron' AND p.proname = 'alter_job') THEN
+      EXECUTE format('SELECT cron.alter_job(%s::bigint, p_active => false)', alvo.jobid);
     END IF;
   END LOOP;
 END
@@ -82,5 +84,30 @@ VALUES
   ('auth-attempts-cleanup-daily', NULL, '15 3 * * *', 'SELECT public.cleanup_auth_attempts()', true, now(),
    'Agendamento lido em producao em 01/01/2027 (cron.job: jobid 2, active = true); guardado aqui para religar com nome, horario e comando exatos')
 ON CONFLICT (jobname) DO NOTHING;
+
+-- 4) Conferencia: se o job ainda existe, tem que estar desligado, e a copia tem que ter o comando igual.
+DO $conferir$
+DECLARE
+  job_vivo boolean;
+  copia_ok boolean;
+BEGIN
+  IF to_regclass('cron.job') IS NULL THEN
+    RETURN;
+  END IF;
+  EXECUTE format('SELECT active FROM cron.job WHERE jobname = %L', 'auth-attempts-cleanup-daily') INTO job_vivo;
+  SELECT EXISTS (
+    SELECT 1 FROM public.rotina_agendamento_arquivado
+     WHERE jobname = 'auth-attempts-cleanup-daily'
+       AND command = 'SELECT public.cleanup_auth_attempts()'
+       AND schedule = '15 3 * * *'
+  ) INTO copia_ok;
+  IF job_vivo IS TRUE AND EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'cron' AND p.proname = 'alter_job') THEN
+    RAISE EXCEPTION 'O job auth-attempts-cleanup-daily continua ativo depois da copia.';
+  END IF;
+  IF NOT copia_ok THEN
+    RAISE EXCEPTION 'Sem copia do agendamento em public.rotina_agendamento_arquivado.';
+  END IF;
+END
+$conferir$;
 
 COMMIT;
