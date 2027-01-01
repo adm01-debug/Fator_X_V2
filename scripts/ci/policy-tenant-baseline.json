@@ -9,7 +9,7 @@
     "ia_credito_regra.ia_credito_regra_admin"
   ],
   "public": {
-    "skill_harvest_runs.skill_harvest_runs_public_read": "tabela publica por desenho: metricas de coleta de skills sem dado de cliente (colunas conferidas na migration de origem)",
+    "help_centers.help_centers_publico_select": "help center publicado: leitura de anon so de help center com is_published=true — criada pela migration 20261228101100_central_de_ajuda_publica",
     "forum_threads.forum_threads_public_read": "help center publicado: leitura aberta so de thread com is_published=true e help_center publicado",
     "forum_posts.forum_posts_public_read": "help center publicado: leitura aberta so de post de thread publicada em help center publicado",
     "datahub_sync_state.datahub_sync_state_leitura": "tabela publica por desenho: estado de sincronizacao (origem, tabela, contadores, ultima execucao) — metadado tecnico global, sem coluna de cliente nem dado de inquilino; escrita negada por padrao (nenhuma policy de INSERT/UPDATE/DELETE para authenticated)"
