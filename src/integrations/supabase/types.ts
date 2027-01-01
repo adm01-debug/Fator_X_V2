@@ -17969,6 +17969,17 @@ export type Database = {
           usage_date: string
         }[]
       }
+      get_workspace_2fa_status: {
+        Args: { _workspace_id: string }
+        Returns: {
+          configured_at: string
+          email: string
+          enabled: boolean
+          last_verified_at: string
+          role: string
+          user_id: string
+        }[]
+      }
       get_workspace_members_full: {
         Args: { _workspace_id: string }
         Returns: {
@@ -18456,6 +18467,10 @@ export type Database = {
       reset_workspace_budget: {
         Args: { p_workspace_id: string }
         Returns: Json
+      }
+      reset_user_2fa: {
+        Args: { _user_id: string; _workspace_id: string }
+        Returns: boolean
       }
       review_risk: {
         Args: {
