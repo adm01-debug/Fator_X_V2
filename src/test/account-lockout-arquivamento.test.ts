@@ -41,6 +41,8 @@ describe('migration de arquivamento de lockout vencido', () => {
 
   it('a volta devolve o DELETE e remove as funcoes novas', () => {
     expect(volta).toMatch(/DELETE FROM public\.account_lockouts/);
+    // A volta so apaga o vencido NAO arquivado: o historico arquivado nunca e apagado.
+    expect(volta).toMatch(/DELETE FROM public\.account_lockouts\s+WHERE[^;]*archived_at IS NULL/);
     expect(volta).toMatch(/DROP FUNCTION IF EXISTS public\.restore_account_lockout\(uuid\)/);
     expect(volta).toMatch(/DROP FUNCTION IF EXISTS public\.admin_list_account_lockouts_archived\(uuid\)/);
   });
