@@ -1,27 +1,61 @@
--- Etapa 2 do 2FA para administradores: `is_workspace_admin` passa a exigir segundo fator.
+-- E099/lote 2 e 2FA de administrador (20261230100000 + 20261230120000):
+--   * o administrador do espaco VE o segundo fator de cada membro e pode APAGAR a
+--     inscricao quando o aparelho se perde (get_workspace_2fa_status / reset_user_2fa).
+--   * a prova de MFA e da SESSAO (internal.mfa_sessao_verificada): a rotina que
+--     confere o codigo TOTP grava (session_id, user_id) no momento da verificacao.
+--   * escrita direta de authenticated em user_2fa e retirada: cadastro, ativacao e
+--     recuperacao passam pelas rotinas que conferem o codigo.
 --
--- Estado real medido em producao em 2026-12-30: 1 administrador, 1 com 2FA ativo,
--- 0 administradores sem segundo fator. A premissa que adiava o bloqueio na migration
--- 20261129130000 (admins sem 2FA, o bloqueio trancaria todo mundo) deixou de existir.
---
--- IMPORTANTE: o corpo abaixo parte do estado REAL de producao (lido de pg_get_functiondef),
--- nao do arquivo antigo do repositorio: a funcao de 1 argumento em producao e plpgsql, com
--- `search_path = pg_catalog, public` e guarda "so o proprio usuario ou service_role"; a de
--- 2 argumentos e plpgsql e reconhece `workspace_members.role IN ('owner','admin')`, nao
--- `user_roles.role_key`. Trocada por engano, isso reabre ou fecha escrita de admin.
---
--- `is_workspace_admin` e quem autoriza escrita de admin em `user_roles` (policy
--- `user_roles_admin_manage`) e em varias outras tabelas. Antes, um admin que nao passou pelo
--- segundo fator escrevia em papeis e permissoes: a barreira existia so no cliente
--- (AuthContext chama is_mfa_valid_for_role e mostra o gate), bastava falar com a API.
---
--- search_path fica como esta: auth.uid() e auth.jwt() resolvem sem prefixo nas policies do
--- Supabase, e mudar o search_path quebraria isso.
-
 -- Volta: docs/db/voltas/20261230120000_mfa_admin_obrigatorio.sql
 
 BEGIN;
 
+-- 1. Prova de sessao (internal: sem acesso para anon/authenticated) ------------------
+CREATE TABLE IF NOT EXISTS internal.mfa_sessao_verificada (
+  session_id uuid PRIMARY KEY,
+  user_id uuid NOT NULL,
+  verificada_em timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS mfa_sessao_verificada_user_idx
+  ON internal.mfa_sessao_verificada (user_id);
+ALTER TABLE internal.mfa_sessao_verificada ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON internal.mfa_sessao_verificada FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON SCHEMA internal FROM PUBLIC, anon, authenticated;
+GRANT USAGE ON SCHEMA internal TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON internal.mfa_sessao_verificada TO service_role;
+
+CREATE OR REPLACE FUNCTION internal.sessao_mfa_verificada(_user_id uuid)
+RETURNS boolean
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $fn$
+DECLARE
+  _sid text := auth.jwt() ->> 'session_id';
+  _aal text := auth.jwt() ->> 'aal';
+BEGIN
+  IF _aal = 'aal2' THEN
+    RETURN true;
+  END IF;
+  IF _sid IS NULL OR _sid = '' THEN
+    RETURN false;
+  END IF;
+  IF _sid !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN
+    RETURN false;
+  END IF;
+  RETURN EXISTS (
+    SELECT 1
+      FROM internal.mfa_sessao_verificada AS m
+      JOIN public.user_2fa AS s ON s.user_id = m.user_id AND s.enabled
+     WHERE m.user_id = _user_id AND m.session_id = _sid::uuid
+  );
+END;
+$fn$;
+REVOKE ALL ON FUNCTION internal.sessao_mfa_verificada(uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION internal.sessao_mfa_verificada(uuid) TO service_role;
+
+-- 2. is_workspace_admin (as duas sobrecargas) ----------------------------------------
 CREATE OR REPLACE FUNCTION public.is_workspace_admin(_user_id uuid)
  RETURNS boolean
  LANGUAGE plpgsql
@@ -33,25 +67,13 @@ BEGIN
      AND (auth.uid() IS NULL OR _user_id IS DISTINCT FROM auth.uid()) THEN
     RETURN false;
   END IF;
-
   IF NOT EXISTS (
     SELECT 1 FROM public.user_roles AS ur
     WHERE ur.user_id = _user_id AND ur.role_key = 'workspace_admin'
   ) THEN
     RETURN false;
   END IF;
-
-  -- Sessao MFA verificada pelo Supabase Auth, ou segundo fator do produto (TOTP local) ativo e
-  -- verificado: o login do app nao eleva o AAL.
-  -- coalesce: sem claim no JWT e sem linha em user_2fa a expressao seria NULL, e NULL dentro de
-  -- policy nao bloqueia — tem que ser false explicito.
-  RETURN coalesce((auth.jwt() ->> 'aal') = 'aal2'
-      OR EXISTS (
-        SELECT 1 FROM public.user_2fa AS s
-        WHERE s.user_id = _user_id
-          AND s.enabled
-          AND s.last_verified_at IS NOT NULL
-      ), false);
+  RETURN coalesce(internal.sessao_mfa_verificada(_user_id), false);
 END;
 $function$;
 
@@ -66,29 +88,265 @@ BEGIN
      AND (auth.uid() IS NULL OR _user_id IS DISTINCT FROM auth.uid()) THEN
     RETURN false;
   END IF;
-
   IF NOT (
-    EXISTS (
-      SELECT 1 FROM public.workspaces AS w
-      WHERE w.id = _workspace_id AND w.owner_id = _user_id
-    ) OR EXISTS (
+    EXISTS (SELECT 1 FROM public.workspaces AS w WHERE w.id = _workspace_id AND w.owner_id = _user_id)
+    OR EXISTS (
       SELECT 1 FROM public.workspace_members AS wm
-      WHERE wm.workspace_id = _workspace_id
-        AND wm.user_id = _user_id
+      WHERE wm.workspace_id = _workspace_id AND wm.user_id = _user_id
         AND wm.role IN ('owner', 'admin')
     )
   ) THEN
     RETURN false;
   END IF;
-
-  RETURN coalesce((auth.jwt() ->> 'aal') = 'aal2'
-      OR EXISTS (
-        SELECT 1 FROM public.user_2fa AS s
-        WHERE s.user_id = _user_id
-          AND s.enabled
-          AND s.last_verified_at IS NOT NULL
-      ), false);
+  RETURN coalesce(internal.sessao_mfa_verificada(_user_id), false);
 END;
 $function$;
+
+REVOKE EXECUTE ON FUNCTION public.is_workspace_admin(uuid) FROM PUBLIC, anon;
+REVOKE EXECUTE ON FUNCTION public.is_workspace_admin(uuid, uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.is_workspace_admin(uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.is_workspace_admin(uuid, uuid) TO authenticated, service_role;
+
+-- 3. Rotinas de 2FA: gravam a prova de sessao; conferem o codigo --------------------
+--    enable_my_2fa: so authenticated (cadastro/ativacao pelo proprio usuario)
+--    verify_my_2fa / verify_my_2fa_or_backup: so service_role (servidor/edge)
+--    disable_my_2fa: so authenticated
+CREATE OR REPLACE FUNCTION public.enable_my_2fa(_secret text, _token text, _backup_codes text[])
+ RETURNS boolean
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_catalog'
+AS $function$
+DECLARE
+  _now timestamptz := now();
+  _sid_text text := auth.jwt() ->> 'session_id';
+  _sid uuid;
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'not authenticated' USING ERRCODE = '42501';
+  END IF;
+  IF _secret IS NULL OR length(_secret) = 0 THEN
+    RAISE EXCEPTION 'secret obrigatorio' USING ERRCODE = '22023';
+  END IF;
+  IF _token IS NULL OR _token !~ '^[0-9]{6}$' THEN
+    RAISE EXCEPTION 'codigo invalido' USING ERRCODE = '22023';
+  END IF;
+  IF _backup_codes IS NULL OR cardinality(_backup_codes) = 0 THEN
+    RAISE EXCEPTION 'codigos de recuperacao obrigatorios' USING ERRCODE = '22023';
+  END IF;
+  IF public.totp_matches(_secret, _token) THEN
+    INSERT INTO public.user_2fa (user_id, secret, enabled, backup_codes, last_verified_at)
+    VALUES (auth.uid(), _secret, true, _backup_codes, _now)
+    ON CONFLICT (user_id) DO UPDATE
+      SET secret = EXCLUDED.secret,
+          enabled = true,
+          backup_codes = EXCLUDED.backup_codes,
+          last_verified_at = EXCLUDED.last_verified_at;
+    IF _sid_text ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN
+      _sid := _sid_text::uuid;
+      INSERT INTO internal.mfa_sessao_verificada(session_id, user_id, verificada_em)
+      VALUES (_sid, auth.uid(), _now)
+      ON CONFLICT (session_id) DO UPDATE
+        SET user_id = EXCLUDED.user_id, verificada_em = EXCLUDED.verificada_em;
+    END IF;
+    RETURN true;
+  END IF;
+  RAISE EXCEPTION 'codigo invalido' USING ERRCODE = '22023';
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.verify_my_2fa(_token text)
+ RETURNS boolean
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_catalog'
+AS $function$
+DECLARE
+  _secret text;
+  _sid_text text := auth.jwt() ->> 'session_id';
+  _sid uuid;
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'not authenticated' USING ERRCODE = '42501';
+  END IF;
+  SELECT s.secret INTO _secret
+    FROM public.user_2fa s
+   WHERE s.user_id = auth.uid() AND s.enabled;
+  IF _secret IS NULL THEN
+    RETURN false;
+  END IF;
+  IF public.totp_matches(_secret, _token) THEN
+    UPDATE public.user_2fa SET last_verified_at = now() WHERE user_id = auth.uid();
+    IF _sid_text ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN
+      _sid := _sid_text::uuid;
+      INSERT INTO internal.mfa_sessao_verificada(session_id, user_id, verificada_em)
+      VALUES (_sid, auth.uid(), now())
+      ON CONFLICT (session_id) DO UPDATE
+        SET user_id = EXCLUDED.user_id, verificada_em = EXCLUDED.verificada_em;
+    END IF;
+    RETURN true;
+  END IF;
+  RETURN false;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.verify_my_2fa_or_backup(_code text)
+ RETURNS TABLE(ok boolean, used_backup boolean, remaining_backup integer)
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'pg_catalog', 'public'
+AS $function$
+DECLARE
+  _uid uuid := auth.uid();
+  _secret text;
+  _norm text;
+  _row public.user_2fa%ROWTYPE;
+  _remaining integer;
+  _sid_text text := auth.jwt() ->> 'session_id';
+  _sid uuid;
+BEGIN
+  IF _uid IS NULL THEN
+    RAISE EXCEPTION 'not authenticated' USING ERRCODE = '42501';
+  END IF;
+  _norm := upper(btrim(coalesce(_code, '')));
+  SELECT * INTO _row FROM public.user_2fa u WHERE u.user_id = _uid AND u.enabled;
+  IF NOT FOUND THEN
+    RETURN QUERY SELECT false, false, 0;
+    RETURN;
+  END IF;
+  _secret := _row.secret;
+  IF _norm ~ '^[0-9]{6}$' AND public.totp_matches(_secret, _norm) THEN
+    UPDATE public.user_2fa SET last_verified_at = now() WHERE user_id = _uid;
+    IF _sid_text ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN
+      _sid := _sid_text::uuid;
+      INSERT INTO internal.mfa_sessao_verificada(session_id, user_id, verificada_em)
+      VALUES (_sid, _uid, now())
+      ON CONFLICT (session_id) DO UPDATE
+        SET user_id = EXCLUDED.user_id, verificada_em = EXCLUDED.verificada_em;
+    END IF;
+    RETURN QUERY SELECT true, false, coalesce(cardinality(_row.backup_codes), 0);
+    RETURN;
+  END IF;
+  UPDATE public.user_2fa u
+     SET backup_codes = array_remove(u.backup_codes, _norm)
+   WHERE u.user_id = _uid
+     AND _norm = ANY (coalesce(u.backup_codes, '{}'))
+  RETURNING coalesce(cardinality(u.backup_codes), 0) INTO _remaining;
+  IF _remaining IS NOT NULL THEN
+    UPDATE public.user_2fa SET last_verified_at = now() WHERE user_id = _uid;
+    IF _sid_text ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN
+      _sid := _sid_text::uuid;
+      INSERT INTO internal.mfa_sessao_verificada(session_id, user_id, verificada_em)
+      VALUES (_sid, _uid, now())
+      ON CONFLICT (session_id) DO UPDATE
+        SET user_id = EXCLUDED.user_id, verificada_em = EXCLUDED.verificada_em;
+    END IF;
+    RETURN QUERY SELECT true, true, _remaining;
+    RETURN;
+  END IF;
+  RETURN QUERY SELECT false, false, coalesce(cardinality(_row.backup_codes), 0);
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.enable_my_2fa(text, text, text[]) FROM PUBLIC, anon, service_role;
+REVOKE ALL ON FUNCTION public.verify_my_2fa(text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.verify_my_2fa_or_backup(text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.disable_my_2fa() FROM PUBLIC, anon, service_role;
+GRANT EXECUTE ON FUNCTION public.enable_my_2fa(text, text, text[]) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.verify_my_2fa(text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.verify_my_2fa_or_backup(text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.disable_my_2fa() TO authenticated;
+
+-- 4. Escrita direta em user_2fa: fora para authenticated ---------------------------------
+DROP POLICY IF EXISTS "Users manage own 2FA" ON public.user_2fa;
+DROP POLICY IF EXISTS user_2fa_own_insert ON public.user_2fa;
+DROP POLICY IF EXISTS user_2fa_own_update ON public.user_2fa;
+DROP POLICY IF EXISTS user_2fa_own_delete ON public.user_2fa;
+
+REVOKE INSERT, UPDATE, DELETE ON public.user_2fa FROM PUBLIC, anon, authenticated;
+REVOKE INSERT, UPDATE, DELETE ON public.user_2fa FROM service_role;
+GRANT SELECT ON public.user_2fa TO authenticated, service_role;
+GRANT INSERT, UPDATE, DELETE ON public.user_2fa TO postgres;
+-- A leitura segue restrita a propria linha (user_2fa_own_select); o administrador le
+-- o status agregado por get_workspace_2fa_status, sem segredo nem codigos.
+
+-- 5. Leitura e apagamento pelo administrador do espaco ---------------------------------
+CREATE OR REPLACE FUNCTION public.get_workspace_2fa_status(_workspace_id uuid)
+RETURNS TABLE (user_id uuid, email text, role text, enabled boolean, last_verified_at timestamptz, configured_at timestamptz)
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $fn$
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'get_workspace_2fa_status exige sessao autenticada' USING ERRCODE = '42501';
+  END IF;
+  IF NOT public.is_workspace_admin(auth.uid(), _workspace_id) THEN
+    RAISE EXCEPTION 'get_workspace_2fa_status exige administrador do espaco' USING ERRCODE = '42501';
+  END IF;
+  RETURN QUERY
+  SELECT wm.user_id, wm.email, wm.role::text, COALESCE(t.enabled, false),
+         t.last_verified_at, t.created_at
+    FROM public.workspace_members AS wm
+    LEFT JOIN public.user_2fa AS t ON t.user_id = wm.user_id
+   WHERE wm.workspace_id = _workspace_id
+   ORDER BY COALESCE(t.enabled, false) ASC, wm.email NULLS LAST;
+END;
+$fn$;
+
+CREATE OR REPLACE FUNCTION public.reset_user_2fa(_workspace_id uuid, _user_id uuid)
+RETURNS boolean
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $fn$
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'reset_user_2fa exige sessao autenticada' USING ERRCODE = '42501';
+  END IF;
+  IF NOT public.is_workspace_admin(auth.uid(), _workspace_id) THEN
+    RAISE EXCEPTION 'reset_user_2fa exige administrador do espaco' USING ERRCODE = '42501';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM public.workspace_members AS wm
+    WHERE wm.workspace_id = _workspace_id AND wm.user_id = _user_id
+  ) THEN
+    RAISE EXCEPTION 'a pessoa nao e membro deste espaco' USING ERRCODE = '42501';
+  END IF;
+  IF _user_id = auth.uid() THEN
+    RAISE EXCEPTION 'para apagar o proprio segundo fator use disable_my_2fa' USING ERRCODE = '22023';
+  END IF;
+  -- (a) o dono deste espaco so pode ser apagado pelo proprio dono.
+  IF (
+    EXISTS (SELECT 1 FROM public.workspaces AS w WHERE w.id = _workspace_id AND w.owner_id = _user_id)
+    OR EXISTS (SELECT 1 FROM public.workspace_members AS wm
+               WHERE wm.workspace_id = _workspace_id AND wm.user_id = _user_id AND wm.role = 'owner')
+  ) AND NOT EXISTS (
+    SELECT 1 FROM public.workspaces AS w WHERE w.id = _workspace_id AND w.owner_id = auth.uid()
+  ) THEN
+    RAISE EXCEPTION 'o dono do espaco so pode ser desprotegido pelo proprio dono' USING ERRCODE = '42501';
+  END IF;
+  -- (b) o alvo pertence a outro espaco que quem chama nao administra.
+  IF EXISTS (
+    SELECT 1 FROM public.workspace_members AS o
+     WHERE o.user_id = _user_id AND o.workspace_id <> _workspace_id
+       AND NOT public.is_workspace_admin(auth.uid(), o.workspace_id)
+  ) OR EXISTS (
+    SELECT 1 FROM public.workspaces AS w
+     WHERE w.owner_id = _user_id AND w.id <> _workspace_id
+       AND NOT public.is_workspace_admin(auth.uid(), w.id)
+  ) THEN
+    RAISE EXCEPTION 'o alvo administra outro espaco' USING ERRCODE = '42501';
+  END IF;
+  DELETE FROM public.user_2fa WHERE user_2fa.user_id = _user_id;
+  RETURN true;
+END;
+$fn$;
+
+REVOKE ALL ON FUNCTION public.get_workspace_2fa_status(uuid) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.reset_user_2fa(uuid, uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.get_workspace_2fa_status(uuid) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.reset_user_2fa(uuid, uuid) TO authenticated, service_role;
 
 COMMIT;
