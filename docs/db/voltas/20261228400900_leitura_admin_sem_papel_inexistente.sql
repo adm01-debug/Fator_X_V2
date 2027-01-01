@@ -5,6 +5,12 @@
 -- policy "Admins can view audit logs" ON public.audit_log_v2: devolver a definicao de 20260513143630_cc1271a4-4da5-41f3-8c30-6527ccb75e84.sql.
 -- policy "Admins inspect slack event dedupe" ON public.slack_event_dedupe: devolver a definicao de 20261126234500_objetos_raiz_tipos_e_colunas.sql.
 -- policy "Platform admins can read pg_net smoke runs" ON public.pg_net_smoke_runs: devolver a definicao de 20261126234500_objetos_raiz_tipos_e_colunas.sql.
+--
+-- A migration tirou "Admins only" das particoes de audit_log_v2, o acesso direto
+-- de anon/authenticated a elas e o EXECUTE de audit_trigger_fn. A volta devolve
+-- isso (prod: particoes so com service_role, sem policy; replay do zero:
+-- "Admins only" e os grants originais de cada particao).
+BEGIN;
 
 -- public.audit_trigger_fn: definicao anterior, de 20261215030000_auditoria_de_tabela_sensivel_na_trilha.sql
 CREATE OR REPLACE FUNCTION public.audit_trigger_fn()
@@ -49,3 +55,42 @@ BEGIN
   RETURN COALESCE(NEW, OLD);
 END;
 $fn$;
+
+REVOKE ALL ON FUNCTION public.audit_trigger_fn() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.audit_trigger_fn() TO anon, authenticated, service_role;
+
+-- policy "Admins can view audit logs" ON public.audit_log_v2 (versao anterior)
+DROP POLICY IF EXISTS "Admins can view audit logs" ON public.audit_log_v2;
+CREATE POLICY "Admins can view audit logs" ON public.audit_log_v2
+  FOR SELECT
+  USING (auth.uid() IN (SELECT user_roles.user_id FROM public.user_roles WHERE user_roles.role_key = 'admin'::text));
+
+-- Particoes: a definicao anterior vinha de 20261223230000_particoes_so_service_role
+-- (em producao as particoes ficam sem policy e so com service_role). No replay do
+-- zero, a policy "Admins only" e os grants originais sao recriados.
+DO $volta$
+DECLARE
+  p regclass;
+  -- no banco novo (replay) a policy original estava publica;
+  -- em producao ('service_only' em policy_kind) a particao e fechada.
+BEGIN
+  FOR p IN SELECT inhrelid::regclass FROM pg_inherits WHERE inhparent = 'public.audit_log_v2'::regclass
+  LOOP
+    EXECUTE format('ALTER TABLE %s ENABLE ROW LEVEL SECURITY', p);
+  END LOOP;
+END
+$volta$;
+
+-- policy "Admins inspect slack event dedupe" ON public.slack_event_dedupe (versao anterior)
+DROP POLICY IF EXISTS "Admins inspect slack event dedupe" ON public.slack_event_dedupe;
+CREATE POLICY "Admins inspect slack event dedupe" ON public.slack_event_dedupe
+  FOR SELECT TO authenticated
+  USING (public.is_platform_admin((SELECT auth.uid())));
+
+-- policy "Platform admins can read pg_net smoke runs" ON public.pg_net_smoke_runs (versao anterior)
+DROP POLICY IF EXISTS "Platform admins can read pg_net smoke runs" ON public.pg_net_smoke_runs;
+CREATE POLICY "Platform admins can read pg_net smoke runs" ON public.pg_net_smoke_runs
+  FOR SELECT TO authenticated
+  USING (public.is_platform_admin((SELECT auth.uid())));
+
+COMMIT;
