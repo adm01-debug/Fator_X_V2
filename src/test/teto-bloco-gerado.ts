@@ -79,6 +79,12 @@ export function tetoEmUsd(): number {
 }
 
 /** Validade de uma reserva: a chamada tem timeout de 90s, então 120s cobre com folga. */
+// Quanto a reserva vale antes de virar debito estimado. A chamada pode passar deste tempo
+// (stream com 90s de timeout + fallback para o proximo provedor, ou nao-stream com ate 3 tentativas
+// de 60s); nesse caso o banco recusa a liberacao e a reserva continua contando ate o handler chamar
+// `ia_confirmar_gasto` com o custo real — que aceita reserva vencida. O excesso maximo nao depende
+// da validade: e a diferenca entre a estimativa reservada e o custo real, nunca mais que o proprio
+// custo real da chamada.
 const RESERVA_VALIDADE_S = 120;
 
 /**
@@ -179,10 +185,36 @@ export async function reservarGasto(
   }
 }
 
-/** Devolve o espaço da reserva. Nunca lança: falhar aqui só faz o teto esperar a validade vencer. */
+/**
+ * Devolve o espaço da reserva (caminho de falha: nada foi gasto). Nunca lança.
+ *
+ * O banco só libera reserva VIGENTE. Se a chamada passou da validade, a reserva virou debito estimado
+ * e continua contando no teto — quem chama precisa confirmar o custo real com `confirmarGasto`.
+ */
 export function liberarGasto(supabase: SupabaseClient, reservaId: string | null): Promise<void> {
   if (!reservaId) return Promise.resolve();
   return Promise.resolve(supabase.rpc('ia_liberar_gasto', { p_reserva_id: reservaId }))
+    .then(() => undefined)
+    .catch((_err: unknown) => {
+      void 0; // aviso silenciado no arquivo gerado
+    });
+}
+
+/**
+ * Confirma o custo real da chamada e encerra a reserva: o valor real entra em `usage_records` e a
+ * reserva sai. Serve tambem para a reserva vencida (a chamada passou da validade e o gasto aconteceu).
+ * Nunca lança: se falhar, a reserva continua segurando o teto (falha fechada) e nada e perdido.
+ */
+export function confirmarGasto(
+  supabase: SupabaseClient,
+  reservaId: string | null,
+  custoUsd: number,
+): Promise<void> {
+  if (!reservaId) return Promise.resolve();
+  if (!Number.isFinite(custoUsd) || custoUsd < 0) return Promise.resolve();
+  return Promise.resolve(
+    supabase.rpc('ia_confirmar_gasto', { p_reserva_id: reservaId, p_custo_usd: custoUsd }),
+  )
     .then(() => undefined)
     .catch((_err: unknown) => {
       void 0; // aviso silenciado no arquivo gerado

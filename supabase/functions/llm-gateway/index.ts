@@ -377,6 +377,12 @@ export function tetoEmUsd(): number {
 }
 
 /** Validade de uma reserva: a chamada tem timeout de 90s, então 120s cobre com folga. */
+// Quanto a reserva vale antes de virar debito estimado. A chamada pode passar deste tempo
+// (stream com 90s de timeout + fallback para o proximo provedor, ou nao-stream com ate 3 tentativas
+// de 60s); nesse caso o banco recusa a liberacao e a reserva continua contando ate o handler chamar
+// `ia_confirmar_gasto` com o custo real — que aceita reserva vencida. O excesso maximo nao depende
+// da validade: e a diferenca entre a estimativa reservada e o custo real, nunca mais que o proprio
+// custo real da chamada.
 const RESERVA_VALIDADE_S = 120;
 
 /**
@@ -477,13 +483,39 @@ export async function reservarGasto(
   }
 }
 
-/** Devolve o espaço da reserva. Nunca lança: falhar aqui só faz o teto esperar a validade vencer. */
+/**
+ * Devolve o espaço da reserva (caminho de falha: nada foi gasto). Nunca lança.
+ *
+ * O banco só libera reserva VIGENTE. Se a chamada passou da validade, a reserva virou debito estimado
+ * e continua contando no teto — quem chama precisa confirmar o custo real com `confirmarGasto`.
+ */
 export function liberarGasto(supabase: SupabaseClient, reservaId: string | null): Promise<void> {
   if (!reservaId) return Promise.resolve();
   return Promise.resolve(supabase.rpc('ia_liberar_gasto', { p_reserva_id: reservaId }))
     .then(() => undefined)
     .catch((err: unknown) => {
       console.warn('ia_liberar_gasto falhou:', err instanceof Error ? err.message : err);
+    });
+}
+
+/**
+ * Confirma o custo real da chamada e encerra a reserva: o valor real entra em `usage_records` e a
+ * reserva sai. Serve tambem para a reserva vencida (a chamada passou da validade e o gasto aconteceu).
+ * Nunca lança: se falhar, a reserva continua segurando o teto (falha fechada) e nada e perdido.
+ */
+export function confirmarGasto(
+  supabase: SupabaseClient,
+  reservaId: string | null,
+  custoUsd: number,
+): Promise<void> {
+  if (!reservaId) return Promise.resolve();
+  if (!Number.isFinite(custoUsd) || custoUsd < 0) return Promise.resolve();
+  return Promise.resolve(
+    supabase.rpc('ia_confirmar_gasto', { p_reserva_id: reservaId, p_custo_usd: custoUsd }),
+  )
+    .then(() => undefined)
+    .catch((err: unknown) => {
+      console.warn('ia_confirmar_gasto falhou:', err instanceof Error ? err.message : err);
     });
 }
 // ═══ Budget Check (legacy `budgets` + new `workspace_budgets` enforcement) ═══
@@ -1520,13 +1552,21 @@ serveComTelemetria('llm-gateway', async (req) => {
         headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
       });
     const reservaId = reserva.reservaId;
-    // Qualquer saida daqui para baixo libera a reserva; quem grava o custo libera antes.
+    // Qualquer saida daqui para baixo devolve a reserva; se a chamada gastou, confirma o custo real.
+    // Se a reserva ja venceu, o banco recusa a liberacao — a reserva vira debito estimado e continua
+    // contando no teto ate ser confirmada com o custo real (recado 11947).
     let reservaLiberada = false;
     const liberarReserva = () => {
       if (reservaLiberada) return Promise.resolve();
       reservaLiberada = true;
       liberarReservaAtiva = null;
       return liberarGasto(supabase, reservaId);
+    };
+    const confirmarReserva = (custo: number) => {
+      if (reservaLiberada) return Promise.resolve();
+      reservaLiberada = true;
+      liberarReservaAtiva = null;
+      return confirmarGasto(supabase, reservaId, custo);
     };
     liberarReservaAtiva = liberarReserva;
 
@@ -1756,7 +1796,7 @@ serveComTelemetria('llm-gateway', async (req) => {
                   caller,
                 }),
               );
-              await liberarReserva();
+              await confirmarReserva(costUsd ?? 0);
             } catch (err) {
               console.error(
                 `Stream fallback ${ci + 1} (${chain[ci].provider}) failed:`,
@@ -1768,9 +1808,11 @@ serveComTelemetria('llm-gateway', async (req) => {
                   { entrada: promptTokens, saida: completionTokens },
                   { entrada: textoEnviado, saida: fullContent },
                 );
+                let custoParcial: number | null = null;
                 const gravacao = calculateCost(supabase, opt.model, uso.entrada, uso.saida)
-                  .then((costUsd) =>
-                    recordUsage(supabase, {
+                  .then((costUsd) => {
+                    custoParcial = costUsd;
+                    return recordUsage(supabase, {
                       workspaceId,
                       agentId: agent_id,
                       userId: user.id,
@@ -1782,9 +1824,9 @@ serveComTelemetria('llm-gateway', async (req) => {
                       costUsd,
                       latencyMs: Date.now() - startTime,
                       caller,
-                    }),
-                  )
-                  .finally(() => liberarReserva());
+                    });
+                  })
+                  .finally(() => confirmarReserva(custoParcial ?? 0));
                 segurarAteGravar(gravacao);
               }
               if (leitorSaiu) return;
@@ -1916,10 +1958,10 @@ serveComTelemetria('llm-gateway', async (req) => {
         caller,
       }),
     );
-    // O custo real ja foi para `usage_records`: a reserva deixa de ser necessaria. Liberar antes do
-    // `usage` chegar ao banco abriria uma janela em que nem reserva nem custo contam no teto; por
-    // isso o registro e aguardado aqui (`segurarAteGravar` acima so segura o processo vivo).
-    await liberarReserva();
+    // O custo real ja foi para `usage_records`: a reserva deixa de ser necessaria. Confirmar grava o
+    // custo na conta e encerra a reserva; se a reserva ja venceu, `ia_confirmar_gasto` ainda a aceita
+    // (o gasto aconteceu) e assim nenhum espaco fica travado nem gasto fica fora do teto.
+    await confirmarReserva(costUsd ?? 0);
 
     // ═══ OUTPUT GUARDRAILS (fire-and-forget) ═══
     const hfOutputToken = Deno.env.get('HF_API_TOKEN');

@@ -1,7 +1,7 @@
 -- Volta de 20261231090000_teto_de_gasto_da_ia_no_banco.sql (recado 11658 do mural).
 --
--- Desfaz o que a migration criou: a tabela `ia_reserva_gasto` e as quatro funções
--- (`ia_gasto_total`, `ia_reservas_em_aberto`, `ia_reservar_gasto`, `ia_liberar_gasto`).
+-- Desfaz o que a migration criou: a tabela `ia_reserva_gasto` e as cinco funções
+-- (`ia_gasto_total`, `ia_reservas_em_aberto`, `ia_reservar_gasto`, `ia_liberar_gasto`, `ia_confirmar_gasto`).
 -- Nada mais no banco é tocado — nenhuma outra tabela, coluna, política ou trigger foi alterada.
 --
 -- Recusa (com mensagem) quando há reserva em aberto: alguém pode estar no meio de uma chamada de modelo
@@ -23,7 +23,9 @@ DECLARE
   v_total BIGINT;
 BEGIN
   IF to_regclass('public.ia_reserva_gasto') IS NOT NULL THEN
-    EXECUTE 'SELECT count(*) FROM public.ia_reserva_gasto' INTO v_total;
+    -- So conta reserva VIGENTE: vencida ja nao segura o teto do gateway novo e, se o gateway ja voltou a
+    -- versao anterior, ninguem mais a limpa — ela travaria a volta para sempre (recado 11947).
+    EXECUTE 'SELECT count(*) FROM public.ia_reserva_gasto WHERE expira_em > now()' INTO v_total;
     IF v_total > 0 THEN
       RAISE EXCEPTION
         'Volta recusada: ia_reserva_gasto tem % reserva(s) em aberto. Aguarde as chamadas em andamento terminarem (validade de 120s) e rode de novo.',
@@ -33,6 +35,7 @@ BEGIN
 END
 $g$;
 
+DROP FUNCTION IF EXISTS public.ia_confirmar_gasto(uuid, numeric);
 DROP FUNCTION IF EXISTS public.ia_liberar_gasto(uuid);
 DROP FUNCTION IF EXISTS public.ia_reservar_gasto(numeric, numeric, text, uuid, integer);
 DROP FUNCTION IF EXISTS public.ia_reservas_em_aberto();
