@@ -73,6 +73,14 @@ BEGIN
   ) THEN
     RETURN false;
   END IF;
+  -- Servidor (service_role): mantem a condicao vigente antes desta entrega.
+  IF current_setting('request.jwt.claim.role', true) = 'service_role' THEN
+    RETURN EXISTS (
+      SELECT 1 FROM public.user_2fa AS s
+      WHERE s.user_id = _user_id AND s.enabled AND s.last_verified_at IS NOT NULL
+    );
+  END IF;
+  -- Sessao de usuario: a prova e desta sessao (internal.sessao_mfa_verificada).
   RETURN coalesce(internal.sessao_mfa_verificada(_user_id), false);
 END;
 $function$;
@@ -97,6 +105,12 @@ BEGIN
     )
   ) THEN
     RETURN false;
+  END IF;
+  IF current_setting('request.jwt.claim.role', true) = 'service_role' THEN
+    RETURN EXISTS (
+      SELECT 1 FROM public.user_2fa AS s
+      WHERE s.user_id = _user_id AND s.enabled AND s.last_verified_at IS NOT NULL
+    );
   END IF;
   RETURN coalesce(internal.sessao_mfa_verificada(_user_id), false);
 END;
