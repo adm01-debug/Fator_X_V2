@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `51eb26df0989849917c9d84f4b92588ac9c3f007` (2027-01-01T06:38:35Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `fd723f6ae0567eda57bfb80a3a60ded671d8c42e` (2027-01-01T08:47:19-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1754), SQL (470), Markdown (204), JavaScript (100), JSON (36), YAML (22), Shell (11), Python (5)
+- linguagens: TypeScript (1754), SQL (472), Markdown (204), JavaScript (100), JSON (36), YAML (22), Shell (11), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2635 |
+| arquivos_total | 2637 |
 | arquivos_codigo | 1858 |
 | linhas_codigo | 395466 |
 | rotas | 153 |
@@ -46,7 +46,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 77 |
 | edge_functions | 90 |
 | tabelas | 311 |
-| migrations | 458 |
+| migrations | 459 |
 | cron_jobs | 48 |
 | testes | 532 |
 | workflows | 16 |
@@ -450,8 +450,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 20954 nós · 51176 arestas · 1666 comunidades · grafo do commit `51eb26df`
-- comunidades maiores: card.tsx (270), lucide-react (267), vitest (258), input.tsx (250), Tabelas (249), sonner (246), parseBody (234), externalClient.ts (185), agent-workflow-runner/index.ts (157), cn (145), 7. Achados por tela (143), App.tsx (138)
+- 20957 nós · 51177 arestas · 1665 comunidades · grafo do commit `fd723f6a`
+- comunidades maiores: sonner (338), lucide-react (328), vitest (266), App.tsx (261), Tabelas (249), mod.ts (238), button.tsx (197), react (184), authenticateRequest (173), ref_node_url (155), 7. Achados por tela (143), AssetInventoryPage.tsx (140)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), useWorkspaceId() (src/hooks/use-data.ts), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCerebroStore (src/stores/cerebroStore.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -611,6 +611,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2027-01-01 `fd723f6` fix(seguranca): expurgo de login deixa de apagar tentativa de acesso (E734) (#729)
 - 2027-01-01 `51eb26d` chore: atualiza o grafo do Graphify [auto] (#754)
 - 2027-01-01 `7d6cc72` fix(db): avisos em tempo real voltam a chegar na tela (#783)
 - 2026-12-31 `86c44fe` fix(ia): custo dos modelos segue o preço oficial, inclusive na calculadora (#778)
@@ -625,7 +626,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-30 `7da5877` chore(ci): drift check passa a medir escrita em view por usuario logado (etapa 099) (#726)
 - 2026-12-30 `eba50a7` fix(ci): teste de contrato das edges para de contar 401 como prova (#723)
 - 2026-12-30 `3b94cfe` chore: atualiza o grafo do Graphify [auto] (#704)
-- 2026-12-30 `659ea99` fix(ia): tira as regras de leitura dos parametros que sobraram em producao (#715)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

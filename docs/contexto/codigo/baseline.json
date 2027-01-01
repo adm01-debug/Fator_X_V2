@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "51eb26df0989849917c9d84f4b92588ac9c3f007",
+  "commit": "fd723f6ae0567eda57bfb80a3a60ded671d8c42e",
   "branch": "main",
-  "data_commit": "2027-01-01T06:38:35Z",
+  "data_commit": "2027-01-01T08:47:19-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "fd723f6",
+    "data": "2027-01-01",
+    "assunto": "fix(seguranca): expurgo de login deixa de apagar tentativa de acesso (E734) (#729)"
+   },
    {
     "sha": "51eb26d",
     "data": "2027-01-01",
@@ -126,22 +131,17 @@
     "sha": "df68a4d",
     "data": "2026-12-29",
     "assunto": "fix(seguranca): painel de alertas ouve o schema public e limita a listagem (#703)"
-   },
-   {
-    "sha": "5d4d13e",
-    "data": "2026-12-29",
-    "assunto": "fix(workflow-engine): resgata motor de workflows que nao executava (#702)"
    }
   ],
-  "arquivos_mudados_7d": 677,
+  "arquivos_mudados_7d": 679,
   "pastas_mais_mudadas_30d": [
-   {
-    "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 57
-   },
    {
     "pasta": "supabase/functions/_shared",
     "mudancas": 53
+   },
+   {
+    "pasta": "supabase/deployment-manifest.json",
+    "mudancas": 52
    },
    {
     "pasta": "src/components/super-cerebro",
@@ -172,12 +172,12 @@
     "mudancas": 21
    },
    {
-    "pasta": "docs/qa/05-PROGRESSO.md",
+    "pasta": "package-lock.json",
     "mudancas": 20
    },
    {
-    "pasta": "package-lock.json",
-    "mudancas": 20
+    "pasta": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 19
    },
    {
     "pasta": "supabase/functions/llm-gateway",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 232
+    "commits": 223
    },
    {
     "autor": "dependabot[bot]",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2635,
+  "arquivos_total": 2637,
   "arquivos_codigo": 1858,
   "linhas_codigo": 395466,
   "rotas": 153,
@@ -326,7 +326,7 @@
   "hooks": 77,
   "edge_functions": 90,
   "tabelas": 311,
-  "migrations": 458,
+  "migrations": 459,
   "cron_jobs": 48,
   "testes": 532,
   "workflows": 16,
