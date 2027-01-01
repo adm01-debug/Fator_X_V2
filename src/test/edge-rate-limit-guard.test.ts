@@ -30,6 +30,12 @@ const PRESET_ESPERADO: Record<string, string> = {
   'geo-code': 'standard',
 };
 
+/**
+ * Edge cujo corpo vive em `handler.ts` (o `index.ts` só faz o wiring do serve).
+ * O freio continua sendo chamado — só não está no `index.ts`.
+ */
+const CORPO_NO_HANDLER = new Set(['datahub-query']);
+
 function edges(): string[] {
   return readdirSync(FUNCTIONS_DIR, { withFileTypes: true })
     .filter((d) => d.isDirectory() && !d.name.startsWith('_'))
@@ -48,7 +54,8 @@ describe('etapa 203 — nenhuma edge fica sem limite de taxa', () => {
   it('toda edge, exceto os jobs de cron declarados, chama um limitador', () => {
     const semFreio = edges().filter((name) => {
       if (CRON_JOBS.has(name)) return false;
-      const src = readFileSync(join(FUNCTIONS_DIR, name, 'index.ts'), 'utf8');
+      const arquivo = CORPO_NO_HANDLER.has(name) ? 'handler.ts' : 'index.ts';
+      const src = readFileSync(join(FUNCTIONS_DIR, name, arquivo), 'utf8');
       return !/checkRateLimit(Shared)?\s*\(/.test(src);
     });
     expect(semFreio).toEqual([]);
