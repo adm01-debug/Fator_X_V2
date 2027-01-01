@@ -127,6 +127,175 @@ ALTER TABLE public.ia_credito_acerto_de_venda ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.ia_credito_acerto_de_venda FROM anon, authenticated;
 GRANT SELECT ON public.ia_credito_acerto_de_venda TO authenticated;
 
+-- Permissoes exatas do estado de producao (conferidas por proacl em 27/12/2026):
+DO $acl$
+DECLARE r record;
+BEGIN
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_credito_admin_da_plataforma' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_credito_autorizado' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO authenticated', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_credito_avisar_dono' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_credito_avisar_gestor' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_credito_avisar_pessoa' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_credito_carteira_de' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_credito_carteira_de_rotina' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_credito_cota_do_colaborador' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_credito_cota_na_regra' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_credito_eu_promovi' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_credito_eu_vendo' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_credito_fracao_do_pedido' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_credito_hash' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_credito_lancar' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_credito_lancar_com_autor' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_credito_logins_da_carteira' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_credito_mapa_de_cotas_valido' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_credito_minhas_carteiras' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_credito_papel_recente' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_credito_portao' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO authenticated', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_credito_retirar' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_credito_so_acrescimo' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_credito_tem_papel' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO authenticated', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_credito_ve_painel' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO authenticated', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_creditos_ajustar' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO authenticated', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_creditos_autorizar' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_creditos_consumir' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO authenticated', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_creditos_decidir_pedido' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO authenticated', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_creditos_definir_papel' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO authenticated', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_creditos_meus' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO authenticated', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_creditos_painel' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO authenticated', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_creditos_pedir_extra' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO authenticated', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_creditos_processar_evento' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_creditos_processar_inbox' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_creditos_registrar' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_creditos_renovar_mensal' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ia_creditos_salvar_regra' LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO authenticated', r.f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.f);
+  END LOOP;
+  EXECUTE 'ALTER FUNCTION internal.origem_da_requisicao() OWNER TO postgres';
+  EXECUTE 'REVOKE ALL ON FUNCTION internal.origem_da_requisicao() FROM PUBLIC, anon, authenticated, service_role';
+END;
+$acl$;
+
 CREATE OR REPLACE FUNCTION public.ia_credito_admin_da_plataforma()
  RETURNS boolean
  LANGUAGE sql
@@ -134,7 +303,7 @@ CREATE OR REPLACE FUNCTION public.ia_credito_admin_da_plataforma()
  SET search_path TO ''
 AS $function$
   SELECT EXISTS (SELECT 1 FROM public.platform_admins WHERE user_id = auth.uid());
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ia_credito_tem_papel(p_papel text)
  RETURNS boolean
@@ -146,7 +315,7 @@ AS $function$
     SELECT 1 FROM public.ia_credito_papel
      WHERE user_id = auth.uid() AND papel = p_papel AND revogado_em IS NULL
   );
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ia_credito_ve_painel()
  RETURNS boolean
@@ -157,7 +326,7 @@ AS $function$
   SELECT public.ia_credito_tem_papel('gestor_ti')
       OR public.ia_credito_tem_papel('gestor_venda')
       OR public.ia_credito_admin_da_plataforma();
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ia_credito_minhas_carteiras()
  RETURNS SETOF text
@@ -168,7 +337,7 @@ AS $function$
   SELECT c.dp_colaborador_id
     FROM public.ia_credito_colaborador c JOIN auth.users u ON u.id = auth.uid()
    WHERE c.tipo = 'pessoa' AND (c.user_id = u.id OR lower(c.email_corporativo) = lower(u.email));
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ia_credito_logins_da_carteira(p_carteira text)
  RETURNS SETOF uuid
@@ -180,7 +349,7 @@ AS $function$
     FROM public.ia_credito_colaborador c
     JOIN auth.users u ON u.id = c.user_id OR lower(u.email) = lower(c.email_corporativo)
    WHERE c.dp_colaborador_id = p_carteira AND c.tipo = 'pessoa';
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ia_credito_eu_promovi(p_carteiras text[])
  RETURNS boolean
@@ -190,7 +359,7 @@ CREATE OR REPLACE FUNCTION public.ia_credito_eu_promovi(p_carteiras text[])
 AS $function$
   SELECT EXISTS (SELECT 1 FROM unnest(p_carteiras) c, public.ia_credito_logins_da_carteira(c) l
                    JOIN public.ia_credito_papel p ON p.user_id = l AND p.concedido_por = auth.uid());
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ia_credito_eu_vendo()
  RETURNS boolean
@@ -204,7 +373,7 @@ AS $function$
                   WHERE tipo = 'pedido.formalizado'
                     AND (ids->>'dp_colaborador_id' IN (SELECT public.ia_credito_minhas_carteiras())
                       OR ids->>'dp_sdr_colaborador_id' IN (SELECT public.ia_credito_minhas_carteiras())));
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ia_credito_papel_recente(p_carteiras text[])
  RETURNS text
@@ -220,7 +389,7 @@ AS $function$
    WHERE COALESCE(p.revogado_em, p.concedido_em) > now() - interval '7 days'
      AND (p.user_id = auth.uid()
        OR p.user_id IN (SELECT l FROM unnest(p_carteiras) c, public.ia_credito_logins_da_carteira(c) l));
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ia_credito_avisar_dono(p_assunto text, p_texto text, p_origem text)
  RETURNS void
@@ -234,7 +403,7 @@ AS $function$
     FROM public.platform_admins d
    WHERE NOT EXISTS (SELECT 1 FROM public.notifications n
                       WHERE n.user_id = d.user_id AND n.source_type = 'ia_credito' AND n.source_id = p_origem);
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ia_credito_avisar_gestor(p_assunto text, p_texto text, p_origem text)
  RETURNS integer
@@ -261,7 +430,7 @@ BEGIN
   GET DIAGNOSTICS v_total = ROW_COUNT;
   RETURN v_total;
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ia_credito_carteira_de_rotina(p_sistema text, p_funcao text)
  RETURNS text
@@ -277,7 +446,7 @@ BEGIN
   ON CONFLICT (dp_colaborador_id) DO NOTHING;
   RETURN v_id;
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ia_credito_fracao_do_pedido(p_pedido text, p_itens jsonb)
  RETURNS numeric
@@ -310,7 +479,7 @@ AS $function$
       CASE WHEN EXISTS (SELECT 1 FROM aviso WHERE situacao = 'cancelado') THEN 0 ELSE 1 END
     WHEN (SELECT sum(valor) FROM item) > 0 THEN (SELECT sum(valor * parte) / sum(valor) FROM agora)
     ELSE (SELECT avg(parte) FROM agora) END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ia_credito_mapa_de_cotas_valido(p_mapa jsonb)
  RETURNS boolean
@@ -322,7 +491,7 @@ AS $function$
     SELECT 1 FROM jsonb_each(p_mapa) e
      WHERE jsonb_typeof(e.value) <> 'number' OR (e.value #>> '{}') !~ '^\d{1,15}$'
   ) ELSE false END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ia_credito_hash(l ia_credito_lancamento)
  RETURNS text
@@ -334,7 +503,7 @@ AS $function$
     l.hash_anterior, l.id, l.dp_colaborador_id, l.tipo, l.tokens, l.referencia, l.sistema_origem, l.funcao,
     l.agente_id, l.modelo, l.custo_usd::text, l.competencia::text, l.feito_por, l.motivo,
     to_char(l.criado_em AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS.US'))::text, 'sha256'), 'hex');
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ia_credito_carteira_de(p_user_id uuid, p_dp_colaborador_id text, p_email text)
  RETURNS text
@@ -354,7 +523,7 @@ AS $function$
          END
    ORDER BY (c.user_id IS NOT NULL) DESC
    LIMIT 1;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ia_credito_avisar_pessoa(p_carteira text, p_excedente bigint, p_origem text)
  RETURNS void
@@ -377,7 +546,7 @@ AS $function$
      AND NOT EXISTS (SELECT 1 FROM public.notifications n
                       WHERE n.user_id = u.id AND n.source_type = 'ia_credito' AND n.source_id = 'acabou:' || p_origem)
    LIMIT 1;
-$function$
+$function$;
 
 -- origem_da_requisicao
 CREATE OR REPLACE FUNCTION internal.origem_da_requisicao()
@@ -398,7 +567,7 @@ BEGIN
 EXCEPTION WHEN invalid_text_representation THEN
   RETURN NULL;
 END;
-$function$
+$function$;
 
 -- ia_credito_hash (producao)
 CREATE OR REPLACE FUNCTION public.ia_credito_hash(l ia_credito_lancamento)
@@ -411,7 +580,7 @@ AS $function$
     l.hash_anterior, l.id, l.dp_colaborador_id, l.tipo, l.tokens, l.referencia, l.sistema_origem, l.funcao,
     l.agente_id, l.modelo, l.custo_usd::text, l.competencia::text, l.feito_por, l.motivo,
     to_char(l.criado_em AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS.US'))::text, 'sha256'), 'hex');
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ia_credito_so_acrescimo()
  RETURNS trigger
@@ -428,7 +597,7 @@ BEGIN
   END IF;
   RAISE EXCEPTION 'Histórico da carteira de IA: só acréscimo (% em %)', TG_OP, TG_TABLE_NAME USING ERRCODE = '42501';
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ia_credito_renovar_carteira(p_carteira text, p_competencia date, p_desde date DEFAULT NULL::date)
  RETURNS boolean
@@ -460,7 +629,7 @@ BEGIN
     'fator_x', 'ia_creditos_renovar_mensal', NULL, NULL, NULL, p_competencia);
   RETURN true;
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ia_credito_cota_na_regra(p_dp_colaborador_id text, p_regra ia_credito_regra)
  RETURNS bigint
@@ -482,7 +651,7 @@ BEGIN
   END IF;
   RETURN COALESCE(p_regra.cota_mensal_padrao_tokens, 0);
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ia_credito_lancar_com_autor(p_dp_colaborador_id text, p_tipo text, p_tokens bigint, p_referencia text, p_sistema_origem text, p_funcao text, p_agente_id uuid, p_modelo text, p_custo_usd numeric, p_competencia date, p_feito_por uuid, p_motivo text)
  RETURNS uuid
@@ -529,7 +698,7 @@ BEGIN
     l.referencia, l.modelo, l.custo_usd, l.competencia, l.hash_anterior, l.hash, l.criado_em, l.feito_por, l.motivo);
   RETURN l.id;
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ia_credito_retirar(p_carteira text, p_tokens bigint, p_tipo text, p_referencia text, p_funcao text, p_autor uuid, p_motivo text)
  RETURNS bigint
@@ -549,7 +718,7 @@ BEGIN
   END IF;
   RETURN v_sai;
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ia_credito_cota_do_colaborador(p_dp_colaborador_id text)
  RETURNS bigint
@@ -563,7 +732,7 @@ BEGIN
   SELECT * INTO v_regra FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1;
   RETURN public.ia_credito_cota_na_regra(p_dp_colaborador_id, v_regra);
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ia_credito_lancar(p_dp_colaborador_id text, p_tipo text, p_tokens bigint, p_referencia text DEFAULT NULL::text, p_sistema_origem text DEFAULT NULL::text, p_funcao text DEFAULT NULL::text, p_agente_id uuid DEFAULT NULL::uuid, p_modelo text DEFAULT NULL::text, p_custo_usd numeric DEFAULT NULL::numeric, p_competencia date DEFAULT NULL::date)
  RETURNS uuid
@@ -573,7 +742,7 @@ CREATE OR REPLACE FUNCTION public.ia_credito_lancar(p_dp_colaborador_id text, p_
 AS $function$
   SELECT public.ia_credito_lancar_com_autor(p_dp_colaborador_id, p_tipo, p_tokens, p_referencia, p_sistema_origem,
     p_funcao, p_agente_id, p_modelo, p_custo_usd, p_competencia, NULL, NULL);
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ia_credito_autorizado(p_user_id uuid)
  RETURNS boolean
@@ -582,7 +751,7 @@ CREATE OR REPLACE FUNCTION public.ia_credito_autorizado(p_user_id uuid)
 AS $function$
   SELECT p_user_id IS NOT NULL
      AND (p_user_id = auth.uid() OR COALESCE(auth.role(), '') = 'service_role');
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ia_credito_portao(p_user_id uuid)
  RETURNS jsonb
@@ -597,7 +766,7 @@ BEGIN
   END IF;
   RETURN public.ia_creditos_autorizar('fator_x', 'llm-gateway', p_user_id);
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ia_creditos_consumir(p_user_id uuid, p_tokens bigint, p_referencia text, p_sistema_origem text DEFAULT NULL::text, p_funcao text DEFAULT NULL::text, p_agente_id uuid DEFAULT NULL::uuid, p_modelo text DEFAULT NULL::text, p_custo_usd numeric DEFAULT NULL::numeric)
  RETURNS jsonb
@@ -613,7 +782,7 @@ BEGIN
     COALESCE(p_sistema_origem, 'fator_x'), COALESCE(p_funcao, 'external'), p_referencia, p_tokens,
     p_user_id, NULL, NULL, p_user_id IS NULL, p_modelo, p_agente_id, p_custo_usd);
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ia_creditos_decidir_pedido(p_pedido_id uuid, p_aprovar boolean, p_motivo text DEFAULT NULL::text)
  RETURNS jsonb
@@ -681,7 +850,7 @@ BEGIN
   RETURN jsonb_build_object('pedido_id', p_pedido_id, 'situacao',
     CASE WHEN p_aprovar THEN 'aprovado' ELSE 'recusado' END, 'lancamento_id', v_lanc);
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ia_creditos_meus()
  RETURNS jsonb
@@ -740,7 +909,7 @@ BEGIN
                WHERE dp_colaborador_id = v_colab.dp_colaborador_id ORDER BY criado_em DESC LIMIT 20) p), '[]'::jsonb)
   );
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ia_creditos_painel()
  RETURNS jsonb
@@ -797,7 +966,7 @@ BEGIN
                 FROM public.ia_credito_regra g ORDER BY g.criado_em DESC LIMIT 20) h), '[]'::jsonb)
   );
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ia_creditos_pedir_extra(p_tokens bigint, p_motivo text)
  RETURNS uuid
@@ -842,7 +1011,7 @@ BEGIN
     'pedido:' || v_id::text);
   RETURN v_id;
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ia_creditos_processar_evento(p_evento jsonb)
  RETURNS jsonb
@@ -1062,7 +1231,7 @@ BEGIN
   ON CONFLICT (evento_id) DO NOTHING;
   RETURN jsonb_build_object('processado', true, 'efeito', v_efeito);
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ia_creditos_processar_inbox(p_limite integer DEFAULT 100)
  RETURNS jsonb
@@ -1095,7 +1264,7 @@ BEGIN
   END LOOP;
   RETURN jsonb_build_object('processados', v_total, 'falhas', v_falhas);
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ia_creditos_renovar_mensal(p_competencia date DEFAULT NULL::date)
  RETURNS jsonb
@@ -1124,7 +1293,7 @@ BEGIN
   END LOOP;
   RETURN jsonb_build_object('aplicado', true, 'competencia', v_compet, 'renovados', v_novos, 'ignorados', v_outros);
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ia_creditos_salvar_regra(p_regra jsonb)
  RETURNS jsonb
@@ -1261,7 +1430,7 @@ BEGIN
   END IF;
   RETURN jsonb_build_object('regra_id', v_nova.id, 'sua_cota_mantida', v_mantida);
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ia_creditos_ajustar(p_dp_colaborador_id text, p_tokens bigint, p_motivo text, p_referencia text DEFAULT NULL::text)
  RETURNS jsonb
@@ -1319,7 +1488,7 @@ BEGIN
   RETURN jsonb_build_object('ajustado', v_feito, 'ja_feito', v_ja, 'saldo_tokens',
     (SELECT saldo_tokens FROM public.ia_credito_saldo WHERE dp_colaborador_id = p_dp_colaborador_id));
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ia_creditos_autorizar(p_sistema text, p_funcao text, p_user_id uuid DEFAULT NULL::uuid, p_dp_colaborador_id text DEFAULT NULL::text, p_email text DEFAULT NULL::text, p_rotina boolean DEFAULT false)
  RETURNS jsonb
@@ -1381,7 +1550,7 @@ BEGIN
     'modelo', v_regra.modelo
   );
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ia_creditos_definir_papel(p_email text, p_papel text, p_conceder boolean, p_motivo text)
  RETURNS jsonb
@@ -1422,7 +1591,7 @@ BEGIN
   END IF;
   RETURN jsonb_build_object('papel_id', v_id, 'mudou', v_id IS NOT NULL);
 END;
-$function$
+$function$;
 
 
 REVOKE ALL ON FUNCTION

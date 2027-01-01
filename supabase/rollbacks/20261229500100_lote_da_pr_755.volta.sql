@@ -2147,27 +2147,23 @@ CREATE OR REPLACE FUNCTION internal.detect_health_trend_and_alert()
 AS $function$ DECLARE v_latest internal.db_health_samples; v_prev_hour internal.db_health_samples; v_last3 internal.db_health_samples[]; v_last2 internal.db_health_samples[]; v_alerts_created int := 0; v_wal_ratio numeric; v_wal_delta bigint; v_all_high boolean; v_all_slow boolean; BEGIN SELECT * INTO v_latest FROM internal.db_health_samples ORDER BY captured_at DESC LIMIT 1; IF v_latest IS NULL THEN RETURN jsonb_build_object('status','no_samples','alerts',0); END IF; SELECT * INTO v_prev_hour FROM internal.db_health_samples WHERE captured_at <= now() - interval '55 minutes' AND captured_at >= now() - interval '75 minutes' ORDER BY captured_at DESC LIMIT 1; IF v_prev_hour IS NOT NULL AND v_prev_hour.wal_bytes > 0 THEN v_wal_ratio := v_latest.wal_bytes::numeric / v_prev_hour.wal_bytes::numeric; v_wal_delta := v_latest.wal_bytes - v_prev_hour.wal_bytes; IF v_wal_ratio >= 1.5 AND v_wal_delta >= 128 * 1024 * 1024 THEN IF NOT EXISTS ( SELECT 1 FROM public.security_alerts WHERE category = 'performance.wal_growth' AND created_at > now() - interval '60 minutes' ) THEN INSERT INTO public.security_alerts (severity, category, message, metadata) VALUES ( 'warning', 'performance.wal_growth', format('WAL cresceu %sx em 1h (+%s MB)', round(v_wal_ratio, 2), round(v_wal_delta::numeric / (1024*1024), 1)), jsonb_build_object( 'wal_bytes_now', v_latest.wal_bytes, 'wal_bytes_prev', v_prev_hour.wal_bytes, 'ratio', round(v_wal_ratio, 3), 'delta_mb', round(v_wal_delta::numeric / (1024*1024), 1) ) ); v_alerts_created := v_alerts_created + 1; END IF; END IF; END IF; SELECT array_agg(s ORDER BY s.captured_at DESC) INTO v_last3 FROM ( SELECT * FROM internal.db_health_samples ORDER BY captured_at DESC LIMIT 3 ) s; IF v_last3 IS NOT NULL AND array_length(v_last3, 1) = 3 THEN v_all_high := v_last3[1].connections_pct >= 80 AND v_last3[2].connections_pct >= 80 AND v_last3[3].connections_pct >= 80; IF v_all_high THEN IF NOT EXISTS ( SELECT 1 FROM public.security_alerts WHERE category = 'performance.connections_saturation' AND created_at > now() - interval '60 minutes' ) THEN INSERT INTO public.security_alerts (severity, category, message, metadata) VALUES ( 'critical', 'performance.connections_saturation', format('Conexões ≥ 80%% em 3 amostras (última: %s%%)', v_last3[1].connections_pct), jsonb_build_object( 'samples_pct', jsonb_build_array( v_last3[1].connections_pct, v_last3[2].connections_pct, v_last3[3].connections_pct ) ) ); v_alerts_created := v_alerts_created + 1; END IF; END IF; END IF; SELECT array_agg(s ORDER BY s.captured_at DESC) INTO v_last2 FROM ( SELECT * FROM internal.db_health_samples ORDER BY captured_at DESC LIMIT 2 ) s; IF v_last2 IS NOT NULL AND array_length(v_last2, 1) = 2 THEN v_all_slow := v_last2[1].top_slow_mean_ms >= 5000 AND v_last2[2].top_slow_mean_ms >= 5000; IF v_all_slow THEN IF NOT EXISTS ( SELECT 1 FROM public.security_alerts WHERE category = 'performance.slow_query_spike' AND created_at > now() - interval '60 minutes' ) THEN INSERT INTO public.security_alerts (severity, category, message, metadata) VALUES ( 'warning', 'performance.slow_query_spike', format('Query mais lenta em %s ms (2 amostras seguidas)', round(v_last2[1].top_slow_mean_ms)), jsonb_build_object( 'samples_mean_ms', jsonb_build_array( v_last2[1].top_slow_mean_ms, v_last2[2].top_slow_mean_ms ) ) ); v_alerts_created := v_alerts_created + 1; END IF; END IF; END IF; RETURN jsonb_build_object( 'status', 'ok', 'alerts_created', v_alerts_created, 'checked_at', now() ); END; $function$;
 REVOKE ALL ON FUNCTION internal.detect_health_trend_and_alert() FROM PUBLIC, anon, authenticated, service_role;
 
-CREATE VIEW public.audit_log_safe WITH (security_invoker=true) AS
- SELECT id,
-    workspace_id,
-    user_id,
-    event_type AS action,
-    resource_type AS resource,
-    resource_id,
-    ip_address,
-    created_at
-   FROM public.audit_events ae
-  WHERE ((workspace_id IS NULL) OR (workspace_id IN ( SELECT wm.workspace_id
-           FROM public.workspace_members wm
-          WHERE (wm.user_id = auth.uid()))));
+CREATE VIEW public.audit_log_safe WITH (security_invoker = true) AS
+  SELECT ae.id,
+         ae.workspace_id,
+         ae.user_id,
+         ae.event_type AS action,
+         ae.resource_type AS resource,
+         ae.resource_id,
+         ae.ip_address,
+         ae.created_at
+    FROM public.audit_events ae
+   WHERE ae.workspace_id IS NULL
+      OR ae.workspace_id IN (SELECT wm.workspace_id FROM public.workspace_members wm WHERE wm.user_id = auth.uid());
 
-REVOKE ALL ON public.audit_log_safe FROM anon, authenticated, service_role;
-
-GRANT SELECT, REFERENCES, TRIGGER ON public.audit_log_safe TO anon;
-
-GRANT INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON public.audit_log_safe TO authenticated;
-
-GRANT INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON public.audit_log_safe TO service_role;
+-- Permissoes: a volta NAO reabre o acesso a visitante sem login que a
+-- migration fechou (L09-056). Fica so quem ja tem login.
+REVOKE ALL ON public.audit_log_safe FROM PUBLIC, anon;
+GRANT SELECT ON public.audit_log_safe TO authenticated, service_role;
 
 ALTER TABLE public.agents DROP CONSTRAINT IF EXISTS agents_status_check;
 
