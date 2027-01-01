@@ -2,13 +2,7 @@ import 'https://deno.land/x/xhr@0.1.0/mod.ts';
 import { serveComTelemetria } from '../_shared/edgeTelemetry.ts';
 import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import {
-  callLovable,
-  callOpenRouter,
-  callAnthropic,
-  callOpenAICompatible,
-  callHuggingFace,
   type LLMCallParams,
-  type LLMResult,
   type ProviderOption,
 } from './providers.ts';
 import {
@@ -19,7 +13,10 @@ import {
   requireEnv,
   barrarSegredos,
 } from '../_shared/mod.ts';
-import { acharSegredos, montarCallParams, safeMessagesParaProvider } from './mensagensSeguras.ts';
+import { acharSegredos, safeMessagesParaProvider } from './mensagensSeguras.ts';
+// A travessia da cadeia (com o modelo de cada elo) mora em ./chamada.ts (E473).
+import { callWithFallback } from './chamada.ts';
+import { loadHfConfig, envDisabled, type HfConfig } from '../_shared/hf-config.ts';
 import { LLMGatewayContracts } from '../_shared/contracts.ts';
 import { startEdgeTrace } from '../_shared/otel.ts';
 import { maybeInjectFault, applyFault } from '../_shared/chaos.ts';
@@ -808,6 +805,15 @@ async function resolveFallbackChain(
   return chain.sort((a, b) => a.priority - b.priority);
 }
 
+/** HERMES_BASE_URL, quando existir, sobrepõe o default — mesma regra do providers/openai.ts. */
+function hermesUrl(): string {
+  const base = Deno.env.get('HERMES_BASE_URL');
+  return base ? `${base.replace(/\/+$/, '')}/chat/completions` : HERMES_CHAT_COMPLETIONS_URL;
+}
+
+/** Evita repetir o aviso de provedor ausente em toda requisição da mesma instância. */
+let hermesMissingNoted = false;
+
 // ═══ Call with Fallback — tries each provider in chain (com Circuit Breaker) ═══
 import {
   AI_API_KEY_ENV,
@@ -819,68 +825,43 @@ import {
   aiModel,
 } from '../_shared/ai-provider.ts';
 
-/** HERMES_BASE_URL, quando existir, sobrepõe o default — mesma regra do providers/openai.ts. */
-function hermesUrl(): string {
-  const base = Deno.env.get('HERMES_BASE_URL');
-  return base ? `${base.replace(/\/+$/, '')}/chat/completions` : HERMES_CHAT_COMPLETIONS_URL;
+// ═══ Teto geral de gasto da IA (E473; casa com ia_gasto_total da #786) ═══
+/** Teto em USD: env LLM_TETO_USD sobrescreve; padrão da onda 1 é US$ 5. */
+export function tetoEmUsd(bruto: string | undefined): number {
+  const n = Number(bruto ?? '');
+  return Number.isFinite(n) && n > 0 ? n : 5;
 }
 
-/** Evita repetir o aviso de provedor ausente em toda requisição da mesma instância. */
-let hermesMissingNoted = false;
-import { getBreaker } from '../_shared/circuitBreaker.ts';
-import { drainBreakerTransition } from '../_shared/breakerEvents.ts';
-import { loadHfConfig, envDisabled, type HfConfig } from '../_shared/hf-config.ts';
-
-async function callWithFallback(
-  chain: ProviderOption[],
-  callParams: LLMCallParams,
-  supabaseUrl: string,
-): Promise<{
-  result: LLMResult;
-  provider: string;
-  model: string;
-  attempt: number;
-  errors: string[];
-}> {
-  const errors: string[] = [];
-
-  for (let i = 0; i < chain.length; i++) {
-    const opt = chain[i];
-    const breaker = getBreaker(`llm:${opt.provider}`);
-    if (!breaker.canRequest()) {
-      const msg = `[${opt.provider}/${opt.model}] circuit_open`;
-      errors.push(msg);
-      console.warn(`Fallback attempt ${i + 1} skipped (circuit open):`, opt.provider);
-      continue;
+/**
+ * Soma tudo que a IA já gastou e recusa quando alcança o teto. A soma é feita no banco
+ * (`ia_gasto_total`, da migration da #786). Falha de leitura NÃO libera: sem medição não se gasta.
+ */
+export async function tetoDeGasto(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP)
+  supabase: any,
+  teto: number = tetoEmUsd(Deno.env.get('LLM_TETO_USD')),
+): Promise<{ allowed: boolean; reason?: string; gasto: number }> {
+  try {
+    const { data, error } = await supabase.rpc('ia_gasto_total');
+    if (error) throw error;
+    const gasto = Number(data);
+    if (!Number.isFinite(gasto)) throw new Error('ia_gasto_total devolveu valor não numérico');
+    if (gasto >= teto) {
+      return {
+        allowed: false,
+        reason: `teto_gasto_excedido (US$ ${gasto.toFixed(4)} / US$ ${teto})`,
+        gasto,
+      };
     }
-    try {
-      const params = montarCallParams(callParams, opt);
-      const result =
-        opt.provider === 'huggingface'
-          ? await callHuggingFace(params, opt.apiKey)
-          : opt.provider === 'lovable'
-            ? await callLovable(params, opt.apiKey)
-            : opt.provider === 'openrouter'
-              ? await callOpenRouter(params, opt.apiKey, supabaseUrl)
-              : opt.provider === 'anthropic'
-                ? await callAnthropic(params, opt.apiKey)
-                : await callOpenAICompatible(params, opt.apiKey, opt.provider);
-
-      breaker.recordSuccess();
-      drainBreakerTransition(breaker, { function: 'llm-gateway' });
-      return { result, provider: opt.provider, model: opt.model, attempt: i + 1, errors };
-    } catch (err) {
-      breaker.recordFailure(err);
-      drainBreakerTransition(breaker, { function: 'llm-gateway' });
-      const errMsg = `[${opt.provider}/${opt.model}] ${err instanceof Error ? err.message : 'Unknown error'}`;
-      errors.push(errMsg);
-      console.error(`Fallback attempt ${i + 1} failed:`, errMsg);
-      // Continue to next provider
-    }
+    return { allowed: true, gasto };
+  } catch (err) {
+    return {
+      allowed: false,
+      reason: `teto_gasto_nao_medido: ${err instanceof Error ? err.message : (err as { message?: string })?.message ?? String(err)}`,
+      gasto: NaN,
+    };
   }
-  throw new Error(`Todos os ${chain.length} provedores falharam: ${errors.join(' | ')}`);
 }
-
 // ═══ Main Handler ═══
 serveComTelemetria('llm-gateway', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
