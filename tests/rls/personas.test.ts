@@ -138,10 +138,14 @@ d('RLS Personas — cross-tenant isolation', () => {
   });
 
   it('audit_log — direct INSERT is blocked, RPC log_audit_entry works', async () => {
+    // O INSERT do próprio autor é caminho previsto (audit_log_autor_insert,
+    // 20261228200700): a linha entra e é espelhada na trilha imutável. O que a
+    // trilha não aceita é registro em nome de outra pessoa.
     const { error: directErr } = await alice.client.from('audit_log').insert({
-      user_id: alice.id,
+      user_id: bob.id,
       action: 'rls.test.direct',
       entity_type: 'test',
+      workspace_id: aliceWorkspaceId,
     });
     expect(directErr).not.toBeNull();
 
