@@ -1,12 +1,17 @@
--- E099/lote 2 e 2FA de administrador (20261230100000 + 20261230120000):
---   * o administrador do espaco VE o segundo fator de cada membro e pode APAGAR a
---     inscricao quando o aparelho se perde (get_workspace_2fa_status / reset_user_2fa).
+-- 2FA de administrador (20261230120000_mfa_admin_obrigatorio.sql):
 --   * a prova de MFA e da SESSAO (internal.mfa_sessao_verificada): a rotina que
 --     confere o codigo TOTP grava (session_id, user_id) no momento da verificacao.
+--   * is_workspace_admin (as duas sobrecargas) passa a exigir essa prova para
+--     sessao de usuario; service_role mantem a condicao vigente (enabled +
+--     last_verified_at gravado).
 --   * escrita direta de authenticated em user_2fa e retirada: cadastro, ativacao e
 --     recuperacao passam pelas rotinas que conferem o codigo.
+--   * get_workspace_2fa_status e reset_user_2fa (da 20261230100000) ganham
+--     service_role na prova de MFA e as guardas (a) e (b); o reset apaga tambem
+--     as provas de sessao do alvo.
 --
 -- Volta: docs/db/voltas/20261230120000_mfa_admin_obrigatorio.sql
+--        (LEIA-ME-20261230120000.txt na mesma pasta)
 
 BEGIN;
 
@@ -123,7 +128,8 @@ GRANT EXECUTE ON FUNCTION public.is_workspace_admin(uuid, uuid) TO authenticated
 
 -- 3. Rotinas de 2FA: gravam a prova de sessao; conferem o codigo --------------------
 --    enable_my_2fa: so authenticated (cadastro/ativacao pelo proprio usuario)
---    verify_my_2fa / verify_my_2fa_or_backup: so service_role (servidor/edge)
+--    verify_my_2fa_or_backup: so authenticated (desafio pos-login, TwoFactorChallenge.tsx);
+--    verify_my_2fa: so service_role (servidor/edge; sem chamador no front)
 --    disable_my_2fa: so authenticated
 CREATE OR REPLACE FUNCTION public.enable_my_2fa(_secret text, _token text, _backup_codes text[])
  RETURNS boolean
@@ -264,11 +270,11 @@ $function$;
 
 REVOKE ALL ON FUNCTION public.enable_my_2fa(text, text, text[]) FROM PUBLIC, anon, service_role;
 REVOKE ALL ON FUNCTION public.verify_my_2fa(text) FROM PUBLIC, anon, authenticated;
-REVOKE ALL ON FUNCTION public.verify_my_2fa_or_backup(text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.verify_my_2fa_or_backup(text) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.disable_my_2fa() FROM PUBLIC, anon, service_role;
 GRANT EXECUTE ON FUNCTION public.enable_my_2fa(text, text, text[]) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.verify_my_2fa(text) TO service_role;
-GRANT EXECUTE ON FUNCTION public.verify_my_2fa_or_backup(text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.verify_my_2fa_or_backup(text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.disable_my_2fa() TO authenticated;
 
 -- 4. Escrita direta em user_2fa: fora para authenticated ---------------------------------
@@ -278,7 +284,6 @@ DROP POLICY IF EXISTS user_2fa_own_update ON public.user_2fa;
 DROP POLICY IF EXISTS user_2fa_own_delete ON public.user_2fa;
 
 REVOKE INSERT, UPDATE, DELETE ON public.user_2fa FROM PUBLIC, anon, authenticated;
-REVOKE INSERT, UPDATE, DELETE ON public.user_2fa FROM service_role;
 GRANT SELECT ON public.user_2fa TO authenticated, service_role;
 GRANT INSERT, UPDATE, DELETE ON public.user_2fa TO postgres;
 -- A leitura segue restrita a propria linha (user_2fa_own_select); o administrador le
@@ -341,10 +346,11 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'o dono do espaco so pode ser desprotegido pelo proprio dono' USING ERRCODE = '42501';
   END IF;
-  -- (b) o alvo pertence a outro espaco que quem chama nao administra.
+  -- (b) o alvo e dono ou admin de outro espaco que quem chama nao administra.
   IF EXISTS (
     SELECT 1 FROM public.workspace_members AS o
      WHERE o.user_id = _user_id AND o.workspace_id <> _workspace_id
+       AND o.role IN ('owner', 'admin')
        AND NOT public.is_workspace_admin(auth.uid(), o.workspace_id)
   ) OR EXISTS (
     SELECT 1 FROM public.workspaces AS w
@@ -354,6 +360,8 @@ BEGIN
     RAISE EXCEPTION 'o alvo administra outro espaco' USING ERRCODE = '42501';
   END IF;
   DELETE FROM public.user_2fa WHERE user_2fa.user_id = _user_id;
+  -- Prova de sessao do alvo: sem o fator, as sessoes verificadas antigas deixam de valer.
+  DELETE FROM internal.mfa_sessao_verificada WHERE user_id = _user_id;
   RETURN true;
 END;
 $fn$;

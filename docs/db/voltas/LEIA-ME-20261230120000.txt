@@ -1,0 +1,31 @@
+LEIA-ME da volta 20261230120000_mfa_admin_obrigatorio.sql
+
+O que ela desfaz
+- internal.mfa_sessao_verificada (tabela) e internal.sessao_mfa_verificada(uuid) (funcao).
+- is_workspace_admin(uuid) e is_workspace_admin(uuid, uuid): voltam ao estado anterior
+  (user_roles.role_key = 'workspace_admin' na de 1 argumento; dono do espaco ou
+  workspace_members.role owner/admin na de 2), sem exigir segundo fator.
+- enable_my_2fa, disable_my_2fa, verify_my_2fa e verify_my_2fa_or_backup: corpos e grants
+  originais (authenticated nas quatro, como em 20261129000000 e 20261129140000).
+- Policies de escrita propria em user_2fa ("Users manage own 2FA" e
+  user_2fa_own_insert/update/delete) e grants SELECT/INSERT/UPDATE/DELETE a
+  authenticated; as colunas secret e backup_codes seguem revogadas para authenticated,
+  como na 20260418162623. A user_2fa_own_select (leitura da propria linha) nunca saiu
+  na ida; a volta so a recria se por algum motivo ela nao existir.
+
+O que NAO e apagado
+- Nenhuma linha de public.user_2fa e alterada: quem ja ativou continua com o segredo e
+  os codigos de recuperacao.
+- internal.mfa_sessao_verificada e apagada (e so a prova de sessao, nao ha dado de usuario).
+
+Ordem
+- 1o esta volta (20261230120000), depois a volta da 20261230100000
+  (20261230100000_administrador_ve_e_apaga_segundo_fator.sql), que apaga
+  get_workspace_2fa_status e reset_user_2fa. Rodar a da 120000 antes nao pode ser
+  pulado: ela devolve os corpos das RPCs de 2FA que a ida tinha substituido.
+- get_workspace_2fa_status e reset_user_2fa nao sao devolvidas por esta volta
+  (elas sao da 20261230100000 e a volta de la as apaga); a 120000 so lhes deu
+  service_role na prova de MFA e as guardas (a) e (b) de reset_user_2fa
+  (dono do espaco so e desprotegido pelo proprio dono; alvo dono/admin de outro
+  espaco que quem chama nao administra e recusado com 42501).
+- Depois das duas voltas o banco fica igual ao estado anterior a entrega.
