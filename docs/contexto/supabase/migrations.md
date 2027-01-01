@@ -462,3 +462,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261230010050 | [parametros_de_ia_sem_leitura_direta](migrations/20261230010050_parametros_de_ia_sem_leitura_direta.sql) | 5 |
 | 20261230020000 | [parametros_de_ia_regras_soltas](migrations/20261230020000_parametros_de_ia_regras_soltas.sql) | 3 |
 | 20261230080000 | [creditos_consumo_debita_e_renovacao_nao_derruba_saldo](migrations/20261230080000_creditos_consumo_debita_e_renovacao_nao_derruba_saldo.sql) | 4 |
+| 20261230150000 | [pausa_expurgo_de_login](migrations/20261230150000_pausa_expurgo_de_login.sql) | 2 |

@@ -74984,12 +74984,12 @@
           "triggers": [],
           "views": []
         },
-        "comment": "Expurgo LGPD de auth_attempts (90d), account_lockouts e ip_rate_limits. Rotina de cron; somente service_role.",
+        "comment": "Guardar historico de acesso (ordem do dono, 14/12/2026): nao apaga auth_attempts. Limpa so lockout expirado e rate limit por IP vencido. Rotina de cron; somente service_role.",
         "config": [
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "1725ce1b57095051",
+        "definition_sha": "1cb0c832b13bdf29",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -104804,6 +104804,12 @@
         "statements": 4,
         "statements_sha": "35794ca52a911993",
         "version": "20261230080000"
+      },
+      {
+        "name": "pausa_expurgo_de_login",
+        "statements": 2,
+        "statements_sha": "e252f52c5ee20bc8",
+        "version": "20261230150000"
       }
     ],
     "policies": [

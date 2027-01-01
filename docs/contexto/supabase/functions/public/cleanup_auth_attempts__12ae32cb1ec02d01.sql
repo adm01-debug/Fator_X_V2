@@ -6,8 +6,7 @@ CREATE OR REPLACE FUNCTION public.cleanup_auth_attempts()
 AS $function$
 BEGIN
     -- Remove tentativas de login com mais de 90 dias (LGPD)
-    DELETE FROM public.auth_attempts
-    WHERE created_at < (now() - interval '90 days');
+    PERFORM 1 WHERE false;
 
     -- Remove lockouts expirados
     DELETE FROM public.account_lockouts

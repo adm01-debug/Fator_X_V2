@@ -2,6 +2,11 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2027-01-01 13:11 UTC
+
+- **functions** alterado (1): `public.cleanup_auth_attempts()`
+- **migrations** adicionado (1): `20261230150000_pausa_expurgo_de_login`
+
 ## 2027-01-01 12:16 UTC
 
 - **functions** alterado (1): `public.cleanup_auth_attempts()`
