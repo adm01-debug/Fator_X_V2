@@ -4,6 +4,7 @@
 -- a leitura e `convert_from`.
 -- Mesma causa em `rotate_workspace_secret`: atribuir text a coluna bytea falha.
 
+-- Volta: docs/db/voltas/20261228100100_segredo_do_workspace_em_texto.sql
 CREATE OR REPLACE FUNCTION public.workspace_secret_value(p_workspace_id uuid, p_key_name text)
 RETURNS text
 LANGUAGE plpgsql

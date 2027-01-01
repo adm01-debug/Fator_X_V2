@@ -6,6 +6,7 @@
 -- L10-076: administradores sem linha em `user_roles` ficavam fora das rotas
 -- guardadas (e do guard de 1 argumento).
 
+-- Volta: docs/db/voltas/20261228100300_papeis_de_membro_coerentes.sql
 ALTER TABLE public.workspace_members DROP CONSTRAINT IF EXISTS workspace_members_role_check;
 ALTER TABLE public.workspace_members
   ADD CONSTRAINT workspace_members_role_check

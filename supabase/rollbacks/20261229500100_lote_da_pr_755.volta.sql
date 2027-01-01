@@ -2204,6 +2204,7 @@ create policy "Admins only" on public.audit_log_v2_2027_12 as PERMISSIVE for ALL
 
 create policy admin_read_dictionary on public.semantic_dictionary as PERMISSIVE for SELECT to authenticated using (public.is_workspace_admin(auth.uid()));
 
+DROP POLICY IF EXISTS skill_harvest_runs_public_read ON public.skill_harvest_runs;
 create policy skill_harvest_runs_public_read on public.skill_harvest_runs as PERMISSIVE for SELECT to authenticated using (true);
 
 create policy "Admins inspect slack event dedupe" on public.slack_event_dedupe as PERMISSIVE for SELECT to authenticated using ((EXISTS ( SELECT 1
