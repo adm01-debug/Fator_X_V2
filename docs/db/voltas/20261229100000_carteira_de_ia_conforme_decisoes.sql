@@ -12,20 +12,29 @@ SELECT false, cota_mensal_padrao_tokens, cota_por_cargo, excecoes, venda_x_reais
   FROM (SELECT * FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1) r WHERE r.carteira_ativa;
 
 DO $volta$
-DECLARE
-  t text;
+DECLARE t text;
 BEGIN
   FOREACH t IN ARRAY ARRAY['ia_credito_lancamento', 'ia_credito_regra', 'ia_credito_evento_processado',
                            'ia_credito_acerto_de_venda', 'ia_credito_papel']
   LOOP
+    IF to_regclass('public.' || t) IS NULL THEN
+      CONTINUE;
+    END IF;
     EXECUTE format('DROP TRIGGER IF EXISTS trg_so_acrescimo ON public.%I', t);
     EXECUTE format('DROP TRIGGER IF EXISTS trg_nao_esvazia ON public.%I', t);
   END LOOP;
 END;
 $volta$;
 
-DROP POLICY IF EXISTS ia_credito_papel_leitura ON public.ia_credito_papel;
-DROP POLICY IF EXISTS ia_credito_acerto_de_venda_painel ON public.ia_credito_acerto_de_venda;
+DO $volta$ BEGIN IF to_regclass('public.ia_credito_papel') IS NOT NULL THEN DROP POLICY IF EXISTS ia_credito_papel_leitura ON public.ia_credito_papel; END IF; END $volta$;
+DO $volta$
+BEGIN
+  IF to_regclass('public.ia_credito_acerto_de_venda') IS NOT NULL THEN
+    DROP POLICY IF EXISTS ia_credito_acerto_de_venda_painel ON public.ia_credito_acerto_de_venda;
+  END IF;
+END
+$volta$;
+
 
 DROP POLICY IF EXISTS ia_credito_colaborador_admin ON public.ia_credito_colaborador;
 CREATE POLICY ia_credito_colaborador_admin ON public.ia_credito_colaborador
@@ -788,58 +797,69 @@ GRANT EXECUTE ON FUNCTION
 TO authenticated;
 
 DO $volta$
+DECLARE
+  v_uso boolean;
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.ia_credito_lancamento WHERE tipo = 'medicao') THEN
     CREATE OR REPLACE VIEW public.ia_credito_saldo WITH (security_invoker = true) AS
     SELECT dp_colaborador_id, sum(tokens)::bigint AS saldo_tokens, max(criado_em) AS ultimo_lancamento_em
       FROM public.ia_credito_lancamento GROUP BY dp_colaborador_id;
-    ALTER TABLE public.ia_credito_lancamento DROP CONSTRAINT ia_credito_lancamento_tipo_check;
-    ALTER TABLE public.ia_credito_lancamento ADD CONSTRAINT ia_credito_lancamento_tipo_check CHECK (tipo IN
-      ('renovacao_mensal','venda','estorno_venda','consumo','credito_extra','ajuste'));
+    EXECUTE 'ALTER TABLE public.ia_credito_lancamento DROP CONSTRAINT IF EXISTS ia_credito_lancamento_tipo_check';
+    EXECUTE 'ALTER TABLE public.ia_credito_lancamento ADD CONSTRAINT ia_credito_lancamento_tipo_check CHECK (tipo IN (''renovacao_mensal'',''venda'',''estorno_venda'',''consumo'',''credito_extra'',''ajuste''))';
   ELSE
     RAISE NOTICE 'há medição registrada: a visão de saldo e o tipo medicao ficam';
   END IF;
 
-  IF NOT EXISTS (SELECT 1 FROM public.ia_credito_regra WHERE venda_por IS NOT NULL) THEN
-    ALTER TABLE public.ia_credito_regra DROP COLUMN venda_por;
+  IF (SELECT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = 'public.ia_credito_regra'::regclass AND attname = 'venda_por' AND attnum > 0 AND NOT attisdropped)) THEN
+    EXECUTE 'SELECT EXISTS (SELECT 1 FROM public.ia_credito_regra WHERE venda_por IS NOT NULL)' INTO v_uso;
+    IF NOT v_uso THEN
+      EXECUTE 'ALTER TABLE public.ia_credito_regra DROP COLUMN venda_por';
+    END IF;
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM public.ia_credito_lancamento WHERE feito_por IS NOT NULL OR motivo IS NOT NULL) THEN
-    ALTER TABLE public.ia_credito_lancamento DROP COLUMN feito_por, DROP COLUMN motivo;
-  ELSE
-    RAISE NOTICE 'há lançamento com autor ou motivo: as colunas ficam';
-  END IF;
-
-  IF NOT EXISTS (SELECT 1 FROM public.ia_credito_acerto_de_venda) THEN
-    DROP TABLE public.ia_credito_acerto_de_venda;
-  ELSE
-    RAISE NOTICE 'há acerto de venda: a tabela fica, sem efeito';
-  END IF;
-
-  IF NOT EXISTS (SELECT 1 FROM public.ia_credito_papel) THEN
-    DROP TABLE public.ia_credito_papel;
-  ELSE
-    RAISE NOTICE 'há papéis concedidos: a tabela ia_credito_papel fica, sem efeito';
+  IF (SELECT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = 'public.ia_credito_lancamento'::regclass AND attname = 'feito_por' AND attnum > 0 AND NOT attisdropped)) AND (SELECT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = 'public.ia_credito_lancamento'::regclass AND attname = 'motivo' AND attnum > 0 AND NOT attisdropped)) THEN
+    EXECUTE 'SELECT EXISTS (SELECT 1 FROM public.ia_credito_lancamento WHERE feito_por IS NOT NULL OR motivo IS NOT NULL)' INTO v_uso;
+    IF NOT v_uso THEN
+      EXECUTE 'ALTER TABLE public.ia_credito_lancamento DROP COLUMN feito_por, DROP COLUMN motivo';
+    ELSE
+      RAISE NOTICE 'há lançamento com autor ou motivo: as colunas ficam';
+    END IF;
   END IF;
 
-  IF NOT EXISTS (SELECT 1 FROM public.ia_credito_regra WHERE bloqueia) THEN
-    ALTER TABLE public.ia_credito_regra DROP COLUMN bloqueia;
-  ELSE
-    RAISE NOTICE 'há regra que bloqueava: a coluna fica, para o histórico';
+  IF to_regclass('public.ia_credito_acerto_de_venda') IS NOT NULL THEN
+    EXECUTE 'SELECT EXISTS (SELECT 1 FROM public.ia_credito_acerto_de_venda)' INTO v_uso;
+    IF NOT v_uso THEN
+      EXECUTE 'DROP TABLE public.ia_credito_acerto_de_venda';
+    ELSE
+      RAISE NOTICE 'há acerto de venda: a tabela fica, sem efeito';
+    END IF;
   END IF;
 
-  IF NOT EXISTS (SELECT 1 FROM public.ia_credito_colaborador
-                  WHERE tipo = 'rotina' OR identificado_por = 'evento_venda' OR email_corporativo IS NULL
-                     OR dp_atualizado_em IS NOT NULL) THEN
-    ALTER TABLE public.ia_credito_colaborador
-      DROP CONSTRAINT ia_credito_colaborador_tipo_check,
-      DROP CONSTRAINT ia_credito_colaborador_identificado_por_check;
-    ALTER TABLE public.ia_credito_colaborador
-      ADD CONSTRAINT ia_credito_colaborador_identificado_por_check CHECK (identificado_por IN ('evento_email', 'manual')),
-      ALTER COLUMN email_corporativo SET NOT NULL,
-      DROP COLUMN tipo,
-      DROP COLUMN dp_atualizado_em;
-  ELSE
-    RAISE NOTICE 'há carteiras criadas pela versão nova: as colunas ficam';
+  IF to_regclass('public.ia_credito_papel') IS NOT NULL THEN
+    EXECUTE 'SELECT EXISTS (SELECT 1 FROM public.ia_credito_papel)' INTO v_uso;
+    IF NOT v_uso THEN
+      EXECUTE 'DROP TABLE public.ia_credito_papel';
+    ELSE
+      RAISE NOTICE 'há papéis concedidos: a tabela ia_credito_papel fica, sem efeito';
+    END IF;
+  END IF;
+
+  IF (SELECT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = 'public.ia_credito_regra'::regclass AND attname = 'bloqueia' AND attnum > 0 AND NOT attisdropped)) THEN
+    EXECUTE 'SELECT EXISTS (SELECT 1 FROM public.ia_credito_regra WHERE bloqueia)' INTO v_uso;
+    IF NOT v_uso THEN
+      EXECUTE 'ALTER TABLE public.ia_credito_regra DROP COLUMN bloqueia';
+    ELSE
+      RAISE NOTICE 'há regra que bloqueava: a coluna fica, para o histórico';
+    END IF;
+  END IF;
+
+  IF (SELECT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = 'public.ia_credito_colaborador'::regclass AND attname = 'tipo' AND attnum > 0 AND NOT attisdropped)) AND (SELECT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = 'public.ia_credito_colaborador'::regclass AND attname = 'dp_atualizado_em' AND attnum > 0 AND NOT attisdropped)) THEN
+    EXECUTE 'SELECT EXISTS (SELECT 1 FROM public.ia_credito_colaborador WHERE tipo = ''rotina'' OR identificado_por = ''evento_venda'' OR email_corporativo IS NULL OR dp_atualizado_em IS NOT NULL)' INTO v_uso;
+    IF NOT v_uso THEN
+      EXECUTE 'ALTER TABLE public.ia_credito_colaborador DROP CONSTRAINT IF EXISTS ia_credito_colaborador_tipo_check, DROP CONSTRAINT IF EXISTS ia_credito_colaborador_identificado_por_check';
+      EXECUTE 'ALTER TABLE public.ia_credito_colaborador ADD CONSTRAINT ia_credito_colaborador_identificado_por_check CHECK (identificado_por IN (''evento_email'', ''manual'')), ALTER COLUMN email_corporativo SET NOT NULL, DROP COLUMN tipo, DROP COLUMN dp_atualizado_em';
+    ELSE
+      RAISE NOTICE 'há carteiras criadas pela versão nova: as colunas ficam';
+    END IF;
   END IF;
 END;
 $volta$;
