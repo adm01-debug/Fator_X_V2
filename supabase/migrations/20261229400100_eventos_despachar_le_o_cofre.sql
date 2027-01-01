@@ -7,6 +7,7 @@
 -- funcao sai sem chamar. O segredo nao vai para este arquivo e o agendamento
 -- nao muda.
 
+-- Volta: docs/db/voltas/20261229400100_eventos_despachar_le_o_cofre.sql
 CREATE OR REPLACE FUNCTION public.eventos_despachar_cron()
 RETURNS void
 LANGUAGE plpgsql

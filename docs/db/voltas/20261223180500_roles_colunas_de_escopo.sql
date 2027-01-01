@@ -12,60 +12,25 @@
 BEGIN;
 
 -- ── 1. Policies que dependem das colunas de escopo ─────────────────────────
--- Definições de produção (06/01/2027): sem workspace_id no papel, a policy filtra
--- só pelo próprio usuário.
-DO $volta$
-BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_attribute
-                  WHERE attrelid = 'public.roles'::regclass AND attname = 'workspace_id'
-                    AND attnum > 0 AND NOT attisdropped) THEN
-    RETURN;
-  END IF;
-
-  IF EXISTS (SELECT 1 FROM public.roles WHERE workspace_id IS NOT NULL) THEN
-    RAISE NOTICE 'volta: mantem as policies de public.roles (workspace_id em uso)';
-    RETURN;
-  END IF;
-
-  EXECUTE 'DROP POLICY IF EXISTS roles_member_select ON public.roles';
-  EXECUTE 'DROP POLICY IF EXISTS roles_member_insert ON public.roles';
-  EXECUTE 'DROP POLICY IF EXISTS roles_member_update ON public.roles';
-  EXECUTE 'DROP POLICY IF EXISTS roles_member_delete ON public.roles';
-  EXECUTE 'CREATE POLICY roles_member_select ON public.roles FOR SELECT TO authenticated '
-       || 'USING (agent_id IN (SELECT a.id FROM public.agents a WHERE a.user_id = (SELECT auth.uid())))';
-  EXECUTE 'CREATE POLICY roles_member_insert ON public.roles FOR INSERT TO authenticated '
-       || 'WITH CHECK (agent_id IN (SELECT a.id FROM public.agents a WHERE a.user_id = (SELECT auth.uid())))';
-  EXECUTE 'CREATE POLICY roles_member_update ON public.roles FOR UPDATE TO authenticated '
-       || 'USING (agent_id IN (SELECT a.id FROM public.agents a WHERE a.user_id = (SELECT auth.uid()))) '
-       || 'WITH CHECK (agent_id IN (SELECT a.id FROM public.agents a WHERE a.user_id = (SELECT auth.uid())))';
-  EXECUTE 'CREATE POLICY roles_member_delete ON public.roles FOR DELETE TO authenticated '
-       || 'USING (agent_id IN (SELECT a.id FROM public.agents a WHERE a.user_id = (SELECT auth.uid())))';
-
-  EXECUTE 'DROP POLICY IF EXISTS role_permissions_member_select ON public.role_permissions';
-  EXECUTE 'DROP POLICY IF EXISTS role_permissions_member_insert ON public.role_permissions';
-  EXECUTE 'DROP POLICY IF EXISTS role_permissions_member_update ON public.role_permissions';
-  EXECUTE 'DROP POLICY IF EXISTS role_permissions_member_delete ON public.role_permissions';
-  EXECUTE 'CREATE POLICY role_permissions_member_select ON public.role_permissions FOR SELECT TO authenticated '
-       || 'USING (role_id IN (SELECT r.id FROM public.roles r WHERE r.agent_id IN '
-       || '(SELECT a.id FROM public.agents a WHERE a.user_id = (SELECT auth.uid()))))';
-  EXECUTE 'CREATE POLICY role_permissions_member_insert ON public.role_permissions FOR INSERT TO authenticated '
-       || 'WITH CHECK (role_id IN (SELECT r.id FROM public.roles r WHERE r.agent_id IN '
-       || '(SELECT a.id FROM public.agents a WHERE a.user_id = (SELECT auth.uid()))))';
-  EXECUTE 'CREATE POLICY role_permissions_member_update ON public.role_permissions FOR UPDATE TO authenticated '
-       || 'USING (role_id IN (SELECT r.id FROM public.roles r WHERE r.agent_id IN '
-       || '(SELECT a.id FROM public.agents a WHERE a.user_id = (SELECT auth.uid())))) '
-       || 'WITH CHECK (role_id IN (SELECT r.id FROM public.roles r WHERE r.agent_id IN '
-       || '(SELECT a.id FROM public.agents a WHERE a.user_id = (SELECT auth.uid()))))';
-  EXECUTE 'CREATE POLICY role_permissions_member_delete ON public.role_permissions FOR DELETE TO authenticated '
-       || 'USING (role_id IN (SELECT r.id FROM public.roles r WHERE r.agent_id IN '
-       || '(SELECT a.id FROM public.agents a WHERE a.user_id = (SELECT auth.uid()))))';
-END
-$volta$;
-
+-- Sem workspace_id e sem agent_id a policy de membro deixa de ter como filtrar
+-- pelo próprio usuário: as de membro saem junto com as colunas (o loop no fim
+-- só tira a coluna depois de tirar a policy que a sustenta). Depois, a policy
+-- de membre só volta se a coluna que ela usa ainda existir: a 20261223181000 e a
+-- 20261228300000 (reaplicadas no replay) recriam a versão de produção. Aqui a
+-- regra é não deixar regra de acesso mais frouxa que a de produção.
+--
 -- role_permissions_papel_do_workspace_ins/upd (20261228300000) comparam o
 -- workspace_id do papel com o da linha: sem a coluna não têm o que comparar.
 DROP POLICY IF EXISTS role_permissions_papel_do_workspace_ins ON public.role_permissions;
 DROP POLICY IF EXISTS role_permissions_papel_do_workspace_upd ON public.role_permissions;
+DROP POLICY IF EXISTS roles_member_select ON public.roles;
+DROP POLICY IF EXISTS roles_member_insert ON public.roles;
+DROP POLICY IF EXISTS roles_member_update ON public.roles;
+DROP POLICY IF EXISTS roles_member_delete ON public.roles;
+DROP POLICY IF EXISTS role_permissions_member_select ON public.role_permissions;
+DROP POLICY IF EXISTS role_permissions_member_insert ON public.role_permissions;
+DROP POLICY IF EXISTS role_permissions_member_update ON public.role_permissions;
+DROP POLICY IF EXISTS role_permissions_member_delete ON public.role_permissions;
 
 -- ── 2. Views que citam agent_traces.agent_id/user_id ───────────────────────
 -- Recriadas sem essas colunas; a 20261126220000 devolve a definição de produção

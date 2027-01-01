@@ -25,7 +25,13 @@ END;
 $volta$;
 
 DROP POLICY IF EXISTS ia_credito_papel_leitura ON public.ia_credito_papel;
-DROP POLICY IF EXISTS ia_credito_acerto_de_venda_painel ON public.ia_credito_acerto_de_venda;
+DO $volta$
+BEGIN
+  IF to_regclass('public.ia_credito_acerto_de_venda') IS NOT NULL THEN
+    DROP POLICY IF EXISTS ia_credito_acerto_de_venda_painel ON public.ia_credito_acerto_de_venda;
+  END IF;
+END
+$volta$;
 
 DROP POLICY IF EXISTS ia_credito_colaborador_admin ON public.ia_credito_colaborador;
 CREATE POLICY ia_credito_colaborador_admin ON public.ia_credito_colaborador
