@@ -20,4 +20,15 @@ BEGIN
   END LOOP;
 END $$;
 
-ALTER POLICY "Members can view budget events" ON public.budget_events TO public;
+-- Em producao a policy ficou em `authenticated` antes desta migration; a migration
+-- so trocaria {public} por {authenticated}. Volta para o que producao tem.
+DO $$
+BEGIN
+  IF to_regclass('public.budget_events') IS NOT NULL AND EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public' AND tablename = 'budget_events'
+      AND policyname = 'Members can view budget events'
+  ) THEN
+    ALTER POLICY "Members can view budget events" ON public.budget_events TO authenticated;
+  END IF;
+END $$;
