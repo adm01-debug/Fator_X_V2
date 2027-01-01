@@ -24,6 +24,8 @@
 -- de coleta, estimativa de custo e teto mensal, pausa automatica de perfil privado e o
 -- aviso de cliente ativo no Singu.
 --
+-- Volta: docs/db/voltas/20261230124000_radar_fontes_monitoradas.sql
+
 -- Reversao (manual, so com o dono): DROP das quatro funcoes radar_fonte*/radar_fontes*,
 -- de radar_administra(), radar_fonte_trava() e das duas tabelas, nesta ordem.
 
