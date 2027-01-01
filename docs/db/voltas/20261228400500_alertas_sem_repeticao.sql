@@ -13,3 +13,6 @@ DROP TRIGGER IF EXISTS trg_agrupa_alerta_repetido ON public.security_alerts;
 -- indice criado por esta migration:
 DROP INDEX IF EXISTS public.idx_security_alerts_abertos_categoria;
 
+-- A migration agenda o worker 'resolve-alertas-parados'; producao nao tem esse job.
+SELECT cron.unschedule('resolve-alertas-parados') WHERE EXISTS (
+  SELECT 1 FROM cron.job WHERE jobname = 'resolve-alertas-parados');
