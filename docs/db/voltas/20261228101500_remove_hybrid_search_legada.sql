@@ -77,7 +77,7 @@ END;
 $$ LANGUAGE plpgsql;
 
 CREATE OR REPLACE FUNCTION public.hybrid_search(
-  p_query_embedding extensions.vector(1024),
+  p_query_embedding extensions.vector,
   p_query_text TEXT,
   p_collection_ids UUID[] DEFAULT NULL,
   p_top_k INTEGER DEFAULT 10,
@@ -88,11 +88,12 @@ CREATE OR REPLACE FUNCTION public.hybrid_search(
   document_id UUID,
   collection_id UUID,
   parent_chunk_id UUID,
-  vector_score FLOAT,
-  bm25_score FLOAT,
-  rrf_score FLOAT,
+  vector_score DOUBLE PRECISION,
+  bm25_score DOUBLE PRECISION,
+  rrf_score DOUBLE PRECISION,
   metadata JSONB
-) AS $$
+) LANGUAGE plpgsql
+AS $function$
 BEGIN
   RETURN QUERY
   WITH
@@ -149,7 +150,7 @@ BEGIN
   ORDER BY f.rrf DESC
   LIMIT p_top_k;
 END;
-$$ LANGUAGE plpgsql;
+$function$;
 
 CREATE OR REPLACE FUNCTION public.increment_skill_installs(p_skill_id UUID)
 RETURNS VOID AS $$
@@ -159,6 +160,9 @@ END;
 $$ LANGUAGE plpgsql SECURITY DEFINER
 SET search_path TO 'public';
 
+REVOKE EXECUTE ON FUNCTION public.increment_skill_installs(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.increment_skill_installs(uuid) TO service_role;
+
 CREATE OR REPLACE FUNCTION public.increment_template_installs(template_uuid UUID)
 RETURNS VOID LANGUAGE plpgsql AS $$
 BEGIN
@@ -166,5 +170,7 @@ BEGIN
 END;
 $$;
 
-REVOKE EXECUTE ON FUNCTION public.increment_skill_installs(uuid) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.increment_skill_installs(uuid) TO authenticated, service_role;
+REVOKE EXECUTE ON FUNCTION public.hybrid_search(extensions.vector, text, uuid[], integer, integer) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.hybrid_search(extensions.vector, text, uuid[], integer, integer) TO authenticated, service_role;
+REVOKE EXECUTE ON FUNCTION public.hybrid_search_notebook(text, uuid, extensions.vector, integer) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.hybrid_search_notebook(text, uuid, extensions.vector, integer) TO authenticated, service_role;
