@@ -3,7 +3,7 @@
 -- Pode rodar duas vezes sem erro. Depois da volta a versao continua em
 -- supabase_migrations.schema_migrations: para aplicar de novo, crie migration nova.
 
--- public.get_slo_summary: definicao anterior, de 20260423115924_e275fccc-e6d1-4eda-880a-630f67958f81.sql
+-- public.get_slo_summary: definicao de producao (pg_get_functiondef de 01/01/2027)
 CREATE OR REPLACE FUNCTION public.get_slo_summary(p_window_hours integer DEFAULT 24)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -22,5 +22,5 @@ BEGIN
 END;
 $function$;
 
-REVOKE ALL ON FUNCTION public.get_slo_summary(integer) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.get_slo_summary(integer) TO authenticated, service_role;
+REVOKE ALL ON FUNCTION public.get_slo_summary(integer) FROM anon;
+GRANT EXECUTE ON FUNCTION public.get_slo_summary(integer) TO PUBLIC, authenticated, service_role;

@@ -49,27 +49,6 @@ DROP POLICY IF EXISTS ia_credito_pedido_extra_admin ON public.ia_credito_pedido_
 CREATE POLICY ia_credito_pedido_extra_admin ON public.ia_credito_pedido_extra
   FOR SELECT TO authenticated USING (public.is_workspace_admin(auth.uid()));
 
-DROP FUNCTION IF EXISTS
-  public.ia_creditos_ajustar(text, bigint, text, text),
-  public.ia_credito_so_acrescimo(),
-  public.ia_creditos_autorizar(text, text, uuid, text, text, boolean),
-  public.ia_creditos_registrar(text, text, text, bigint, uuid, text, text, boolean, text, uuid, numeric),
-  public.ia_creditos_definir_papel(text, text, boolean, text),
-  public.ia_credito_carteira_de(uuid, text, text),
-  public.ia_credito_carteira_de_rotina(text, text),
-  public.ia_credito_avisar_gestor(text, text, text),
-  public.ia_credito_avisar_pessoa(text, bigint, text),
-  public.ia_credito_mapa_de_cotas_valido(jsonb),
-  public.ia_credito_ve_painel(),
-  public.ia_credito_tem_papel(text),
-  public.ia_credito_cota_na_regra(text, public.ia_credito_regra),
-  public.ia_credito_minhas_carteiras(),
-  public.ia_credito_logins_da_carteira(text),
-  public.ia_credito_eu_vendo(),
-  public.ia_credito_eu_promovi(text[]),
-  public.ia_credito_papel_recente(text[]),
-  public.ia_credito_avisar_dono(text, text, text),
-  public.ia_credito_admin_da_plataforma();
 
 CREATE OR REPLACE FUNCTION public.ia_credito_autorizado(p_user_id uuid)
  RETURNS boolean
@@ -783,12 +762,6 @@ BEGIN
 END;
 $function$;
 
-DROP FUNCTION IF EXISTS
-  public.ia_credito_retirar(text, bigint, text, text, text, uuid, text),
-  public.ia_credito_renovar_carteira(text, date, date),
-  public.ia_credito_fracao_do_pedido(text, jsonb),
-  public.ia_credito_lancar_com_autor(text, text, bigint, text, text, text, uuid, text, numeric, date, uuid, text),
-  public.ia_credito_hash(public.ia_credito_lancamento);
 
 REVOKE ALL ON FUNCTION
   public.ia_credito_autorizado(p_user_id uuid),

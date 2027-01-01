@@ -11,7 +11,7 @@ DECLARE
   cols text;
 BEGIN
   FOR r IN
-    SELECT c.conrelid::regclass AS tabela,
+    SELECT c.conname, c.conrelid::regclass AS tabela,
            left(c.conname, 59) || '_idx' AS indice,
            (SELECT string_agg(quote_ident(a.attname), ', ' ORDER BY k.ordem)
               FROM unnest(c.conkey) WITH ORDINALITY AS k(attnum, ordem)
@@ -44,3 +44,41 @@ BEGIN
   END LOOP;
 END
 $volta$;
+
+-- Indices do lote #755 que producao nao tem: a lista acima nao cobria as FKs que as
+-- migrations novas trouxeram. Mesmo criterio de forma do la?o anterior, sem exigir
+-- que o indice exista: so cai o indice btree simples, sem predicado e nao unico.
+DO $volta_lote$
+DECLARE
+  r record;
+BEGIN
+  FOR r IN
+    SELECT c.conname, c.conrelid::regclass AS tabela,
+           left(c.conname, 59) || '_idx' AS indice,
+           (SELECT string_agg(quote_ident(a.attname), ', ' ORDER BY k.ordem)
+              FROM unnest(c.conkey) WITH ORDINALITY AS k(attnum, ordem)
+              JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = k.attnum) AS colunas
+      FROM pg_constraint c
+      JOIN pg_class t ON t.oid = c.conrelid
+     WHERE c.contype = 'f'
+       AND t.relnamespace = 'public'::regnamespace
+       AND NOT t.relispartition
+  LOOP
+    IF EXISTS (
+      SELECT 1
+        FROM pg_index i
+        JOIN pg_class ic ON ic.oid = i.indexrelid
+        JOIN pg_namespace n ON n.oid = ic.relnamespace
+       WHERE i.indrelid = r.tabela::regclass
+         AND ic.relname = r.indice
+         AND n.nspname = 'public'
+         AND i.indisvalid AND i.indisready
+         AND i.indpred IS NULL AND i.indexprs IS NULL AND NOT i.indisunique
+         AND ic.relkind = 'i'
+         AND ic.relname = r.indice
+    ) THEN
+      EXECUTE format('DROP INDEX IF EXISTS public.%I', r.indice);
+    END IF;
+  END LOOP;
+END
+$volta_lote$;
