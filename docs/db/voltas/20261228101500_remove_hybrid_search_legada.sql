@@ -129,5 +129,5 @@ $function$
 
 REVOKE EXECUTE ON FUNCTION public.hybrid_search(extensions.vector, text, uuid[], integer, integer) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.hybrid_search(extensions.vector, text, uuid[], integer, integer) TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.hybrid_search(text, extensions.vector, integer, double precision, double precision, uuid) TO PUBLIC, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.hybrid_search(text, extensions.vector, integer, double precision, double precision, uuid) TO authenticated, service_role;
 REVOKE EXECUTE ON FUNCTION public.hybrid_search(text, extensions.vector, integer, double precision, double precision, uuid) FROM anon;

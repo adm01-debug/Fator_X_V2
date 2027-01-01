@@ -23,4 +23,4 @@ END;
 $function$;
 
 REVOKE ALL ON FUNCTION public.get_slo_summary(integer) FROM anon;
-GRANT EXECUTE ON FUNCTION public.get_slo_summary(integer) TO PUBLIC, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.get_slo_summary(integer) TO authenticated, service_role;
