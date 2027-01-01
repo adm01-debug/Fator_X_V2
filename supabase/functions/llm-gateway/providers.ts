@@ -2,6 +2,7 @@
 // Each provider is in its own module for maintainability.
 
 export type { LLMCallParams, LLMResult } from "./types.ts";
+export type { ProviderOption } from "./types.ts";
 
 export { callHuggingFace } from "./providers/huggingface.ts";
 export { callLovable } from "./providers/lovable.ts";

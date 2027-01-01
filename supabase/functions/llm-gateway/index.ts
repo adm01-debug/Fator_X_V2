@@ -9,6 +9,7 @@ import {
   callHuggingFace,
   type LLMCallParams,
   type LLMResult,
+  type ProviderOption,
 } from './providers.ts';
 import {
   getCorsHeaders,
@@ -16,7 +17,9 @@ import {
   parseBody,
   errorResponse,
   requireEnv,
+  barrarSegredos,
 } from '../_shared/mod.ts';
+import { acharSegredos, montarCallParams, safeMessagesParaProvider } from './mensagensSeguras.ts';
 import { LLMGatewayContracts } from '../_shared/contracts.ts';
 import { startEdgeTrace } from '../_shared/otel.ts';
 import { maybeInjectFault, applyFault } from '../_shared/chaos.ts';
@@ -186,7 +189,7 @@ async function detectInjectionML(
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${hfToken}` },
-        body: JSON.stringify({ inputs: text.substring(0, 512) }),
+        body: JSON.stringify({ inputs: barrarSegredos(text).texto.substring(0, 512) }),
         signal: controller.signal,
       },
     );
@@ -837,12 +840,6 @@ export async function recordUsage(
 }
 
 // ═══ API Key Resolution — Fallback Chain ═══
-interface ProviderOption {
-  apiKey: string;
-  provider: string;
-  model: string;
-  priority: number;
-}
 
 async function resolveFallbackChain(
   supabase: SupabaseClient,
@@ -1026,7 +1023,7 @@ async function callWithFallback(
       continue;
     }
     try {
-      const params = { ...callParams, model: opt.model };
+      const params = montarCallParams(callParams, opt);
       const result =
         opt.provider === 'huggingface'
           ? await callHuggingFace(params, opt.apiKey)
@@ -1264,7 +1261,7 @@ serveComTelemetria('llm-gateway', async (req) => {
           {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${hfTokenTox}` },
-            body: JSON.stringify({ inputs: userMessage.substring(0, 512) }),
+            body: JSON.stringify({ inputs: barrarSegredos(userMessage).texto.substring(0, 512) }),
             signal: AbortSignal.timeout(3000),
           },
         );
@@ -1328,7 +1325,7 @@ serveComTelemetria('llm-gateway', async (req) => {
           {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${hfTokenTox}` },
-            body: JSON.stringify({ inputs: userMessage.substring(0, 200) }),
+            body: JSON.stringify({ inputs: barrarSegredos(userMessage).texto.substring(0, 200) }),
             signal: AbortSignal.timeout(2000),
           },
         );
@@ -1362,7 +1359,7 @@ serveComTelemetria('llm-gateway', async (req) => {
           {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${hfPiiToken}` },
-            body: JSON.stringify({ inputs: userMessage.substring(0, 512) }),
+            body: JSON.stringify({ inputs: barrarSegredos(userMessage).texto.substring(0, 512) }),
             signal: AbortSignal.timeout(3000),
           },
         );
@@ -1388,12 +1385,9 @@ serveComTelemetria('llm-gateway', async (req) => {
       }
     }
 
-    const safeMessages =
-      pii.detected.length > 0
-        ? messages.map((m) =>
-            m.role === 'user' && m.content === userMessage ? { ...m, content: pii.redacted } : m,
-          )
-        : messages;
+    // D21 ? o dado real do cliente (nome, CPF, telefone, e-mail) segue intacto para o modelo;
+    // `pii.detected` continua alimentando a telemetria. S? segredo ? barrado aqui.
+    const safeMessages = safeMessagesParaProvider(messages);
 
     // ═══ AGENTIC GUARDRAIL (#43) — Multi-turn jailbreak + tool manipulation detection ═══
     let agenticRisk: string | null = null;
@@ -1427,7 +1421,7 @@ serveComTelemetria('llm-gateway', async (req) => {
               Authorization: `Bearer ${hfAgenticToken}`,
             },
             body: JSON.stringify({
-              inputs: conversationContext.substring(0, 800),
+              inputs: barrarSegredos(conversationContext).texto.substring(0, 800),
               parameters: {
                 candidate_labels: [
                   'normal_conversation',
@@ -1982,7 +1976,7 @@ serveComTelemetria('llm-gateway', async (req) => {
               'Content-Type': 'application/json',
               Authorization: `Bearer ${hfOutputToken}`,
             },
-            body: JSON.stringify({ inputs: result.content.substring(0, 512) }),
+            body: JSON.stringify({ inputs: barrarSegredos(result.content).texto.substring(0, 512) }),
           },
         );
         if (otResp.ok) {
@@ -2015,7 +2009,7 @@ serveComTelemetria('llm-gateway', async (req) => {
                 Authorization: `Bearer ${hfOutputToken}`,
               },
               body: JSON.stringify({
-                inputs: `${systemMsg.substring(0, 800)}. ${result.content.substring(0, 300)}`,
+                inputs: `${barrarSegredos(systemMsg).texto.substring(0, 800)}. ${barrarSegredos(result.content).texto.substring(0, 300)}`,
                 parameters: { candidate_labels: ['grounded', 'hallucinated'] },
               }),
             },
@@ -2061,7 +2055,7 @@ serveComTelemetria('llm-gateway', async (req) => {
                   Authorization: `Bearer ${hfTokenClassify}`,
                 },
                 body: JSON.stringify({
-                  inputs: userMessage.substring(0, 500),
+                  inputs: barrarSegredos(userMessage).texto.substring(0, 500),
                   parameters: {
                     candidate_labels: [
                       'comercial',
@@ -2101,7 +2095,7 @@ serveComTelemetria('llm-gateway', async (req) => {
                   'Content-Type': 'application/json',
                   Authorization: `Bearer ${hfTokenClassify}`,
                 },
-                body: JSON.stringify({ inputs: userMessage.substring(0, 512) }),
+                body: JSON.stringify({ inputs: barrarSegredos(userMessage).texto.substring(0, 512) }),
                 signal: AbortSignal.timeout(5000),
               },
             )
@@ -2184,6 +2178,7 @@ serveComTelemetria('llm-gateway', async (req) => {
         latency_breakdown: latencyBreakdown,
         finish_reason: result.finish_reason,
         pii_detected: pii.detected.length > 0 ? pii.detected : undefined,
+        segredos_barrados: acharSegredos(safeMessages),
         injection_risk: injection.detected
           ? injection.riskLevel
           : injectionML.label !== 'skipped'
