@@ -1,3 +1,4 @@
+BEGIN;
 -- VOLTA de 20261228300000_papeis_so_admin_da_plataforma.sql.
 -- Nao e migration: rodar a mao, com o dono, e so quando for voltar de verdade.
 -- Pode rodar duas vezes sem erro. Depois da volta a versao continua em
@@ -71,3 +72,8 @@ BEGIN
   );
 END;
 $$;
+
+REVOKE EXECUTE ON FUNCTION public.set_role_permission(uuid, uuid, boolean) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.set_role_permission(uuid, uuid, boolean) TO authenticated, service_role;
+
+COMMIT;

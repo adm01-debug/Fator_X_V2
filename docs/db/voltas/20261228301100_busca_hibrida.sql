@@ -115,6 +115,7 @@ AS $function$
   LIMIT GREATEST(p_limit, 1)
 $function$;
 
+DROP FUNCTION IF EXISTS public.hybrid_memory_search(uuid, text, extensions.vector, integer, text[]);
 REVOKE ALL ON FUNCTION public.hybrid_memory_search(uuid, text, integer, text[]) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.hybrid_memory_search(uuid, text, integer, text[]) TO authenticated, service_role;
 
