@@ -74970,9 +74970,13 @@
             {
               "file": "supabase/migrations/20261129009000_rotinas_sistema_service_role.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261230150000_pausa_expurgo_de_login.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [
             "2:auth-attempts-cleanup-daily"
           ],

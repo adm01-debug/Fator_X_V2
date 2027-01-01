@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2027-01-01 12:16 UTC
+
+- **functions** alterado (1): `public.cleanup_auth_attempts()`
+
 ## 2027-01-01 04:14 UTC
 
 - **lints** adicionado (14): `realtime_replica_identity:public.agent_traces`, `realtime_replica_identity:public.agents`, `realtime_replica_identity:public.alerts`, `realtime_replica_identity:public.budget_events`, `realtime_replica_identity:public.cost_alerts`, `realtime_replica_identity:public.dr_drills`, `realtime_replica_identity:public.dr_restore_logs`, `realtime_replica_identity:public.evaluation_runs`, `realtime_replica_identity:public.incident_runs`, `realtime_replica_identity:public.openclaw_whatsapp_messages`, `realtime_replica_identity:public.security_alerts`, `realtime_replica_identity:public.synthetic_results`, `realtime_replica_identity:public.template_skill_links`, `realtime_replica_identity:public.usage_records`
