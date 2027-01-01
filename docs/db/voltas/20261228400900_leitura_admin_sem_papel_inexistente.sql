@@ -93,6 +93,22 @@ BEGIN
   IF to_regclass('internal.partitioned_families') IS NOT NULL THEN
     SELECT policy_kind = 'service_only' INTO v_service_only
       FROM internal.partitioned_families WHERE parent_table = 'audit_log_v2';
+    IF v_service_only IS NULL AND to_regprocedure('public.is_workspace_admin(uuid, uuid)') IS NOT NULL THEN
+      v_service_only := true;
+    END IF;
+  END IF;
+  IF v_service_only IS TRUE THEN
+    FOR p IN SELECT inhrelid::regclass FROM pg_inherits WHERE inhparent = 'public.audit_log_v2'::regclass
+    LOOP
+      EXECUTE format('ALTER TABLE %s ENABLE ROW LEVEL SECURITY', p);
+      EXECUTE format('DROP POLICY IF EXISTS "Admins only" ON %s', p);
+      FOR r IN SELECT n.nspname, c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE c.oid = p::oid
+      LOOP
+        EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM anon, authenticated', r.nspname, r.relname);
+        EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON TABLE %I.%I TO service_role', r.nspname, r.relname);
+      END LOOP;
+    END LOOP;
+    RETURN;
   END IF;
   FOR p IN SELECT inhrelid::regclass FROM pg_inherits WHERE inhparent = 'public.audit_log_v2'::regclass
   LOOP
