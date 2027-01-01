@@ -26,8 +26,26 @@ DROP FUNCTION IF EXISTS public.radar_fontes_listar();
 DROP FUNCTION IF EXISTS public.radar_fonte_trava();
 DROP FUNCTION IF EXISTS public.radar_administra();
 
--- Tabelas (levam junto indices e comentarios proprios).
-DROP TABLE IF EXISTS public.radar_fonte_historico;
-DROP TABLE IF EXISTS public.radar_fonte;
+-- Tabelas (levam junto indices e comentarios proprios). Recusa se houver dado: os gatilhos
+-- contra DELETE e TRUNCATE nao param DROP TABLE, e apagar fonte cadastrada a mao e historico
+-- seria perda silenciosa. Historico primeiro, sem CASCADE.
+DO $g$
+BEGIN
+  IF to_regclass('public.radar_fonte_historico') IS NOT NULL THEN
+    LOCK TABLE public.radar_fonte_historico IN ACCESS EXCLUSIVE MODE;
+    IF EXISTS (SELECT 1 FROM public.radar_fonte_historico) THEN
+      RAISE EXCEPTION 'desfazer recusado: radar_fonte_historico tem dado';
+    END IF;
+    DROP TABLE public.radar_fonte_historico;
+  END IF;
+  IF to_regclass('public.radar_fonte') IS NOT NULL THEN
+    LOCK TABLE public.radar_fonte IN ACCESS EXCLUSIVE MODE;
+    IF EXISTS (SELECT 1 FROM public.radar_fonte) THEN
+      RAISE EXCEPTION 'desfazer recusado: radar_fonte tem dado';
+    END IF;
+    DROP TABLE public.radar_fonte;
+  END IF;
+END
+$g$;
 
 COMMIT;
