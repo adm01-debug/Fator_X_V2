@@ -28,4 +28,5 @@ BEGIN
       AND p.key = p_permission_key
   );
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public;

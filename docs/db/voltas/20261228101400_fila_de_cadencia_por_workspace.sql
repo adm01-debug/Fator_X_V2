@@ -48,5 +48,5 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.claim_due_cadence_enrollments(integer, integer) FROM PUBLIC, anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.claim_due_cadence_enrollments(integer, integer) TO service_role;
+REVOKE ALL ON FUNCTION public.claim_due_cadence_enrollments(integer, integer) FROM PUBLIC, anon, service_role;
+GRANT EXECUTE ON FUNCTION public.claim_due_cadence_enrollments(integer, integer) TO authenticated, service_role;

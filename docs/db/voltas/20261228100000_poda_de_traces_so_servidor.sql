@@ -5,7 +5,7 @@
 
 BEGIN;
 
-REVOKE ALL ON FUNCTION public.prune_traces_retention(integer) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.prune_traces_retention(integer) TO service_role;
+REVOKE ALL ON FUNCTION public.prune_traces_retention(integer) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.prune_traces_retention(integer) TO authenticated, service_role;
 
 COMMIT;

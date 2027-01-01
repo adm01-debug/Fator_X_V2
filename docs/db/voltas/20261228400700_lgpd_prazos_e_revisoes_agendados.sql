@@ -51,7 +51,7 @@ BEGIN
         ) ON CONFLICT DO NOTHING;
     END LOOP;
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.lgpd_send_review_reminders()
@@ -117,7 +117,7 @@ BEGIN
         END LOOP;
     END LOOP;
 END;
-$function$
+$function$;
 
 
 REVOKE EXECUTE ON FUNCTION public.lgpd_check_sar_deadlines() FROM PUBLIC, anon, authenticated;

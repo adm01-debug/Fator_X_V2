@@ -156,7 +156,8 @@ RETURNS VOID AS $$
 BEGIN
   UPDATE public.skill_registry SET install_count = install_count + 1 WHERE id = p_skill_id;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE plpgsql SECURITY DEFINER
+SET search_path TO 'public';
 
 CREATE OR REPLACE FUNCTION public.increment_template_installs(template_uuid UUID)
 RETURNS VOID LANGUAGE plpgsql AS $$
@@ -164,3 +165,6 @@ BEGIN
   UPDATE public.automation_templates SET installs = installs + 1 WHERE id = template_uuid;
 END;
 $$;
+
+REVOKE EXECUTE ON FUNCTION public.increment_skill_installs(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.increment_skill_installs(uuid) TO authenticated, service_role;
