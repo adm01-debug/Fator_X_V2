@@ -9,6 +9,9 @@
 -- Versao anterior a 20261223181000 de proposito. Em producao as colunas ja
 -- existem: e no-op.
 
+--
+-- Volta: docs/db/voltas/20261223180500_roles_colunas_de_escopo.sql
+
 ALTER TABLE public.roles
   ADD COLUMN IF NOT EXISTS agent_id uuid,
   ADD COLUMN IF NOT EXISTS workspace_id uuid,

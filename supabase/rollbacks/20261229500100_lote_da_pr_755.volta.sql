@@ -2187,14 +2187,19 @@ create policy templates_insert on public.agent_templates as PERMISSIVE for INSER
 
 create policy templates_update on public.agent_templates as PERMISSIVE for UPDATE to authenticated using ((created_by = ( SELECT auth.uid() AS uid))) with check (((created_by = ( SELECT auth.uid() AS uid)) AND ((workspace_id IS NULL) OR (workspace_id IN ( SELECT public.get_user_workspace_ids(( SELECT auth.uid() AS uid)) AS get_user_workspace_ids))) AND ((COALESCE(is_public, false) = false) OR public.is_workspace_admin(( SELECT auth.uid() AS uid)))));
 
+DROP POLICY IF EXISTS "Admins only" ON public.audit_log_v2_2026_10;
 create policy "Admins only" on public.audit_log_v2_2026_10 as PERMISSIVE for ALL to authenticated using (public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)) with check (public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id));
 
+DROP POLICY IF EXISTS "Admins only" ON public.audit_log_v2_2027_01;
 create policy "Admins only" on public.audit_log_v2_2027_01 as PERMISSIVE for ALL to authenticated using (public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)) with check (public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id));
 
+DROP POLICY IF EXISTS "Admins only" ON public.audit_log_v2_2027_05;
 create policy "Admins only" on public.audit_log_v2_2027_05 as PERMISSIVE for ALL to authenticated using (public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)) with check (public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id));
 
+DROP POLICY IF EXISTS "Admins only" ON public.audit_log_v2_2027_08;
 create policy "Admins only" on public.audit_log_v2_2027_08 as PERMISSIVE for ALL to authenticated using (public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)) with check (public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id));
 
+DROP POLICY IF EXISTS "Admins only" ON public.audit_log_v2_2027_12;
 create policy "Admins only" on public.audit_log_v2_2027_12 as PERMISSIVE for ALL to authenticated using (public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)) with check (public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id));
 
 create policy admin_read_dictionary on public.semantic_dictionary as PERMISSIVE for SELECT to authenticated using (public.is_workspace_admin(auth.uid()));
@@ -2209,26 +2214,37 @@ create policy "Admins can view audit logs" on public.audit_log_v2 as PERMISSIVE 
    FROM public.user_roles
   WHERE (user_roles.role_key = 'admin'::text))));
 
+DROP POLICY IF EXISTS "Admins only" ON public.audit_log_v2_2026_09;
 create policy "Admins only" on public.audit_log_v2_2026_09 as PERMISSIVE for ALL to authenticated using (public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)) with check (public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id));
 
+DROP POLICY IF EXISTS "Admins only" ON public.audit_log_v2_2026_11;
 create policy "Admins only" on public.audit_log_v2_2026_11 as PERMISSIVE for ALL to authenticated using (public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)) with check (public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id));
 
+DROP POLICY IF EXISTS "Admins only" ON public.audit_log_v2_2026_12;
 create policy "Admins only" on public.audit_log_v2_2026_12 as PERMISSIVE for ALL to authenticated using (public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)) with check (public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id));
 
+DROP POLICY IF EXISTS "Admins only" ON public.audit_log_v2_2027_02;
 create policy "Admins only" on public.audit_log_v2_2027_02 as PERMISSIVE for ALL to authenticated using (public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)) with check (public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id));
 
+DROP POLICY IF EXISTS "Admins only" ON public.audit_log_v2_2027_03;
 create policy "Admins only" on public.audit_log_v2_2027_03 as PERMISSIVE for ALL to authenticated using (public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)) with check (public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id));
 
+DROP POLICY IF EXISTS "Admins only" ON public.audit_log_v2_2027_04;
 create policy "Admins only" on public.audit_log_v2_2027_04 as PERMISSIVE for ALL to authenticated using (public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)) with check (public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id));
 
+DROP POLICY IF EXISTS "Admins only" ON public.audit_log_v2_2027_06;
 create policy "Admins only" on public.audit_log_v2_2027_06 as PERMISSIVE for ALL to authenticated using (public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)) with check (public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id));
 
+DROP POLICY IF EXISTS "Admins only" ON public.audit_log_v2_2027_07;
 create policy "Admins only" on public.audit_log_v2_2027_07 as PERMISSIVE for ALL to authenticated using (public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)) with check (public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id));
 
+DROP POLICY IF EXISTS "Admins only" ON public.audit_log_v2_2027_09;
 create policy "Admins only" on public.audit_log_v2_2027_09 as PERMISSIVE for ALL to authenticated using (public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)) with check (public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id));
 
+DROP POLICY IF EXISTS "Admins only" ON public.audit_log_v2_2027_10;
 create policy "Admins only" on public.audit_log_v2_2027_10 as PERMISSIVE for ALL to authenticated using (public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)) with check (public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id));
 
+DROP POLICY IF EXISTS "Admins only" ON public.audit_log_v2_2027_11;
 create policy "Admins only" on public.audit_log_v2_2027_11 as PERMISSIVE for ALL to authenticated using (public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)) with check (public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id));
 
 create policy permissions_member_delete on public.permissions as PERMISSIVE for DELETE to authenticated using (((user_id = ( SELECT auth.uid() AS uid)) OR public.is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)));

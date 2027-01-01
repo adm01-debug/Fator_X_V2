@@ -6,6 +6,9 @@
 -- A coluna (declarada em 20260402100000) tambem e lida por `hybrid_search`,
 -- por isso ela e criada em vez de remover o trigger.
 
+--
+-- Volta: docs/db/voltas/20261227140000_chunks_coluna_search_vector.sql
+
 ALTER TABLE public.chunks ADD COLUMN IF NOT EXISTS search_vector tsvector;
 
 UPDATE public.chunks

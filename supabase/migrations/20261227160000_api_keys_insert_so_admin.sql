@@ -11,6 +11,9 @@
 --   DROP POLICY IF EXISTS api_keys_insert_so_admin ON public.api_keys;
 --   DROP POLICY IF EXISTS api_keys_update_so_admin ON public.api_keys;
 
+--
+-- Volta: docs/db/voltas/20261227160000_api_keys_insert_so_admin.sql
+
 DROP POLICY IF EXISTS api_keys_insert_so_admin ON public.api_keys;
 
 CREATE POLICY api_keys_insert_so_admin ON public.api_keys
