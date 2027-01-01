@@ -3,7 +3,7 @@
 -- Pode rodar duas vezes sem erro. Depois da volta a versao continua em
 -- supabase_migrations.schema_migrations: para aplicar de novo, crie migration nova.
 -- public.agent_traces_sem_agente: criada por esta migration. Desfazer = DROP.
-DROP FUNCTION IF EXISTS public.agent_traces_sem_agente;
+DROP FUNCTION IF EXISTS public.agent_traces_sem_agente CASCADE;
 -- policy "usage_records_medicao_so_servidor" ON public.usage_records: criada por esta migration. Desfazer = DROP.
 DROP POLICY IF EXISTS "usage_records_medicao_so_servidor" ON public.usage_records;
 -- policy "usage_records_sem_alteracao" ON public.usage_records: criada por esta migration. Desfazer = DROP.
@@ -11,7 +11,7 @@ DROP POLICY IF EXISTS "usage_records_sem_alteracao" ON public.usage_records;
 -- policy "usage_records_sem_exclusao" ON public.usage_records: criada por esta migration. Desfazer = DROP.
 DROP POLICY IF EXISTS "usage_records_sem_exclusao" ON public.usage_records;
 -- trigger da migration:
-DROP TRIGGER IF EXISTS trg_agent_traces_sem_agente;
+DROP TRIGGER IF EXISTS trg_agent_traces_sem_agente ON public.agent_traces;
 -- indice criado por esta migration:
 DROP INDEX IF EXISTS public.idx_agent_traces_ws_sem_agente;
 -- trava da migration:

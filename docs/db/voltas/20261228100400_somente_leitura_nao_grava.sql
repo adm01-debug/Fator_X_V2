@@ -3,5 +3,5 @@
 -- Pode rodar duas vezes sem erro. Depois da volta a versao continua em
 -- supabase_migrations.schema_migrations: para aplicar de novo, crie migration nova.
 -- public.get_my_readonly_workspace_ids: criada por esta migration. Desfazer = DROP.
-DROP FUNCTION IF EXISTS public.get_my_readonly_workspace_ids;
+DROP FUNCTION IF EXISTS public.get_my_readonly_workspace_ids CASCADE;
 

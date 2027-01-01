@@ -3,7 +3,7 @@
 -- Pode rodar duas vezes sem erro. Depois da volta a versao continua em
 -- supabase_migrations.schema_migrations: para aplicar de novo, crie migration nova.
 -- public.pode_fazer_deploy: criada por esta migration. Desfazer = DROP.
-DROP FUNCTION IF EXISTS public.pode_fazer_deploy;
+DROP FUNCTION IF EXISTS public.pode_fazer_deploy CASCADE;
 -- policy "versao_producao_exige_permissao_ins" ON public.agent_versions: criada por esta migration. Desfazer = DROP.
 DROP POLICY IF EXISTS "versao_producao_exige_permissao_ins" ON public.agent_versions;
 -- policy "versao_producao_exige_permissao_upd" ON public.agent_versions: criada por esta migration. Desfazer = DROP.

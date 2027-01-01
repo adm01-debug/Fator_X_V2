@@ -5,7 +5,7 @@
 -- internal.audit_log_v2_preencher_workspace: criada por esta migration. Desfazer = DROP.
 DROP FUNCTION IF EXISTS internal.audit_log_v2_preencher_workspace;
 -- public.espelhar_audit_log_na_trilha: criada por esta migration. Desfazer = DROP.
-DROP FUNCTION IF EXISTS public.espelhar_audit_log_na_trilha;
+DROP FUNCTION IF EXISTS public.espelhar_audit_log_na_trilha CASCADE;
 -- policy "audit_log_autor_insert" ON public.audit_log: criada por esta migration. Desfazer = DROP.
 DROP POLICY IF EXISTS "audit_log_autor_insert" ON public.audit_log;
 

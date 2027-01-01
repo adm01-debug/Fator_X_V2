@@ -3,13 +3,13 @@
 -- Pode rodar duas vezes sem erro. Depois da volta a versao continua em
 -- supabase_migrations.schema_migrations: para aplicar de novo, crie migration nova.
 -- internal.chave_de_alerta: criada por esta migration. Desfazer = DROP.
-DROP FUNCTION IF EXISTS internal.chave_de_alerta;
+DROP FUNCTION IF EXISTS internal.chave_de_alerta CASCADE;
 -- internal.agrupa_alerta_repetido: criada por esta migration. Desfazer = DROP.
-DROP FUNCTION IF EXISTS internal.agrupa_alerta_repetido;
+DROP FUNCTION IF EXISTS internal.agrupa_alerta_repetido CASCADE;
 -- internal.resolve_alertas_parados: criada por esta migration. Desfazer = DROP.
-DROP FUNCTION IF EXISTS internal.resolve_alertas_parados;
+DROP FUNCTION IF EXISTS internal.resolve_alertas_parados CASCADE;
 -- trigger da migration:
-DROP TRIGGER IF EXISTS trg_agrupa_alerta_repetido;
+DROP TRIGGER IF EXISTS trg_agrupa_alerta_repetido ON public.security_alerts;
 -- indice criado por esta migration:
 DROP INDEX IF EXISTS public.idx_security_alerts_abertos_categoria;
 
