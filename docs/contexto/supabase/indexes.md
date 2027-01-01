@@ -129,6 +129,7 @@ Uso e tamanho em `stats.md`.
 | public.audit_log_v2_2027_10 | audit_log_v2_2027_10_pkey | btree | id, created_at | sim | sim |  |
 | public.audit_log_v2_2027_11 | audit_log_v2_2027_11_pkey | btree | id, created_at | sim | sim |  |
 | public.audit_log_v2_2027_12 | audit_log_v2_2027_12_pkey | btree | id, created_at | sim | sim |  |
+| public.audit_log_v2_2028_01 | audit_log_v2_2028_01_pkey | btree | id, created_at | sim | sim |  |
 | public.auth_attempts | auth_attempts_pkey | btree | id | sim | sim |  |
 | public.auth_attempts | idx_auth_attempts_email_lower_success_created | btree | success, created_at | não | sim |  |
 | public.auth_attempts | idx_auth_attempts_email_success_created | btree | email, success, created_at | não | sim |  |
@@ -480,6 +481,7 @@ Uso e tamanho em `stats.md`.
 | public.trace_events_v2_2027_10 | trace_events_v2_2027_10_pkey | btree | id, created_at | sim | sim |  |
 | public.trace_events_v2_2027_11 | trace_events_v2_2027_11_pkey | btree | id, created_at | sim | sim |  |
 | public.trace_events_v2_2027_12 | trace_events_v2_2027_12_pkey | btree | id, created_at | sim | sim |  |
+| public.trace_events_v2_2028_01 | trace_events_v2_2028_01_pkey | btree | id, created_at | sim | sim |  |
 | public.traces | traces_pkey | btree | id | sim | sim |  |
 | public.usage_records | usage_records_caller_idx | btree |  | não | sim | `(record_type = 'llm_call'::text)` |
 | public.usage_records | usage_records_pkey | btree | id | sim | sim |  |

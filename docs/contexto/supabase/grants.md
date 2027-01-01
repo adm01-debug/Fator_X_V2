@@ -173,6 +173,9 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.audit_log_v2_2027_12 | anon | REFERENCES, SELECT, TRIGGER |
 | public.audit_log_v2_2027_12 | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.audit_log_v2_2027_12 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.audit_log_v2_2028_01 | anon | REFERENCES, SELECT, TRIGGER |
+| public.audit_log_v2_2028_01 | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.audit_log_v2_2028_01 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.auth_attempts | anon | REFERENCES, SELECT, TRIGGER |
 | public.auth_attempts | authenticated | REFERENCES, SELECT, TRIGGER |
 | public.auth_attempts | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
@@ -804,6 +807,9 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.trace_events_v2_2027_12 | anon | REFERENCES, SELECT, TRIGGER |
 | public.trace_events_v2_2027_12 | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.trace_events_v2_2027_12 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.trace_events_v2_2028_01 | anon | REFERENCES, SELECT, TRIGGER |
+| public.trace_events_v2_2028_01 | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.trace_events_v2_2028_01 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.traces | anon | REFERENCES, SELECT, TRIGGER |
 | public.traces | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.traces | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
