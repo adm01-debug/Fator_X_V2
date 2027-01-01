@@ -95,6 +95,24 @@ describe('cost-calculator — preço por modelo', () => {
     expect(estado.filtroWorkspace).toBe('workspace_id.is.null,workspace_id.eq.ws-1');
   });
 
+  it('modelo fora do banco usa a tabela única, com ou sem provedor e com ponto na versão', async () => {
+    // `model_pricing` está vazia em produção: todo modelo caía no chute de 0,1/0,4 por milhão.
+    for (const id of [
+      'anthropic/claude-haiku-4-5',
+      'claude-haiku-4-5-20251001',
+      'claude-haiku-4.5',
+    ]) {
+      expect((await (await chamar(id)).json()).costUsd, id).toBeCloseTo(0.006, 10);
+    }
+  });
+
+  it('modelo que ninguém conhece continua no preço de reserva', async () => {
+    const corpo = await (await chamar('fornecedor/modelo-inexistente')).json();
+
+    expect(corpo.costUsd).toBeCloseTo(0.0005, 10);
+    expect(corpo.modelLabel).toBe('Unknown Model');
+  });
+
   it('falha de leitura do preço vira erro, não custo inventado', async () => {
     estado.erro = { message: 'timeout' };
     vi.spyOn(console, 'error').mockImplementation(() => {});

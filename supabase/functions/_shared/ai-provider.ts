@@ -85,12 +85,14 @@ const PRICES_PER_1M: Record<string, [number, number]> = {
   'meta-llama/llama-4': [0.2, 0.8],
   // Ids que as edges usam SEM prefixo de provedor (`smart-model-router`, `otel-genai`). Mesmo preço
   // da linha com prefixo correspondente — a duplicação é de chave, não de número.
-  'claude-haiku-4-5': [0.8, 4.0],
+  // Haiku 4.5 e Opus 4.6: preço oficial da Anthropic (platform.claude.com, 31/12/2026). As linhas de
+  // `claude-haiku-4` e `claude-opus-4` acima são da geração anterior e não valem para estes.
+  'claude-haiku-4-5': [1.0, 5.0],
   // Ids de API (com a versao datada) que o `smart-model-router` entrega. Sem a chave o
   // custo da chamada saia indefinido e a carteira de creditos nao debitava.
-  'claude-haiku-4-5-20251001': [0.8, 4.0],
+  'claude-haiku-4-5-20251001': [1.0, 5.0],
   'claude-sonnet-4-6': [3.0, 15.0],
-  'claude-opus-4-6': [15.0, 75.0],
+  'claude-opus-4-6': [5.0, 25.0],
   'claude-sonnet-4': [3.0, 15.0],
   'claude-opus-4': [15.0, 75.0],
   'gemini-2.0-flash': [0.075, 0.3],
@@ -122,7 +124,14 @@ export function aiCostUsd(
   completionTokens: number,
 ): number | null {
   if (!model) return null;
-  const p = PRICES_PER_1M[model.toLowerCase()];
+  const id = model.toLowerCase();
+  // O mesmo modelo chega como `anthropic/claude-haiku-4-5`, `claude-haiku-4-5` ou, gravado pelo
+  // seletor do agente, `claude-haiku-4.5`.
+  const semProvedor = id.slice(id.lastIndexOf('/') + 1);
+  const p =
+    PRICES_PER_1M[id] ??
+    PRICES_PER_1M[semProvedor] ??
+    PRICES_PER_1M[semProvedor.replace(/(\d)\.(\d)/, '$1-$2')];
   if (!p) return null;
   return (promptTokens / 1_000_000) * p[0] + (completionTokens / 1_000_000) * p[1];
 }
