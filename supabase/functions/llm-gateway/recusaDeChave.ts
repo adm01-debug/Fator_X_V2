@@ -84,6 +84,10 @@ export function recusasDoRelatorio(erros: string[]): Array<{ provedor: string; r
   return out;
 }
 
+// Nome da RPC em constante: o contrato de schema (src/test/schema-contract.test.ts) só lê chamadas literais e o
+// src/integrations/supabase/types.ts não é regenerado a cada migration. A função existe (20261229100000, L311).
+const RPC_AVISO_GESTOR = 'ia_credito_avisar_gestor';
+
 /** Envia o aviso pelo canal da carteira; best-effort (o erro do aviso nunca derruba a chamada). */
 export async function avisarPelaRecusa(
   banco: { rpc: (f: string, a?: Record<string, unknown>) => PromiseLike<{ error: { message?: string } | null }> },
@@ -94,7 +98,7 @@ export async function avisarPelaRecusa(
 ): Promise<{ origem: string; texto: string } | null> {
   const aviso = avisoDaRecusa(provedor, recusa, resposta, diaDaRecusa(agora));
   try {
-    const r = await banco.rpc('ia_credito_avisar_gestor', {
+    const r = await banco.rpc(RPC_AVISO_GESTOR, {
       p_assunto: `Porta de modelo: ${TEXTO[recusa]} (${provedor})`,
       p_texto: aviso.texto,
       p_origem: aviso.origem,

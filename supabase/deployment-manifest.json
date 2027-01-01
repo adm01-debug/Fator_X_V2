@@ -485,8 +485,8 @@
     },
     {
       "path": "supabase/functions/llm-gateway/recusaDeChave.ts",
-      "bytes": 4230,
-      "sha256": "54f9eca054e98a80703f24cc44fdd203607afc3464bfb4720154820133978928"
+      "bytes": 4506,
+      "sha256": "eebd97d8e1d3b44165a7818f572ca47da8556ce553416f87578028ea98cb9675"
     },
     {
       "path": "supabase/functions/llm-gateway/types.ts",
@@ -1879,7 +1879,7 @@
       "name": "llm-gateway",
       "entrypoint": "supabase/functions/llm-gateway/index.ts",
       "verify_jwt": true,
-      "source_sha256": "2138bf099f16ddc853a4e992ac6062c692bcc875fbbb1100c3a8dc836df639d4",
+      "source_sha256": "ef127e870e728b76911e07572c888bd442c6783f08b0d6ae10a5e746dbda5b6e",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -3164,5 +3164,5 @@
       ]
     }
   ],
-  "manifest_sha256": "16bb88979d13616a13148d7045d0484f4c25f5a4fb4b7bd3f675c061c56c922f"
+  "manifest_sha256": "0ac0fd8b179a57c84d00e99680d34fdda402fb1022005722bdd03fbc1ed6a820"
 }
