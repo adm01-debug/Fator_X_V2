@@ -6,7 +6,7 @@
  * is unavailable, so the app never breaks when routing fails.
  */
 import { logger } from '@/lib/logger';
-import { supabaseExternal } from '@/integrations/supabase/externalClient';;
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 export interface RouteResult {
   recommended_model: string;
@@ -38,9 +38,9 @@ export async function routeQuery(query: string, preferredProvider?: string): Pro
 // ──────── Local Heuristic Router ────────
 
 const MODEL_TIERS = [
-  { model: 'claude-haiku-4-5-20251001', tier: 'fast', costPer1k: 0.00025, maxComplexity: 0.3 },
+  { model: 'claude-haiku-4-5-20251001', tier: 'fast', costPer1k: 0.001, maxComplexity: 0.3 },
   { model: 'claude-sonnet-4-6', tier: 'balanced', costPer1k: 0.003, maxComplexity: 0.7 },
-  { model: 'claude-opus-4-6', tier: 'premium', costPer1k: 0.015, maxComplexity: 1.0 },
+  { model: 'claude-opus-4-6', tier: 'premium', costPer1k: 0.005, maxComplexity: 1.0 },
 ];
 
 function estimateComplexity(query: string): { level: string; score: number; factors: string[] } {

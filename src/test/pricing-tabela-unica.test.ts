@@ -140,8 +140,16 @@ describe('etapa 123 — uma unica tabela de preco nas edges', () => {
     }
   });
 
+  it('Claude 4.5/4.6 usam o preco proprio, nao o da geracao anterior', () => {
+    // Herdavam `claude-haiku-4` (20% a menos que o real) e `claude-opus-4` (3x o real).
+    expect(LLM_PRICE_PER_1M['claude-haiku-4-5']).toEqual([1, 5]);
+    expect(LLM_PRICE_PER_1M['claude-haiku-4-5-20251001']).toEqual([1, 5]);
+    expect(LLM_PRICE_PER_1M['claude-sonnet-4-6']).toEqual([3, 15]);
+    expect(LLM_PRICE_PER_1M['claude-opus-4-6']).toEqual([5, 25]);
+  });
+
   it('o seletor de modelo do agente mostra o preco da fonte unica, nunca um numero proprio', () => {
-    // Antes: o seletor dizia `$0.25/$1.25` para o Haiku 4.5 (a fonte diz 0.8/4) e `$2.50/$10`
+    // Antes: o seletor dizia `$0.25/$1.25` para o Haiku 4.5 (a fonte diz 1/5) e `$2.50/$10`
     // para o gpt-4o (a fonte diz 5/15) — quem escolhia modelo lia um custo 4x menor.
     const texto = readFileSync(
       join(RAIZ, 'src/components/agent-builder/modules/BrainModule.tsx'),
@@ -164,6 +172,7 @@ describe('etapa 123 — uma unica tabela de preco nas edges', () => {
 
     const ids = [...bloco.matchAll(/^\s*id: '([^']+)',$/gm)].map((m) => m[1]);
     expect(ids.length).toBeGreaterThan(5);
+    expect(alias['claude-opus-4.6']).toBe('claude-opus-4-6');
     for (const id of ids) {
       // Catalogo HuggingFace tem preco de fornecedor, fora desta tabela.
       if (id.startsWith('huggingface/')) continue;

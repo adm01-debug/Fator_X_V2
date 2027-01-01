@@ -21,8 +21,8 @@ import { LLM_PRICE_PER_1M } from '@/lib/llm-price-table.generated';
  * a fonte de preço conhece os mesmos modelos com hífen ou sem versão.
  */
 const PRICE_KEY: Record<string, string> = {
-  'claude-opus-4.6': 'claude-opus-4',
-  'claude-sonnet-4.6': 'claude-sonnet-4',
+  'claude-opus-4.6': 'claude-opus-4-6',
+  'claude-sonnet-4.6': 'claude-sonnet-4-6',
   'claude-haiku-4.5': 'claude-haiku-4-5',
 };
 
