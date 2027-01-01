@@ -56,6 +56,7 @@ asset_audits_pkey: PRIMARY KEY (id)
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| asset_audits_asset_id_fkey_idx | btree | asset_id | não | sim |  | `CREATE INDEX asset_audits_asset_id_fkey_idx ON public.asset_audits USING btree (asset_id)` |
 | asset_audits_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX asset_audits_pkey ON public.asset_audits USING btree (id)` |
 
 

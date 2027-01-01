@@ -47,7 +47,7 @@
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `(EXISTS ( SELECT 1    FROM user_roles ur   WHERE ((ur.user_id = auth.uid()) AND (ur.role_key = ANY (ARRAY['admin'::text, 'owner'::text])))))` |
+| USING | `is_platform_admin(( SELECT auth.uid() AS uid))` |
 | WITH CHECK |  |
 
 ### `service_role only dedupe`

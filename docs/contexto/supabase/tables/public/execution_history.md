@@ -71,6 +71,7 @@ execution_history_pkey: PRIMARY KEY (id)
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| execution_history_created_by_fkey_idx | btree | created_by | não | sim |  | `CREATE INDEX execution_history_created_by_fkey_idx ON public.execution_history USING btree (created_by)` |
 | execution_history_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX execution_history_pkey ON public.execution_history USING btree (id)` |
 
 

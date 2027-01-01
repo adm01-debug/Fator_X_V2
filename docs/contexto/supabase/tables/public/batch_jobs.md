@@ -76,6 +76,7 @@ batch_jobs_pkey: PRIMARY KEY (id)
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| batch_jobs_created_by_fkey_idx | btree | created_by | não | sim |  | `CREATE INDEX batch_jobs_created_by_fkey_idx ON public.batch_jobs USING btree (created_by)` |
 | batch_jobs_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX batch_jobs_pkey ON public.batch_jobs USING btree (id)` |
 
 

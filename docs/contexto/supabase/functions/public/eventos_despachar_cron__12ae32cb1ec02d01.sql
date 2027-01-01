@@ -5,12 +5,18 @@ CREATE OR REPLACE FUNCTION public.eventos_despachar_cron()
  SET search_path TO ''
 AS $function$
 DECLARE
-  v_base   text := NULLIF(current_setting('app.settings.supabase_url', true), '');
-  v_secret text := NULLIF(current_setting('app.settings.eventos_cron_secret', true), '');
+  v_base   text;
+  v_secret text;
 BEGIN
-  IF v_base IS NULL OR v_secret IS NULL THEN
+  SELECT NULLIF(ds.decrypted_secret, '') INTO v_secret
+    FROM vault.decrypted_secrets AS ds WHERE ds.name = 'eventos_cron_secret' LIMIT 1;
+  IF v_secret IS NULL THEN
     RETURN;
   END IF;
+
+  SELECT NULLIF(ds.decrypted_secret, '') INTO v_base
+    FROM vault.decrypted_secrets AS ds WHERE ds.name = 'supabase_url' LIMIT 1;
+  v_base := COALESCE(v_base, 'https://qdlnzopxrlsoljcrcmzv.supabase.co');
 
   PERFORM net.http_post(
     url := rtrim(v_base, '/') || '/functions/v1/eventos-despachante',

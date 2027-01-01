@@ -21,7 +21,7 @@ game_days_status_check: CHECK (status = ANY (ARRAY['scheduled'::text, 'running':
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 4 |
+| policies | 7 |
 | realtime (publication) | sim |
 | replica identity | default |
 | vem de extensão | não |
@@ -116,6 +116,36 @@ game_days_status_check: CHECK (status = ANY (ARRAY['scheduled'::text, 'running':
 | roles | authenticated |
 | USING | `((user_id = auth.uid()) OR is_workspace_admin(auth.uid(), workspace_id))` |
 | WITH CHECK | `((workspace_id IN ( SELECT get_user_workspace_ids(auth.uid()) AS get_user_workspace_ids)) OR ((workspace_id IS NULL) AND (user_id = auth.uid())))` |
+
+### `somente_leitura_del`
+
+| campo | valor |
+|---|---|
+| comando | DELETE |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING | `((workspace_id IS NULL) OR (NOT (workspace_id IN ( SELECT get_my_readonly_workspace_ids() AS get_my_readonly_workspace_ids))))` |
+| WITH CHECK |  |
+
+### `somente_leitura_ins`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING |  |
+| WITH CHECK | `((workspace_id IS NULL) OR (NOT (workspace_id IN ( SELECT get_my_readonly_workspace_ids() AS get_my_readonly_workspace_ids))))` |
+
+### `somente_leitura_upd`
+
+| campo | valor |
+|---|---|
+| comando | UPDATE |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING | `((workspace_id IS NULL) OR (NOT (workspace_id IN ( SELECT get_my_readonly_workspace_ids() AS get_my_readonly_workspace_ids))))` |
+| WITH CHECK | `((workspace_id IS NULL) OR (NOT (workspace_id IN ( SELECT get_my_readonly_workspace_ids() AS get_my_readonly_workspace_ids))))` |
 
 
 ## Triggers

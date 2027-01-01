@@ -64,6 +64,7 @@ template_skill_links_pkey: PRIMARY KEY (id)
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | template_skill_links_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX template_skill_links_pkey ON public.template_skill_links USING btree (id)` |
+| template_skill_links_skill_id_fkey_idx | btree | skill_id | não | sim |  | `CREATE INDEX template_skill_links_skill_id_fkey_idx ON public.template_skill_links USING btree (skill_id)` |
 | template_skill_links_template_skill_uidx | btree | template_id, skill_id | sim | sim |  | `CREATE UNIQUE INDEX template_skill_links_template_skill_uidx ON public.template_skill_links USING btree (template_id, skill_id)` |
 
 

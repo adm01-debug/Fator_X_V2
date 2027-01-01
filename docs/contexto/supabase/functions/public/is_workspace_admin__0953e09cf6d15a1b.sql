@@ -17,7 +17,7 @@ BEGIN
     SELECT 1 FROM public.workspace_members AS wm
     WHERE wm.workspace_id = _workspace_id
       AND wm.user_id = _user_id
-      AND wm.role IN ('owner', 'admin')
+      AND wm.role IN ('owner', 'admin', 'workspace_admin')
   );
 END;
 $function$

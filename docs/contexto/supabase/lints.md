@@ -5,122 +5,9 @@ Verificações objetivas feitas no catálogo. Um agente deve ler isto antes de p
 | severidade | código | objeto | detalhe |
 |---|---|---|---|
 | ALTA | view_security_definer | public.evento_fila_saude | View em public sem security_invoker: executa como owner e ignora RLS das tabelas base. |
-| MÉDIA | rls_no_policies | public.evento_destino | RLS ligado sem policies: inacessível via API (só service_role). |
-| MÉDIA | rls_no_policies | public.evento_entrega | RLS ligado sem policies: inacessível via API (só service_role). |
-| MÉDIA | rls_no_policies | public.evento_inbox | RLS ligado sem policies: inacessível via API (só service_role). |
-| MÉDIA | rls_no_policies | public.evento_outbox | RLS ligado sem policies: inacessível via API (só service_role). |
 | MÉDIA | rls_no_policies | public.ia_parametro | RLS ligado sem policies: inacessível via API (só service_role). |
 | MÉDIA | rls_no_policies | public.ia_parametro_estado | RLS ligado sem policies: inacessível via API (só service_role). |
-| MÉDIA | rls_no_policies | public.platform_admins | RLS ligado sem policies: inacessível via API (só service_role). |
-| MÉDIA | rls_no_policies | public.rate_limit_hits | RLS ligado sem policies: inacessível via API (só service_role). |
-| MÉDIA | rls_no_policies | public.security_config | RLS ligado sem policies: inacessível via API (só service_role). |
-| MÉDIA | rls_no_policies | public.trace_events_v2 | RLS ligado sem policies: inacessível via API (só service_role). |
-| MÉDIA | rls_no_policies | public.user_filter_preferences_old | RLS ligado sem policies: inacessível via API (só service_role). |
 | BAIXA | fk_without_index | arquivo.bitrix24_webhook_events.bitrix24_webhook_events_routed_agent_id_fkey | FK sem índice nas colunas ['routed_agent_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.account_lockouts.account_lockouts_unlocked_by_fkey | FK sem índice nas colunas ['unlocked_by']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.agent_eval_results.agent_eval_results_run_id_fkey | FK sem índice nas colunas ['run_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.agent_eval_runs.agent_eval_runs_dataset_id_fkey | FK sem índice nas colunas ['dataset_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.agent_experiment_runs.agent_experiment_runs_experiment_id_fkey | FK sem índice nas colunas ['experiment_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.agent_permissions.agent_permissions_granted_by_fkey | FK sem índice nas colunas ['granted_by']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.agent_workflow_runs.agent_workflow_runs_workflow_id_fkey | FK sem índice nas colunas ['workflow_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.api_keys.api_keys_created_by_fkey | FK sem índice nas colunas ['created_by']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.asset_audits.asset_audits_asset_id_fkey | FK sem índice nas colunas ['asset_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.automation_logs.automation_logs_rule_id_fkey | FK sem índice nas colunas ['rule_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.batch_jobs.batch_jobs_created_by_fkey | FK sem índice nas colunas ['created_by']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.bcp_test_runs.bcp_test_runs_system_id_fkey | FK sem índice nas colunas ['system_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.change_approvals.change_approvals_change_id_fkey | FK sem índice nas colunas ['change_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.compliance_controls.compliance_controls_framework_id_fkey | FK sem índice nas colunas ['framework_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.compliance_evidence.compliance_evidence_control_id_fkey | FK sem índice nas colunas ['control_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.compliance_evidence.compliance_evidence_report_id_fkey | FK sem índice nas colunas ['report_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.compliance_reports.compliance_reports_framework_id_fkey | FK sem índice nas colunas ['framework_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.connector_instances.connector_instances_connector_id_fkey | FK sem índice nas colunas ['connector_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.connector_instances.connector_instances_created_by_fkey | FK sem índice nas colunas ['created_by']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.credential_audit_logs.credential_audit_logs_credential_id_fkey | FK sem índice nas colunas ['credential_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.credential_vault.credential_vault_created_by_fkey | FK sem índice nas colunas ['created_by']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.crm_activities.crm_activities_company_id_fkey | FK sem índice nas colunas ['company_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.crm_activities.crm_activities_contact_id_fkey | FK sem índice nas colunas ['contact_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.crm_activities.crm_activities_deal_id_fkey | FK sem índice nas colunas ['deal_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.crm_cadence_enrollments.crm_cadence_enrollments_cadence_id_fkey | FK sem índice nas colunas ['cadence_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.crm_cadence_enrollments.crm_cadence_enrollments_contact_id_fkey | FK sem índice nas colunas ['contact_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.crm_cadence_enrollments.crm_cadence_enrollments_deal_id_fkey | FK sem índice nas colunas ['deal_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.crm_cadence_steps.crm_cadence_steps_cadence_id_fkey | FK sem índice nas colunas ['cadence_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.crm_contacts.crm_contacts_company_id_fkey | FK sem índice nas colunas ['company_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.crm_deals.crm_deals_company_id_fkey | FK sem índice nas colunas ['company_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.crm_deals.crm_deals_contact_id_fkey | FK sem índice nas colunas ['contact_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.crm_deals.crm_deals_pipeline_id_fkey | FK sem índice nas colunas ['pipeline_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.crm_deals.crm_deals_stage_id_fkey | FK sem índice nas colunas ['stage_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.crm_stages.crm_stages_pipeline_id_fkey | FK sem índice nas colunas ['pipeline_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.data_breach_log.data_breach_log_reported_by_fkey | FK sem índice nas colunas ['reported_by']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.data_processing_register.data_processing_register_created_by_fkey | FK sem índice nas colunas ['created_by']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.data_retention_policies.data_retention_policies_created_by_fkey | FK sem índice nas colunas ['created_by']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.dr_restore_logs.dr_restore_logs_drill_id_fkey | FK sem índice nas colunas ['drill_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.dr_snapshots.dr_snapshots_drill_id_fkey | FK sem índice nas colunas ['drill_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.entity_resolution_logs.entity_resolution_logs_primary_entity_id_fkey | FK sem índice nas colunas ['primary_entity_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.evento_entrega.evento_entrega_destino_fkey | FK sem índice nas colunas ['destino']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.execution_history.execution_history_created_by_fkey | FK sem índice nas colunas ['created_by']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.forensic_snapshots.forensic_snapshots_workspace_id_fkey | FK sem índice nas colunas ['workspace_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.forum_posts.forum_posts_parent_post_id_fkey | FK sem índice nas colunas ['parent_post_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.forum_posts.forum_posts_thread_id_fkey | FK sem índice nas colunas ['thread_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.forum_threads.forum_threads_help_center_id_fkey | FK sem índice nas colunas ['help_center_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.graph_executions.graph_executions_graph_id_fkey | FK sem índice nas colunas ['graph_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.help_centers.help_centers_knowledge_base_id_fkey | FK sem índice nas colunas ['knowledge_base_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.ia_credito_acerto_de_venda.ia_credito_acerto_de_venda_dp_colaborador_id_fkey | FK sem índice nas colunas ['dp_colaborador_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.ia_credito_lancamento.ia_credito_lancamento_feito_por_fkey | FK sem índice nas colunas ['feito_por']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.ia_credito_papel.ia_credito_papel_concedido_por_fkey | FK sem índice nas colunas ['concedido_por']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.ia_credito_papel.ia_credito_papel_revogado_por_fkey | FK sem índice nas colunas ['revogado_por']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.ia_credito_pedido_extra.ia_credito_pedido_extra_decidido_por_fkey | FK sem índice nas colunas ['decidido_por']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.ia_credito_pedido_extra.ia_credito_pedido_extra_dp_colaborador_id_fkey | FK sem índice nas colunas ['dp_colaborador_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.ia_credito_pedido_extra.ia_credito_pedido_extra_lancamento_id_fkey | FK sem índice nas colunas ['lancamento_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.ia_credito_regra.ia_credito_regra_criado_por_fkey | FK sem índice nas colunas ['criado_por']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.ia_credito_regra.ia_credito_regra_venda_por_fkey | FK sem índice nas colunas ['venda_por']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.ia_parametro.ia_parametro_criado_por_fkey | FK sem índice nas colunas ['criado_por']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.ia_parametro_estado.ia_parametro_estado_ligado_por_fkey | FK sem índice nas colunas ['ligado_por']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.incident_runs.incident_runs_playbook_id_fkey | FK sem índice nas colunas ['playbook_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.installed_templates.installed_templates_installed_by_fkey | FK sem índice nas colunas ['installed_by']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.installed_templates.installed_templates_template_id_fkey | FK sem índice nas colunas ['template_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.ir_playbook_steps.ir_playbook_steps_playbook_id_fkey | FK sem índice nas colunas ['playbook_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.kb_article_versions.kb_article_versions_article_id_fkey | FK sem índice nas colunas ['article_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.kb_articles.kb_articles_help_center_id_fkey | FK sem índice nas colunas ['help_center_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.kb_articles.kb_articles_knowledge_base_id_fkey | FK sem índice nas colunas ['knowledge_base_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.kb_query_gaps.kb_query_gaps_resolved_article_id_fkey | FK sem índice nas colunas ['resolved_article_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.kb_translations.kb_translations_article_id_fkey | FK sem índice nas colunas ['article_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.knowledge_relations.knowledge_relations_source_id_fkey | FK sem índice nas colunas ['source_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.knowledge_relations.knowledge_relations_target_id_fkey | FK sem índice nas colunas ['target_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.lgpd_settings.lgpd_settings_lgpd_accepted_by_fkey | FK sem índice nas colunas ['lgpd_accepted_by']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.notebook_canvases.notebook_canvases_notebook_id_fkey | FK sem índice nas colunas ['notebook_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.notebook_note_templates.notebook_note_templates_collection_id_fkey | FK sem índice nas colunas ['collection_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.notebook_note_versions.notebook_note_versions_note_id_fkey | FK sem índice nas colunas ['note_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.notebook_notes.notebook_notes_collection_id_fkey | FK sem índice nas colunas ['collection_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.notebook_podcasts.notebook_podcasts_notebook_id_fkey | FK sem índice nas colunas ['notebook_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.oncall_schedule_emails.oncall_schedule_emails_schedule_id_fkey | FK sem índice nas colunas ['schedule_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.openclaw_whatsapp_messages.openclaw_whatsapp_messages_instance_id_fkey | FK sem índice nas colunas ['instance_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.personal_data_inventory.personal_data_inventory_created_by_fkey | FK sem índice nas colunas ['created_by']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.platform_admins.platform_admins_granted_by_fkey | FK sem índice nas colunas ['granted_by']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.postmortem_action_items.postmortem_action_items_postmortem_id_fkey | FK sem índice nas colunas ['postmortem_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.prompt_ab_tests.prompt_ab_tests_variant_a_prompt_id_fkey | FK sem índice nas colunas ['variant_a_prompt_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.prompt_ab_tests.prompt_ab_tests_variant_b_prompt_id_fkey | FK sem índice nas colunas ['variant_b_prompt_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.prompt_experiment_runs.prompt_experiment_runs_experiment_id_fkey | FK sem índice nas colunas ['experiment_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.queue_items.queue_items_queue_id_fkey | FK sem índice nas colunas ['queue_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.risk_register.risk_register_related_finding_id_fkey | FK sem índice nas colunas ['related_finding_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.sbom_components.sbom_components_snapshot_id_fkey | FK sem índice nas colunas ['snapshot_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.skill_harvest_candidates.skill_harvest_candidates_promoted_skill_id_fkey | FK sem índice nas colunas ['promoted_skill_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.skill_harvest_candidates.skill_harvest_candidates_run_id_fkey | FK sem índice nas colunas ['run_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.synthetic_results.synthetic_results_check_id_fkey | FK sem índice nas colunas ['check_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.template_skill_links.template_skill_links_skill_id_fkey | FK sem índice nas colunas ['skill_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.test_cases.test_cases_dataset_id_fkey | FK sem índice nas colunas ['dataset_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.tool_policies.tool_policies_tool_integration_id_fkey | FK sem índice nas colunas ['tool_integration_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.vendor_assessments.vendor_assessments_vendor_id_fkey | FK sem índice nas colunas ['vendor_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.vendor_documents.vendor_documents_vendor_id_fkey | FK sem índice nas colunas ['vendor_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.vulnerability_findings.vulnerability_findings_component_id_fkey | FK sem índice nas colunas ['component_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.vulnerability_findings.vulnerability_findings_snapshot_id_fkey | FK sem índice nas colunas ['snapshot_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.webhook_delivery_logs.webhook_delivery_logs_webhook_endpoint_id_fkey | FK sem índice nas colunas ['webhook_endpoint_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.whatsapp_webhook_events.whatsapp_webhook_events_routed_agent_id_fkey | FK sem índice nas colunas ['routed_agent_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.workflow_checkpoints.workflow_checkpoints_execution_id_fkey | FK sem índice nas colunas ['execution_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.workflow_handoffs.workflow_handoffs_execution_id_fkey | FK sem índice nas colunas ['execution_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.workflow_runs.workflow_runs_workflow_id_fkey | FK sem índice nas colunas ['workflow_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.workflow_step_runs.workflow_step_runs_workflow_run_id_fkey | FK sem índice nas colunas ['workflow_run_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.workflow_step_runs.workflow_step_runs_workflow_step_id_fkey | FK sem índice nas colunas ['workflow_step_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
-| BAIXA | fk_without_index | public.workflow_steps.workflow_steps_workflow_id_fkey | FK sem índice nas colunas ['workflow_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
 | BAIXA | policy_auth_fn_not_wrapped | arquivo.bitrix.bitrix_member_insert | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | arquivo.bitrix.bitrix_member_update | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | public.access_blocked_log.access_blocked_log_member_insert | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
@@ -162,7 +49,6 @@ Verificações objetivas feitas no catálogo. Um agente deve ler isto antes de p
 | BAIXA | policy_auth_fn_not_wrapped | public.asset_audits.asset_audits_member_update | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | public.audit_events.audit_events_member_insert | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | public.audit_events.audit_events_member_update | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
-| BAIXA | policy_auth_fn_not_wrapped | public.audit_log_v2.Admins can view audit logs | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | public.auth_attempts.auth_attempts_member_insert | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | public.auth_attempts.auth_attempts_member_update | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | public.automation_logs.automation_logs_member_insert | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
@@ -365,11 +251,8 @@ Verificações objetivas feitas no catálogo. Um agente deve ler isto antes de p
 | BAIXA | policy_auth_fn_not_wrapped | public.openclaw_whatsapp_messages.openclaw_whatsapp_messages_member_update | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | public.pentest_engagements.pentest_engagements_member_insert | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | public.pentest_engagements.pentest_engagements_member_update | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
-| BAIXA | policy_auth_fn_not_wrapped | public.permissions.permissions_member_insert | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
-| BAIXA | policy_auth_fn_not_wrapped | public.permissions.permissions_member_update | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | public.personal_data_inventory.personal_data_inventory_member_insert | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | public.personal_data_inventory.personal_data_inventory_member_update | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
-| BAIXA | policy_auth_fn_not_wrapped | public.pg_net_smoke_runs.Platform admins can read pg_net smoke runs | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | public.postmortem_action_items.postmortem_action_items_member_insert | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | public.postmortem_action_items.postmortem_action_items_member_update | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | public.postmortems.postmortems_member_insert | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
@@ -404,7 +287,6 @@ Verificações objetivas feitas no catálogo. Um agente deve ler isto antes de p
 | BAIXA | policy_auth_fn_not_wrapped | public.secret_rotation_events.Workspace members can view rotation events | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | public.security_alerts.security_alerts_member_insert | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | public.security_alerts.security_alerts_member_update | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
-| BAIXA | policy_auth_fn_not_wrapped | public.semantic_dictionary.admin_read_dictionary | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | public.session_traces.session_traces_member_insert | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | public.session_traces.session_traces_member_update | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | public.sessions.sessions_member_insert | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
@@ -434,7 +316,6 @@ Verificações objetivas feitas no catálogo. Um agente deve ler isto antes de p
 | BAIXA | policy_auth_fn_not_wrapped | public.slack_dispatch_dlq.slack_dispatch_dlq_member_insert | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | public.slack_dispatch_dlq.slack_dispatch_dlq_member_update | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | public.slack_dispatch_dlq.workspace members read dlq | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
-| BAIXA | policy_auth_fn_not_wrapped | public.slack_event_dedupe.Admins inspect slack event dedupe | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | public.slack_rag_sources.slack_rag_sources_member_insert | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | public.slack_rag_sources.slack_rag_sources_member_update | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | public.slack_user_cache.slack_user_cache_member_insert | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
@@ -516,9 +397,6 @@ Verificações objetivas feitas no catálogo. Um agente deve ler isto antes de p
 | INFO | realtime_replica_identity | public.template_skill_links | Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo. |
 | INFO | realtime_replica_identity | public.usage_records | Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo. |
 | INFO | rpc_anon_executable | public.check_auth_security(p_email text, p_ip_address text, p_action text) | SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública). |
-| INFO | rpc_anon_executable | public.get_edge_slo_summary(p_window_hours integer) | SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública). |
-| INFO | rpc_anon_executable | public.get_tool_failure_summary(p_window_hours integer) | SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública). |
 | INFO | rpc_anon_executable | public.ia_parametro_cargos() | SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública). |
 | INFO | rpc_anon_executable | public.ia_parametro_vigente(p_chave text) | SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública). |
 | INFO | rpc_anon_executable | public.record_auth_attempt(p_email text, p_success boolean, p_ip_address text, p_requires_captcha boolean, p_captcha_token text, p_lockout_id uuid) | SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública). |
-| INFO | rpc_anon_executable | public.set_role_permission(p_role_id uuid, p_permission_id uuid, p_granted boolean) | SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública). |

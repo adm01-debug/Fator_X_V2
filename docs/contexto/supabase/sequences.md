@@ -2,6 +2,7 @@
 
 | sequence | tipo | start | incremento | cycle | pertence a |
 |---|---|---|---|---|---|
+| internal.audit_log_v2_chain_seq | bigint | 1 | 1 | não |  |
 | internal.db_health_samples_id_seq | bigint | 1 | 1 | não | internal.db_health_samples.id |
 | internal.index_usage_snapshots_id_seq | bigint | 1 | 1 | não | internal.index_usage_snapshots.id |
 | internal.query_perf_snapshots_id_seq | bigint | 1 | 1 | não | internal.query_perf_snapshots.id |

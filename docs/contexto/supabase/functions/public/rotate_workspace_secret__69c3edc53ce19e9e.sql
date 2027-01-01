@@ -23,14 +23,14 @@ BEGIN
     SELECT 1 FROM public.workspace_members m
      WHERE m.workspace_id = _workspace_id
        AND m.user_id = auth.uid()
-       AND m.role IN ('owner', 'admin')
+       AND m.role IN ('owner', 'admin', 'workspace_admin')
   ) THEN
     RAISE EXCEPTION 'sem permissao para girar este segredo'
       USING ERRCODE = '42501';
   END IF;
 
   UPDATE public.workspace_secrets
-     SET encrypted_value = trim(p_value),
+     SET encrypted_value = convert_to(trim(p_value), 'UTF8'),
          updated_at = now(),
          version = COALESCE(version, 1) + 1
    WHERE id = p_secret_id;

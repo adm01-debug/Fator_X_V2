@@ -55,6 +55,7 @@
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | ia_credito_colaborador_pkey | btree | dp_colaborador_id | sim | sim |  | `CREATE UNIQUE INDEX ia_credito_colaborador_pkey ON public.ia_credito_colaborador USING btree (dp_colaborador_id)` |
+| ia_credito_colaborador_user_id_fkey_idx | btree | user_id | não | sim |  | `CREATE INDEX ia_credito_colaborador_user_id_fkey_idx ON public.ia_credito_colaborador USING btree (user_id)` |
 | ux_ia_credito_colaborador_email_ativo | btree |  | sim | sim | `ativo` | `CREATE UNIQUE INDEX ux_ia_credito_colaborador_email_ativo ON public.ia_credito_colaborador USING btree (lower(email_corporativo)) WHERE ativo` |
 | ux_ia_credito_colaborador_user | btree | user_id | sim | sim | `(user_id IS NOT NULL)` | `CREATE UNIQUE INDEX ux_ia_credito_colaborador_user ON public.ia_credito_colaborador USING btree (user_id) WHERE (user_id IS NOT NULL)` |
 

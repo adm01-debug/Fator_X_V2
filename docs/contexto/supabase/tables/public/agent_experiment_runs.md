@@ -62,6 +62,7 @@ agent_experiment_runs_pkey: PRIMARY KEY (id)
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| agent_experiment_runs_experiment_id_fkey_idx | btree | experiment_id | não | sim |  | `CREATE INDEX agent_experiment_runs_experiment_id_fkey_idx ON public.agent_experiment_runs USING btree (experiment_id)` |
 | agent_experiment_runs_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX agent_experiment_runs_pkey ON public.agent_experiment_runs USING btree (id)` |
 
 

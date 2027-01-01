@@ -116,7 +116,6 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.audit_log_old | anon | REFERENCES, SELECT, TRIGGER |
 | public.audit_log_old | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.audit_log_old | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.audit_log_safe | anon | REFERENCES, SELECT, TRIGGER |
 | public.audit_log_safe | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.audit_log_safe | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.audit_log_v | anon | REFERENCES, SELECT, TRIGGER |
@@ -125,56 +124,22 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.audit_log_v2 | anon | REFERENCES, SELECT, TRIGGER |
 | public.audit_log_v2 | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.audit_log_v2 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.audit_log_v2_2026_09 | anon | REFERENCES, SELECT, TRIGGER |
-| public.audit_log_v2_2026_09 | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.audit_log_v2_2026_09 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.audit_log_v2_2026_10 | anon | REFERENCES, SELECT, TRIGGER |
-| public.audit_log_v2_2026_10 | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.audit_log_v2_2026_10 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.audit_log_v2_2026_11 | anon | REFERENCES, SELECT, TRIGGER |
-| public.audit_log_v2_2026_11 | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.audit_log_v2_2026_11 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.audit_log_v2_2026_12 | anon | REFERENCES, SELECT, TRIGGER |
-| public.audit_log_v2_2026_12 | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.audit_log_v2_2026_12 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.audit_log_v2_2027_01 | anon | REFERENCES, SELECT, TRIGGER |
-| public.audit_log_v2_2027_01 | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.audit_log_v2_2027_01 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.audit_log_v2_2027_02 | anon | REFERENCES, SELECT, TRIGGER |
-| public.audit_log_v2_2027_02 | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.audit_log_v2_2027_02 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.audit_log_v2_2027_03 | anon | REFERENCES, SELECT, TRIGGER |
-| public.audit_log_v2_2027_03 | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.audit_log_v2_2027_03 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.audit_log_v2_2027_04 | anon | REFERENCES, SELECT, TRIGGER |
-| public.audit_log_v2_2027_04 | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.audit_log_v2_2027_04 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.audit_log_v2_2027_05 | anon | REFERENCES, SELECT, TRIGGER |
-| public.audit_log_v2_2027_05 | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.audit_log_v2_2027_05 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.audit_log_v2_2027_06 | anon | REFERENCES, SELECT, TRIGGER |
-| public.audit_log_v2_2027_06 | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.audit_log_v2_2027_06 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.audit_log_v2_2027_07 | anon | REFERENCES, SELECT, TRIGGER |
-| public.audit_log_v2_2027_07 | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.audit_log_v2_2027_07 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.audit_log_v2_2027_08 | anon | REFERENCES, SELECT, TRIGGER |
-| public.audit_log_v2_2027_08 | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.audit_log_v2_2027_08 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.audit_log_v2_2027_09 | anon | REFERENCES, SELECT, TRIGGER |
-| public.audit_log_v2_2027_09 | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.audit_log_v2_2027_09 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.audit_log_v2_2027_10 | anon | REFERENCES, SELECT, TRIGGER |
-| public.audit_log_v2_2027_10 | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.audit_log_v2_2027_10 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.audit_log_v2_2027_11 | anon | REFERENCES, SELECT, TRIGGER |
-| public.audit_log_v2_2027_11 | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.audit_log_v2_2027_11 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.audit_log_v2_2027_12 | anon | REFERENCES, SELECT, TRIGGER |
-| public.audit_log_v2_2027_12 | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.audit_log_v2_2027_12 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.audit_log_v2_2028_01 | anon | REFERENCES, SELECT, TRIGGER |
-| public.audit_log_v2_2028_01 | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.audit_log_v2_2028_01 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.auth_attempts | anon | REFERENCES, SELECT, TRIGGER |
 | public.auth_attempts | authenticated | REFERENCES, SELECT, TRIGGER |

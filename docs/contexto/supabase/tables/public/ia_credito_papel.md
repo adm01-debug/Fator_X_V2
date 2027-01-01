@@ -45,7 +45,10 @@
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| ia_credito_papel_concedido_por_fkey_idx | btree | concedido_por | não | sim |  | `CREATE INDEX ia_credito_papel_concedido_por_fkey_idx ON public.ia_credito_papel USING btree (concedido_por)` |
 | ia_credito_papel_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX ia_credito_papel_pkey ON public.ia_credito_papel USING btree (id)` |
+| ia_credito_papel_revogado_por_fkey_idx | btree | revogado_por | não | sim |  | `CREATE INDEX ia_credito_papel_revogado_por_fkey_idx ON public.ia_credito_papel USING btree (revogado_por)` |
+| ia_credito_papel_user_id_fkey_idx | btree | user_id | não | sim |  | `CREATE INDEX ia_credito_papel_user_id_fkey_idx ON public.ia_credito_papel USING btree (user_id)` |
 | ux_ia_credito_papel_ativo | btree | user_id, papel | sim | sim | `(revogado_em IS NULL)` | `CREATE UNIQUE INDEX ux_ia_credito_papel_ativo ON public.ia_credito_papel USING btree (user_id, papel) WHERE (revogado_em IS NULL)` |
 
 

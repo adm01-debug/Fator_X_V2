@@ -72,6 +72,7 @@ chat_messages_thread_id_fkey: FOREIGN KEY (thread_id) REFERENCES chat_threads(id
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| chat_messages_parent_id_fkey_idx | btree | parent_id | não | sim |  | `CREATE INDEX chat_messages_parent_id_fkey_idx ON public.chat_messages USING btree (parent_id)` |
 | chat_messages_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX chat_messages_pkey ON public.chat_messages USING btree (id)` |
 | idx_chat_messages_parent | btree | parent_id | não | sim | `(parent_id IS NOT NULL)` | `CREATE INDEX idx_chat_messages_parent ON public.chat_messages USING btree (parent_id) WHERE (parent_id IS NOT NULL)` |
 | idx_chat_messages_thread_created | btree | thread_id, created_at | não | sim |  | `CREATE INDEX idx_chat_messages_thread_created ON public.chat_messages USING btree (thread_id, created_at)` |

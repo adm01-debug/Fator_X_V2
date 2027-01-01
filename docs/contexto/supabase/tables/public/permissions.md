@@ -21,7 +21,7 @@ CREATE UNIQUE INDEX idx_permissions_key_unique ON public.permissions USING btree
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 4 |
+| policies | 5 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -63,6 +63,16 @@ CREATE UNIQUE INDEX idx_permissions_key_unique ON public.permissions USING btree
 
 ## Policies (RLS)
 
+### `permissions_catalogo_select`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `((workspace_id IS NULL) AND (user_id IS NULL) AND (EXISTS ( SELECT 1    FROM workspace_members wm   WHERE (wm.user_id = ( SELECT auth.uid() AS uid)))))` |
+| WITH CHECK |  |
+
 ### `permissions_member_delete`
 
 | campo | valor |
@@ -70,7 +80,7 @@ CREATE UNIQUE INDEX idx_permissions_key_unique ON public.permissions USING btree
 | comando | DELETE |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `((user_id = ( SELECT auth.uid() AS uid)) OR is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id))` |
+| USING | `is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)` |
 | WITH CHECK |  |
 
 ### `permissions_member_insert`
@@ -81,7 +91,7 @@ CREATE UNIQUE INDEX idx_permissions_key_unique ON public.permissions USING btree
 | tipo | PERMISSIVE |
 | roles | authenticated |
 | USING |  |
-| WITH CHECK | `((workspace_id IN ( SELECT get_user_workspace_ids(auth.uid()) AS get_user_workspace_ids)) AND ((user_id = auth.uid()) OR is_workspace_admin(auth.uid(), workspace_id)))` |
+| WITH CHECK | `is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)` |
 
 ### `permissions_member_select`
 
@@ -100,8 +110,8 @@ CREATE UNIQUE INDEX idx_permissions_key_unique ON public.permissions USING btree
 | comando | UPDATE |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `((user_id = auth.uid()) OR is_workspace_admin(auth.uid(), workspace_id))` |
-| WITH CHECK | `((workspace_id IN ( SELECT get_user_workspace_ids(auth.uid()) AS get_user_workspace_ids)) OR ((workspace_id IS NULL) AND (user_id = auth.uid())))` |
+| USING | `is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)` |
+| WITH CHECK | `is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)` |
 
 
 ## Triggers

@@ -1,4 +1,4 @@
-CREATE OR REPLACE FUNCTION public.claim_due_cadence_enrollments(p_limit integer DEFAULT 50, p_lease_minutes integer DEFAULT 10)
+CREATE OR REPLACE FUNCTION public.claim_due_cadence_enrollments(p_limit integer DEFAULT 50, p_lease_minutes integer DEFAULT 10, p_workspace_id uuid DEFAULT NULL::uuid)
  RETURNS TABLE(id uuid, workspace_id uuid, cadence_id uuid, deal_id uuid, contact_id uuid, current_step integer, attempts integer)
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -14,6 +14,7 @@ BEGIN
       AND e.next_run_at <= now()
       AND c.is_active
       AND c.deleted_at IS NULL
+      AND (p_workspace_id IS NULL OR e.workspace_id = p_workspace_id)
     ORDER BY e.next_run_at
     LIMIT GREATEST(p_limit, 0)
     FOR UPDATE OF e SKIP LOCKED

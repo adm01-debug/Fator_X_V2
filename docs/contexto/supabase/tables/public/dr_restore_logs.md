@@ -60,6 +60,7 @@ dr_restore_logs_pkey: PRIMARY KEY (id)
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| dr_restore_logs_drill_id_fkey_idx | btree | drill_id | não | sim |  | `CREATE INDEX dr_restore_logs_drill_id_fkey_idx ON public.dr_restore_logs USING btree (drill_id)` |
 | dr_restore_logs_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX dr_restore_logs_pkey ON public.dr_restore_logs USING btree (id)` |
 
 

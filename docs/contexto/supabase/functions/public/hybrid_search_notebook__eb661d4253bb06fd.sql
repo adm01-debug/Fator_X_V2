@@ -6,11 +6,15 @@ CREATE OR REPLACE FUNCTION public.hybrid_search_notebook(p_query text, p_noteboo
 AS $function$
   WITH k AS (SELECT 60::float AS rrf_k),
   allowed AS (
-    SELECT col.id AS collection_id, col.knowledge_base_id
+    SELECT col.id AS collection_id
     FROM public.collections col
-    JOIN public.knowledge_bases kb ON kb.id = col.knowledge_base_id
-    WHERE kb.workspace_id IN (SELECT public.get_user_workspace_ids(auth.uid()))
-      AND (p_notebook_id IS NULL OR col.knowledge_base_id = p_notebook_id)
+    LEFT JOIN public.knowledge_bases kb ON kb.id = col.knowledge_base_id
+    WHERE (
+        COALESCE(col.workspace_id, kb.workspace_id)
+          IN (SELECT public.get_user_workspace_ids(auth.uid()))
+        OR (col.workspace_id IS NULL AND kb.workspace_id IS NULL AND col.user_id = auth.uid())
+      )
+      AND (p_notebook_id IS NULL OR col.id = p_notebook_id OR col.knowledge_base_id = p_notebook_id)
   ),
   bm25 AS (
     SELECT c.id AS chunk_id, c.document_id, c.content, c.metadata,
@@ -26,6 +30,7 @@ AS $function$
     WHERE c.embedding_status = 'done'
       AND to_tsvector('portuguese', c.content)
           @@ plainto_tsquery('portuguese', p_query)
+    ORDER BY rn
     LIMIT p_limit * 5
   ),
   sem AS (
@@ -38,6 +43,7 @@ AS $function$
     WHERE p_query_embedding IS NOT NULL
       AND c.embedding IS NOT NULL
       AND c.embedding_status = 'done'
+    ORDER BY rn
     LIMIT p_limit * 5
   ),
   fused AS (

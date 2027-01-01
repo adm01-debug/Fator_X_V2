@@ -19,7 +19,7 @@ alert_rules_pkey: PRIMARY KEY (id)
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 4 |
+| policies | 7 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -54,7 +54,7 @@ alert_rules_pkey: PRIMARY KEY (id)
 
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
-| alert_rules_aggregation_check | CHECK | `CHECK (aggregation = ANY (ARRAY['avg'::text, 'sum'::text, 'max'::text, 'min'::text, 'p95'::text, 'count'::text]))` |  |  | sim |
+| alert_rules_aggregation_check | CHECK | `CHECK (aggregation = ANY (ARRAY['avg'::text, 'sum'::text, 'max'::text, 'min'::text, 'p95'::text, 'p99'::text, 'count'::text, 'rate'::text]))` |  |  | sim |
 | alert_rules_operator_check | CHECK | `CHECK (operator = ANY (ARRAY['>'::text, '<'::text, '>='::text, '<='::text, '=='::text]))` |  |  | sim |
 | alert_rules_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | alert_rules_severity_check | CHECK | `CHECK (severity = ANY (ARRAY['info'::text, 'warning'::text, 'critical'::text]))` |  |  | sim |
@@ -111,6 +111,36 @@ alert_rules_pkey: PRIMARY KEY (id)
 | roles | authenticated |
 | USING | `((user_id = auth.uid()) OR is_workspace_admin(auth.uid(), workspace_id))` |
 | WITH CHECK | `((workspace_id IN ( SELECT get_user_workspace_ids(auth.uid()) AS get_user_workspace_ids)) OR ((workspace_id IS NULL) AND (user_id = auth.uid())))` |
+
+### `somente_leitura_del`
+
+| campo | valor |
+|---|---|
+| comando | DELETE |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING | `((workspace_id IS NULL) OR (NOT (workspace_id IN ( SELECT get_my_readonly_workspace_ids() AS get_my_readonly_workspace_ids))))` |
+| WITH CHECK |  |
+
+### `somente_leitura_ins`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING |  |
+| WITH CHECK | `((workspace_id IS NULL) OR (NOT (workspace_id IN ( SELECT get_my_readonly_workspace_ids() AS get_my_readonly_workspace_ids))))` |
+
+### `somente_leitura_upd`
+
+| campo | valor |
+|---|---|
+| comando | UPDATE |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING | `((workspace_id IS NULL) OR (NOT (workspace_id IN ( SELECT get_my_readonly_workspace_ids() AS get_my_readonly_workspace_ids))))` |
+| WITH CHECK | `((workspace_id IS NULL) OR (NOT (workspace_id IN ( SELECT get_my_readonly_workspace_ids() AS get_my_readonly_workspace_ids))))` |
 
 
 ## Triggers

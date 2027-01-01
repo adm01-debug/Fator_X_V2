@@ -7,27 +7,38 @@ AS $function$
 DECLARE
   v_auto BOOLEAN;
   v_agent UUID;
+  v_workspace UUID;
   v_url TEXT;
   v_token TEXT;
 BEGIN
-  IF NEW.direction <> 'inbound' THEN
+  IF NEW.direction <> 'inbound' OR auth.uid() IS NOT NULL THEN
     RETURN NEW;
   END IF;
-  SELECT i.auto_reply, i.agent_id
-    INTO v_auto, v_agent
+  SELECT i.auto_reply, i.agent_id, i.workspace_id
+    INTO v_auto, v_agent, v_workspace
   FROM public.openclaw_whatsapp_instances i
-  WHERE i.id = NEW.instance_id;
+  WHERE i.id = NEW.instance_id AND i.workspace_id = NEW.workspace_id;
   IF COALESCE(v_auto, false) = false OR v_agent IS NULL THEN
     RETURN NEW;
   END IF;
   v_url := 'https://qdlnzopxrlsoljcrcmzv.supabase.co/functions/v1/whatsapp-router';
-  v_token := current_setting('app.whatsapp_router_token', true);
-  -- fire-and-forget; token opcional se GUC nao estiver setada (EF valida)
+  v_token := NULLIF(current_setting('app.whatsapp_router_token', true), '');
+  IF v_token IS NULL THEN
+    SELECT s.decrypted_secret INTO v_token
+      FROM vault.decrypted_secrets AS s
+     WHERE s.name = 'whatsapp_router_token';
+  END IF;
+  IF COALESCE(v_token, '') = '' THEN
+    INSERT INTO public.openclaw_events (workspace_id, kind, level, source, payload)
+    VALUES (v_workspace, 'autoreply_sem_token', 'error', 'router',
+            jsonb_build_object('message_id', NEW.id));
+    RETURN NEW;
+  END IF;
   PERFORM net.http_post(
     url := v_url,
     headers := jsonb_build_object(
       'Content-Type', 'application/json',
-      'X-Router-Token', COALESCE(v_token, '')
+      'X-Router-Token', v_token
     ),
     body := jsonb_build_object('message_id', NEW.id)
   );

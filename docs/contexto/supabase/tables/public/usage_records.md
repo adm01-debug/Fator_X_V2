@@ -19,7 +19,7 @@ usage_records_pkey: PRIMARY KEY (id)
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 4 |
+| policies | 7 |
 | realtime (publication) | sim |
 | replica identity | default |
 | vem de extensão | não |
@@ -47,6 +47,7 @@ usage_records_pkey: PRIMARY KEY (id)
 
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
+| usage_records_cost_nao_negativo | CHECK | `CHECK (cost_usd >= 0::numeric) NOT VALID` |  |  | não |
 | usage_records_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 
 
@@ -59,6 +60,16 @@ usage_records_pkey: PRIMARY KEY (id)
 
 
 ## Policies (RLS)
+
+### `usage_records_medicao_so_servidor`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING |  |
+| WITH CHECK | `(NOT ((record_type = 'llm_call'::text) AND COALESCE((metadata ? 'prompt_tokens'::text), false)))` |
 
 ### `usage_records_member_delete`
 
@@ -99,6 +110,26 @@ usage_records_pkey: PRIMARY KEY (id)
 | roles | authenticated |
 | USING | `((user_id = auth.uid()) OR is_workspace_admin(auth.uid(), workspace_id))` |
 | WITH CHECK | `((workspace_id IN ( SELECT get_user_workspace_ids(auth.uid()) AS get_user_workspace_ids)) OR ((workspace_id IS NULL) AND (user_id = auth.uid())))` |
+
+### `usage_records_sem_alteracao`
+
+| campo | valor |
+|---|---|
+| comando | UPDATE |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING | `false` |
+| WITH CHECK |  |
+
+### `usage_records_sem_exclusao`
+
+| campo | valor |
+|---|---|
+| comando | DELETE |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING | `false` |
+| WITH CHECK |  |
 
 
 ## Triggers

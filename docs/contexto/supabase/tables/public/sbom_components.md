@@ -66,6 +66,7 @@ sbom_components_pkey: PRIMARY KEY (id)
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | sbom_components_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX sbom_components_pkey ON public.sbom_components USING btree (id)` |
+| sbom_components_snapshot_id_fkey_idx | btree | snapshot_id | não | sim |  | `CREATE INDEX sbom_components_snapshot_id_fkey_idx ON public.sbom_components USING btree (snapshot_id)` |
 
 
 ## Policies (RLS)

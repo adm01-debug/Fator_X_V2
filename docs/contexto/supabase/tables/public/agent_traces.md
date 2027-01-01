@@ -71,6 +71,7 @@ agent_traces_pkey: PRIMARY KEY (id)
 | idx_agent_traces_tool_falhas | btree | created_at | não | sim | `(tool_success IS FALSE)` | `CREATE INDEX idx_agent_traces_tool_falhas ON public.agent_traces USING btree (created_at DESC) WHERE (tool_success IS FALSE)` |
 | idx_agent_traces_user_created | btree | user_id, created_at | não | sim |  | `CREATE INDEX idx_agent_traces_user_created ON public.agent_traces USING btree (user_id, created_at DESC)` |
 | idx_agent_traces_user_level | btree | user_id, level | não | sim |  | `CREATE INDEX idx_agent_traces_user_level ON public.agent_traces USING btree (user_id, level)` |
+| idx_agent_traces_ws_sem_agente | btree | workspace_id, created_at | não | sim | `(agent_id IS NULL)` | `CREATE INDEX idx_agent_traces_ws_sem_agente ON public.agent_traces USING btree (workspace_id, created_at) WHERE (agent_id IS NULL)` |
 
 
 ## Policies (RLS)
@@ -151,6 +152,7 @@ agent_traces_pkey: PRIMARY KEY (id)
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
 | trg_agent_traces_partition | BEFORE | INSERT | ROW | enabled | public.trg_auto_partition |
+| trg_agent_traces_sem_agente | BEFORE | INSERT | ROW | enabled | public.agent_traces_sem_agente |
 | trg_notify_slack_on_agent_trace | AFTER | INSERT | ROW | enabled | public.notify_slack_on_agent_run |
 
 

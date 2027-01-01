@@ -37,6 +37,7 @@
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| ia_parametro_estado_ligado_por_fkey_idx | btree | ligado_por | não | sim |  | `CREATE INDEX ia_parametro_estado_ligado_por_fkey_idx ON public.ia_parametro_estado USING btree (ligado_por)` |
 | ia_parametro_estado_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX ia_parametro_estado_pkey ON public.ia_parametro_estado USING btree (id)` |
 
 

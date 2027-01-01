@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | sim |
-| policies | 0 |
+| policies | 1 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -36,13 +36,21 @@
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| platform_admins_granted_by_fkey_idx | btree | granted_by | não | sim |  | `CREATE INDEX platform_admins_granted_by_fkey_idx ON public.platform_admins USING btree (granted_by)` |
 | platform_admins_pkey | btree | user_id | sim | sim |  | `CREATE UNIQUE INDEX platform_admins_pkey ON public.platform_admins USING btree (user_id)` |
 
 
 ## Policies (RLS)
 
-> ⚠️ RLS habilitado **sem policies**: nenhum acesso via API (anon/authenticated).
+### `sem_acesso_pela_api`
 
+| campo | valor |
+|---|---|
+| comando | ALL |
+| tipo | PERMISSIVE |
+| roles | anon, authenticated |
+| USING | `false` |
+| WITH CHECK | `false` |
 
 
 ## Triggers

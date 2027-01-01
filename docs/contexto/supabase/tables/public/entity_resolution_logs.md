@@ -55,6 +55,7 @@ entity_resolution_logs_pkey: PRIMARY KEY (id)
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | entity_resolution_logs_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX entity_resolution_logs_pkey ON public.entity_resolution_logs USING btree (id)` |
+| entity_resolution_logs_primary_entity_id_fkey_idx | btree | primary_entity_id | não | sim |  | `CREATE INDEX entity_resolution_logs_primary_entity_id_fkey_idx ON public.entity_resolution_logs USING btree (primary_entity_id)` |
 
 
 ## Policies (RLS)

@@ -62,6 +62,7 @@ bcp_test_runs_pkey: PRIMARY KEY (id)
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | bcp_test_runs_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX bcp_test_runs_pkey ON public.bcp_test_runs USING btree (id)` |
+| bcp_test_runs_system_id_fkey_idx | btree | system_id | não | sim |  | `CREATE INDEX bcp_test_runs_system_id_fkey_idx ON public.bcp_test_runs USING btree (system_id)` |
 
 
 ## Policies (RLS)

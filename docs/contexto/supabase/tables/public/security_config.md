@@ -20,7 +20,7 @@ security_config_value_is_object: CHECK (jsonb_typeof(config_value) = 'object'::t
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 0 |
+| policies | 1 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -52,8 +52,15 @@ security_config_value_is_object: CHECK (jsonb_typeof(config_value) = 'object'::t
 
 ## Policies (RLS)
 
-> ⚠️ RLS habilitado **sem policies**: nenhum acesso via API (anon/authenticated).
+### `sem_acesso_pela_api`
 
+| campo | valor |
+|---|---|
+| comando | ALL |
+| tipo | PERMISSIVE |
+| roles | anon, authenticated |
+| USING | `false` |
+| WITH CHECK | `false` |
 
 
 ## Triggers

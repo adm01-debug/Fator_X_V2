@@ -11,6 +11,7 @@
 | replica identity | default |
 | vem de extensão | não |
 | chave de partição | `RANGE (created_at)` |
+| usada por views | public.audit_log_safe |
 
 
 ## Colunas
@@ -32,6 +33,9 @@
 | 13 | `created_at` | `timestamp with time zone` | não | `now()` |  |  |
 | 14 | `entity_id` | `text` | sim |  |  |  |
 | 15 | `entity_type` | `text` | sim |  |  |  |
+| 16 | `chain_seq` | `bigint` | sim |  |  |  |
+| 17 | `prev_hash` | `text` | sim |  |  |  |
+| 18 | `row_hash` | `text` | sim |  |  |  |
 
 
 ## Constraints
@@ -46,6 +50,7 @@
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | audit_log_v2_pkey | btree | id, created_at | sim | sim |  | `CREATE UNIQUE INDEX audit_log_v2_pkey ON ONLY public.audit_log_v2 USING btree (id, created_at)` |
+| idx_audit_log_v2_chain | btree | chain_seq | não | sim | `(chain_seq IS NOT NULL)` | `CREATE INDEX idx_audit_log_v2_chain ON ONLY public.audit_log_v2 USING btree (chain_seq) WHERE (chain_seq IS NOT NULL)` |
 
 
 ## Policies (RLS)
@@ -56,14 +61,17 @@
 |---|---|
 | comando | SELECT |
 | tipo | PERMISSIVE |
-| roles | public |
-| USING | `(auth.uid() IN ( SELECT user_roles.user_id    FROM user_roles   WHERE (user_roles.role_key = 'admin'::text)))` |
+| roles | authenticated |
+| USING | `(is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) AND ((COALESCE(entity_type, ''::text) <> ALL (ARRAY['workspace_secrets'::text, 'deploy_connections'::text])) OR (EXISTS ( SELECT 1    FROM workspaces w   WHERE ((w.id = audit_log_v2.workspace_id) AND (w.owner_id = ( SELECT auth.uid() AS uid)))))))` |
 | WITH CHECK |  |
 
 
 ## Triggers
 
-_nenhum_
+| nome | timing | eventos | nível | status | função |
+|---|---|---|---|---|---|
+| trg_audit_log_v2_a_workspace | BEFORE | INSERT | ROW | enabled | public.audit_log_v2_preencher_workspace |
+| trg_audit_log_v2_cadeia | BEFORE | INSERT | ROW | enabled | internal.audit_log_v2_encadeia |
 
 
 ## Grants

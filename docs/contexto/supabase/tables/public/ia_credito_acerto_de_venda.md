@@ -39,6 +39,7 @@
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| ia_credito_acerto_de_venda_dp_colaborador_id_fkey_idx | btree | dp_colaborador_id | não | sim |  | `CREATE INDEX ia_credito_acerto_de_venda_dp_colaborador_id_fkey_idx ON public.ia_credito_acerto_de_venda USING btree (dp_colaborador_id)` |
 | ia_credito_acerto_de_venda_pkey | btree | evento_id, papel | sim | sim |  | `CREATE UNIQUE INDEX ia_credito_acerto_de_venda_pkey ON public.ia_credito_acerto_de_venda USING btree (evento_id, papel)` |
 | ix_ia_credito_acerto_de_venda_pedido | btree | pedido_id, papel | não | sim |  | `CREATE INDEX ix_ia_credito_acerto_de_venda_pedido ON public.ia_credito_acerto_de_venda USING btree (pedido_id, papel)` |
 

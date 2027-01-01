@@ -55,6 +55,7 @@ change_approvals_pkey: PRIMARY KEY (id)
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| change_approvals_change_id_fkey_idx | btree | change_id | não | sim |  | `CREATE INDEX change_approvals_change_id_fkey_idx ON public.change_approvals USING btree (change_id)` |
 | change_approvals_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX change_approvals_pkey ON public.change_approvals USING btree (id)` |
 
 

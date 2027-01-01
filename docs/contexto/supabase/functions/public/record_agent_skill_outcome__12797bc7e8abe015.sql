@@ -7,6 +7,10 @@ AS $function$
 DECLARE
   v_row public.agent_skills;
 BEGIN
+  IF NOT public.pode_usar_skillbook(p_agent_id) THEN
+    RAISE EXCEPTION 'agente fora do workspace do usuario' USING ERRCODE = '42501';
+  END IF;
+
   UPDATE public.agent_skills s
   SET success_count = coalesce(s.success_count, 0) + CASE WHEN p_success THEN 1 ELSE 0 END,
       failure_count = coalesce(s.failure_count, 0) + CASE WHEN p_success THEN 0 ELSE 1 END,

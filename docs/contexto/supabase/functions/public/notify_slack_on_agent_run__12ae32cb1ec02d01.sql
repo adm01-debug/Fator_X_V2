@@ -5,8 +5,8 @@ CREATE OR REPLACE FUNCTION public.notify_slack_on_agent_run()
  SET search_path TO 'public', 'net', 'pg_catalog'
 AS $function$
 DECLARE
-  v_base text := NULLIF(current_setting('app.settings.supabase_url', true), '');
-  v_secret text := NULLIF(current_setting('app.settings.slack_notify_secret', true), '');
+  v_base text;
+  v_secret text;
   v_status text;
   v_workspace uuid;
   v_agent uuid;
@@ -14,7 +14,9 @@ DECLARE
   v_cost numeric;
   v_error text;
   v_bucket text := 'user';
-BEGIN  IF TG_TABLE_NAME = 'traces' THEN
+  v_request_id bigint;
+BEGIN
+  IF TG_TABLE_NAME = 'traces' THEN
     IF NEW.status IS DISTINCT FROM 'error' THEN
       RETURN NEW;
     END IF;
@@ -44,33 +46,49 @@ BEGIN  IF TG_TABLE_NAME = 'traces' THEN
     END;
   END IF;
 
-  IF v_agent IS NULL OR v_base IS NULL OR v_secret IS NULL THEN
+  IF v_agent IS NULL THEN
     RETURN NEW;
   END IF;
+
+  SELECT ds.decrypted_secret INTO v_secret
+    FROM vault.decrypted_secrets AS ds WHERE ds.name = 'slack_notify_secret' LIMIT 1;
+  IF NULLIF(v_secret, '') IS NULL THEN
+    RETURN NEW;
+  END IF;
+
+  SELECT ds.decrypted_secret INTO v_base
+    FROM vault.decrypted_secrets AS ds WHERE ds.name = 'supabase_url' LIMIT 1;
+  v_base := COALESCE(NULLIF(v_base, ''), 'https://qdlnzopxrlsoljcrcmzv.supabase.co');
 
   SELECT a.workspace_id INTO v_workspace FROM public.agents a WHERE a.id = v_agent LIMIT 1;
   IF v_workspace IS NULL THEN
     RETURN NEW;
   END IF;
 
-  PERFORM net.http_post(
+  SELECT net.http_post(
     url := rtrim(v_base, '/') || '/functions/v1/slack-agent-notify',
     headers := jsonb_build_object(
       'Content-Type', 'application/json',
       'x-slack-notify-secret', v_secret,
       'x-rate-limit-bucket', v_bucket
     ),
-    body := jsonb_build_object(
+    -- A edge aceita campo ausente, nao `null` (contrato zod): sem o strip, todo
+    -- aviso de sucesso ou vindo de `traces` seria recusado.
+    body := jsonb_strip_nulls(jsonb_build_object(
       'agent_id', v_agent,
       'workspace_id', v_workspace,
       'status', v_status,
       'duration_ms', v_duration,
       'cost_usd', v_cost,
-      'trace_id', CASE WHEN TG_TABLE_NAME = 'traces' THEN NEW.trace_id ELSE NEW.session_id END,
+      -- Via jsonb: citar NEW.trace_id num trigger de `agent_traces` (que nao
+      -- tem a coluna) falha mesmo no ramo nao escolhido do CASE.
+      'trace_id', to_jsonb(NEW) ->> CASE WHEN TG_TABLE_NAME = 'traces' THEN 'trace_id' ELSE 'session_id' END,
       'error', v_error
-    ),
+    )),
     timeout_milliseconds := 5000
-  );
+  ) INTO v_request_id;
+
+  RAISE LOG 'notify_slack_on_agent_run: request_id=% agente=%', v_request_id, v_agent;
 
   RETURN NEW;
 EXCEPTION WHEN OTHERS THEN

@@ -19,7 +19,7 @@ role_permissions_pkey: PRIMARY KEY (id)
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 4 |
+| policies | 6 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -98,6 +98,26 @@ role_permissions_pkey: PRIMARY KEY (id)
 | roles | authenticated |
 | USING | `is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)` |
 | WITH CHECK | `is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)` |
+
+### `role_permissions_papel_do_workspace_ins`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING |  |
+| WITH CHECK | `(EXISTS ( SELECT 1    FROM roles r   WHERE ((r.id = role_permissions.role_id) AND (r.workspace_id = role_permissions.workspace_id))))` |
+
+### `role_permissions_papel_do_workspace_upd`
+
+| campo | valor |
+|---|---|
+| comando | UPDATE |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING | `true` |
+| WITH CHECK | `(EXISTS ( SELECT 1    FROM roles r   WHERE ((r.id = role_permissions.role_id) AND (r.workspace_id = role_permissions.workspace_id))))` |
 
 
 ## Triggers

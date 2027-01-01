@@ -61,6 +61,8 @@ openclaw_whatsapp_messages_pkey: PRIMARY KEY (id)
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| idx_openclaw_whatsapp_msgs_external | btree | instance_id, external_message_id | sim | sim | `(external_message_id IS NOT NULL)` | `CREATE UNIQUE INDEX idx_openclaw_whatsapp_msgs_external ON public.openclaw_whatsapp_messages USING btree (instance_id, external_message_id) WHERE (external_message_id IS NOT NULL)` |
+| openclaw_whatsapp_messages_instance_id_fkey_idx | btree | instance_id | não | sim |  | `CREATE INDEX openclaw_whatsapp_messages_instance_id_fkey_idx ON public.openclaw_whatsapp_messages USING btree (instance_id)` |
 | openclaw_whatsapp_messages_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX openclaw_whatsapp_messages_pkey ON public.openclaw_whatsapp_messages USING btree (id)` |
 
 

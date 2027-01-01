@@ -72,6 +72,7 @@ forum_threads_pkey: PRIMARY KEY (id)
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| forum_threads_help_center_id_fkey_idx | btree | help_center_id | não | sim |  | `CREATE INDEX forum_threads_help_center_id_fkey_idx ON public.forum_threads USING btree (help_center_id)` |
 | forum_threads_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX forum_threads_pkey ON public.forum_threads USING btree (id)` |
 
 

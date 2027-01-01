@@ -5,40 +5,32 @@ CREATE OR REPLACE FUNCTION public.lgpd_check_sar_deadlines()
  SET search_path TO 'public'
 AS $function$
 DECLARE
-    v_sar RECORD;
-    v_days_remaining INTEGER;
+  v_sar RECORD;
+  v_dias INTEGER;
+  v_severidade TEXT;
 BEGIN
-    FOR v_sar IN
-        SELECT dsr.id, dsr.user_id, dsr.workspace_id, dsr.request_type,
-               dsr.deadline_at, dsr.status
-        FROM public.data_subject_requests dsr
-        WHERE dsr.status = 'processing'
-          AND dsr.deadline_at <= (now() + interval '2 days')
-    LOOP
-        v_days_remaining := (v_sar.deadline_at - now())::integer;
+  FOR v_sar IN
+    SELECT dsr.id, dsr.workspace_id, dsr.request_type, dsr.deadline_at
+      FROM public.data_subject_requests AS dsr
+     WHERE dsr.status IN ('received', 'processing')
+       AND dsr.deadline_at <= now() + interval '2 days'
+  LOOP
+    v_dias := ceil(extract(epoch FROM (v_sar.deadline_at - now())) / 86400);
+    v_severidade := CASE WHEN v_dias <= 0 THEN 'critical' ELSE 'warning' END;
 
-        INSERT INTO public.alerts (
-            workspace_id, title, description, severity, category, is_resolved, metadata
-        ) VALUES (
-            v_sar.workspace_id,
-            'LGPD SAR: prazo crítico',
-            format(
-                'Solicitação de direito do titular (tipo: %s) está com prazo de ' ||
-                'resposta em %s dia(s). prazo final: %s',
-                v_sar.request_type,
-                v_days_remaining,
-                v_sar.deadline_at::date
-            ),
-            CASE WHEN v_days_remaining <= 0 THEN 'critical' ELSE 'high' END,
-            'lgpd',
-            false,
-            jsonb_build_object(
-                'sar_id', v_sar.id,
-                'user_id', v_sar.user_id,
-                'request_type', v_sar.request_type,
-                'deadline_at', v_sar.deadline_at
-            )
-        ) ON CONFLICT DO NOTHING;
-    END LOOP;
+    INSERT INTO public.alerts (workspace_id, title, message, severity, is_resolved)
+    SELECT v_sar.workspace_id,
+           'LGPD SAR: prazo crítico',
+           format('Solicitação %s (tipo: %s): %s dia(s) para o prazo final de %s.',
+                  v_sar.id, v_sar.request_type, v_dias, v_sar.deadline_at::date),
+           v_severidade,
+           false
+     WHERE NOT EXISTS (
+       SELECT 1 FROM public.alerts AS a
+        WHERE a.title = 'LGPD SAR: prazo crítico'
+          AND a.is_resolved = false
+          AND a.severity = v_severidade
+          AND a.message LIKE '%' || v_sar.id::text || '%');
+  END LOOP;
 END;
 $function$

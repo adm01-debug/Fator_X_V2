@@ -19,7 +19,7 @@ tool_policies_pkey: PRIMARY KEY (id)
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 4 |
+| policies | 7 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -57,10 +57,41 @@ tool_policies_pkey: PRIMARY KEY (id)
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | tool_policies_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX tool_policies_pkey ON public.tool_policies USING btree (id)` |
+| tool_policies_tool_integration_id_fkey_idx | btree | tool_integration_id | não | sim |  | `CREATE INDEX tool_policies_tool_integration_id_fkey_idx ON public.tool_policies USING btree (tool_integration_id)` |
 | ux_tool_policies_agent_nome | btree | agent_id | sim | sim | `((agent_id IS NOT NULL) AND ((config ->> 'name'::text) IS NOT NULL))` | `CREATE UNIQUE INDEX ux_tool_policies_agent_nome ON public.tool_policies USING btree (agent_id, ((config ->> 'name'::text))) WHERE ((agent_id IS NOT NULL) AND ((config ->> 'name'::text) IS NOT NULL))` |
 
 
 ## Policies (RLS)
+
+### `somente_leitura_del`
+
+| campo | valor |
+|---|---|
+| comando | DELETE |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING | `((workspace_id IS NULL) OR (NOT (workspace_id IN ( SELECT get_my_readonly_workspace_ids() AS get_my_readonly_workspace_ids))))` |
+| WITH CHECK |  |
+
+### `somente_leitura_ins`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING |  |
+| WITH CHECK | `((workspace_id IS NULL) OR (NOT (workspace_id IN ( SELECT get_my_readonly_workspace_ids() AS get_my_readonly_workspace_ids))))` |
+
+### `somente_leitura_upd`
+
+| campo | valor |
+|---|---|
+| comando | UPDATE |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING | `((workspace_id IS NULL) OR (NOT (workspace_id IN ( SELECT get_my_readonly_workspace_ids() AS get_my_readonly_workspace_ids))))` |
+| WITH CHECK | `((workspace_id IS NULL) OR (NOT (workspace_id IN ( SELECT get_my_readonly_workspace_ids() AS get_my_readonly_workspace_ids))))` |
 
 ### `tool_policies_member_delete`
 

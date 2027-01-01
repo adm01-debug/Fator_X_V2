@@ -54,7 +54,9 @@
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| ia_credito_regra_criado_por_fkey_idx | btree | criado_por | não | sim |  | `CREATE INDEX ia_credito_regra_criado_por_fkey_idx ON public.ia_credito_regra USING btree (criado_por)` |
 | ia_credito_regra_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX ia_credito_regra_pkey ON public.ia_credito_regra USING btree (id)` |
+| ia_credito_regra_venda_por_fkey_idx | btree | venda_por | não | sim |  | `CREATE INDEX ia_credito_regra_venda_por_fkey_idx ON public.ia_credito_regra USING btree (venda_por)` |
 | ix_ia_credito_regra_vigente | btree | criado_em | não | sim |  | `CREATE INDEX ix_ia_credito_regra_vigente ON public.ia_credito_regra USING btree (criado_em DESC)` |
 
 

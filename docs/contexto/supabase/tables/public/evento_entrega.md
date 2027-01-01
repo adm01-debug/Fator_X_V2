@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 0 |
+| policies | 1 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -47,14 +47,22 @@
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| evento_entrega_destino_fkey_idx | btree | destino | não | sim |  | `CREATE INDEX evento_entrega_destino_fkey_idx ON public.evento_entrega USING btree (destino)` |
 | evento_entrega_pkey | btree | evento_id, destino | sim | sim |  | `CREATE UNIQUE INDEX evento_entrega_pkey ON public.evento_entrega USING btree (evento_id, destino)` |
 | evento_entrega_pronta_idx | btree | proxima_em | não | sim | `(status = ANY (ARRAY['pendente'::text, 'falha'::text]))` | `CREATE INDEX evento_entrega_pronta_idx ON public.evento_entrega USING btree (proxima_em) WHERE (status = ANY (ARRAY['pendente'::text, 'falha'::text]))` |
 
 
 ## Policies (RLS)
 
-> ⚠️ RLS habilitado **sem policies**: nenhum acesso via API (anon/authenticated).
+### `sem_acesso_pela_api`
 
+| campo | valor |
+|---|---|
+| comando | ALL |
+| tipo | PERMISSIVE |
+| roles | anon, authenticated |
+| USING | `false` |
+| WITH CHECK | `false` |
 
 
 ## Triggers

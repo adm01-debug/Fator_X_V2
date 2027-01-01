@@ -52,6 +52,7 @@ agent_permissions_pkey: PRIMARY KEY (id)
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| agent_permissions_granted_by_fkey_idx | btree | granted_by | não | sim |  | `CREATE INDEX agent_permissions_granted_by_fkey_idx ON public.agent_permissions USING btree (granted_by)` |
 | agent_permissions_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX agent_permissions_pkey ON public.agent_permissions USING btree (id)` |
 
 

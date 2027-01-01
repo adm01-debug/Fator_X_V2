@@ -67,7 +67,9 @@ forum_posts_pkey: PRIMARY KEY (id)
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| forum_posts_parent_post_id_fkey_idx | btree | parent_post_id | não | sim |  | `CREATE INDEX forum_posts_parent_post_id_fkey_idx ON public.forum_posts USING btree (parent_post_id)` |
 | forum_posts_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX forum_posts_pkey ON public.forum_posts USING btree (id)` |
+| forum_posts_thread_id_fkey_idx | btree | thread_id | não | sim |  | `CREATE INDEX forum_posts_thread_id_fkey_idx ON public.forum_posts USING btree (thread_id)` |
 
 
 ## Policies (RLS)

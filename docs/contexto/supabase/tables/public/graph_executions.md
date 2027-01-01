@@ -60,6 +60,7 @@ graph_executions_pkey: PRIMARY KEY (id)
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| graph_executions_graph_id_fkey_idx | btree | graph_id | não | sim |  | `CREATE INDEX graph_executions_graph_id_fkey_idx ON public.graph_executions USING btree (graph_id)` |
 | graph_executions_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX graph_executions_pkey ON public.graph_executions USING btree (id)` |
 
 

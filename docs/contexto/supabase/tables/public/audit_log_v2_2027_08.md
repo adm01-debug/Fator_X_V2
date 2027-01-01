@@ -6,7 +6,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 1 |
+| policies | 0 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -33,6 +33,9 @@
 | 13 | `created_at` | `timestamp with time zone` | não | `now()` |  |  |
 | 14 | `entity_id` | `text` | sim |  |  |  |
 | 15 | `entity_type` | `text` | sim |  |  |  |
+| 16 | `chain_seq` | `bigint` | sim |  |  |  |
+| 17 | `prev_hash` | `text` | sim |  |  |  |
+| 18 | `row_hash` | `text` | sim |  |  |  |
 
 
 ## Constraints
@@ -46,31 +49,26 @@
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| audit_log_v2_2027_08_chain_seq_idx | btree | chain_seq | não | sim | `(chain_seq IS NOT NULL)` | `CREATE INDEX audit_log_v2_2027_08_chain_seq_idx ON public.audit_log_v2_2027_08 USING btree (chain_seq) WHERE (chain_seq IS NOT NULL)` |
 | audit_log_v2_2027_08_pkey | btree | id, created_at | sim | sim |  | `CREATE UNIQUE INDEX audit_log_v2_2027_08_pkey ON public.audit_log_v2_2027_08 USING btree (id, created_at)` |
 
 
 ## Policies (RLS)
 
-### `Admins only`
+> ⚠️ RLS habilitado **sem policies**: nenhum acesso via API (anon/authenticated).
 
-| campo | valor |
-|---|---|
-| comando | ALL |
-| tipo | PERMISSIVE |
-| roles | authenticated |
-| USING | `is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)` |
-| WITH CHECK | `is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)` |
 
 
 ## Triggers
 
-_nenhum_
+| nome | timing | eventos | nível | status | função |
+|---|---|---|---|---|---|
+| trg_audit_log_v2_a_workspace | BEFORE | INSERT | ROW | enabled | public.audit_log_v2_preencher_workspace |
+| trg_audit_log_v2_cadeia | BEFORE | INSERT | ROW | enabled | internal.audit_log_v2_encadeia |
 
 
 ## Grants
 
 | role | privilégios |
 |---|---|
-| anon | REFERENCES, SELECT, TRIGGER |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

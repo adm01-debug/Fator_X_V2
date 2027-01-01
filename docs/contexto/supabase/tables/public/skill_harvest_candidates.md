@@ -80,6 +80,8 @@ skill_harvest_candidates_pkey: PRIMARY KEY (id)
 |---|---|---|---|---|---|---|
 | skill_harvest_candidates_content_hash_uidx | btree | content_hash | sim | sim |  | `CREATE UNIQUE INDEX skill_harvest_candidates_content_hash_uidx ON public.skill_harvest_candidates USING btree (content_hash)` |
 | skill_harvest_candidates_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX skill_harvest_candidates_pkey ON public.skill_harvest_candidates USING btree (id)` |
+| skill_harvest_candidates_promoted_skill_id_fkey_idx | btree | promoted_skill_id | não | sim |  | `CREATE INDEX skill_harvest_candidates_promoted_skill_id_fkey_idx ON public.skill_harvest_candidates USING btree (promoted_skill_id)` |
+| skill_harvest_candidates_run_id_fkey_idx | btree | run_id | não | sim |  | `CREATE INDEX skill_harvest_candidates_run_id_fkey_idx ON public.skill_harvest_candidates USING btree (run_id)` |
 
 
 ## Policies (RLS)

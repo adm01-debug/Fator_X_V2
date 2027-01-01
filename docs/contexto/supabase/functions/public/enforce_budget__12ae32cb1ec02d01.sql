@@ -6,21 +6,25 @@ CREATE OR REPLACE FUNCTION public.enforce_budget()
 AS $function$
 DECLARE
   r RECORD;
+  v_check JSONB;
   v_monthly NUMERIC; v_daily NUMERIC;
   v_monthly_pct NUMERIC; v_daily_pct NUMERIC;
   v_blocked INTEGER := 0; v_warned INTEGER := 0; v_paused INTEGER := 0;
   v_paused_count INTEGER;
 BEGIN
-  FOR r IN SELECT * FROM public.workspace_budgets LOOP
-    SELECT COALESCE(SUM(t.cost_usd),0) INTO v_monthly
-      FROM public.agent_traces t JOIN public.agents a ON a.id=t.agent_id
-      WHERE a.workspace_id=r.workspace_id AND t.created_at >= date_trunc('month', now()) AND t.cost_usd IS NOT NULL;
-    SELECT COALESCE(SUM(t.cost_usd),0) INTO v_daily
-      FROM public.agent_traces t JOIN public.agents a ON a.id=t.agent_id
-      WHERE a.workspace_id=r.workspace_id AND t.created_at >= date_trunc('day', now()) AND t.cost_usd IS NOT NULL;
+  FOR r IN SELECT * FROM public.workspace_budgets b
+            WHERE auth.uid() IS NULL OR public.is_workspace_admin(auth.uid(), b.workspace_id)
+  LOOP
+    -- mesma soma que o gateway usa para bloquear (check_budget)
+    v_check := public.check_budget(r.workspace_id);
+    -- Teto do numeric(12,4) de budget_events: valor absurdo não pode abortar o laço dos outros workspaces.
+    v_monthly := LEAST((v_check->>'monthly_spend')::numeric, 99999999.9999);
+    v_daily := LEAST((v_check->>'daily_spend')::numeric, 99999999.9999);
 
-    v_monthly_pct := CASE WHEN r.monthly_limit_usd > 0 THEN ROUND((v_monthly/r.monthly_limit_usd)*100,2) ELSE 0 END;
-    v_daily_pct := CASE WHEN r.daily_limit_usd > 0 THEN ROUND((v_daily/r.daily_limit_usd)*100,2) ELSE 0 END;
+    -- teto de budget_events.pct_used, numeric(6,2): sem ele um unico workspace
+    -- muito acima do limite estourava o INSERT e nenhum outro era conferido
+    v_monthly_pct := CASE WHEN r.monthly_limit_usd > 0 THEN LEAST(ROUND((v_monthly/r.monthly_limit_usd)*100,2), 9999.99) ELSE 0 END;
+    v_daily_pct := CASE WHEN r.daily_limit_usd > 0 THEN LEAST(ROUND((v_daily/r.daily_limit_usd)*100,2), 9999.99) ELSE 0 END;
 
     -- Hard block (monthly)
     IF r.hard_stop AND r.monthly_limit_usd IS NOT NULL AND v_monthly >= r.monthly_limit_usd THEN

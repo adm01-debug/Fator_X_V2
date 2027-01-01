@@ -57,6 +57,7 @@ notebook_note_versions_pkey: PRIMARY KEY (id)
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| notebook_note_versions_note_id_fkey_idx | btree | note_id | não | sim |  | `CREATE INDEX notebook_note_versions_note_id_fkey_idx ON public.notebook_note_versions USING btree (note_id)` |
 | notebook_note_versions_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX notebook_note_versions_pkey ON public.notebook_note_versions USING btree (id)` |
 
 

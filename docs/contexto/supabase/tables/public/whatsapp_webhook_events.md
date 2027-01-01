@@ -68,9 +68,11 @@ whatsapp_webhook_events_workspace_id_fkey: FOREIGN KEY (workspace_id) REFERENCES
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| idx_wa_webhook_dedup | btree | provider, message_id | sim | sim | `(message_id IS NOT NULL)` | `CREATE UNIQUE INDEX idx_wa_webhook_dedup ON public.whatsapp_webhook_events USING btree (provider, message_id) WHERE (message_id IS NOT NULL)` |
 | idx_whatsapp_webhook_events_agent_id_fk | btree | agent_id | não | sim |  | `CREATE INDEX idx_whatsapp_webhook_events_agent_id_fk ON public.whatsapp_webhook_events USING btree (agent_id)` |
 | idx_whatsapp_webhook_events_workspace_id_fk | btree | workspace_id | não | sim |  | `CREATE INDEX idx_whatsapp_webhook_events_workspace_id_fk ON public.whatsapp_webhook_events USING btree (workspace_id)` |
 | whatsapp_webhook_events_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX whatsapp_webhook_events_pkey ON public.whatsapp_webhook_events USING btree (id)` |
+| whatsapp_webhook_events_routed_agent_id_fkey_idx | btree | routed_agent_id | não | sim |  | `CREATE INDEX whatsapp_webhook_events_routed_agent_id_fkey_idx ON public.whatsapp_webhook_events USING btree (routed_agent_id)` |
 
 
 ## Policies (RLS)

@@ -61,6 +61,7 @@ account_lockouts_pkey: PRIMARY KEY (id)
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | account_lockouts_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX account_lockouts_pkey ON public.account_lockouts USING btree (id)` |
+| account_lockouts_unlocked_by_fkey_idx | btree | unlocked_by | não | sim |  | `CREATE INDEX account_lockouts_unlocked_by_fkey_idx ON public.account_lockouts USING btree (unlocked_by)` |
 | idx_account_lockouts_email_active | btree | email, created_at | não | sim | `(released_at IS NULL)` | `CREATE INDEX idx_account_lockouts_email_active ON public.account_lockouts USING btree (email, created_at DESC) WHERE (released_at IS NULL)` |
 | idx_account_lockouts_email_lower_active | btree | created_at | não | sim | `(released_at IS NULL)` | `CREATE INDEX idx_account_lockouts_email_lower_active ON public.account_lockouts USING btree (lower(email), created_at DESC) WHERE (released_at IS NULL)` |
 

@@ -19,7 +19,7 @@ audit_log_pkey1: PRIMARY KEY (id)
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 1 |
+| policies | 2 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -45,6 +45,9 @@ audit_log_pkey1: PRIMARY KEY (id)
 | 14 | `resource_id` | `text` | sim |  |  |  |
 | 15 | `resource_type` | `text` | sim |  |  |  |
 | 16 | `user_email` | `text` | sim |  |  |  |
+| 17 | `status` | `text` | sim |  |  |  |
+| 18 | `reason` | `text` | sim |  |  |  |
+| 19 | `resource_name` | `text` | sim |  |  |  |
 
 
 ## Constraints
@@ -63,6 +66,16 @@ audit_log_pkey1: PRIMARY KEY (id)
 
 ## Policies (RLS)
 
+### `audit_log_autor_insert`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING |  |
+| WITH CHECK | `((user_id = ( SELECT auth.uid() AS uid)) AND (user_email IS NULL) AND ((workspace_id IS NULL) OR (workspace_id IN ( SELECT get_user_workspace_ids(( SELECT auth.uid() AS uid)) AS get_user_workspace_ids))))` |
+
 ### `audit_log_member_select`
 
 | campo | valor |
@@ -80,7 +93,7 @@ audit_log_pkey1: PRIMARY KEY (id)
 |---|---|---|---|---|---|
 | prevent_audit_log_delete | BEFORE | DELETE | ROW | enabled | public.make_audit_log_immutable |
 | prevent_audit_log_update | BEFORE | UPDATE | ROW | enabled | public.make_audit_log_immutable |
-| trg_audit_log_partition | BEFORE | INSERT | ROW | enabled | public.trg_auto_partition |
+| trg_audit_log_espelho | AFTER | INSERT | ROW | enabled | public.espelhar_audit_log_na_trilha |
 
 
 ## Grants

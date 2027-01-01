@@ -38,3 +38,16 @@ Horários em UTC. Execuções recentes em `cron-runs.md`.
 | 179 | ia-creditos-eventos | `*/5 * * * *` | sim | postgres | postgres | `SELECT public.ia_creditos_processar_inbox(200)` |
 | 183 | autograph_recompute_tier_daily | `15 4 * * *` | sim | postgres | postgres | `SELECT public.recompute_memory_tier();` |
 | 184 | eventos-despachante | `* * * * *` | sim | postgres | postgres | `SELECT public.eventos_despachar_cron()` |
+| 185 | detect-slow-queries-every-15min | `9,24,39,54 * * * *` | sim | postgres | postgres | `SELECT public.detect_slow_queries_and_alert();` |
+| 186 | reset-pg-stat-statements-weekly | `5 4 * * 0` | sim | postgres | postgres | `SELECT extensions.pg_stat_statements_reset();` |
+| 187 | refresh-secrets-status-daily | `25 5 * * *` | sim | postgres | postgres | `SELECT public.refresh_secrets_status();` |
+| 188 | test-partition-automation-monthly | `30 3 1 * *` | sim | postgres | postgres | `SELECT internal.check_partition_automation_and_alert();` |
+| 189 | compute-cost-baselines-daily | `35 2 * * *` | sim | postgres | postgres | `SELECT public.compute_cost_baselines();` |
+| 190 | detect-cost-anomalies-hourly | `52 * * * *` | sim | postgres | postgres | `SELECT public.detect_cost_anomalies();` |
+| 191 | check-partition-health-daily | `17 4 * * *` | sim | postgres | postgres | `SELECT * FROM internal.check_partition_health();` |
+| 192 | enforce-budget | `4,19,34,49 * * * *` | sim | postgres | postgres | `SELECT public.enforce_budget();` |
+| 193 | avaliar-regras-de-alerta | `2-59/5 * * * *` | sim | postgres | postgres | `SELECT internal.avaliar_regras_de_alerta();` |
+| 194 | resolve-alertas-parados | `23 * * * *` | sim | postgres | postgres | `SELECT internal.resolve_alertas_parados()` |
+| 195 | watchdog-de-cron | `7,22,37,52 * * * *` | sim | postgres | postgres | `SELECT internal.verifica_falhas_de_cron()` |
+| 196 | lgpd-sar-deadline-check | `11 */4 * * *` | sim | postgres | postgres | `SELECT public.lgpd_check_sar_deadlines()` |
+| 197 | lgpd-review-reminders | `17 11 * * 1` | sim | postgres | postgres | `SELECT public.lgpd_send_review_reminders()` |

@@ -58,6 +58,7 @@ automation_logs_pkey: PRIMARY KEY (id)
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | automation_logs_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX automation_logs_pkey ON public.automation_logs USING btree (id)` |
+| automation_logs_rule_id_fkey_idx | btree | rule_id | não | sim |  | `CREATE INDEX automation_logs_rule_id_fkey_idx ON public.automation_logs USING btree (rule_id)` |
 
 
 ## Policies (RLS)

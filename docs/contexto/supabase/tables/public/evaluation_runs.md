@@ -21,7 +21,7 @@ evaluation_runs_workspace_id_fkey: FOREIGN KEY (workspace_id) REFERENCES workspa
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 4 |
+| policies | 7 |
 | realtime (publication) | sim |
 | replica identity | default |
 | vem de extensão | não |
@@ -50,7 +50,7 @@ evaluation_runs_workspace_id_fkey: FOREIGN KEY (workspace_id) REFERENCES workspa
 
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
-| chk_evaluation_runs_status | CHECK | `CHECK (status IS NULL OR (status = ANY (ARRAY['queued'::text, 'running'::text, 'completed'::text, 'failed'::text]))) NOT VALID` |  |  | não |
+| chk_evaluation_runs_status | CHECK | `CHECK (status IS NULL OR (status = ANY (ARRAY['queued'::text, 'running'::text, 'completed'::text, 'failed'::text])))` |  |  | sim |
 | evaluation_runs_agent_id_fkey | FOREIGN KEY | `FOREIGN KEY (agent_id) REFERENCES agents(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
 | evaluation_runs_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | evaluation_runs_workspace_id_fkey | FOREIGN KEY | `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)` | NO ACTION | NO ACTION | sim |
@@ -106,6 +106,36 @@ evaluation_runs_workspace_id_fkey: FOREIGN KEY (workspace_id) REFERENCES workspa
 | roles | authenticated |
 | USING | `(workspace_id IN ( SELECT workspace_members.workspace_id    FROM workspace_members   WHERE (workspace_members.user_id = ( SELECT auth.uid() AS uid))))` |
 | WITH CHECK |  |
+
+### `somente_leitura_del`
+
+| campo | valor |
+|---|---|
+| comando | DELETE |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING | `((workspace_id IS NULL) OR (NOT (workspace_id IN ( SELECT get_my_readonly_workspace_ids() AS get_my_readonly_workspace_ids))))` |
+| WITH CHECK |  |
+
+### `somente_leitura_ins`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING |  |
+| WITH CHECK | `((workspace_id IS NULL) OR (NOT (workspace_id IN ( SELECT get_my_readonly_workspace_ids() AS get_my_readonly_workspace_ids))))` |
+
+### `somente_leitura_upd`
+
+| campo | valor |
+|---|---|
+| comando | UPDATE |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING | `((workspace_id IS NULL) OR (NOT (workspace_id IN ( SELECT get_my_readonly_workspace_ids() AS get_my_readonly_workspace_ids))))` |
+| WITH CHECK | `((workspace_id IS NULL) OR (NOT (workspace_id IN ( SELECT get_my_readonly_workspace_ids() AS get_my_readonly_workspace_ids))))` |
 
 
 ## Triggers

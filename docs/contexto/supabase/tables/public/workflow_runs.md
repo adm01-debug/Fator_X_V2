@@ -54,7 +54,7 @@ workflow_runs_pkey: PRIMARY KEY (id)
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
 | workflow_runs_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
-| workflow_runs_status_check | CHECK | `CHECK (status = ANY (ARRAY['running'::text, 'completed'::text, 'failed'::text, 'cancelled'::text, 'timeout'::text]))` |  |  | sim |
+| workflow_runs_status_check | CHECK | `CHECK (status = ANY (ARRAY['running'::text, 'completed'::text, 'failed'::text, 'cancelled'::text, 'timeout'::text, 'rejected'::text, 'awaiting_approval'::text]))` |  |  | sim |
 | workflow_runs_workflow_id_fkey | FOREIGN KEY | `FOREIGN KEY (workflow_id) REFERENCES workflows(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
 
 
@@ -70,6 +70,7 @@ workflow_runs_pkey: PRIMARY KEY (id)
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | workflow_runs_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX workflow_runs_pkey ON public.workflow_runs USING btree (id)` |
+| workflow_runs_workflow_id_fkey_idx | btree | workflow_id | não | sim |  | `CREATE INDEX workflow_runs_workflow_id_fkey_idx ON public.workflow_runs USING btree (workflow_id)` |
 
 
 ## Policies (RLS)

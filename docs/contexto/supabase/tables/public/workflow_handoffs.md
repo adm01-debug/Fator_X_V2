@@ -59,6 +59,7 @@ workflow_handoffs_pkey: PRIMARY KEY (id)
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| workflow_handoffs_execution_id_fkey_idx | btree | execution_id | não | sim |  | `CREATE INDEX workflow_handoffs_execution_id_fkey_idx ON public.workflow_handoffs USING btree (execution_id)` |
 | workflow_handoffs_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX workflow_handoffs_pkey ON public.workflow_handoffs USING btree (id)` |
 
 

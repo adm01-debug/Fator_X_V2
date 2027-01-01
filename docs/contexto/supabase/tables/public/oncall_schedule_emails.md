@@ -56,6 +56,7 @@ oncall_schedule_emails_pkey: PRIMARY KEY (id)
 | idx_oce_user | btree | user_id | não | sim |  | `CREATE INDEX idx_oce_user ON public.oncall_schedule_emails USING btree (user_id)` |
 | idx_oce_workspace | btree | workspace_id | não | sim |  | `CREATE INDEX idx_oce_workspace ON public.oncall_schedule_emails USING btree (workspace_id)` |
 | oncall_schedule_emails_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX oncall_schedule_emails_pkey ON public.oncall_schedule_emails USING btree (id)` |
+| oncall_schedule_emails_schedule_id_fkey_idx | btree | schedule_id | não | sim |  | `CREATE INDEX oncall_schedule_emails_schedule_id_fkey_idx ON public.oncall_schedule_emails USING btree (schedule_id)` |
 
 
 ## Policies (RLS)

@@ -62,6 +62,7 @@ webhook_delivery_logs_pkey: PRIMARY KEY (id)
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | webhook_delivery_logs_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX webhook_delivery_logs_pkey ON public.webhook_delivery_logs USING btree (id)` |
+| webhook_delivery_logs_webhook_endpoint_id_fkey_idx | btree | webhook_endpoint_id | não | sim |  | `CREATE INDEX webhook_delivery_logs_webhook_endpoint_id_fkey_idx ON public.webhook_delivery_logs USING btree (webhook_endpoint_id)` |
 
 
 ## Policies (RLS)

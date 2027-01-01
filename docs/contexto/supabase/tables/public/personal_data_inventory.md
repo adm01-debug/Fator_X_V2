@@ -66,6 +66,7 @@ personal_data_inventory_pkey: PRIMARY KEY (id)
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| personal_data_inventory_created_by_fkey_idx | btree | created_by | não | sim |  | `CREATE INDEX personal_data_inventory_created_by_fkey_idx ON public.personal_data_inventory USING btree (created_by)` |
 | personal_data_inventory_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX personal_data_inventory_pkey ON public.personal_data_inventory USING btree (id)` |
 
 

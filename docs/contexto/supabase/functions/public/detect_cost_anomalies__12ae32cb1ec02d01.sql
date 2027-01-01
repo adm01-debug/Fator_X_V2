@@ -11,6 +11,7 @@ DECLARE
   v_uid UUID := auth.uid();
   r RECORD;
   v_z NUMERIC;
+  v_base NUMERIC;
   v_severity TEXT;
 BEGIN
   FOR r IN
@@ -35,7 +36,7 @@ BEGIN
         ELSE 0
       END,
       cb.avg_cost_usd
-    INTO v_z, r.observed
+    INTO v_z, v_base
     FROM public.cost_baselines cb
     WHERE cb.workspace_id = r.workspace_id
       AND cb.scope = 'agent'
@@ -59,9 +60,7 @@ BEGIN
     ) THEN CONTINUE; END IF;
 
     INSERT INTO public.cost_alerts (workspace_id, scope, scope_id, scope_label, observed_cost_usd, baseline_cost_usd, z_score, severity)
-    VALUES (r.workspace_id, 'agent', r.agent_id::text, r.agent_name, r.observed,
-            (SELECT avg_cost_usd FROM public.cost_baselines WHERE workspace_id = r.workspace_id AND scope='agent' AND scope_id=r.agent_id::text AND hour_of_day=v_hour AND day_of_week=v_dow LIMIT 1),
-            v_z, v_severity);
+    VALUES (r.workspace_id, 'agent', r.agent_id::text, r.agent_name, r.observed, v_base, v_z, v_severity);
     v_alerts := v_alerts + 1;
   END LOOP;
 

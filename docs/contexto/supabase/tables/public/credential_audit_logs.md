@@ -58,6 +58,7 @@ credential_audit_logs_pkey: PRIMARY KEY (id)
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| credential_audit_logs_credential_id_fkey_idx | btree | credential_id | não | sim |  | `CREATE INDEX credential_audit_logs_credential_id_fkey_idx ON public.credential_audit_logs USING btree (credential_id)` |
 | credential_audit_logs_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX credential_audit_logs_pkey ON public.credential_audit_logs USING btree (id)` |
 
 

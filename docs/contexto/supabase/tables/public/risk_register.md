@@ -19,7 +19,7 @@ risk_register_pkey: PRIMARY KEY (id)
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 4 |
+| policies | 7 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -73,6 +73,7 @@ risk_register_pkey: PRIMARY KEY (id)
 |---|---|---|---|---|---|---|
 | idx_risk_register_workspace | btree | workspace_id | não | sim |  | `CREATE INDEX idx_risk_register_workspace ON public.risk_register USING btree (workspace_id)` |
 | risk_register_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX risk_register_pkey ON public.risk_register USING btree (id)` |
+| risk_register_related_finding_id_fkey_idx | btree | related_finding_id | não | sim |  | `CREATE INDEX risk_register_related_finding_id_fkey_idx ON public.risk_register USING btree (related_finding_id)` |
 
 
 ## Policies (RLS)
@@ -116,6 +117,36 @@ risk_register_pkey: PRIMARY KEY (id)
 | roles | authenticated |
 | USING | `((owner_id = ( SELECT auth.uid() AS uid)) OR is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id))` |
 | WITH CHECK | `((workspace_id IN ( SELECT get_user_workspace_ids(( SELECT auth.uid() AS uid)) AS get_user_workspace_ids)) OR (owner_id = ( SELECT auth.uid() AS uid)))` |
+
+### `somente_leitura_del`
+
+| campo | valor |
+|---|---|
+| comando | DELETE |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING | `((workspace_id IS NULL) OR (NOT (workspace_id IN ( SELECT get_my_readonly_workspace_ids() AS get_my_readonly_workspace_ids))))` |
+| WITH CHECK |  |
+
+### `somente_leitura_ins`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING |  |
+| WITH CHECK | `((workspace_id IS NULL) OR (NOT (workspace_id IN ( SELECT get_my_readonly_workspace_ids() AS get_my_readonly_workspace_ids))))` |
+
+### `somente_leitura_upd`
+
+| campo | valor |
+|---|---|
+| comando | UPDATE |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING | `((workspace_id IS NULL) OR (NOT (workspace_id IN ( SELECT get_my_readonly_workspace_ids() AS get_my_readonly_workspace_ids))))` |
+| WITH CHECK | `((workspace_id IS NULL) OR (NOT (workspace_id IN ( SELECT get_my_readonly_workspace_ids() AS get_my_readonly_workspace_ids))))` |
 
 
 ## Triggers

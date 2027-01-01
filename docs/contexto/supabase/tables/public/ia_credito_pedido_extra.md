@@ -44,6 +44,9 @@
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| ia_credito_pedido_extra_decidido_por_fkey_idx | btree | decidido_por | não | sim |  | `CREATE INDEX ia_credito_pedido_extra_decidido_por_fkey_idx ON public.ia_credito_pedido_extra USING btree (decidido_por)` |
+| ia_credito_pedido_extra_dp_colaborador_id_fkey_idx | btree | dp_colaborador_id | não | sim |  | `CREATE INDEX ia_credito_pedido_extra_dp_colaborador_id_fkey_idx ON public.ia_credito_pedido_extra USING btree (dp_colaborador_id)` |
+| ia_credito_pedido_extra_lancamento_id_fkey_idx | btree | lancamento_id | não | sim |  | `CREATE INDEX ia_credito_pedido_extra_lancamento_id_fkey_idx ON public.ia_credito_pedido_extra USING btree (lancamento_id)` |
 | ia_credito_pedido_extra_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX ia_credito_pedido_extra_pkey ON public.ia_credito_pedido_extra USING btree (id)` |
 | ix_ia_credito_pedido_extra_pendente | btree | situacao, criado_em | não | sim |  | `CREATE INDEX ix_ia_credito_pedido_extra_pendente ON public.ia_credito_pedido_extra USING btree (situacao, criado_em DESC)` |
 

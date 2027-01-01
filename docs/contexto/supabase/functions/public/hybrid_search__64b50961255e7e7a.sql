@@ -5,31 +5,30 @@ AS $function$
 BEGIN
   RETURN QUERY
   WITH
-  -- Vector search (semantic)
   vector_results AS (
-    SELECT c.id, c.content, c.document_id, c.collection_id, c.parent_chunk_id, c.metadata,
+    SELECT c.id, c.content, c.document_id, d.collection_id, c.parent_chunk_id, c.metadata,
            1 - (c.embedding <=> p_query_embedding) AS score,
            ROW_NUMBER() OVER (ORDER BY c.embedding <=> p_query_embedding) AS rank
     FROM public.chunks c
+    JOIN public.documents d ON d.id = c.document_id
     WHERE c.embedding IS NOT NULL
       AND c.chunk_level = 'child'
-      AND (p_collection_ids IS NULL OR c.collection_id = ANY(p_collection_ids))
+      AND (p_collection_ids IS NULL OR d.collection_id = ANY(p_collection_ids))
     ORDER BY c.embedding <=> p_query_embedding
     LIMIT p_top_k * 3
   ),
-  -- BM25 search (keyword)
   bm25_results AS (
-    SELECT c.id, c.content, c.document_id, c.collection_id, c.parent_chunk_id, c.metadata,
+    SELECT c.id, c.content, c.document_id, d.collection_id, c.parent_chunk_id, c.metadata,
            ts_rank_cd(c.bm25_tsvector, plainto_tsquery('portuguese', p_query_text)) AS score,
            ROW_NUMBER() OVER (ORDER BY ts_rank_cd(c.bm25_tsvector, plainto_tsquery('portuguese', p_query_text)) DESC) AS rank
     FROM public.chunks c
+    JOIN public.documents d ON d.id = c.document_id
     WHERE c.bm25_tsvector @@ plainto_tsquery('portuguese', p_query_text)
       AND c.chunk_level = 'child'
-      AND (p_collection_ids IS NULL OR c.collection_id = ANY(p_collection_ids))
+      AND (p_collection_ids IS NULL OR d.collection_id = ANY(p_collection_ids))
     ORDER BY score DESC
     LIMIT p_top_k * 3
   ),
-  -- RRF fusion
   fused AS (
     SELECT
       COALESCE(v.id, b.id) AS id,
@@ -38,22 +37,14 @@ BEGIN
       COALESCE(v.collection_id, b.collection_id) AS collection_id,
       COALESCE(v.parent_chunk_id, b.parent_chunk_id) AS parent_chunk_id,
       COALESCE(v.metadata, b.metadata) AS metadata,
-      COALESCE(v.score, 0) AS v_score,
-      COALESCE(b.score, 0) AS b_score,
-      COALESCE(1.0 / (p_rrf_k + v.rank), 0) + COALESCE(1.0 / (p_rrf_k + b.rank), 0) AS rrf
+      COALESCE(v.score, 0)::double precision AS v_score,
+      COALESCE(b.score, 0)::double precision AS b_score,
+      (COALESCE(1.0 / (p_rrf_k + v.rank), 0) + COALESCE(1.0 / (p_rrf_k + b.rank), 0))::double precision AS rrf
     FROM vector_results v
     FULL OUTER JOIN bm25_results b ON v.id = b.id
   )
-  SELECT
-    f.id AS chunk_id,
-    f.content,
-    f.document_id,
-    f.collection_id,
-    f.parent_chunk_id,
-    f.v_score AS vector_score,
-    f.b_score AS bm25_score,
-    f.rrf AS rrf_score,
-    f.metadata
+  SELECT f.id, f.content, f.document_id, f.collection_id, f.parent_chunk_id,
+         f.v_score, f.b_score, f.rrf, f.metadata
   FROM fused f
   ORDER BY f.rrf DESC
   LIMIT p_top_k;

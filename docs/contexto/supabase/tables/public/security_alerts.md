@@ -19,7 +19,7 @@ security_alerts_pkey: PRIMARY KEY (id)
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 4 |
+| policies | 6 |
 | realtime (publication) | sim |
 | replica identity | default |
 | vem de extensão | não |
@@ -57,6 +57,7 @@ security_alerts_pkey: PRIMARY KEY (id)
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| idx_security_alerts_abertos_categoria | btree | category, created_at | não | sim | `(is_resolved = false)` | `CREATE INDEX idx_security_alerts_abertos_categoria ON public.security_alerts USING btree (category, created_at DESC) WHERE (is_resolved = false)` |
 | security_alerts_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX security_alerts_pkey ON public.security_alerts USING btree (id)` |
 
 
@@ -102,11 +103,32 @@ security_alerts_pkey: PRIMARY KEY (id)
 | USING | `((user_id = auth.uid()) OR is_workspace_admin(auth.uid(), workspace_id))` |
 | WITH CHECK | `((workspace_id IN ( SELECT get_user_workspace_ids(auth.uid()) AS get_user_workspace_ids)) OR ((workspace_id IS NULL) AND (user_id = auth.uid())))` |
 
+### `security_alerts_platform_admin_select`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `((workspace_id IS NULL) AND ( SELECT is_platform_admin(( SELECT auth.uid() AS uid)) AS is_platform_admin))` |
+| WITH CHECK |  |
+
+### `security_alerts_platform_admin_update`
+
+| campo | valor |
+|---|---|
+| comando | UPDATE |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `((workspace_id IS NULL) AND ( SELECT is_platform_admin(( SELECT auth.uid() AS uid)) AS is_platform_admin))` |
+| WITH CHECK | `((workspace_id IS NULL) AND ( SELECT is_platform_admin(( SELECT auth.uid() AS uid)) AS is_platform_admin))` |
+
 
 ## Triggers
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
+| trg_agrupa_alerta_repetido | BEFORE | INSERT | ROW | enabled | internal.agrupa_alerta_repetido |
 | trg_dispatch_security_alert_to_slack | AFTER | INSERT | ROW | enabled | internal.dispatch_security_alert_to_slack |
 
 

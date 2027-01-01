@@ -63,6 +63,7 @@ workflow_checkpoints_pkey: PRIMARY KEY (id)
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| workflow_checkpoints_execution_id_fkey_idx | btree | execution_id | não | sim |  | `CREATE INDEX workflow_checkpoints_execution_id_fkey_idx ON public.workflow_checkpoints USING btree (execution_id)` |
 | workflow_checkpoints_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX workflow_checkpoints_pkey ON public.workflow_checkpoints USING btree (id)` |
 
 

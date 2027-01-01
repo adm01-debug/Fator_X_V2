@@ -61,6 +61,7 @@ incident_runs_pkey: PRIMARY KEY (id)
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | incident_runs_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX incident_runs_pkey ON public.incident_runs USING btree (id)` |
+| incident_runs_playbook_id_fkey_idx | btree | playbook_id | não | sim |  | `CREATE INDEX incident_runs_playbook_id_fkey_idx ON public.incident_runs USING btree (playbook_id)` |
 
 
 ## Policies (RLS)

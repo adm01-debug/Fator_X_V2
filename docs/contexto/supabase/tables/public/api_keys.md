@@ -19,7 +19,7 @@ api_keys_pkey: PRIMARY KEY (id)
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 4 |
+| policies | 6 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -60,12 +60,23 @@ api_keys_pkey: PRIMARY KEY (id)
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| api_keys_created_by_fkey_idx | btree | created_by | não | sim |  | `CREATE INDEX api_keys_created_by_fkey_idx ON public.api_keys USING btree (created_by)` |
 | api_keys_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX api_keys_pkey ON public.api_keys USING btree (id)` |
 | idx_api_keys_agent_id | btree | agent_id | não | sim |  | `CREATE INDEX idx_api_keys_agent_id ON public.api_keys USING btree (agent_id)` |
 | idx_api_keys_hash | btree | key_hash | não | sim |  | `CREATE INDEX idx_api_keys_hash ON public.api_keys USING btree (key_hash)` |
 
 
 ## Policies (RLS)
+
+### `api_keys_insert_so_admin`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING |  |
+| WITH CHECK | `(is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) OR (EXISTS ( SELECT 1    FROM user_roles ur   WHERE ((ur.user_id = ( SELECT auth.uid() AS uid)) AND (ur.workspace_id = api_keys.workspace_id) AND (ur.role_key = 'workspace_admin'::text)))))` |
 
 ### `api_keys_member_delete`
 
@@ -106,6 +117,16 @@ api_keys_pkey: PRIMARY KEY (id)
 | roles | authenticated |
 | USING | `((user_id = auth.uid()) OR is_workspace_admin(auth.uid(), workspace_id))` |
 | WITH CHECK | `((workspace_id IN ( SELECT get_user_workspace_ids(auth.uid()) AS get_user_workspace_ids)) OR ((workspace_id IS NULL) AND (user_id = auth.uid())))` |
+
+### `api_keys_update_so_admin`
+
+| campo | valor |
+|---|---|
+| comando | UPDATE |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING | `true` |
+| WITH CHECK | `((is_active IS FALSE) OR is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id) OR (EXISTS ( SELECT 1    FROM user_roles ur   WHERE ((ur.user_id = ( SELECT auth.uid() AS uid)) AND (ur.workspace_id = api_keys.workspace_id) AND (ur.role_key = 'workspace_admin'::text)))))` |
 
 
 ## Triggers

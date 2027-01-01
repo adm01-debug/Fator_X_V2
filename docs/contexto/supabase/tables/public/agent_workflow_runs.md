@@ -60,6 +60,7 @@ agent_workflow_runs_pkey: PRIMARY KEY (id)
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | agent_workflow_runs_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX agent_workflow_runs_pkey ON public.agent_workflow_runs USING btree (id)` |
+| agent_workflow_runs_workflow_id_fkey_idx | btree | workflow_id | não | sim |  | `CREATE INDEX agent_workflow_runs_workflow_id_fkey_idx ON public.agent_workflow_runs USING btree (workflow_id)` |
 
 
 ## Policies (RLS)

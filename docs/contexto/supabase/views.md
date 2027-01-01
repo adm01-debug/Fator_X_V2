@@ -268,24 +268,40 @@ SELECT NULL::uuid AS id
 | owner | postgres |
 | security_invoker | sim |
 | opções | security_invoker=true |
-| depende de | public.audit_events, public.workspace_members |
+| depende de | public.audit_events, public.audit_log_v2, public.workspace_members |
 | populada | n/a |
 | comentário |  |
 
 
 ```sql
-SELECT id,
-    workspace_id,
-    user_id,
-    event_type AS action,
-    resource_type AS resource,
-    resource_id,
-    ip_address,
-    created_at
+SELECT ae.id,
+    ae.workspace_id,
+    ae.user_id,
+    ae.event_type AS action,
+    ae.resource_type AS resource,
+    ae.resource_id,
+        CASE
+            WHEN pg_input_is_valid(ae.ip_address::text, 'inet'::text) THEN ae.ip_address::text::inet
+            ELSE NULL::inet
+        END AS ip_address,
+    ae.created_at
    FROM audit_events ae
-  WHERE workspace_id IS NULL OR (workspace_id IN ( SELECT wm.workspace_id
+  WHERE ae.workspace_id IS NULL OR (ae.workspace_id IN ( SELECT wm.workspace_id
            FROM workspace_members wm
-          WHERE wm.user_id = auth.uid()));
+          WHERE wm.user_id = auth.uid()))
+UNION ALL
+ SELECT v.id,
+    v.workspace_id,
+    v.user_id,
+    v.action,
+    COALESCE(v.entity_type, v.resource_type) AS resource,
+    COALESCE(v.resource_id, v.entity_id) AS resource_id,
+        CASE
+            WHEN pg_input_is_valid(v.ip_address, 'inet'::text) THEN v.ip_address::inet
+            ELSE NULL::inet
+        END AS ip_address,
+    v.created_at
+   FROM audit_log_v2 v;
 ```
 
 ## public.audit_log_v (view)

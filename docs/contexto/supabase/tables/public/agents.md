@@ -21,7 +21,7 @@ agents_workspace_id_fkey: FOREIGN KEY (workspace_id) REFERENCES workspaces(id) O
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 4 |
+| policies | 7 |
 | realtime (publication) | sim |
 | replica identity | default |
 | vem de extensão | não |
@@ -59,6 +59,7 @@ agents_workspace_id_fkey: FOREIGN KEY (workspace_id) REFERENCES workspaces(id) O
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
 | agents_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
+| agents_status_check | CHECK | `CHECK (status = ANY (ARRAY['draft'::text, 'configured'::text, 'testing'::text, 'staging'::text, 'review'::text, 'production'::text, 'monitoring'::text, 'deprecated'::text, 'archived'::text, 'active'::text, 'paused'::text])) NOT VALID` |  |  | não |
 | agents_user_id_fkey | FOREIGN KEY | `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
 | agents_workspace_id_fkey | FOREIGN KEY | `FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 
@@ -132,11 +133,42 @@ agents_workspace_id_fkey: FOREIGN KEY (workspace_id) REFERENCES workspaces(id) O
 | USING | `(user_id = ( SELECT auth.uid() AS uid))` |
 | WITH CHECK | `(user_id = ( SELECT auth.uid() AS uid))` |
 
+### `somente_leitura_del`
+
+| campo | valor |
+|---|---|
+| comando | DELETE |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING | `((workspace_id IS NULL) OR (NOT (workspace_id IN ( SELECT get_my_readonly_workspace_ids() AS get_my_readonly_workspace_ids))))` |
+| WITH CHECK |  |
+
+### `somente_leitura_ins`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING |  |
+| WITH CHECK | `((workspace_id IS NULL) OR (NOT (workspace_id IN ( SELECT get_my_readonly_workspace_ids() AS get_my_readonly_workspace_ids))))` |
+
+### `somente_leitura_upd`
+
+| campo | valor |
+|---|---|
+| comando | UPDATE |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING | `((workspace_id IS NULL) OR (NOT (workspace_id IN ( SELECT get_my_readonly_workspace_ids() AS get_my_readonly_workspace_ids))))` |
+| WITH CHECK | `((workspace_id IS NULL) OR (NOT (workspace_id IN ( SELECT get_my_readonly_workspace_ids() AS get_my_readonly_workspace_ids))))` |
+
 
 ## Triggers
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
+| trg_agents_permissao_de_deploy | BEFORE | INSERT OR UPDATE | ROW | enabled | public.agents_exige_permissao_de_deploy |
 | trg_audit_agents | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.audit_trigger_fn |
 | update_agents_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 

@@ -71,6 +71,7 @@ data_breach_log_pkey: PRIMARY KEY (id)
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | data_breach_log_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX data_breach_log_pkey ON public.data_breach_log USING btree (id)` |
+| data_breach_log_reported_by_fkey_idx | btree | reported_by | não | sim |  | `CREATE INDEX data_breach_log_reported_by_fkey_idx ON public.data_breach_log USING btree (reported_by)` |
 
 
 ## Policies (RLS)

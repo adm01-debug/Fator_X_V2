@@ -56,6 +56,7 @@ synthetic_results_pkey: PRIMARY KEY (id)
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| synthetic_results_check_id_fkey_idx | btree | check_id | não | sim |  | `CREATE INDEX synthetic_results_check_id_fkey_idx ON public.synthetic_results USING btree (check_id)` |
 | synthetic_results_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX synthetic_results_pkey ON public.synthetic_results USING btree (id)` |
 
 

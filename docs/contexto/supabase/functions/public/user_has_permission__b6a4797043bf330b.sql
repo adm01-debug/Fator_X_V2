@@ -1,7 +1,7 @@
 CREATE OR REPLACE FUNCTION public.user_has_permission(p_user_id uuid, p_workspace_id uuid, p_permission_key text)
  RETURNS boolean
  LANGUAGE plpgsql
- SECURITY DEFINER
+ STABLE SECURITY DEFINER
  SET search_path TO 'pg_catalog', 'public'
 AS $function$
 BEGIN
@@ -21,7 +21,8 @@ BEGIN
     SELECT 1
     FROM public.user_roles AS ur
     JOIN public.roles AS r
-      ON r.workspace_id = ur.workspace_id AND r.key = ur.role_key
+      ON r.key = ur.role_key
+     AND (r.workspace_id IS NULL OR r.workspace_id = ur.workspace_id)
     JOIN public.role_permissions AS rp ON rp.role_id = r.id
     JOIN public.permissions AS p ON p.id = rp.permission_id
     WHERE ur.user_id = p_user_id

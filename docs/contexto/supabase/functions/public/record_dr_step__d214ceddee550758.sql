@@ -11,6 +11,17 @@ DECLARE
   v_valid_steps TEXT[] := ARRAY['isolate','restore','validate','snapshot',
                                 'restore_started','restore_completed','backup'];
 BEGIN
+  -- Drill inexistente tambem cai aqui, para nao revelar quais ids existem.
+  IF COALESCE(auth.role(), '') <> 'service_role' AND NOT EXISTS (
+    SELECT 1 FROM public.dr_drills AS d
+    WHERE d.id = p_drill_id
+      AND (d.user_id = auth.uid()
+           OR d.created_by = auth.uid()
+           OR public.is_workspace_admin(auth.uid(), d.workspace_id))
+  ) THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+  END IF;
+
   -- Validação: p_step deve estar na whitelist
   IF NOT p_step = ANY(v_valid_steps) THEN
     RAISE EXCEPTION 'Invalid step name: "%". Allowed: %', p_step, v_valid_steps;

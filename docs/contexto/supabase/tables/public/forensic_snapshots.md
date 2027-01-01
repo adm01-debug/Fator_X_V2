@@ -46,6 +46,7 @@
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | forensic_snapshots_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX forensic_snapshots_pkey ON public.forensic_snapshots USING btree (id)` |
+| forensic_snapshots_workspace_id_fkey_idx | btree | workspace_id | não | sim |  | `CREATE INDEX forensic_snapshots_workspace_id_fkey_idx ON public.forensic_snapshots USING btree (workspace_id)` |
 | idx_forensic_snapshots_created | btree | created_at | não | sim |  | `CREATE INDEX idx_forensic_snapshots_created ON public.forensic_snapshots USING btree (created_at DESC)` |
 | idx_forensic_snapshots_execution | btree | execution_id, step_index | não | sim |  | `CREATE INDEX idx_forensic_snapshots_execution ON public.forensic_snapshots USING btree (execution_id, step_index)` |
 

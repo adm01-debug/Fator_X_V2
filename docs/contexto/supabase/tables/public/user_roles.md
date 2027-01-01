@@ -20,7 +20,7 @@ user_roles_workspace_id_fkey: FOREIGN KEY (workspace_id) REFERENCES workspaces(i
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 4 |
+| policies | 6 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -101,6 +101,26 @@ user_roles_workspace_id_fkey: FOREIGN KEY (workspace_id) REFERENCES workspaces(i
 | roles | authenticated |
 | USING | `((workspace_id IN ( SELECT get_user_workspace_ids(( SELECT auth.uid() AS uid)) AS get_user_workspace_ids)) OR is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id))` |
 | WITH CHECK |  |
+
+### `user_roles_sem_plataforma_insert`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING |  |
+| WITH CHECK | `(role_key IS DISTINCT FROM 'platform_admin'::text)` |
+
+### `user_roles_sem_plataforma_update`
+
+| campo | valor |
+|---|---|
+| comando | UPDATE |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING | `true` |
+| WITH CHECK | `(role_key IS DISTINCT FROM 'platform_admin'::text)` |
 
 
 ## Triggers

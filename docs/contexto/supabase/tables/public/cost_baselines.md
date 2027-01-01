@@ -60,6 +60,7 @@ cost_baselines_pkey: PRIMARY KEY (id)
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| cost_baselines_escopo_uidx | btree | workspace_id, scope, scope_id, hour_of_day, day_of_week | sim | sim |  | `CREATE UNIQUE INDEX cost_baselines_escopo_uidx ON public.cost_baselines USING btree (workspace_id, scope, scope_id, hour_of_day, day_of_week) NULLS NOT DISTINCT` |
 | cost_baselines_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX cost_baselines_pkey ON public.cost_baselines USING btree (id)` |
 
 

@@ -60,6 +60,7 @@
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| ia_credito_lancamento_feito_por_fkey_idx | btree | feito_por | não | sim |  | `CREATE INDEX ia_credito_lancamento_feito_por_fkey_idx ON public.ia_credito_lancamento USING btree (feito_por)` |
 | ia_credito_lancamento_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX ia_credito_lancamento_pkey ON public.ia_credito_lancamento USING btree (id)` |
 | ia_credito_lancamento_seq_key | btree | seq | sim | sim |  | `CREATE UNIQUE INDEX ia_credito_lancamento_seq_key ON public.ia_credito_lancamento USING btree (seq)` |
 | ix_ia_credito_lancamento_extrato | btree | dp_colaborador_id, criado_em | não | sim |  | `CREATE INDEX ix_ia_credito_lancamento_extrato ON public.ia_credito_lancamento USING btree (dp_colaborador_id, criado_em DESC)` |

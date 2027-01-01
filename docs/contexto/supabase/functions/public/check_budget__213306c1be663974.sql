@@ -26,12 +26,35 @@ BEGIN
     RETURN jsonb_build_object('allowed', true, 'configured', false);
   END IF;
 
-  SELECT COALESCE(SUM(t.cost_usd), 0) INTO v_monthly_spend
-    FROM public.agent_traces t JOIN public.agents a ON a.id = t.agent_id
-    WHERE a.workspace_id = p_workspace_id AND t.created_at >= date_trunc('month', now()) AND t.cost_usd IS NOT NULL;
-  SELECT COALESCE(SUM(t.cost_usd), 0) INTO v_daily_spend
-    FROM public.agent_traces t JOIN public.agents a ON a.id = t.agent_id
-    WHERE a.workspace_id = p_workspace_id AND t.created_at >= date_trunc('day', now()) AND t.cost_usd IS NOT NULL;
+  -- GREATEST: linha de custo negativo (gravavel pelo cliente) nao abate o teto
+  SELECT COALESCE(SUM(GREATEST(g.cost_usd, 0)), 0),
+         COALESCE(SUM(GREATEST(g.cost_usd, 0)) FILTER (WHERE g.created_at >= date_trunc('day', now())), 0)
+    INTO v_monthly_spend, v_daily_spend
+  FROM (
+    SELECT t.cost_usd, t.created_at
+      FROM public.agent_traces t
+      JOIN public.agents a ON a.id = t.agent_id
+     WHERE a.workspace_id = p_workspace_id
+       AND t.created_at >= date_trunc('month', now())
+    UNION ALL
+    SELECT t.cost_usd, t.created_at
+      FROM public.agent_traces t
+     WHERE t.agent_id IS NULL
+       AND t.workspace_id = p_workspace_id
+       AND t.created_at >= date_trunc('month', now())
+       AND (t.user_id IS NULL
+            OR EXISTS (SELECT 1 FROM public.workspace_members wm
+                        WHERE wm.workspace_id = p_workspace_id AND wm.user_id = t.user_id)
+            OR EXISTS (SELECT 1 FROM public.workspaces w
+                        WHERE w.id = p_workspace_id AND w.owner_id = t.user_id))
+    UNION ALL
+    SELECT u.cost_usd, u.created_at
+      FROM public.usage_records u
+     WHERE u.workspace_id = p_workspace_id
+       AND u.record_type = 'llm_call'
+       AND u.metadata ? 'prompt_tokens'
+       AND u.created_at >= date_trunc('month', now())
+  ) g;
 
   IF v_budget.monthly_limit_usd IS NOT NULL AND v_budget.monthly_limit_usd > 0 THEN
     v_monthly_pct := ROUND((v_monthly_spend / v_budget.monthly_limit_usd) * 100, 2);

@@ -21,7 +21,7 @@ chunks_pkey: PRIMARY KEY (id)
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 4 |
+| policies | 7 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -58,6 +58,7 @@ chunks_pkey: PRIMARY KEY (id)
 | 25 | `embed_last_attempt_at` | `timestamp with time zone` | sim |  |  | DICIONARIO_SEMANTICO_REFINADO_V2 Semântica: Campo temporal embed last attempt at; semântica funcional vem do nome, enquanto o tipo define se é data ou timestamp. Contexto da relação: Fragmentos textuais de documentos/base de conhecimento, incluindo índice, hierarquia opcional e embedding vetorial; FKs declaram vínculos de conhecimento e auto-referência. Base: nome, tipo PostgreSQL e constraints/FKs declaradas; validar regras de negócio não representadas no catálogo.  Detalhes originais do catálogo: DICIONARIO_SEMANTICO_AUTO_V1 Coluna: embed_last_attempt_at Função: Instante temporal com semântica de fuso horário (timestamptz); o PostgreSQL armazena o instante, não o nome do fuso original. Tipo PostgreSQL: timestamp with time zone Nulabilidade: NULL permitido Nenhum DEFAULT declarado. |
 | 26 | `l1_overview` | `text` | sim |  |  |  |
 | 27 | `l0_abstract` | `text` | sim |  |  |  |
+| 28 | `search_vector` | `tsvector` | sim |  |  |  |
 
 
 ## Constraints
@@ -90,6 +91,7 @@ chunks_pkey: PRIMARY KEY (id)
 | idx_chunks_knowledge_base_id | btree | knowledge_base_id | não | sim |  | `CREATE INDEX idx_chunks_knowledge_base_id ON public.chunks USING btree (knowledge_base_id)` |
 | idx_chunks_level | btree | chunk_level | não | sim |  | `CREATE INDEX idx_chunks_level ON public.chunks USING btree (chunk_level)` |
 | idx_chunks_parent | btree | parent_chunk_id | não | sim |  | `CREATE INDEX idx_chunks_parent ON public.chunks USING btree (parent_chunk_id)` |
+| idx_chunks_search_vector | gin | search_vector | não | sim |  | `CREATE INDEX idx_chunks_search_vector ON public.chunks USING gin (search_vector)` |
 
 
 ## Policies (RLS)
@@ -133,6 +135,36 @@ chunks_pkey: PRIMARY KEY (id)
 | roles | authenticated |
 | USING | `((user_id = auth.uid()) OR is_workspace_admin(auth.uid(), workspace_id))` |
 | WITH CHECK | `((workspace_id IN ( SELECT get_user_workspace_ids(auth.uid()) AS get_user_workspace_ids)) OR ((workspace_id IS NULL) AND (user_id = auth.uid())))` |
+
+### `somente_leitura_del`
+
+| campo | valor |
+|---|---|
+| comando | DELETE |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING | `((workspace_id IS NULL) OR (NOT (workspace_id IN ( SELECT get_my_readonly_workspace_ids() AS get_my_readonly_workspace_ids))))` |
+| WITH CHECK |  |
+
+### `somente_leitura_ins`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING |  |
+| WITH CHECK | `((workspace_id IS NULL) OR (NOT (workspace_id IN ( SELECT get_my_readonly_workspace_ids() AS get_my_readonly_workspace_ids))))` |
+
+### `somente_leitura_upd`
+
+| campo | valor |
+|---|---|
+| comando | UPDATE |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING | `((workspace_id IS NULL) OR (NOT (workspace_id IN ( SELECT get_my_readonly_workspace_ids() AS get_my_readonly_workspace_ids))))` |
+| WITH CHECK | `((workspace_id IS NULL) OR (NOT (workspace_id IN ( SELECT get_my_readonly_workspace_ids() AS get_my_readonly_workspace_ids))))` |
 
 
 ## Triggers

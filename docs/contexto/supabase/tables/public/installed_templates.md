@@ -58,7 +58,9 @@ installed_templates_pkey: PRIMARY KEY (id)
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| installed_templates_installed_by_fkey_idx | btree | installed_by | não | sim |  | `CREATE INDEX installed_templates_installed_by_fkey_idx ON public.installed_templates USING btree (installed_by)` |
 | installed_templates_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX installed_templates_pkey ON public.installed_templates USING btree (id)` |
+| installed_templates_template_id_fkey_idx | btree | template_id | não | sim |  | `CREATE INDEX installed_templates_template_id_fkey_idx ON public.installed_templates USING btree (template_id)` |
 
 
 ## Policies (RLS)

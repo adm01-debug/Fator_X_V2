@@ -57,6 +57,7 @@ dr_snapshots_pkey: PRIMARY KEY (id)
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| dr_snapshots_drill_id_fkey_idx | btree | drill_id | não | sim |  | `CREATE INDEX dr_snapshots_drill_id_fkey_idx ON public.dr_snapshots USING btree (drill_id)` |
 | dr_snapshots_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX dr_snapshots_pkey ON public.dr_snapshots USING btree (id)` |
 
 

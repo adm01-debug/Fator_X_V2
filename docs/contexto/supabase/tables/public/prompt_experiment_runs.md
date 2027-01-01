@@ -65,6 +65,7 @@ prompt_experiment_runs_pkey: PRIMARY KEY (id)
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| prompt_experiment_runs_experiment_id_fkey_idx | btree | experiment_id | não | sim |  | `CREATE INDEX prompt_experiment_runs_experiment_id_fkey_idx ON public.prompt_experiment_runs USING btree (experiment_id)` |
 | prompt_experiment_runs_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX prompt_experiment_runs_pkey ON public.prompt_experiment_runs USING btree (id)` |
 
 

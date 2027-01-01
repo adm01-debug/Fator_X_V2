@@ -75,6 +75,7 @@ credential_vault_pkey: PRIMARY KEY (id)
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| credential_vault_created_by_fkey_idx | btree | created_by | não | sim |  | `CREATE INDEX credential_vault_created_by_fkey_idx ON public.credential_vault USING btree (created_by)` |
 | credential_vault_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX credential_vault_pkey ON public.credential_vault USING btree (id)` |
 
 

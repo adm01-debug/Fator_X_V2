@@ -19,7 +19,7 @@ crm_cadence_enrollments_pkey: PRIMARY KEY (id)
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 4 |
+| policies | 7 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -65,6 +65,9 @@ crm_cadence_enrollments_pkey: PRIMARY KEY (id)
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| crm_cadence_enrollments_cadence_id_fkey_idx | btree | cadence_id | não | sim |  | `CREATE INDEX crm_cadence_enrollments_cadence_id_fkey_idx ON public.crm_cadence_enrollments USING btree (cadence_id)` |
+| crm_cadence_enrollments_contact_id_fkey_idx | btree | contact_id | não | sim |  | `CREATE INDEX crm_cadence_enrollments_contact_id_fkey_idx ON public.crm_cadence_enrollments USING btree (contact_id)` |
+| crm_cadence_enrollments_deal_id_fkey_idx | btree | deal_id | não | sim |  | `CREATE INDEX crm_cadence_enrollments_deal_id_fkey_idx ON public.crm_cadence_enrollments USING btree (deal_id)` |
 | crm_cadence_enrollments_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX crm_cadence_enrollments_pkey ON public.crm_cadence_enrollments USING btree (id)` |
 
 
@@ -109,6 +112,36 @@ crm_cadence_enrollments_pkey: PRIMARY KEY (id)
 | roles | authenticated |
 | USING | `((user_id = auth.uid()) OR is_workspace_admin(auth.uid(), workspace_id))` |
 | WITH CHECK | `((workspace_id IN ( SELECT get_user_workspace_ids(auth.uid()) AS get_user_workspace_ids)) OR ((workspace_id IS NULL) AND (user_id = auth.uid())))` |
+
+### `somente_leitura_del`
+
+| campo | valor |
+|---|---|
+| comando | DELETE |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING | `((workspace_id IS NULL) OR (NOT (workspace_id IN ( SELECT get_my_readonly_workspace_ids() AS get_my_readonly_workspace_ids))))` |
+| WITH CHECK |  |
+
+### `somente_leitura_ins`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING |  |
+| WITH CHECK | `((workspace_id IS NULL) OR (NOT (workspace_id IN ( SELECT get_my_readonly_workspace_ids() AS get_my_readonly_workspace_ids))))` |
+
+### `somente_leitura_upd`
+
+| campo | valor |
+|---|---|
+| comando | UPDATE |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING | `((workspace_id IS NULL) OR (NOT (workspace_id IN ( SELECT get_my_readonly_workspace_ids() AS get_my_readonly_workspace_ids))))` |
+| WITH CHECK | `((workspace_id IS NULL) OR (NOT (workspace_id IN ( SELECT get_my_readonly_workspace_ids() AS get_my_readonly_workspace_ids))))` |
 
 
 ## Triggers

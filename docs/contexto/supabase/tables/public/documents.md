@@ -25,7 +25,7 @@ CREATE UNIQUE INDEX uniq_documents_collection_hash ON public.documents USING btr
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 4 |
+| policies | 7 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -81,6 +81,7 @@ CREATE UNIQUE INDEX uniq_documents_collection_hash ON public.documents USING btr
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| documents_collection_id_fkey_idx | btree | collection_id | não | sim |  | `CREATE INDEX documents_collection_id_fkey_idx ON public.documents USING btree (collection_id)` |
 | documents_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX documents_pkey ON public.documents USING btree (id)` |
 | idx_documents_content_hash | btree | content_hash | não | sim | `(content_hash IS NOT NULL)` | `CREATE INDEX idx_documents_content_hash ON public.documents USING btree (content_hash) WHERE (content_hash IS NOT NULL)` |
 | idx_documents_workspace_id | btree | workspace_id | não | sim |  | `CREATE INDEX idx_documents_workspace_id ON public.documents USING btree (workspace_id)` |
@@ -128,6 +129,36 @@ CREATE UNIQUE INDEX uniq_documents_collection_hash ON public.documents USING btr
 | roles | authenticated |
 | USING | `((user_id = auth.uid()) OR is_workspace_admin(auth.uid(), workspace_id))` |
 | WITH CHECK | `((workspace_id IN ( SELECT get_user_workspace_ids(auth.uid()) AS get_user_workspace_ids)) OR ((workspace_id IS NULL) AND (user_id = auth.uid())))` |
+
+### `somente_leitura_del`
+
+| campo | valor |
+|---|---|
+| comando | DELETE |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING | `((workspace_id IS NULL) OR (NOT (workspace_id IN ( SELECT get_my_readonly_workspace_ids() AS get_my_readonly_workspace_ids))))` |
+| WITH CHECK |  |
+
+### `somente_leitura_ins`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING |  |
+| WITH CHECK | `((workspace_id IS NULL) OR (NOT (workspace_id IN ( SELECT get_my_readonly_workspace_ids() AS get_my_readonly_workspace_ids))))` |
+
+### `somente_leitura_upd`
+
+| campo | valor |
+|---|---|
+| comando | UPDATE |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING | `((workspace_id IS NULL) OR (NOT (workspace_id IN ( SELECT get_my_readonly_workspace_ids() AS get_my_readonly_workspace_ids))))` |
+| WITH CHECK | `((workspace_id IS NULL) OR (NOT (workspace_id IN ( SELECT get_my_readonly_workspace_ids() AS get_my_readonly_workspace_ids))))` |
 
 
 ## Triggers

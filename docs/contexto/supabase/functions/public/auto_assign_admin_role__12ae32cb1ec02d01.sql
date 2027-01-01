@@ -9,17 +9,16 @@ BEGIN
     RETURN NEW;
   END IF;
 
-  IF EXISTS (
-       SELECT 1
-       FROM public.workspaces AS w
-       WHERE w.id = NEW.workspace_id
-         AND w.owner_id = NEW.user_id
-     )
-     AND NOT EXISTS (
-       SELECT 1
-       FROM public.user_roles AS ur
-       WHERE ur.workspace_id = NEW.workspace_id
-         AND ur.role_key = 'workspace_admin'
+  IF NEW.role IN ('owner', 'admin', 'workspace_admin')
+     OR (
+       EXISTS (
+         SELECT 1 FROM public.workspaces AS w
+         WHERE w.id = NEW.workspace_id AND w.owner_id = NEW.user_id
+       )
+       AND NOT EXISTS (
+         SELECT 1 FROM public.user_roles AS ur
+         WHERE ur.workspace_id = NEW.workspace_id AND ur.role_key = 'workspace_admin'
+       )
      ) THEN
     INSERT INTO public.user_roles (user_id, role_key, workspace_id, assigned_by)
     VALUES (NEW.user_id, 'workspace_admin', NEW.workspace_id, NEW.user_id)

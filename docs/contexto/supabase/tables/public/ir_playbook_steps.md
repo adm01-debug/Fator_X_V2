@@ -59,6 +59,7 @@ ir_playbook_steps_pkey: PRIMARY KEY (id)
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | ir_playbook_steps_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX ir_playbook_steps_pkey ON public.ir_playbook_steps USING btree (id)` |
+| ir_playbook_steps_playbook_id_fkey_idx | btree | playbook_id | não | sim |  | `CREATE INDEX ir_playbook_steps_playbook_id_fkey_idx ON public.ir_playbook_steps USING btree (playbook_id)` |
 
 
 ## Policies (RLS)

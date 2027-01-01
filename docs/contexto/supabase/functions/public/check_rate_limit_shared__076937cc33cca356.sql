@@ -6,6 +6,7 @@ CREATE OR REPLACE FUNCTION public.check_rate_limit_shared(p_identifier text, p_b
 AS $function$
 DECLARE
   v_count INTEGER;
+  v_identifier text := COALESCE('user:' || auth.uid()::text, p_identifier);
 BEGIN
   IF (random() * 50) < 1 THEN
     DELETE FROM public.rate_limit_hits
@@ -14,10 +15,10 @@ BEGIN
 
   WITH inserted AS (
     INSERT INTO public.rate_limit_hits (identifier, bucket)
-    SELECT p_identifier, p_bucket
+    SELECT v_identifier, p_bucket
     WHERE (
       SELECT count(*) FROM public.rate_limit_hits
-       WHERE identifier = p_identifier
+       WHERE identifier = v_identifier
          AND bucket = p_bucket
          AND created_at > now() - make_interval(secs => p_window_ms / 1000.0)
     ) < p_max

@@ -65,6 +65,7 @@ kb_query_gaps_pkey: PRIMARY KEY (id)
 |---|---|---|---|---|---|---|
 | kb_query_gaps_kb_query_uidx | btree | knowledge_base_id, query_normalized | sim | sim |  | `CREATE UNIQUE INDEX kb_query_gaps_kb_query_uidx ON public.kb_query_gaps USING btree (knowledge_base_id, query_normalized)` |
 | kb_query_gaps_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX kb_query_gaps_pkey ON public.kb_query_gaps USING btree (id)` |
+| kb_query_gaps_resolved_article_id_fkey_idx | btree | resolved_article_id | não | sim |  | `CREATE INDEX kb_query_gaps_resolved_article_id_fkey_idx ON public.kb_query_gaps USING btree (resolved_article_id)` |
 
 
 ## Policies (RLS)

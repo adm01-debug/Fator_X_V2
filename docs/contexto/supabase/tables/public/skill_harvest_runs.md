@@ -67,14 +67,14 @@ skill_harvest_runs_pkey1: PRIMARY KEY (id)
 
 ## Policies (RLS)
 
-### `skill_harvest_runs_public_read`
+### `skill_harvest_runs_plataforma_select`
 
 | campo | valor |
 |---|---|
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `true` |
+| USING | `((triggered_by = ( SELECT auth.uid() AS uid)) OR is_platform_admin(( SELECT auth.uid() AS uid)))` |
 | WITH CHECK |  |
 
 

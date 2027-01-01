@@ -7,6 +7,9 @@ AS $function$
 DECLARE
   ws_id UUID;
   row_id TEXT;
+  -- Valor de segredo nunca entra na trilha.
+  segredos CONSTANT text[] := ARRAY['key_value', 'encrypted_value', 'webhook_secret',
+    'secret', 'api_key', 'token', 'access_token', 'refresh_token', 'password'];
 BEGIN
   -- Sem sessão (job, migration, service_role sem claim de usuário) não há autor
   -- a registrar: `user_id` é NOT NULL nas duas trilhas.
@@ -33,8 +36,8 @@ BEGIN
     row_id,
     jsonb_build_object(
       'workspace_id', ws_id,
-      'old_value', CASE TG_OP WHEN 'INSERT' THEN NULL ELSE to_jsonb(OLD) END,
-      'new_value', CASE TG_OP WHEN 'DELETE' THEN NULL ELSE to_jsonb(NEW) END
+      'old_value', CASE TG_OP WHEN 'INSERT' THEN NULL ELSE to_jsonb(OLD) - segredos END,
+      'new_value', CASE TG_OP WHEN 'DELETE' THEN NULL ELSE to_jsonb(NEW) - segredos END
     )
   );
   RETURN COALESCE(NEW, OLD);

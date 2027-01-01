@@ -42,6 +42,7 @@
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| ia_parametro_criado_por_fkey_idx | btree | criado_por | não | sim |  | `CREATE INDEX ia_parametro_criado_por_fkey_idx ON public.ia_parametro USING btree (criado_por)` |
 | ia_parametro_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX ia_parametro_pkey ON public.ia_parametro USING btree (id)` |
 | ix_ia_parametro_chave_versao | btree | chave, criado_em, id | não | sim |  | `CREATE INDEX ix_ia_parametro_chave_versao ON public.ia_parametro USING btree (chave, criado_em DESC, id DESC)` |
 

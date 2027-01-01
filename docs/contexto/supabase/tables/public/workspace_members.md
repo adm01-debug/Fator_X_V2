@@ -55,7 +55,7 @@ CREATE UNIQUE INDEX workspace_members_workspace_id_user_id_key ON public.workspa
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
 | workspace_members_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
-| workspace_members_role_check | CHECK | `CHECK (role = ANY (ARRAY['admin'::text, 'editor'::text, 'viewer'::text, 'operator'::text])) NOT VALID` |  |  | não |
+| workspace_members_role_check | CHECK | `CHECK (role = ANY (ARRAY['admin'::text, 'editor'::text, 'viewer'::text, 'operator'::text, 'workspace_admin'::text, 'agent_editor'::text, 'agent_viewer'::text, 'auditor'::text])) NOT VALID` |  |  | não |
 | workspace_members_workspace_id_fkey | FOREIGN KEY | `FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
 | workspace_members_workspace_id_user_id_key | UNIQUE | `UNIQUE (workspace_id, user_id)` |  |  | sim |
 

@@ -65,6 +65,8 @@ workflow_step_runs_pkey: PRIMARY KEY (id)
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | workflow_step_runs_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX workflow_step_runs_pkey ON public.workflow_step_runs USING btree (id)` |
+| workflow_step_runs_workflow_run_id_fkey_idx | btree | workflow_run_id | não | sim |  | `CREATE INDEX workflow_step_runs_workflow_run_id_fkey_idx ON public.workflow_step_runs USING btree (workflow_run_id)` |
+| workflow_step_runs_workflow_step_id_fkey_idx | btree | workflow_step_id | não | sim |  | `CREATE INDEX workflow_step_runs_workflow_step_id_fkey_idx ON public.workflow_step_runs USING btree (workflow_step_id)` |
 
 
 ## Policies (RLS)

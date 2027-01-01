@@ -62,6 +62,7 @@ agent_eval_results_pkey: PRIMARY KEY (id)
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | agent_eval_results_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX agent_eval_results_pkey ON public.agent_eval_results USING btree (id)` |
+| agent_eval_results_run_id_fkey_idx | btree | run_id | não | sim |  | `CREATE INDEX agent_eval_results_run_id_fkey_idx ON public.agent_eval_results USING btree (run_id)` |
 
 
 ## Policies (RLS)

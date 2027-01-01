@@ -13,7 +13,7 @@ DECLARE
   v_agent_owner uuid;
 BEGIN
   IF p_agent_id IS NULL OR v_name = '' THEN
-    RAISE EXCEPTION 'agent_id e skill_name sÃ£o obrigatÃ³rios'
+    RAISE EXCEPTION 'agent_id e skill_name são obrigatórios'
       USING ERRCODE = '22023';
   END IF;
 
@@ -40,6 +40,10 @@ BEGIN
         SELECT 1 FROM public.workspace_members AS wm
         WHERE wm.workspace_id = v_agent_workspace
           AND wm.user_id = auth.uid()
+      ) AND NOT EXISTS (
+        SELECT 1 FROM public.workspaces AS w
+        WHERE w.id = v_agent_workspace
+          AND w.owner_id = auth.uid()
       ) THEN
         RAISE EXCEPTION 'agente fora do workspace do usuario'
           USING ERRCODE = '42501';
