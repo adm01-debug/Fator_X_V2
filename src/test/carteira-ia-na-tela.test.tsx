@@ -34,12 +34,12 @@ const { painel } = vi.hoisted(() => ({ painel: {
   venda_sdr_tokens: 100,
   por_sistema: { fator_x: 800 },
   extrato: [
-    { tipo: 'renovacao_mensal', tokens: 5000, quando: '2027-01-01T04:00:00Z', sistema: 'fator_x', funcao: 'ia_creditos_renovar_mensal', modelo: null, referencia: 'renovacao:2027-01-01' },
-    { tipo: 'venda', tokens: 200, quando: '2027-01-02T12:00:00Z', sistema: 'fator_x', funcao: 'ia_creditos_processar_evento', modelo: null, referencia: 'venda:p1:closer:e1' },
-    { tipo: 'estorno_venda', tokens: -50, quando: '2027-01-03T12:00:00Z', sistema: 'fator_x', funcao: 'ia_creditos_processar_evento', modelo: null, referencia: 'estorno:p1:closer:e2' },
-    { tipo: 'consumo', tokens: -800, quando: '2027-01-04T12:00:00Z', sistema: 'fator_x', funcao: 'chat', modelo: 'gpt-4o-mini', referencia: 'c1' },
-    { tipo: 'credito_extra', tokens: 300, quando: '2027-01-05T12:00:00Z', sistema: 'fator_x', funcao: 'ia_creditos_decidir_pedido', modelo: null, referencia: 'pedido:e3' },
-    { tipo: 'ajuste', tokens: 100, quando: '2027-01-06T12:00:00Z', sistema: 'fator_x', funcao: 'ia_creditos_ajustar', modelo: null, referencia: 'ajuste:e4' },
+    { tipo: 'renovacao_mensal' as const, tokens: 5000, quando: '2027-01-01T04:00:00Z', sistema: 'fator_x', funcao: 'ia_creditos_renovar_mensal', modelo: null, referencia: 'renovacao:2027-01-01' },
+    { tipo: 'venda' as const, tokens: 200, quando: '2027-01-02T12:00:00Z', sistema: 'fator_x', funcao: 'ia_creditos_processar_evento', modelo: null, referencia: 'venda:p1:closer:e1' },
+    { tipo: 'estorno_venda' as const, tokens: -50, quando: '2027-01-03T12:00:00Z', sistema: 'fator_x', funcao: 'ia_creditos_processar_evento', modelo: null, referencia: 'estorno:p1:closer:e2' },
+    { tipo: 'consumo' as const, tokens: -800, quando: '2027-01-04T12:00:00Z', sistema: 'fator_x', funcao: 'chat', modelo: 'gpt-4o-mini', referencia: 'c1' },
+    { tipo: 'credito_extra' as const, tokens: 300, quando: '2027-01-05T12:00:00Z', sistema: 'fator_x', funcao: 'ia_creditos_decidir_pedido', modelo: null, referencia: 'pedido:e3' },
+    { tipo: 'ajuste' as const, tokens: 100, quando: '2027-01-06T12:00:00Z', sistema: 'fator_x', funcao: 'ia_creditos_ajustar', modelo: null, referencia: 'ajuste:e4' },
   ],
   },
 }));
@@ -57,6 +57,7 @@ vi.mock('@/services/creditosIAService', async (importOriginal) => {
 });
 
 import CreditosIAMeusPage from '@/pages/CreditosIAMeusPage';
+import { creditosIAService } from '@/services/creditosIAService';
 
 function montar() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -88,6 +89,15 @@ describe('E448 — extrato e regras na tela do colaborador', () => {
     expect(screen.getByText(/não vira dívida/)).toBeTruthy();
   });
 
+  it('quando a carteira esta medindo (bloqueia=false), a tela diz que o consumo nao bloqueia', async () => {
+    const medindo = { ...painel, bloqueia: false };
+    vi.mocked(creditosIAService.meuPainel).mockResolvedValueOnce(medindo);
+    montar();
+    await screen.findByText('Como funcionam os créditos');
+    expect(screen.getAllByText(/carteira está medindo/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/nada bloqueia o uso de IA/)).toBeTruthy();
+    expect(screen.queryByText(/Com o saldo zerado, o agente para de responder/)).toBeNull();
+  });
   it('a tela nao inventa numeros: o saldo exibido e o que a RPC devolveu', async () => {
     const src = fs.readFileSync(path.resolve(__dirname, '../pages/CreditosIAMeusPage.tsx'), 'utf8');
     // O bloco de regras toma os valores de `data` (RPC ia_creditos_meus) — sem constante local.

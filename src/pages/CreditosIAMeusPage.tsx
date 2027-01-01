@@ -89,6 +89,7 @@ export default function CreditosIAMeusPage() {
   const regraVigente = data?.regra ?? null;
   const regraParaTela = regraVigente ?? {
     carteira_ativa: data?.carteira_ativa === true,
+    bloqueia: data?.bloqueia === true,
     cota_mensal_padrao_tokens: cota,
     teto_acumulo_tokens: data?.teto_acumulo_tokens ?? null,
     venda_x_reais: data?.venda_x_reais ?? 0,

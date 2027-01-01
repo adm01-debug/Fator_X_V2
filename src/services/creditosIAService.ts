@@ -31,6 +31,7 @@ export interface MeusCreditos {
   vinculado: boolean;
   motivo?: string;
   carteira_ativa?: boolean;
+  bloqueia?: boolean;
   dp_colaborador_id?: string;
   cargo?: string | null;
   email_corporativo?: string | null;
@@ -167,6 +168,7 @@ export interface LinhaRegra {
 /** O que a tela precisa ler da regra vigente: o retorno de `ia_creditos_meus` ou a linha de `ia_credito_regra`. */
 export type RegraParaTela = {
   carteira_ativa?: boolean;
+  bloqueia?: boolean;
   cota_mensal_padrao_tokens?: number | null;
   teto_acumulo_tokens?: number | null;
   venda_x_reais?: number | null;
@@ -181,6 +183,7 @@ export type RegraParaTela = {
  */
 export function regrasDaCarteira(regra: RegraParaTela | null | undefined): LinhaRegra[] {
   const ativa = regra?.carteira_ativa === true;
+  const bloqueia = regra?.bloqueia === true;
   const cota = Number(regra?.cota_mensal_padrao_tokens ?? 0);
   const teto = regra?.teto_acumulo_tokens ?? null;
   const xReais = Number(regra?.venda_x_reais ?? 0);
@@ -192,9 +195,12 @@ export function regrasDaCarteira(regra: RegraParaTela | null | undefined): Linha
       chave: 'renovacao_mensal',
       rotulo: 'Renovação mensal',
       texto: ativa
-        ? cota > 0
-          ? `Todo dia 1º entra a cota do seu cargo: ${cota.toLocaleString('pt-BR')} tokens no padrão, ou o valor do cargo, se houver.`
-          : 'Todo dia 1º entra a cota do seu cargo. O valor padrão ainda não foi definido pelo Coordenador de TI.'
+        ? (cota > 0
+            ? `Todo dia 1º entra a cota do seu cargo: ${cota.toLocaleString('pt-BR')} tokens no padrão, ou o valor do cargo, se houver.`
+            : 'Todo dia 1º entra a cota do seu cargo. O valor padrão ainda não foi definido pelo Coordenador de TI.') +
+          (bloqueia
+            ? ' A renovação nunca diminui o saldo.'
+            : ' A carteira está medindo: o consumo é registrado, mas nada bloqueia o uso de IA.')
         : 'A carteira está desligada pelo Coordenador de TI: o consumo é registrado, mas nada bloqueia o uso de IA.',
       quando: 'Quando é dia 1º e você tem vínculo com o Departamento Pessoal.',
     },
@@ -211,7 +217,9 @@ export function regrasDaCarteira(regra: RegraParaTela | null | undefined): Linha
       chave: 'consumo',
       rotulo: 'Consumo',
       texto: ativa
-        ? 'Cada uso de IA debita os tokens gastos na chamada. Com o saldo zerado, o agente para de responder e você pode pedir mais crédito.'
+        ? (bloqueia
+            ? 'Cada uso de IA debita os tokens gastos na chamada. Com o saldo zerado, o agente para de responder e você pode pedir mais crédito.'
+            : 'Cada uso de IA é registrado com os tokens gastos. A carteira está medindo, então ainda nada é bloqueado.')
         : 'Cada uso de IA é registrado com os tokens gastos, só para você ver onde gastou.',
       quando: 'A cada chamada de IA que usar o seu vínculo.',
     },
