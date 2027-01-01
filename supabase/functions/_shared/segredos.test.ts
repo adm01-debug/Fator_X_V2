@@ -74,6 +74,13 @@ Deno.test("mascara segredo em atribuicao do WhatsApp", () => {
   assert(!r.texto.includes("segredo-forte"), r.texto);
 });
 
+Deno.test("mascara senha de banco escrita com do/da no rotulo", () => {
+  const r = barrarSegredos("Senha do banco: xxx");
+  assert(r.barrou);
+  assert(!r.texto.includes("xxx"), r.texto);
+  assert(r.texto.includes("Senha=[SEGREDO BARRADO]"), r.texto);
+});
+
 Deno.test("preserva o dado real do cliente (D21): nome, CPF, telefone e e-mail", () => {
   const texto =
     "Meu nome e Joao Pereira, CPF 123.456.789-09, telefone (11) 98765-4321, e-mail joao.pereira@empresa.com.br. Quero orcar 500 canecas.";

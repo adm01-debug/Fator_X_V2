@@ -187,11 +187,12 @@ const PADROES_SEGREDO: { nome: string; padrao: RegExp; troca: string }[] = [
     padrao: /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g,
     troca: '[SEGREDO BARRADO: token]',
   },
-  // "password=..." / "senha: ..." / "api_key=" no texto.
+  // "password=..." / "senha: ..." / "api_key=" no texto. Aceita variante com "do/da"
+  // entre o rotulo e o valor ("Senha do banco: xxx").
   {
     nome: 'atribuicao',
     padrao:
-      /\b(senha|password|passwd|pwd|secret|segredo|api[_-]?key|apikey|access[_-]?token|auth[_-]?token|client[_-]?secret|connection[_-]?string)\b\s*[:=]\s*["']?([^\s"',;]{6,})["']?/gi,
+      /\b(senha|password|passwd|pwd|secret|segredo|api[_-]?key|apikey|access[_-]?token|auth[_-]?token|client[_-]?secret|connection[_-]?string)\b(?:\s+(?:do|da|de)(?:\s+[a-z]+)?)?\s*[:=]\s*["']?([^\s"',;]+)["']?/gi,
     troca: '$1=[SEGREDO BARRADO]',
   },
   // Senha dentro de endereço de banco: postgresql://usuario:SENHA@host/db
