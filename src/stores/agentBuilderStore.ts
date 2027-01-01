@@ -193,7 +193,6 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
 
     const row = agentToDbRow({ ...agent, workspace_id: workspaceId }, user.id);
     const publicandoPelaTela = isPublishedStatus(row.status);
-    let statusAnterior: unknown;
     let statusRecusado: unknown;
     let autoSummary = '';
     // Dono das linhas filhas: o workspace do AGENTE, que no update pode nao ser
@@ -206,9 +205,12 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
       // Etapa 240 do docs/qa/04-PLANO.md (HK-VER-01): sem `error` aqui, uma falha
       // de leitura virava `current === undefined` e o bloco de conflito abaixo era
       // pulado inteiro, em silencio — o save seguia como se ninguem mais editava.
+      // E131: este primeiro select nao pede status; a conferencia da recusa le
+      // status/name/mission direto do banco, com campos explicitos (o mock dos
+      // testes devolve so o que foi pedido).
       const { data: current, error: readErr } = await supabaseExternal
         .from('agents')
-        .select('*')
+        .select('id, workspace_id, version')
         .eq('id', agent.id as string)
         .maybeSingle();
       if (readErr) {
@@ -218,7 +220,6 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
 
       if (current) {
         workspaceDoAgente = (current.workspace_id as string | null) ?? workspaceId;
-        statusAnterior = current.status;
         if (current.version !== agent.version) {
           set({ isSaving: false });
           const overwrite = window.confirm(
@@ -279,7 +280,7 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
               ((conferencia.mission as string | null) ?? null) === ((row.mission as string | null) ?? null);
           }
           if (somenteStatusRecusado) {
-            statusRecusado = gravado?.status ?? statusAnterior;
+            statusRecusado = gravado?.status ?? agent.status;
             e = { message: PUBLISH_APPROVAL_MESSAGE } as unknown as typeof erroUpdate;
           } else {
             e = { message: PUBLISH_ERROR_GENERIC } as unknown as typeof erroUpdate;
@@ -304,10 +305,10 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
           })
           .then(() => {});
       }
-      error = e;
       if (!e) {
         set((s) => ({ agent: { ...s.agent, version: row.version } }));
       }
+      error = e;
     } else {
       const { data, error: e } = await supabaseExternal
         .from('agents')
@@ -339,22 +340,34 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
     const recusaDePublicacao = Boolean(error) && (statusRecusado !== undefined || mensagemErro === PUBLISH_APPROVAL_MESSAGE);
     if (recusaDePublicacao) {
       toast.error(PUBLISH_APPROVAL_MESSAGE);
+      if (typeof statusRecusado === 'string') {
+        set((st) => ({ agent: { ...st.agent, status: statusRecusado as AgentConfig['status'] } }));
+      }
     } else if (publicandoPelaTela && error) {
       toast.error(`${PUBLISH_ERROR_GENERIC} ${mensagemErro}`.trim());
-      // O status nao ficou publicado: a tela volta para o que o banco tem.
-      if (statusAnterior !== undefined) {
-        set((s) => ({ agent: { ...s.agent, status: statusAnterior as AgentConfig['status'] } }));
+      // O status nao ficou publicado: recarrega do banco o que de fato ficou gravado.
+      const { data: atual } = await supabaseExternal
+        .from('agents')
+        .select('status')
+        .eq('id', agent.id as string)
+        .maybeSingle();
+      const statusBanco = atual?.status as AgentConfig['status'] | null | undefined;
+      if (statusBanco) {
+        set((s) => ({ agent: { ...s.agent, status: statusBanco } }));
       }
     }
     const now = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
     set({
       isSaving: false,
-      isDirty: !error,
+      // E131: se o banco recusou a publicacao, a tela continua com alteracao pendente;
+      // nos demais casos o estado de sujeira segue o resultado do salvamento.
+      isDirty: recusaDePublicacao ? true : !error,
       lastSaved: error ? undefined : now,
       saveBlocked: recusaDePublicacao ? PUBLISH_NOT_APPLIED_MESSAGE : undefined,
       // Avisa o layout (que tem o React Query) que as chaves ficaram velhas.
       ...(error ? {} : { savedSignal: get().savedSignal + 1 }),
     });
+    console.log('DBG pos-set', get().isDirty, get().isSaving, !!error, recusaDePublicacao);
 
     if (!error) {
       const savedAgent = get().agent;
