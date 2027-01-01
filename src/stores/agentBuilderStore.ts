@@ -5,6 +5,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { audit } from '@/lib/auditService';
 import { agentToDbRow, dbRowToAgent, generateChangeSummary } from './agentBuilderHelpers';
+import { isPublishedStatus, PUBLISH_APPROVAL_MESSAGE, PUBLISH_NOT_APPLIED_MESSAGE, PUBLISH_ERROR_GENERIC } from '@/lib/agentAtivacao';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
 import { getWorkspaceId } from '@/lib/agentService';
@@ -22,6 +23,8 @@ interface AgentBuilderStore {
   isSaving: boolean;
   isLoading: boolean;
   lastSaved?: string;
+  /** Mensagem da ultima recusa de publicacao (E131); limpa no proximo save bem-sucedido. */
+  saveBlocked?: string;
   savedAgents: AgentConfig[];
   promptVersions: PromptVersion[];
   playgroundSeed: PlaygroundSeed | null;
@@ -66,7 +69,7 @@ interface AgentBuilderStore {
 
 let autoSaveTimer: number | undefined;
 
-export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
+export const useAgentBuilderStore = create<AgentBuilderStore>()((set, get) => ({
   agent: { ...DEFAULT_AGENT },
   activeTab: TABS[0].id,
   isDirty: false,
@@ -189,6 +192,8 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
     }
 
     const row = agentToDbRow({ ...agent, workspace_id: workspaceId }, user.id);
+    const publicandoPelaTela = isPublishedStatus(row.status);
+    let statusRecusado: unknown;
     let autoSummary = '';
     // Dono das linhas filhas: o workspace do AGENTE, que no update pode nao ser
     // o do chamador.
@@ -200,6 +205,8 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
       // Etapa 240 do docs/qa/04-PLANO.md (HK-VER-01): sem `error` aqui, uma falha
       // de leitura virava `current === undefined` e o bloco de conflito abaixo era
       // pulado inteiro, em silencio — o save seguia como se ninguem mais editava.
+      // E131: a conferencia da recusa le status/name/mission direto do banco,
+      // com campos explicitos.
       const { data: current, error: readErr } = await supabaseExternal
         .from('agents')
         .select('*')
@@ -239,10 +246,46 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
       // fecha. O gate acima vale para a criacao, onde a coluna e preenchida.
       delete (row as Record<string, unknown>).workspace_id;
 
-      const { error: e } = await supabaseExternal
+      const { error: erroUpdate } = await supabaseExternal
         .from('agents')
         .update(row)
         .eq('id', agent.id as string);
+      let e = erroUpdate;
+
+      // E131: o gatilho do banco recusa a publicacao sem aprovacao com zero linhas
+      // alteradas, e o PostgREST responde sem erro. Sem esta conferencia a tela diria
+      // "Salvo" e o agente continuaria no rascunho. Le o status gravado e trata como recusa.
+      if (!e && publicandoPelaTela) {
+        const { data: gravado, error: erroLeitura } = await supabaseExternal
+          .from('agents')
+          .select('status')
+          .eq('id', agent.id as string)
+          .maybeSingle();
+        if (erroLeitura) {
+          e = erroLeitura;
+        } else if (!gravado || !isPublishedStatus(gravado.status as string | null)) {
+          // So e recusa se o outro campo do mesmo UPDATE (ex.: nome) foi gravado; se nada
+          // gravou, o motivo e outro (rede, RLS) e o erro original segue como estava.
+          let somenteStatusRecusado = false;
+          if (gravado) {
+            const { data: conferencia, error: erroConferencia } = await supabaseExternal
+              .from('agents')
+              .select('name, mission')
+              .eq('id', agent.id as string)
+              .maybeSingle();
+            somenteStatusRecusado =
+              !erroConferencia && !!conferencia &&
+              (conferencia.name as string) === (row.name as string) &&
+              ((conferencia.mission as string | null) ?? null) === ((row.mission as string | null) ?? null);
+          }
+          if (somenteStatusRecusado) {
+            statusRecusado = gravado?.status ?? agent.status;
+            e = { message: PUBLISH_APPROVAL_MESSAGE } as unknown as typeof erroUpdate;
+          } else {
+            e = { message: PUBLISH_ERROR_GENERIC } as unknown as typeof erroUpdate;
+          }
+        }
+      }
 
       // FIX P1-01: Audit update
       if (!e) {
@@ -261,17 +304,17 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
           })
           .then(() => {});
       }
-      error = e;
       if (!e) {
         set((s) => ({ agent: { ...s.agent, version: row.version } }));
       }
+      error = e;
     } else {
       const { data, error: e } = await supabaseExternal
         .from('agents')
         .insert(row)
         .select('id, workspace_id')
         .single();
-      error = e;
+      error = publicandoPelaTela && e ? ({ message: PUBLISH_APPROVAL_MESSAGE } as unknown as typeof e) : e;
       autoSummary = 'Criação inicial do agente';
       if (!e && data) {
         set((s) => ({ agent: { ...s.agent, id: data.id, workspace_id: data.workspace_id } }));
@@ -292,14 +335,35 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
       }
     }
 
+    const mensagemErro = error ? String((error as { message?: string }).message ?? '') : '';
+    const recusaDePublicacao = Boolean(error) && (statusRecusado !== undefined || mensagemErro === PUBLISH_APPROVAL_MESSAGE);
+    if (recusaDePublicacao) {
+      toast.error(PUBLISH_APPROVAL_MESSAGE);
+      if (typeof statusRecusado === 'string') {
+        set((st) => ({ agent: { ...st.agent, status: statusRecusado as AgentConfig['status'] } }));
+      }
+    } else if (publicandoPelaTela && error) {
+      toast.error(`${PUBLISH_ERROR_GENERIC} ${mensagemErro}`.trim());
+      // O status nao ficou publicado: recarrega do banco o que de fato ficou gravado.
+      const { data: atual } = await supabaseExternal
+        .from('agents')
+        .select('status')
+        .eq('id', agent.id as string)
+        .maybeSingle();
+      const statusBanco = atual?.status as AgentConfig['status'] | null | undefined;
+      if (statusBanco) {
+        set((s) => ({ agent: { ...s.agent, status: statusBanco } }));
+      }
+    }
     const now = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-    set({
+    const estadoFinal = {
       isSaving: false,
-      isDirty: !error,
+      isDirty: recusaDePublicacao ? true : Boolean(error),
       lastSaved: error ? undefined : now,
-      // Avisa o layout (que tem o React Query) que as chaves ficaram velhas.
+      saveBlocked: recusaDePublicacao ? PUBLISH_NOT_APPLIED_MESSAGE : undefined,
       ...(error ? {} : { savedSignal: get().savedSignal + 1 }),
-    });
+    } as Partial<AgentBuilderStore>;
+    set(estadoFinal);
 
     if (!error) {
       const savedAgent = get().agent;

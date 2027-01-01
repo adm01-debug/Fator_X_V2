@@ -29,6 +29,7 @@ import { ConversationalBuilder } from './ConversationalBuilder';
 import { DraftVersionsDialog } from './DraftVersionsDialog';
 import { listDraftVersions } from '@/services/agentDraftVersionsService';
 import { cn } from '@/lib/utils';
+import { isPublishedStatus, PUBLISH_NOT_APPLIED_MESSAGE } from '@/lib/agentAtivacao';
 
 const STATUS_LABELS: Record<
   string,
@@ -57,6 +58,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
     isDirty,
     isSaving,
     lastSaved,
+    saveBlocked,
     saveAgent,
     resetAgent,
     nextTab,
@@ -69,6 +71,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
   const { data: versions = [] } = useAgentVersions(agent.id as string | undefined);
   const queryClient = useQueryClient();
   const savedSignal = useAgentBuilderStore((s) => s.savedSignal);
+  const statusPublicado = isPublishedStatus(agent.status as string | null);
 
   // Etapa 247 do docs/qa/04-PLANO.md (HK-CACHE-01): o store grava em `agents` e
   // `agent_versions` e nao avisa o cache do React Query -- salvar e voltar para a
@@ -147,6 +150,11 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
         </div>
 
         <div className="flex items-center gap-2.5 shrink-0">
+          {saveBlocked && (
+            <div className="hidden md:block text-meta text-destructive max-w-[280px] leading-tight" role="alert">
+              {PUBLISH_NOT_APPLIED_MESSAGE}
+            </div>
+          )}
           {/* Status dinâmico de salvamento */}
           <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-background/50 border border-border/30 mr-2 min-w-[120px] justify-center">
             {isSaving ? (
@@ -154,6 +162,20 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
                 <Loader2 className="h-3 w-3 animate-spin text-primary" />
                 <span className="text-meta font-bold text-primary uppercase tracking-tighter">
                   Sincronizando...
+                </span>
+              </div>
+            ) : saveBlocked ? (
+              <div className="flex items-center gap-2 animate-in fade-in zoom-in duration-300" role="alert">
+                <div className="h-1.5 w-1.5 rounded-full bg-destructive" />
+                <span className="text-meta font-bold text-destructive uppercase tracking-tighter">
+                  Publicação não aplicada
+                </span>
+              </div>
+            ) : statusPublicado && (!isDirty || lastSaved) ? (
+              <div className="flex items-center gap-2 animate-in fade-in zoom-in duration-300" role="status">
+                <div className="h-1.5 w-1.5 rounded-full bg-destructive" />
+                <span className="text-meta font-bold text-destructive uppercase tracking-tighter">
+                  Publicação pendente de aprovação
                 </span>
               </div>
             ) : lastSaved ? (
