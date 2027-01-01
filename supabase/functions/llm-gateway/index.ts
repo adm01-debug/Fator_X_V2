@@ -376,24 +376,50 @@ export function tetoEmUsd(): number {
   return Number.isFinite(n) && n > 0 ? n : 5;
 }
 
+/** Validade de uma reserva: a chamada tem timeout de 90s, então 120s cobre com folga. */
+const RESERVA_VALIDADE_S = 120;
+
 /**
- * Soma o custo ja gravado em `usage_records` e recusa a chamada quando o teto
- * foi alcancado. Falha de leitura NAO libera: sem medicao nao se gasto.
+ * Estimativa de tokens de entrada para uma mensagem. Heurística de 4 caracteres por token é a média
+ * que os próprios provedores usam para orçar; erra para os dois lados, mas nunca para zero.
+ */
+export function tokensDeEntradaEstimados(mensagens: Array<{ content?: unknown }>): number {
+  const texto = mensagens
+    .map((m) => (typeof m.content === 'string' ? m.content : ''))
+    .join(' ');
+  return Math.ceil(texto.length / 4) + 8 * mensagens.length;
+}
+
+/**
+ * Custo MÁXIMO possível da chamada: entrada estimada + `max_tokens` de saída, pelo preço do modelo.
+ * Modelo sem preço conhecido usa `FALLBACK_PRICE_PER_1M` (o único preço de chute do repositório) —
+ * a reserva é conservadora de propósito: reservar de menos fura o teto, reservar de mais só espera.
+ */
+export function custoMaximoEstimado(model: string, tokensEntrada: number, maxTokens: number): number {
+  const conhecido = aiCostUsd(model, tokensEntrada, maxTokens);
+  if (conhecido !== null) return conhecido;
+  return (
+    (tokensEntrada / 1_000_000) * FALLBACK_PRICE_PER_1M[0] +
+    (maxTokens / 1_000_000) * FALLBACK_PRICE_PER_1M[1]
+  );
+}
+
+/**
+ * Soma o gasto da IA e recusa a chamada quando o teto foi alcançado.
+ *
+ * A soma acontece no banco (`ia_gasto_total`): pedir o custo por PostgREST devolve no máximo 1000
+ * linhas, e acima disso a soma ficava menor que a real — o teto não segurava (recado 11560 do mural).
+ * Falha de leitura NÃO libera: sem medição não se gasta.
  */
 export async function tetoDeGasto(
   supabase: SupabaseClient,
   teto: number = tetoEmUsd(),
 ): Promise<{ allowed: boolean; reason?: string; gasto: number }> {
   try {
-    const { data, error } = await supabase
-      .from('usage_records')
-      .select('cost_usd')
-      .not('cost_usd', 'is', null);
+    const { data, error } = await supabase.rpc('ia_gasto_total');
     if (error) throw error;
-    const gasto = (data ?? []).reduce(
-      (soma: number, r: { cost_usd: number | string | null }) => soma + (Number(r.cost_usd) || 0),
-      0,
-    );
+    const gasto = Number(data);
+    if (!Number.isFinite(gasto)) throw new Error('ia_gasto_total devolveu valor não numérico');
     if (gasto >= teto) {
       return { allowed: false, reason: `teto_gasto_excedido (US$ ${gasto.toFixed(4)} / US$ ${teto})`, gasto };
     }
@@ -407,25 +433,83 @@ export async function tetoDeGasto(
   }
 }
 
+/**
+ * Reserva o custo máximo da chamada antes de chamá-la. Sem isso, duas chamadas ao mesmo tempo liam o
+ * mesmo total abaixo do teto e as duas gastavam (recado 11560). O banco serializa as reservas
+ * (`ia_reservar_gasto`), então a soma gasto + reservas nunca ultrapassa o teto.
+ *
+ * Devolve `{ allowed: false }` quando não cabe — e o gateway recusa igual recusaria por teto.
+ */
+export async function reservarGasto(
+  supabase: SupabaseClient,
+  params: { model: string; tokensEntrada: number; maxTokens: number; workspaceId?: string; teto?: number },
+): Promise<{ allowed: boolean; reason?: string; reservaId: string | null; estimado: number }> {
+  const teto = params.teto ?? tetoEmUsd();
+  const estimado = custoMaximoEstimado(params.model, params.tokensEntrada, params.maxTokens);
+  if (!Number.isFinite(estimado) || estimado < 0) {
+    return { allowed: false, reason: 'teto_gasto_nao_medido: estimativa inválida', reservaId: null, estimado: NaN };
+  }
+  try {
+    const { data, error } = await supabase.rpc('ia_reservar_gasto', {
+      p_estimado_usd: estimado,
+      p_teto_usd: teto,
+      p_modelo: params.model,
+      p_workspace_id: params.workspaceId ?? null,
+      p_validade_s: RESERVA_VALIDADE_S,
+    });
+    if (error) throw error;
+    if (!data) {
+      return {
+        allowed: false,
+        reason: `teto_gasto_excedido (reserva de US$ ${estimado.toFixed(4)} não cabe em US$ ${teto})`,
+        reservaId: null,
+        estimado,
+      };
+    }
+    return { allowed: true, reservaId: String(data), estimado };
+  } catch (err) {
+    return {
+      allowed: false,
+      reason: `teto_gasto_nao_medido: ${err instanceof Error ? err.message : String(err)}`,
+      reservaId: null,
+      estimado,
+    };
+  }
+}
+
+/** Devolve o espaço da reserva. Nunca lança: falhar aqui só faz o teto esperar a validade vencer. */
+export function liberarGasto(supabase: SupabaseClient, reservaId: string | null): Promise<void> {
+  if (!reservaId) return Promise.resolve();
+  return Promise.resolve(supabase.rpc('ia_liberar_gasto', { p_reserva_id: reservaId }))
+    .then(() => undefined)
+    .catch((err: unknown) => {
+      console.warn('ia_liberar_gasto falhou:', err instanceof Error ? err.message : err);
+    });
+}
 // ═══ Budget Check (legacy `budgets` + new `workspace_budgets` enforcement) ═══
 async function checkBudget(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
   supabase: any,
   workspaceId: string | undefined,
   agentId: string | undefined,
-): Promise<{ allowed: boolean; reason?: string; warning?: boolean; pct?: number }> {
+): Promise<{ allowed: boolean; reason?: string; warning?: boolean; pct?: number; teto: number }> {
   // Etapa 033 do docs/qa/04-PLANO.md (COST-02): aqui era `return { allowed: true }`.
   // Sem workspace, nao se chamava `check_budget`, nao se varria `budgets` e nao se
   // aplicava o kill switch por agente — o orcamento inteiro do sistema era opcional
   // para quem chamasse. "Nao sei de quem e esta chamada" nao e "nao ha regra a
   // aplicar". O workspace ja e resolvido server-side a partir do usuario autenticado
   // (`workspace_members`, no handler); se depois disso ainda nao houver, nega.
-  if (!workspaceId) return { allowed: false, reason: 'workspace_required' };
+  if (!workspaceId)
+    return { allowed: false, reason: 'workspace_required', teto: tetoEmUsd() };
   // 0) Teto geral da operacao (onda 1 do PLANO-IA, tarefa #282 do Promo_Ecossistema):
   //    nenhuma chamada de modelo passa de `LLM_TETO_USD` no total, mesmo sem teto
   //    por workspace configurado. O teto e do sistema, nao de um escritorio.
+  //
+  //    A soma aqui e a medicao do que JA foi gravado. A garantia contra duas chamadas
+  //    simultaneas passarem juntas vem da reserva do custo maximo (`reservarGasto`), feita
+  //    logo depois, quando o modelo e os tokens ja sao conhecidos.
   const teto = await tetoDeGasto(supabase);
-  if (!teto.allowed) return { allowed: false, reason: teto.reason };
+  if (!teto.allowed) return { allowed: false, reason: teto.reason, teto: tetoEmUsd() };
   // 1) New workspace_budgets enforcement (Sprint 31)
   try {
     const { data: bs } = await supabase.rpc('check_budget', { p_workspace_id: workspaceId });
@@ -435,10 +519,16 @@ async function checkBudget(
           allowed: false,
           reason: bs.reason || 'budget_exceeded',
           pct: Number(bs.monthly_pct ?? bs.daily_pct ?? 100),
+          teto: tetoEmUsd(),
         };
       }
       if (bs.warning) {
-        return { allowed: true, warning: true, pct: Number(bs.monthly_pct ?? bs.daily_pct ?? 0) };
+        return {
+          allowed: true,
+          warning: true,
+          pct: Number(bs.monthly_pct ?? bs.daily_pct ?? 0),
+          teto: tetoEmUsd(),
+        };
       }
     }
   } catch {
@@ -459,6 +549,7 @@ async function checkBudget(
             return {
               allowed: false,
               reason: `Budget "${b.name}" critically exceeded (${(overBy * 100).toFixed(0)}%): $${Number(b.current_usd).toFixed(4)} / $${b.limit_usd}`,
+              teto: tetoEmUsd(),
             };
           }
           if (agentId) {
@@ -472,6 +563,7 @@ async function checkBudget(
               return {
                 allowed: false,
                 reason: `Budget "${b.name}" exceeded: $${Number(b.current_usd).toFixed(4)} / $${b.limit_usd}`,
+                teto: tetoEmUsd(),
               };
             }
           }
@@ -481,7 +573,7 @@ async function checkBudget(
   } catch {
     /* allow on error */
   }
-  return { allowed: true };
+  return { allowed: true, teto: tetoEmUsd() };
 }
 
 // ═══ Versao do agente (metrica por versao) ═══
@@ -862,6 +954,7 @@ import {
   AI_CHAT_DEFAULTS,
   HERMES_API_KEY_ENV,
   HERMES_CHAT_COMPLETIONS_URL,
+  FALLBACK_PRICE_PER_1M,
   aiCostUsd,
   aiModel,
 } from '../_shared/ai-provider.ts';
@@ -931,6 +1024,11 @@ async function callWithFallback(
 // ═══ Main Handler ═══
 serveComTelemetria('llm-gateway', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+
+  // Reserva do teto ativa nesta requisicao. Qualquer saida do handler (erro, 402, stream quebrado)
+  // passa pelo `finally` e devolve o espaco — reserva orfa so seguraria o teto por 120s, mas nao
+  // ha por que deixar.
+  let liberarReservaAtiva: (() => Promise<void>) | null = null;
 
   // ═══ OTel root trace (Sprint 26) — accepts client `traceparent` for cross-tier correlation
   const trace = startEdgeTrace(req, { rootName: 'llm-gateway.handle' });
@@ -1403,6 +1501,35 @@ serveComTelemetria('llm-gateway', async (req) => {
       .map((m) => (typeof m.content === 'string' ? m.content : ''))
       .join(' ');
 
+    // ═══ RESERVA DO TETO ═══
+    // O custo maximo desta chamada fica reservado enquanto ela corre. Sem isso, duas
+    // chamadas ao mesmo tempo liam o mesmo total abaixo do teto e as duas gastavam
+    // (recado 11560). A reserva e liberada assim que o custo real vai para
+    // `usage_records` — ou na falha, no `finally` do handler.
+    const maxSaida = max_tokens ?? 4000;
+    const reserva = await reservarGasto(supabase, {
+      model: chain[0].model,
+      tokensEntrada: tokensDeEntradaEstimados(safeMessages),
+      maxTokens: maxSaida,
+      workspaceId: workspaceId ?? undefined,
+      teto: budget.teto,
+    });
+    if (!reserva.allowed)
+      return new Response(JSON.stringify({ error: 'Budget exceeded', reason: reserva.reason }), {
+        status: 402,
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+      });
+    const reservaId = reserva.reservaId;
+    // Qualquer saida daqui para baixo libera a reserva; quem grava o custo libera antes.
+    let reservaLiberada = false;
+    const liberarReserva = () => {
+      if (reservaLiberada) return Promise.resolve();
+      reservaLiberada = true;
+      liberarReservaAtiva = null;
+      return liberarGasto(supabase, reservaId);
+    };
+    liberarReservaAtiva = liberarReserva;
+
     // ═══ STREAMING SSE BRANCH ═══
     if (stream) {
       const startTime = Date.now();
@@ -1629,6 +1756,7 @@ serveComTelemetria('llm-gateway', async (req) => {
                   caller,
                 }),
               );
+              await liberarReserva();
             } catch (err) {
               console.error(
                 `Stream fallback ${ci + 1} (${chain[ci].provider}) failed:`,
@@ -1640,8 +1768,8 @@ serveComTelemetria('llm-gateway', async (req) => {
                   { entrada: promptTokens, saida: completionTokens },
                   { entrada: textoEnviado, saida: fullContent },
                 );
-                const gravacao = calculateCost(supabase, opt.model, uso.entrada, uso.saida).then(
-                  (costUsd) =>
+                const gravacao = calculateCost(supabase, opt.model, uso.entrada, uso.saida)
+                  .then((costUsd) =>
                     recordUsage(supabase, {
                       workspaceId,
                       agentId: agent_id,
@@ -1655,7 +1783,8 @@ serveComTelemetria('llm-gateway', async (req) => {
                       latencyMs: Date.now() - startTime,
                       caller,
                     }),
-                );
+                  )
+                  .finally(() => liberarReserva());
                 segurarAteGravar(gravacao);
               }
               if (leitorSaiu) return;
@@ -1787,6 +1916,10 @@ serveComTelemetria('llm-gateway', async (req) => {
         caller,
       }),
     );
+    // O custo real ja foi para `usage_records`: a reserva deixa de ser necessaria. Liberar antes do
+    // `usage` chegar ao banco abriria uma janela em que nem reserva nem custo contam no teto; por
+    // isso o registro e aguardado aqui (`segurarAteGravar` acima so segura o processo vivo).
+    await liberarReserva();
 
     // ═══ OUTPUT GUARDRAILS (fire-and-forget) ═══
     const hfOutputToken = Deno.env.get('HF_API_TOKEN');
@@ -2051,6 +2184,7 @@ serveComTelemetria('llm-gateway', async (req) => {
       },
     });
   } finally {
+    if (liberarReservaAtiva) await liberarReservaAtiva();
     // Close root span + trace if still running (success path)
     try {
       trace.endSpan(rootSpan, 'ok');
