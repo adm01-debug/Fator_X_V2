@@ -1,6 +1,7 @@
 -- Desfazer de 20270101100000_arquivar_lockout_vencido.sql.
 -- Devolve a limpeza ao estado da main de 01/01/2027 (fd723f6ae + 20261230150000):
---   * cleanup_auth_attempts() volta a APAGAR o lockout vencido ha mais de 1 dia;
+--   * cleanup_auth_attempts() volta a APAGAR o lockout vencido ha mais de 1 dia, so o que
+--     nao esta arquivado (archived_at IS NULL): o historico ja arquivado nunca e apagado;
 --   * admin_list_account_lockouts volta a listar sem filtrar arquivamento;
 --   * restore_account_lockout e admin_list_account_lockouts_archived sao removidas.
 -- As colunas archived_at e archive_reason ficam: remover coluna e destrutivo e so perderia o
@@ -20,6 +21,7 @@ BEGIN
 
     DELETE FROM public.account_lockouts
     WHERE expires_at IS NOT NULL
+      AND archived_at IS NULL
       AND expires_at < (now() - interval '1 day');
 
     DELETE FROM public.ip_rate_limits
