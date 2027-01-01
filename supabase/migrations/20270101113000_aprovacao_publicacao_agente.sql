@@ -6,6 +6,9 @@
 --
 -- - Aprovacao: platform_admins (ja existe; o papel do Abner, sem nome/e-mail no codigo).
 -- - Registro da tentativa: audit_log_v2 via log_audit_entry (ja existe; com cadeia de hash).
+-- - Registro da aprovacao: agent_publish_approvals (agente, aprovador, data/hora, status).
+--   Nao existia tabela de aprovacao de agente; change_approvals pertence a change_requests
+--   (pedidos de mudanca), que nao tem relacao com agents.
 -- - Trava: gatilho BEFORE INSERT OR UPDATE em public.agents. Recusa com RETURN NULL:
 --   a linha nao e gravada e a tentativa permanece registrada (RAISE desfaria o registro).
 -- - Quem tenta em nome de outro usuario (service_role, job, migration) nao e afetado:
@@ -18,6 +21,37 @@
 --
 -- Volta: docs/db/voltas/20270101113000_aprovacao_publicacao_agente.sql
 BEGIN;
+
+-- Tabela de registro da aprovacao. O papel que aprova continua em platform_admins
+-- (is_platform_admin). Aqui fica o historico: quem aprovou (approved_by), quando
+-- (approved_at), o agente (agent_id), o workspace e o status aprovado.
+CREATE TABLE IF NOT EXISTS public.agent_publish_approvals (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  agent_id uuid NOT NULL REFERENCES public.agents(id) ON DELETE CASCADE,
+  workspace_id uuid NOT NULL,
+  approved_by uuid NOT NULL,
+  approved_at timestamptz NOT NULL DEFAULT now(),
+  status text NOT NULL,
+  revoked_by uuid,
+  revoked_at timestamptz
+);
+
+CREATE INDEX IF NOT EXISTS idx_agent_publish_approvals_agent_id ON public.agent_publish_approvals(agent_id);
+CREATE INDEX IF NOT EXISTS idx_agent_publish_approvals_approved_by ON public.agent_publish_approvals(approved_by);
+CREATE INDEX IF NOT EXISTS idx_agent_publish_approvals_agent_data ON public.agent_publish_approvals(agent_id, approved_at DESC);
+
+ALTER TABLE public.agent_publish_approvals ENABLE ROW LEVEL SECURITY;
+
+-- Usuario comum nao cria, altera nem apaga aprovacao: so le o que a policy deixa
+-- (platform admin le tudo). Escrita so pelo gatilho SECURITY DEFINER.
+REVOKE ALL ON public.agent_publish_approvals FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON public.agent_publish_approvals TO authenticated;
+GRANT ALL ON public.agent_publish_approvals TO service_role;
+
+DROP POLICY IF EXISTS "Admins can view agent publish approvals" ON public.agent_publish_approvals;
+CREATE POLICY "Admins can view agent publish approvals"
+  ON public.agent_publish_approvals FOR SELECT
+  USING (public.is_platform_admin(auth.uid()));
 
 CREATE OR REPLACE FUNCTION public.agent_status_publicado(p_status text)
 RETURNS boolean
@@ -98,6 +132,46 @@ CREATE TRIGGER trg_agents_exige_aprovacao_para_publicar
   BEFORE INSERT OR UPDATE OF status ON public.agents
   FOR EACH ROW EXECUTE FUNCTION public.agents_exige_aprovacao_para_publicar();
 
+-- Registro da aprovacao: gatilho AFTER (o agente ja existe, a FK agent_id fica valida).
+-- Uma linha por aprovacao: republicar acrescenta ao historico, nao sobrescreve quem
+-- aprovou antes nem quando. So platform admin, so status publicado e, em UPDATE,
+-- somente quando o status anterior nao era publicado.
+CREATE OR REPLACE FUNCTION public.agents_registra_aprovacao_publicacao()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = 'pg_catalog', 'public'
+AS $$
+DECLARE
+  v_actor uuid := auth.uid();
+BEGIN
+  IF v_actor IS NULL THEN
+    RETURN NULL;
+  END IF;
+  IF NOT public.is_platform_admin(v_actor) THEN
+    RETURN NULL;
+  END IF;
+  IF NOT public.agent_status_publicado(NEW.status) THEN
+    RETURN NULL;
+  END IF;
+  IF TG_OP = 'UPDATE' AND public.agent_status_publicado(OLD.status) THEN
+    RETURN NULL;
+  END IF;
+
+  INSERT INTO public.agent_publish_approvals(agent_id, workspace_id, approved_by, status)
+  VALUES (NEW.id, NEW.workspace_id, v_actor, NEW.status);
+
+  RETURN NULL;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.agents_registra_aprovacao_publicacao() FROM PUBLIC, anon, authenticated;
+
+DROP TRIGGER IF EXISTS trg_agents_registra_aprovacao_publicacao ON public.agents;
+CREATE TRIGGER trg_agents_registra_aprovacao_publicacao
+  AFTER INSERT OR UPDATE OF status ON public.agents
+  FOR EACH ROW EXECUTE FUNCTION public.agents_registra_aprovacao_publicacao();
+
 -- Publicar a partir da tela: devolve o motivo da recusa em vez de zero linhas (sem corpo,
 -- o chamador nao tem como distinguir "gravou" de "recusou"). A linha continua sendo
 -- decidida pelo gatilho; a funcao so confere antes para responder.
@@ -147,6 +221,9 @@ BEGIN
     );
     RETURN jsonb_build_object('ok', false, 'motivo', 'sem_aprovacao', 'id', v_agente.id);
   END IF;
+
+  INSERT INTO public.agent_publish_approvals(agent_id, workspace_id, approved_by, status)
+  VALUES (v_agente.id, v_agente.workspace_id, v_actor, p_status);
 
   UPDATE public.agents SET status = p_status WHERE id = p_agent_id AND status IS DISTINCT FROM p_status;
   IF NOT FOUND THEN

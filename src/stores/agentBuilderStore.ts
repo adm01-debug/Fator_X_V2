@@ -194,6 +194,8 @@ export const useAgentBuilderStore = create<AgentBuilderStore>()((set, get) => ({
     const row = agentToDbRow({ ...agent, workspace_id: workspaceId }, user.id);
     const publicandoPelaTela = isPublishedStatus(row.status);
     let statusRecusado: unknown;
+    // O erro de recusa da publicacao e so { message }, sem code/details/hint do PostgREST.
+    const erroPublicacao: { message: string } = { message: PUBLISH_APPROVAL_MESSAGE };
     let autoSummary = '';
     // Dono das linhas filhas: o workspace do AGENTE, que no update pode nao ser
     // o do chamador.
@@ -250,7 +252,7 @@ export const useAgentBuilderStore = create<AgentBuilderStore>()((set, get) => ({
         .from('agents')
         .update(row)
         .eq('id', agent.id as string);
-      let e = erroUpdate;
+      let e: { message: string } | null | undefined = erroUpdate;
 
       // E131: o gatilho do banco recusa a publicacao sem aprovacao com zero linhas
       // alteradas, e o PostgREST responde sem erro. Sem esta conferencia a tela diria
@@ -280,9 +282,9 @@ export const useAgentBuilderStore = create<AgentBuilderStore>()((set, get) => ({
           }
           if (somenteStatusRecusado) {
             statusRecusado = gravado?.status ?? agent.status;
-            e = { message: PUBLISH_APPROVAL_MESSAGE } as unknown as typeof erroUpdate;
+            e = { message: PUBLISH_APPROVAL_MESSAGE };
           } else {
-            e = { message: PUBLISH_ERROR_GENERIC } as unknown as typeof erroUpdate;
+            e = { message: PUBLISH_ERROR_GENERIC };
           }
         }
       }
@@ -314,7 +316,8 @@ export const useAgentBuilderStore = create<AgentBuilderStore>()((set, get) => ({
         .insert(row)
         .select('id, workspace_id')
         .single();
-      error = publicandoPelaTela && e ? ({ message: PUBLISH_APPROVAL_MESSAGE } as unknown as typeof e) : e;
+      if (publicandoPelaTela && e) error = erroPublicacao;
+      else error = e;
       autoSummary = 'Criação inicial do agente';
       if (!e && data) {
         set((s) => ({ agent: { ...s.agent, id: data.id, workspace_id: data.workspace_id } }));
