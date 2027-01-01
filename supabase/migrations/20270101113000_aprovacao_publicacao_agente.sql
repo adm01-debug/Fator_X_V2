@@ -222,6 +222,9 @@ BEGIN
     RETURN jsonb_build_object('ok', false, 'motivo', 'sem_aprovacao', 'id', v_agente.id);
   END IF;
 
+  INSERT INTO public.agent_publish_approvals(agent_id, workspace_id, approved_by, status)
+  VALUES (v_agente.id, v_agente.workspace_id, v_actor, p_status);
+
   UPDATE public.agents SET status = p_status WHERE id = p_agent_id AND status IS DISTINCT FROM p_status;
   IF NOT FOUND THEN
     SELECT * INTO v_agente FROM public.agents WHERE id = p_agent_id;
