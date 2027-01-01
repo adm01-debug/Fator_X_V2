@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "86c44fe5d0076c3d4288ba00611a0866dc1520c9",
+  "sha": "7d6cc729a8200c8d9f2761a2cd5acd8afecedf0a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-31 22:25 UTC",
-  "files_total": 2641,
-  "code_files": 2324,
-  "code_lines": 451477
+  "generated_at": "2027-01-01 03:14 UTC",
+  "files_total": 2644,
+  "code_files": 2327,
+  "code_lines": 451600
  },
  "version": "1.3.2",
- "facts_hash": "ec3250369301d17d",
+ "facts_hash": "5f48f86b0cdcc6e4",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -286,9 +286,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".ts": 948,
+   ".ts": 949,
    ".tsx": 803,
-   ".sql": 468,
+   ".sql": 470,
    ".mjs": 93,
    ".js": 5,
    ".py": 5,
@@ -54236,11 +54236,13 @@
    "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql",
    "supabase/migrations/20261227155950_administrador_da_plataforma.sql",
    "supabase/migrations/20261227155955_plano_de_consulta_com_a_permissao_de_quem_pede.sql",
+   "supabase/migrations/20261228500300_realtime_tabelas_assinadas.sql",
    "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
    "supabase/migrations/20261229181100_parametros_do_plano_de_ia.sql",
    "supabase/migrations/20261230010050_parametros_de_ia_sem_leitura_direta.sql",
    "supabase/migrations/20261230020000_parametros_de_ia_regras_soltas.sql",
    "supabase/migrations/20261230080000_creditos_consumo_debita_e_renovacao_nao_derruba_saldo.sql",
+   "supabase/rollbacks/20261228500300_realtime_tabelas_assinadas.volta.sql",
    "supabase/rollbacks/20261229181100_parametros_do_plano_de_ia.volta.sql",
    "supabase/rollbacks/20261230010050_parametros_de_ia_sem_leitura_direta.volta.sql",
    "supabase/rollbacks/20261230020000_parametros_de_ia_regras_soltas.volta.sql",
@@ -72156,8 +72158,8 @@
   },
   {
    "module": "src/test",
-   "files": 449,
-   "lines": 53591,
+   "files": 450,
+   "lines": 53640,
    "tables": [
     "chunks",
     "documents",
@@ -72602,8 +72604,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 457,
-   "lines": 54502,
+   "files": 458,
+   "lines": 54552,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -72694,14 +72696,15 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 3,
-   "lines": 39,
+   "files": 4,
+   "lines": 63,
    "tables": [],
    "exports": [],
    "docs": [],
    "deps": [],
    "imports_modules": [],
    "file_list": [
+    "supabase/rollbacks/20261228500300_realtime_tabelas_assinadas.volta.sql",
     "supabase/rollbacks/20261229181100_parametros_do_plano_de_ia.volta.sql",
     "supabase/rollbacks/20261230010050_parametros_de_ia_sem_leitura_direta.volta.sql",
     "supabase/rollbacks/20261230020000_parametros_de_ia_regras_soltas.volta.sql"
@@ -129495,6 +129498,14 @@
    {
     "file": "src/test/realtime-alerts-mounter.test.tsx",
     "name": "desmontar remove o canal"
+   },
+   {
+    "file": "src/test/realtime-tabelas-publicadas.test.ts",
+    "name": "publicacao supabase_realtime"
+   },
+   {
+    "file": "src/test/realtime-tabelas-publicadas.test.ts",
+    "name": "cobre toda tabela que a tela assina"
    },
    {
     "file": "src/test/registro-a2a-status.test.tsx",
@@ -215830,6 +215841,16 @@
     "desmontar remove o canal"
    ]
   },
+  "src/test/realtime-tabelas-publicadas.test.ts": {
+   "path": "src/test/realtime-tabelas-publicadas.test.ts",
+   "lines": 49,
+   "is_test": true,
+   "doc": "Toda tabela que a tela assina em tempo real precisa estar na publicacao `supabase_realtime`. Fora dela o canal conecta, nao da erro e nunca recebe evento: o aviso some em silencio.",
+   "tests": [
+    "publicacao supabase_realtime",
+    "cobre toda tabela que a tela assina"
+   ]
+  },
   "src/test/registro-a2a-status.test.tsx": {
    "path": "src/test/registro-a2a-status.test.tsx",
    "lines": 109,
@@ -232086,6 +232107,10 @@
    "path": "supabase/migrations/20261227155955_plano_de_consulta_com_a_permissao_de_quem_pede.sql",
    "lines": 57
   },
+  "supabase/migrations/20261228500300_realtime_tabelas_assinadas.sql": {
+   "path": "supabase/migrations/20261228500300_realtime_tabelas_assinadas.sql",
+   "lines": 50
+  },
   "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql": {
    "path": "supabase/migrations/20261229100000_carteira_de_ia_conforme_decisoes.sql",
    "lines": 1550,
@@ -232129,6 +232154,10 @@
     "v_fim date := (p_competencia + interval '1 month')::date;"
    ],
    "uses_service_role": true
+  },
+  "supabase/rollbacks/20261228500300_realtime_tabelas_assinadas.volta.sql": {
+   "path": "supabase/rollbacks/20261228500300_realtime_tabelas_assinadas.volta.sql",
+   "lines": 24
   },
   "supabase/rollbacks/20261229181100_parametros_do_plano_de_ia.volta.sql": {
    "path": "supabase/rollbacks/20261229181100_parametros_do_plano_de_ia.volta.sql",
@@ -232326,10 +232355,21 @@
   }
  },
  "git": {
-  "sha": "86c44fe5d0076c3d4288ba00611a0866dc1520c9",
+  "sha": "7d6cc729a8200c8d9f2761a2cd5acd8afecedf0a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "7d6cc72",
+    "date": "2027-01-01",
+    "author": "adm01-debug",
+    "subject": "fix(db): avisos em tempo real voltam a chegar na tela (#783)",
+    "files": [
+     "src/test/realtime-tabelas-publicadas.test.ts",
+     "supabase/migrations/20261228500300_realtime_tabelas_assinadas.sql",
+     "supabase/rollbacks/20261228500300_realtime_tabelas_assinadas.volta.sql"
+    ]
+   },
    {
     "sha": "86c44fe",
     "date": "2026-12-31",
@@ -232886,32 +232926,12 @@
      "supabase/functions/text-to-speech/index.ts",
      "supabase/functions/webhook-receiver/index.ts"
     ]
-   },
-   {
-    "sha": "415bb07",
-    "date": "2026-12-27",
-    "author": "adm01-debug",
-    "subject": "feat(agentes): base de conhecimento e regras por agente, OpenClaw e estatística de teste A/B (#672)",
-    "files": [
-     "src/components/agent-builder/AgentKnowledgePanel.tsx",
-     "src/integrations/supabase/types.ts",
-     "src/pages/PortalAgentePage.tsx",
-     "src/services/agentKnowledgeService.ts",
-     "src/test/agente-conhecimento.test.tsx",
-     "supabase/deployment-manifest.json",
-     "supabase/functions/agent-invoke/contrato.test.ts",
-     "supabase/functions/agent-invoke/contrato.ts",
-     "supabase/functions/agent-invoke/index.ts",
-     "supabase/migrations/20261226160500_base_de_conhecimento_do_agente.sql",
-     "supabase/migrations/20261226160600_webhook_events_sem_endpoint.sql",
-     "supabase/migrations/20261226160700_estatistica_de_experimento_para_membro.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    6
+    5
    ],
    [
     "package-lock.json",
@@ -232923,10 +232943,6 @@
    ],
    [
     "scripts/ci/policy-tenant-baseline.json",
-    3
-   ],
-   [
-    "src/integrations/supabase/types.ts",
     3
    ],
    [
@@ -232971,6 +232987,10 @@
    ],
    [
     "scripts/ci/ui-coverage-baseline.json",
+    2
+   ],
+   [
+    "src/integrations/supabase/types.ts",
     2
    ],
    [

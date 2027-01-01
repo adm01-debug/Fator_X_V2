@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `86c44fe5d0076c3d4288ba00611a0866dc1520c9` (2026-12-31T19:14:04-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `7d6cc729a8200c8d9f2761a2cd5acd8afecedf0a` (2027-01-01T00:13:13-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1753), SQL (468), Markdown (204), JavaScript (100), JSON (36), YAML (22), Shell (11), Python (5)
+- linguagens: TypeScript (1754), SQL (470), Markdown (204), JavaScript (100), JSON (36), YAML (22), Shell (11), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2632 |
-| arquivos_codigo | 1857 |
-| linhas_codigo | 395417 |
+| arquivos_total | 2635 |
+| arquivos_codigo | 1858 |
+| linhas_codigo | 395466 |
 | rotas | 153 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -46,9 +46,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 77 |
 | edge_functions | 90 |
 | tabelas | 311 |
-| migrations | 457 |
+| migrations | 458 |
 | cron_jobs | 48 |
-| testes | 531 |
+| testes | 532 |
 | workflows | 16 |
 | scripts | 70 |
 | docs_md | 204 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (538), src/pages (141), src/App.tsx (1)
 - hooks: src/hooks (45), src/components (9), src/services (9)
 - servicos_logica: src/services (186), src/lib (110), src/stores (12)
-- testes: co-localizado (*.test) (460), outro (46), e2e/ (13)
+- testes: co-localizado (*.test) (461), outro (46), e2e/ (13)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (28), scripts/inventario (4), scripts/maintenance (4)
@@ -450,8 +450,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 20948 nós · 51169 arestas · 1643 comunidades · grafo do commit `86c44fe5`
-- comunidades maiores: badge.tsx (323), react (322), App.tsx (302), vitest (275), mod.ts (251), Tabelas (249), ref_node_fs (219), lucide-react (176), cn (167), agentTypes.ts (159), ref_node_url (147), 7. Achados por tela (143)
+- 20954 nós · 51176 arestas · 1666 comunidades · grafo do commit `7d6cc729`
+- comunidades maiores: card.tsx (270), lucide-react (267), vitest (258), input.tsx (250), Tabelas (249), sonner (246), parseBody (234), externalClient.ts (185), agent-workflow-runner/index.ts (157), cn (145), 7. Achados por tela (143), App.tsx (138)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), useWorkspaceId() (src/hooks/use-data.ts), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCerebroStore (src/stores/cerebroStore.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -611,6 +611,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2027-01-01 `7d6cc72` fix(db): avisos em tempo real voltam a chegar na tela (#783)
 - 2026-12-31 `86c44fe` fix(ia): custo dos modelos segue o preço oficial, inclusive na calculadora (#778)
 - 2026-12-31 `3adc4d7` chore(deps)(deps): bump @supabase/supabase-js (#693)
 - 2026-12-31 `35a54c1` docs(auditoria): limpeza de branches de 31/12/2026, com a prova de cada uma (#765)
@@ -625,7 +626,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-30 `3b94cfe` chore: atualiza o grafo do Graphify [auto] (#704)
 - 2026-12-30 `659ea99` fix(ia): tira as regras de leitura dos parametros que sobraram em producao (#715)
 - 2026-12-30 `3eae91f` fix(ia): fecha a leitura direta dos parametros de IA com migration nova (#713)
-- 2026-12-29 `aef0306` feat(ia): parametros de comportamento da IA com padrao reversivel (E766) (#711)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

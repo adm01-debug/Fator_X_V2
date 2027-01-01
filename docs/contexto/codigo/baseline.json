@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "86c44fe5d0076c3d4288ba00611a0866dc1520c9",
+  "commit": "7d6cc729a8200c8d9f2761a2cd5acd8afecedf0a",
   "branch": "main",
-  "data_commit": "2026-12-31T19:14:04-03:00",
+  "data_commit": "2027-01-01T00:13:13-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "7d6cc72",
+    "data": "2027-01-01",
+    "assunto": "fix(db): avisos em tempo real voltam a chegar na tela (#783)"
+   },
    {
     "sha": "86c44fe",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "b1bafe0",
     "data": "2026-12-28",
     "assunto": "fix(telas): execução de código, servidores MCP e instalação de skill (#679)"
-   },
-   {
-    "sha": "bcdbf25",
-    "data": "2026-12-28",
-    "assunto": "fix(db): ajuste de funções internas de acesso [banco] (#690)"
    }
   ],
-  "arquivos_mudados_7d": 674,
+  "arquivos_mudados_7d": 677,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 231
+    "commits": 232
    },
    {
     "autor": "dependabot[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2632,
-  "arquivos_codigo": 1857,
-  "linhas_codigo": 395417,
+  "arquivos_total": 2635,
+  "arquivos_codigo": 1858,
+  "linhas_codigo": 395466,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -326,9 +326,9 @@
   "hooks": 77,
   "edge_functions": 90,
   "tabelas": 311,
-  "migrations": 457,
+  "migrations": 458,
   "cron_jobs": 48,
-  "testes": 531,
+  "testes": 532,
   "workflows": 16,
   "scripts": 70,
   "docs_md": 204
@@ -591,8 +591,8 @@
    "linhas": 1928
   },
   "src/test": {
-   "arquivos": 449,
-   "linhas": 53591
+   "arquivos": 450,
+   "linhas": 53640
   },
   "src/tests": {
    "arquivos": 2,

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `86c44fe5d0` · branch `main` · 2026-12-31 22:25 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7d6cc729a8` · branch `main` · 2027-01-01 03:14 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4115,7 +4115,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4637 testes em 480 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4639 testes em 481 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4419,7 +4419,7 @@ _nenhum item encontrado_
 | `src/test/workflow-canvas-salvar-etapas.test.ts` | 6 | saveCanvas — etapas do workflow · insert que falha preserva as etapas antigas · sucesso troca as etapas, gravadas com workspace e usuário · canvas vazio apaga as etapas antigas … |
 | `src/test/workflows-listagem-consolidada.test.ts` | 6 | listWorkflows · pagina a listagem e pede passos só dos workflows da página · listWorkflowSummaries · conta passos pelo banco, sem baixar uma linha por passo … |
 | `src/test/workspace-selecao.test.ts` | 6 | escolha do workspace ativo · ordena por nome, entao o padrao nao varia entre consultas · sem escolha salva, usa o primeiro da ordem estavel · respeita o workspace escolhido pelo usuario … |
-| … +180 linhas — lista completa em `context.json` | | |
+| … +181 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

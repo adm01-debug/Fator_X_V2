@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 531,
+ "total": 532,
  "por_tipo": {
   "contrato": 5,
   "e2e": 14,
   "pytest": 2,
-  "unit": 510
+  "unit": 511
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 460
+   "arquivos": 461
   },
   {
    "padrao": "outro",
@@ -3178,6 +3178,13 @@
     "src/components/shared/RealtimeAlertsMounter.tsx"
    ],
    "casos": 8
+  },
+  {
+   "arquivo": "src/test/realtime-tabelas-publicadas.test.ts",
+   "tipo": "unit",
+   "linhas": 49,
+   "testa": [],
+   "casos": 4
   },
   {
    "arquivo": "src/test/registro-a2a-status.test.tsx",
