@@ -234,7 +234,9 @@ CREATE POLICY user_2fa_own_delete ON public.user_2fa
   FOR DELETE TO authenticated
   USING (user_id = auth.uid());
 
-GRANT SELECT ON public.user_2fa TO anon, authenticated;
+-- Leitura so para quem entrou: visitante sem login (anon) continua sem acesso nenhum.
+REVOKE ALL ON public.user_2fa FROM anon;
+GRANT SELECT ON public.user_2fa TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.user_2fa TO authenticated;
 
 COMMIT;
