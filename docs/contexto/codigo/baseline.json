@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "7d6cc729a8200c8d9f2761a2cd5acd8afecedf0a",
+  "commit": "51eb26df0989849917c9d84f4b92588ac9c3f007",
   "branch": "main",
-  "data_commit": "2027-01-01T00:13:13-03:00",
+  "data_commit": "2027-01-01T06:38:35Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "51eb26d",
+    "data": "2027-01-01",
+    "assunto": "chore: atualiza o grafo do Graphify [auto] (#754)"
+   },
    {
     "sha": "7d6cc72",
     "data": "2027-01-01",
@@ -126,11 +131,6 @@
     "sha": "5d4d13e",
     "data": "2026-12-29",
     "assunto": "fix(workflow-engine): resgata motor de workflows que nao executava (#702)"
-   },
-   {
-    "sha": "b1bafe0",
-    "data": "2026-12-28",
-    "assunto": "fix(telas): execução de código, servidores MCP e instalação de skill (#679)"
    }
   ],
   "arquivos_mudados_7d": 677,
@@ -309,7 +309,7 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 8
+    "commits": 9
    }
   ]
  },

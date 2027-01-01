@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "chore: atualiza o grafo do Graphify [auto] (#754)",
    "fix(db): avisos em tempo real voltam a chegar na tela (#783)",
    "fix(ia): custo dos modelos segue o preço oficial, inclusive na calculadora (#778)",
    "chore(deps)(deps): bump @supabase/supabase-js (#693)",
-   "docs(auditoria): limpeza de branches de 31/12/2026, com a prova de cada uma (#765)",
-   "fix(contexto): seção de permissões do banco deixa de sair vazia por tempo esgotado (#764)"
+   "docs(auditoria): limpeza de branches de 31/12/2026, com a prova de cada uma (#765)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

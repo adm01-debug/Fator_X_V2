@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "7d6cc729a8200c8d9f2761a2cd5acd8afecedf0a",
+  "sha": "51eb26df0989849917c9d84f4b92588ac9c3f007",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2027-01-01 03:14 UTC",
+  "generated_at": "2027-01-01 07:13 UTC",
   "files_total": 2644,
   "code_files": 2327,
   "code_lines": 451600
@@ -232355,10 +232355,20 @@
   }
  },
  "git": {
-  "sha": "7d6cc729a8200c8d9f2761a2cd5acd8afecedf0a",
+  "sha": "51eb26df0989849917c9d84f4b92588ac9c3f007",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "51eb26d",
+    "date": "2027-01-01",
+    "author": "github-actions[bot]",
+    "subject": "chore: atualiza o grafo do Graphify [auto] (#754)",
+    "files": [
+     "graphify-out/GRAPH_REPORT.md",
+     "graphify-out/manifest.json"
+    ]
+   },
    {
     "sha": "7d6cc72",
     "date": "2027-01-01",
@@ -232772,170 +232782,24 @@
     "files": [
      "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
     ]
-   },
-   {
-    "sha": "17efebc",
-    "date": "2026-12-27",
-    "author": "adm01-debug",
-    "subject": "feat(garimpo): traz para a main o trabalho preso na #607, em 15 branches e na #676 (#673)",
-    "files": [
-     "docs/garimpo/INVENTARIO.md",
-     "docs/garimpo/PLANEJADO.csv",
-     "docs/migration/MATRIZ_EDGE_TABELA.md",
-     "scripts/ci/ui-coverage-baseline.json",
-     "scripts/shims/lucide.ts",
-     "src/App.tsx",
-     "src/components/agents/wizard/quickSteps/AgentLivePreviewCard.tsx",
-     "src/components/agents/wizard/quickSteps/StepQuickModel.tsx",
-     "src/components/automation/CredentialVaultPanel.tsx",
-     "src/components/crm/CompaniesTable.tsx",
-     "src/components/crm/ContactsTable.tsx",
-     "src/components/crm/DealsTable.tsx",
-     "src/components/datahub/BulkEditDialog.tsx",
-     "src/components/datahub/CreateRecordDialog.tsx",
-     "src/components/datahub/DataHubSyncTab.tsx",
-     "src/components/datahub/InlineEditCell.tsx",
-     "src/components/datahub/RecordDetail.tsx",
-     "src/components/deployments/WhatsAppSendDialog.tsx",
-     "src/components/postmortems/GerarPostmortemDialog.tsx",
-     "src/components/security/RateLimitingPanel.tsx",
-     "src/components/security/TwoFactorSetup.tsx",
-     "src/components/shared/NotificationsDrawer.tsx",
-     "src/components/slo/SloToolFailuresPanel.tsx",
-     "src/components/super-cerebro/AutoExtractionTab.tsx",
-     "src/components/super-cerebro/KnowledgeHealthTab.tsx",
-     "src/config/workflow-templates.ts",
-     "src/data/quickAgentTemplates.ts",
-     "src/hooks/use-workflow-persistence.ts",
-     "src/i18n/translations.ts",
-     "src/integrations/supabase/types.extended.ts",
-     "src/integrations/supabase/types.ts",
-     "src/lib/aiStudio/contratoEdge.ts",
-     "src/lib/llm-price-table.generated.ts",
-     "src/lib/routePrefetch.ts",
-     "src/lib/vault/formularioCredencial.ts",
-     "src/pages/AIStudioPage.tsx",
-     "src/pages/AgentDebuggerPage.tsx",
-     "src/pages/MobileSDKPage.tsx",
-     "src/pages/PostmortemsPage.tsx",
-     "src/pages/PromptABTestPage.tsx",
-     "src/pages/SLODashboard.tsx",
-     "src/pages/VoiceTelephonyPage.tsx",
-     "src/services/agentCardService.ts",
-     "src/services/agentRoutingService.ts",
-     "src/services/agentSandboxConfigService.ts",
-     "src/services/audioService.ts",
-     "src/services/cerebroService.ts",
-     "src/services/deploymentsService.ts",
-     "src/services/evaluationsService.ts",
-     "src/services/knowledgeService.ts",
-     "src/services/monitoringService.ts",
-     "src/services/securityService.ts",
-     "src/services/workflowsService.ts",
-     "src/stores/agentBuilderStore.ts",
-     "src/test/a2a-card-inquilino.test.ts",
-     "src/test/agent-builder-politica-ferramenta.test.ts",
-     "src/test/agent-card-service.test.ts",
-     "src/test/agent-debugger-session-filter.test.tsx",
-     "src/test/agent-routing.test.ts",
-     "src/test/ai-studio-contrato-edge.test.ts",
-     "src/test/ai-studio-tts-e-classificacao.test.tsx",
-     "src/test/avaliacao-gravacao-colunas.test.ts",
-     "src/test/busca-score-link.test.ts",
-     "src/test/cerebro-erros-colunas.test.ts",
-     "src/test/cost-calculator-edge.test.ts",
-     "src/test/credential-vault-formulario.test.ts",
-     "src/test/datahub-create-record-cnpj.test.tsx",
-     "src/test/datahub-sync-cerebro.test.ts",
-     "src/test/datahub-write-lock.test.ts",
-     "src/test/doc-parse-dono.test.ts",
-     "src/test/dr-orchestrator-simulacao.test.ts",
-     "src/test/edge-acoes-que-a-tela-chama.test.ts",
-     "src/test/edge-grava-coluna-que-existe.test.ts",
-     "src/test/guardrails-motor-chamada-interna.test.ts",
-     "src/test/incident-actions.test.ts",
-     "src/test/knowledge-health-reprocessar.test.tsx",
-     "src/test/lgpd-titular-de-outro-workspace.test.ts",
-     "src/test/llm-gateway-erro-provedor.test.ts",
-     "src/test/mfa-codigos-de-recuperacao.test.tsx",
-     "src/test/monitoring-custo-diario.test.ts",
-     "src/test/notebook-podcast-corpus.test.ts",
-     "src/test/notification-sender-escopo.test.ts",
-     "src/test/notifications-drawer-realtime.test.tsx",
-     "src/test/postmortems-gerar-e-filtrar.test.tsx",
-     "src/test/queue-worker-alvo.test.ts",
-     "src/test/rag-embed-backfill-cron.test.ts",
-     "src/test/rbac-route-permissions.test.tsx",
-     "src/test/registro-a2a-status.test.tsx",
-     "src/test/schema-contract.test.ts",
-     "src/test/security-service.test.ts",
-     "src/test/seguranca-erro-silencioso.test.tsx",
-     "src/test/slack-dlq-discard-permissao.test.ts",
-     "src/test/slo-falhas-por-ferramenta.test.tsx",
-     "src/test/telefonia-sem-dado-inventado.test.tsx",
-     "src/test/whatsapp-send-dialog-group.test.tsx",
-     "src/test/workflow-canvas-salvar-etapas.test.ts",
-     "supabase/deployment-manifest.json",
-     "supabase/functions/_shared/ai-provider.ts",
-     "supabase/functions/_shared/cambio.ts",
-     "supabase/functions/_shared/circuitBreaker.ts",
-     "supabase/functions/_shared/contracts.ts",
-     "supabase/functions/_shared/memory-tiers.ts",
-     "supabase/functions/_shared/otel-edge.ts",
-     "supabase/functions/_shared/queueTargets.ts",
-     "supabase/functions/a2a-server/index.ts",
-     "supabase/functions/agent-eval-runner/index.ts",
-     "supabase/functions/agent-invoke/index.ts",
-     "supabase/functions/agent-workflow-runner/index.ts",
-     "supabase/functions/cerebro-brain/index.ts",
-     "supabase/functions/cost-calculator/index.ts",
-     "supabase/functions/crm-event-dispatch/index.ts",
-     "supabase/functions/cron-executor/index.ts",
-     "supabase/functions/datahub-mcp-server/index.ts",
-     "supabase/functions/datahub-query/guardas.test.ts",
-     "supabase/functions/datahub-query/guardas.ts",
-     "supabase/functions/datahub-query/index.ts",
-     "supabase/functions/doc-parse/index.ts",
-     "supabase/functions/dr-orchestrator/index.ts",
-     "supabase/functions/eval-judge/index.ts",
-     "supabase/functions/guardrails-engine/index.ts",
-     "supabase/functions/hf-autotrain/index.ts",
-     "supabase/functions/incident-orchestrator/actions.ts",
-     "supabase/functions/incident-orchestrator/index.ts",
-     "supabase/functions/lgpd-manager/index.ts",
-     "supabase/functions/llm-gateway/index.ts",
-     "supabase/functions/llm-gateway/providers/anthropic.ts",
-     "supabase/functions/llm-gateway/providers/lovable.ts",
-     "supabase/functions/llm-gateway/providers/openai.ts",
-     "supabase/functions/llm-gateway/providers/openrouter.ts",
-     "supabase/functions/llm-gateway/utils.ts",
-     "supabase/functions/memory-manager/index.ts",
-     "supabase/functions/notebook-podcast-generate/corpus.ts",
-     "supabase/functions/notebook-podcast-generate/index.ts",
-     "supabase/functions/notification-sender/index.ts",
-     "supabase/functions/openclaw-webhook/index.ts",
-     "supabase/functions/product-mockup/index.ts",
-     "supabase/functions/queue-worker/index.ts",
-     "supabase/functions/rag-embed-backfill/index.ts",
-     "supabase/functions/semantic-search/index.ts",
-     "supabase/functions/skill-harvester/index.ts",
-     "supabase/functions/slack-dlq-discard/index.ts",
-     "supabase/functions/slack-dlq-discard/permissao.ts",
-     "supabase/functions/smolagent-runtime/index.ts",
-     "supabase/functions/test-runner/index.ts",
-     "supabase/functions/text-to-speech/index.ts",
-     "supabase/functions/webhook-receiver/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    5
+    4
    ],
    [
     "package-lock.json",
     4
+   ],
+   [
+    "graphify-out/GRAPH_REPORT.md",
+    3
+   ],
+   [
+    "graphify-out/manifest.json",
+    3
    ],
    [
     "supabase/functions/_shared/edge-contract_test.ts",
@@ -232944,22 +232808,6 @@
    [
     "scripts/ci/policy-tenant-baseline.json",
     3
-   ],
-   [
-    "src/lib/llm-price-table.generated.ts",
-    2
-   ],
-   [
-    "src/test/cost-calculator-edge.test.ts",
-    2
-   ],
-   [
-    "supabase/functions/_shared/ai-provider.ts",
-    2
-   ],
-   [
-    "supabase/functions/cost-calculator/index.ts",
-    2
    ],
    [
     "package.json",
@@ -232974,40 +232822,48 @@
     2
    ],
    [
-    "graphify-out/GRAPH_REPORT.md",
-    2
+    "src/test/realtime-tabelas-publicadas.test.ts",
+    1
    ],
    [
-    "graphify-out/manifest.json",
-    2
+    "supabase/migrations/20261228500300_realtime_tabelas_assinadas.sql",
+    1
    ],
    [
-    "docs/migration/MATRIZ_EDGE_TABELA.md",
-    2
+    "supabase/rollbacks/20261228500300_realtime_tabelas_assinadas.volta.sql",
+    1
    ],
    [
-    "scripts/ci/ui-coverage-baseline.json",
-    2
+    "src/components/agent-builder/modules/BrainModule.tsx",
+    1
    ],
    [
-    "src/integrations/supabase/types.ts",
-    2
+    "src/config/huggingface-models.ts",
+    1
    ],
    [
-    "supabase/functions/_shared/contracts.ts",
-    2
+    "src/lib/llm-price-table.generated.ts",
+    1
    ],
    [
-    "supabase/functions/llm-gateway/index.ts",
-    2
+    "src/services/modelRouterService.ts",
+    1
    ],
    [
-    "docs/garimpo/INVENTARIO.md",
-    2
+    "src/test/cost-calculator-edge.test.ts",
+    1
    ],
    [
-    "docs/garimpo/PLANEJADO.csv",
-    2
+    "src/test/pricing-tabela-unica.test.ts",
+    1
+   ],
+   [
+    "supabase/functions/_shared/ai-provider.ts",
+    1
+   ],
+   [
+    "supabase/functions/cost-calculator/index.ts",
+    1
    ]
   ]
  }
