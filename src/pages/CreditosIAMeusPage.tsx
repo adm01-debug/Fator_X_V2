@@ -28,19 +28,22 @@ import { Skeleton } from '@/components/ui/skeleton';
 import {
   creditosIAService,
   CARTEIRA_AUSENTE,
-  type CreditoLancamento,
+  regrasDaCarteira,
+  type LancamentoTipo,
 } from '@/services/creditosIAService';
 
+/** Chaves = tipos gravados em `ia_credito_lancamento.tipo` (CHECK da migration 20261229100000). */
 const TIPO_LABEL: Record<
-  CreditoLancamento['tipo'],
+  LancamentoTipo,
   { text: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }
 > = {
-  cota_mensal: { text: 'Cota mensal', variant: 'secondary' },
+  renovacao_mensal: { text: 'Renovação mensal', variant: 'secondary' },
+  venda: { text: 'Crédito de venda', variant: 'secondary' },
+  estorno_venda: { text: 'Estorno', variant: 'destructive' },
   consumo: { text: 'Consumo', variant: 'outline' },
-  pedido_extra: { text: 'Pedido extra', variant: 'secondary' },
-  ajuste_manual: { text: 'Ajuste manual', variant: 'secondary' },
-  venda_credito: { text: 'Crédito de venda', variant: 'secondary' },
-  estorno: { text: 'Estorno', variant: 'destructive' },
+  credito_extra: { text: 'Pedido extra', variant: 'secondary' },
+  ajuste: { text: 'Ajuste manual', variant: 'secondary' },
+  medicao: { text: 'Medição', variant: 'outline' },
 };
 
 function fmt(n: number | null | undefined): string {
@@ -81,9 +84,19 @@ export default function CreditosIAMeusPage() {
   const cota = Number(data?.cota_mensal ?? 0);
   const gasto = Number(data?.gasto_mes ?? 0);
   const usoPct = cota > 0 ? Math.min((gasto / cota) * 100, 100) : 0;
-  const porSistema = Object.entries(data?.por_sistema ?? {}).sort((a, b) => b[1] - a[1]);
+  const porSistema = Object.entries(data?.por_sistema ?? {}).sort((a, b) => Number(b[1]) - Number(a[1]));
   const extrato = data?.extrato ?? [];
-
+  const regraVigente = data?.regra ?? null;
+  const regraParaTela = regraVigente ?? {
+    carteira_ativa: data?.carteira_ativa === true,
+    cota_mensal_padrao_tokens: cota,
+    teto_acumulo_tokens: data?.teto_acumulo_tokens ?? null,
+    venda_x_reais: data?.venda_x_reais ?? 0,
+    venda_closer_tokens: data?.venda_closer_tokens ?? 0,
+    venda_sdr_tokens: data?.venda_sdr_tokens ?? 0,
+  };
+  const regras = regrasDaCarteira(regraParaTela);
+  const regraDesde = regraVigente?.criado_em ?? data?.regra_criado_em ?? null;
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -280,6 +293,28 @@ export default function CreditosIAMeusPage() {
               </CardContent>
             </Card>
           </div>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-title-sm">Como funcionam os créditos</CardTitle>
+              <CardDescription>
+                Regras da carteira pedidas pelo dono em 14 e 15/12: o saldo acumula, o estorno
+                perdoa, e toda alteração fica registrada com quem, quando e o valor antes e depois.
+                {regraDesde ? ` Regra vigente desde ${fmtData(regraDesde)}.` : ''}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ul className="space-y-3">
+                {regras.map((r) => (
+                  <li key={r.chave} className="rounded-lg border p-3">
+                    <Badge variant="outline">{r.rotulo}</Badge>
+                    <p className="mt-2 text-body-sm text-foreground">{r.texto}</p>
+                    <p className="mt-1 text-caption text-muted-foreground">{r.quando}</p>
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
 
           <Card>
             <CardHeader>
