@@ -25,8 +25,9 @@ CREATE INDEX IF NOT EXISTS mfa_sessao_verificada_user_idx
   ON internal.mfa_sessao_verificada (user_id);
 ALTER TABLE internal.mfa_sessao_verificada ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON internal.mfa_sessao_verificada FROM PUBLIC, anon, authenticated;
+-- O schema continua sem acesso para anon e authenticated: so as funcoes SECURITY
+-- DEFINER (dono postgres) gravam e leem a prova de sessao.
 REVOKE ALL ON SCHEMA internal FROM PUBLIC, anon, authenticated;
-GRANT USAGE ON SCHEMA internal TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE ON internal.mfa_sessao_verificada TO service_role;
 
 CREATE OR REPLACE FUNCTION internal.sessao_mfa_verificada(_user_id uuid)
@@ -58,7 +59,6 @@ BEGIN
 END;
 $fn$;
 REVOKE ALL ON FUNCTION internal.sessao_mfa_verificada(uuid) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION internal.sessao_mfa_verificada(uuid) TO service_role;
 
 -- 2. is_workspace_admin (as duas sobrecargas) ----------------------------------------
 CREATE OR REPLACE FUNCTION public.is_workspace_admin(_user_id uuid)
@@ -78,12 +78,10 @@ BEGIN
   ) THEN
     RETURN false;
   END IF;
-  -- Servidor (service_role): mantem a condicao vigente antes desta entrega.
+  -- Servidor (service_role): nao ha sessao de usuario para provar; a conferencia de
+  -- papel acima basta (e o suporte, que trata o 2FA perdido pelo servidor).
   IF current_setting('request.jwt.claim.role', true) = 'service_role' THEN
-    RETURN EXISTS (
-      SELECT 1 FROM public.user_2fa AS s
-      WHERE s.user_id = _user_id AND s.enabled AND s.last_verified_at IS NOT NULL
-    );
+    RETURN true;
   END IF;
   -- Sessao de usuario: a prova e desta sessao (internal.sessao_mfa_verificada).
   RETURN coalesce(internal.sessao_mfa_verificada(_user_id), false);
@@ -112,10 +110,8 @@ BEGIN
     RETURN false;
   END IF;
   IF current_setting('request.jwt.claim.role', true) = 'service_role' THEN
-    RETURN EXISTS (
-      SELECT 1 FROM public.user_2fa AS s
-      WHERE s.user_id = _user_id AND s.enabled AND s.last_verified_at IS NOT NULL
-    );
+    -- Servidor: nao ha sessao de usuario para provar; a conferencia de papel acima basta.
+    RETURN true;
   END IF;
   RETURN coalesce(internal.sessao_mfa_verificada(_user_id), false);
 END;
