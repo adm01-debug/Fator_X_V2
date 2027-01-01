@@ -1,3 +1,4 @@
+BEGIN;
 -- VOLTA de 20261228400000_record_dr_step_exige_dono_ou_admin.sql.
 -- Nao e migration: rodar a mao, com o dono, e so quando for voltar de verdade.
 -- Pode rodar duas vezes sem erro. Depois da volta a versao continua em
@@ -54,3 +55,8 @@ BEGIN
   RETURN v_id;
 END;
 $$;
+
+REVOKE EXECUTE ON FUNCTION public.record_dr_step(uuid, text, text, jsonb, text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.record_dr_step(uuid, text, text, jsonb, text) TO service_role;
+
+COMMIT;

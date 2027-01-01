@@ -69,14 +69,7 @@ BEGIN
 END;
 $function$;
 
-DROP FUNCTION IF EXISTS public.hybrid_memory_search(uuid, text, extensions.vector, integer, text[]);
-
-CREATE OR REPLACE FUNCTION public.hybrid_memory_search(
-  p_agent_id uuid,
-  p_query text,
-  p_limit integer DEFAULT 5,
-  p_tiers text[] DEFAULT ARRAY['core'::text, 'active'::text, 'warm'::text]
-)
+CREATE OR REPLACE FUNCTION public.hybrid_memory_search(p_agent_id uuid, p_query text, p_limit integer DEFAULT 5, p_tiers text[] DEFAULT ARRAY['core'::text, 'active'::text, 'warm'::text])
  RETURNS TABLE(id uuid, content text, memory_type text, memory_tier text, relevance numeric, text_rank real, hybrid_score numeric)
  LANGUAGE sql
  STABLE SECURITY DEFINER
@@ -90,7 +83,10 @@ AS $function$
     SELECT websearch_to_tsquery('simple', COALESCE(p_query, '')) AS tsq
   )
   SELECT
-    m.id, m.content, m.memory_type, m.memory_tier,
+    m.id,
+    m.content,
+    m.memory_type,
+    m.memory_tier,
     public.memory_relevance(m.id) AS relevance,
     ts_rank(to_tsvector('simple', m.content), q.tsq) AS text_rank,
     (ts_rank(to_tsvector('simple', m.content), q.tsq)::numeric * 0.6

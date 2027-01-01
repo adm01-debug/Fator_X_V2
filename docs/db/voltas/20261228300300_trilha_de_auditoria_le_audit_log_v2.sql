@@ -18,6 +18,7 @@ CREATE VIEW public.audit_log_safe WITH (security_invoker = true) AS
     FROM public.audit_events ae
    WHERE ae.workspace_id IS NULL
       OR ae.workspace_id IN (SELECT wm.workspace_id FROM public.workspace_members wm WHERE wm.user_id = auth.uid());
-REVOKE ALL ON public.audit_log_safe FROM anon;
-GRANT SELECT ON public.audit_log_safe TO authenticated, service_role;
+REVOKE ALL ON public.audit_log_safe FROM PUBLIC, anon, authenticated, service_role;
+GRANT SELECT, REFERENCES, TRIGGER, MAINTAIN ON public.audit_log_safe TO anon;
+GRANT ALL ON public.audit_log_safe TO authenticated, service_role;
 COMMIT;

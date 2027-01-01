@@ -5,4 +5,5 @@
 -- internal.verifica_falhas_de_cron: criada por esta migration. Desfazer = DROP.
 DROP FUNCTION IF EXISTS internal.verifica_falhas_de_cron;
 SELECT cron.unschedule('cron-watchdog') FROM cron.job WHERE jobname = 'cron-watchdog';
-
+SELECT cron.unschedule('watchdog-de-cron') WHERE EXISTS (
+  SELECT 1 FROM cron.job WHERE jobname = 'watchdog-de-cron');

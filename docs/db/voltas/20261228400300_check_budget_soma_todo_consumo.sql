@@ -3,7 +3,14 @@
 -- Pode rodar duas vezes sem erro. Depois da volta a versao continua em
 -- supabase_migrations.schema_migrations: para aplicar de novo, crie migration nova.
 -- public.agent_traces_sem_agente: criada por esta migration. Desfazer = DROP.
-DROP FUNCTION IF EXISTS public.agent_traces_sem_agente CASCADE;
+DO $volta$
+BEGIN
+  IF to_regprocedure('public.agent_traces_sem_agente()') IS NOT NULL THEN
+    EXECUTE 'REVOKE ALL ON FUNCTION public.agent_traces_sem_agente() FROM PUBLIC, anon, authenticated, service_role';
+    EXECUTE 'DROP FUNCTION public.agent_traces_sem_agente() CASCADE';
+  END IF;
+END
+$volta$;
 -- policy "usage_records_medicao_so_servidor" ON public.usage_records: criada por esta migration. Desfazer = DROP.
 DROP POLICY IF EXISTS "usage_records_medicao_so_servidor" ON public.usage_records;
 -- policy "usage_records_sem_alteracao" ON public.usage_records: criada por esta migration. Desfazer = DROP.
@@ -15,7 +22,8 @@ DROP TRIGGER IF EXISTS trg_agent_traces_sem_agente ON public.agent_traces;
 -- indice criado por esta migration:
 DROP INDEX IF EXISTS public.idx_agent_traces_ws_sem_agente;
 -- trava da migration:
--- constraint usage_records_cost_nao_negativo: ver linha da migration (tabela citada no arquivo).
+-- constraint usage_records_cost_nao_negativo: criada pela migration.
+ALTER TABLE public.usage_records DROP CONSTRAINT IF EXISTS usage_records_cost_nao_negativo;
 
 -- public.check_budget: definicao anterior, de 20261129006000_check_budget_guarda_escopo.sql
 CREATE OR REPLACE FUNCTION public.check_budget(p_workspace_id UUID)

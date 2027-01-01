@@ -3,6 +3,8 @@
 -- Pode rodar duas vezes sem erro. Depois da volta a versao continua em
 -- supabase_migrations.schema_migrations: para aplicar de novo, crie migration nova.
 
+-- public.claim_due_cadence_enrollments(integer, integer, uuid): criada por esta migration. Desfazer = DROP.
+DROP FUNCTION IF EXISTS public.claim_due_cadence_enrollments(integer, integer, uuid);
 -- public.claim_due_cadence_enrollments: definicao anterior, de 20261126230000_recuperar_funcoes_e_triggers.sql
 CREATE OR REPLACE FUNCTION public.claim_due_cadence_enrollments(
   p_limit INTEGER DEFAULT 50,
@@ -45,3 +47,6 @@ BEGIN
             e.current_step, e.attempts;
 END;
 $$;
+
+REVOKE ALL ON FUNCTION public.claim_due_cadence_enrollments(integer, integer) FROM PUBLIC, anon, service_role;
+GRANT EXECUTE ON FUNCTION public.claim_due_cadence_enrollments(integer, integer) TO authenticated, service_role;

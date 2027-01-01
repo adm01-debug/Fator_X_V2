@@ -1916,7 +1916,7 @@ BEGIN
 END;
 $function$;
 REVOKE ALL ON FUNCTION public.set_role_permission(uuid,uuid,boolean) FROM PUBLIC, anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.set_role_permission(uuid,uuid,boolean) TO public, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.set_role_permission(uuid,uuid,boolean) TO authenticated, service_role;
 
 CREATE OR REPLACE FUNCTION public.enforce_budget()
  RETURNS jsonb
@@ -2072,7 +2072,8 @@ BEGIN
 END;
 $function$;
 REVOKE ALL ON FUNCTION public.get_tool_failure_summary(integer) FROM PUBLIC, anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.get_tool_failure_summary(integer) TO public, authenticated, service_role;
+REVOKE EXECUTE ON FUNCTION public.get_tool_failure_summary(integer) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.get_tool_failure_summary(integer) TO authenticated, service_role;
 
 CREATE OR REPLACE FUNCTION public.get_edge_slo_summary(p_window_hours integer DEFAULT 24)
  RETURNS jsonb
@@ -2135,7 +2136,8 @@ BEGIN
 END;
 $function$;
 REVOKE ALL ON FUNCTION public.get_edge_slo_summary(integer) FROM PUBLIC, anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.get_edge_slo_summary(integer) TO public, authenticated, service_role;
+REVOKE EXECUTE ON FUNCTION public.get_edge_slo_summary(integer) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.get_edge_slo_summary(integer) TO authenticated, service_role;
 
 CREATE OR REPLACE FUNCTION internal.detect_health_trend_and_alert()
  RETURNS jsonb

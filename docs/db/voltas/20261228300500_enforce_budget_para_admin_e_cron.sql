@@ -1,3 +1,4 @@
+BEGIN;
 -- VOLTA de 20261228300500_enforce_budget_para_admin_e_cron.sql.
 -- Nao e migration: rodar a mao, com o dono, e so quando for voltar de verdade.
 -- Pode rodar duas vezes sem erro. Depois da volta a versao continua em
@@ -67,3 +68,8 @@ BEGIN
   RETURN jsonb_build_object('blocked',v_blocked,'warned',v_warned,'agents_paused',v_paused,'checked_at',now());
 END;
 $$;
+
+REVOKE EXECUTE ON FUNCTION public.enforce_budget() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.enforce_budget() TO service_role;
+
+COMMIT;

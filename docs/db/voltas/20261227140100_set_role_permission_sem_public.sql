@@ -4,9 +4,7 @@
 -- devolve: EXECUTE para PUBLIC, authenticated e service_role; anon sem EXECUTE.
 BEGIN;
 
-GRANT EXECUTE ON FUNCTION public.set_role_permission(uuid, uuid, boolean) TO PUBLIC;
-GRANT EXECUTE ON FUNCTION public.set_role_permission(uuid, uuid, boolean) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.set_role_permission(uuid, uuid, boolean) TO service_role;
 REVOKE EXECUTE ON FUNCTION public.set_role_permission(uuid, uuid, boolean) FROM anon;
+GRANT EXECUTE ON FUNCTION public.set_role_permission(uuid, uuid, boolean) TO authenticated, service_role;
 
 COMMIT;
