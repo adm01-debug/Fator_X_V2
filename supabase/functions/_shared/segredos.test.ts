@@ -110,3 +110,16 @@ Deno.test("a mesma chamada repetida da o mesmo texto (regex com g nao guarda est
   assertEquals(r1.texto, r2.texto);
   assertEquals(r1.achados, r2.achados);
 });
+
+Deno.test("rotulo com duas palavras antes do separador e mascarado", () => {
+  const r = barrarSegredos("Senha do banco de dados: xyz123");
+  assert(r.barrou);
+  assert(!r.texto.includes("xyz123"), r.texto);
+  assert(r.texto.includes("Senha=[SEGREDO BARRADO]"), r.texto);
+});
+
+Deno.test("a marca aplicada nao e reescrita por outro padrao", () => {
+  const r = barrarSegredos("api_key=abc123def456ghi");
+  assertEquals(r.texto, "api_key=[SEGREDO BARRADO]");
+  assertEquals(r.achados[0].vezes, 1);
+});
