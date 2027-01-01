@@ -6,6 +6,7 @@
 -- A retencao (lgpd_apply_retention_policies) NAO e agendada: apaga dado e os
 -- expurgos estao pausados por decisao do dono (20261225120000).
 
+-- Volta: docs/db/voltas/20261228400700_lgpd_prazos_e_revisoes_agendados.sql
 CREATE OR REPLACE FUNCTION public.lgpd_check_sar_deadlines()
  RETURNS void
  LANGUAGE plpgsql

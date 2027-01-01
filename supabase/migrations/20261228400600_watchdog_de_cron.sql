@@ -5,6 +5,7 @@
 -- security_alerts manda ao Slack); quando volta a passar, o alerta fecha.
 -- Limite: job que so dispara pg_net conta como sucesso mesmo se o HTTP falhar.
 
+-- Volta: docs/db/voltas/20261228400600_watchdog_de_cron.sql
 CREATE OR REPLACE FUNCTION internal.verifica_falhas_de_cron()
  RETURNS integer
  LANGUAGE plpgsql

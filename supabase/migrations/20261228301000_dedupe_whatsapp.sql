@@ -5,6 +5,7 @@
 -- (2.363 eventos sem message_id; 0 mensagens). Se houver repetida na hora de
 -- aplicar, o indice falha e nada e apagado.
 
+-- Volta: docs/db/voltas/20261228301000_dedupe_whatsapp.sql
 CREATE UNIQUE INDEX IF NOT EXISTS idx_wa_webhook_dedup
   ON public.whatsapp_webhook_events (provider, message_id)
   WHERE message_id IS NOT NULL;

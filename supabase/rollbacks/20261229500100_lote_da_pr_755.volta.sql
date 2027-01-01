@@ -622,9 +622,13 @@ DROP POLICY IF EXISTS "Admins inspect slack event dedupe" ON public.slack_event_
 
 DROP POLICY IF EXISTS "Platform admins can read pg_net smoke runs" ON public.pg_net_smoke_runs;
 
-DROP POLICY IF EXISTS "Members read workspace podcasts" ON storage.objects;
-
-DROP POLICY IF EXISTS "Author or admin delete workspace podcasts" ON storage.objects;
+DO $$
+BEGIN
+  IF to_regclass('storage.objects') IS NOT NULL THEN
+    EXECUTE 'DROP POLICY IF EXISTS "Members read workspace podcasts" ON storage.objects';
+    EXECUTE 'DROP POLICY IF EXISTS "Author or admin delete workspace podcasts" ON storage.objects';
+  END IF;
+END $$;
 
 DROP POLICY IF EXISTS "security_alerts_platform_admin_select" ON public.security_alerts;
 
@@ -2258,4 +2262,5 @@ create policy "Platform admins can read pg_net smoke runs" on public.pg_net_smok
    FROM public.user_roles ur
   WHERE ((ur.user_id = auth.uid()) AND (ur.role_key = 'platform_admin'::text)))));
 
+DROP TRIGGER IF EXISTS trg_audit_log_partition ON public.audit_log;
 CREATE TRIGGER trg_audit_log_partition BEFORE INSERT ON public.audit_log FOR EACH ROW EXECUTE FUNCTION public.trg_auto_partition();

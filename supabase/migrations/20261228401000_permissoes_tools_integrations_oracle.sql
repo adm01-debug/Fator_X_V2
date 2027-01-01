@@ -4,6 +4,7 @@
 -- agent_editor tools.*, oracle.write, integrations.read; operator e auditor so
 -- as duas de leitura.
 
+-- Volta: docs/db/voltas/20261228401000_permissoes_tools_integrations_oracle.sql
 INSERT INTO public.permissions (key, name, description, module, category, is_system)
 VALUES
   ('oracle.write', 'Salvar presets', 'Pode criar e editar presets', 'oracle', 'write', true),

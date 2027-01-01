@@ -4,6 +4,7 @@
 -- (como em 20260715192007, a RLS de agent_traces vale) e `IS DISTINCT FROM`
 -- para trace sem `event`. Escopo: o proprio usuario (auth.uid()).
 
+-- Volta: docs/db/voltas/20261228100600_slo_summary_real.sql
 CREATE OR REPLACE FUNCTION public.get_slo_summary(p_window_hours integer DEFAULT 24)
  RETURNS jsonb
  LANGUAGE plpgsql

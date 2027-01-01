@@ -4,6 +4,7 @@
 -- service_role) continua varrendo todos. O gasto passa a vir de `check_budget`
 -- (L06-102, 20261228400300), em vez de uma segunda soma so de agent_traces.
 
+-- Volta: docs/db/voltas/20261228300500_enforce_budget_para_admin_e_cron.sql
 CREATE OR REPLACE FUNCTION public.enforce_budget()
  RETURNS jsonb
  LANGUAGE plpgsql

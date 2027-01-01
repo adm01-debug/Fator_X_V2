@@ -3,6 +3,7 @@
 -- e `reset_workspace_budget`. NOT VALID: vale para gravacao nova, sem varrer a
 -- tabela.
 
+-- Volta: docs/db/voltas/20261228101300_status_de_agente_com_check.sql
 DO $$
 BEGIN
   IF NOT EXISTS (

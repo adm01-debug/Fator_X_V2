@@ -4,6 +4,7 @@
 -- Tambem era executavel por qualquer logado e devolvia inscricoes de todos os
 -- workspaces: so o servidor chama.
 
+-- Volta: docs/db/voltas/20261228101400_fila_de_cadencia_por_workspace.sql
 DROP FUNCTION IF EXISTS public.claim_due_cadence_enrollments(integer, integer);
 
 CREATE OR REPLACE FUNCTION public.claim_due_cadence_enrollments(

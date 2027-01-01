@@ -9,6 +9,7 @@
 -- Como desfazer: DROP POLICY deploy_exige_permissao_ins/_upd/_del nas tabelas
 -- abaixo e versao_producao_exige_permissao_ins/_upd/_del em agent_versions.
 
+-- Volta: docs/db/voltas/20261228200300_deploy_exige_agents_deploy.sql
 CREATE OR REPLACE FUNCTION public.user_has_permission(p_user_id uuid, p_workspace_id uuid, p_permission_key text)
  RETURNS boolean
  LANGUAGE plpgsql

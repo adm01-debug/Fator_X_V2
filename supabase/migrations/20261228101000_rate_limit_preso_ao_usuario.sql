@@ -3,6 +3,7 @@
 -- identificador passa a ser o proprio `user:<uid>` (o mesmo que as edges ja
 -- enviam); service_role nao tem `sub` e segue escolhendo o identificador.
 
+-- Volta: docs/db/voltas/20261228101000_rate_limit_preso_ao_usuario.sql
 CREATE OR REPLACE FUNCTION public.check_rate_limit_shared(p_identifier text, p_bucket text, p_window_ms integer, p_max integer)
 RETURNS jsonb
 LANGUAGE plpgsql

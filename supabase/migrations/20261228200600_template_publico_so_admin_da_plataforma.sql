@@ -3,6 +3,7 @@
 -- workspace qualquer para publicar. Passa a exigir admin da plataforma.
 -- Template privado segue como antes.
 
+-- Volta: docs/db/voltas/20261228200600_template_publico_so_admin_da_plataforma.sql
 ALTER POLICY templates_insert ON public.agent_templates
   WITH CHECK (
     created_by = (SELECT auth.uid())

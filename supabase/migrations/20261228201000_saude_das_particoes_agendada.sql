@@ -9,6 +9,7 @@
 --
 -- Como desfazer: SELECT cron.unschedule('check-partition-health-daily');
 
+-- Volta: docs/db/voltas/20261228201000_saude_das_particoes_agendada.sql
 CREATE OR REPLACE FUNCTION internal.check_partition_health()
  RETURNS TABLE(parent_table text, missing_partition text, severity text)
  LANGUAGE plpgsql

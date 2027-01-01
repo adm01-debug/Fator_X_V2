@@ -9,6 +9,7 @@
 -- um usuario gravava no proprio workspace uma mensagem apontando a instancia de
 -- outro e fazia o agente e o numero dele responderem.
 
+-- Volta: docs/db/voltas/20261228400800_openclaw_token_do_vault.sql
 CREATE OR REPLACE FUNCTION public.trg_openclaw_whatsapp_autoreply()
  RETURNS trigger
  LANGUAGE plpgsql

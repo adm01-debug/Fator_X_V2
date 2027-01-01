@@ -6,6 +6,7 @@
 --   * WAL: a amostra anterior ficava a 62 min e perdia para uma real mais nova.
 -- Troca so os trechos, preservando o resto das funcoes em vigor.
 
+-- Volta: docs/db/voltas/20261228300800_smokes_de_saude_estaveis.sql
 DO $$
 DECLARE
   r record;

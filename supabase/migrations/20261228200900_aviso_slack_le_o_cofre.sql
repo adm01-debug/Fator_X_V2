@@ -6,6 +6,7 @@
 -- L02-085 (parte do Slack): o request_id do http_post fica no log do Postgres,
 -- para casar com `net._http_response`.
 
+-- Volta: docs/db/voltas/20261228200900_aviso_slack_le_o_cofre.sql
 CREATE OR REPLACE FUNCTION public.notify_slack_on_agent_run()
  RETURNS trigger
  LANGUAGE plpgsql

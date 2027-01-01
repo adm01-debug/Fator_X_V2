@@ -20,6 +20,7 @@
 -- SECURITY DEFINER deixaria qualquer logado reescrever alerta global ou de outro
 -- workspace.
 
+-- Volta: docs/db/voltas/20261228400500_alertas_sem_repeticao.sql
 CREATE OR REPLACE FUNCTION internal.chave_de_alerta(p_severity text, p_message text, p_metadata jsonb)
  RETURNS text
  LANGUAGE sql

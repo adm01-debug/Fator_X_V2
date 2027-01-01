@@ -4,6 +4,7 @@
 -- O teste exigia `agent_traces_AAAA_MM`, mas `agent_traces` nao e particionada em
 -- producao (a familia usa o prefixo `agent_traces_v2`): alertaria todo mes sem
 -- haver falha. Passa a conferir so pai particionado, com o prefixo da familia.
+-- Volta: docs/db/voltas/20261228100900_rotinas_que_faltavam_agendar.sql
 CREATE OR REPLACE FUNCTION internal.test_partition_automation()
  RETURNS TABLE(test_name text, passed boolean, details text)
  LANGUAGE plpgsql

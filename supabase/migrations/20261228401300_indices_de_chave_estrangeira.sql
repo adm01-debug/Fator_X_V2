@@ -2,6 +2,7 @@
 -- Cria um indice por FK descoberta; as tabelas tem poucas linhas, entao o lock
 -- e curto. Rodar de novo nao cria nada.
 
+-- Volta: docs/db/voltas/20261228401300_indices_de_chave_estrangeira.sql
 DO $$
 DECLARE
   r record;

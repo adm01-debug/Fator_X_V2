@@ -6,6 +6,7 @@
 -- Conferir: SELECT * FROM public.verify_audit_log_chain();  (service_role)
 -- Desfazer: DROP TRIGGER trg_audit_log_v2_cadeia ON public.audit_log_v2;
 
+-- Volta: docs/db/voltas/20261228401400_audit_log_v2_cadeia_de_hash.sql
 ALTER TABLE public.audit_log_v2
   ADD COLUMN IF NOT EXISTS chain_seq bigint,
   ADD COLUMN IF NOT EXISTS prev_hash text,

@@ -12,6 +12,7 @@
 -- slack_event_dedupe e pg_net_smoke_runs sao de plataforma (sem workspace):
 -- is_platform_admin, que le `platform_admins` (20261228100200).
 
+-- Volta: docs/db/voltas/20261228400900_leitura_admin_sem_papel_inexistente.sql
 DROP POLICY IF EXISTS "Admins can view audit logs" ON public.audit_log_v2;
 CREATE POLICY "Admins can view audit logs" ON public.audit_log_v2
   FOR SELECT TO authenticated

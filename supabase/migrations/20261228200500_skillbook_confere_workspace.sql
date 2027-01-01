@@ -4,6 +4,7 @@
 -- agente nao tem workspace), mais o dono do workspace que nao esta na lista de
 -- membros (ha um em producao). service_role segue livre.
 
+-- Volta: docs/db/voltas/20261228200500_skillbook_confere_workspace.sql
 CREATE OR REPLACE FUNCTION public.pode_usar_skillbook(p_agent_id uuid)
  RETURNS boolean
  LANGUAGE sql
