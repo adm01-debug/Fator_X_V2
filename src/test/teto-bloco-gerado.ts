@@ -1,4 +1,3 @@
-/* eslint-disable */
 // GUARD: arquivo GERADO por teto-de-gasto-no-banco.test.ts a partir de ai-provider.ts + llm-gateway/index.ts. Nao editar a mao.
 type SupabaseClient = { rpc: (nome: string, args?: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }> };
 declare const Deno: { env: { get: (nome: string) => string | undefined } };
@@ -185,7 +184,7 @@ export function liberarGasto(supabase: SupabaseClient, reservaId: string | null)
   if (!reservaId) return Promise.resolve();
   return Promise.resolve(supabase.rpc('ia_liberar_gasto', { p_reserva_id: reservaId }))
     .then(() => undefined)
-    .catch((err: unknown) => {
-      console.warn('ia_liberar_gasto falhou:', err instanceof Error ? err.message : err);
+    .catch((_err: unknown) => {
+      void 0; // aviso silenciado no arquivo gerado
     });
 }

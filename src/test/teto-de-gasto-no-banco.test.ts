@@ -37,10 +37,10 @@ function geraBloco(): void {
   const fi = prov.indexOf('FALLBACK_PRICE_PER_1M');
   const fallback = prov.slice(prov.lastIndexOf('export const ', fi), prov.indexOf(';', fi) + 1);
   const custo = ateFim(prov, 'export function aiCostUsd');
-  const ts = '/* eslint-disable */\n// GUARD: arquivo GERADO por teto-de-gasto-no-banco.test.ts a partir de ai-provider.ts + llm-gateway/index.ts. Nao editar a mao.\n' +
+  const ts = '// GUARD: arquivo GERADO por teto-de-gasto-no-banco.test.ts a partir de ai-provider.ts + llm-gateway/index.ts. Nao editar a mao.\n' +
     'type SupabaseClient = { rpc: (nome: string, args?: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }> };\n' +
     'declare const Deno: { env: { get: (nome: string) => string | undefined } };\n' +
-    [precos, fallback, custo].join('\n') + '\n' + FONTE.slice(a, b);
+    [precos, fallback, custo].join('\n') + '\n' + FONTE.slice(a, b).replace(/\(err: unknown\)/g, '(_err: unknown)').replace(/console\.warn\([^;]*\);/g, 'void 0; // aviso silenciado no arquivo gerado');
   writeFileSync(GERADO, ts);
 }
 

@@ -21,8 +21,7 @@ function clienteFalso(respostas: Record<string, Resposta>) {
       return Promise.resolve(respostas[nome] ?? { data: null, error: { message: `rpc sem resposta: ${nome}` } });
     },
     // Qualquer acesso a tabela direta e o defeito que este teste trava: a soma nao pode voltar por aqui.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    from: (tabela: string): any => {
+    from: (tabela: string): unknown => {
       chamadas.push({ nome: `from:${tabela}` });
       throw new Error(`acesso direto a tabela ${tabela} — a soma deve vir de ia_gasto_total`);
     },
