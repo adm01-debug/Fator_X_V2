@@ -72847,9 +72847,13 @@
             {
               "file": "src/pages/PartitioningDocsPage.tsx",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261228201000_saude_das_particoes_agendada.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -73210,9 +73214,17 @@
             {
               "file": "supabase/migrations/20261127000000_recuperar_objetos_internos.sql",
               "hits": 5
+            },
+            {
+              "file": "supabase/migrations/20261228100900_rotinas_que_faltavam_agendar.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261228201000_saude_das_particoes_agendada.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 10,
+          "code_total_files": 12,
           "cron": [
             "163:ensure-monthly-partitions"
           ],
@@ -73742,9 +73754,13 @@
             {
               "file": "supabase/migrations/20261127000000_recuperar_objetos_internos.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261228300800_smokes_de_saude_estaveis.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [
             "161:smoke-test-conn-every-6h"
           ],
@@ -73824,9 +73840,13 @@
             {
               "file": "supabase/migrations/20261127000000_recuperar_objetos_internos.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261228300800_smokes_de_saude_estaveis.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [
             "160:smoke-test-wal-every-6h"
           ],
@@ -73857,8 +73877,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261228100900_rotinas_que_faltavam_agendar.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -74417,9 +74442,13 @@
             {
               "file": "supabase/migrations/20261215030000_auditoria_de_tabela_sensivel_na_trilha.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261228400900_leitura_admin_sem_papel_inexistente.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [
@@ -74611,9 +74640,13 @@
             {
               "file": "supabase/migrations/20261129006000_check_budget_guarda_escopo.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261228300500_enforce_budget_para_admin_e_cron.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 8,
+          "code_total_files": 9,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -75209,9 +75242,13 @@
             {
               "file": "supabase/migrations/20261129010000_custo_anomalias_escopo_chamador.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261228200800_custos_baselines_e_anomalias_agendados.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -75244,9 +75281,13 @@
             {
               "file": "supabase/migrations/20261129009000_rotinas_sistema_service_role.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261228500100_promover_experimento_exige_significancia.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -75610,9 +75651,13 @@
             {
               "file": "supabase/migrations/20261129010000_custo_anomalias_escopo_chamador.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261228200800_custos_baselines_e_anomalias_agendados.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -75645,9 +75690,13 @@
             {
               "file": "supabase/migrations/20260722131714_a629dcc0-0085-420c-b3e8-cd4aa9ba2a44.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261228100900_rotinas_que_faltavam_agendar.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -75828,9 +75877,13 @@
             {
               "file": "supabase/migrations/20261129007000_enforce_budget_service_role.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261228300500_enforce_budget_para_admin_e_cron.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -77585,7 +77638,7 @@
               "hits": 3
             }
           ],
-          "code_total_files": 67,
+          "code_total_files": 74,
           "cron": [],
           "db": [
             "public.check_budget",
@@ -79546,8 +79599,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261228300200_creditos_ia_so_admin_da_plataforma.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -80380,9 +80438,33 @@
             {
               "file": "supabase/migrations/20261202200000_guard_plataforma_catalogo_global.sql",
               "hits": 4
+            },
+            {
+              "file": "supabase/migrations/20261228101200_historico_de_coleta_so_da_plataforma.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261228200600_template_publico_so_admin_da_plataforma.sql",
+              "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261228300000_papeis_so_admin_da_plataforma.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261228300200_creditos_ia_so_admin_da_plataforma.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261228400900_leitura_admin_sem_papel_inexistente.sql",
+              "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261228500400_security_alerts_admin_plataforma.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 10,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -80576,7 +80658,7 @@
               "hits": 9
             }
           ],
-          "code_total_files": 105,
+          "code_total_files": 115,
           "cron": [],
           "db": [
             "internal.ensure_monthly_partitions",
@@ -80792,7 +80874,7 @@
               "hits": 9
             }
           ],
-          "code_total_files": 105,
+          "code_total_files": 115,
           "cron": [],
           "db": [
             "internal.ensure_monthly_partitions",
@@ -81013,9 +81095,13 @@
             {
               "file": "supabase/migrations/20261129009000_rotinas_sistema_service_role.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261228400700_lgpd_prazos_e_revisoes_agendados.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -81052,9 +81138,13 @@
             {
               "file": "supabase/migrations/20261129009000_rotinas_sistema_service_role.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261228400700_lgpd_prazos_e_revisoes_agendados.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -81527,9 +81617,13 @@
             {
               "file": "supabase/migrations/20260721223723_5262716d-cec0-444c-ad4d-7d7145225dcf.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261228301100_busca_hibrida.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.hybrid_memory_search",
@@ -82726,9 +82820,13 @@
             {
               "file": "supabase/migrations/20260722115838_d10e0c3c-df31-41b8-a262-bb067a5a43d7.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261228100900_rotinas_que_faltavam_agendar.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -84541,8 +84639,13 @@
       {
         "args": "p_user_id uuid, p_workspace_id uuid, p_permission_key text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261228200300_deploy_exige_agents_deploy.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],

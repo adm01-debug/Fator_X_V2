@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2027-01-01 14:12 UTC
+
+- **functions** alterado (22): `internal.check_partition_health()`, `internal.ensure_monthly_partitions(p_months_ahead integer)`, `internal.smoke_test_connections_saturation()`, `internal.smoke_test_wal_growth()`, `internal.test_partition_automation()`, `public.audit_trigger_fn()`, `public.check_budget(p_workspace_id uuid)`, `public.compute_cost_baselines()`, `public.compute_experiment_stats(p_experiment_id uuid)`, `public.detect_cost_anomalies()`, `public.detect_slow_queries_and_alert()`, `public.enforce_budget()`, `public.get_user_workspace_ids(_user_id uuid)`, `public.ia_creditos_painel()`, `public.is_platform_admin(_user_id uuid)`, `public.is_workspace_admin(_user_id uuid)`, `public.is_workspace_admin(_user_id uuid, _workspace_id uuid)`, `public.lgpd_check_sar_deadlines()`, `public.lgpd_send_review_reminders()`, `public.memory_relevance(p_id uuid)`, `public.refresh_secrets_status()`, `public.user_has_permission(p_user_id uuid, p_workspace_id uuid, p_permission_key text)`
+
 ## 2027-01-01 13:11 UTC
 
 - **functions** alterado (1): `public.cleanup_auth_attempts()`
