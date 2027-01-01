@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 532,
+ "total": 534,
  "por_tipo": {
   "contrato": 5,
   "e2e": 14,
   "pytest": 2,
-  "unit": 511
+  "unit": 513
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 461
+   "arquivos": 463
   },
   {
    "padrao": "outro",
@@ -2364,6 +2364,13 @@
    "linhas": 79,
    "testa": [],
    "casos": 5
+  },
+  {
+   "arquivo": "src/test/llm-gateway-corpo-enviado.test.ts",
+   "tipo": "unit",
+   "linhas": 134,
+   "testa": [],
+   "casos": 7
   },
   {
    "arquivo": "src/test/llm-gateway-erro-provedor.test.ts",
@@ -4723,6 +4730,15 @@
    "casos": 12
   },
   {
+   "arquivo": "supabase/functions/_shared/segredos.test.ts",
+   "tipo": "unit",
+   "linhas": 126,
+   "testa": [
+    "supabase/functions/_shared/security.ts"
+   ],
+   "casos": 15
+  },
+  {
    "arquivo": "supabase/functions/agent-invoke/contrato.test.ts",
    "tipo": "unit",
    "linhas": 116,
@@ -5152,6 +5168,7 @@
   "supabase/functions/_shared/retry.ts": 1,
   "supabase/functions/_shared/safe-expression.ts": 1,
   "supabase/functions/_shared/scheduleTarget.ts": 1,
+  "supabase/functions/_shared/security.ts": 1,
   "supabase/functions/_shared/skills.ts": 2,
   "supabase/functions/_shared/webhookHeaders.ts": 1,
   "supabase/functions/agent-invoke/contrato.ts": 1,

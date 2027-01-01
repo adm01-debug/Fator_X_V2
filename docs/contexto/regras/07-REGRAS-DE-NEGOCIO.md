@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `fd723f6ae0` · branch `main` · 2027-01-01 11:47 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2fd0f1b3c8` · branch `main` · 2027-01-01 13:08 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3339,7 +3339,7 @@ _nenhum item encontrado_
 | `UNSUPPORTED_VERSION_TITLE` | `'Unsupported API version'` | `supabase/functions/_shared/cors.ts` |
 | `UNSUPPORTED_VERSION_MESSAGE` | `'The requested contract version does not exist.'` | `supabase/functions/_shared/cors.ts` |
 | `INVALID_BODY_CODE` | `'INVALID_REQUEST_BODY'` | `supabase/functions/_shared/cors.ts` |
-| … +102 linhas — lista completa em `context.json` | | |
+| … +103 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -4115,7 +4115,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4639 testes em 481 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4660 testes em 483 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4225,6 +4225,7 @@ _nenhum item encontrado_
 | `src/test/skills-registry-install-single.test.ts` | 13 | installSkill · retorna true quando a linha é inserida · retorna false quando a skill já estava instalada · propaga erro real do banco … |
 | `src/test/threshold-calibration-instability.test.ts` | 13 | detectCalibrationInstability · lista vazia é estável · duas calibrações na janela ainda são estáveis · três calibrações na janela disparam alerta por volume … |
 | `src/test/threshold-calibration.test.ts` | 13 | parseThresholdCalibrations · converte uma linha completa · ignora ações de outros domínios · descarta linha sem id estável … |
+| `supabase/functions/_shared/segredos.test.ts` | 13 | mascara senha escrita em atribuicao e mantem o nome do cliente · mascara chave de API dos provedores conhecidos · mascara cabecalho de autorizacao e JWT · mascara a senha dentro do endereco de banco … |
 | `src/components/agents/wizard/__tests__/RestoreFeedbackBanner.keyboard.test.tsx` | 12 | RestoreFeedbackBanner — navegação por teclado · Banner completo (3 ações + dispensar) · Tab percorre na ordem: Copiar link → Corrigir agora → Ir ao campo → Dispensar · Shift+Tab volta na ordem inversa do banner … |
 | `src/components/agents/wizard/__tests__/promptVariantState.test.ts` | 12 | wizard / prompt variant state · 1) Apply variant + reload · restores the explicitly picked variant — not the auto-detected fallback · still restores the user pick when text happens to match a different variant … |
 | `src/lib/__tests__/postgrestAvailability.test.ts` | 12 | classificarErro · ausência de erro é ok · códigos de objeto inexistente · código de privilégio insuficiente … |
@@ -4303,6 +4304,7 @@ _nenhum item encontrado_
 | `src/test/hf-config.test.ts` | 8 | getHfConfig · sem linha no workspace devolve os defaults do backend · preenche o que faltou na linha com os defaults · propaga erro de leitura em vez de fingir configuração … |
 | `src/test/i18n.test.ts` | 8 | i18n translations · has pt-BR and en-US locales · default locale is pt-BR · both locales have same keys … |
 | `src/test/lgpd-governance.test.ts` | 8 | lgpdGovernanceService · calcula o prazo do Art. 18 §1 em 15 dias · abre a solicitação para o usuário autenticado, com prazo e sem dados do cliente forjados · recusa abrir solicitação sem sessão … |
+| `src/test/llm-gateway-corpo-enviado.test.ts` | 8 | corpo enviado ao provedor (E101) · o segredo e mascarado e o dado real do cliente segue intacto · o provedor recebe o texto barrado, nunca o segredo · texto sem segredo sai igual ao original, sem redigir PII (D21) … |
 | `src/test/llm-pricing-sem-tabela-local.test.ts` | 8 | etapa 125 — preco da IA tem fonte unica · nao exporta mais a tabela de precos local · catálogo nao carrega preco nenhum (preco vem de model_pricing) · modelo desconhecido devolve null em vez de inventar outro modelo … |
 | `src/test/metric-card.test.tsx` | 8 | MetricCard · renders title and value · renders string value · renders subtitle when provided … |
 | `src/test/notificacoes-preferencias.test.ts` | 8 | preferências da matriz de notificações · mantém o padrão para chave ausente ou de tipo errado · evento desligado na matriz não gera aviso; ligado gera · evento sem chave mapeada nunca é silenciado … |
@@ -4417,9 +4419,7 @@ _nenhum item encontrado_
 | `src/test/webhook-secret-csprng.test.ts` | 6 | geração de segredo e path de webhook · usa crypto.getRandomValues, não Math.random · descarta o byte que enviesaria a distribuição (rejeição de módulo) · mantém o formato que o resto do sistema espera … |
 | `src/test/widget-builder-escape-embed.test.ts` | 6 | escapeJsString do Widget Builder · escapa aspas duplas que fechariam a string · escapa a barra invertida antes da aspa (ordem importa) · impede que o texto encerre o bloco script … |
 | `src/test/workflow-canvas-salvar-etapas.test.ts` | 6 | saveCanvas — etapas do workflow · insert que falha preserva as etapas antigas · sucesso troca as etapas, gravadas com workspace e usuário · canvas vazio apaga as etapas antigas … |
-| `src/test/workflows-listagem-consolidada.test.ts` | 6 | listWorkflows · pagina a listagem e pede passos só dos workflows da página · listWorkflowSummaries · conta passos pelo banco, sem baixar uma linha por passo … |
-| `src/test/workspace-selecao.test.ts` | 6 | escolha do workspace ativo · ordena por nome, entao o padrao nao varia entre consultas · sem escolha salva, usa o primeiro da ordem estavel · respeita o workspace escolhido pelo usuario … |
-| … +181 linhas — lista completa em `context.json` | | |
+| … +183 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4923,4 +4923,4 @@ _nenhum item encontrado_
 | Inicialização da URL: roda APENAS na primeira chegada das versões (ou quando | `src/pages/AgentVersioningPage.tsx` |
 | Somente leitura: o criador vê seus próprios ciclos de payout, valores acumulados e status. | `src/pages/CreatorPayoutsPage.tsx` |
 | * Uma regra vale por workspace e e append-only: salvar cria uma linha nova com | `src/pages/CreditosIAAdminPage.tsx` |
-| … +427 linhas — lista completa em `context.json` | |
+| … +428 linhas — lista completa em `context.json` | |

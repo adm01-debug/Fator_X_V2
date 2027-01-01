@@ -56,6 +56,7 @@
   "supabase/functions/_shared/safe-expression.ts",
   "supabase/functions/_shared/scheduleTarget.ts",
   "supabase/functions/_shared/security.ts",
+  "supabase/functions/_shared/segredos.test.ts",
   "supabase/functions/_shared/skills.ts",
   "supabase/functions/_shared/slack.ts",
   "supabase/functions/_shared/validation.ts",
@@ -1607,8 +1608,8 @@
   {
    "nome": "llm-gateway",
    "entrada": "supabase/functions/llm-gateway/index.ts",
-   "arquivos": 11,
-   "linhas": 2729,
+   "arquivos": 13,
+   "linhas": 2888,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1670,7 +1671,8 @@
     "hf-config.ts",
     "mod.ts",
     "otel.ts",
-    "retry.ts"
+    "retry.ts",
+    "security.ts"
    ],
    "chamada_pelo_front": [
     "src/components/agent-builder/AgentPlayground.tsx",

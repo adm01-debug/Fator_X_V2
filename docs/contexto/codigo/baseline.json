@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "fd723f6ae0567eda57bfb80a3a60ded671d8c42e",
+  "commit": "2fd0f1b3c89c40167988ef8e6a3b752d954570ba",
   "branch": "main",
-  "data_commit": "2027-01-01T08:47:19-03:00",
+  "data_commit": "2027-01-01T10:07:34-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "2fd0f1b",
+    "data": "2027-01-01",
+    "assunto": "feat(seguranca): barra senha, chave e segredo antes de chamar a IA (E101) (#782)"
+   },
    {
     "sha": "fd723f6",
     "data": "2027-01-01",
@@ -126,22 +131,17 @@
     "sha": "8638c92",
     "data": "2026-12-29",
     "assunto": "fix(edge): resgata 5 correcoes de seguranca presas em 2 branches orfas (#701)"
-   },
-   {
-    "sha": "df68a4d",
-    "data": "2026-12-29",
-    "assunto": "fix(seguranca): painel de alertas ouve o schema public e limita a listagem (#703)"
    }
   ],
-  "arquivos_mudados_7d": 679,
+  "arquivos_mudados_7d": 686,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 53
+    "mudancas": 55
    },
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 52
+    "mudancas": 51
    },
    {
     "pasta": "src/components/super-cerebro",
@@ -158,6 +158,10 @@
    {
     "pasta": "src/components/shared",
     "mudancas": 28
+   },
+   {
+    "pasta": "supabase/functions/llm-gateway",
+    "mudancas": 24
    },
    {
     "pasta": "src/components/security",
@@ -180,10 +184,6 @@
     "mudancas": 19
    },
    {
-    "pasta": "supabase/functions/llm-gateway",
-    "mudancas": 19
-   },
-   {
     "pasta": "src/components/crm",
     "mudancas": 17
    },
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 69
+    "mudancas": 70
    },
    {
     "arquivo": "package-lock.json",
@@ -235,7 +235,7 @@
    },
    {
     "arquivo": "supabase/functions/llm-gateway/index.ts",
-    "mudancas": 12
+    "mudancas": 13
    },
    {
     "arquivo": "supabase/functions/datahub-query/index.ts",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 223
+    "commits": 222
    },
    {
     "autor": "dependabot[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2637,
-  "arquivos_codigo": 1858,
-  "linhas_codigo": 395466,
+  "arquivos_total": 2641,
+  "arquivos_codigo": 1862,
+  "linhas_codigo": 395992,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 311,
   "migrations": 459,
   "cron_jobs": 48,
-  "testes": 532,
+  "testes": 534,
   "workflows": 16,
   "scripts": 70,
   "docs_md": 204
@@ -591,8 +591,8 @@
    "linhas": 1928
   },
   "src/test": {
-   "arquivos": 450,
-   "linhas": 53640
+   "arquivos": 451,
+   "linhas": 53774
   },
   "src/tests": {
    "arquivos": 2,
@@ -603,8 +603,8 @@
    "linhas": 530
   },
   "supabase/functions": {
-   "arquivos": 163,
-   "linhas": 44765
+   "arquivos": 166,
+   "linhas": 45157
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -658,7 +658,7 @@
   },
   {
    "arquivo": "supabase/functions/llm-gateway/index.ts",
-   "linhas": 2019
+   "linhas": 2014
   },
   {
    "arquivo": "scripts/supabase_snapshot/snapshot.py",
@@ -1127,7 +1127,11 @@
   "ciclos_de_import": 2,
   "possiveis_segredos_no_codigo": [
    "scripts/ai-context/cenarios.mjs:102",
-   "scripts/ci/inventario-banco.unit.mjs:138"
+   "scripts/ci/inventario-banco.unit.mjs:138",
+   "supabase/functions/_shared/segredos.test.ts:26",
+   "supabase/functions/_shared/segredos.test.ts:27",
+   "supabase/functions/_shared/segredos.test.ts:58",
+   "supabase/functions/llm-gateway/segredo_test.ts:22"
   ]
  },
  "erros_do_gerador": []

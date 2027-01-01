@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "fd723f6ae0567eda57bfb80a3a60ded671d8c42e",
+  "sha": "2fd0f1b3c89c40167988ef8e6a3b752d954570ba",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2027-01-01 11:47 UTC",
-  "files_total": 2646,
-  "code_files": 2329,
-  "code_lines": 451719
+  "generated_at": "2027-01-01 13:08 UTC",
+  "files_total": 2650,
+  "code_files": 2333,
+  "code_lines": 452245
  },
  "version": "1.3.2",
- "facts_hash": "217b449ba78d2cd6",
+ "facts_hash": "f1f37a533d1d57fd",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -286,7 +286,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".ts": 949,
+   ".ts": 953,
    ".tsx": 803,
    ".sql": 472,
    ".mjs": 93,
@@ -72166,8 +72166,8 @@
   },
   {
    "module": "src/test",
-   "files": 450,
-   "lines": 53640,
+   "files": 451,
+   "lines": 53774,
    "tables": [
     "chunks",
     "documents",
@@ -72365,8 +72365,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 163,
-   "lines": 44765,
+   "files": 166,
+   "lines": 45157,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -72562,6 +72562,7 @@
     "supabase/functions/_shared/safe-expression.ts",
     "supabase/functions/_shared/scheduleTarget.ts",
     "supabase/functions/_shared/security.ts",
+    "supabase/functions/_shared/segredos.test.ts",
     "supabase/functions/_shared/skills.ts",
     "supabase/functions/_shared/slack.ts",
     "supabase/functions/_shared/validation.ts",
@@ -72606,8 +72607,7 @@
     "supabase/functions/eventos-despachante/index.ts",
     "supabase/functions/eventos-inbox/index.ts",
     "supabase/functions/geo-code/geo.test.ts",
-    "supabase/functions/geo-code/geo.ts",
-    "supabase/functions/geo-code/index.ts"
+    "supabase/functions/geo-code/geo.ts"
    ]
   },
   {
@@ -87875,6 +87875,10 @@
     "text": "- HMAC signature validation (raw body)"
    },
    {
+    "file": "supabase/functions/_shared/security.ts",
+    "text": "Não julgue \"seguro\" pelo resultado: se `barrou`, o atendimento deve ver o aviso."
+   },
+   {
     "file": "supabase/functions/_shared/skills.ts",
     "text": "- Limite defensivo de 25 skills → evita estouro de janela de contexto."
    },
@@ -102787,6 +102791,11 @@
     "value": "60"
    },
    {
+    "file": "supabase/functions/_shared/security.ts",
+    "name": "MARCA_SEGREDO",
+    "value": "'[SEGREDO BARRADO'"
+   },
+   {
     "file": "supabase/functions/_shared/skills.ts",
     "name": "MAX_PROMPT_SKILLS",
     "value": "25"
@@ -114155,12 +114164,6 @@
    {
     "file": "supabase/functions/llm-gateway/index.ts",
     "field": "role",
-    "value": "user",
-    "kind": "compara"
-   },
-   {
-    "file": "supabase/functions/llm-gateway/index.ts",
-    "field": "role",
     "value": "system",
     "kind": "compara"
    },
@@ -114193,6 +114196,60 @@
     "field": "role",
     "value": "system",
     "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/llm-gateway/segredo_test.ts",
+    "field": "role",
+    "value": "system",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/llm-gateway/segredo_test.ts",
+    "field": "role",
+    "value": "user",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/llm-gateway/segredo_test.ts",
+    "field": "role",
+    "value": "assistant",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/llm-gateway/segredo_test.ts",
+    "field": "role",
+    "value": "user",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/llm-gateway/segredo_test.ts",
+    "field": "role",
+    "value": "user",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/llm-gateway/segredo_test.ts",
+    "field": "role",
+    "value": "assistant",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/llm-gateway/segredo_test.ts",
+    "field": "role",
+    "value": "user",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/llm-gateway/segredo_test.ts",
+    "field": "role",
+    "value": "user",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/llm-gateway/segredo_test.ts",
+    "field": "role",
+    "value": "user",
+    "kind": "escreve"
    },
    {
     "file": "supabase/functions/llm-gateway/providers/anthropic.ts",
@@ -126469,6 +126526,38 @@
     "name": "o corpo lido é medido em bytes, não em .length"
    },
    {
+    "file": "src/test/llm-gateway-corpo-enviado.test.ts",
+    "name": "corpo enviado ao provedor (E101)"
+   },
+   {
+    "file": "src/test/llm-gateway-corpo-enviado.test.ts",
+    "name": "o segredo e mascarado e o dado real do cliente segue intacto"
+   },
+   {
+    "file": "src/test/llm-gateway-corpo-enviado.test.ts",
+    "name": "o provedor recebe o texto barrado, nunca o segredo"
+   },
+   {
+    "file": "src/test/llm-gateway-corpo-enviado.test.ts",
+    "name": "texto sem segredo sai igual ao original, sem redigir PII (D21)"
+   },
+   {
+    "file": "src/test/llm-gateway-corpo-enviado.test.ts",
+    "name": "sem valor depois do rotulo, o texto atravessa intacto"
+   },
+   {
+    "file": "src/test/llm-gateway-corpo-enviado.test.ts",
+    "name": "texto vazio e segredo nas duas pontas de um texto longo"
+   },
+   {
+    "file": "src/test/llm-gateway-corpo-enviado.test.ts",
+    "name": "a mesma chamada repetida da o mesmo texto e nao remascara a marca"
+   },
+   {
+    "file": "src/test/llm-gateway-corpo-enviado.test.ts",
+    "name": "chamadas concorrentes nao misturam resultado"
+   },
+   {
     "file": "src/test/llm-gateway-erro-provedor.test.ts",
     "name": "erro do provedor vira exceção"
    },
@@ -137035,6 +137124,58 @@
    {
     "file": "supabase/functions/_shared/retry.test.ts",
     "name": "fetchWithTimeout — aborta após timeoutMs"
+   },
+   {
+    "file": "supabase/functions/_shared/segredos.test.ts",
+    "name": "mascara senha escrita em atribuicao e mantem o nome do cliente"
+   },
+   {
+    "file": "supabase/functions/_shared/segredos.test.ts",
+    "name": "mascara chave de API dos provedores conhecidos"
+   },
+   {
+    "file": "supabase/functions/_shared/segredos.test.ts",
+    "name": "mascara cabecalho de autorizacao e JWT"
+   },
+   {
+    "file": "supabase/functions/_shared/segredos.test.ts",
+    "name": "mascara a senha dentro do endereco de banco"
+   },
+   {
+    "file": "supabase/functions/_shared/segredos.test.ts",
+    "name": "mascara chave privada inteira"
+   },
+   {
+    "file": "supabase/functions/_shared/segredos.test.ts",
+    "name": "mascara segredo em atribuicao do WhatsApp"
+   },
+   {
+    "file": "supabase/functions/_shared/segredos.test.ts",
+    "name": "mascara senha de banco escrita com do/da no rotulo"
+   },
+   {
+    "file": "supabase/functions/_shared/segredos.test.ts",
+    "name": "preserva o dado real do cliente (D21): nome, CPF, telefone e e-mail"
+   },
+   {
+    "file": "supabase/functions/_shared/segredos.test.ts",
+    "name": "texto longo sem segredo passa inteiro e sem custo de troca"
+   },
+   {
+    "file": "supabase/functions/_shared/segredos.test.ts",
+    "name": "vazio e nulo nao quebram"
+   },
+   {
+    "file": "supabase/functions/_shared/segredos.test.ts",
+    "name": "a mesma chamada repetida da o mesmo texto (regex com g nao guarda estado)"
+   },
+   {
+    "file": "supabase/functions/_shared/segredos.test.ts",
+    "name": "rotulo com duas palavras antes do separador e mascarado"
+   },
+   {
+    "file": "supabase/functions/_shared/segredos.test.ts",
+    "name": "a marca aplicada nao e reescrita por outro padrao"
    },
    {
     "file": "supabase/functions/agent-invoke/contrato.test.ts",
@@ -156062,6 +156203,7 @@
       "escreve:supabase/functions/image-analysis/index.ts",
       "escreve:supabase/functions/kb-analyze-gaps/index.ts",
       "escreve:supabase/functions/kb-translate-article/index.ts",
+      "escreve:supabase/functions/llm-gateway/segredo_test.ts",
       "escreve:supabase/functions/memory-tools/index.ts",
       "escreve:supabase/functions/notebook-podcast-generate/index.ts",
       "escreve:supabase/functions/oracle-council/index.ts",
@@ -156109,6 +156251,7 @@
       "escreve:supabase/functions/graph-execute/index.ts",
       "escreve:supabase/functions/kb-analyze-gaps/index.ts",
       "escreve:supabase/functions/kb-translate-article/index.ts",
+      "escreve:supabase/functions/llm-gateway/segredo_test.ts",
       "escreve:supabase/functions/memory-tools/index.ts",
       "escreve:supabase/functions/notebook-podcast-generate/index.ts",
       "escreve:supabase/functions/oracle-council/index.ts",
@@ -156135,6 +156278,7 @@
       "escreve:src/pages/ChatWithAgentPage.tsx",
       "escreve:src/pages/VoiceAgentsPage.tsx",
       "escreve:src/services/types/middlewarePipelineTypes.ts",
+      "escreve:supabase/functions/llm-gateway/segredo_test.ts",
       "escreve:supabase/functions/smolagent-runtime/index.ts",
       "escreve:supabase/functions/voice-synthesize/index.ts"
      ],
@@ -214133,6 +214277,28 @@
     "o corpo lido é medido em bytes, não em .length"
    ]
   },
+  "src/test/llm-gateway-corpo-enviado.test.ts": {
+   "path": "src/test/llm-gateway-corpo-enviado.test.ts",
+   "lines": 134,
+   "is_test": true,
+   "params": [
+    {
+     "name": "SEGREDO",
+     "value": "'Senha do banco: xxx'"
+    }
+   ],
+   "doc": "E101 ? o corpo que chega ao provedor de IA. Importa o c?digo real (`_shared/security` e o provedor) e troca s? a rede: o teste l? o `body` do `fetch`, ent?o um segredo que volte a escapar reprova aqui. Os casos de \"esqueci a senha\" e \"texto limpo igual byte a byte\" garantem que o dado de neg?cio (no …",
+   "tests": [
+    "corpo enviado ao provedor (E101)",
+    "o segredo e mascarado e o dado real do cliente segue intacto",
+    "o provedor recebe o texto barrado, nunca o segredo",
+    "texto sem segredo sai igual ao original, sem redigir PII (D21)",
+    "sem valor depois do rotulo, o texto atravessa intacto",
+    "texto vazio e segredo nas duas pontas de um texto longo",
+    "a mesma chamada repetida da o mesmo texto e nao remascara a marca",
+    "chamadas concorrentes nao misturam resultado"
+   ]
+  },
   "src/test/llm-gateway-erro-provedor.test.ts": {
    "path": "src/test/llm-gateway-erro-provedor.test.ts",
    "lines": 68,
@@ -220484,7 +220650,7 @@
   },
   "supabase/functions/_shared/mod.ts": {
    "path": "supabase/functions/_shared/mod.ts",
-   "lines": 136,
+   "lines": 137,
    "rule_comments": [
     "// Validation",
     "Contrato único de erro de validação (422) — ver cabeçalho em cors.ts.",
@@ -220806,7 +220972,7 @@
   },
   "supabase/functions/_shared/security.ts": {
    "path": "supabase/functions/_shared/security.ts",
-   "lines": 153,
+   "lines": 259,
    "exports": [
     "function constantTimeEqual",
     "function verifyHmacSignature",
@@ -220814,12 +220980,43 @@
     "const KNOWN_WEBHOOK_CIDRS",
     "function redactPII",
     "function redactPIIFromObject",
-    "function getClientIp"
+    "function getClientIp",
+    "type AchadoSegredo",
+    "type TextoSemSegredo",
+    "function barrarSegredos"
+   ],
+   "params": [
+    {
+     "name": "MARCA_SEGREDO",
+     "value": "'[SEGREDO BARRADO'"
+    }
    ],
    "rule_comments": [
-    "- HMAC signature validation (raw body)"
+    "- HMAC signature validation (raw body)",
+    "Não julgue \"seguro\" pelo resultado: se `barrou`, o atendimento deve ver o aviso."
    ],
    "doc": "Nexus Agents Studio — Security Utilities Provides: - Constant-time string comparison (timing attack prevention) - HMAC signature validation (raw body) - CIDR-based IP allowlisting - PII redaction for logging"
+  },
+  "supabase/functions/_shared/segredos.test.ts": {
+   "path": "supabase/functions/_shared/segredos.test.ts",
+   "lines": 126,
+   "is_test": true,
+   "doc": "E101: senha, chave e segredo saem do texto antes de chegar ao modelo, e o dado de identificacao do cliente (nome, CPF, telefone, e-mail) fica (D21). Rode com: deno test --allow-env supabase/functions/_shared/segredos.test.ts",
+   "tests": [
+    "mascara senha escrita em atribuicao e mantem o nome do cliente",
+    "mascara chave de API dos provedores conhecidos",
+    "mascara cabecalho de autorizacao e JWT",
+    "mascara a senha dentro do endereco de banco",
+    "mascara chave privada inteira",
+    "mascara segredo em atribuicao do WhatsApp",
+    "mascara senha de banco escrita com do/da no rotulo",
+    "preserva o dado real do cliente (D21): nome, CPF, telefone e e-mail",
+    "texto longo sem segredo passa inteiro e sem custo de troca",
+    "vazio e nulo nao quebram",
+    "a mesma chamada repetida da o mesmo texto (regex com g nao guarda estado)",
+    "rotulo com duas palavras antes do separador e mascarado",
+    "a marca aplicada nao e reescrita por outro padrao"
+   ]
   },
   "supabase/functions/_shared/skills.ts": {
    "path": "supabase/functions/_shared/skills.ts",
@@ -225203,7 +225400,7 @@
   },
   "supabase/functions/llm-gateway/index.ts": {
    "path": "supabase/functions/llm-gateway/index.ts",
-   "lines": 2019,
+   "lines": 2014,
    "exports": [
     "function recordTrace",
     "function recordUsage"
@@ -225382,11 +225579,6 @@
     },
     {
      "field": "role",
-     "value": "user",
-     "kind": "compara"
-    },
-    {
-     "field": "role",
      "value": "system",
      "kind": "compara"
     },
@@ -225453,10 +225645,72 @@
    ],
    "uses_service_role": true
   },
+  "supabase/functions/llm-gateway/mensagensSeguras.ts": {
+   "path": "supabase/functions/llm-gateway/mensagensSeguras.ts",
+   "lines": 50,
+   "exports": [
+    "function acharSegredos",
+    "function safeMessagesParaProvider",
+    "function montarCallParams"
+   ],
+   "doc": "E101: o que vai ao provedor nao leva senha, chave nem segredo; o dado do cliente fica (D21). Fica fora do index.ts porque o index sobe o servidor no import; assim o teste consegue exercitar exatamente estas funcoes, que sao as que callWithFallback usa em cada tentativa."
+  },
   "supabase/functions/llm-gateway/providers.ts": {
    "path": "supabase/functions/llm-gateway/providers.ts",
-   "lines": 12,
+   "lines": 13,
    "doc": "LLM Gateway Providers — Re-export barrel file Each provider is in its own module for maintainability."
+  },
+  "supabase/functions/llm-gateway/segredo_test.ts": {
+   "path": "supabase/functions/llm-gateway/segredo_test.ts",
+   "lines": 106,
+   "status_values": [
+    {
+     "field": "role",
+     "value": "system",
+     "kind": "escreve"
+    },
+    {
+     "field": "role",
+     "value": "user",
+     "kind": "escreve"
+    },
+    {
+     "field": "role",
+     "value": "assistant",
+     "kind": "escreve"
+    },
+    {
+     "field": "role",
+     "value": "user",
+     "kind": "escreve"
+    },
+    {
+     "field": "role",
+     "value": "user",
+     "kind": "escreve"
+    },
+    {
+     "field": "role",
+     "value": "assistant",
+     "kind": "escreve"
+    },
+    {
+     "field": "role",
+     "value": "user",
+     "kind": "escreve"
+    },
+    {
+     "field": "role",
+     "value": "user",
+     "kind": "escreve"
+    },
+    {
+     "field": "role",
+     "value": "user",
+     "kind": "escreve"
+    }
+   ],
+   "doc": "E101: o que chega ao provedor nao leva senha, chave nem segredo; o dado do cliente fica (D21). Exercita as mesmas funcoes que o llm-gateway usa no caminho real: safeMessagesParaProvider -> monta as mensagens que vao ao provedor montarCallParams -> e o que callWithFallback aplica em cada tentativa (i …"
   },
   "supabase/functions/llm-gateway/telemetria_test.ts": {
    "path": "supabase/functions/llm-gateway/telemetria_test.ts",
@@ -225465,10 +225719,11 @@
   },
   "supabase/functions/llm-gateway/types.ts": {
    "path": "supabase/functions/llm-gateway/types.ts",
-   "lines": 20,
+   "lines": 27,
    "exports": [
     "interface LLMCallParams",
-    "interface LLMResult"
+    "interface LLMResult",
+    "interface ProviderOption"
    ],
    "doc": "Shared types for the LLM Gateway"
   },
@@ -232403,10 +232658,28 @@
   }
  },
  "git": {
-  "sha": "fd723f6ae0567eda57bfb80a3a60ded671d8c42e",
+  "sha": "2fd0f1b3c89c40167988ef8e6a3b752d954570ba",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "2fd0f1b",
+    "date": "2027-01-01",
+    "author": "adm01-debug",
+    "subject": "feat(seguranca): barra senha, chave e segredo antes de chamar a IA (E101) (#782)",
+    "files": [
+     "src/test/llm-gateway-corpo-enviado.test.ts",
+     "supabase/deployment-manifest.json",
+     "supabase/functions/_shared/mod.ts",
+     "supabase/functions/_shared/security.ts",
+     "supabase/functions/_shared/segredos.test.ts",
+     "supabase/functions/llm-gateway/index.ts",
+     "supabase/functions/llm-gateway/mensagensSeguras.ts",
+     "supabase/functions/llm-gateway/providers.ts",
+     "supabase/functions/llm-gateway/segredo_test.ts",
+     "supabase/functions/llm-gateway/types.ts"
+    ]
+   },
    {
     "sha": "fd723f6",
     "date": "2027-01-01",
@@ -232821,34 +233094,16 @@
     "files": [
      "inventario/estado/edges.json"
     ]
-   },
-   {
-    "sha": "8568078",
-    "date": "2026-12-28",
-    "author": "github-actions[bot]",
-    "subject": "chore: atualiza o grafo do Graphify [auto] (#697)",
-    "files": [
-     "graphify-out/GRAPH_REPORT.md",
-     "graphify-out/manifest.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    4
+    5
    ],
    [
     "package-lock.json",
     4
-   ],
-   [
-    "graphify-out/GRAPH_REPORT.md",
-    3
-   ],
-   [
-    "graphify-out/manifest.json",
-    3
    ],
    [
     "supabase/functions/_shared/edge-contract_test.ts",
@@ -232857,6 +233112,18 @@
    [
     "scripts/ci/policy-tenant-baseline.json",
     3
+   ],
+   [
+    "supabase/functions/llm-gateway/index.ts",
+    2
+   ],
+   [
+    "graphify-out/GRAPH_REPORT.md",
+    2
+   ],
+   [
+    "graphify-out/manifest.json",
+    2
    ],
    [
     "package.json",
@@ -232871,47 +233138,43 @@
     2
    ],
    [
+    "src/test/llm-gateway-corpo-enviado.test.ts",
+    1
+   ],
+   [
+    "supabase/functions/_shared/mod.ts",
+    1
+   ],
+   [
+    "supabase/functions/_shared/security.ts",
+    1
+   ],
+   [
+    "supabase/functions/_shared/segredos.test.ts",
+    1
+   ],
+   [
+    "supabase/functions/llm-gateway/mensagensSeguras.ts",
+    1
+   ],
+   [
+    "supabase/functions/llm-gateway/providers.ts",
+    1
+   ],
+   [
+    "supabase/functions/llm-gateway/segredo_test.ts",
+    1
+   ],
+   [
+    "supabase/functions/llm-gateway/types.ts",
+    1
+   ],
+   [
     "supabase/migrations/20261230150000_pausa_expurgo_de_login.sql",
     1
    ],
    [
     "supabase/voltas/volta-20261230150000-pausa_expurgo_de_login.sql",
-    1
-   ],
-   [
-    "src/test/realtime-tabelas-publicadas.test.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261228500300_realtime_tabelas_assinadas.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261228500300_realtime_tabelas_assinadas.volta.sql",
-    1
-   ],
-   [
-    "src/components/agent-builder/modules/BrainModule.tsx",
-    1
-   ],
-   [
-    "src/config/huggingface-models.ts",
-    1
-   ],
-   [
-    "src/lib/llm-price-table.generated.ts",
-    1
-   ],
-   [
-    "src/services/modelRouterService.ts",
-    1
-   ],
-   [
-    "src/test/cost-calculator-edge.test.ts",
-    1
-   ],
-   [
-    "src/test/pricing-tabela-unica.test.ts",
     1
    ]
   ]

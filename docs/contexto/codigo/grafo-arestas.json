@@ -7772,7 +7772,12 @@
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/otel.ts",
    "supabase/functions/llm-gateway/carteira.ts",
+   "supabase/functions/llm-gateway/mensagensSeguras.ts",
    "supabase/functions/llm-gateway/providers.ts"
+  ],
+  "supabase/functions/llm-gateway/mensagensSeguras.ts": [
+   "supabase/functions/_shared/security.ts",
+   "supabase/functions/llm-gateway/types.ts"
   ],
   "supabase/functions/llm-gateway/providers.ts": [
    "supabase/functions/llm-gateway/providers/anthropic.ts",
@@ -7806,6 +7811,9 @@
    "supabase/functions/_shared/retry.ts",
    "supabase/functions/llm-gateway/types.ts",
    "supabase/functions/llm-gateway/utils.ts"
+  ],
+  "supabase/functions/llm-gateway/segredo_test.ts": [
+   "supabase/functions/llm-gateway/mensagensSeguras.ts"
   ],
   "supabase/functions/llm-gateway/utils.ts": [
    "supabase/functions/llm-gateway/types.ts"

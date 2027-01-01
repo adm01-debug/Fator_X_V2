@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1326,
- "arestas": 5948,
+ "nos": 1328,
+ "arestas": 5952,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -207,6 +207,7 @@
   "src/data/curatedSkills.ts",
   "src/integrations/supabase/types.extended.ts",
   "src/stores/index.ts",
+  "supabase/functions/llm-gateway/segredo_test.ts",
   "supabase/functions/llm-gateway/telemetria_test.ts",
   "supabase/functions/test-runner/contract_test.ts",
   "supabase/functions/test-runner/security_contract_test.ts",
