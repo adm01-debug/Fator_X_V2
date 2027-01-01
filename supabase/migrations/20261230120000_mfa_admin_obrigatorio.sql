@@ -150,6 +150,11 @@ BEGIN
   IF _backup_codes IS NULL OR cardinality(_backup_codes) = 0 THEN
     RAISE EXCEPTION 'codigos de recuperacao obrigatorios' USING ERRCODE = '22023';
   END IF;
+  -- Troca de fator exige a prova do fator atual: quem entrou so com a senha nao pode cadastrar outro.
+  IF EXISTS (SELECT 1 FROM public.user_2fa u WHERE u.user_id = auth.uid() AND u.enabled)
+     AND NOT coalesce(internal.sessao_mfa_verificada(auth.uid()), false) THEN
+    RAISE EXCEPTION 'confirme o segundo fator atual antes de trocar' USING ERRCODE = '42501';
+  END IF;
   IF public.totp_matches(_secret, _token) THEN
     INSERT INTO public.user_2fa (user_id, secret, enabled, backup_codes, last_verified_at)
     VALUES (auth.uid(), _secret, true, _backup_codes, _now)
@@ -273,6 +278,28 @@ GRANT EXECUTE ON FUNCTION public.verify_my_2fa(text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.verify_my_2fa_or_backup(text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.disable_my_2fa() TO authenticated;
 
+-- disable_my_2fa volta aqui com a mesma trava: desligar e cadastrar de novo seria o mesmo atalho.
+CREATE OR REPLACE FUNCTION public.disable_my_2fa()
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = 'public', 'pg_catalog'
+AS $function$
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'not authenticated' USING ERRCODE = '42501';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.user_2fa u WHERE u.user_id = auth.uid() AND u.enabled)
+     AND NOT coalesce(internal.sessao_mfa_verificada(auth.uid()), false) THEN
+    RAISE EXCEPTION 'confirme o segundo fator atual antes de trocar' USING ERRCODE = '42501';
+  END IF;
+  DELETE FROM public.user_2fa WHERE user_id = auth.uid();
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.disable_my_2fa() FROM PUBLIC, anon, service_role;
+GRANT EXECUTE ON FUNCTION public.disable_my_2fa() TO authenticated;
+
 -- 4. Escrita direta em user_2fa: fora para authenticated ---------------------------------
 DROP POLICY IF EXISTS "Users manage own 2FA" ON public.user_2fa;
 DROP POLICY IF EXISTS user_2fa_own_insert ON public.user_2fa;
@@ -280,7 +307,10 @@ DROP POLICY IF EXISTS user_2fa_own_update ON public.user_2fa;
 DROP POLICY IF EXISTS user_2fa_own_delete ON public.user_2fa;
 
 REVOKE INSERT, UPDATE, DELETE ON public.user_2fa FROM PUBLIC, anon, authenticated;
-GRANT SELECT ON public.user_2fa TO authenticated, service_role;
+-- Leitura so das colunas de estado: secret e backup_codes nunca saem pela API.
+REVOKE SELECT ON public.user_2fa FROM PUBLIC, anon, authenticated;
+GRANT SELECT (user_id, enabled, last_verified_at, created_at) ON public.user_2fa TO authenticated;
+GRANT SELECT ON public.user_2fa TO service_role;
 GRANT INSERT, UPDATE, DELETE ON public.user_2fa TO postgres;
 -- A leitura segue restrita a propria linha (user_2fa_own_select); o administrador le
 -- o status agregado por get_workspace_2fa_status, sem segredo nem codigos.

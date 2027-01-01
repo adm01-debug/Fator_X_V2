@@ -119,7 +119,7 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.disable_my_2fa() FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.disable_my_2fa() FROM PUBLIC, anon, service_role;
 GRANT EXECUTE ON FUNCTION public.disable_my_2fa() TO authenticated;
 
 CREATE OR REPLACE FUNCTION public.verify_my_2fa(_token text)
@@ -151,7 +151,7 @@ END;
 $$;
 
 REVOKE ALL ON FUNCTION public.verify_my_2fa(text) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.verify_my_2fa(text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.verify_my_2fa(text) TO service_role;
 
 CREATE OR REPLACE FUNCTION public.verify_my_2fa_or_backup(_code text)
 RETURNS TABLE (ok boolean, used_backup boolean, remaining_backup integer)
@@ -234,9 +234,7 @@ CREATE POLICY user_2fa_own_delete ON public.user_2fa
   FOR DELETE TO authenticated
   USING (user_id = auth.uid());
 
+GRANT SELECT ON public.user_2fa TO anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.user_2fa TO authenticated;
-REVOKE SELECT (secret, backup_codes) ON public.user_2fa FROM authenticated;
-REVOKE UPDATE (secret, backup_codes) ON public.user_2fa FROM authenticated;
-REVOKE INSERT (secret, backup_codes) ON public.user_2fa FROM authenticated;
 
 COMMIT;
