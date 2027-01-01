@@ -72,8 +72,8 @@ Deno.test("o que callWithFallback entrega ao provedor ja sai barrado, e o modelo
   const tudo = r.messages.map((m) => String(m.content)).join("\n");
   assertFalse(tudo.includes(jwt));
   assertFalse(tudo.includes("SENHA123"));
-  // Isto e assercao de teste, nao saneamento de url: `includes` evita a regra de regex de url.
-  assert(tudo.includes("db.exemplo.com"), tudo);
+  // O texto do banco que o cliente mandou continua la, so a senha saiu.
+  assert(tudo.includes("postgresql://app:"), tudo);
   assertEquals(r.model, "gpt-4o-mini");
   assert(r.temperature === 0 && r.max_tokens === 100);
 });
