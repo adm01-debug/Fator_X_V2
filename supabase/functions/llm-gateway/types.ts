@@ -17,3 +17,10 @@ export interface LLMResult {
   };
   finish_reason: string;
 }
+
+export interface ProviderOption {
+  apiKey: string;
+  provider: string;
+  model: string;
+  priority: number;
+}
