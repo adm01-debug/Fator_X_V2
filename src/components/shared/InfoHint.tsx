@@ -1,5 +1,5 @@
-import { Info, ChevronDown } from "lucide-react";
-import { useState } from "react";
+import { Info, ChevronDown } from 'lucide-react';
+import { useState } from 'react';
 
 interface InfoHintProps {
   title: string;
@@ -13,6 +13,7 @@ export function InfoHint({ title, children, defaultOpen = false }: InfoHintProps
   return (
     <div className="rounded-lg border border-primary/10 bg-primary/5 overflow-hidden">
       <button
+        type="button"
         onClick={() => setOpen(!open)}
         className="flex items-center gap-2.5 w-full px-3.5 py-2.5 text-left hover:bg-primary/5 transition-colors"
         aria-expanded={open}

@@ -4,7 +4,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
 import type {
   SkillExecution,
@@ -34,10 +40,14 @@ export function ExecutionBuilder({ execution, onChange }: ExecutionBuilderProps)
       <div className="space-y-2">
         <Label>Modo de execução</Label>
         <Select value={execution.kind} onValueChange={(v) => setKind(v as SkillExecutionKind)}>
-          <SelectTrigger className="w-full sm:w-[320px]"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="w-full sm:w-[320px]" aria-label="Modo de execução">
+            <SelectValue />
+          </SelectTrigger>
           <SelectContent>
             {(Object.keys(KIND_LABELS) as SkillExecutionKind[]).map((k) => (
-              <SelectItem key={k} value={k}>{KIND_LABELS[k].label}</SelectItem>
+              <SelectItem key={k} value={k}>
+                {KIND_LABELS[k].label}
+              </SelectItem>
             ))}
           </SelectContent>
         </Select>
@@ -52,10 +62,7 @@ export function ExecutionBuilder({ execution, onChange }: ExecutionBuilderProps)
           />
         )}
         {execution.kind === 'llm' && (
-          <LlmEditor
-            value={execution.llm}
-            onChange={(v) => onChange({ ...execution, llm: v })}
-          />
+          <LlmEditor value={execution.llm} onChange={(v) => onChange({ ...execution, llm: v })} />
         )}
         {execution.kind === 'workflow' && (
           <WorkflowEditor
@@ -64,10 +71,7 @@ export function ExecutionBuilder({ execution, onChange }: ExecutionBuilderProps)
           />
         )}
         {execution.kind === 'rag' && (
-          <RagEditor
-            value={execution.rag}
-            onChange={(v) => onChange({ ...execution, rag: v })}
-          />
+          <RagEditor value={execution.rag} onChange={(v) => onChange({ ...execution, rag: v })} />
         )}
         {execution.kind === 'integration' && (
           <IntegrationEditor
@@ -84,9 +88,13 @@ export function ExecutionBuilder({ execution, onChange }: ExecutionBuilderProps)
 type HttpExec = SkillExecution['http'];
 
 function HttpEditor({ value, onChange }: { value: HttpExec; onChange: (v: HttpExec) => void }) {
-  const addHeader = () => onChange({ ...value, headers: [...value.headers, { key: '', value: '' }] });
+  const addHeader = () =>
+    onChange({ ...value, headers: [...value.headers, { key: '', value: '' }] });
   const updHeader = (i: number, patch: Partial<{ key: string; value: string }>) =>
-    onChange({ ...value, headers: value.headers.map((h, idx) => (idx === i ? { ...h, ...patch } : h)) });
+    onChange({
+      ...value,
+      headers: value.headers.map((h, idx) => (idx === i ? { ...h, ...patch } : h)),
+    });
   const rmHeader = (i: number) =>
     onChange({ ...value, headers: value.headers.filter((_, idx) => idx !== i) });
 
@@ -99,17 +107,22 @@ function HttpEditor({ value, onChange }: { value: HttpExec; onChange: (v: HttpEx
             value={value.method}
             onValueChange={(v) => onChange({ ...value, method: v as HttpExec['method'] })}
           >
-            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label="Método">
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
               {['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].map((m) => (
-                <SelectItem key={m} value={m}>{m}</SelectItem>
+                <SelectItem key={m} value={m}>
+                  {m}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
         <div className="space-y-1.5">
-          <Label>URL</Label>
+          <Label htmlFor="executionbuilder-url">URL</Label>
           <Input
+            id="executionbuilder-url"
             value={value.url}
             onChange={(e) => onChange({ ...value, url: e.target.value })}
             placeholder="https://api.example.com/v1/contacts/{{contato_id}}"
@@ -122,7 +135,7 @@ function HttpEditor({ value, onChange }: { value: HttpExec; onChange: (v: HttpEx
 
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label>Headers</Label>
+          <Label htmlFor="executionbuilder-headers">Headers</Label>
           <Button size="sm" variant="outline" onClick={addHeader} className="gap-1.5">
             <Plus className="h-3.5 w-3.5" /> Header
           </Button>
@@ -134,6 +147,7 @@ function HttpEditor({ value, onChange }: { value: HttpExec; onChange: (v: HttpEx
             {value.headers.map((h, i) => (
               <li key={i} className="grid grid-cols-[1fr_1fr_auto] gap-2">
                 <Input
+                  id="executionbuilder-headers"
                   value={h.key}
                   onChange={(e) => updHeader(i, { key: e.target.value })}
                   placeholder="Authorization"
@@ -163,8 +177,9 @@ function HttpEditor({ value, onChange }: { value: HttpExec; onChange: (v: HttpEx
       </div>
 
       <div className="space-y-1.5">
-        <Label>Body (JSON template)</Label>
+        <Label htmlFor="executionbuilder-body-json-template">Body (JSON template)</Label>
         <Textarea
+          id="executionbuilder-body-json-template"
           value={value.bodyTemplate}
           onChange={(e) => onChange({ ...value, bodyTemplate: e.target.value })}
           rows={5}
@@ -191,7 +206,9 @@ function LlmEditor({ value, onChange }: { value: LlmExec; onChange: (v: LlmExec)
             value={value.provider}
             onValueChange={(v) => onChange({ ...value, provider: v as LlmExec['provider'] })}
           >
-            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label="Provedor">
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
               <SelectItem value="lovable-ai">Lovable AI (recomendado)</SelectItem>
               <SelectItem value="openai">OpenAI</SelectItem>
@@ -201,8 +218,9 @@ function LlmEditor({ value, onChange }: { value: LlmExec; onChange: (v: LlmExec)
           </Select>
         </div>
         <div className="space-y-1.5">
-          <Label>Modelo</Label>
+          <Label htmlFor="executionbuilder-modelo">Modelo</Label>
           <Input
+            id="executionbuilder-modelo"
             value={value.model}
             onChange={(e) => onChange({ ...value, model: e.target.value })}
             className="font-mono"
@@ -221,19 +239,19 @@ function LlmEditor({ value, onChange }: { value: LlmExec; onChange: (v: LlmExec)
             </Badge>
           </div>
           <Slider
+            aria-label="Temperatura"
             min={0}
             max={2}
             step={0.05}
             value={[value.temperature]}
             onValueChange={([v]) => onChange({ ...value, temperature: v })}
           />
-          <p className="text-meta text-muted-foreground">
-            0 = determinístico · 2 = criativo
-          </p>
+          <p className="text-meta text-muted-foreground">0 = determinístico · 2 = criativo</p>
         </div>
         <div className="space-y-1.5">
-          <Label>Máximo de tokens</Label>
+          <Label htmlFor="executionbuilder-maximo-de-tokens">Máximo de tokens</Label>
           <Input
+            id="executionbuilder-maximo-de-tokens"
             type="number"
             min={1}
             max={32000}
@@ -257,7 +275,13 @@ const ACTION_LABELS: Record<WorkflowStep['action'], string> = {
   notify: 'Notificar',
 };
 
-function WorkflowEditor({ value, onChange }: { value: WorkflowExec; onChange: (v: WorkflowExec) => void }) {
+function WorkflowEditor({
+  value,
+  onChange,
+}: {
+  value: WorkflowExec;
+  onChange: (v: WorkflowExec) => void;
+}) {
   const add = () =>
     onChange({
       steps: [
@@ -280,7 +304,7 @@ function WorkflowEditor({ value, onChange }: { value: WorkflowExec; onChange: (v
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <Label>Passos do workflow</Label>
+        <Label htmlFor="executionbuilder-passos-do-workflow">Passos do workflow</Label>
         <Button size="sm" variant="outline" onClick={add} className="gap-1.5">
           <Plus className="h-3.5 w-3.5" /> Passo
         </Button>
@@ -297,6 +321,7 @@ function WorkflowEditor({ value, onChange }: { value: WorkflowExec; onChange: (v
                   #{idx + 1}
                 </Badge>
                 <Input
+                  id="executionbuilder-passos-do-workflow"
                   value={s.name}
                   onChange={(e) => upd(s.id, { name: e.target.value })}
                   placeholder="nome_do_passo"
@@ -307,17 +332,45 @@ function WorkflowEditor({ value, onChange }: { value: WorkflowExec; onChange: (v
                   value={s.action}
                   onValueChange={(v) => upd(s.id, { action: v as WorkflowStep['action'] })}
                 >
-                  <SelectTrigger className="w-[180px]"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="w-[180px]" aria-label="Passos do workflow">
+                    <SelectValue />
+                  </SelectTrigger>
                   <SelectContent>
                     {(Object.keys(ACTION_LABELS) as Array<WorkflowStep['action']>).map((a) => (
-                      <SelectItem key={a} value={a}>{ACTION_LABELS[a]}</SelectItem>
+                      <SelectItem key={a} value={a}>
+                        {ACTION_LABELS[a]}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
                 <div className="flex gap-1">
-                  <Button size="icon" variant="ghost" onClick={() => move(s.id, -1)} disabled={idx === 0} aria-label="Subir" className="h-8 w-8">↑</Button>
-                  <Button size="icon" variant="ghost" onClick={() => move(s.id, 1)} disabled={idx === value.steps.length - 1} aria-label="Descer" className="h-8 w-8">↓</Button>
-                  <Button size="icon" variant="ghost" onClick={() => rm(s.id)} aria-label="Remover" className="h-8 w-8 text-destructive hover:bg-destructive/10">
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    onClick={() => move(s.id, -1)}
+                    disabled={idx === 0}
+                    aria-label="Subir"
+                    className="h-8 w-8"
+                  >
+                    ↑
+                  </Button>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    onClick={() => move(s.id, 1)}
+                    disabled={idx === value.steps.length - 1}
+                    aria-label="Descer"
+                    className="h-8 w-8"
+                  >
+                    ↓
+                  </Button>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    onClick={() => rm(s.id)}
+                    aria-label="Remover"
+                    className="h-8 w-8 text-destructive hover:bg-destructive/10"
+                  >
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
@@ -345,8 +398,11 @@ function RagEditor({ value, onChange }: { value: RagExec; onChange: (v: RagExec)
   return (
     <div className="space-y-4">
       <div className="space-y-1.5">
-        <Label>Base de conhecimento (collection)</Label>
+        <Label htmlFor="executionbuilder-base-de-conhecimento-collection">
+          Base de conhecimento (collection)
+        </Label>
         <Input
+          id="executionbuilder-base-de-conhecimento-collection"
           value={value.collection}
           onChange={(e) => onChange({ ...value, collection: e.target.value })}
           placeholder="produtos-catalogo"
@@ -355,8 +411,9 @@ function RagEditor({ value, onChange }: { value: RagExec; onChange: (v: RagExec)
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label>Top K (nº de resultados)</Label>
+          <Label htmlFor="executionbuilder-top-k-no-de-resultados">Top K (nº de resultados)</Label>
           <Input
+            id="executionbuilder-top-k-no-de-resultados"
             type="number"
             min={1}
             max={50}
@@ -367,9 +424,12 @@ function RagEditor({ value, onChange }: { value: RagExec; onChange: (v: RagExec)
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <Label>Score mínimo</Label>
-            <Badge variant="outline" className="font-mono text-meta">{value.minScore.toFixed(2)}</Badge>
+            <Badge variant="outline" className="font-mono text-meta">
+              {value.minScore.toFixed(2)}
+            </Badge>
           </div>
           <Slider
+            aria-label="Score mínimo"
             min={0}
             max={1}
             step={0.05}
@@ -385,12 +445,19 @@ function RagEditor({ value, onChange }: { value: RagExec; onChange: (v: RagExec)
 // ------------- Integration -------------
 type IntegrationExec = SkillExecution['integration'];
 
-function IntegrationEditor({ value, onChange }: { value: IntegrationExec; onChange: (v: IntegrationExec) => void }) {
+function IntegrationEditor({
+  value,
+  onChange,
+}: {
+  value: IntegrationExec;
+  onChange: (v: IntegrationExec) => void;
+}) {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
       <div className="space-y-1.5">
-        <Label>Provider</Label>
+        <Label htmlFor="executionbuilder-provider">Provider</Label>
         <Input
+          id="executionbuilder-provider"
           value={value.provider}
           onChange={(e) => onChange({ ...value, provider: e.target.value })}
           placeholder="slack | hubspot | salesforce..."
@@ -398,8 +465,9 @@ function IntegrationEditor({ value, onChange }: { value: IntegrationExec; onChan
         />
       </div>
       <div className="space-y-1.5">
-        <Label>Evento</Label>
+        <Label htmlFor="executionbuilder-evento">Evento</Label>
         <Input
+          id="executionbuilder-evento"
           value={value.event}
           onChange={(e) => onChange({ ...value, event: e.target.value })}
           placeholder="message | contact.created..."
@@ -412,7 +480,9 @@ function IntegrationEditor({ value, onChange }: { value: IntegrationExec; onChan
           value={value.authType}
           onValueChange={(v) => onChange({ ...value, authType: v as IntegrationExec['authType'] })}
         >
-          <SelectTrigger><SelectValue /></SelectTrigger>
+          <SelectTrigger aria-label="Autenticação">
+            <SelectValue />
+          </SelectTrigger>
           <SelectContent>
             <SelectItem value="oauth2">OAuth 2.0</SelectItem>
             <SelectItem value="apikey">API Key</SelectItem>

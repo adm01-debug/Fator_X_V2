@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { TIER_LABELS, type LeadTier } from '@/services/crmScoringService';
+import { formatNumber } from '@/lib/format';
 
 const TIER_STYLES: Record<LeadTier, string> = {
   hot: 'bg-success/15 text-success border-success/30',
@@ -74,7 +75,7 @@ export function LeadScoreBadge({ score, scoreReason, className }: LeadScoreBadge
         className,
       )}
     >
-      {score.toFixed(0)}
+      {formatNumber(score, 0)}
       {tier && <span className="ml-1.5 font-normal">{TIER_LABELS[tier]}</span>}
     </Badge>
   );
@@ -88,7 +89,7 @@ export function LeadScoreBadge({ score, scoreReason, className }: LeadScoreBadge
         <button
           type="button"
           className="cursor-default rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          aria-label={`Detalhes do score ${score.toFixed(0)}`}
+          aria-label={`Detalhes do score ${formatNumber(score, 0)}`}
         >
           {badge}
         </button>
@@ -98,7 +99,7 @@ export function LeadScoreBadge({ score, scoreReason, className }: LeadScoreBadge
           {parsed.criteria.map((c) => (
             <li key={c.label} className="flex items-baseline justify-between gap-3 text-caption">
               <span>{c.label}</span>
-              <span className="tabular-nums">{c.points.toFixed(1)} pts</span>
+              <span className="tabular-nums">{formatNumber(c.points, 1)} pts</span>
             </li>
           ))}
         </ul>

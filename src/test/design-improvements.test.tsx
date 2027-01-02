@@ -215,8 +215,10 @@ describe('Round 1: Foundational Design Polish', () => {
       const h1 = screen.getByRole('heading', { level: 1 });
       expect(h1).toBeInTheDocument();
       expect(h1.textContent).toBe('Test Title');
-      expect(h1.className).toContain('text-3xl');
-      expect(h1.className).toContain('sm:text-4xl');
+      // Etapa 38/150: o titulo de pagina desceu para a escala de 24 px
+      // (`text-hero` era 32/40 px e dominava a tela).
+      expect(h1.className).toContain('text-title-lg');
+      expect(h1.className).not.toContain('text-hero');
     });
   });
 
@@ -380,10 +382,11 @@ describe('Round 2: UX & Interaction', () => {
       const { Breadcrumbs } = await import('@/components/shared/Breadcrumbs');
       render(
         <Wrapper route="/knowledge">
-          <Breadcrumbs />
+          <Breadcrumbs forcarVisivel />
         </Wrapper>,
       );
-      expect(screen.getByText('Conhecimento')).toBeInTheDocument();
+      expect(screen.getByRole('navigation', { name: /hier/i })).toBeInTheDocument();
+      expect(screen.getByText('Conhecimento / RAG')).toBeInTheDocument();
       expect(screen.getByLabelText('Ir para o Dashboard')).toBeInTheDocument();
     });
 
@@ -391,7 +394,7 @@ describe('Round 2: UX & Interaction', () => {
       const { Breadcrumbs } = await import('@/components/shared/Breadcrumbs');
       const { container } = render(
         <Wrapper route="/">
-          <Breadcrumbs />
+          <Breadcrumbs forcarVisivel />
         </Wrapper>,
       );
       expect(container.querySelector('nav')).toBeNull();
@@ -401,7 +404,7 @@ describe('Round 2: UX & Interaction', () => {
       const { Breadcrumbs } = await import('@/components/shared/Breadcrumbs');
       const routes = [
         { path: '/datahub', label: 'DataHub' },
-        { path: '/knowledge', label: 'Conhecimento' },
+        { path: '/knowledge', label: 'Conhecimento / RAG' },
         { path: '/approvals', label: 'Aprovações' },
         { path: '/admin', label: 'Admin BD' },
         { path: '/brain', label: 'Super Cérebro' },
@@ -413,7 +416,7 @@ describe('Round 2: UX & Interaction', () => {
       for (const { path, label } of routes) {
         const { unmount } = render(
           <Wrapper route={path}>
-            <Breadcrumbs />
+            <Breadcrumbs forcarVisivel />
           </Wrapper>,
         );
         expect(screen.getByText(label)).toBeInTheDocument();
@@ -425,7 +428,7 @@ describe('Round 2: UX & Interaction', () => {
       const { Breadcrumbs } = await import('@/components/shared/Breadcrumbs');
       render(
         <Wrapper route="/security">
-          <Breadcrumbs />
+          <Breadcrumbs forcarVisivel />
         </Wrapper>,
       );
       const last = screen.getByText('Segurança');
@@ -442,7 +445,7 @@ describe('Round 2: UX & Interaction', () => {
         </Wrapper>,
       );
       await waitFor(() => {
-        expect(screen.getByText('Inicie sua Frota Neural')).toBeInTheDocument();
+        expect(screen.getByText('Crie seu primeiro agente')).toBeInTheDocument();
       });
     });
   });
@@ -585,7 +588,7 @@ describe('Round 2: UX & Interaction', () => {
     it('shows progress bar', async () => {
       vi.useFakeTimers();
       const { OnboardingTour } = await import('@/components/shared/OnboardingTour');
-      const { container } = render(
+      render(
         <Wrapper>
           <OnboardingTour />
         </Wrapper>,
@@ -593,7 +596,7 @@ describe('Round 2: UX & Interaction', () => {
       await act(async () => {
         vi.advanceTimersByTime(1500);
       });
-      const progressBar = container.querySelector('.nexus-gradient-bg');
+      const progressBar = document.querySelector('.nexus-gradient-bg');
       expect(progressBar).toBeTruthy();
       vi.useRealTimers();
     });
@@ -703,7 +706,7 @@ describe('Round 3: Visual & Token Polish', () => {
       expect(screen.getByText('Dashboard')).toBeInTheDocument();
       expect(screen.getByText('Agentes')).toBeInTheDocument();
       expect(screen.getByText('Conhecimento / RAG')).toBeInTheDocument();
-      expect(screen.getByText('Prompts')).toBeInTheDocument();
+      expect(screen.getByText('Engine de Prompts')).toBeInTheDocument();
     });
   });
 
@@ -716,7 +719,7 @@ describe('Round 3: Visual & Token Polish', () => {
         </Wrapper>,
       );
       await waitFor(() => {
-        expect(screen.getByText('Inicie sua Frota Neural')).toBeInTheDocument();
+        expect(screen.getByText('Crie seu primeiro agente')).toBeInTheDocument();
       });
       expect(screen.getByText(/Sua infraestrutura Nexus está pronta/)).toBeInTheDocument();
     });
@@ -933,12 +936,12 @@ describe('Cross-cutting: Accessibility', () => {
 });
 
 describe('Cross-cutting: Design System Tokens', () => {
-  it('MetricCard uses nexus-card and nexus-metric-card classes', async () => {
+  it('MetricCard uses the shared card surface and nexus-metric-card marker', async () => {
     const { MetricCard } = await import('@/components/shared/MetricCard');
     const { Activity } = await import('lucide-react');
     const { container } = render(<MetricCard title="Test" value={42} icon={Activity} />);
     const card = container.firstElementChild;
-    expect(card!.className).toContain('nexus-card');
+    expect(card!.className).toContain('rounded-xl');
     expect(card!.className).toContain('nexus-metric-card');
   });
 

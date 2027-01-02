@@ -17,6 +17,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import type { Json } from '@/integrations/supabase/types';
 import type { DbRow } from '@/types/dbRow';
+import { toastError } from '@/lib/feedback';
 
 export interface Version {
   id: string;
@@ -157,7 +158,7 @@ export function VersionDiffDialog({ open, onOpenChange, versions, agentId }: Pro
       queryClient.invalidateQueries({ queryKey: ['agent-versions', agentId] });
       onOpenChange(false);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Erro ao restaurar');
+      toastError('restaurar', err);
     } finally {
       setRestoring(false);
     }
@@ -173,7 +174,7 @@ export function VersionDiffDialog({ open, onOpenChange, versions, agentId }: Pro
           </DialogTitle>
         </DialogHeader>
 
-        <div className="grid grid-cols-2 gap-3 mt-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
           <div className="space-y-1">
             <label
               htmlFor="version-diff-select-a"
@@ -182,7 +183,7 @@ export function VersionDiffDialog({ open, onOpenChange, versions, agentId }: Pro
               Versão A (anterior)
             </label>
             <Select value={vA} onValueChange={setVA}>
-              <SelectTrigger id="version-diff-select-a">
+              <SelectTrigger id="version-diff-select-a" aria-label="Versão A (anterior)">
                 <SelectValue placeholder="Selecione..." />
               </SelectTrigger>
               <SelectContent>
@@ -202,7 +203,7 @@ export function VersionDiffDialog({ open, onOpenChange, versions, agentId }: Pro
               Versão B (nova)
             </label>
             <Select value={vB} onValueChange={setVB}>
-              <SelectTrigger id="version-diff-select-b">
+              <SelectTrigger id="version-diff-select-b" aria-label="Versão B (nova)">
                 <SelectValue placeholder="Selecione..." />
               </SelectTrigger>
               <SelectContent>
@@ -246,7 +247,7 @@ export function VersionDiffDialog({ open, onOpenChange, versions, agentId }: Pro
                 <Button
                   variant="outline"
                   size="sm"
-                  className="gap-1.5 text-meta h-7"
+                  className="gap-1.5 text-meta h-8"
                   disabled={restoring}
                   onClick={() => handleRestore(verA)}
                 >
@@ -260,7 +261,7 @@ export function VersionDiffDialog({ open, onOpenChange, versions, agentId }: Pro
                 <Button
                   variant="outline"
                   size="sm"
-                  className="gap-1.5 text-meta h-7"
+                  className="gap-1.5 text-meta h-8"
                   disabled={restoring}
                   onClick={() => handleRestore(verB)}
                 >

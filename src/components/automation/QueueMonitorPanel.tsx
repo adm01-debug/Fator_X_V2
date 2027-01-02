@@ -62,7 +62,7 @@ export function QueueMonitorPanel() {
       <Card className="bg-card border-border">
         <CardContent className="p-4">
           <p className="text-body-sm text-muted-foreground mb-3">Presets de Fila</p>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
             {Object.entries(QUEUE_PRESETS).map(([key, preset]) => (
               <div
                 key={key}
@@ -119,7 +119,7 @@ export function QueueMonitorPanel() {
                     <Button
                       size="sm"
                       variant="outline"
-                      className="h-7 text-meta gap-1.5 border-border hover:bg-accent hover:border-destructive"
+                      className="h-8 text-meta gap-1.5 border-border hover:bg-accent hover:border-destructive"
                       disabled={runningId === q.id || q.is_paused || q.current_size === 0}
                       onClick={() => handleRunWorker(q)}
                     >
@@ -128,11 +128,11 @@ export function QueueMonitorPanel() {
                       ) : (
                         <Play className="h-3 w-3" />
                       )}
-                      Run Worker
+                      Executar processamento
                     </Button>
                   </div>
                 </div>
-                <div className="grid grid-cols-4 gap-4 text-center text-meta">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 text-center text-meta">
                   <div>
                     <p className="text-title-sm font-bold text-primary">{q.current_size}</p>
                     <p className="text-muted-foreground">Na fila</p>

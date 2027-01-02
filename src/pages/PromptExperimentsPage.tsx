@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { useWorkspaceId } from '@/hooks/use-data';
 import {
   promptExperimentService,
@@ -27,6 +28,8 @@ import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { handleKeyboardClick } from '@/lib/a11y';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { formatNumber } from '@/lib/format';
 
 const STATUS_VARIANT: Record<string, 'default' | 'secondary' | 'outline' | 'destructive'> = {
   draft: 'outline',
@@ -49,7 +52,13 @@ export default function PromptExperimentsPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const { data: experiments = [], isLoading } = useQuery({
+  const {
+    data: experiments = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['prompt_experiments', workspace?.id],
     queryFn: () => promptExperimentService.list(workspace!.id),
     enabled: !!workspace?.id,
@@ -92,10 +101,16 @@ export default function PromptExperimentsPage() {
             Carregando…
           </CardContent>
         </Card>
+      ) : isError ? (
+        <QueryErrorState
+          error={error}
+          onRetry={() => refetch()}
+          title="Não foi possível carregar os experimentos"
+        />
       ) : experiments.length === 0 ? (
         <Card>
           <CardContent className="py-16 text-center space-y-3">
-            <Beaker className="h-12 w-12 mx-auto text-muted-foreground/50" />
+            <Beaker className="h-12 w-12 mx-auto text-muted-foreground" />
             <div className="text-body-sm text-muted-foreground">
               Nenhum experimento ainda. Crie seu primeiro A/B test.
             </div>
@@ -118,9 +133,7 @@ export default function PromptExperimentsPage() {
                   status: exp.status === 'running' ? 'paused' : 'running',
                 })
               }
-              onDelete={() => {
-                if (confirm('Remover experimento?')) remove.mutate(exp.id);
-              }}
+              onDelete={() => remove.mutate(exp.id)}
             />
           ))}
         </div>
@@ -171,7 +184,16 @@ function ExperimentCard({
         <div className="flex items-center justify-between gap-3">
           <div className="space-y-1 min-w-0">
             <CardTitle className="text-title-sm truncate flex items-center gap-2">
-              {experiment.name}
+              <button
+                type="button"
+                className="min-w-0 truncate rounded text-left underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpen();
+                }}
+              >
+                {experiment.name}
+              </button>
               {experiment.winner && <Trophy className="h-4 w-4 text-nexus-green shrink-0" />}
             </CardTitle>
             <div className="text-meta text-muted-foreground line-clamp-1">
@@ -197,32 +219,45 @@ function ExperimentCard({
                 )}
               </Button>
             )}
-            <Button size="icon" variant="ghost" onClick={onDelete}>
-              <Trash2 className="h-4 w-4" />
-            </Button>
+            <ConfirmDialog
+              trigger={
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  aria-label={`Remover o experimento ${experiment.name}`}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              }
+              title={`Remover o experimento “${experiment.name}”?`}
+              description="A divisão de tráfego para e o histórico de execuções das variantes A e B sai do painel. Não dá para desfazer."
+              confirmLabel="Remover"
+              variant="destructive"
+              onConfirm={onDelete}
+            />
           </div>
         </div>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-meta">
-          <Metric label="Métrica" value={experiment.success_metric} />
-          <Metric
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 text-meta">
+          <Campo label="Métrica" value={experiment.success_metric} />
+          <Campo
             label="Split"
             value={`${experiment.traffic_split}/${100 - experiment.traffic_split}`}
           />
-          <Metric label="Runs" value={totalRuns.toLocaleString('pt-BR')} />
-          <Metric
+          <Campo label="Runs" value={formatNumber(totalRuns)} />
+          <Campo
             label="p-value"
-            value={stats ? stats.p_value.toFixed(3) : '—'}
+            value={stats ? formatNumber(stats.p_value, 3) : '—'}
             highlight={stats?.significant}
           />
-          <Metric
+          <Campo
             label="Vencedor"
             value={
               experiment.winner
                 ? experiment.winner.toUpperCase()
                 : stats?.significant
-                  ? `${stats.winner_candidate.toUpperCase()} ✓`
+                  ? `${stats.winner_candidate.toUpperCase()}`
                   : '—'
             }
             highlight={!!experiment.winner}
@@ -230,25 +265,6 @@ function ExperimentCard({
         </div>
       </CardContent>
     </Card>
-  );
-}
-
-function Metric({
-  label,
-  value,
-  highlight,
-}: {
-  label: string;
-  value: string | number;
-  highlight?: boolean;
-}) {
-  return (
-    <div>
-      <div className="text-muted-foreground">{label}</div>
-      <div className={`text-body-sm font-semibold mt-0.5 ${highlight ? 'text-nexus-green' : ''}`}>
-        {value}
-      </div>
-    </div>
   );
 }
 
@@ -332,12 +348,13 @@ function ExperimentDetail({ experimentId }: { experimentId: string }) {
                 <Activity className="h-8 w-8 text-primary" />
                 <div>
                   <div className="text-body-sm font-semibold">
-                    Significância: p={stats.p_value.toFixed(4)}{' '}
-                    {stats.significant ? '✓ significativo' : '— ainda não'}
+                    Significância: p={formatNumber(stats.p_value, 4)}{' '}
+                    {stats.significant ? 'significativo' : '— ainda não'}
                   </div>
                   <div className="text-meta text-muted-foreground">
-                    n={stats.variant_a.runs + stats.variant_b.runs} · z={stats.z_score.toFixed(2)} ·
-                    winner candidato: {stats.winner_candidate.toUpperCase()}
+                    n={stats.variant_a.runs + stats.variant_b.runs} · z=
+                    {formatNumber(stats.z_score, 2)} · winner candidato:{' '}
+                    {stats.winner_candidate.toUpperCase()}
                     {stats.excluded_runs > 0 && (
                       <>
                         {' · '}
@@ -430,7 +447,7 @@ function ExperimentDetail({ experimentId }: { experimentId: string }) {
                       <TableCell>
                         {r.quality_score != null ? Number(r.quality_score).toFixed(2) : '—'}
                       </TableCell>
-                      <TableCell>{r.success ? '✓' : '✗'}</TableCell>
+                      <TableCell>{r.success ? null : null}</TableCell>
                     </TableRow>
                   ))
                 )}
@@ -443,7 +460,7 @@ function ExperimentDetail({ experimentId }: { experimentId: string }) {
       <TabsContent value="config">
         <Card>
           <CardContent className="p-4 space-y-3 text-body-sm">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <span className="text-muted-foreground">Métrica:</span>{' '}
                 <b>{experiment.success_metric}</b>
@@ -465,7 +482,7 @@ function ExperimentDetail({ experimentId }: { experimentId: string }) {
             </div>
             <div className="pt-2 border-t">
               <div className="text-meta font-semibold mb-2">Guardrails</div>
-              <div className="grid grid-cols-3 gap-3 text-meta">
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 text-meta">
                 <div>
                   <span className="text-muted-foreground">Custo máx:</span> +
                   {experiment.guardrails.max_cost_increase_pct}%
@@ -512,11 +529,11 @@ function VariantCard({
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3 text-meta">
-        <div className="grid grid-cols-2 gap-3">
-          <Metric label="Runs" value={stats.runs} />
-          <Metric label="Sucesso" value={`${(stats.success_rate * 100).toFixed(1)}%`} />
-          <Metric label="Latência" value={`${Math.round(stats.avg_latency_ms)}ms`} />
-          <Metric label="Custo médio" value={`$${Number(stats.avg_cost_cents).toFixed(4)}`} />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <Campo label="Runs" value={stats.runs} />
+          <Campo label="Sucesso" value={`${(stats.success_rate * 100).toFixed(1)}%`} />
+          <Campo label="Latência" value={`${Math.round(stats.avg_latency_ms)}ms`} />
+          <Campo label="Custo médio" value={`$${Number(stats.avg_cost_cents).toFixed(4)}`} />
         </div>
         <div>
           <div className="flex justify-between mb-1">
@@ -527,5 +544,23 @@ function VariantCard({
         </div>
       </CardContent>
     </Card>
+  );
+}
+
+/** Rótulo e valor corridos, dentro de um cartão que já é o contêiner. */
+function Campo({
+  label,
+  value,
+  highlight,
+}: {
+  label: string;
+  value: string | number;
+  highlight?: boolean;
+}) {
+  return (
+    <div>
+      <div className="text-muted-foreground">{label}</div>
+      <div className={`mt-0.5 font-semibold ${highlight ? 'text-nexus-green' : ''}`}>{value}</div>
+    </div>
   );
 }

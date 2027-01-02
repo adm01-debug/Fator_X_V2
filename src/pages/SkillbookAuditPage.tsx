@@ -33,6 +33,7 @@ import {
   ComposedChart,
 } from 'recharts';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -56,6 +57,8 @@ import {
   type SkillbookPeriod,
 } from '@/services/skillbookAuditService';
 import { toast } from 'sonner';
+import { MetricCard } from '@/components/shared/MetricCard';
+import { formatNumber } from '@/lib/format';
 
 const relTime = (iso: string) =>
   formatDistanceToNow(new Date(iso), { addSuffix: true, locale: ptBR });
@@ -65,6 +68,12 @@ const confidenceColor = (c: number): string => {
   if (c < 0.7) return 'text-nexus-amber';
   if (c < 0.9) return 'text-nexus-cyan';
   return 'text-nexus-emerald';
+};
+
+const confidenceTone = (c: number): 'success' | 'warning' | 'danger' => {
+  if (c < 0.4) return 'danger';
+  if (c < 0.9) return 'warning';
+  return 'success';
 };
 
 export default function SkillbookAuditPage() {
@@ -226,6 +235,14 @@ export default function SkillbookAuditPage() {
         description="Trilha completa: quando cada skill foi aprendida ou instalada, a confiança adquirida e o impacto nas execuções"
       />
 
+      {learnedQuery.isError && (
+        <QueryErrorState
+          error={learnedQuery.error}
+          onRetry={() => learnedQuery.refetch()}
+          title="Não foi possível carregar a trilha de aprendizado"
+        />
+      )}
+
       {/* Filtros de período */}
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-2">
@@ -245,40 +262,45 @@ export default function SkillbookAuditPage() {
       </div>
 
       {/* KPIs */}
-      <div className="grid gap-4 grid-cols-2 md:grid-cols-4 lg:grid-cols-5">
-        <KpiCard
+      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5">
+        <MetricCard
+          compact
           icon={Brain}
-          label="Aprendidas"
+          title="Aprendidas"
           value={stats.learned}
-          accent="text-nexus-purple"
+          tone="primary"
           loading={isLoading}
         />
-        <KpiCard
+        <MetricCard
+          compact
           icon={Package}
-          label="Instaladas"
+          title="Instaladas"
           value={stats.installed}
-          accent="text-nexus-cyan"
+          tone="primary"
           loading={isLoading}
         />
-        <KpiCard
+        <MetricCard
+          compact
           icon={ShieldCheck}
-          label="Confiança média"
+          title="Confiança média"
           value={`${Math.round(stats.avgConfidence * 100)}%`}
-          accent={confidenceColor(stats.avgConfidence)}
+          tone={confidenceTone(stats.avgConfidence)}
           loading={isLoading}
         />
-        <KpiCard
+        <MetricCard
+          compact
           icon={Activity}
-          label="Execuções acumuladas"
+          title="Execuções acumuladas"
           value={stats.totalUses.toLocaleString('pt-BR')}
-          accent="text-nexus-emerald"
+          tone="success"
           loading={isLoading}
         />
-        <KpiCard
+        <MetricCard
+          compact
           icon={DollarSign}
-          label="Custo total (USD)"
-          value={`$${stats.totalCost.toFixed(2)}`}
-          accent="text-nexus-amber"
+          title="Custo total (USD)"
+          value={`$${formatNumber(stats.totalCost, 2)}`}
+          tone="warning"
           loading={isLoading}
           className="col-span-2 md:col-span-1"
         />
@@ -309,20 +331,20 @@ export default function SkillbookAuditPage() {
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                 <XAxis
                   dataKey="date"
-                  tick={{ fontSize: 11 }}
+                  tick={{ fontSize: 12 }}
                   stroke="hsl(var(--muted-foreground))"
                 />
                 <YAxis
                   yAxisId="left"
                   domain={[0, 1]}
-                  tick={{ fontSize: 11 }}
+                  tick={{ fontSize: 12 }}
                   stroke="hsl(var(--muted-foreground))"
                   tickFormatter={(v) => `${Math.round(v * 100)}%`}
                 />
                 <YAxis
                   yAxisId="right"
                   orientation="right"
-                  tick={{ fontSize: 11 }}
+                  tick={{ fontSize: 12 }}
                   stroke="hsl(var(--muted-foreground))"
                 />
                 <Tooltip
@@ -453,7 +475,7 @@ export default function SkillbookAuditPage() {
               ) : (
                 <div className="space-y-3">
                   {learned.map((s) => (
-                    <div key={s.id} className="nexus-card">
+                    <div key={s.id} className="p-5">
                       <div className="flex items-start justify-between gap-4 flex-wrap">
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
@@ -535,7 +557,7 @@ export default function SkillbookAuditPage() {
                   {installed.map((s) => (
                     <div
                       key={s.id}
-                      className="nexus-card flex items-center justify-between gap-4 flex-wrap"
+                      className="flex items-center justify-between gap-4 flex-wrap p-5"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
@@ -599,7 +621,7 @@ export default function SkillbookAuditPage() {
               ) : (
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   {(impactQuery.data ?? []).map((row) => (
-                    <div key={row.agent_id} className="nexus-card space-y-3">
+                    <div key={row.agent_id} className="space-y-3 p-5">
                       <div className="flex items-center justify-between">
                         <h3 className="text-body-sm font-semibold truncate">
                           {row.agent_name ?? row.agent_id.slice(0, 8)}
@@ -610,23 +632,23 @@ export default function SkillbookAuditPage() {
                           </Badge>
                         )}
                       </div>
-                      <div className="grid grid-cols-2 gap-2 text-meta">
-                        <Stat label="Aprendidas" value={row.learnedCount} icon={Brain} />
-                        <Stat label="Instaladas" value={row.installedCount} icon={Package} />
-                        <Stat
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-meta">
+                        <InlineStat label="Aprendidas" value={row.learnedCount} icon={Brain} />
+                        <InlineStat label="Instaladas" value={row.installedCount} icon={Package} />
+                        <InlineStat
                           label="Execuções"
                           value={row.totalExecutions.toLocaleString('pt-BR')}
                           icon={Activity}
                         />
-                        <Stat label="Latência" value={`${row.avgLatencyMs}ms`} icon={Zap} />
-                        <Stat
+                        <InlineStat label="Latência" value={`${row.avgLatencyMs}ms`} icon={Zap} />
+                        <InlineStat
                           label="Confiança"
                           value={`${Math.round(row.avgConfidence * 100)}%`}
                           icon={ShieldCheck}
                         />
-                        <Stat
+                        <InlineStat
                           label="Custo"
-                          value={`$${row.totalCostUsd.toFixed(2)}`}
+                          value={`$${formatNumber(row.totalCostUsd, 2)}`}
                           icon={DollarSign}
                         />
                       </div>
@@ -647,33 +669,7 @@ export default function SkillbookAuditPage() {
   );
 }
 
-interface KpiCardProps {
-  icon: React.ElementType;
-  label: string;
-  value: number | string;
-  accent: string;
-  loading?: boolean;
-  className?: string;
-}
-function KpiCard({ icon: Icon, label, value, accent, loading, className }: KpiCardProps) {
-  return (
-    <Card className={className}>
-      <CardContent className="pt-6 space-y-1">
-        <div className="flex items-center gap-2">
-          <Icon className={`h-4 w-4 ${accent}`} />
-          <span className="text-meta text-muted-foreground">{label}</span>
-        </div>
-        {loading ? (
-          <Skeleton className="h-7 w-20" />
-        ) : (
-          <p className={`text-title font-bold font-mono ${accent}`}>{value}</p>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
-
-function Stat({
+function InlineStat({
   label,
   value,
   icon: Icon,
@@ -708,7 +704,7 @@ function TimelineItem({ event }: { event: SkillbookTimelineEvent }) {
       >
         <Icon className="h-2.5 w-2.5" />
       </span>
-      <div className="nexus-card">
+      <div className="p-5">
         <div className="flex items-start justify-between gap-2 flex-wrap">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">

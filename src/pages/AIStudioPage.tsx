@@ -147,8 +147,9 @@ function AudioTranscribeTab() {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label>URL do Áudio</Label>
+            <Label htmlFor="aistudiopage-url-do-audio">URL do Áudio</Label>
             <Input
+              id="aistudiopage-url-do-audio"
               placeholder="https://example.com/audio.mp3"
               value={audioUrl}
               onChange={(e) => setAudioUrl(e.target.value)}
@@ -181,7 +182,7 @@ function AudioTranscribeTab() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-6 text-meta"
+                className="h-8 text-meta"
                 onClick={() => copyText(JSON.stringify(data, null, 2))}
               >
                 {copied ? (
@@ -275,8 +276,9 @@ function TextToSpeechTab() {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label>Texto</Label>
+            <Label htmlFor="aistudiopage-texto">Texto</Label>
             <Textarea
+              id="aistudiopage-texto"
               placeholder="Digite o texto..."
               value={text}
               onChange={(e) => setText(e.target.value)}
@@ -286,13 +288,13 @@ function TextToSpeechTab() {
           <div className="space-y-2">
             <Label>Idioma</Label>
             <Select value={language} onValueChange={setLanguage}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Idioma">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="pt">🇧🇷 Português</SelectItem>
-                <SelectItem value="en">🇺🇸 English</SelectItem>
-                <SelectItem value="es">🇪🇸 Español</SelectItem>
+                <SelectItem value="pt">Português</SelectItem>
+                <SelectItem value="en">English</SelectItem>
+                <SelectItem value="es">Español</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -359,8 +361,9 @@ function DocOCRTab() {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label>URL da Imagem/Documento</Label>
+            <Label htmlFor="aistudiopage-url-da-imagem-documento">URL da Imagem/Documento</Label>
             <Input
+              id="aistudiopage-url-da-imagem-documento"
               placeholder="https://example.com/doc.png"
               value={imageUrl}
               onChange={(e) => setImageUrl(e.target.value)}
@@ -369,14 +372,14 @@ function DocOCRTab() {
           <div className="space-y-2">
             <Label>Modo</Label>
             <Select value={mode} onValueChange={setMode}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Modo">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="ocr">📄 OCR</SelectItem>
-                <SelectItem value="describe">📊 VDU (descrição)</SelectItem>
-                <SelectItem value="table_extract">📋 Tabelas</SelectItem>
-                <SelectItem value="extract_fields">🧩 Campos</SelectItem>
+                <SelectItem value="ocr">OCR</SelectItem>
+                <SelectItem value="describe">VDU (descrição)</SelectItem>
+                <SelectItem value="table_extract">Tabelas</SelectItem>
+                <SelectItem value="extract_fields">Campos</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -442,8 +445,9 @@ function ImageAnalysisTab() {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label>URL da Imagem</Label>
+            <Label htmlFor="aistudiopage-url-da-imagem-2">URL da Imagem</Label>
             <Input
+              id="aistudiopage-url-da-imagem-2"
               placeholder="https://example.com/image.jpg"
               value={imageUrl}
               onChange={(e) => setImageUrl(e.target.value)}
@@ -452,14 +456,14 @@ function ImageAnalysisTab() {
           <div className="space-y-2">
             <Label>Ação</Label>
             <Select value={action} onValueChange={setAction}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Filtro de Ação">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="classify">🏷️ Classificar</SelectItem>
-                <SelectItem value="detect_objects">🔍 Detectar Objetos</SelectItem>
-                <SelectItem value="nsfw_check">🛡️ NSFW Check</SelectItem>
-                <SelectItem value="remove_bg">✂️ Remover Fundo</SelectItem>
+                <SelectItem value="classify">Classificar</SelectItem>
+                <SelectItem value="detect_objects">Detectar Objetos</SelectItem>
+                <SelectItem value="nsfw_check">NSFW Check</SelectItem>
+                <SelectItem value="remove_bg">Remover Fundo</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -513,7 +517,7 @@ function ImageAnalysisTab() {
               {resultado.is_nsfw !== undefined && (
                 <div className="p-3 rounded bg-background border">
                   <p className="font-medium text-body-sm">
-                    {resultado.is_nsfw ? '⚠️ NSFW' : '✅ Seguro'}
+                    {resultado.is_nsfw ? 'NSFW' : 'Seguro'}
                   </p>
                 </div>
               )}
@@ -598,8 +602,9 @@ function ProductMockupTab() {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label>URL da Imagem</Label>
+            <Label htmlFor="aistudiopage-url-da-imagem">URL da Imagem</Label>
             <Input
+              id="aistudiopage-url-da-imagem"
               placeholder="https://example.com/product.jpg"
               value={imageUrl}
               onChange={(e) => setImageUrl(e.target.value)}
@@ -608,14 +613,14 @@ function ProductMockupTab() {
           <div className="space-y-2">
             <Label>Ação</Label>
             <Select value={action} onValueChange={setAction}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Filtro de Ação">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="generate_mockup">🎨 Mockup</SelectItem>
-                <SelectItem value="upscale">🔍 Upscale</SelectItem>
-                <SelectItem value="inpaint">✏️ Inpaint</SelectItem>
-                <SelectItem value="segment">✂️ Segmentar</SelectItem>
+                <SelectItem value="generate_mockup">Mockup</SelectItem>
+                <SelectItem value="upscale">Upscale</SelectItem>
+                <SelectItem value="inpaint">Inpaint</SelectItem>
+                <SelectItem value="segment">Segmentar</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -631,8 +636,9 @@ function ProductMockupTab() {
           )}
           {(action === 'generate_mockup' || action === 'inpaint') && (
             <div className="space-y-2">
-              <Label>Prompt</Label>
+              <Label htmlFor="aistudiopage-prompt">Prompt</Label>
               <Textarea
+                id="aistudiopage-prompt"
                 placeholder="Descrição do cenário..."
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}

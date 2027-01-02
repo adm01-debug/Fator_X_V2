@@ -23,6 +23,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { listAgents } from '@/lib/agentService';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 /** Slugs dos sistemas que já podem chamar a porta única. */
 const SISTEMAS = ['portal-fatorx', 'zapp-web', 'promo-gifts', 'singu', 'departamento-pessoal'];
@@ -34,6 +35,8 @@ export default function PortalAgentePage() {
   const {
     data: agentes,
     isLoading,
+    isError,
+    error,
     refetch,
     isFetching,
   } = useQuery({
@@ -68,7 +71,7 @@ export default function PortalAgentePage() {
     <div className="container mx-auto max-w-6xl space-y-4 py-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Assistente</h1>
+          <h1 className="text-title-lg font-semibold">Assistente</h1>
           <p className="text-body-sm text-muted-foreground">
             Uma porta só para todos os sistemas falarem com os agentes do Fator X. O agente sugere;
             quem age é o sistema de origem, com aprovação humana.
@@ -76,7 +79,7 @@ export default function PortalAgentePage() {
         </div>
         <div className="flex items-center gap-2">
           <Select value={sistema} onValueChange={setSistema}>
-            <SelectTrigger className="w-[200px]">
+            <SelectTrigger className="w-[200px]" aria-label="Sistema de origem">
               <SelectValue placeholder="Sistema de origem" />
             </SelectTrigger>
             <SelectContent>
@@ -109,7 +112,14 @@ export default function PortalAgentePage() {
           </CardHeader>
           <CardContent className="space-y-2">
             {isLoading && <p className="text-body-sm text-muted-foreground">Carregando…</p>}
-            {!isLoading && publicados.length === 0 && (
+            {isError && (
+              <QueryErrorState
+                error={error}
+                onRetry={() => refetch()}
+                title="Não foi possível carregar os agentes"
+              />
+            )}
+            {!isLoading && !isError && publicados.length === 0 && (
               <p className="text-body-sm text-muted-foreground">
                 Nenhum agente publicado neste workspace. Publique um agente para ele aparecer aqui.
               </p>

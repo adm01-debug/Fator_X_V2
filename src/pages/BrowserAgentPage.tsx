@@ -34,6 +34,10 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { browserAgentService, type BrowserSession } from '@/services/browserAgentService';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { formatNumber } from '@/lib/format';
 
 const statusBadge = (status: BrowserSession['status']) => {
   const map: Record<
@@ -57,7 +61,12 @@ export default function BrowserAgentPage() {
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [replaySession, setReplaySession] = useState<BrowserSession | null>(null);
 
-  const { data: sessions = [] } = useQuery({
+  const {
+    data: sessions = [],
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['browser-sessions'],
     queryFn: () => browserAgentService.listSessions(),
     refetchInterval: 3000,
@@ -102,29 +111,27 @@ export default function BrowserAgentPage() {
 
   return (
     <div className="container mx-auto p-6 space-y-6 animate-fade-in">
-      <header className="space-y-2">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-primary/10">
-            <Globe2 className="h-6 w-6 text-primary" />
-          </div>
-          <div>
-            <h1 className="text-3xl font-bold bg-gradient-to-r from-foreground to-foreground/60 bg-clip-text text-transparent">
-              Browser Agent
-            </h1>
-            <p className="text-body-sm text-muted-foreground">
-              Agentes autônomos que navegam e extraem informação na web
-            </p>
-          </div>
-        </div>
-      </header>
+      <PageHeader
+        title="Browser Agent"
+        leading={<Globe2 className="h-6 w-6 text-primary" />}
+        description="Agentes autônomos que navegam e extraem informação na web"
+      />
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      {isError && (
+        <QueryErrorState
+          error={error}
+          onRetry={() => refetch()}
+          title="Não foi possível carregar as sessões"
+        />
+      )}
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
               <ListChecks className="h-5 w-5 text-muted-foreground" />
               <div>
-                <p className="text-2xl font-bold">{totalSessions}</p>
+                <p className="text-title-lg font-bold">{totalSessions}</p>
                 <p className="text-meta text-muted-foreground">Sessões totais</p>
               </div>
             </div>
@@ -135,7 +142,7 @@ export default function BrowserAgentPage() {
             <div className="flex items-center gap-3">
               <CheckCircle2 className="h-5 w-5 text-nexus-emerald" />
               <div>
-                <p className="text-2xl font-bold">{completed}</p>
+                <p className="text-title-lg font-bold">{completed}</p>
                 <p className="text-meta text-muted-foreground">Completadas</p>
               </div>
             </div>
@@ -146,7 +153,7 @@ export default function BrowserAgentPage() {
             <div className="flex items-center gap-3">
               <Clock className="h-5 w-5 text-muted-foreground" />
               <div>
-                <p className="text-2xl font-bold">{totalSteps}</p>
+                <p className="text-title-lg font-bold">{totalSteps}</p>
                 <p className="text-meta text-muted-foreground">Steps executados</p>
               </div>
             </div>
@@ -157,7 +164,7 @@ export default function BrowserAgentPage() {
             <div className="flex items-center gap-3">
               <DollarSign className="h-5 w-5 text-muted-foreground" />
               <div>
-                <p className="text-2xl font-bold">${(totalCostCents / 100).toFixed(2)}</p>
+                <p className="text-title-lg font-bold">${formatNumber(totalCostCents / 100, 2)}</p>
                 <p className="text-meta text-muted-foreground">Custo total</p>
               </div>
             </div>
@@ -259,7 +266,7 @@ export default function BrowserAgentPage() {
                       className="text-meta p-3 rounded-lg bg-card border shadow-nexus-sm space-y-2 animate-in slide-in-from-bottom-2"
                     >
                       <div className="flex items-center gap-2">
-                        <Badge variant="secondary" className="uppercase text-[9px] font-black">
+                        <Badge variant="secondary" className="uppercase text-meta font-bold">
                           {s.action}
                         </Badge>
                         <span className="text-muted-foreground truncate flex-1">{s.url}</span>
@@ -290,7 +297,7 @@ export default function BrowserAgentPage() {
               <div className="h-full border rounded-lg bg-muted flex flex-col">
                 <div className="p-2 border-b bg-background flex items-center justify-between">
                   <span className="text-meta font-mono text-muted-foreground uppercase tracking-widest">
-                    Live Agent Viewport
+                    Visão ao vivo do agente
                   </span>
                   <div className="flex gap-1">
                     <div className="w-2 h-2 rounded-full bg-nexus-red" />
@@ -302,12 +309,12 @@ export default function BrowserAgentPage() {
                   {activeSession.steps[activeSession.steps.length - 1]?.screenshot ? (
                     <img
                       src={`data:image/jpeg;base64,${activeSession.steps[activeSession.steps.length - 1].screenshot}`}
-                      className="max-h-full max-w-full rounded shadow-nexus-2xl border-4 border-background"
-                      alt="Live View"
+                      className="max-h-full max-w-full rounded shadow-nexus-sm border-4 border-background"
+                      alt="Visão ao vivo"
                     />
                   ) : (
                     <div className="text-center space-y-3">
-                      <Globe2 className="h-12 w-12 mx-auto text-muted-foreground/30 animate-pulse" />
+                      <Globe2 className="h-12 w-12 mx-auto text-muted-foreground animate-pulse" />
                       <p className="text-meta text-muted-foreground">Aguardando sinal visual...</p>
                     </div>
                   )}
@@ -349,14 +356,29 @@ export default function BrowserAgentPage() {
                     <TableCell className="text-right">
                       {s.steps_count}/{s.max_steps}
                     </TableCell>
-                    <TableCell className="text-right">${(s.cost_cents / 100).toFixed(2)}</TableCell>
+                    <TableCell className="text-right">
+                      ${formatNumber(s.cost_cents / 100, 2)}
+                    </TableCell>
                     <TableCell className="text-right space-x-2">
                       <Button size="sm" variant="ghost" onClick={() => setReplaySession(s)}>
                         Replay
                       </Button>
-                      <Button size="sm" variant="ghost" onClick={() => deleteMutation.mutate(s.id)}>
-                        <Trash2 className="h-3 w-3" />
-                      </Button>
+                      <ConfirmDialog
+                        trigger={
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            aria-label="Excluir esta sessão do navegador"
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </Button>
+                        }
+                        title={`Excluir a sessão “${s.goal.slice(0, 60)}${s.goal.length > 60 ? '…' : ''}”?`}
+                        description="Os passos gravados e o custo desta sessão saem da lista. Não dá para desfazer."
+                        confirmLabel="Excluir"
+                        variant="destructive"
+                        onConfirm={() => deleteMutation.mutate(s.id)}
+                      />
                     </TableCell>
                   </TableRow>
                 ))}
@@ -379,7 +401,7 @@ export default function BrowserAgentPage() {
                 <span className="text-muted-foreground">·</span>
                 <span>{replaySession.steps_count} steps</span>
                 <span className="text-muted-foreground">·</span>
-                <span>${(replaySession.cost_cents / 100).toFixed(2)}</span>
+                <span>${formatNumber(replaySession.cost_cents / 100, 2)}</span>
               </div>
               {replaySession.final_result && (
                 <div className="p-3 rounded-md bg-nexus-emerald/10 border border-nexus-emerald/30">

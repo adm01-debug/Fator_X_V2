@@ -7,8 +7,8 @@ import { Button } from '@/components/ui/button';
  * Etapa 223 do `docs/qa/04-PLANO.md` (achado UI-STATE-01).
  *
  * O repositório tinha componente para "carregando" (`PageSkeleton`,
- * `SkeletonLoader`, `LoadingSpinner`) e para "vazio" (`EmptyState`,
- * `SharedEmptyState`), e **nenhum** para "a consulta falhou". O número do achado
+ * `SkeletonLoader`, `LoadingSpinner`) e para "vazio" (`EmptyState`), e **nenhum** para
+ * "a consulta falhou". O número do achado
  * sai disso: 13 telas sem loading e 17 sem vazio, contra 59 sem erro. Sem a peça
  * comum, cada autor copiava o vizinho — e o vizinho também não tratava erro.
  *

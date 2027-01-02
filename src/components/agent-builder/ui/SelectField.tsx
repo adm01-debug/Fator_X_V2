@@ -1,4 +1,10 @@
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 
 interface SelectOption {
@@ -17,12 +23,21 @@ interface SelectFieldProps {
   hint?: string;
 }
 
-export function SelectField({ label, value, onChange, options, placeholder, className, disabled, hint }: SelectFieldProps) {
+export function SelectField({
+  label,
+  value,
+  onChange,
+  options,
+  placeholder,
+  className,
+  disabled,
+  hint,
+}: SelectFieldProps) {
   return (
     <div className={cn('space-y-1.5', className)}>
       <label className="text-meta font-medium text-foreground">{label}</label>
       <Select value={value} onValueChange={onChange} disabled={disabled}>
-        <SelectTrigger className="bg-muted/30 border-border text-body-sm">
+        <SelectTrigger className="bg-muted/30 border-border text-body-sm" aria-label={label}>
           <SelectValue placeholder={placeholder ?? 'Selecione...'} />
         </SelectTrigger>
         <SelectContent>

@@ -3,16 +3,20 @@ import { SectionTitle, NexusBadge, ToggleField } from '../ui';
 import { CollapsibleCard } from '../ui/CollapsibleCard';
 import {
   Activity,
+  AlertTriangle,
+  BarChart3,
+  CheckCircle,
   Clock,
   DollarSign,
-  AlertTriangle,
-  CheckCircle,
-  XCircle,
   Filter,
   Loader2,
-  Plus,
-  Trash2,
   Play,
+  Plus,
+  ScrollText,
+  Search,
+  Telescope,
+  Trash2,
+  XCircle,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -25,6 +29,10 @@ import type { ExecutionTrace } from '@/types/agentTypes';
 import { useState } from 'react';
 import { useTracesData } from '@/hooks/useTracesData';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { MetricCard } from '@/components/shared/MetricCard';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { toastError } from '@/lib/feedback';
+import { formatNumber } from '@/lib/format';
 
 // Real data from Supabase via useTracesData hook — no more mocks!
 
@@ -85,10 +93,7 @@ export function ObservabilityModule() {
   const totalCost = traces.reduce((s, t) => s + t.total_cost, 0);
   const successRate =
     traces.length > 0
-      ? Math.round(
-          (traces.filter((t) => t.status === 'success').length / traces.length) *
-            100,
-        )
+      ? Math.round((traces.filter((t) => t.status === 'success').length / traces.length) * 100)
       : 0;
 
   return (
@@ -96,7 +101,7 @@ export function ObservabilityModule() {
       {/* Config */}
       <section>
         <SectionTitle
-          icon="🔭"
+          icon={Telescope}
           title="Traces & Observabilidade"
           subtitle="Monitore execuções, analise traces e métricas de performance."
         />
@@ -127,30 +132,34 @@ export function ObservabilityModule() {
       {/* KPIs */}
       <section>
         <SectionTitle
-          icon="📊"
+          icon={BarChart3}
           title="Métricas de Performance"
           subtitle="Resumo das execuções recentes."
         />
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <MetricBox
-            icon={<Activity className="h-4 w-4 text-primary" />}
-            label="Execuções"
+        <div className="grid grid-cols-1 sm:grid-cols-2 sm:grid-cols-4 gap-3">
+          <MetricCard
+            compact
+            iconNode={<Activity className="h-4 w-4 text-primary" />}
+            title="Execuções"
             value={String(traces.length)}
           />
-          <MetricBox
-            icon={<CheckCircle className="h-4 w-4 text-nexus-emerald" />}
-            label="Taxa de Sucesso"
+          <MetricCard
+            compact
+            iconNode={<CheckCircle className="h-4 w-4 text-nexus-emerald" />}
+            title="Taxa de Sucesso"
             value={`${successRate}%`}
           />
-          <MetricBox
-            icon={<Clock className="h-4 w-4 text-primary" />}
-            label="Latência Média"
+          <MetricCard
+            compact
+            iconNode={<Clock className="h-4 w-4 text-primary" />}
+            title="Latência Média"
             value={`${avgLatency}ms`}
           />
-          <MetricBox
-            icon={<DollarSign className="h-4 w-4 text-nexus-orange" />}
-            label="Custo Total"
-            value={`$${totalCost.toFixed(4)}`}
+          <MetricCard
+            compact
+            iconNode={<DollarSign className="h-4 w-4 text-nexus-orange" />}
+            title="Custo Total"
+            value={`$${formatNumber(totalCost, 4)}`}
           />
         </div>
       </section>
@@ -158,7 +167,7 @@ export function ObservabilityModule() {
       {/* Trace List */}
       <section>
         <SectionTitle
-          icon="📜"
+          icon={ScrollText}
           title="Histórico de Execuções"
           subtitle="Clique em uma execução para ver detalhes."
           badge={<NexusBadge color="blue">{filtered.length} traces</NexusBadge>}
@@ -171,7 +180,7 @@ export function ObservabilityModule() {
               key={s}
               variant={statusFilter === s ? 'default' : 'outline'}
               size="sm"
-              className="text-meta h-7"
+              className="text-meta h-8"
               onClick={() => setStatusFilter(s)}
             >
               {s === 'all' ? 'Todos' : (STATUS_CONFIG[s]?.label ?? s)}
@@ -188,6 +197,7 @@ export function ObservabilityModule() {
             });
             return (
               <button
+                type="button"
                 key={trace.id}
                 onClick={() => setSelectedTrace(selectedTrace === trace.id ? null : trace.id)}
                 className={`w-full text-left rounded-lg border px-4 py-3 transition-all ${
@@ -208,12 +218,12 @@ export function ObservabilityModule() {
                   <div className="flex items-center gap-4 text-meta text-muted-foreground shrink-0 ml-3">
                     <span>{trace.total_tokens} tok</span>
                     <span>{trace.latency_ms}ms</span>
-                    <span>${trace.total_cost.toFixed(4)}</span>
+                    <span>${formatNumber(trace.total_cost, 4)}</span>
                     <span>{time}</span>
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="h-6 px-2 text-meta gap-1 hover:bg-primary/10 hover:text-primary"
+                      className="h-8 px-2 text-meta gap-1 hover:bg-primary/10 hover:text-primary"
                       onClick={(e) => handleReplay(trace, e)}
                       title="Replay no Playground"
                     >
@@ -231,7 +241,7 @@ export function ObservabilityModule() {
       {selected && (
         <section>
           <div className="flex items-center justify-between mb-3">
-            <SectionTitle icon="🔍" title="Detalhes do Trace" subtitle={selected.id} />
+            <SectionTitle icon={Search} title="Detalhes do Trace" subtitle={selected.id} />
             <Button
               size="sm"
               variant="default"
@@ -242,22 +252,20 @@ export function ObservabilityModule() {
             </Button>
           </div>
           <div className="space-y-3">
-            <CollapsibleCard title="📥 Input do Usuário" defaultOpen>
+            <CollapsibleCard title="Input do Usuário" defaultOpen>
               <p className="text-body-sm text-foreground bg-muted/30 rounded-lg p-3">
                 {selected.user_input}
               </p>
             </CollapsibleCard>
 
             {selected.context_retrieved.length > 0 && (
-              <CollapsibleCard
-                title={`📚 Contexto Recuperado (${selected.context_retrieved.length})`}
-              >
+              <CollapsibleCard title={`Contexto Recuperado (${selected.context_retrieved.length})`}>
                 <div className="space-y-2">
                   {selected.context_retrieved.map((ctx, i) => (
                     <div key={i} className="rounded-lg bg-muted/30 p-3">
                       <div className="flex justify-between text-meta text-muted-foreground mb-1">
                         <span>Fonte: {ctx.source}</span>
-                        <span>Score: {ctx.score.toFixed(2)}</span>
+                        <span>Score: {formatNumber(ctx.score, 2)}</span>
                       </div>
                       <p className="text-body-sm text-foreground">{ctx.chunk}</p>
                     </div>
@@ -267,7 +275,7 @@ export function ObservabilityModule() {
             )}
 
             {selected.memories_used.length > 0 && (
-              <CollapsibleCard title={`💾 Memórias Utilizadas (${selected.memories_used.length})`}>
+              <CollapsibleCard title={`Memórias Utilizadas (${selected.memories_used.length})`}>
                 <div className="space-y-2">
                   {selected.memories_used.map((mem, i) => (
                     <div key={i} className="rounded-lg bg-muted/30 p-3">
@@ -282,7 +290,7 @@ export function ObservabilityModule() {
             )}
 
             {selected.tool_calls.length > 0 && (
-              <CollapsibleCard title={`🔧 Chamadas de Ferramentas (${selected.tool_calls.length})`}>
+              <CollapsibleCard title={`Chamadas de Ferramentas (${selected.tool_calls.length})`}>
                 <div className="space-y-2">
                   {selected.tool_calls.map((tc, i) => (
                     <div
@@ -309,7 +317,7 @@ export function ObservabilityModule() {
 
             {selected.guardrails_triggered.length > 0 && (
               <CollapsibleCard
-                title={`🛡️ Guardrails Acionados (${selected.guardrails_triggered.length})`}
+                title={`Guardrails Acionados (${selected.guardrails_triggered.length})`}
               >
                 <div className="space-y-2">
                   {selected.guardrails_triggered.map((gr, i) => (
@@ -328,14 +336,14 @@ export function ObservabilityModule() {
               </CollapsibleCard>
             )}
 
-            <CollapsibleCard title="📤 Output Final">
+            <CollapsibleCard title="Output Final">
               <p className="text-body-sm text-foreground bg-muted/30 rounded-lg p-3 whitespace-pre-wrap">
                 {selected.final_output}
               </p>
             </CollapsibleCard>
 
             {selected.error_details && (
-              <CollapsibleCard title="❌ Detalhes do Erro">
+              <CollapsibleCard title="Detalhes do Erro">
                 <p className="text-body-sm text-destructive bg-destructive/5 rounded-lg p-3">
                   {selected.error_details}
                 </p>
@@ -349,37 +357,21 @@ export function ObservabilityModule() {
               </span>
               <span>
                 Custo:{' '}
-                <strong className="text-foreground">${selected.total_cost.toFixed(4)}</strong>
+                <strong className="text-foreground">${formatNumber(selected.total_cost, 4)}</strong>
               </span>
               <span>
                 Latência: <strong className="text-foreground">{selected.latency_ms}ms</strong>
               </span>
               <span>
                 Status:{' '}
-                <strong className="text-foreground">{STATUS_CONFIG[selected.status]?.label ?? STATUS_CONFIG.unknown.label}</strong>
+                <strong className="text-foreground">
+                  {STATUS_CONFIG[selected.status]?.label ?? STATUS_CONFIG.unknown.label}
+                </strong>
               </span>
             </div>
           </div>
         </section>
       )}
-    </div>
-  );
-}
-
-function MetricBox({
-  icon,
-  label,
-  value,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="rounded-xl border border-border bg-card p-4 text-center">
-      <div className="flex justify-center mb-2">{icon}</div>
-      <p className="text-title-sm font-bold text-foreground">{value}</p>
-      <p className="text-meta text-muted-foreground">{label}</p>
     </div>
   );
 }
@@ -391,7 +383,12 @@ function AbTestPanel({ agentId }: { agentId: string; currentVersion?: number }) 
   const [creating, setCreating] = useState(false);
 
   // Load existing A/B tests
-  const { data: tests = [], isLoading, error, refetch} = useQuery({
+  const {
+    data: tests = [],
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['prompt_ab_tests', agentId],
     queryFn: async () => {
       if (!agentId) return [];
@@ -441,7 +438,7 @@ function AbTestPanel({ agentId }: { agentId: string; currentVersion?: number }) 
       setTestName('');
       queryClient.invalidateQueries({ queryKey: ['prompt_ab_tests'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro inesperado');
+      toastError('inesperado', e);
     } finally {
       setCreating(false);
     }
@@ -538,20 +535,29 @@ function AbTestPanel({ agentId }: { agentId: string; currentVersion?: number }) 
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-6 text-meta"
+                      className="h-8 text-meta"
                       onClick={() => handleStop(String(t.id))}
                     >
                       Encerrar
                     </Button>
                   )}
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-5 w-5 text-destructive"
-                    onClick={() => handleDelete(String(t.id))}
-                  >
-                    <Trash2 className="h-3 w-3" />
-                  </Button>
+                  <ConfirmDialog
+                    trigger={
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-5 text-destructive"
+                        aria-label={`Excluir o teste ${String(t.name)}`}
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </Button>
+                    }
+                    title={`Excluir o teste “${String(t.name)}”?`}
+                    description="O comparativo entre as duas versões e os resultados já coletados saem da lista. Não dá para desfazer."
+                    confirmLabel="Excluir"
+                    variant="destructive"
+                    onConfirm={() => handleDelete(String(t.id))}
+                  />
                 </div>
               </div>
             ))}

@@ -1,11 +1,31 @@
+import type { LucideIcon } from 'lucide-react';
 // ═══ ENUMS ═══
 export type AgentLifecycleStage =
-  | 'draft' | 'configured' | 'testing' | 'staging'
-  | 'review' | 'production' | 'monitoring' | 'deprecated' | 'archived';
+  | 'draft'
+  | 'configured'
+  | 'testing'
+  | 'staging'
+  | 'review'
+  | 'production'
+  | 'monitoring'
+  | 'deprecated'
+  | 'archived';
 
-export type AgentPersona = 'assistant' | 'specialist' | 'coordinator' | 'analyst' | 'creative' | 'autonomous';
-export type LLMModel = 'claude-opus-4.6' | 'claude-sonnet-4.6' | 'claude-haiku-4.5' | 'gpt-4o' | 'gemini-2.5-pro' | 'llama-4' | 'huggingface/meta-llama/Llama-4-Scout-17B-16E-Instruct' | 'huggingface/Qwen/Qwen3-30B-A3B' | 'huggingface/mistralai/Mistral-Small-24B-Instruct-2501' | 'custom';
-export type ReasoningPattern = 'react' | 'cot' | 'tot' | 'reflection' | 'plan_execute' | 'smolagent';
+export type AgentPersona =
+  'assistant' | 'specialist' | 'coordinator' | 'analyst' | 'creative' | 'autonomous';
+export type LLMModel =
+  | 'claude-opus-4.6'
+  | 'claude-sonnet-4.6'
+  | 'claude-haiku-4.5'
+  | 'gpt-4o'
+  | 'gemini-2.5-pro'
+  | 'llama-4'
+  | 'huggingface/meta-llama/Llama-4-Scout-17B-16E-Instruct'
+  | 'huggingface/Qwen/Qwen3-30B-A3B'
+  | 'huggingface/mistralai/Mistral-Small-24B-Instruct-2501'
+  | 'custom';
+export type ReasoningPattern =
+  'react' | 'cot' | 'tot' | 'reflection' | 'plan_execute' | 'smolagent';
 export type ConsolidationStrategy = 'hot_path' | 'background' | 'hybrid';
 export type RAGArchitecture = 'naive' | 'advanced' | 'modular' | 'agentic' | 'graph_rag';
 export type VectorDB = 'chroma' | 'qdrant' | 'pinecone' | 'pgvector' | 'weaviate' | 'lancedb';
@@ -76,7 +96,8 @@ export interface ExternalMemorySource {
 export interface RAGSource {
   id: string;
   name: string;
-  type: 'pdf' | 'url' | 'database' | 'api' | 'google_drive' | 'confluence' | 'notion' | 'csv' | 'docx';
+  type:
+    'pdf' | 'url' | 'database' | 'api' | 'google_drive' | 'confluence' | 'notion' | 'csv' | 'docx';
   location: string;
   sync_frequency: 'manual' | 'hourly' | 'daily' | 'weekly';
   last_synced?: string;
@@ -208,7 +229,13 @@ export interface ExecutionTrace {
   memories_used: { type: string; content: string }[];
   prompt_assembled: string;
   llm_response: string;
-  tool_calls: { tool: string; input: unknown; output: unknown; latency_ms: number; success: boolean }[];
+  tool_calls: {
+    tool: string;
+    input: unknown;
+    output: unknown;
+    latency_ms: number;
+    success: boolean;
+  }[];
   guardrails_triggered: { id: string; action: string; reason: string }[];
   final_output: string;
   total_tokens: number;
@@ -228,13 +255,22 @@ export interface DeployChannelConfig {
   status: 'active' | 'inactive' | 'error';
 }
 
-export type DeployChannel = 'api' | 'whatsapp' | 'web_chat' | 'slack' | 'email' | 'bitrix24' | 'telegram' | 'discord' | 'huggingface_space';
+export type DeployChannel =
+  | 'api'
+  | 'whatsapp'
+  | 'web_chat'
+  | 'slack'
+  | 'email'
+  | 'bitrix24'
+  | 'telegram'
+  | 'discord'
+  | 'huggingface_space';
 
 export interface MonitoringKPI {
   id: string;
   name: string;
   target: string;
-  icon: string;
+  icon: LucideIcon;
   enabled: boolean;
 }
 

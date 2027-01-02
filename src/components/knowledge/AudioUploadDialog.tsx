@@ -7,8 +7,8 @@
  * the first step toward ingesting audio sources into a RAG knowledge
  * base in a future iteration.
  */
-import { useState } from "react";
-import { Loader2, Mic, Copy, Download, Upload } from "lucide-react";
+import { useState } from 'react';
+import { Loader2, Mic, Copy, Download, Upload } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -16,49 +16,51 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { toast } from "sonner";
-import { transcribeAudio, fileToBase64 } from "@/services/audioService";
+} from '@/components/ui/select';
+import { toast } from 'sonner';
+import { transcribeAudio, fileToBase64 } from '@/services/audioService';
+import { Input } from '@/components/ui/input';
+import { toastError } from '@/lib/feedback';
 
 const MAX_BYTES = 25 * 1024 * 1024;
 
 export function AudioUploadDialog() {
   const [open, setOpen] = useState(false);
   const [file, setFile] = useState<File | null>(null);
-  const [language, setLanguage] = useState("pt");
-  const [action, setAction] = useState<"transcribe" | "translate">("transcribe");
+  const [language, setLanguage] = useState('pt');
+  const [action, setAction] = useState<'transcribe' | 'translate'>('transcribe');
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<string>("");
+  const [result, setResult] = useState<string>('');
 
   const reset = () => {
     setFile(null);
-    setResult("");
+    setResult('');
     setLoading(false);
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0] ?? null;
     if (f && f.size > MAX_BYTES) {
-      toast.error("Arquivo excede 25MB. Whisper aceita até 25MB por chamada.");
+      toast.error('Arquivo excede 25MB. Whisper aceita até 25MB por chamada.');
       return;
     }
     setFile(f);
-    setResult("");
+    setResult('');
   };
 
   const handleTranscribe = async () => {
     if (!file) {
-      toast.error("Selecione um arquivo de áudio");
+      toast.error('Selecione um arquivo de áudio');
       return;
     }
     setLoading(true);
@@ -68,14 +70,14 @@ export function AudioUploadDialog() {
         audioBase64,
         language,
         action,
-        format: "text",
+        format: 'text',
       });
       setResult(data.text);
       toast.success(
         `Transcrição concluída (${(data.audio_size_bytes / 1024).toFixed(1)} KB · ${data.model})`,
       );
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro inesperado");
+      toastError('inesperado', e);
     } finally {
       setLoading(false);
     }
@@ -83,13 +85,13 @@ export function AudioUploadDialog() {
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(result);
-    toast.success("Texto copiado");
+    toast.success('Texto copiado');
   };
 
   const handleDownload = () => {
-    const blob = new Blob([result], { type: "text/plain" });
+    const blob = new Blob([result], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
+    const a = document.createElement('a');
     a.href = url;
     a.download = `transcricao-${Date.now()}.txt`;
     a.click();
@@ -116,21 +118,19 @@ export function AudioUploadDialog() {
             <Mic className="h-5 w-5 text-primary" />
             Transcrever áudio
           </DialogTitle>
-          <DialogDescription>
-            Whisper Large v3 Turbo · até 25MB · pt/en/es/etc.
-          </DialogDescription>
+          <DialogDescription>Whisper Large v3 Turbo · até 25MB · pt/en/es/etc.</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="audio-file">Arquivo de áudio</Label>
             <div className="flex items-center gap-2">
-              <input
+              <Input
                 id="audio-file"
                 type="file"
                 accept="audio/*"
                 onChange={handleFileChange}
-                className="flex-1 text-meta file:mr-3 file:px-3 file:py-1.5 file:rounded-md file:border-0 file:bg-background file:text-foreground hover:file:bg-muted"
+                className="flex-1 file:mr-3 file:px-3 file:py-1.5 file:rounded-md file:border-0 file:bg-background file:text-foreground hover:file:bg-muted"
               />
               <Upload className="h-4 w-4 text-muted-foreground" />
             </div>
@@ -141,11 +141,11 @@ export function AudioUploadDialog() {
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-2">
               <Label>Idioma</Label>
               <Select value={language} onValueChange={setLanguage}>
-                <SelectTrigger className="bg-background border-border">
+                <SelectTrigger className="bg-background border-border" aria-label="Idioma do áudio">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -159,8 +159,11 @@ export function AudioUploadDialog() {
             </div>
             <div className="space-y-2">
               <Label>Ação</Label>
-              <Select value={action} onValueChange={(v) => setAction(v as "transcribe" | "translate")}>
-                <SelectTrigger className="bg-background border-border">
+              <Select
+                value={action}
+                onValueChange={(v) => setAction(v as 'transcribe' | 'translate')}
+              >
+                <SelectTrigger className="bg-background border-border" aria-label="Ação">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -182,18 +185,19 @@ export function AudioUploadDialog() {
                 Transcrevendo…
               </>
             ) : (
-              "Transcrever"
+              'Transcrever'
             )}
           </Button>
 
           {result && (
             <div className="space-y-2">
-              <Label>Resultado</Label>
+              <Label htmlFor="audiouploaddialog-resultado">Resultado</Label>
               <Textarea
+                id="audiouploaddialog-resultado"
                 value={result}
                 readOnly
                 rows={8}
-                className="bg-background border-border font-mono text-meta"
+                className="bg-background border-border font-mono "
               />
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" onClick={handleCopy} className="gap-1.5">

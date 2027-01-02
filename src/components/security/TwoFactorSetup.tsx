@@ -12,6 +12,7 @@ import { ShieldCheck, ShieldOff, Loader2, Copy, Check } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { AlertTriangle } from 'lucide-react';
+import { toastError } from '@/lib/feedback';
 
 const QRCodeSVG = lazy(() => import('qrcode.react').then((m) => ({ default: m.QRCodeSVG })));
 
@@ -59,7 +60,7 @@ export function TwoFactorSetup({ onEnabled }: TwoFactorSetupProps = {}) {
       setToken('');
       setBackupCodes(null);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao preparar o 2FA');
+      toastError('preparar o 2FA', e);
     } finally {
       setBusy(false);
     }
@@ -78,7 +79,7 @@ export function TwoFactorSetup({ onEnabled }: TwoFactorSetupProps = {}) {
       // confirmar que os guardou. Eles aparecem uma vez e são a única saída sem o aparelho.
       if (codes.length === 0) onEnabled?.();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao ativar 2FA');
+      toastError('ativar 2FA', e);
     } finally {
       setBusy(false);
     }
@@ -143,9 +144,9 @@ export function TwoFactorSetup({ onEnabled }: TwoFactorSetupProps = {}) {
       {backupCodes && (
         <div className="bg-nexus-amber/10 border border-nexus-amber/30 rounded-lg p-3 space-y-2">
           <p className="text-meta font-bold text-nexus-amber">
-            ⚠️ Códigos de backup — copie e guarde em local seguro:
+            Códigos de backup — copie e guarde em local seguro:
           </p>
-          <div className="grid grid-cols-2 gap-1.5 font-mono text-meta">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 font-mono text-meta">
             {backupCodes.map((c) => (
               <code key={c} className="bg-secondary px-2 py-1 rounded">
                 {c}
@@ -155,7 +156,7 @@ export function TwoFactorSetup({ onEnabled }: TwoFactorSetupProps = {}) {
           <Button
             size="sm"
             variant="ghost"
-            className="h-7 text-meta gap-1"
+            className="h-8 text-meta gap-1"
             onClick={() => {
               navigator.clipboard.writeText(backupCodes.join('\n'));
               toast.success('Copiados!');

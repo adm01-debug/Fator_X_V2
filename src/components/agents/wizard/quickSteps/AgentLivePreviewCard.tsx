@@ -173,7 +173,7 @@ export function AgentLivePreviewCard({ form }: Props) {
 
         {/* Identity row */}
         <div className="flex items-start gap-3 flex-col sm:flex-row">
-          <div className="h-14 w-14 rounded-xl bg-primary/15 flex items-center justify-center text-3xl shrink-0 border border-primary/20">
+          <div className="h-14 w-14 rounded-xl bg-primary/15 flex items-center justify-center text-hero shrink-0 border border-primary/20">
             {debounced.emoji || '🤖'}
           </div>
           <div className="min-w-0 flex-1 space-y-1">
@@ -268,7 +268,7 @@ export function AgentLivePreviewCard({ form }: Props) {
         </div>
 
         <div className="space-y-1">
-          <p className="text-meta uppercase tracking-wider text-muted-foreground">Missão</p>
+          <p className="text-meta tracking-wider text-muted-foreground">Missão</p>
           <p className="text-meta text-foreground/90 line-clamp-2">
             {debounced.mission || (
               <span className="text-muted-foreground italic">Sem missão definida</span>

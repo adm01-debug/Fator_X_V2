@@ -849,6 +849,78 @@
       "manual": ["node", "--test", "scripts/ci/check-ui-coverage.unit.mjs"],
       "triggers": ["manual"],
       "reason": "Testes do guard de cobertura de UI. Legado mantido no fluxo existente; executado pelo job 'Testes dos proprios guards' do ci.yml via node --test. O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-acoes-no-hover-ratchet",
+      "kind": "legacy",
+      "files": ["scripts/ci/acoes-no-hover-ratchet.mjs"],
+      "manual": ["node", "scripts/ci/acoes-no-hover-ratchet.mjs"],
+      "triggers": ["manual"],
+      "reason": "Executado pelo job 'Guards' de .github/workflows/guards.yml. Sem gatilho proprio; o dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-campo-16px-ratchet",
+      "kind": "legacy",
+      "files": ["scripts/ci/campo-16px-ratchet.mjs"],
+      "manual": ["node", "scripts/ci/campo-16px-ratchet.mjs"],
+      "triggers": ["manual"],
+      "reason": "Executado pelo job 'Guards' de .github/workflows/guards.yml. Sem gatilho proprio; o dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-contraste-texto-ratchet",
+      "kind": "legacy",
+      "files": ["scripts/ci/contraste-texto-ratchet.mjs"],
+      "manual": ["node", "scripts/ci/contraste-texto-ratchet.mjs"],
+      "triggers": ["manual"],
+      "reason": "Executado pelo job 'Guards' de .github/workflows/guards.yml. Sem gatilho proprio; o dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-formato-unico-ratchet",
+      "kind": "legacy",
+      "files": ["scripts/ci/formato-unico-ratchet.mjs"],
+      "manual": ["node", "scripts/ci/formato-unico-ratchet.mjs"],
+      "triggers": ["manual"],
+      "reason": "Executado pelo job 'Guards' de .github/workflows/guards.yml. Sem gatilho proprio; o dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-grade-responsiva-ratchet",
+      "kind": "legacy",
+      "files": ["scripts/ci/grade-responsiva-ratchet.mjs"],
+      "manual": ["node", "scripts/ci/grade-responsiva-ratchet.mjs"],
+      "triggers": ["manual"],
+      "reason": "Executado pelo job 'Guards' de .github/workflows/guards.yml. Sem gatilho proprio; o dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-linhas-clicaveis-ratchet",
+      "kind": "legacy",
+      "files": ["scripts/ci/linhas-clicaveis-ratchet.mjs"],
+      "manual": ["node", "scripts/ci/linhas-clicaveis-ratchet.mjs"],
+      "triggers": ["manual"],
+      "reason": "Executado pelo job 'Guards' de .github/workflows/guards.yml. Sem gatilho proprio; o dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-locale-fixo-ratchet",
+      "kind": "legacy",
+      "files": ["scripts/ci/locale-fixo-ratchet.mjs"],
+      "manual": ["node", "scripts/ci/locale-fixo-ratchet.mjs"],
+      "triggers": ["manual"],
+      "reason": "Executado pelo job 'Guards' de .github/workflows/guards.yml. Sem gatilho proprio; o dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-titulos-ratchet",
+      "kind": "legacy",
+      "files": ["scripts/ci/titulos-ratchet.mjs"],
+      "manual": ["node", "scripts/ci/titulos-ratchet.mjs"],
+      "triggers": ["manual"],
+      "reason": "Executado pelo job 'Guards' de .github/workflows/guards.yml. Sem gatilho proprio; o dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-touch-target-ratchet",
+      "kind": "legacy",
+      "files": ["scripts/ci/touch-target-ratchet.mjs"],
+      "manual": ["node", "scripts/ci/touch-target-ratchet.mjs"],
+      "triggers": ["manual"],
+      "reason": "Executado pelo job 'Guards' de .github/workflows/guards.yml. Sem gatilho proprio; o dispatcher nao executa esta operacao."
     }
   ],
   "ci": [

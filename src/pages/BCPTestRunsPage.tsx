@@ -1,38 +1,34 @@
-import { useEffect, useState, useCallback } from "react";
-import { useWorkspaceId } from "@/hooks/use-data";
-import {
-  listBusinessSystems,
-  listSystemTests,
-  recordBcpTest,
-} from "@/services/bcpService";
-import { PageHeader } from "@/components/shared/PageHeader";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
+import { useEffect, useState, useCallback } from 'react';
+import { useWorkspaceId } from '@/hooks/use-data';
+import { listBusinessSystems, listSystemTests, recordBcpTest } from '@/services/bcpService';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Switch } from '@/components/ui/switch';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogFooter,
-} from "@/components/ui/dialog";
+} from '@/components/ui/dialog';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { ShieldCheck, Plus, AlertTriangle, CheckCircle2 } from "lucide-react";
-import { toast } from "sonner";
-import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
+} from '@/components/ui/select';
+import { ShieldCheck, Plus, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 
-type TestType = "tabletop" | "walkthrough" | "simulation" | "full_failover";
+type TestType = 'tabletop' | 'walkthrough' | 'simulation' | 'full_failover';
 
 type BCPRun = {
   id: string;
@@ -51,10 +47,10 @@ type BCPRun = {
 type System = { id: string; name: string; rto_minutes: number | null; rpo_minutes: number | null };
 
 const TEST_LABELS: Record<TestType, string> = {
-  tabletop: "Tabletop",
-  walkthrough: "Walkthrough",
-  simulation: "Simulação",
-  full_failover: "Failover Completo",
+  tabletop: 'Tabletop',
+  walkthrough: 'Walkthrough',
+  simulation: 'Simulação',
+  full_failover: 'Failover Completo',
 };
 
 export default function BCPTestRunsPage() {
@@ -64,15 +60,15 @@ export default function BCPTestRunsPage() {
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [form, setForm] = useState({
-    system_id: "",
-    test_type: "tabletop" as TestType,
-    scenario: "",
-    actual_rto_minutes: "",
-    actual_rpo_minutes: "",
+    system_id: '',
+    test_type: 'tabletop' as TestType,
+    scenario: '',
+    actual_rto_minutes: '',
+    actual_rpo_minutes: '',
     success: true,
-    gaps: "",
-    action_items: "",
-    notes: "",
+    gaps: '',
+    action_items: '',
+    notes: '',
   });
 
   const load = useCallback(async () => {
@@ -82,7 +78,14 @@ export default function BCPTestRunsPage() {
       listBusinessSystems(workspaceId),
       listSystemTests(workspaceId),
     ]);
-    setSystems(sys.map((s) => ({ id: s.id, name: s.name, rto_minutes: s.rto_minutes, rpo_minutes: s.rpo_minutes })));
+    setSystems(
+      sys.map((s) => ({
+        id: s.id,
+        name: s.name,
+        rto_minutes: s.rto_minutes,
+        rpo_minutes: s.rpo_minutes,
+      })),
+    );
     const sysIds = new Set(sys.map((s) => s.id));
     setRuns(r.filter((run) => sysIds.has(run.system_id)));
     setLoading(false);
@@ -94,15 +97,15 @@ export default function BCPTestRunsPage() {
 
   const handleCreate = async () => {
     if (!form.system_id) {
-      toast.error("Selecione um sistema");
+      toast.error('Selecione um sistema');
       return;
     }
     if (!form.scenario.trim()) {
-      toast.error("Descreva o cenário");
+      toast.error('Descreva o cenário');
       return;
     }
     const gaps = form.gaps
-      .split("\n")
+      .split('\n')
       .map((g) => g.trim())
       .filter(Boolean);
     try {
@@ -121,18 +124,18 @@ export default function BCPTestRunsPage() {
       toast.error(`Falha ao registrar: ${err instanceof Error ? err.message : String(err)}`);
       return;
     }
-    toast.success("Teste BCP registrado");
+    toast.success('Teste BCP registrado');
     setDialogOpen(false);
     setForm({
-      system_id: "",
-      test_type: "tabletop",
-      scenario: "",
-      actual_rto_minutes: "",
-      actual_rpo_minutes: "",
+      system_id: '',
+      test_type: 'tabletop',
+      scenario: '',
+      actual_rto_minutes: '',
+      actual_rpo_minutes: '',
       success: true,
-      gaps: "",
-      action_items: "",
-      notes: "",
+      gaps: '',
+      action_items: '',
+      notes: '',
     });
     void load();
   };
@@ -152,13 +155,13 @@ export default function BCPTestRunsPage() {
         description="Registro auditável de testes de plano de continuidade de negócio — tabletop, walkthrough, simulação e failover"
       />
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-body-sm text-muted-foreground">Total de Testes</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-semibold">{stats.total}</p>
+            <p className="text-title-lg font-semibold">{stats.total}</p>
           </CardContent>
         </Card>
         <Card>
@@ -166,7 +169,7 @@ export default function BCPTestRunsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Aprovados</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-semibold text-primary">{stats.passed}</p>
+            <p className="text-title-lg font-semibold text-primary">{stats.passed}</p>
           </CardContent>
         </Card>
         <Card>
@@ -174,7 +177,7 @@ export default function BCPTestRunsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Falharam</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-semibold text-destructive">{stats.failed}</p>
+            <p className="text-title-lg font-semibold text-destructive">{stats.failed}</p>
           </CardContent>
         </Card>
         <Card>
@@ -182,7 +185,7 @@ export default function BCPTestRunsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Gaps Identificados</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-semibold">{stats.gaps}</p>
+            <p className="text-title-lg font-semibold">{stats.gaps}</p>
           </CardContent>
         </Card>
       </div>
@@ -225,7 +228,7 @@ export default function BCPTestRunsPage() {
                   className="rounded-lg border border-border/60 p-4 space-y-2 hover:bg-muted/30 transition"
                 >
                   <div className="flex items-center gap-2 flex-wrap">
-                    <p className="font-medium">{sys?.name ?? "Sistema"}</p>
+                    <p className="font-medium">{sys?.name ?? 'Sistema'}</p>
                     <Badge variant="outline">{TEST_LABELS[run.test_type]}</Badge>
                     {run.success ? (
                       <Badge variant="default" className="gap-1">
@@ -241,7 +244,9 @@ export default function BCPTestRunsPage() {
                   </div>
                   <p className="text-body-sm text-muted-foreground">{run.scenario}</p>
                   <div className="flex flex-wrap gap-3 text-meta text-muted-foreground">
-                    <span>Executado em: {format(new Date(run.executed_at), "PPp", { locale: ptBR })}</span>
+                    <span>
+                      Executado em: {format(new Date(run.executed_at), 'PPp', { locale: ptBR })}
+                    </span>
                     {run.actual_rto_minutes != null && (
                       <span>
                         RTO real: {run.actual_rto_minutes}min
@@ -258,7 +263,7 @@ export default function BCPTestRunsPage() {
                   {run.gaps.length > 0 && (
                     <div className="text-meta">
                       <span className="font-medium">Gaps: </span>
-                      {run.gaps.join(" • ")}
+                      {run.gaps.join(' • ')}
                     </div>
                   )}
                   {run.action_items && (
@@ -282,8 +287,11 @@ export default function BCPTestRunsPage() {
           <div className="space-y-4">
             <div>
               <Label>Sistema de Negócio</Label>
-              <Select value={form.system_id} onValueChange={(v) => setForm({ ...form, system_id: v })}>
-                <SelectTrigger>
+              <Select
+                value={form.system_id}
+                onValueChange={(v) => setForm({ ...form, system_id: v })}
+              >
+                <SelectTrigger aria-label="Sistema de Negócio">
                   <SelectValue placeholder="Selecione..." />
                 </SelectTrigger>
                 <SelectContent>
@@ -301,7 +309,7 @@ export default function BCPTestRunsPage() {
                 value={form.test_type}
                 onValueChange={(v) => setForm({ ...form, test_type: v as TestType })}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Tipo de Teste">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -314,18 +322,20 @@ export default function BCPTestRunsPage() {
               </Select>
             </div>
             <div>
-              <Label>Cenário</Label>
+              <Label htmlFor="bcptestrunspage-cenario">Cenário</Label>
               <Textarea
+                id="bcptestrunspage-cenario"
                 value={form.scenario}
                 onChange={(e) => setForm({ ...form, scenario: e.target.value })}
                 rows={2}
                 placeholder="Ex: Perda total da região us-east-1"
               />
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <Label>RTO Real (min)</Label>
+                <Label htmlFor="bcptestrunspage-rto-real-min">RTO Real (min)</Label>
                 <Input
+                  id="bcptestrunspage-rto-real-min"
                   type="number"
                   min={0}
                   value={form.actual_rto_minutes}
@@ -333,8 +343,9 @@ export default function BCPTestRunsPage() {
                 />
               </div>
               <div>
-                <Label>RPO Real (min)</Label>
+                <Label htmlFor="bcptestrunspage-rpo-real-min">RPO Real (min)</Label>
                 <Input
+                  id="bcptestrunspage-rpo-real-min"
                   type="number"
                   min={0}
                   value={form.actual_rpo_minutes}
@@ -344,33 +355,41 @@ export default function BCPTestRunsPage() {
             </div>
             <div className="flex items-center justify-between rounded-lg border p-3">
               <div>
-                <Label>Sucesso</Label>
-                <p className="text-meta text-muted-foreground">O teste atendeu aos critérios de aceite</p>
+                <Label htmlFor="bcptestrunspage-sucesso">Sucesso</Label>
+                <p className="text-meta text-muted-foreground">
+                  O teste atendeu aos critérios de aceite
+                </p>
               </div>
               <Switch
+                id="bcptestrunspage-sucesso"
                 checked={form.success}
                 onCheckedChange={(v) => setForm({ ...form, success: v })}
               />
             </div>
             <div>
-              <Label>Gaps encontrados (um por linha)</Label>
+              <Label htmlFor="bcptestrunspage-gaps-encontrados-um-por-linha">
+                Gaps encontrados (um por linha)
+              </Label>
               <Textarea
+                id="bcptestrunspage-gaps-encontrados-um-por-linha"
                 value={form.gaps}
                 onChange={(e) => setForm({ ...form, gaps: e.target.value })}
                 rows={2}
               />
             </div>
             <div>
-              <Label>Ações corretivas</Label>
+              <Label htmlFor="bcptestrunspage-acoes-corretivas">Ações corretivas</Label>
               <Textarea
+                id="bcptestrunspage-acoes-corretivas"
                 value={form.action_items}
                 onChange={(e) => setForm({ ...form, action_items: e.target.value })}
                 rows={2}
               />
             </div>
             <div>
-              <Label>Notas</Label>
+              <Label htmlFor="bcptestrunspage-notas">Notas</Label>
               <Textarea
+                id="bcptestrunspage-notas"
                 value={form.notes}
                 onChange={(e) => setForm({ ...form, notes: e.target.value })}
                 rows={2}

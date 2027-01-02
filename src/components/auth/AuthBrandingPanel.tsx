@@ -104,12 +104,14 @@ export function AuthBrandingPanel() {
           <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-nexus-lg shadow-primary/20">
             <FatorXLogo size={22} className="text-primary-foreground" />
           </div>
-          <h2 className="text-xl font-heading font-bold text-foreground tracking-tight">Fator X</h2>
+          <h2 className="text-title font-heading font-bold text-foreground tracking-tight">
+            Fator X
+          </h2>
         </div>
       </div>
       <div className="space-y-8 animate-fade-in" style={{ animationDelay: '100ms' }}>
         <div className="space-y-4 max-w-lg">
-          <h2 className="text-4xl xl:text-5xl font-heading font-bold text-foreground leading-[1.1] tracking-tight">
+          <h2 className="text-hero xl:text-hero-lg font-heading font-bold text-foreground leading-[1.1] tracking-tight">
             Construa agentes de IA{' '}
             <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
               extraordinários
@@ -127,8 +129,8 @@ export function AuthBrandingPanel() {
         </div>
       </div>
       <div className="animate-fade-in" style={{ animationDelay: '200ms' }}>
-        <p className="text-meta text-muted-foreground/60">
-          🔒 Criptografia ponta-a-ponta nas notas do Super Cérebro · LGPD: tratamento documentado
+        <p className="text-meta text-muted-foreground">
+          Criptografia ponta-a-ponta nas notas do Super Cérebro · LGPD: tratamento documentado
         </p>
       </div>
     </div>

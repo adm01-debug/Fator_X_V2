@@ -43,7 +43,7 @@ export function RagVersionControl({ className }: { className?: string }) {
           </p>
         ) : isLoading ? (
           <div className="h-20 flex items-center justify-center">
-            <RefreshCw className="h-5 w-5 animate-spin text-muted-foreground/30" />
+            <RefreshCw className="h-5 w-5 animate-spin text-muted-foreground" />
           </div>
         ) : rows.length === 0 ? (
           <p className="text-meta text-muted-foreground py-4">

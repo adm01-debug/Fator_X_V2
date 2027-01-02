@@ -80,7 +80,7 @@ export function RestoreChangelogEditor({
       </div>
 
       {/* Mini-stats por grupo */}
-      <div className="grid grid-cols-3 gap-1.5">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-1.5">
         <ChangelogStat
           icon={<FileText className="h-3 w-3" aria-hidden />}
           label="Prompt"
@@ -126,7 +126,7 @@ export function RestoreChangelogEditor({
               type="button"
               variant="ghost"
               size="sm"
-              className="h-6 px-2 text-meta gap-1"
+              className="h-8 px-2 text-meta gap-1"
               onClick={() => {
                 onEditedChange(false);
                 onChange(auto);
@@ -182,7 +182,7 @@ function ChangelogStat({
           ? count > 0
             ? 'border-primary/40 bg-primary/10 text-foreground'
             : 'border-border bg-background/40 text-muted-foreground'
-          : 'border-border/50 bg-background/20 text-muted-foreground/60'
+          : 'border-border/50 bg-background/20 text-muted-foreground'
       }`}
     >
       <div className="flex items-center gap-1 mb-0.5">
@@ -194,11 +194,11 @@ function ChangelogStat({
           {active ? count : '—'}
         </span>
         {active && extra && (
-          <span className="font-mono text-[9px] text-muted-foreground">{extra}</span>
+          <span className="font-mono text-meta text-muted-foreground">{extra}</span>
         )}
         {active && delta !== undefined && delta !== 0 && (
           <span
-            className={`font-mono text-[9px] ${
+            className={`font-mono text-meta ${
               delta > 0 ? 'text-nexus-emerald' : 'text-nexus-amber'
             }`}
           >

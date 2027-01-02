@@ -88,11 +88,13 @@ export default function CreditosIAMeusPage() {
     <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
-          <div className="h-14 w-14 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20">
+          <div className="h-14 w-14 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20">
             <Coins className="h-7 w-7 text-primary" />
           </div>
           <div>
-            <h1 className="text-2xl font-heading font-bold text-foreground">Meus créditos de IA</h1>
+            <h1 className="text-title-lg font-heading font-bold text-foreground">
+              Meus créditos de IA
+            </h1>
             <p className="text-body-sm text-muted-foreground">
               Saldo pessoal em tokens, consumo do mês e histórico. Renovação automática no primeiro
               dia do mês.
@@ -154,7 +156,7 @@ export default function CreditosIAMeusPage() {
               </CardHeader>
               <CardContent>
                 <div className="flex items-baseline gap-2">
-                  <span className="text-3xl font-bold text-success">{fmt(data.saldo_tokens)}</span>
+                  <span className="text-hero font-bold text-success">{fmt(data.saldo_tokens)}</span>
                   <span className="text-body-sm text-muted-foreground">tokens</span>
                 </div>
                 <p className="text-meta text-muted-foreground mt-1">
@@ -168,7 +170,7 @@ export default function CreditosIAMeusPage() {
               </CardHeader>
               <CardContent className="space-y-2">
                 <div className="flex items-baseline justify-between">
-                  <span className="text-2xl font-bold">{fmt(gasto)}</span>
+                  <span className="text-title-lg font-bold">{fmt(gasto)}</span>
                   <span className="text-body-sm text-muted-foreground">/ {fmt(cota)}</span>
                 </div>
                 <Progress value={usoPct} className="h-2" />
@@ -182,7 +184,7 @@ export default function CreditosIAMeusPage() {
                 <CardTitle className="text-body-sm font-medium">Renovação</CardTitle>
               </CardHeader>
               <CardContent className="space-y-1">
-                <span className="text-2xl font-bold">{data.renovacao_em ?? '—'}</span>
+                <span className="text-title-lg font-bold">{data.renovacao_em ?? '—'}</span>
                 <p className="text-meta text-muted-foreground">
                   Cargo: {data.cargo ?? 'não informado'} · {data.email_corporativo ?? 'sem e-mail'}
                 </p>

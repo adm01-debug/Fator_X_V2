@@ -69,6 +69,7 @@ import {
   type CandidateStatus,
   type HarvestBatchResult,
 } from '@/services/skillHarvestService';
+import { MetricCard } from '@/components/shared/MetricCard';
 
 const STATUS_LABEL: Record<CandidateStatus, string> = {
   pending: 'Pendente',
@@ -479,10 +480,10 @@ export default function SkillHarvestPage() {
             </Card>
           )}
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <StatCard label="Candidatos listados" value={stats.total} />
-            <StatCard label="Bloqueados por política" value={stats.blocked} />
-            <StatCard label="Qualidade média" value={stats.avgQuality} />
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
+            <MetricCard compact title="Candidatos listados" value={stats.total} />
+            <MetricCard compact title="Bloqueados por política" value={stats.blocked} />
+            <MetricCard compact title="Qualidade média" value={stats.avgQuality} />
           </div>
 
           {loading ? (
@@ -525,11 +526,14 @@ export default function SkillHarvestPage() {
             </CardHeader>
             <CardContent className="space-y-5">
               <div>
-                <Label className="mb-2 block">Departamentos (vazio = todos)</Label>
+                <Label htmlFor="skillharvestpage-departamentos-vazio-todos">
+                  Departamentos (vazio = todos)
+                </Label>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                   {SKILL_DEPARTMENTS.map((d) => (
                     <label key={d} className="flex items-center gap-2 text-body-sm cursor-pointer">
                       <Checkbox
+                        id="skillharvestpage-departamentos-vazio-todos"
                         checked={pickedDepts.has(d)}
                         onCheckedChange={() => {
                           setPickedDepts((prev) => {
@@ -663,7 +667,7 @@ export default function SkillHarvestPage() {
                   {harvestProgress.total > 0 && (
                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-border">
                       <div
-                        className="h-full rounded-full bg-primary transition-all duration-500"
+                        className="h-full rounded-full bg-primary transition-all duration-200"
                         style={{
                           width: `${Math.min(100, Math.round((harvestProgress.processed / harvestProgress.total) * 100))}%`,
                         }}
@@ -779,17 +783,6 @@ export default function SkillHarvestPage() {
   );
 }
 
-function StatCard({ label, value }: { label: string; value: number }) {
-  return (
-    <Card>
-      <CardContent className="py-4">
-        <p className="text-meta text-muted-foreground">{label}</p>
-        <p className="text-2xl font-semibold">{value}</p>
-      </CardContent>
-    </Card>
-  );
-}
-
 interface CandidateCardProps {
   candidate: HarvestCandidate;
   selected: boolean;
@@ -875,11 +868,12 @@ function CandidateCard({
           </Select>
           <Button
             size="sm"
+            variant="outline"
             onClick={onPromote}
             disabled={blocked || candidate.status === 'promoted'}
           >
             <CheckCircle2 className="h-4 w-4" />
-            {candidate.status === 'promoted' ? 'Já promovida' : 'Promover ao registry'}
+            {candidate.status === 'promoted' ? 'Já publicada' : 'Publicar na biblioteca'}
           </Button>
         </div>
       </CardContent>

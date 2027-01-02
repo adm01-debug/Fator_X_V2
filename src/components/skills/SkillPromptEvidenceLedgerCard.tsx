@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { fetchPromptEvidenceLedger } from '@/services/promptEvidenceLedgerService';
+import { formatDateTimeShort } from '@/lib/format';
 import {
   summarizeEvidenceLedger,
   verifyArtifactContent,
@@ -36,12 +37,6 @@ const STATUS_TONE: Record<VerificationStatus, string> = {
   divergente: 'text-nexus-amber',
   desconhecido: 'text-destructive',
 };
-
-/** Data curta pt-BR; entradas sem data não inventam valor. */
-function formatDate(iso: string): string {
-  if (iso === '') return '—';
-  return new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-}
 
 const MAX_LISTED = 8;
 
@@ -87,7 +82,7 @@ export function SkillPromptEvidenceLedgerCard() {
           </Alert>
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:grid-cols-4">
               {[
                 { label: 'Exportações', value: resumo.total },
                 { label: 'Agentes', value: resumo.agents },
@@ -103,7 +98,7 @@ export function SkillPromptEvidenceLedgerCard() {
 
             {resumo.lastExportAt !== null && (
               <p className="text-meta text-muted-foreground">
-                Última exportação: {formatDate(resumo.lastExportAt)}
+                Última exportação: {formatDateTimeShort(resumo.lastExportAt)}
               </p>
             )}
 
@@ -153,7 +148,7 @@ export function SkillPromptEvidenceLedgerCard() {
                 <p className="text-meta text-muted-foreground">
                   Corresponde a {verificacao.matches.length} registro(s) — agente{' '}
                   <strong>{verificacao.matches[0].agentName}</strong>, exportado em{' '}
-                  {formatDate(verificacao.matches[0].createdAt)}.
+                  {formatDateTimeShort(verificacao.matches[0].createdAt)}.
                 </p>
               )}
             </div>
@@ -172,7 +167,7 @@ export function SkillPromptEvidenceLedgerCard() {
                     <div className="min-w-0">
                       <p className="truncate text-body-sm font-medium">{e.agentName}</p>
                       <p className="truncate text-meta text-muted-foreground">
-                        {e.filename} · {formatDate(e.createdAt)}
+                        {e.filename} · {formatDateTimeShort(e.createdAt)}
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">

@@ -17,7 +17,7 @@ export function ModelCard({ response, rank, showThinking }: ModelCardProps) {
   let thinking = response.thinking || '';
   let mainContent = response.content;
 
-  if (!thinking && mainContent.includes('💭')) {
+  if (!thinking && mainContent.includes('')) {
     const parts = mainContent.split(/(?=Resposta:|## Resposta)/);
     if (parts.length > 1) {
       thinking = parts[0];
@@ -26,7 +26,7 @@ export function ModelCard({ response, rank, showThinking }: ModelCardProps) {
   }
 
   return (
-    <div className="nexus-card">
+    <div className="p-5">
       {/* Header */}
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
@@ -51,7 +51,7 @@ export function ModelCard({ response, rank, showThinking }: ModelCardProps) {
           )}
         </div>
         <Badge variant={response.success ? 'default' : 'destructive'} className="text-meta">
-          {response.success ? '✓' : '✗'}
+          {response.success ? null : null}
         </Badge>
       </div>
 
@@ -61,11 +61,12 @@ export function ModelCard({ response, rank, showThinking }: ModelCardProps) {
       {showThinking && thinking && (
         <div className="mb-2">
           <button
+            type="button"
             onClick={() => setExpanded(!expanded)}
             className="flex items-center gap-1 text-meta text-muted-foreground hover:text-foreground transition-colors"
           >
             {expanded ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
-            💭 {expanded ? 'Ocultar raciocínio' : 'Ver raciocínio'}
+            {expanded ? 'Ocultar raciocínio' : 'Ver raciocínio'}
           </button>
           {expanded && (
             <div className="overflow-hidden">
@@ -85,8 +86,8 @@ export function ModelCard({ response, rank, showThinking }: ModelCardProps) {
       {/* Footer metrics */}
       <div className="flex gap-3 mt-3 pt-2 border-t border-border/30 text-meta text-muted-foreground">
         <span>{response.tokens?.total || 0} tok</span>
-        <span>⏱️ {(response.latency_ms / 1000).toFixed(1)}s</span>
-        <span>💰 ${(response.cost_usd || 0).toFixed(4)}</span>
+        <span>{(response.latency_ms / 1000).toFixed(1)}s</span>
+        <span>${(response.cost_usd || 0).toFixed(4)}</span>
       </div>
     </div>
   );

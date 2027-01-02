@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { computeReadiness } from '@/lib/agentReadinessScore';
 import { SectionTitle, ProgressBar } from '../ui';
 import { Button } from '@/components/ui/button';
-import { ExternalLink } from 'lucide-react';
+import { Ban, BarChart3, ExternalLink, Lightbulb, RefreshCw, Trophy } from 'lucide-react';
 import { NexusRadarChart } from '../ui/NexusRadarChart';
 import { useAgentBuilderStore } from '@/stores/agentBuilderStore';
 import { LIFECYCLE_STAGES } from '@/data/agentBuilderData';
@@ -34,16 +34,16 @@ export function ReadinessModule() {
   return (
     <div className="space-y-8">
       <SectionTitle
-        icon="🏆"
+        icon={Trophy}
         title="Score de Prontidão"
         subtitle="Avaliação completa de produção e maturidade"
       />
 
       {/* Score Central */}
       <div className="flex flex-col md:flex-row gap-6 items-center">
-        <div className="flex flex-col items-center justify-center p-8 rounded-2xl border border-border bg-card min-w-[200px]">
+        <div className="flex flex-col items-center justify-center p-8 rounded-xl border border-border bg-card min-w-[200px]">
           <span
-            className="text-6xl font-bold"
+            className="text-hero-lg font-bold"
             style={{ color: MATURITY_COLORS[readiness.maturity_level] }}
           >
             {readiness.total}
@@ -66,7 +66,7 @@ export function ReadinessModule() {
 
       {/* Category Breakdown */}
       <SectionTitle
-        icon="📊"
+        icon={BarChart3}
         title="Score por Categoria"
         subtitle="Detalhamento do score em cada área"
       />
@@ -83,7 +83,7 @@ export function ReadinessModule() {
             <div className="space-y-1">
               {cat.items.map((item) => (
                 <div key={item.label} className="flex items-center gap-2 text-meta">
-                  <span>{item.passed ? '✅' : '❌'}</span>
+                  <span>{item.passed ? null : null}</span>
                   <span className={item.passed ? 'text-muted-foreground' : 'text-foreground'}>
                     {item.label}
                   </span>
@@ -101,7 +101,7 @@ export function ReadinessModule() {
       {readiness.blockers.length > 0 && (
         <>
           <SectionTitle
-            icon="⛔"
+            icon={Ban}
             title="Blockers"
             subtitle="Itens que impedem deploy em produção"
           />
@@ -119,7 +119,7 @@ export function ReadinessModule() {
       {readiness.recommendations.length > 0 && (
         <>
           <SectionTitle
-            icon="💡"
+            icon={Lightbulb}
             title="Recomendações"
             subtitle="Ações sugeridas para melhorar o score"
           />
@@ -133,7 +133,7 @@ export function ReadinessModule() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-7 text-meta text-[hsl(var(--nexus-yellow))] hover:text-[hsl(var(--nexus-yellow))] hover:bg-[hsl(var(--nexus-yellow))/0.2] opacity-0 group-hover:opacity-100 transition-opacity"
+                  className="h-8 text-meta text-[hsl(var(--nexus-yellow))] hover:text-[hsl(var(--nexus-yellow))] hover:bg-[hsl(var(--nexus-yellow))/0.2] opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 transition-opacity"
                   onClick={() => setActiveTab(r.tabId)}
                 >
                   <ExternalLink className="h-3 w-3 mr-1" /> Resolver
@@ -145,7 +145,7 @@ export function ReadinessModule() {
       )}
 
       {/* Lifecycle */}
-      <SectionTitle icon="🔄" title="Ciclo de Vida" subtitle="Estágio atual do agente" />
+      <SectionTitle icon={RefreshCw} title="Ciclo de Vida" subtitle="Estágio atual do agente" />
       <div className="rounded-xl border border-border bg-card p-6">
         <div className="flex flex-wrap gap-2 items-center">
           {LIFECYCLE_STAGES.map((stage, idx) => {

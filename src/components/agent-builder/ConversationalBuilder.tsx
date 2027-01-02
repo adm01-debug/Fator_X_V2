@@ -43,7 +43,7 @@ export function ConversationalBuilder({ open, onOpenChange }: ConversationalBuil
         {
           role: 'assistant',
           content:
-            '👋 Oi! Vou te ajudar a montar seu agente em poucos minutos. **Qual é o objetivo principal dele?** (ex: atendimento ao cliente, análise de vendas, escrita criativa…)',
+            'Oi! Vou te ajudar a montar seu agente em poucos minutos. **Qual o objetivo principal dele?** (ex: atendimento ao cliente, análise de vendas, escrita criativa…)',
         },
       ]);
     }
@@ -145,11 +145,11 @@ export function ConversationalBuilder({ open, onOpenChange }: ConversationalBuil
               note: 'Atualização automática via IA Builder.',
             });
             const fields = Object.keys(args.patch).join(', ');
-            toast.success(`✨ Atualizado e Rascunho Salvo: ${fields}`);
+            toast.success(`Atualizado e Rascunho Salvo: ${fields}`);
           }
           if (args.done) {
             setDone(true);
-            toast.success('🎉 Agente pronto! Revise e salve.');
+            toast.success('Agente pronto! Revise e salve.');
           }
         } catch (err) {
           logger.warn('Failed to parse tool args', err);
@@ -160,7 +160,7 @@ export function ConversationalBuilder({ open, onOpenChange }: ConversationalBuil
       if (!assistantText && !inToolCall) {
         setMessages((prev) => {
           const copy = [...prev];
-          copy[copy.length - 1] = { role: 'assistant', content: '✓' };
+          copy[copy.length - 1] = { role: 'assistant', content: '' };
           return copy;
         });
       }
@@ -199,7 +199,7 @@ export function ConversationalBuilder({ open, onOpenChange }: ConversationalBuil
                 className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 <div
-                  className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-body-sm whitespace-pre-wrap ${
+                  className={`max-w-[85%] rounded-xl px-3.5 py-2.5 text-body-sm whitespace-pre-wrap ${
                     m.role === 'user'
                       ? 'bg-primary text-primary-foreground'
                       : 'bg-muted text-foreground'
@@ -243,7 +243,7 @@ export function ConversationalBuilder({ open, onOpenChange }: ConversationalBuil
               variant="ghost"
               size="sm"
               onClick={handleReset}
-              className="w-full text-meta h-7"
+              className="w-full text-meta h-8"
             >
               Recomeçar conversa
             </Button>

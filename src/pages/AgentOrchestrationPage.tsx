@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 import {
   Dialog,
   DialogContent,
@@ -25,6 +26,9 @@ import { NodeConfigPanel } from '@/components/orchestration/NodeConfigPanel';
 import { listAgentSummaries } from '@/services/agentsService';
 import { getWorkspaceId } from '@/lib/agentService';
 import { handleKeyboardClick } from '@/lib/a11y';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { formatDateShort } from '@/lib/format';
 
 interface AgentLite {
   id: string;
@@ -150,7 +154,6 @@ export default function AgentOrchestrationPage() {
   }
 
   async function handleDeleteGraph(id: string) {
-    if (!confirm('Excluir este grafo?')) return;
     await agentGraphService.deleteGraph(id);
     setGraphs(graphs.filter((g) => g.id !== id));
     if (activeGraph?.id === id) setActiveGraph(null);
@@ -176,23 +179,20 @@ export default function AgentOrchestrationPage() {
 
   return (
     <div className="container mx-auto p-6 space-y-6 page-enter">
-      <div className="flex items-start justify-between">
-        <div>
-          <h1 className="text-3xl font-bold flex items-center gap-2">
-            <Network className="h-7 w-7 text-primary" /> Orquestração Multi-Agente
-          </h1>
-          <p className="text-muted-foreground mt-1">
-            Construa grafos visuais de agentes (LangGraph-style) com handoffs declarativos.
-          </p>
-        </div>
-        <Button onClick={() => setCreateOpen(true)}>
-          <Plus className="h-4 w-4 mr-2" /> Novo grafo
-        </Button>
-      </div>
+      <PageHeader
+        title="Orquestração Multi-Agente"
+        leading={<Network className="h-7 w-7 text-primary" />}
+        description="Construa grafos visuais de agentes (LangGraph-style) com handoffs declarativos."
+        actions={
+          <Button onClick={() => setCreateOpen(true)}>
+            <Plus className="h-4 w-4 mr-2" /> Novo grafo
+          </Button>
+        }
+      />
 
-      <div className="grid grid-cols-12 gap-4">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Sidebar grafos */}
-        <Card className="col-span-3">
+        <Card className="lg:col-span-3">
           <CardHeader>
             <CardTitle className="text-body-sm">Grafos ({graphs.length})</CardTitle>
           </CardHeader>
@@ -216,12 +216,21 @@ export default function AgentOrchestrationPage() {
                     {g.nodes.length} nós · {g.edges.length} edges
                   </p>
                 </div>
-                <Trash2
-                  className="h-3 w-3 opacity-0 group-hover:opacity-100 text-destructive"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleDeleteGraph(g.id);
-                  }}
+                <ConfirmDialog
+                  trigger={
+                    <button
+                      type="button"
+                      className="shrink-0 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+                      aria-label={`Excluir o grafo ${g.name}`}
+                    >
+                      <Trash2 className="h-3 w-3 text-destructive" />
+                    </button>
+                  }
+                  title={`Excluir o grafo “${g.name}”?`}
+                  description="O desenho dos nós, as conexões e as execuções registradas deste grafo saem do painel. Não dá para desfazer."
+                  confirmLabel="Excluir"
+                  variant="destructive"
+                  onConfirm={() => void handleDeleteGraph(g.id)}
                 />
               </div>
             ))}
@@ -229,7 +238,7 @@ export default function AgentOrchestrationPage() {
         </Card>
 
         {/* Canvas + execution */}
-        <div className="col-span-6 space-y-4">
+        <div className={cn('space-y-4 lg:col-span-6', !activeGraph && 'lg:col-span-9')}>
           {activeGraph ? (
             <>
               <Card>
@@ -298,7 +307,7 @@ export default function AgentOrchestrationPage() {
         </div>
 
         {/* Painel direito */}
-        <div className="col-span-3 space-y-4">
+        <div className="space-y-4 lg:col-span-3">
           {activeGraph && (
             <NodeConfigPanel
               node={selectedNode}
@@ -322,6 +331,7 @@ export default function AgentOrchestrationPage() {
                 )}
                 {executions.map((e) => (
                   <button
+                    type="button"
                     key={e.id}
                     onClick={() => setActiveExec(e)}
                     className="w-full text-left rounded-md hover:bg-muted/40 px-2 py-1.5"
@@ -357,7 +367,7 @@ export default function AgentOrchestrationPage() {
         <Card>
           <CardHeader>
             <CardTitle className="text-body-sm">
-              Trace · {new Date(activeExec.started_at).toLocaleString()}
+              Trace · {formatDateShort(activeExec.started_at)}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">

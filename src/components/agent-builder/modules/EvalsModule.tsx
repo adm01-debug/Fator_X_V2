@@ -29,6 +29,8 @@ import {
 } from '@/hooks/useAgentEvals';
 import { useWorkspaceId } from '@/hooks/use-data';
 import { toast } from 'sonner';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { formatNumber, formatPercent } from '@/lib/format';
 
 export function EvalsModule() {
   const { id: agentId } = useParams();
@@ -71,8 +73,8 @@ export function EvalsModule() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-semibold flex items-center gap-2">
-          🧪 Avaliação de Qualidade
+        <h2 className="text-title-lg font-semibold flex items-center gap-2">
+          Avaliação de Qualidade
         </h2>
         <p className="text-body-sm text-muted-foreground mt-1">
           Crie datasets de teste e meça accuracy, latência e custo do seu agente automaticamente.
@@ -99,23 +101,25 @@ export function EvalsModule() {
                 </DialogHeader>
                 <div className="space-y-4">
                   <div>
-                    <Label>Nome</Label>
+                    <Label htmlFor="evalsmodule-nome">Nome</Label>
                     <Input
+                      id="evalsmodule-nome"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Ex: Suporte básico"
                     />
                   </div>
                   <div>
-                    <Label>Descrição</Label>
+                    <Label htmlFor="evalsmodule-descricao">Descrição</Label>
                     <Input
+                      id="evalsmodule-descricao"
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
                       placeholder="Opcional"
                     />
                   </div>
                   <div className="space-y-3">
-                    <Label>Casos de teste</Label>
+                    <Label htmlFor="evalsmodule-casos-de-teste">Casos de teste</Label>
                     {items.map((item, i) => (
                       <Card key={i}>
                         <CardContent className="pt-4 space-y-2">
@@ -134,6 +138,7 @@ export function EvalsModule() {
                             )}
                           </div>
                           <Textarea
+                            id="evalsmodule-casos-de-teste"
                             placeholder="Input (pergunta do usuário)"
                             value={item.input}
                             onChange={(e) => {
@@ -169,8 +174,11 @@ export function EvalsModule() {
                   <Button variant="outline" onClick={() => setOpenCreate(false)}>
                     Cancelar
                   </Button>
-                  <Button onClick={handleCreate} disabled={createDs.isPending}>
-                    {createDs.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                  <Button
+                    onClick={handleCreate}
+                    disabled={createDs.isPending}
+                    loading={createDs.isPending}
+                  >
                     Criar
                   </Button>
                 </DialogFooter>
@@ -185,7 +193,6 @@ export function EvalsModule() {
           ) : datasets.length === 0 ? (
             <Card>
               <CardContent className="pt-12 pb-12 text-center text-muted-foreground">
-                <div className="text-5xl mb-3">📋</div>
                 <p>Nenhum dataset ainda. Crie um para começar.</p>
               </CardContent>
             </Card>
@@ -213,9 +220,22 @@ export function EvalsModule() {
                       >
                         <Play className="h-3 w-3 mr-1" /> Rodar
                       </Button>
-                      <Button variant="ghost" size="sm" onClick={() => deleteDs.mutate(ds.id)}>
-                        <Trash2 className="h-3 w-3" />
-                      </Button>
+                      <ConfirmDialog
+                        trigger={
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            aria-label={`Excluir o conjunto ${ds.name}`}
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </Button>
+                        }
+                        title={`Excluir o conjunto “${ds.name}”?`}
+                        description={`Os ${ds.items?.length ?? 0} casos de teste e as execuções já feitas nele deixam de aparecer. Não dá para desfazer.`}
+                        confirmLabel="Excluir"
+                        variant="destructive"
+                        onConfirm={() => deleteDs.mutate(ds.id)}
+                      />
                     </div>
                   </CardContent>
                 </Card>
@@ -260,13 +280,13 @@ export function EvalsModule() {
                               {new Date(run.created_at).toLocaleString('pt-BR')}
                             </span>
                           </div>
-                          <div className="grid grid-cols-4 gap-3 mt-3 text-meta">
+                          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-3 text-meta">
                             <div>
-                              <div className="text-muted-foreground">Pass rate</div>
+                              <div className="text-muted-foreground">Taxa de aprovação</div>
                               <div
                                 className={`font-semibold text-title-sm ${passRate >= 70 ? 'text-nexus-emerald' : passRate >= 40 ? 'text-nexus-amber' : 'text-destructive'}`}
                               >
-                                {passRate.toFixed(0)}%
+                                {formatPercent(passRate, 0, 'cem')}
                               </div>
                             </div>
                             <div>
@@ -399,7 +419,7 @@ function RunDetails({ runId }: { runId: string | null }) {
               ) : (
                 <XCircle className="h-4 w-4 text-destructive" />
               )}
-              Caso #{r.item_index + 1} — score {Number(r.score).toFixed(2)} · {r.latency_ms}ms
+              Caso #{r.item_index + 1} — score {formatNumber(r.score, 2)} · {r.latency_ms}ms
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2 text-meta">

@@ -19,6 +19,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { toast } from 'sonner';
+import { toastError } from '@/lib/feedback';
 import {
   codeInterpreterService,
   type CodeExecution,
@@ -105,7 +106,7 @@ export default function CodeInterpreterPage() {
         }
       });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha na execução');
+      toastError('execução', e);
     } finally {
       setRunning(false);
     }
@@ -128,13 +129,14 @@ export default function CodeInterpreterPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
-        title="Code Interpreter"
+        title="Executor de código"
         description="Sandbox para execução de código. Deno roda nativo isolado; Python/Node são simulados via análise estática (LLM)."
       />
 
       <div className="flex items-center gap-2 flex-wrap">
         {(['deno', 'python', 'node'] as const).map((r) => (
           <button
+            type="button"
             key={r}
             onClick={() => {
               setRuntime(r);
@@ -142,9 +144,9 @@ export default function CodeInterpreterPage() {
             }}
             className={`px-3 py-1.5 rounded-md text-meta font-medium border transition-all ${runtime === r ? 'border-primary bg-primary/10' : 'border-border/40 hover:border-border'}`}
           >
-            {r === 'deno' && '🦕 Deno (real)'}
-            {r === 'python' && '🐍 Python (simulado)'}
-            {r === 'node' && '⬢ Node (simulado)'}
+            {r === 'deno' && 'Deno (real)'}
+            {r === 'python' && 'Python (simulado)'}
+            {r === 'node' && 'Node (simulado)'}
           </button>
         ))}
         <div className="flex-1" />
@@ -166,7 +168,7 @@ export default function CodeInterpreterPage() {
                   key={s.label}
                   size="sm"
                   variant="ghost"
-                  className="h-7 text-meta"
+                  className="h-8 text-meta"
                   onClick={() => setCode(s.code)}
                 >
                   <Sparkles className="h-3 w-3 mr-1" />
@@ -210,7 +212,7 @@ export default function CodeInterpreterPage() {
                 <div className="relative group">
                   <pre className="text-meta bg-muted/30 p-4 rounded font-mono whitespace-pre-wrap min-h-[180px] max-h-[300px] overflow-auto border border-border/40">
                     {liveStdout ||
-                      (running ? '▶ Inicializando container...' : 'Aguardando execução...')}
+                      (running ? 'Inicializando container...' : 'Aguardando execução...')}
                   </pre>
                   {running && (
                     <div className="absolute top-2 right-2 flex gap-1">
@@ -254,7 +256,7 @@ export default function CodeInterpreterPage() {
               </TabsContent>
               <TabsContent value="meta">
                 <div className="space-y-4">
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2">
                     <div className="p-3 bg-muted/20 rounded-lg border border-border/40">
                       <p className="text-meta text-muted-foreground uppercase font-bold tracking-wider">
                         Status
@@ -314,7 +316,7 @@ export default function CodeInterpreterPage() {
                 size="sm"
                 variant="ghost"
                 onClick={clearHistory}
-                className="h-7 text-meta text-destructive hover:text-destructive"
+                className="h-8 text-meta text-destructive hover:text-destructive"
               >
                 <Trash2 className="h-3 w-3 mr-1" />
                 Limpar
@@ -332,12 +334,13 @@ export default function CodeInterpreterPage() {
                 <div className="space-y-2">
                   {history.map((h) => (
                     <button
+                      type="button"
                       key={h.id}
                       onClick={() => replay(h)}
                       className={`w-full text-left p-2.5 rounded border transition-all hover:border-primary/40 ${current?.id === h.id ? 'border-primary bg-primary/5' : 'border-border/40 bg-muted/20'}`}
                     >
                       <div className="flex items-center justify-between mb-1">
-                        <Badge variant="outline" className="text-[9px] uppercase">
+                        <Badge variant="outline" className="text-meta uppercase">
                           {h.runtime}
                         </Badge>
                         <span
@@ -354,7 +357,7 @@ export default function CodeInterpreterPage() {
                         <span>·</span>
                         <span>{new Date(h.created_at).toLocaleTimeString('pt-BR')}</span>
                         {h.simulated && (
-                          <Badge variant="outline" className="text-[8px] ml-auto">
+                          <Badge variant="outline" className="text-meta ml-auto">
                             sim
                           </Badge>
                         )}

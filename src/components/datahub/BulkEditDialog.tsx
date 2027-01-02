@@ -10,6 +10,14 @@ import {
 } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from '@/components/ui/table';
+import {
   Dialog,
   DialogContent,
   DialogHeader,
@@ -118,7 +126,7 @@ export function BulkEditDialog({
                 Campo a alterar
               </label>
               <Select value={field} onValueChange={setField}>
-                <SelectTrigger id="bulk-edit-field">
+                <SelectTrigger id="bulk-edit-field" aria-label="Campo a alterar">
                   <SelectValue placeholder="Selecione o campo..." />
                 </SelectTrigger>
                 <SelectContent>
@@ -134,14 +142,14 @@ export function BulkEditDialog({
             {field && (
               <div className="space-y-2">
                 <label
-                  htmlFor="bulk-edit-value"
+                  htmlFor="bulk-edit-value-novo-valor"
                   className="text-body-sm font-medium text-foreground"
                 >
                   Novo valor
                 </label>
                 {selectedCol?.format === 'boolean' ? (
                   <Select value={value} onValueChange={setValue}>
-                    <SelectTrigger id="bulk-edit-value">
+                    <SelectTrigger id="bulk-edit-value-booleano" aria-label="Novo valor">
                       <SelectValue placeholder="Selecione..." />
                     </SelectTrigger>
                     <SelectContent>
@@ -151,7 +159,7 @@ export function BulkEditDialog({
                   </Select>
                 ) : (
                   <Input
-                    id="bulk-edit-value"
+                    id="bulk-edit-value-novo-valor"
                     placeholder="Novo valor..."
                     value={value}
                     onChange={(e) => setValue(e.target.value)}
@@ -182,30 +190,36 @@ export function BulkEditDialog({
             </div>
 
             <div className="rounded-lg border border-border max-h-[200px] overflow-y-auto">
-              <table className="w-full text-meta">
-                <thead className="bg-secondary/50 sticky top-0">
-                  <tr>
-                    <th className="text-left p-2 font-medium text-muted-foreground">Registro</th>
-                    <th className="text-left p-2 font-medium text-muted-foreground">Valor atual</th>
-                    <th className="text-left p-2 font-medium text-primary">Novo valor</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <Table className="w-full text-meta">
+                <TableHeader className="bg-secondary/50 sticky top-0">
+                  <TableRow>
+                    <TableHead className="text-left p-2 font-medium text-muted-foreground">
+                      Registro
+                    </TableHead>
+                    <TableHead className="text-left p-2 font-medium text-muted-foreground">
+                      Valor atual
+                    </TableHead>
+                    <TableHead className="text-left p-2 font-medium text-primary">
+                      Novo valor
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {selectedRecords.map((r, i) => (
-                    <tr key={String(r.id ?? i)} className="border-t border-border/30">
-                      <td className="p-2 font-mono text-foreground truncate max-w-[180px]">
+                    <TableRow key={String(r.id ?? i)} className="border-t border-border/30">
+                      <TableCell className="p-2 font-mono text-foreground truncate max-w-[180px]">
                         {String(r[displayColumn] ?? r.id ?? '')}
-                      </td>
-                      <td className="p-2 font-mono text-muted-foreground">
+                      </TableCell>
+                      <TableCell className="p-2 font-mono text-muted-foreground">
                         {r[field] === null || r[field] === undefined ? '—' : String(r[field])}
-                      </td>
-                      <td className="p-2 font-mono text-primary font-semibold">
+                      </TableCell>
+                      <TableCell className="p-2 font-mono text-primary font-semibold">
                         {value === '' ? '(vazio)' : value}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           </div>
         )}

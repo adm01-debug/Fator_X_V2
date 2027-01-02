@@ -9,6 +9,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { toast } from 'sonner';
 import { analyzeImage } from '@/services/visionService';
+import { Input } from '@/components/ui/input';
+import { toastError } from '@/lib/feedback';
 
 type Detection = { label: string; confidence: number; bbox: [number, number, number, number] };
 
@@ -40,7 +42,7 @@ export default function VisionAgentsPage() {
       setAnalysis({ caption: result.analysis, tags: [], ocr: '', detections: [] });
       toast.success('Imagem analisada');
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha na analise da imagem');
+      toastError('analise da imagem', e);
     } finally {
       setLoading(false);
     }
@@ -49,7 +51,7 @@ export default function VisionAgentsPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
-        title="Vision Agents"
+        title="Agentes de visão"
         description="Agentes que enxergam — caption, OCR, detecção de objetos, segmentação de UI. Powered by GPT-4o Vision e Gemini Pro Vision."
       />
 
@@ -60,7 +62,7 @@ export default function VisionAgentsPage() {
               <ImageIcon className="h-4 w-4" />
               Imagem
             </CardTitle>
-            <input
+            <Input
               ref={fileRef}
               type="file"
               accept="image/*"
@@ -81,11 +83,11 @@ export default function VisionAgentsPage() {
                 onKeyDown={onActivateKey(() => fileRef.current?.click())}
                 className="aspect-video border-2 border-dashed border-border/50 rounded-md flex flex-col items-center justify-center cursor-pointer hover:border-primary/50 hover:bg-primary/5 transition-colors"
               >
-                <Upload className="h-10 w-10 text-muted-foreground/40 mb-2" />
+                <Upload className="h-10 w-10 text-muted-foreground mb-2" />
                 <div className="text-body-sm text-muted-foreground">
                   Clique ou arraste uma imagem
                 </div>
-                <div className="text-meta text-muted-foreground/70 mt-1">
+                <div className="text-meta text-muted-foreground/80 mt-1">
                   JPG, PNG, WebP até 10MB
                 </div>
               </div>

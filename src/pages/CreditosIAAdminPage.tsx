@@ -181,11 +181,11 @@ export default function CreditosIAAdminPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
       <div className="flex items-center gap-4">
-        <div className="h-14 w-14 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20">
+        <div className="h-14 w-14 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20">
           <Coins className="h-7 w-7 text-primary" />
         </div>
         <div>
-          <h1 className="text-2xl font-heading font-bold text-foreground">
+          <h1 className="text-title-lg font-heading font-bold text-foreground">
             Créditos de IA por cargo
           </h1>
           <p className="text-body-sm text-muted-foreground">
@@ -230,12 +230,13 @@ export default function CreditosIAAdminPage() {
             <CardContent className="space-y-5">
               <div className="flex items-center justify-between rounded-lg border p-4">
                 <div>
-                  <Label className="text-title-sm">Carteira ativa</Label>
+                  <Label htmlFor="creditosiaadminpage-carteira-ativa">Carteira ativa</Label>
                   <p className="text-body-sm text-muted-foreground">
                     Desligada: o saldo continua sendo registrado, mas não bloqueia chamadas de IA.
                   </p>
                 </div>
                 <Switch
+                  id="creditosiaadminpage-carteira-ativa"
                   checked={campos.carteira_ativa}
                   onCheckedChange={(v) => setCampos({ ...campos, carteira_ativa: v })}
                 />
@@ -324,7 +325,9 @@ export default function CreditosIAAdminPage() {
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <Label>Cota por cargo (tokens/mês)</Label>
+                  <Label htmlFor="creditosiaadminpage-cota-por-cargo-tokens-mes">
+                    Cota por cargo (tokens/mês)
+                  </Label>
                   <Button
                     type="button"
                     variant="outline"
@@ -337,6 +340,7 @@ export default function CreditosIAAdminPage() {
                 {cotasCargo.map((par, i) => (
                   <div key={i} className="flex gap-2">
                     <Input
+                      id="creditosiaadminpage-cota-por-cargo-tokens-mes"
                       placeholder="cargo (ex: closer)"
                       value={par.chave}
                       onChange={(e) => {

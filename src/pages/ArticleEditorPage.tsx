@@ -18,6 +18,8 @@ import { toast } from 'sonner';
 import { RichEditor } from '@/components/knowledge/RichEditor';
 import { ArticleDiffViewer } from '@/components/knowledge/ArticleDiffViewer';
 import type { DbRow } from '@/types/dbRow';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { toastError } from '@/lib/feedback';
 import {
   getArticle,
   updateArticle,
@@ -26,6 +28,7 @@ import {
   translateArticle,
   markTranslationReviewed,
 } from '@/services/knowledgeManagementService';
+import { StatusBadge } from '@/components/shared/StatusBadge';
 
 const LANGUAGES = [
   { code: 'en', label: 'English' },
@@ -40,7 +43,13 @@ export default function ArticleEditorPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
 
-  const { data: article, isLoading } = useQuery({
+  const {
+    data: article,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['article', id],
     queryFn: () => (id ? getArticle(id) : Promise.resolve(null)),
     enabled: !!id,
@@ -85,6 +94,16 @@ export default function ArticleEditorPage() {
   };
 
   if (isLoading) return <div className="p-8 text-center text-muted-foreground">Carregando...</div>;
+  if (isError)
+    return (
+      <div className="p-8">
+        <QueryErrorState
+          error={error}
+          onRetry={() => refetch()}
+          title="Não foi possível carregar o artigo"
+        />
+      </div>
+    );
   if (!article)
     return <div className="p-8 text-center text-muted-foreground">Artigo não encontrado.</div>;
 
@@ -95,9 +114,10 @@ export default function ArticleEditorPage() {
           <ArrowLeft className="h-4 w-4 mr-2" />
           Voltar
         </Button>
+        <h1 className="sr-only">Editar artigo: {title || 'sem título'}</h1>
         <div className="flex items-center gap-2">
           <Badge variant="outline">v{article.current_version}</Badge>
-          <Badge variant={status === 'published' ? 'default' : 'secondary'}>{status}</Badge>
+          <StatusBadge status={status} />
           <Button onClick={handleSave} disabled={saving}>
             <Save className="h-4 w-4 mr-2" />
             {saving ? 'Salvando...' : 'Salvar'}
@@ -121,16 +141,18 @@ export default function ArticleEditorPage() {
 
         <TabsContent value="editor" className="space-y-4 mt-6">
           <div>
-            <Label>Título</Label>
+            <Label htmlFor="articleeditorpage-titulo">Título</Label>
             <Input
+              id="articleeditorpage-titulo"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="text-2xl font-heading font-bold border-0 px-0 focus-visible:ring-0"
+              className="text-title-lg font-heading font-bold border-0 px-0 focus-visible:ring-0"
             />
           </div>
           <div>
-            <Label>Resumo</Label>
+            <Label htmlFor="articleeditorpage-resumo">Resumo</Label>
             <Input
+              id="articleeditorpage-resumo"
               value={excerpt}
               onChange={(e) => setExcerpt(e.target.value)}
               placeholder="Resumo curto do artigo (aparece em listagens)"
@@ -160,7 +182,7 @@ export default function ArticleEditorPage() {
           <div>
             <Label>Status</Label>
             <Select value={status} onValueChange={setStatus}>
-              <SelectTrigger className="w-[200px]">
+              <SelectTrigger className="w-[200px]" aria-label="Filtro de Status">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -170,17 +192,19 @@ export default function ArticleEditorPage() {
               </SelectContent>
             </Select>
           </div>
-          <div className="grid grid-cols-3 gap-4">
-            <div className="nexus-card text-center">
-              <p className="text-2xl font-bold">{article.view_count}</p>
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="text-center p-5">
+              <p className="text-title-lg font-bold">{article.view_count}</p>
               <p className="text-meta text-muted-foreground">Visualizações</p>
             </div>
-            <div className="nexus-card text-center">
-              <p className="text-2xl font-bold text-nexus-emerald">{article.helpful_count}</p>
+            <div className="text-center p-5">
+              <p className="text-title-lg font-bold text-nexus-emerald">{article.helpful_count}</p>
               <p className="text-meta text-muted-foreground">Úteis</p>
             </div>
-            <div className="nexus-card text-center">
-              <p className="text-2xl font-bold text-destructive">{article.not_helpful_count}</p>
+            <div className="text-center p-5">
+              <p className="text-title-lg font-bold text-destructive">
+                {article.not_helpful_count}
+              </p>
               <p className="text-meta text-muted-foreground">Não úteis</p>
             </div>
           </div>
@@ -219,7 +243,7 @@ function VersionsTab({
       <div className="flex items-center gap-3">
         <Label>Comparar com:</Label>
         <Select value={selected} onValueChange={setSelected}>
-          <SelectTrigger className="w-[300px]">
+          <SelectTrigger className="w-[300px]" aria-label="Selected">
             <SelectValue placeholder="Escolha uma versão..." />
           </SelectTrigger>
           <SelectContent>
@@ -272,7 +296,7 @@ function TranslationsTab({
       );
       qc.invalidateQueries({ queryKey: ['translations', articleId] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falhou');
+      toastError('Falhou', e);
     } finally {
       setTranslating(false);
     }
@@ -284,7 +308,7 @@ function TranslationsTab({
         <div className="flex-1 max-w-[200px]">
           <Label>Idioma alvo</Label>
           <Select value={target} onValueChange={setTarget}>
-            <SelectTrigger>
+            <SelectTrigger aria-label="Alvo">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -308,7 +332,7 @@ function TranslationsTab({
           </div>
         ) : (
           translations.map((t: DbRow) => (
-            <div key={t.id} className="nexus-card flex items-center gap-4">
+            <div key={t.id} className="flex items-center gap-4 p-5">
               <Languages className="h-5 w-5 text-primary" />
               <div className="flex-1">
                 <p className="font-medium">{t.translated_title}</p>

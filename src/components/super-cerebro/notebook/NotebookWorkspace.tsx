@@ -3,23 +3,23 @@
  * e tabs empilhadas em mobile. Inspirado no NotebookLM com backlinks
  * estilo Obsidian.
  */
-import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
-import { useCurrentWorkspace } from "@/hooks/useCurrentWorkspace";
-import { useCerebroStore } from "@/stores/cerebroStore";
-import { useNotebooks } from "@/services/notebooksService";
-import { useNotes } from "@/services/notesService";
-import { SourcesPanel } from "./SourcesPanel";
-import { NoteEditor } from "./NoteEditor";
-import { StudioPanel } from "./StudioPanel";
-import { NoteQuickOpen } from "./NoteQuickOpen";
-import { NotebookSelector } from "../NotebookSelector";
-import { NotebookPen, FolderTree, FileText, Sparkles } from "lucide-react";
-import { useIsMobile } from "@/hooks/use-mobile";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { readSourcesFromUrl, writeSourcesToUrl } from "@/lib/sourceIdsSync";
-import { supabaseExternal } from "@/integrations/supabase/externalClient";
-import { logger } from "@/lib/logger";
+import { useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { useCurrentWorkspace } from '@/hooks/useCurrentWorkspace';
+import { useCerebroStore } from '@/stores/cerebroStore';
+import { useNotebooks } from '@/services/notebooksService';
+import { useNotes } from '@/services/notesService';
+import { SourcesPanel } from './SourcesPanel';
+import { NoteEditor } from './NoteEditor';
+import { StudioPanel } from './StudioPanel';
+import { NoteQuickOpen } from './NoteQuickOpen';
+import { NotebookSelector } from '../NotebookSelector';
+import { NotebookPen, FolderTree, FileText, Sparkles } from 'lucide-react';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { readSourcesFromUrl, writeSourcesToUrl } from '@/lib/sourceIdsSync';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { logger } from '@/lib/logger';
 
 export function NotebookWorkspace() {
   const { workspaceId } = useCurrentWorkspace();
@@ -34,7 +34,7 @@ export function NotebookWorkspace() {
   const { data: notebooks = [] } = useNotebooks(workspaceId);
   const { data: notes = [] } = useNotes(activeNotebookId);
   const isMobile = useIsMobile();
-  const [mobileTab, setMobileTab] = useState<"sources" | "note" | "studio">("note");
+  const [mobileTab, setMobileTab] = useState<'sources' | 'note' | 'studio'>('note');
 
   // Deep-link: /super-cerebro/n/:notebookId/note/:noteId
   useEffect(() => {
@@ -44,7 +44,14 @@ export function NotebookWorkspace() {
     if (params.noteId && params.noteId !== activeNoteId) {
       setActiveNote(params.noteId);
     }
-  }, [params.notebookId, params.noteId, activeNotebookId, activeNoteId, setActiveNotebook, setActiveNote]);
+  }, [
+    params.notebookId,
+    params.noteId,
+    activeNotebookId,
+    activeNoteId,
+    setActiveNotebook,
+    setActiveNote,
+  ]);
 
   // Deep-link: ?sources=uuid1,uuid2 — hidrata store no mount validando contra o notebook.
   // Segurança: IDs de outros notebooks/workspaces são descartados e logados em audit_events.
@@ -55,9 +62,9 @@ export function NotebookWorkspace() {
     (async () => {
       // Busca IDs válidos (documentos deste notebook) — RLS já garante escopo por workspace.
       const { data: docs } = await supabaseExternal
-        .from("document_ingestions")
-        .select("id")
-        .eq("collection_id", activeNotebookId);
+        .from('document_ingestions')
+        .select('id')
+        .eq('collection_id', activeNotebookId);
       const validIds = new Set((docs ?? []).map((d) => d.id));
 
       const accepted: string[] = [];
@@ -68,18 +75,24 @@ export function NotebookWorkspace() {
       }
 
       if (rejected.length > 0) {
-        logger.warn("cerebro.deep_link.foreign_source_rejected", {
+        logger.warn('cerebro.deep_link.foreign_source_rejected', {
           notebook_id: activeNotebookId,
           rejected_count: rejected.length,
         });
         // Best-effort audit — falha silenciosa se tabela indisponível.
-        await supabaseExternal.from("audit_events").insert({
-          event_type: "cerebro.deep_link.foreign_source_rejected",
-          action: "reject",
-          resource_type: "notebook",
-          resource_id: activeNotebookId,
-          metadata: { rejected, accepted_count: accepted.length },
-        }).then(() => undefined, () => undefined);
+        await supabaseExternal
+          .from('audit_events')
+          .insert({
+            event_type: 'cerebro.deep_link.foreign_source_rejected',
+            action: 'reject',
+            resource_type: 'notebook',
+            resource_id: activeNotebookId,
+            metadata: { rejected, accepted_count: accepted.length },
+          })
+          .then(
+            () => undefined,
+            () => undefined,
+          );
       }
 
       const missing = accepted.filter((id) => !selectedSourceIds.includes(id));
@@ -129,8 +142,8 @@ export function NotebookWorkspace() {
       <div className="max-w-sm space-y-2">
         <NotebookPen className="h-8 w-8 mx-auto text-muted-foreground" />
         <p className="text-body-sm text-muted-foreground">
-          Selecione uma nota à esquerda ou crie uma nova. Use{" "}
-          <code className="text-meta">[[Título]]</code> para linkar,{" "}
+          Selecione uma nota à esquerda ou crie uma nova. Use{' '}
+          <code className="text-meta">[[Título]]</code> para linkar,{' '}
           <code className="text-meta">#tag</code> para categorizar.
         </p>
       </div>
@@ -142,15 +155,27 @@ export function NotebookWorkspace() {
       <div className="flex items-center gap-3 p-2 border-b border-border/50 bg-secondary/30">
         <NotebookPen className="h-4 w-4 text-primary" />
         <span className="text-meta font-semibold">Workspace</span>
-        <div className="ml-auto"><NotebookSelector allowAll={false} /></div>
+        <div className="ml-auto">
+          <NotebookSelector allowAll={false} />
+        </div>
       </div>
 
       {isMobile ? (
-        <Tabs value={mobileTab} onValueChange={(v) => setMobileTab(v as typeof mobileTab)} className="flex-1 flex flex-col min-h-0">
-          <TabsList className="mx-2 mt-2 grid grid-cols-3">
-            <TabsTrigger value="sources" className="text-meta gap-1"><FolderTree className="h-3 w-3" /> Fontes</TabsTrigger>
-            <TabsTrigger value="note" className="text-meta gap-1"><FileText className="h-3 w-3" /> Nota</TabsTrigger>
-            <TabsTrigger value="studio" className="text-meta gap-1"><Sparkles className="h-3 w-3" /> Studio</TabsTrigger>
+        <Tabs
+          value={mobileTab}
+          onValueChange={(v) => setMobileTab(v as typeof mobileTab)}
+          className="flex-1 flex flex-col min-h-0"
+        >
+          <TabsList className="mx-2 mt-2 grid grid-cols-2 lg:grid-cols-3">
+            <TabsTrigger value="sources" className="text-meta gap-1">
+              <FolderTree className="h-3 w-3" /> Fontes
+            </TabsTrigger>
+            <TabsTrigger value="note" className="text-meta gap-1">
+              <FileText className="h-3 w-3" /> Nota
+            </TabsTrigger>
+            <TabsTrigger value="studio" className="text-meta gap-1">
+              <Sparkles className="h-3 w-3" /> Studio
+            </TabsTrigger>
           </TabsList>
           <TabsContent value="sources" className="flex-1 overflow-auto m-0">
             <SourcesPanel workspaceId={workspaceId} collectionId={activeNotebookId} />
@@ -163,7 +188,7 @@ export function NotebookWorkspace() {
           </TabsContent>
         </Tabs>
       ) : (
-        <div className="grid flex-1 min-h-0" style={{ gridTemplateColumns: "260px 1fr 300px" }}>
+        <div className="grid flex-1 min-h-0" style={{ gridTemplateColumns: '260px 1fr 300px' }}>
           <SourcesPanel workspaceId={workspaceId} collectionId={activeNotebookId} />
           <div className="min-w-0 border-r border-border/50">{NoteArea}</div>
           <StudioPanel noteId={activeNoteId} notebookId={activeNotebookId} />

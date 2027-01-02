@@ -35,6 +35,7 @@ import {
 import { useAgentBuilderStore } from '@/stores/agentBuilderStore';
 import { logger } from '@/lib/logger';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 export function SkillsModule() {
   const agent = useAgentBuilderStore((s) => s.agent);
@@ -42,7 +43,12 @@ export function SkillsModule() {
   const queryClient = useQueryClient();
   const [busyIds, setBusyIds] = useState<Set<string>>(new Set());
 
-  const { data: installed = [], isLoading: loadingInstalled, error, refetch} = useQuery({
+  const {
+    data: installed = [],
+    isLoading: loadingInstalled,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['agent_installed_skills', agentId],
     queryFn: () => getInstalledSkills(agentId as string),
     enabled: Boolean(agentId),
@@ -175,7 +181,6 @@ export function SkillsModule() {
     return (
       <div>
         <SectionTitle
-          icon="🧩"
           title="Skills do Agente"
           subtitle="Adicione, remova e receba recomendações automáticas de skills."
         />
@@ -190,12 +195,8 @@ export function SkillsModule() {
 
   return (
     <div className="space-y-6">
-
-      {erroConsulta && (
-        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
-      )}
+      {erroConsulta && <QueryErrorState error={erroConsulta} onRetry={recarregar} />}
       <SectionTitle
-        icon="🧩"
         title="Skills do Agente"
         subtitle="O sistema recomenda as principais skills para a missão deste agente — você adiciona ou exclui livremente."
         badge={`${installedIds.length} instalada${installedIds.length === 1 ? '' : 's'}`}
@@ -255,15 +256,23 @@ export function SkillsModule() {
                     <Badge variant="outline" className="text-meta">
                       {skill.category}
                     </Badge>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      disabled={busyIds.has(skill.id)}
-                      onClick={() => handleUninstall(skill.id)}
-                      aria-label={`Remover skill ${skill.name}`}
-                    >
-                      <Trash2 className="h-4 w-4 text-destructive" />
-                    </Button>
+                    <ConfirmDialog
+                      trigger={
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          disabled={busyIds.has(skill.id)}
+                          aria-label={`Remover skill ${skill.name}`}
+                        >
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      }
+                      title={`Desinstalar a skill “${skill.name}”?`}
+                      description="O agente deixa de usar esta skill nas próximas conversas. Dá para instalar de novo pela biblioteca."
+                      confirmLabel="Desinstalar"
+                      variant="destructive"
+                      onConfirm={() => handleUninstall(skill.id)}
+                    />
                   </div>
                 </li>
               ))}

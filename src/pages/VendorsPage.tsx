@@ -14,6 +14,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { MetricCard } from '@/components/shared/MetricCard';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -49,6 +50,8 @@ import {
 import { EmptyState } from '@/components/shared/EmptyState';
 import { useAuth } from '@/contexts/AuthContext';
 import { getWorkspaceId } from '@/lib/agentService';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { formatDate } from '@/lib/format';
 import {
   listVendors,
   getVendor,
@@ -102,9 +105,6 @@ const DOC_TYPES: { v: DocType; l: string }[] = [
   { v: 'other', l: 'Outro' },
 ];
 
-function fmtDate(d: string | null) {
-  return d ? new Date(d).toLocaleDateString('pt-BR') : '—';
-}
 function daysUntil(d: string | null) {
   if (!d) return null;
   return Math.ceil((new Date(d).getTime() - Date.now()) / 86_400_000);
@@ -131,7 +131,13 @@ export default function VendorsPage() {
         .catch((e) => logger.error('ws', e));
   }, [userId]);
 
-  const { data: vendors = [], isLoading } = useQuery({
+  const {
+    data: vendors = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['vendors', workspaceId],
     queryFn: () => listVendors(workspaceId!),
     enabled: !!workspaceId,
@@ -202,7 +208,7 @@ export default function VendorsPage() {
             <CardTitle className="text-title-sm">Inventário de fornecedores</CardTitle>
             <div className="flex flex-wrap gap-2">
               <Select value={filterCrit} onValueChange={setFilterCrit}>
-                <SelectTrigger className="h-8 w-[140px]">
+                <SelectTrigger className="h-8 w-[140px]" aria-label="Criticidade">
                   <SelectValue placeholder="Criticidade" />
                 </SelectTrigger>
                 <SelectContent>
@@ -215,7 +221,7 @@ export default function VendorsPage() {
                 </SelectContent>
               </Select>
               <Select value={filterType} onValueChange={setFilterType}>
-                <SelectTrigger className="h-8 w-[140px]">
+                <SelectTrigger className="h-8 w-[140px]" aria-label="Tipo">
                   <SelectValue placeholder="Tipo" />
                 </SelectTrigger>
                 <SelectContent>
@@ -228,7 +234,7 @@ export default function VendorsPage() {
                 </SelectContent>
               </Select>
               <Select value={filterStatus} onValueChange={setFilterStatus}>
-                <SelectTrigger className="h-8 w-[140px]">
+                <SelectTrigger className="h-8 w-[140px]" aria-label="Status">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -255,6 +261,12 @@ export default function VendorsPage() {
         <CardContent>
           {isLoading ? (
             <p className="text-body-sm text-muted-foreground py-8 text-center">Carregando…</p>
+          ) : isError ? (
+            <QueryErrorState
+              error={error}
+              onRetry={() => refetch()}
+              title="Não foi possível carregar os fornecedores"
+            />
           ) : filtered.length === 0 ? (
             <EmptyState
               icon={Building2}
@@ -369,7 +381,7 @@ export default function VendorsPage() {
                           </Badge>
                         ) : (
                           <span className="text-muted-foreground">
-                            {fmtDate(v.next_review_due)}
+                            {formatDate(v.next_review_due)}
                           </span>
                         )}
                       </TableCell>
@@ -474,8 +486,9 @@ function CreateVendorDialog({
         </DialogHeader>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="md:col-span-2">
-            <Label>Nome *</Label>
+            <Label htmlFor="vendorspage-nome">Nome *</Label>
             <Input
+              id="vendorspage-nome"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="OpenAI, Stripe, AWS…"
@@ -484,7 +497,7 @@ function CreateVendorDialog({
           <div>
             <Label>Tipo</Label>
             <Select value={vendorType} onValueChange={(v) => setVendorType(v as VendorType)}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="VendorType">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -499,7 +512,7 @@ function CreateVendorDialog({
           <div>
             <Label>Criticidade</Label>
             <Select value={criticality} onValueChange={(v) => setCriticality(v as Criticality)}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Criticality">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -514,7 +527,7 @@ function CreateVendorDialog({
           <div>
             <Label>Classificação de dados</Label>
             <Select value={dataClass} onValueChange={(v) => setDataClass(v as DataClassification)}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="DataClass">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -527,16 +540,18 @@ function CreateVendorDialog({
             </Select>
           </div>
           <div>
-            <Label>Website</Label>
+            <Label htmlFor="vendorspage-website">Website</Label>
             <Input
+              id="vendorspage-website"
               value={website}
               onChange={(e) => setWebsite(e.target.value)}
               placeholder="https://…"
             />
           </div>
           <div>
-            <Label>E-mail de contato</Label>
+            <Label htmlFor="vendorspage-e-mail-de-contato">E-mail de contato</Label>
             <Input
+              id="vendorspage-e-mail-de-contato"
               value={contactEmail}
               onChange={(e) => setContactEmail(e.target.value)}
               type="email"
@@ -558,16 +573,31 @@ function CreateVendorDialog({
             )}
           </div>
           <div>
-            <Label>SOC 2 válido até</Label>
-            <Input type="date" value={soc2} onChange={(e) => setSoc2(e.target.value)} />
+            <Label htmlFor="vendorspage-soc-2-valido-ate">SOC 2 válido até</Label>
+            <Input
+              id="vendorspage-soc-2-valido-ate"
+              type="date"
+              value={soc2}
+              onChange={(e) => setSoc2(e.target.value)}
+            />
           </div>
           <div>
-            <Label>ISO 27001 válido até</Label>
-            <Input type="date" value={iso} onChange={(e) => setIso(e.target.value)} />
+            <Label htmlFor="vendorspage-iso-27001-valido-ate">ISO 27001 válido até</Label>
+            <Input
+              id="vendorspage-iso-27001-valido-ate"
+              type="date"
+              value={iso}
+              onChange={(e) => setIso(e.target.value)}
+            />
           </div>
           <div className="md:col-span-2">
-            <Label>Notas</Label>
-            <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
+            <Label htmlFor="vendorspage-notas">Notas</Label>
+            <Textarea
+              id="vendorspage-notas"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              rows={2}
+            />
           </div>
         </div>
         <DialogFooter>
@@ -659,12 +689,6 @@ function DetailsTab({
 }) {
   const [offboarding, setOffboarding] = useState(false);
   const offboard = async () => {
-    if (
-      !confirm(
-        `Encerrar fornecedor "${vendor.name}"? Essa ação marca como offboarded e mantém histórico.`,
-      )
-    )
-      return;
     setOffboarding(true);
     try {
       await offboardVendor(vendor.id);
@@ -698,7 +722,6 @@ function DetailsTab({
     }
   };
   const reactivate = async () => {
-    if (!confirm(`Reativar fornecedor "${vendor.name}"? Ele volta para o status ativo.`)) return;
     setReactivating(true);
     try {
       await reactivateVendor(vendor.id);
@@ -730,21 +753,30 @@ function DetailsTab({
       </Field>
       <Field label="Contato">{vendor.contact_email || '—'}</Field>
       <Field label="Classificação de dados">{vendor.data_classification.toUpperCase()}</Field>
-      <Field label="Onboarded em">{fmtDate(vendor.onboarded_at)}</Field>
+      <Field label="Onboarded em">{formatDate(vendor.onboarded_at)}</Field>
       <Field label="DPA">
         {vendor.dpa_signed
-          ? `Assinado · validade ${fmtDate(vendor.dpa_expires_at)}`
+          ? `Assinado · validade ${formatDate(vendor.dpa_expires_at)}`
           : 'Não assinado'}
       </Field>
-      <Field label="SOC 2">{fmtDate(vendor.soc2_valid_until)}</Field>
-      <Field label="ISO 27001">{fmtDate(vendor.iso27001_valid_until)}</Field>
-      <Field label="Próxima review">{fmtDate(vendor.next_review_due)}</Field>
+      <Field label="SOC 2">{formatDate(vendor.soc2_valid_until)}</Field>
+      <Field label="ISO 27001">{formatDate(vendor.iso27001_valid_until)}</Field>
+      <Field label="Próxima review">{formatDate(vendor.next_review_due)}</Field>
       {vendor.notes && <Field label="Notas">{vendor.notes}</Field>}
       {vendor.status === 'suspended' ? (
         <div className="pt-4 border-t border-border/40">
-          <Button variant="outline" size="sm" onClick={reactivate} disabled={reactivating}>
-            <ShieldCheck className="h-4 w-4 mr-2" /> Reativar fornecedor
-          </Button>
+          <ConfirmDialog
+            trigger={
+              <Button variant="outline" size="sm" disabled={reactivating}>
+                <ShieldCheck className="h-4 w-4 mr-2" /> Reativar fornecedor
+              </Button>
+            }
+            title={`Reativar o fornecedor “${vendor.name}”?`}
+            description="Ele volta para o status ativo e pode receber pedidos de compra de novo."
+            confirmLabel="Reativar"
+            variant="default"
+            onConfirm={() => void reactivate()}
+          />
         </div>
       ) : (
         vendor.status !== 'offboarded' && (
@@ -752,9 +784,18 @@ function DetailsTab({
             <Button variant="outline" size="sm" onClick={suspend} disabled={suspending}>
               <AlertTriangle className="h-4 w-4 mr-2" /> Suspender fornecedor
             </Button>
-            <Button variant="destructive" size="sm" onClick={offboard} disabled={offboarding}>
-              <Trash2 className="h-4 w-4 mr-2" /> Encerrar fornecedor
-            </Button>
+            <ConfirmDialog
+              trigger={
+                <Button variant="destructive" size="sm" disabled={offboarding}>
+                  <Trash2 className="h-4 w-4 mr-2" /> Encerrar fornecedor
+                </Button>
+              }
+              title={`Encerrar o fornecedor “${vendor.name}”?`}
+              description="Ele fica marcado como encerrado e deixa de receber pedidos. O histórico é mantido."
+              confirmLabel="Encerrar"
+              variant="destructive"
+              onConfirm={() => void offboard()}
+            />
           </div>
         )
       )}
@@ -820,8 +861,9 @@ function AssessmentsTab({ vendor, onChanged }: { vendor: Vendor; onChanged: () =
           <ScoreInput label="Compliance" value={comp} onChange={setComp} />
           <ScoreInput label="Operacional" value={op} onChange={setOp} />
           <div>
-            <Label>Findings (uma linha cada)</Label>
+            <Label htmlFor="vendorspage-findings-uma-linha-cada">Findings (uma linha cada)</Label>
             <Textarea
+              id="vendorspage-findings-uma-linha-cada"
               value={findings}
               onChange={(e) => setFindings(e.target.value)}
               rows={3}
@@ -829,8 +871,13 @@ function AssessmentsTab({ vendor, onChanged }: { vendor: Vendor; onChanged: () =
             />
           </div>
           <div>
-            <Label>Recomendações</Label>
-            <Textarea value={recs} onChange={(e) => setRecs(e.target.value)} rows={2} />
+            <Label htmlFor="vendorspage-recomendacoes">Recomendações</Label>
+            <Textarea
+              id="vendorspage-recomendacoes"
+              value={recs}
+              onChange={(e) => setRecs(e.target.value)}
+              rows={2}
+            />
           </div>
           <Button onClick={submit} disabled={saving} size="sm">
             Registrar assessment
@@ -864,7 +911,7 @@ function AssessmentsTab({ vendor, onChanged }: { vendor: Vendor; onChanged: () =
                       Risco {a.risk_score}
                     </Badge>
                   </div>
-                  <div className="grid grid-cols-3 gap-2 text-meta">
+                  <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 text-meta">
                     <span>
                       Segurança: <strong>{a.security_score}/5</strong>
                     </span>
@@ -887,7 +934,7 @@ function AssessmentsTab({ vendor, onChanged }: { vendor: Vendor; onChanged: () =
                   )}
                   {a.next_review_due && (
                     <p className="text-meta text-muted-foreground">
-                      Próxima review: {fmtDate(a.next_review_due)}
+                      Próxima review: {formatDate(a.next_review_due)}
                     </p>
                   )}
                 </CardContent>
@@ -976,11 +1023,11 @@ function DocumentsTab({ vendor, onChanged }: { vendor: Vendor; onChanged: () => 
           <CardTitle className="text-body-sm">Novo documento</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
               <Label>Tipo</Label>
               <Select value={docType} onValueChange={(v) => setDocType(v as DocType)}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="DocType">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -993,8 +1040,9 @@ function DocumentsTab({ vendor, onChanged }: { vendor: Vendor; onChanged: () => 
               </Select>
             </div>
             <div>
-              <Label>Validade</Label>
+              <Label htmlFor="vendorspage-validade">Validade</Label>
               <Input
+                id="vendorspage-validade"
                 type="date"
                 value={validUntil}
                 onChange={(e) => setValidUntil(e.target.value)}
@@ -1002,16 +1050,18 @@ function DocumentsTab({ vendor, onChanged }: { vendor: Vendor; onChanged: () => 
             </div>
           </div>
           <div>
-            <Label>Título *</Label>
+            <Label htmlFor="vendorspage-titulo">Título *</Label>
             <Input
+              id="vendorspage-titulo"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="DPA OpenAI 2026"
             />
           </div>
           <div>
-            <Label>URL (opcional)</Label>
+            <Label htmlFor="vendorspage-url-opcional">URL (opcional)</Label>
             <Input
+              id="vendorspage-url-opcional"
               value={fileUrl}
               onChange={(e) => setFileUrl(e.target.value)}
               placeholder="https://..."
@@ -1045,7 +1095,7 @@ function DocumentsTab({ vendor, onChanged }: { vendor: Vendor; onChanged: () => 
                       </div>
                       <p className="text-meta text-muted-foreground mt-1">
                         Enviado em {new Date(d.uploaded_at).toLocaleDateString('pt-BR')}
-                        {d.valid_until && <> · Válido até {fmtDate(d.valid_until)}</>}
+                        {d.valid_until && <> · Válido até {formatDate(d.valid_until)}</>}
                       </p>
                     </div>
                     <div className="flex items-center gap-2">

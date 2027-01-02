@@ -14,24 +14,27 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import type { LucideIcon } from 'lucide-react';
 import {
-  Clock,
-  GitBranch,
-  Play,
-  Eye,
-  DollarSign,
-  Zap,
-  ChevronRight,
   AlertCircle,
-  CheckCircle2,
-  XCircle,
-  Loader2,
+  AlertTriangle,
   ArrowLeftRight,
+  Check,
+  CheckCircle2,
+  ChevronRight,
+  Clock,
+  DollarSign,
   Download,
+  Eye,
   FileText,
-  Printer,
   Filter,
+  GitBranch,
+  Loader2,
+  Play,
+  Printer,
   X,
+  XCircle,
+  Zap,
 } from 'lucide-react';
 import { Toggle } from '@/components/ui/toggle';
 import {
@@ -53,6 +56,7 @@ import {
 import { downloadMarkdown, openPrintablePdf } from '@/lib/workflows/exportTimeTravelReport';
 import { toast } from 'sonner';
 import { handleKeyboardClick } from '@/lib/a11y';
+import { formatNumber } from '@/lib/format';
 
 // ──────── Types ────────
 
@@ -80,17 +84,17 @@ const STATUS_CONFIG: Record<string, { icon: typeof CheckCircle2; color: string; 
 
 function formatDuration(ms: number): string {
   if (ms < 1000) return `${ms}ms`;
-  if (ms < 60000) return `${(ms / 1000).toFixed(1)}s`;
+  if (ms < 60000) return `${formatNumber(ms / 1000, 1)}s`;
   return `${Math.floor(ms / 60000)}m ${Math.round((ms % 60000) / 1000)}s`;
 }
 
 function formatCost(usd: number): string {
-  if (usd < 0.01) return `$${usd.toFixed(4)}`;
-  return `$${usd.toFixed(2)}`;
+  if (usd < 0.01) return `$${formatNumber(usd, 4)}`;
+  return `$${formatNumber(usd, 2)}`;
 }
 
 function formatTokens(tokens: number): string {
-  if (tokens > 1000) return `${(tokens / 1000).toFixed(1)}K`;
+  if (tokens > 1000) return `${formatNumber(tokens / 1000, 1)}K`;
   return String(tokens);
 }
 
@@ -101,23 +105,23 @@ type KindFilter = 'llm' | 'tool' | 'guardrail' | 'other';
 
 const STATUS_FILTER_META: Record<
   StatusFilter,
-  { label: string; icon: string; color: string; matches: (s: string) => boolean }
+  { label: string; icon: LucideIcon; color: string; matches: (s: string) => boolean }
 > = {
   success: {
     label: 'Sucesso',
-    icon: '✓',
+    icon: Check,
     color: 'hsl(var(--nexus-emerald))',
     matches: (s) => s === 'completed' || s === 'success' || s === 'ok',
   },
   warning: {
     label: 'Atenção',
-    icon: '⚠',
+    icon: AlertTriangle,
     color: 'hsl(var(--nexus-yellow))',
     matches: (s) => s === 'pending' || s === 'running' || s === 'skipped' || s === 'warning',
   },
   error: {
     label: 'Falha',
-    icon: '✗',
+    icon: XCircle,
     color: 'hsl(var(--destructive))',
     matches: (s) => s === 'failed' || s === 'error',
   },
@@ -358,7 +362,7 @@ export function WorkflowTimeTravelPanel({
                   <Button
                     size="sm"
                     variant="outline"
-                    className="h-7 text-meta border-border hover:bg-nexus-amber/20 hover:text-nexus-amber"
+                    className="h-8 text-meta border-border hover:bg-nexus-amber/20 hover:text-nexus-amber"
                     disabled={timeline.length === 0}
                   >
                     <Download className="w-3 h-3 mr-1" />
@@ -414,7 +418,7 @@ export function WorkflowTimeTravelPanel({
               <Button
                 size="sm"
                 variant={compareMode ? 'default' : 'outline'}
-                className={`h-7 text-meta ${
+                className={`h-8 text-meta ${
                   compareMode
                     ? 'bg-nexus-purple text-primary-foreground hover:bg-nexus-purple/90'
                     : 'border-border hover:bg-nexus-purple/20 hover:text-nexus-purple'
@@ -445,7 +449,7 @@ export function WorkflowTimeTravelPanel({
           )}
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
             <div className="flex items-center gap-2">
               <DollarSign className="w-4 h-4 text-nexus-emerald" />
               <div>
@@ -503,7 +507,11 @@ export function WorkflowTimeTravelPanel({
               className="h-6 px-2 text-meta gap-1 data-[state=on]:bg-primary/15 data-[state=on]:text-foreground border border-border/60 data-[state=on]:border-primary/50"
               aria-label={`Filtrar ${meta.label}`}
             >
-              <span style={{ color: meta.color }}>{meta.icon}</span>
+              <meta.icon
+                className="h-3.5 w-3.5 shrink-0"
+                style={{ color: meta.color }}
+                aria-hidden="true"
+              />
               {meta.label}
               <span className="text-muted-foreground">({count})</span>
             </Toggle>
@@ -538,7 +546,7 @@ export function WorkflowTimeTravelPanel({
           <Button
             size="sm"
             variant="ghost"
-            className="h-6 px-2 text-meta text-muted-foreground hover:text-foreground ml-auto"
+            className="h-8 px-2 text-meta text-muted-foreground hover:text-foreground ml-auto"
             onClick={clearFilters}
           >
             <X className="w-3 h-3 mr-1" />
@@ -586,7 +594,7 @@ export function WorkflowTimeTravelPanel({
                         <StatusIcon className="w-4 h-4" style={{ color: statusCfg.color }} />
                         {(isPickedA || isPickedB) && (
                           <span
-                            className={`absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full text-[9px] font-bold flex items-center justify-center text-primary-foreground ${
+                            className={`absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full text-meta font-bold flex items-center justify-center text-primary-foreground ${
                               isPickedA ? 'bg-destructive' : 'bg-nexus-emerald'
                             }`}
                           >
@@ -649,7 +657,7 @@ export function WorkflowTimeTravelPanel({
 
                       {/* Error message */}
                       {entry.error && (
-                        <p className="text-meta text-destructive mt-1 truncate">⚠ {entry.error}</p>
+                        <p className="text-meta text-destructive mt-1 truncate">{entry.error}</p>
                       )}
 
                       {/* Actions (show when selected) */}
@@ -658,7 +666,7 @@ export function WorkflowTimeTravelPanel({
                           <Button
                             size="sm"
                             variant="outline"
-                            className="h-7 text-meta border-border hover:bg-primary/20 hover:text-primary"
+                            className="h-8 text-meta border-border hover:bg-primary/20 hover:text-primary"
                             onClick={(e) => {
                               e.stopPropagation();
                               handleInspect(entry.id);
@@ -670,7 +678,7 @@ export function WorkflowTimeTravelPanel({
                           <Button
                             size="sm"
                             variant="outline"
-                            className="h-7 text-meta border-border hover:bg-nexus-purple/20 hover:text-nexus-purple"
+                            className="h-8 text-meta border-border hover:bg-nexus-purple/20 hover:text-nexus-purple"
                             disabled={forking}
                             onClick={(e) => {
                               e.stopPropagation();
@@ -683,7 +691,7 @@ export function WorkflowTimeTravelPanel({
                           <Button
                             size="sm"
                             variant="outline"
-                            className="h-7 text-meta border-border hover:bg-nexus-emerald/20 hover:text-nexus-emerald"
+                            className="h-8 text-meta border-border hover:bg-nexus-emerald/20 hover:text-nexus-emerald"
                             onClick={(e) => {
                               e.stopPropagation();
                               handleResume(entry.id);
@@ -715,7 +723,7 @@ export function WorkflowTimeTravelPanel({
               <Button
                 size="sm"
                 variant="ghost"
-                className="h-6 text-meta text-muted-foreground"
+                className="h-8 text-meta text-muted-foreground"
                 onClick={() => setInspectedState(null)}
               >
                 Fechar

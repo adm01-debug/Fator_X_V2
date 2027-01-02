@@ -39,6 +39,7 @@ import {
 } from './sandbox/sandboxTypes';
 import { SliderField, ToggleField } from './sandbox/SandboxFields';
 import { handleKeyboardClick } from '@/lib/a11y';
+import { formatNumber, formatPercent } from '@/lib/format';
 
 // Re-export types for consumers
 export type { SandboxRuntime, SandboxConfig, SandboxExecution } from './sandbox/sandboxTypes';
@@ -119,12 +120,12 @@ export function SandboxExecutionPanel({
               }}
             >
               {selectedRuntime?.securityLevel === 'high'
-                ? '🔒 Alta Segurança'
+                ? 'Alta Segurança'
                 : selectedRuntime?.securityLevel === 'medium'
-                  ? '⚠️ Segurança Média'
+                  ? 'Segurança Média'
                   : selectedRuntime?.securityLevel === 'low'
-                    ? '🔓 Baixa Segurança'
-                    : '⛔ Desabilitado'}
+                    ? 'Baixa Segurança'
+                    : 'Desabilitado'}
             </Badge>
           </CardTitle>
         </CardHeader>
@@ -144,7 +145,7 @@ export function SandboxExecutionPanel({
             <FileText className="w-3 h-3 mr-1" />
             Saída
             {executions.length > 0 && (
-              <Badge className="ml-1 bg-primary/20 text-primary text-[9px]">
+              <Badge className="ml-1 bg-primary/20 text-primary text-meta">
                 {executions.length}
               </Badge>
             )}
@@ -166,7 +167,7 @@ export function SandboxExecutionPanel({
                 <div
                   role="radiogroup"
                   aria-labelledby={runtimeLabelId}
-                  className="grid grid-cols-2 gap-2"
+                  className="grid grid-cols-1 sm:grid-cols-2 gap-2"
                 >
                   {RUNTIME_OPTIONS.map((rt) => (
                     <div
@@ -357,9 +358,9 @@ export function SandboxExecutionPanel({
                             </div>
                             <div className="flex items-center gap-2 text-meta text-muted-foreground">
                               <Cpu className="w-3 h-3" />
-                              <span>{exec.resourceUsage.cpuPercent.toFixed(1)}%</span>
+                              <span>{formatPercent(exec.resourceUsage.cpuPercent, 1, 'cem')}</span>
                               <HardDrive className="w-3 h-3 ml-1" />
-                              <span>{exec.resourceUsage.memoryMb.toFixed(0)}MB</span>
+                              <span>{formatNumber(exec.resourceUsage.memoryMb, 0)}MB</span>
                             </div>
                           </div>
                           <pre className="p-2 bg-background rounded text-meta font-mono text-muted-foreground overflow-x-auto max-h-20 overflow-y-auto">
@@ -387,7 +388,7 @@ export function SandboxExecutionPanel({
                                   className="bg-nexus-orange/20 text-nexus-orange text-meta cursor-pointer hover:bg-nexus-orange/30"
                                 >
                                   <Download className="w-3 h-3 mr-1" />
-                                  {art.name} ({(art.size / 1024).toFixed(1)}KB)
+                                  {art.name} ({formatNumber(art.size / 1024, 1)}KB)
                                 </Badge>
                               ))}
                             </div>
@@ -453,7 +454,7 @@ export function SandboxExecutionPanel({
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">Isolamento</span>
                     <Badge
-                      className="text-[9px]"
+                      className="text-meta"
                       style={{
                         backgroundColor: `${SECURITY_LEVEL_COLORS[selectedRuntime?.securityLevel ?? 'none']}20`,
                         color: SECURITY_LEVEL_COLORS[selectedRuntime?.securityLevel ?? 'none'],
@@ -477,7 +478,7 @@ export function SandboxExecutionPanel({
                     <span
                       className={config.shellAccess ? 'text-destructive' : 'text-nexus-emerald'}
                     >
-                      {config.shellAccess ? 'Habilitado ⚠️' : 'Bloqueado'}
+                      {config.shellAccess ? 'Habilitado' : 'Bloqueado'}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">

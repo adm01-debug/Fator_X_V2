@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/select';
 import { EstadoObjetoBanco } from '@/components/shared/EstadoObjetoBanco';
 import { lerSerieHoraria, piorHoraPorP95, totaisDaJanela } from '@/services/sloHourlyService';
+import { formatNumber, formatPercent } from '@/lib/format';
 
 const JANELAS = [
   { valor: '24', rotulo: 'últimas 24 h' },
@@ -37,7 +38,7 @@ function hora(iso: string): string {
 }
 
 function pct(v: number | null): string {
-  return v === null ? '—' : `${(v * 100).toFixed(1)}%`;
+  return v === null ? '—' : formatPercent(v, 1);
 }
 
 export function SloHourlySeriesPanel() {
@@ -55,7 +56,7 @@ export function SloHourlySeriesPanel() {
   const totais = totaisDaJanela(linhas);
 
   return (
-    <div className="nexus-card">
+    <div className="p-5">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
           <Clock className="h-4 w-4 text-nexus-blue" /> Série horária
@@ -111,7 +112,7 @@ export function SloHourlySeriesPanel() {
             <span>{totais.erros} erro(s)</span>
             <span>sucesso {pct(totais.taxaSucesso)}</span>
             <span>{totais.tokens} tokens</span>
-            <span>US$ {totais.custoUsd.toFixed(4)}</span>
+            <span>US$ {formatNumber(totais.custoUsd, 4)}</span>
             {pior && (
               <span className="text-foreground">
                 pior hora: {hora(pior.bucket_hour)} · p95 {pior.p95_latency_ms} ms

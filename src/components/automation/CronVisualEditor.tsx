@@ -28,8 +28,9 @@ export function CronVisualEditor({ value, onChange }: CronVisualEditorProps) {
     <div className="space-y-4 p-4 bg-muted/20 rounded-xl border border-border/40">
       <div className="grid grid-cols-5 gap-2">
         <div className="space-y-1.5">
-          <Label className="text-meta uppercase font-bold text-muted-foreground">Minuto</Label>
+          <Label htmlFor="cronvisualeditor-minuto">Minuto</Label>
           <Input
+            id="cronvisualeditor-minuto"
             value={parts[0] || '*'}
             onChange={(e) => updatePart(0, e.target.value)}
             className="h-8 text-meta font-mono"
@@ -37,8 +38,9 @@ export function CronVisualEditor({ value, onChange }: CronVisualEditorProps) {
           />
         </div>
         <div className="space-y-1.5">
-          <Label className="text-meta uppercase font-bold text-muted-foreground">Hora</Label>
+          <Label htmlFor="cronvisualeditor-hora">Hora</Label>
           <Input
+            id="cronvisualeditor-hora"
             value={parts[1] || '*'}
             onChange={(e) => updatePart(1, e.target.value)}
             className="h-8 text-meta font-mono"
@@ -46,8 +48,9 @@ export function CronVisualEditor({ value, onChange }: CronVisualEditorProps) {
           />
         </div>
         <div className="space-y-1.5">
-          <Label className="text-meta uppercase font-bold text-muted-foreground">Dia</Label>
+          <Label htmlFor="cronvisualeditor-dia">Dia</Label>
           <Input
+            id="cronvisualeditor-dia"
             value={parts[2] || '*'}
             onChange={(e) => updatePart(2, e.target.value)}
             className="h-8 text-meta font-mono"
@@ -55,8 +58,9 @@ export function CronVisualEditor({ value, onChange }: CronVisualEditorProps) {
           />
         </div>
         <div className="space-y-1.5">
-          <Label className="text-meta uppercase font-bold text-muted-foreground">Mês</Label>
+          <Label htmlFor="cronvisualeditor-mes">Mês</Label>
           <Input
+            id="cronvisualeditor-mes"
             value={parts[3] || '*'}
             onChange={(e) => updatePart(3, e.target.value)}
             className="h-8 text-meta font-mono"
@@ -64,8 +68,9 @@ export function CronVisualEditor({ value, onChange }: CronVisualEditorProps) {
           />
         </div>
         <div className="space-y-1.5">
-          <Label className="text-meta uppercase font-bold text-muted-foreground">Semana</Label>
+          <Label htmlFor="cronvisualeditor-semana">Semana</Label>
           <Input
+            id="cronvisualeditor-semana"
             value={parts[4] || '*'}
             onChange={(e) => updatePart(4, e.target.value)}
             className="h-8 text-meta font-mono"
@@ -76,24 +81,24 @@ export function CronVisualEditor({ value, onChange }: CronVisualEditorProps) {
 
       <div className="flex items-center justify-between pt-2 border-t border-border/20">
         <div className="space-y-0.5">
-          <p className="text-meta font-black uppercase text-primary tracking-widest">
+          <p className="text-meta font-bold uppercase text-primary tracking-widest">
             Expressão Cron
           </p>
           <code className="text-meta font-mono text-foreground">{value}</code>
         </div>
         <div className="text-right">
-          <p className="text-meta font-black uppercase text-muted-foreground tracking-widest">
+          <p className="text-meta font-bold uppercase text-muted-foreground tracking-widest">
             Descrição
           </p>
           <p className="text-meta font-medium text-foreground">{describeCronExpression(value)}</p>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 text-meta font-bold uppercase border border-border/20"
+          className="h-8 text-meta font-bold uppercase border border-border/20"
           onClick={() => onChange('* * * * *')}
         >
           Reset para *
@@ -101,7 +106,7 @@ export function CronVisualEditor({ value, onChange }: CronVisualEditorProps) {
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 text-meta font-bold uppercase border border-border/20"
+          className="h-8 text-meta font-bold uppercase border border-border/20"
           onClick={() => onChange('0 0 * * *')}
         >
           Meia-noite

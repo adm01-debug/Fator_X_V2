@@ -30,6 +30,8 @@ import { Zap, Plus, Trash2, AlertTriangle } from 'lucide-react';
 import { toast } from 'sonner';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 type ChaosExp = {
   id: string;
@@ -58,6 +60,7 @@ export default function ChaosExperimentsPage() {
   const [experiments, setExperiments] = useState<ChaosExp[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [loadError, setLoadError] = useState<Error | null>(null);
   const [form, setForm] = useState({
     name: '',
     target: 'llm-gateway',
@@ -70,9 +73,15 @@ export default function ChaosExperimentsPage() {
   const load = async () => {
     if (!workspaceId) return;
     setLoading(true);
-    const data = await listChaosExperiments(workspaceId);
-    setExperiments(data);
-    setLoading(false);
+    setLoadError(null);
+    try {
+      const data = await listChaosExperiments(workspaceId);
+      setExperiments(data);
+    } catch (err) {
+      setLoadError(err instanceof Error ? err : new Error(String(err)));
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -133,7 +142,6 @@ export default function ChaosExperimentsPage() {
   };
 
   const remove = async (id: string) => {
-    if (!confirm('Excluir experimento?')) return;
     const { error } = await import('@/integrations/supabase/client').then((m) =>
       m.supabase.from('chaos_experiments').delete().eq('id', id),
     );
@@ -175,7 +183,7 @@ export default function ChaosExperimentsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Total</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold">{stats.total}</div>
+            <div className="text-hero font-bold">{stats.total}</div>
           </CardContent>
         </Card>
         <Card>
@@ -183,7 +191,7 @@ export default function ChaosExperimentsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Ativos agora</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-warning">{stats.active}</div>
+            <div className="text-hero font-bold text-warning">{stats.active}</div>
           </CardContent>
         </Card>
         <Card>
@@ -191,7 +199,7 @@ export default function ChaosExperimentsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Alvos</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold">{TARGETS.length}</div>
+            <div className="text-hero font-bold">{TARGETS.length}</div>
           </CardContent>
         </Card>
       </div>
@@ -206,6 +214,12 @@ export default function ChaosExperimentsPage() {
         <CardContent>
           {loading ? (
             <p className="text-body-sm text-muted-foreground">Carregando…</p>
+          ) : loadError ? (
+            <QueryErrorState
+              error={loadError}
+              onRetry={() => void load()}
+              title="Não foi possível carregar os experimentos"
+            />
           ) : experiments.length === 0 ? (
             <p className="text-body-sm text-muted-foreground">
               Nenhum experimento. Clique em "Novo Experimento".
@@ -250,9 +264,22 @@ export default function ChaosExperimentsPage() {
                       {!expired && (
                         <Switch checked={exp.enabled} onCheckedChange={() => toggle(exp)} />
                       )}
-                      <Button size="sm" variant="ghost" onClick={() => remove(exp.id)}>
-                        <Trash2 className="h-3 w-3" />
-                      </Button>
+                      <ConfirmDialog
+                        trigger={
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            aria-label={`Excluir o experimento ${exp.name}`}
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </Button>
+                        }
+                        title={`Excluir o experimento “${exp.name}”?`}
+                        description="O experimento de caos e o histórico de efeitos dele saem da lista. Não dá para desfazer."
+                        confirmLabel="Excluir"
+                        variant="destructive"
+                        onConfirm={() => void remove(exp.id)}
+                      />
                     </div>
                   </div>
                 );
@@ -269,18 +296,19 @@ export default function ChaosExperimentsPage() {
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div>
-              <Label>Nome</Label>
+              <Label htmlFor="chaosexperimentspage-nome">Nome</Label>
               <Input
+                id="chaosexperimentspage-nome"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder="Ex: Teste de resiliência LLM"
               />
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <Label>Alvo</Label>
                 <Select value={form.target} onValueChange={(v) => setForm({ ...form, target: v })}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Alvo">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -298,7 +326,7 @@ export default function ChaosExperimentsPage() {
                   value={form.fault_type}
                   onValueChange={(v) => setForm({ ...form, fault_type: v })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Tipo de falha">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -311,10 +339,13 @@ export default function ChaosExperimentsPage() {
                 </Select>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <Label>Probabilidade (0–0.5)</Label>
+                <Label htmlFor="chaosexperimentspage-probabilidade-00-5">
+                  Probabilidade (0–0.5)
+                </Label>
                 <Input
+                  id="chaosexperimentspage-probabilidade-00-5"
                   type="number"
                   step="0.01"
                   min="0"
@@ -326,8 +357,11 @@ export default function ChaosExperimentsPage() {
                 />
               </div>
               <div>
-                <Label>Duração (min, máx 60)</Label>
+                <Label htmlFor="chaosexperimentspage-duracao-min-max-60">
+                  Duração (min, máx 60)
+                </Label>
                 <Input
+                  id="chaosexperimentspage-duracao-min-max-60"
                   type="number"
                   min="1"
                   max="60"
@@ -340,8 +374,11 @@ export default function ChaosExperimentsPage() {
             </div>
             {form.fault_type === 'latency' && (
               <div>
-                <Label>Latência injetada (ms)</Label>
+                <Label htmlFor="chaosexperimentspage-latencia-injetada-ms">
+                  Latência injetada (ms)
+                </Label>
                 <Input
+                  id="chaosexperimentspage-latencia-injetada-ms"
                   type="number"
                   min="0"
                   max="10000"

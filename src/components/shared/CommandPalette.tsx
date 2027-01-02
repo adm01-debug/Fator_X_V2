@@ -138,7 +138,11 @@ export function CommandPalette() {
   } = useGlobalSearch(search, open);
 
   // ═══ Fetch agents ═══
-  const { data: agents = [], error, refetch} = useQuery({
+  const {
+    data: agents = [],
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['agents_palette'],
     queryFn: async () => {
       const { data } = await supabaseExternal
@@ -269,7 +273,7 @@ export function CommandPalette() {
                 <span className="flex items-center gap-2">
                   <span>Resultados</span>
                   {searchMode === 'semantic-hybrid' && (
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm bg-primary/10 text-primary text-[9px] font-medium uppercase tracking-wide">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm bg-primary/10 text-primary text-meta font-medium uppercase tracking-wide">
                       <Sparkles className="h-2.5 w-2.5" /> Semântico
                     </span>
                   )}
@@ -298,7 +302,7 @@ export function CommandPalette() {
                         </span>
                       )}
                     </div>
-                    <span className="ml-auto text-meta uppercase tracking-wide text-muted-foreground/70 shrink-0">
+                    <span className="ml-auto text-meta uppercase tracking-wide text-muted-foreground/80 shrink-0">
                       {meta.label}
                     </span>
                   </CommandItem>
@@ -315,10 +319,10 @@ export function CommandPalette() {
             <CommandGroup heading="Recentes">
               {recentItems.map((item) => (
                 <CommandItem key={item.href} onSelect={() => go(item.href)} className="gap-2">
-                  <Clock className="h-3.5 w-3.5 text-muted-foreground/50" />
+                  <Clock className="h-3.5 w-3.5 text-muted-foreground" />
                   <item.icon className="h-4 w-4 text-muted-foreground" />
                   <span>{item.name}</span>
-                  <ArrowRight className="ml-auto h-3 w-3 text-muted-foreground/30" />
+                  <ArrowRight className="ml-auto h-3 w-3 text-muted-foreground" />
                 </CommandItem>
               ))}
             </CommandGroup>
@@ -353,7 +357,7 @@ export function CommandPalette() {
                   keywords={[agent.persona || '', agent.model || '', agent.name]}
                 >
                   <span className="text-body-sm" aria-hidden="true">
-                    {agent.avatar_emoji || '🤖'}
+                    {agent.avatar_emoji || ''}
                   </span>
                   <span>{agent.name}</span>
                   <span className="ml-auto text-meta text-muted-foreground">{agent.model}</span>

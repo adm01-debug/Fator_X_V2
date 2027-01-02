@@ -39,12 +39,12 @@ export default function WidgetBuilderPage() {
   const [title, setTitle] = useState('Assistente Nexus');
   const [subtitle, setSubtitle] = useState('Como posso te ajudar hoje?');
   const [greeting, setGreeting] = useState(
-    'Olá! 👋 Sou o assistente virtual. Pergunte-me qualquer coisa.',
+    'Olá!  Sou o assistente virtual. Pergunte-me qualquer coisa.',
   );
   const [fromColor, setFromColor] = useState('#4D96FF');
   const [toColor, setToColor] = useState('#6BCB77');
   const [position, setPosition] = useState('bottom-right');
-  const [buttonEmoji, setButtonEmoji] = useState('💬');
+  const [buttonEmoji, setButtonEmoji] = useState('');
 
   const selectedAgent = useMemo(() => agents.find((a) => a.id === agentId), [agents, agentId]);
   const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID || 'qdlnzopxrlsoljcrcmzv';
@@ -88,14 +88,14 @@ export default function WidgetBuilderPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
-        title="Widget Builder"
+        title="Criador de widget"
         description="Construa um widget de chat embarcável para seu site com preview em tempo real"
       />
 
       <div className="grid grid-cols-1 xl:grid-cols-5 gap-6">
         {/* Config */}
         <div className="xl:col-span-2 space-y-6">
-          <Card className="nexus-card">
+          <Card className="">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-title-sm">
                 <Settings2 className="h-4 w-4 text-primary" /> Configuração
@@ -105,13 +105,13 @@ export default function WidgetBuilderPage() {
               <div className="space-y-2">
                 <Label>Agente</Label>
                 <Select value={agentId} onValueChange={setAgentId} disabled={isLoading}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Selecione um agente">
                     <SelectValue placeholder="Selecione um agente" />
                   </SelectTrigger>
                   <SelectContent>
                     {agents.map((a) => (
                       <SelectItem key={a.id} value={a.id}>
-                        {a.avatar_emoji ?? '🤖'} {a.name}
+                        {a.avatar_emoji ?? null} {a.name}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -119,13 +119,19 @@ export default function WidgetBuilderPage() {
               </div>
 
               <div className="space-y-2">
-                <Label>Título</Label>
-                <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={40} />
+                <Label htmlFor="widgetbuilderpage-titulo">Título</Label>
+                <Input
+                  id="widgetbuilderpage-titulo"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  maxLength={40}
+                />
               </div>
 
               <div className="space-y-2">
-                <Label>Subtítulo</Label>
+                <Label htmlFor="widgetbuilderpage-subtitulo">Subtítulo</Label>
                 <Input
+                  id="widgetbuilderpage-subtitulo"
                   value={subtitle}
                   onChange={(e) => setSubtitle(e.target.value)}
                   maxLength={80}
@@ -133,8 +139,11 @@ export default function WidgetBuilderPage() {
               </div>
 
               <div className="space-y-2">
-                <Label>Mensagem de boas-vindas</Label>
+                <Label htmlFor="widgetbuilderpage-mensagem-de-boas-vindas">
+                  Mensagem de boas-vindas
+                </Label>
                 <Textarea
+                  id="widgetbuilderpage-mensagem-de-boas-vindas"
                   value={greeting}
                   onChange={(e) => setGreeting(e.target.value)}
                   rows={3}
@@ -142,11 +151,11 @@ export default function WidgetBuilderPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-2">
                   <Label>Posição</Label>
                   <Select value={position} onValueChange={setPosition}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Position">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -159,25 +168,26 @@ export default function WidgetBuilderPage() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Emoji do botão</Label>
+                  <Label htmlFor="widgetbuilderpage-emoji-do-botao">Emoji do botão</Label>
                   <Input
+                    id="widgetbuilderpage-emoji-do-botao"
                     value={buttonEmoji}
                     onChange={(e) => setButtonEmoji(e.target.value.slice(0, 2))}
-                    className="text-center text-xl"
+                    className="text-center text-title"
                   />
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="nexus-card">
+          <Card className="">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-title-sm">
                 <Palette className="h-4 w-4 text-primary" /> Tema
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
                 {PRESETS.map((p) => (
                   <button
                     key={p.key}
@@ -190,11 +200,12 @@ export default function WidgetBuilderPage() {
                   />
                 ))}
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-2">
-                  <Label>Cor inicial</Label>
+                  <Label htmlFor="widgetbuilderpage-cor-inicial">Cor inicial</Label>
                   <div className="flex gap-2">
                     <Input
+                      id="widgetbuilderpage-cor-inicial"
                       type="color"
                       value={fromColor}
                       onChange={(e) => setFromColor(e.target.value)}
@@ -208,9 +219,10 @@ export default function WidgetBuilderPage() {
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label>Cor final</Label>
+                  <Label htmlFor="widgetbuilderpage-cor-final">Cor final</Label>
                   <div className="flex gap-2">
                     <Input
+                      id="widgetbuilderpage-cor-final"
                       type="color"
                       value={toColor}
                       onChange={(e) => setToColor(e.target.value)}
@@ -247,7 +259,7 @@ export default function WidgetBuilderPage() {
             </TabsList>
 
             <TabsContent value="preview" className="mt-4">
-              <Card className="nexus-card overflow-hidden">
+              <Card className="overflow-hidden">
                 <div className="relative bg-gradient-to-br from-muted/30 to-muted/60 h-[600px] rounded-lg border border-dashed border-border/60">
                   <div className="absolute inset-6 rounded-xl bg-background/40 backdrop-blur-sm p-6 flex items-center justify-center text-muted-foreground text-body-sm">
                     <div className="text-center space-y-2">
@@ -261,7 +273,7 @@ export default function WidgetBuilderPage() {
                     className={`absolute ${positionStyles[position]} flex flex-col items-end gap-3`}
                   >
                     <div
-                      className="w-[340px] rounded-2xl shadow-nexus-2xl overflow-hidden border border-border/60 bg-card animate-in fade-in slide-in-from-bottom-4"
+                      className="w-[340px] rounded-xl shadow-nexus-sm overflow-hidden border border-border/60 bg-card animate-in fade-in slide-in-from-bottom-4"
                       style={{ display: agentId ? 'block' : 'none' }}
                     >
                       <div
@@ -269,8 +281,8 @@ export default function WidgetBuilderPage() {
                         style={{ background: `linear-gradient(135deg, ${fromColor}, ${toColor})` }}
                       >
                         <div className="flex items-center gap-3">
-                          <div className="h-10 w-10 rounded-full bg-white/20 flex items-center justify-center text-xl">
-                            {selectedAgent?.avatar_emoji ?? '🤖'}
+                          <div className="h-10 w-10 rounded-full bg-white/20 flex items-center justify-center text-title">
+                            {selectedAgent?.avatar_emoji ?? null}
                           </div>
                           <div>
                             <p className="font-bold text-body-sm">{title}</p>
@@ -281,9 +293,9 @@ export default function WidgetBuilderPage() {
                       <div className="p-4 bg-background max-h-64 overflow-y-auto space-y-2">
                         <div className="flex gap-2">
                           <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center text-body-sm shrink-0">
-                            {selectedAgent?.avatar_emoji ?? '🤖'}
+                            {selectedAgent?.avatar_emoji ?? null}
                           </div>
-                          <div className="bg-muted rounded-2xl rounded-tl-sm p-3 text-body-sm max-w-[80%]">
+                          <div className="bg-muted rounded-xl rounded-tl-sm p-3 text-body-sm max-w-[80%]">
                             {greeting}
                           </div>
                         </div>
@@ -311,7 +323,7 @@ export default function WidgetBuilderPage() {
 
                     <button
                       type="button"
-                      className="h-14 w-14 rounded-full shadow-nexus-xl flex items-center justify-center text-2xl hover:scale-110 transition-transform"
+                      className="h-14 w-14 rounded-full shadow-nexus-sm flex items-center justify-center text-title-lg hover:scale-110 transition-transform"
                       style={{ background: `linear-gradient(135deg, ${fromColor}, ${toColor})` }}
                       aria-label="Abrir chat"
                     >
@@ -328,7 +340,7 @@ export default function WidgetBuilderPage() {
             </TabsContent>
 
             <TabsContent value="embed" className="mt-4 space-y-4">
-              <Card className="nexus-card">
+              <Card className="">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0">
                   <CardTitle className="text-title-sm">Cole no &lt;body&gt; do seu site</CardTitle>
                   <Button size="sm" onClick={copyEmbed} disabled={!agentId} className="gap-2">
@@ -341,14 +353,14 @@ export default function WidgetBuilderPage() {
                   </pre>
                   {!agentId && (
                     <p className="text-meta text-nexus-amber mt-3">
-                      ⚠ Selecione um agente antes de copiar — o código atual contém apenas o
+                      Selecione um agente antes de copiar — o código atual contém apenas o
                       placeholder <code>AGENT_ID</code>.
                     </p>
                   )}
                 </CardContent>
               </Card>
 
-              <Card className="nexus-card">
+              <Card className="">
                 <CardHeader>
                   <CardTitle className="text-title-sm">URL do widget</CardTitle>
                 </CardHeader>

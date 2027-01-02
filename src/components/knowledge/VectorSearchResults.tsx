@@ -25,6 +25,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Search, FileText, Link as LinkIcon, AlertTriangle, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { semanticSearch, type SemanticSearchResult } from '@/services/searchService';
+import { formatPercent } from '@/lib/format';
 
 const COMO_ENCONTROU: Record<SemanticSearchResult['matched_via'], string> = {
   vector: 'Semelhança vetorial',
@@ -65,7 +66,7 @@ export function VectorSearchResults({ knowledgeBaseId = null }: Props) {
           <div className="flex items-center gap-2">
             <Badge
               variant="secondary"
-              className="bg-nexus-emerald/10 text-nexus-emerald border-nexus-emerald/20 font-black"
+              className="bg-nexus-emerald/10 text-nexus-emerald border-nexus-emerald/20 font-bold"
             >
               {busca.data.total} {busca.data.total === 1 ? 'resultado' : 'resultados'}
             </Badge>
@@ -140,13 +141,13 @@ export function VectorSearchResults({ knowledgeBaseId = null }: Props) {
             {resultados.map((resultado) => (
               <Card
                 key={resultado.chunk_id}
-                className="p-5 bg-card/30 border-border/40 group hover:border-primary/40 transition-all hover:shadow-nexus-xl hover:shadow-primary/5"
+                className="p-5 bg-card/30 border-border/40 group hover:border-primary/40 transition-all hover:shadow-nexus-sm hover:shadow-primary/5"
               >
                 <div className="flex items-start justify-between gap-3 mb-4">
                   <div className="flex flex-wrap items-center gap-3">
                     <div
                       className={cn(
-                        'px-2 py-1 rounded text-meta font-black uppercase tracking-tighter',
+                        'px-2 py-1 rounded text-meta font-bold uppercase tracking-tighter',
                         resultado.similarity > 0.9
                           ? 'bg-nexus-emerald/10 text-nexus-emerald border border-nexus-emerald/20'
                           : resultado.similarity > 0.8
@@ -154,7 +155,7 @@ export function VectorSearchResults({ knowledgeBaseId = null }: Props) {
                             : 'bg-muted text-muted-foreground border border-border/40',
                       )}
                     >
-                      Score: {(resultado.similarity * 100).toFixed(1)}%
+                      Score: {formatPercent(resultado.similarity, 1)}
                     </div>
                     <div className="flex items-center gap-1.5 text-meta font-bold text-muted-foreground uppercase tracking-widest">
                       <FileText className="h-3 w-3" />

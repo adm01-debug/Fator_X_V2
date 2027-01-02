@@ -34,7 +34,7 @@ export function ConnectorRegistryPanel() {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
         {[
           { label: 'Conectores', value: displayConnectors.length, color: 'hsl(var(--nexus-blue))' },
           {
@@ -50,7 +50,7 @@ export function ConnectorRegistryPanel() {
         ].map((s, i) => (
           <Card key={i} className="bg-card border-border">
             <CardContent className="p-4 text-center">
-              <p className="text-2xl font-bold" style={{ color: s.color }}>
+              <p className="text-title-lg font-bold" style={{ color: s.color }}>
                 {s.value}
               </p>
               <p className="text-meta text-muted-foreground">{s.label}</p>
@@ -70,7 +70,7 @@ export function ConnectorRegistryPanel() {
               <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">
-                    <span className="text-xl">{conn.icon}</span>
+                    <span className="text-title">{conn.icon}</span>
                     <div>
                       <p className="font-semibold text-body-sm">{conn.name}</p>
                       <Badge variant="outline" className="text-meta border-border">

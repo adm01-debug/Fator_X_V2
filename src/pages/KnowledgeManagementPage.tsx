@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -54,6 +55,10 @@ import {
 import { listKnowledgeBases } from '@/services/knowledgeService';
 import { getCurrentUserWorkspace } from '@/services/workspaceContextService';
 import type { DbRow } from '@/types/dbRow';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { toastError } from '@/lib/feedback';
+import { EmptyState } from '@/components/shared/EmptyState';
+import { StatusBadge } from '@/components/shared/StatusBadge';
 
 export default function KnowledgeManagementPage() {
   const navigate = useNavigate();
@@ -65,7 +70,12 @@ export default function KnowledgeManagementPage() {
     queryFn: getCurrentUserWorkspace,
   });
 
-  const { data: kbsResult } = useQuery({
+  const {
+    data: kbsResult,
+    isError: kbsError,
+    error: kbsErrorObj,
+    refetch: refetchKbs,
+  } = useQuery({
     queryKey: ['knowledge_bases'],
     queryFn: () => listKnowledgeBases(),
   });
@@ -128,10 +138,18 @@ export default function KnowledgeManagementPage() {
         description="Help Centers públicos, artigos, versões, traduções e análise de lacunas"
       />
 
+      {kbsError && (
+        <QueryErrorState
+          error={kbsErrorObj}
+          onRetry={() => refetchKbs()}
+          title="Não foi possível carregar as bases de conhecimento"
+        />
+      )}
+
       <div className="flex items-center gap-3">
         <Label className="text-body-sm">Base de conhecimento:</Label>
         <Select value={selectedKb} onValueChange={setSelectedKb}>
-          <SelectTrigger className="w-[300px]">
+          <SelectTrigger className="w-[300px]" aria-label="SelectedKb">
             <SelectValue placeholder="Selecione uma base..." />
           </SelectTrigger>
           <SelectContent>
@@ -192,7 +210,7 @@ export default function KnowledgeManagementPage() {
                 is_published: boolean;
               }>
             ).map((hc) => (
-              <div key={hc.id} className="nexus-card">
+              <div key={hc.id} className="p-5">
                 <div className="flex items-start justify-between mb-3">
                   <div
                     className="h-10 w-10 rounded-xl flex items-center justify-center"
@@ -237,8 +255,14 @@ export default function KnowledgeManagementPage() {
               </div>
             ))}
             {helpCenters.length === 0 && (
-              <div className="col-span-full text-center text-body-sm text-muted-foreground py-8">
-                Nenhum Help Center criado.
+              <div className="col-span-full">
+                <EmptyState
+                  icon={Globe}
+                  title="Nenhum Help Center criado"
+                  description="Um Help Center vira uma página /help para os clientes consultarem as respostas."
+                  actionLabel="Criar Help Center"
+                  onAction={() => document.getElementById('criar-help-center')?.click()}
+                />
               </div>
             )}
           </div>
@@ -276,7 +300,7 @@ export default function KnowledgeManagementPage() {
                 }) => (
                   <div
                     key={a.id}
-                    className="nexus-card flex items-center gap-4 cursor-pointer hover:border-primary/50"
+                    className="flex items-center gap-4 cursor-pointer hover:border-primary/50 p-5"
                     role="button"
                     tabIndex={0}
                     onClick={() => navigate(`/knowledge-management/article/${a.id}`)}
@@ -301,24 +325,29 @@ export default function KnowledgeManagementPage() {
                         <ThumbsUp className="h-3 w-3" />
                         {a.helpful_count}
                       </span>
-                      <Badge variant={a.status === 'published' ? 'default' : 'secondary'}>
-                        {a.status}
-                      </Badge>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (confirm('Excluir artigo?')) {
-                            deleteArticle(a.id).then(() => {
-                              qc.invalidateQueries({ queryKey: ['kb_articles'] });
-                              toast.success('Excluído');
-                            });
-                          }
+                      <StatusBadge status={a.status ?? 'draft'} />
+                      <ConfirmDialog
+                        trigger={
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            aria-label={`Excluir o artigo ${a.title}`}
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            ×
+                          </Button>
+                        }
+                        title={`Excluir o artigo “${a.title}”?`}
+                        description="O texto, as versões e as avaliações de utilidade saem da base de conhecimento. A busca interna deixa de encontrá-lo."
+                        confirmLabel="Excluir"
+                        variant="destructive"
+                        onConfirm={() => {
+                          deleteArticle(a.id).then(() => {
+                            qc.invalidateQueries({ queryKey: ['kb_articles'] });
+                            toast.success('Excluído');
+                          });
                         }}
-                      >
-                        ×
-                      </Button>
+                      />
                     </div>
                   </div>
                 ),
@@ -365,7 +394,7 @@ export default function KnowledgeManagementPage() {
                   suggested_outline: unknown;
                 }>
               ).map((g) => (
-                <div key={g.id} className="nexus-card">
+                <div key={g.id} className="p-5">
                   <div className="flex items-start justify-between mb-2">
                     <div className="flex-1">
                       <p className="font-medium text-foreground">{g.query}</p>
@@ -390,9 +419,7 @@ export default function KnowledgeManagementPage() {
                         </div>
                       )}
                     </div>
-                    <Badge variant={g.status === 'resolved' ? 'default' : 'secondary'}>
-                      {g.status}
-                    </Badge>
+                    <StatusBadge status={g.status} />
                   </div>
                   <div className="flex gap-2 mt-3">
                     <Button
@@ -558,7 +585,7 @@ function CreateHelpCenterDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button>
+        <Button id="criar-help-center">
           <Plus className="h-4 w-4 mr-2" />
           Novo Help Center
         </Button>
@@ -569,15 +596,17 @@ function CreateHelpCenterDialog({
         </DialogHeader>
         <div className="space-y-3">
           <div>
-            <Label>Título</Label>
+            <Label htmlFor="knowledgemanagementpage-titulo-2">Título</Label>
             <Input
+              id="knowledgemanagementpage-titulo-2"
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
             />
           </div>
           <div>
-            <Label>Slug (URL pública)</Label>
+            <Label htmlFor="knowledgemanagementpage-slug-url-publica">Slug (URL pública)</Label>
             <Input
+              id="knowledgemanagementpage-slug-url-publica"
               value={form.slug}
               placeholder="minha-empresa"
               onChange={(e) =>
@@ -586,8 +615,9 @@ function CreateHelpCenterDialog({
             />
           </div>
           <div>
-            <Label>Descrição</Label>
+            <Label htmlFor="knowledgemanagementpage-descricao">Descrição</Label>
             <Textarea
+              id="knowledgemanagementpage-descricao"
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
             />
@@ -598,7 +628,7 @@ function CreateHelpCenterDialog({
               value={form.knowledge_base_id}
               onValueChange={(v) => setForm({ ...form, knowledge_base_id: v })}
             >
-              <SelectTrigger>
+              <SelectTrigger aria-label="Base de conhecimento">
                 <SelectValue placeholder="Selecione..." />
               </SelectTrigger>
               <SelectContent>
@@ -611,8 +641,9 @@ function CreateHelpCenterDialog({
             </Select>
           </div>
           <div>
-            <Label>Cor primária</Label>
+            <Label htmlFor="knowledgemanagementpage-cor-primaria">Cor primária</Label>
             <Input
+              id="knowledgemanagementpage-cor-primaria"
               type="color"
               value={form.primary_color}
               onChange={(e) => setForm({ ...form, primary_color: e.target.value })}
@@ -635,7 +666,7 @@ function CreateHelpCenterDialog({
                 setOpen(false);
                 onCreated();
               } catch (e) {
-                toast.error(e instanceof Error ? e.message : 'Falhou');
+                toastError('Falhou', e);
               }
             }}
           >
@@ -672,8 +703,9 @@ function CreateArticleDialog({
         </DialogHeader>
         <div className="space-y-3">
           <div>
-            <Label>Título</Label>
+            <Label htmlFor="knowledgemanagementpage-titulo">Título</Label>
             <Input
+              id="knowledgemanagementpage-titulo"
               value={form.title}
               onChange={(e) => {
                 const t = e.target.value;
@@ -689,8 +721,12 @@ function CreateArticleDialog({
             />
           </div>
           <div>
-            <Label>Slug</Label>
-            <Input value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} />
+            <Label htmlFor="knowledgemanagementpage-slug">Slug</Label>
+            <Input
+              id="knowledgemanagementpage-slug"
+              value={form.slug}
+              onChange={(e) => setForm({ ...form, slug: e.target.value })}
+            />
           </div>
           <div>
             <Label>Help Center (opcional)</Label>
@@ -698,7 +734,7 @@ function CreateArticleDialog({
               value={form.help_center_id}
               onValueChange={(v) => setForm({ ...form, help_center_id: v })}
             >
-              <SelectTrigger>
+              <SelectTrigger aria-label="Help Center (opcional)">
                 <SelectValue placeholder="Nenhum" />
               </SelectTrigger>
               <SelectContent>
@@ -713,7 +749,7 @@ function CreateArticleDialog({
           <div>
             <Label>Idioma</Label>
             <Select value={form.language} onValueChange={(v) => setForm({ ...form, language: v })}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Idioma">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -742,7 +778,7 @@ function CreateArticleDialog({
                 setOpen(false);
                 onCreated(a.id);
               } catch (e) {
-                toast.error(e instanceof Error ? e.message : 'Falhou');
+                toastError('Falhou', e);
               }
             }}
           >

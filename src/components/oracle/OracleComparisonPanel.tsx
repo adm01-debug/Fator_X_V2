@@ -26,6 +26,7 @@ import {
   type OracleMode,
   type OracleResult,
 } from '@/stores/oracleStore';
+import { formatNumber } from '@/lib/format';
 
 interface ComparisonRun {
   mode: OracleMode;
@@ -194,7 +195,7 @@ export function OracleComparisonPanel() {
   };
 
   return (
-    <Card className="p-8 bg-card border-border rounded-3xl shadow-nexus-sm relative overflow-hidden group">
+    <Card className="p-8 bg-card border-border rounded-xl shadow-nexus-sm relative overflow-hidden group">
       <div className="absolute top-0 left-0 w-64 h-64 bg-primary/[0.02] rounded-full -translate-y-1/2 -translate-x-1/2" />
 
       <div className="flex items-center justify-between mb-8 relative">
@@ -203,7 +204,7 @@ export function OracleComparisonPanel() {
             <GitCompare className="w-6 h-6 text-primary" />
           </div>
           <div>
-            <h3 className="text-xl font-bold text-foreground">Modo Benchmarking</h3>
+            <h3 className="text-title font-bold text-foreground">Modo Benchmarking</h3>
             <p className="text-meta text-muted-foreground max-w-lg leading-relaxed">
               Compare a eficácia e o custo de múltiplos algoritmos do conselho simultaneamente para
               o mesmo dilema.
@@ -220,12 +221,12 @@ export function OracleComparisonPanel() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Qual cenário você deseja comparar?"
             rows={2}
-            className="bg-secondary/40 border-border/60 rounded-2xl p-4 text-title-sm focus:ring-primary shadow-nexus-inner italic"
+            className="bg-secondary/40 border-border/60 rounded-xl p-4 text-title-sm focus:ring-primary shadow-nexus-inner italic"
           />
         </div>
 
         <div className="space-y-3">
-          <span className="text-meta font-extrabold text-muted-foreground uppercase tracking-widest ml-1">
+          <span className="text-meta font-bold text-muted-foreground uppercase tracking-widest ml-1">
             Estratégias para Confronto:
           </span>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -270,7 +271,8 @@ export function OracleComparisonPanel() {
           <Button
             onClick={handleCompare}
             disabled={isRunning || !query.trim() || selectedModes.length < 2}
-            className="nexus-gradient-bg h-11 px-10 rounded-xl shadow-nexus-lg shadow-primary/20 hover:scale-[1.02] transition-all font-bold group"
+            className="h-11 px-10 rounded-xl shadow-nexus-lg shadow-primary/20 hover:scale-[1.02] transition-all font-bold group"
+            size="xs"
           >
             {isRunning ? (
               <Loader2 className="h-5 w-5 animate-spin" />
@@ -284,9 +286,9 @@ export function OracleComparisonPanel() {
 
       {/* Summary metrics + export */}
       {successfulRuns.length > 0 && (
-        <div className="mt-10 space-y-6 animate-in fade-in duration-700">
+        <div className="mt-10 space-y-6 animate-in fade-in duration-200">
           <div className="flex items-center justify-between px-1">
-            <h4 className="text-meta font-extrabold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+            <h4 className="text-meta font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
               <Activity className="h-3.5 w-3.5" /> Performance Consolidada
             </h4>
             <Button
@@ -299,18 +301,18 @@ export function OracleComparisonPanel() {
             </Button>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
             {[
               {
                 icon: <DollarSign className="h-4 w-4" />,
                 label: 'Custo Total',
-                value: `$${aggregate.cost.toFixed(4)}`,
+                value: `$${formatNumber(aggregate.cost, 4)}`,
                 cls: 'text-nexus-emerald',
               },
               {
                 icon: <Hash className="h-4 w-4" />,
                 label: 'Volume Tokens',
-                value: aggregate.tokens.toLocaleString(),
+                value: formatNumber(aggregate.tokens),
                 cls: 'text-foreground',
               },
               {
@@ -328,8 +330,8 @@ export function OracleComparisonPanel() {
             ].map((m) => (
               <Card key={m.label} className="p-4 bg-secondary/20 border-border/40 text-center">
                 <div className="flex justify-center mb-1.5 opacity-60">{m.icon}</div>
-                <p className={`text-body-sm font-extrabold ${m.cls}`}>{m.value}</p>
-                <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest mt-0.5">
+                <p className={`text-body-sm font-bold ${m.cls}`}>{m.value}</p>
+                <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest mt-0.5">
                   {m.label}
                 </p>
               </Card>
@@ -358,23 +360,20 @@ export function OracleComparisonPanel() {
 
                   <div className="flex items-center justify-between gap-2 pb-3 border-b border-border/40">
                     <div className="flex items-center gap-2 min-w-0">
-                      <span className="text-xl">{modeInfo.icon}</span>
+                      <span className="text-title">{modeInfo.icon}</span>
                       <p className="text-meta font-bold uppercase tracking-tight truncate">
                         {modeInfo.label}
                       </p>
                     </div>
                     {run.status === 'pending' && (
-                      <Badge
-                        variant="outline"
-                        className="text-[9px] uppercase font-bold opacity-40"
-                      >
+                      <Badge variant="outline" className="text-meta uppercase font-bold opacity-40">
                         Turno 0
                       </Badge>
                     )}
                     {run.status === 'running' && (
                       <Badge
                         variant="outline"
-                        className="text-[9px] gap-1.5 bg-primary/5 text-primary border-primary/20 animate-pulse font-bold uppercase"
+                        className="text-meta gap-1.5 bg-primary/5 text-primary border-primary/20 animate-pulse font-bold uppercase"
                       >
                         <Loader2 className="h-2.5 w-2.5 animate-spin" /> Em Sessão
                       </Badge>
@@ -382,7 +381,7 @@ export function OracleComparisonPanel() {
                     {run.status === 'success' && (
                       <Badge
                         variant="outline"
-                        className="text-[9px] border-nexus-emerald/30 bg-nexus-emerald/5 text-nexus-emerald font-bold uppercase"
+                        className="text-meta border-nexus-emerald/30 bg-nexus-emerald/5 text-nexus-emerald font-bold uppercase"
                       >
                         {(run.duration_ms / 1000).toFixed(1)}s OK
                       </Badge>
@@ -390,7 +389,7 @@ export function OracleComparisonPanel() {
                     {run.status === 'failed' && (
                       <Badge
                         variant="outline"
-                        className="text-[9px] border-destructive/30 bg-destructive/5 text-destructive font-bold uppercase"
+                        className="text-meta border-destructive/30 bg-destructive/5 text-destructive font-bold uppercase"
                       >
                         ERRO
                       </Badge>
@@ -399,28 +398,28 @@ export function OracleComparisonPanel() {
 
                   {run.status === 'success' && run.result && (
                     <div className="space-y-4">
-                      <div className="grid grid-cols-3 gap-1">
+                      <div className="grid grid-cols-2 lg:grid-cols-3 gap-1">
                         <div className="text-center p-1.5 rounded-lg bg-secondary/40 border border-border/30">
-                          <p className="text-[9px] font-bold text-muted-foreground uppercase mb-0.5">
+                          <p className="text-meta font-bold text-muted-foreground uppercase mb-0.5">
                             Conf.
                           </p>
-                          <p className="text-meta font-mono font-extrabold text-foreground">
+                          <p className="text-meta font-mono font-bold text-foreground">
                             {((run.result.confidence_score ?? 0) * 100).toFixed(0)}%
                           </p>
                         </div>
                         <div className="text-center p-1.5 rounded-lg bg-secondary/40 border border-border/30">
-                          <p className="text-[9px] font-bold text-muted-foreground uppercase mb-0.5">
+                          <p className="text-meta font-bold text-muted-foreground uppercase mb-0.5">
                             Cons.
                           </p>
-                          <p className="text-meta font-mono font-extrabold text-foreground">
+                          <p className="text-meta font-mono font-bold text-foreground">
                             {((run.result.consensus_degree ?? 0) * 100).toFixed(0)}%
                           </p>
                         </div>
                         <div className="text-center p-1.5 rounded-lg bg-secondary/40 border border-border/30">
-                          <p className="text-[9px] font-bold text-muted-foreground uppercase mb-0.5">
+                          <p className="text-meta font-bold text-muted-foreground uppercase mb-0.5">
                             Custo
                           </p>
-                          <p className="text-meta font-mono font-extrabold text-foreground">
+                          <p className="text-meta font-mono font-bold text-foreground">
                             ${(run.result.metrics?.total_cost_usd ?? 0).toFixed(4)}
                           </p>
                         </div>
@@ -430,7 +429,7 @@ export function OracleComparisonPanel() {
                         "{run.result.final_response ?? 'Nenhuma resposta sintetizada.'}"
                       </div>
 
-                      <div className="flex items-center gap-1.5 text-[9px] font-bold text-muted-foreground uppercase tracking-widest ml-1">
+                      <div className="flex items-center gap-1.5 text-meta font-bold text-muted-foreground uppercase tracking-widest ml-1">
                         <Cpu className="h-3 w-3 opacity-60" />{' '}
                         {run.result.metrics?.models_used || 0} Especialistas Consultados
                       </div>
@@ -443,7 +442,7 @@ export function OracleComparisonPanel() {
                       <p className="text-meta text-destructive font-bold uppercase tracking-tight">
                         Falha Crítica
                       </p>
-                      <p className="text-[9px] text-muted-foreground mt-1 line-clamp-3">
+                      <p className="text-meta text-muted-foreground mt-1 line-clamp-3">
                         {run.error ?? 'Orquestrador Offline'}
                       </p>
                     </div>

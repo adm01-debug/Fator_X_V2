@@ -12,16 +12,17 @@ import { Loader2, Zap, ClipboardPaste, Save, Trash2, Sparkles } from 'lucide-rea
 import { invokeCerebroBrain } from '@/services/cerebroService';
 import { addMemory } from '@/services/memoryService';
 import { toast } from 'sonner';
+import { toastError } from '@/lib/feedback';
 
 const EXTRACT_TYPES = [
-  { value: 'entities', label: '🏢 Entidades (pessoas, empresas, produtos)' },
-  { value: 'facts', label: '📊 Fatos e informações' },
-  { value: 'rules', label: '📋 Regras de negócio' },
-  { value: 'contacts', label: '📞 Contatos' },
-  { value: 'dates', label: '📅 Datas e prazos' },
-  { value: 'monetary', label: '💰 Valores monetários' },
-  { value: 'tasks', label: '✅ Tarefas e ações' },
-  { value: 'risks', label: '⚠️ Riscos e bloqueios' },
+  { value: 'entities', label: 'Entidades (pessoas, empresas, produtos)' },
+  { value: 'facts', label: 'Fatos e informações' },
+  { value: 'rules', label: 'Regras de negócio' },
+  { value: 'contacts', label: 'Contatos' },
+  { value: 'dates', label: 'Datas e prazos' },
+  { value: 'monetary', label: 'Valores monetários' },
+  { value: 'tasks', label: 'Tarefas e ações' },
+  { value: 'risks', label: 'Riscos e bloqueios' },
 ];
 
 const EXAMPLES: Record<string, string> = {
@@ -64,7 +65,7 @@ export function AutoExtractionTab() {
         toast.success('Extração concluída');
       }
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro na extração');
+      toastError('extração', e);
     } finally {
       setIsExtracting(false);
     }
@@ -94,7 +95,7 @@ export function AutoExtractionTab() {
       );
       toast.success('Salvo na memória do Super Cérebro');
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao salvar');
+      toastError('salvar', e);
     } finally {
       setSavingToMemory(false);
     }
@@ -126,7 +127,7 @@ export function AutoExtractionTab() {
         </p>
       </div>
 
-      <div className="nexus-card space-y-4">
+      <div className="space-y-4 p-5">
         <div className="flex gap-3 items-end flex-wrap">
           <div className="flex-1 min-w-[220px] space-y-1.5">
             <label
@@ -136,7 +137,11 @@ export function AutoExtractionTab() {
               Tipo de extração
             </label>
             <Select value={extractType} onValueChange={setExtractType}>
-              <SelectTrigger id="auto-extract-type" className="bg-secondary/50 text-meta">
+              <SelectTrigger
+                id="auto-extract-type"
+                className="bg-secondary/50 text-meta"
+                aria-label="Tipo de extração"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -190,7 +195,7 @@ export function AutoExtractionTab() {
           <Button
             onClick={handleExtract}
             disabled={isExtracting || !text.trim()}
-            className="nexus-gradient-bg text-primary-foreground gap-2"
+            className="text-primary-foreground gap-2"
           >
             {isExtracting ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -223,7 +228,7 @@ export function AutoExtractionTab() {
                 variant="outline"
                 onClick={handleSaveToMemory}
                 disabled={savingToMemory}
-                className="gap-1.5 text-meta h-7"
+                className="gap-1.5 text-meta h-8"
               >
                 {savingToMemory ? (
                   <Loader2 className="h-3 w-3 animate-spin" />

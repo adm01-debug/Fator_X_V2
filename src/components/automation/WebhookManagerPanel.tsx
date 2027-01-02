@@ -143,7 +143,7 @@ export function WebhookManagerPanel() {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
         {[
           { label: 'Total Webhooks', value: webhooks.length, color: 'hsl(var(--nexus-purple))' },
           {
@@ -159,7 +159,7 @@ export function WebhookManagerPanel() {
         ].map((s, i) => (
           <Card key={i} className="bg-card border-border">
             <CardContent className="p-4 text-center">
-              <p className="text-2xl font-bold" style={{ color: s.color }}>
+              <p className="text-title-lg font-bold" style={{ color: s.color }}>
                 {s.value}
               </p>
               <p className="text-meta text-muted-foreground">{s.label}</p>
@@ -234,7 +234,7 @@ export function WebhookManagerPanel() {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="h-7 text-meta gap-1.5 border-border hover:bg-accent hover:border-primary"
+                        className="h-8 text-meta gap-1.5 border-border hover:bg-accent hover:border-primary"
                         onClick={() => openHistory(w)}
                       >
                         <History className="h-3 w-3" />
@@ -243,7 +243,7 @@ export function WebhookManagerPanel() {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="h-7 text-meta gap-1.5 border-border hover:bg-accent hover:border-primary"
+                        className="h-8 text-meta gap-1.5 border-border hover:bg-accent hover:border-primary"
                         disabled={w.status !== 'active'}
                         onClick={() => openTestDialog(w)}
                       >
@@ -261,16 +261,16 @@ export function WebhookManagerPanel() {
 
       {/* Test Webhook Dialog */}
       <Dialog open={testDialogOpen} onOpenChange={setTestDialogOpen}>
-        <DialogContent className="sm:max-w-[500px] rounded-[2rem] border-border/40 p-8 shadow-nexus-2xl">
+        <DialogContent className="sm:max-w-[500px] rounded-xl border-border/40 p-8 shadow-nexus-sm">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-heading font-black flex items-center gap-2">
+            <DialogTitle className="text-title-lg font-heading font-bold flex items-center gap-2">
               <PlayCircle className="h-6 w-6 text-primary" />
               Testar Webhook
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-6 mt-4">
             <div className="space-y-2">
-              <Label className="text-meta font-black uppercase text-muted-foreground tracking-widest">
+              <Label className="text-meta font-bold uppercase text-muted-foreground tracking-widest">
                 Webhook Alvo
               </Label>
               <div className="p-3 rounded-xl bg-secondary/30 border border-border/20">
@@ -281,19 +281,18 @@ export function WebhookManagerPanel() {
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <Label className="text-meta font-black uppercase text-muted-foreground tracking-widest">
-                  JSON Payload
-                </Label>
+                <Label htmlFor="webhookmanagerpanel-json-payload">JSON Payload</Label>
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-6 text-meta gap-1"
+                  className="h-8 text-meta gap-1"
                   onClick={() => navigator.clipboard.writeText(testPayload)}
                 >
                   <Clipboard className="h-3 w-3" /> Copiar
                 </Button>
               </div>
               <Textarea
+                id="webhookmanagerpanel-json-payload"
                 value={testPayload}
                 onChange={(e) => setTestPayload(e.target.value)}
                 className="font-mono text-meta min-h-[160px] rounded-xl bg-secondary/20"
@@ -311,7 +310,8 @@ export function WebhookManagerPanel() {
               <Button
                 onClick={handleTest}
                 disabled={!!testingId}
-                className="h-12 px-8 rounded-xl nexus-gradient-bg text-primary-foreground font-bold shadow-nexus-lg shadow-primary/20"
+                className="h-12 px-8 rounded-xl text-primary-foreground font-bold shadow-nexus-lg shadow-primary/20"
+                size="xs"
               >
                 {testingId ? (
                   <Loader2 className="h-5 w-5 animate-spin" />
@@ -327,9 +327,9 @@ export function WebhookManagerPanel() {
 
       {/* History + Replay Dialog */}
       <Dialog open={historyOpen} onOpenChange={setHistoryOpen}>
-        <DialogContent className="sm:max-w-[720px] rounded-[2rem] border-border/40 p-8 shadow-nexus-2xl">
+        <DialogContent className="sm:max-w-[720px] rounded-xl border-border/40 p-8 shadow-nexus-sm">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-heading font-black flex items-center gap-2">
+            <DialogTitle className="text-title-lg font-heading font-bold flex items-center gap-2">
               <History className="h-6 w-6 text-primary" />
               Histórico & Replay
             </DialogTitle>
@@ -401,7 +401,7 @@ export function WebhookManagerPanel() {
                           <Button
                             size="sm"
                             variant="outline"
-                            className="h-7 text-meta gap-1.5 border-border hover:border-primary shrink-0"
+                            className="h-8 text-meta gap-1.5 border-border hover:border-primary shrink-0"
                             disabled={replayingId === ev.id || historyWebhook?.status !== 'active'}
                             onClick={() => handleReplay(ev)}
                           >

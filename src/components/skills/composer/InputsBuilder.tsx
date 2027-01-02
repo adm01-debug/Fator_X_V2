@@ -6,7 +6,13 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { Package } from 'lucide-react';
 import type { SkillInput, SkillInputType } from '@/lib/skillComposer/skillDraft';
@@ -48,9 +54,7 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
 
   const updateValidation = (id: string, patch: Partial<SkillInput['validation']>) => {
     onChange(
-      inputs.map((i) =>
-        i.id === id ? { ...i, validation: { ...i.validation, ...patch } } : i,
-      ),
+      inputs.map((i) => (i.id === id ? { ...i, validation: { ...i.validation, ...patch } } : i)),
     );
   };
 
@@ -96,10 +100,7 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
         {inputs.map((input) => {
           const isOpen = expandedId === input.id;
           return (
-            <li
-              key={input.id}
-              className="rounded-lg border border-border bg-card overflow-hidden"
-            >
+            <li key={input.id} className="rounded-lg border border-border bg-card overflow-hidden">
               <button
                 type="button"
                 onClick={() => setExpandedId(isOpen ? null : input.id)}
@@ -129,10 +130,15 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
                     tabIndex={0}
                     aria-label="Duplicar"
                     className="h-7 w-7 inline-flex items-center justify-center rounded hover:bg-secondary text-muted-foreground"
-                    onClick={(e) => { e.stopPropagation(); duplicateInput(input.id); }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      duplicateInput(input.id);
+                    }}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault(); e.stopPropagation(); duplicateInput(input.id);
+                        e.preventDefault();
+                        e.stopPropagation();
+                        duplicateInput(input.id);
                       }
                     }}
                   >
@@ -143,10 +149,15 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
                     tabIndex={0}
                     aria-label="Remover"
                     className="h-7 w-7 inline-flex items-center justify-center rounded hover:bg-destructive/10 text-destructive"
-                    onClick={(e) => { e.stopPropagation(); removeInput(input.id); }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      removeInput(input.id);
+                    }}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault(); e.stopPropagation(); removeInput(input.id);
+                        e.preventDefault();
+                        e.stopPropagation();
+                        removeInput(input.id);
                       }
                     }}
                   >
@@ -159,8 +170,9 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
                 <div className="border-t border-border p-4 space-y-4 bg-secondary/20">
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div className="space-y-1.5">
-                      <Label>Nome do parâmetro</Label>
+                      <Label htmlFor="inputsbuilder-nome-do-parametro">Nome do parâmetro</Label>
                       <Input
+                        id="inputsbuilder-nome-do-parametro"
                         value={input.name}
                         onChange={(e) => updateInput(input.id, { name: e.target.value })}
                         maxLength={40}
@@ -174,10 +186,14 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
                         value={input.type}
                         onValueChange={(v) => updateInput(input.id, { type: v as SkillInputType })}
                       >
-                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectTrigger aria-label="Tipo">
+                          <SelectValue />
+                        </SelectTrigger>
                         <SelectContent>
                           {(Object.keys(TYPE_LABELS) as SkillInputType[]).map((t) => (
-                            <SelectItem key={t} value={t}>{TYPE_LABELS[t]}</SelectItem>
+                            <SelectItem key={t} value={t}>
+                              {TYPE_LABELS[t]}
+                            </SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
@@ -185,8 +201,9 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label>Descrição</Label>
+                    <Label htmlFor="inputsbuilder-descricao">Descrição</Label>
                     <Textarea
+                      id="inputsbuilder-descricao"
                       value={input.description}
                       onChange={(e) => updateInput(input.id, { description: e.target.value })}
                       rows={2}
@@ -197,8 +214,9 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
 
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div className="space-y-1.5">
-                      <Label>Valor padrão</Label>
+                      <Label htmlFor="inputsbuilder-valor-padrao">Valor padrão</Label>
                       <Input
+                        id="inputsbuilder-valor-padrao"
                         value={input.defaultValue ?? ''}
                         onChange={(e) => updateInput(input.id, { defaultValue: e.target.value })}
                         maxLength={200}
@@ -217,7 +235,7 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
 
                   {/* Validações */}
                   <div className="rounded-md border border-border p-3 space-y-3 bg-background">
-                    <Label className="text-body-sm font-semibold">Validações</Label>
+                    <Label htmlFor="inputsbuilder-validacoes">Validações</Label>
 
                     {(input.type === 'string' || input.type === 'number') && (
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -226,11 +244,14 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
                             {input.type === 'number' ? 'Mínimo' : 'Tamanho mín.'}
                           </Label>
                           <Input
+                            id="inputsbuilder-validacoes"
                             type="number"
                             value={input.validation.min ?? ''}
-                            onChange={(e) => updateValidation(input.id, {
-                              min: e.target.value === '' ? undefined : Number(e.target.value),
-                            })}
+                            onChange={(e) =>
+                              updateValidation(input.id, {
+                                min: e.target.value === '' ? undefined : Number(e.target.value),
+                              })
+                            }
                           />
                         </div>
                         <div className="space-y-1.5">
@@ -240,9 +261,11 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
                           <Input
                             type="number"
                             value={input.validation.max ?? ''}
-                            onChange={(e) => updateValidation(input.id, {
-                              max: e.target.value === '' ? undefined : Number(e.target.value),
-                            })}
+                            onChange={(e) =>
+                              updateValidation(input.id, {
+                                max: e.target.value === '' ? undefined : Number(e.target.value),
+                              })
+                            }
                           />
                         </div>
                       </div>
@@ -250,8 +273,9 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
 
                     {input.type === 'string' && (
                       <div className="space-y-1.5">
-                        <Label className="text-meta">Regex (opcional)</Label>
+                        <Label htmlFor="inputsbuilder-regex-opcional">Regex (opcional)</Label>
                         <Input
+                          id="inputsbuilder-regex-opcional"
                           value={input.validation.pattern ?? ''}
                           onChange={(e) => updateValidation(input.id, { pattern: e.target.value })}
                           spellCheck={false}
@@ -288,18 +312,24 @@ function EnumEditor({ values, onChange }: { values: string[]; onChange: (v: stri
   };
   return (
     <div className="space-y-2">
-      <Label className="text-meta">Valores possíveis</Label>
+      <Label htmlFor="inputsbuilder-valores-possiveis">Valores possíveis</Label>
       <div className="flex gap-2">
         <Input
+          id="inputsbuilder-valores-possiveis"
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter') { e.preventDefault(); add(); }
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              add();
+            }
           }}
           placeholder="Enter para adicionar"
           maxLength={40}
         />
-        <Button type="button" variant="outline" onClick={add}>Adicionar</Button>
+        <Button type="button" variant="outline" onClick={add}>
+          Adicionar
+        </Button>
       </div>
       {values.length > 0 && (
         <div className="flex flex-wrap gap-1.5">

@@ -50,7 +50,7 @@ export function SecurityEventsPanel() {
   const criticals = events.filter((e) => e.severity === 'critical').length;
 
   return (
-    <div className="nexus-card">
+    <div className="p-5">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
           <ShieldAlert className="h-4 w-4 text-destructive" /> Eventos de Segurança
@@ -66,7 +66,7 @@ export function SecurityEventsPanel() {
               key={f.value || 'all'}
               variant={severity === f.value ? 'secondary' : 'ghost'}
               size="sm"
-              className="h-7 text-meta"
+              className="h-8 text-meta"
               onClick={() => setSeverity(f.value)}
             >
               {f.label}
@@ -75,7 +75,7 @@ export function SecurityEventsPanel() {
           <Button
             variant="outline"
             size="sm"
-            className="h-7 text-meta gap-1"
+            className="h-8 text-meta gap-1"
             onClick={() => refetch()}
             disabled={isFetching}
           >

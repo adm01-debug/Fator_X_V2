@@ -13,7 +13,6 @@ import {
   type CronSchedule,
   type ScheduleStats,
 } from '@/services/cronSchedulerService';
-import { useToast } from '@/hooks/use-toast';
 import {
   Dialog,
   DialogContent,
@@ -25,6 +24,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { CronVisualEditor } from './CronVisualEditor';
+import { toast } from 'sonner';
 import {
   Select,
   SelectContent,
@@ -32,6 +32,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+
+const STATUS_LABEL: Record<string, string> = {
+  active: 'Ativo',
+  paused: 'Pausado',
+  completed: 'Concluído',
+  failed: 'Falhou',
+  expired: 'Expirado',
+};
 
 const STATUS_COLORS: Record<string, string> = {
   active: 'bg-nexus-emerald/20 text-nexus-emerald',
@@ -46,7 +54,6 @@ export function CronSchedulerPanel() {
   const [stats, setStats] = useState<ScheduleStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [running, setRunning] = useState(false);
-  const { toast } = useToast();
 
   const [createOpen, setCreateOpen] = useState(false);
   const [newName, setNewName] = useState('');
@@ -62,11 +69,11 @@ export function CronSchedulerPanel() {
       setSchedules(schedulesData);
       setStats(statsData);
     } catch {
-      toast({ title: 'Erro ao carregar agendamentos', variant: 'destructive' });
+      toast.error('Erro ao carregar agendamentos');
     } finally {
       setLoading(false);
     }
-  }, [toast]);
+  }, []);
 
   useEffect(() => {
     loadData();
@@ -78,18 +85,15 @@ export function CronSchedulerPanel() {
       const result = await runCronExecutor();
       const count = result.results?.length ?? result.executed ?? 0;
       const succ = result.results?.filter((r) => r.status === 'success').length ?? 0;
-      toast({
-        title: 'Cron-executor disparado',
+      toast.success('Cron-executor disparado', {
         description: count
           ? `${count} agendamentos executados (${succ} ok)`
           : 'Nenhum agendamento pendente',
       });
       await loadData();
     } catch (e) {
-      toast({
-        title: 'Falha ao executar pendentes',
+      toast.error('Falha ao executar pendentes', {
         description: e instanceof Error ? e.message : 'Erro desconhecido',
-        variant: 'destructive',
       });
     } finally {
       setRunning(false);
@@ -98,7 +102,7 @@ export function CronSchedulerPanel() {
 
   const handleCreate = async () => {
     if (!newName.trim() || !targetId.trim()) {
-      toast({ title: 'Preencha todos os campos', variant: 'destructive' });
+      toast.error('Preencha todos os campos');
       return;
     }
     setSaving(true);
@@ -110,17 +114,13 @@ export function CronSchedulerPanel() {
         target_type: targetType as 'workflow' | 'agent' | 'edge_function' | 'webhook',
         target_id: targetId.trim(),
       });
-      toast({ title: 'Agendamento criado!' });
+      toast.success('Agendamento criado!');
       setCreateOpen(false);
       setNewName('');
       setTargetId('');
       await loadData();
     } catch (e: unknown) {
-      toast({
-        title: 'Erro ao criar',
-        description: e instanceof Error ? e.message : String(e),
-        variant: 'destructive',
-      });
+      toast.error('Erro ao criar', { description: e instanceof Error ? e.message : String(e) });
     } finally {
       setSaving(false);
     }
@@ -128,35 +128,23 @@ export function CronSchedulerPanel() {
 
   return (
     <div className="space-y-6">
-      {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {[
-          { label: 'Total', value: stats?.total_schedules ?? 0, color: 'hsl(var(--nexus-blue))' },
-          {
-            label: 'Ativos',
-            value: stats?.active_schedules ?? 0,
-            color: 'hsl(var(--nexus-emerald))',
-          },
-          {
-            label: 'Pausados',
-            value: stats?.paused_schedules ?? 0,
-            color: 'hsl(var(--nexus-yellow))',
-          },
-          {
-            label: 'Taxa Sucesso',
-            value: `${(stats?.success_rate ?? 0).toFixed(1)}%`,
-            color: 'hsl(var(--nexus-purple))',
-          },
-        ].map((s, i) => (
-          <Card key={i} className="bg-card border-border">
-            <CardContent className="p-4 text-center">
-              <p className="text-2xl font-bold" style={{ color: s.color }}>
-                {s.value}
-              </p>
-              <p className="text-meta text-muted-foreground">{s.label}</p>
-            </CardContent>
-          </Card>
-        ))}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-meta text-muted-foreground">
+        <span className="tabular-nums">
+          <strong className="text-foreground">{stats?.total_schedules ?? 0}</strong> no total
+        </span>
+        <span aria-hidden>·</span>
+        <span className="tabular-nums">
+          <strong className="text-nexus-emerald">{stats?.active_schedules ?? 0}</strong> ativos
+        </span>
+        <span aria-hidden>·</span>
+        <span className="tabular-nums">
+          <strong className="text-foreground">{stats?.paused_schedules ?? 0}</strong> pausados
+        </span>
+        <span aria-hidden>·</span>
+        <span className="tabular-nums">
+          <strong className="text-foreground">{(stats?.success_rate ?? 0).toFixed(1)}%</strong> de
+          sucesso
+        </span>
       </div>
 
       {/* Actions */}
@@ -170,23 +158,22 @@ export function CronSchedulerPanel() {
             <DialogTrigger asChild>
               <Button
                 size="sm"
-                className="nexus-gradient-bg text-primary-foreground gap-1.5 h-9 rounded-xl font-bold"
+                className="text-primary-foreground gap-1.5 h-9 rounded-xl font-bold"
               >
                 <Plus className="h-4 w-4" /> Novo Agendamento
               </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[500px] rounded-[2rem] border-border/40 p-8 shadow-nexus-2xl">
+            <DialogContent className="sm:max-w-[500px] rounded-xl border-border/40 p-8 shadow-nexus-sm">
               <DialogHeader>
-                <DialogTitle className="text-2xl font-heading font-black">
+                <DialogTitle className="text-title-lg font-heading font-bold">
                   Configurar Cron-Job
                 </DialogTitle>
               </DialogHeader>
               <div className="space-y-6 mt-4">
                 <div className="space-y-2">
-                  <Label className="text-meta font-black uppercase text-muted-foreground tracking-widest">
-                    Nome da Automação
-                  </Label>
+                  <Label htmlFor="cronschedulerpanel-nome-da-automacao">Nome da Automação</Label>
                   <Input
+                    id="cronschedulerpanel-nome-da-automacao"
                     value={newName}
                     onChange={(e) => setNewName(e.target.value)}
                     placeholder="Ex: Sync de Estoque Diário"
@@ -194,16 +181,19 @@ export function CronSchedulerPanel() {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label className="text-meta font-black uppercase text-muted-foreground tracking-widest">
+                    <Label className="text-meta font-bold uppercase text-muted-foreground tracking-widest">
                       Target Type
                     </Label>
                     <Select
                       value={targetType}
                       onValueChange={(v) => setTargetType(v as CronSchedule['target_type'])}
                     >
-                      <SelectTrigger className="h-11 rounded-xl bg-secondary/30">
+                      <SelectTrigger
+                        className="h-11 rounded-xl bg-secondary/30"
+                        aria-label="Target Type"
+                      >
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -214,10 +204,9 @@ export function CronSchedulerPanel() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-meta font-black uppercase text-muted-foreground tracking-widest">
-                      ID do Alvo
-                    </Label>
+                    <Label htmlFor="cronschedulerpanel-id-do-alvo">ID do Alvo</Label>
                     <Input
+                      id="cronschedulerpanel-id-do-alvo"
                       value={targetId}
                       onChange={(e) => setTargetId(e.target.value)}
                       placeholder="UUID do recurso"
@@ -227,7 +216,7 @@ export function CronSchedulerPanel() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-meta font-black uppercase text-muted-foreground tracking-widest">
+                  <Label className="text-meta font-bold uppercase text-muted-foreground tracking-widest">
                     Editor Visual Cron
                   </Label>
                   <CronVisualEditor value={newCron} onChange={setNewCron} />
@@ -244,7 +233,8 @@ export function CronSchedulerPanel() {
                   <Button
                     onClick={handleCreate}
                     disabled={saving}
-                    className="h-12 px-8 rounded-xl nexus-gradient-bg text-primary-foreground font-bold shadow-nexus-lg shadow-primary/20"
+                    className="h-12 px-8 rounded-xl text-primary-foreground font-bold shadow-nexus-lg shadow-primary/20"
+                    size="xs"
                   >
                     {saving ? (
                       <Loader2 className="h-5 w-5 animate-spin" />
@@ -277,28 +267,6 @@ export function CronSchedulerPanel() {
           </Button>
         </div>
       </div>
-
-      {/* Presets */}
-      <Card className="bg-card border-border">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-body-sm text-muted-foreground">Presets Disponíveis</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-wrap gap-2">
-            {Object.entries(CRON_PRESETS).map(([key, preset]) => (
-              <Badge
-                key={key}
-                variant="outline"
-                className="border-border text-meta cursor-pointer hover:bg-accent"
-                title={preset.description}
-              >
-                <Clock size={10} className="mr-1 text-primary" />
-                {preset.label}
-              </Badge>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
 
       {/* Schedules List */}
       {loading ? (
@@ -334,9 +302,11 @@ export function CronSchedulerPanel() {
                   </div>
                   <div className="flex items-center gap-2">
                     <Badge className={STATUS_COLORS[s.status] ?? 'bg-muted text-muted-foreground'}>
-                      {s.status}
+                      {STATUS_LABEL[s.status] ?? s.status}
                     </Badge>
-                    <span className="text-meta text-muted-foreground">{s.run_count} runs</span>
+                    <span className="whitespace-nowrap text-meta text-muted-foreground tabular-nums">
+                      {s.run_count} {s.run_count === 1 ? 'execução' : 'execuções'}
+                    </span>
                   </div>
                 </div>
               </CardContent>
@@ -344,6 +314,28 @@ export function CronSchedulerPanel() {
           ))}
         </div>
       )}
+
+      {/* Presets */}
+      <Card className="bg-card border-border">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-body-sm text-muted-foreground">Presets Disponíveis</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-wrap gap-2">
+            {Object.entries(CRON_PRESETS).map(([key, preset]) => (
+              <Badge
+                key={key}
+                variant="outline"
+                className="border-border text-meta cursor-pointer hover:bg-accent"
+                title={preset.description}
+              >
+                <Clock size={10} className="mr-1 text-primary" />
+                {preset.label}
+              </Badge>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

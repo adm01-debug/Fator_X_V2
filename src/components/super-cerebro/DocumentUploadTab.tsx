@@ -7,20 +7,36 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { toast } from 'sonner';
-import { FileText, FileType2, Trash2, RefreshCw, UploadCloud, Info, SlidersHorizontal, History, StopCircle } from 'lucide-react';
 import {
-  uploadDocument, listIngestions, subscribeIngestions,
-  retryIngestion, deleteIngestion, cancelIngestion,
-  statusLabel, methodLabel,
-  ACCEPTED_MIMES, MAX_UPLOAD_BYTES,
+  FileText,
+  FileType2,
+  Trash2,
+  RefreshCw,
+  UploadCloud,
+  Info,
+  SlidersHorizontal,
+  History,
+  StopCircle,
+} from 'lucide-react';
+import {
+  uploadDocument,
+  listIngestions,
+  subscribeIngestions,
+  retryIngestion,
+  deleteIngestion,
+  cancelIngestion,
+  statusLabel,
+  methodLabel,
+  ACCEPTED_MIMES,
+  MAX_UPLOAD_BYTES,
   type DocumentIngestion,
 } from '@/services/documentIngestionService';
 import { NotebookSelector } from './NotebookSelector';
 import { useCerebroStore } from '@/stores/cerebroStore';
 import { DocumentChunkingDialog } from './DocumentChunkingDialog';
 import { IngestionHistoryDialog } from './IngestionHistoryDialog';
-
-
+import { Input } from '@/components/ui/input';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 function humanBytes(n: number): string {
   if (n < 1024) return `${n} B`;
@@ -69,30 +85,36 @@ export function DocumentUploadTab() {
     return unsub;
   }, [userId]);
 
-  const handleFiles = useCallback(async (files: File[]) => {
-    if (!activeNotebookId) {
-      toast.error('Selecione um notebook antes de enviar arquivos.');
-      return;
-    }
-    setLoading(true);
-    for (const file of files) {
-      const tId = toast.loading(`Enviando ${file.name}…`);
-      try {
-        const ing = await uploadDocument(file, {
-          collectionId: activeNotebookId,
-          onStage: (s) => toast.loading(`${file.name}: ${statusLabel(s as DocumentIngestion['status'])}`, { id: tId }),
-        });
-        toast.success(`${file.name} pronto!`, {
-          id: tId,
-          description: `Método: ${methodLabel(ing.extraction_method)} • ${ing.pages ?? '—'} páginas`,
-        });
-      } catch (e) {
-        const msg = e instanceof Error ? e.message : String(e);
-        toast.error(`Falha em ${file.name}`, { id: tId, description: msg });
+  const handleFiles = useCallback(
+    async (files: File[]) => {
+      if (!activeNotebookId) {
+        toast.error('Selecione um notebook antes de enviar arquivos.');
+        return;
       }
-    }
-    setLoading(false);
-  }, [activeNotebookId]);
+      setLoading(true);
+      for (const file of files) {
+        const tId = toast.loading(`Enviando ${file.name}…`);
+        try {
+          const ing = await uploadDocument(file, {
+            collectionId: activeNotebookId,
+            onStage: (s) =>
+              toast.loading(`${file.name}: ${statusLabel(s as DocumentIngestion['status'])}`, {
+                id: tId,
+              }),
+          });
+          toast.success(`${file.name} pronto!`, {
+            id: tId,
+            description: `Método: ${methodLabel(ing.extraction_method)} • ${ing.pages ?? '—'} páginas`,
+          });
+        } catch (e) {
+          const msg = e instanceof Error ? e.message : String(e);
+          toast.error(`Falha em ${file.name}`, { id: tId, description: msg });
+        }
+      }
+      setLoading(false);
+    },
+    [activeNotebookId],
+  );
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     accept: ACCEPTED_MIMES,
@@ -117,10 +139,11 @@ export function DocumentUploadTab() {
           <div className="flex items-center gap-3 flex-wrap">
             <NotebookSelector allowAll={false} />
             {!activeNotebookId && (
-              <Badge variant="outline" className="text-meta">Selecione um notebook para habilitar o upload</Badge>
+              <Badge variant="outline" className="text-meta">
+                Selecione um notebook para habilitar o upload
+              </Badge>
             )}
           </div>
-
 
           <div
             {...getRootProps()}
@@ -128,13 +151,15 @@ export function DocumentUploadTab() {
               rounded-lg border-2 border-dashed p-10 text-center cursor-pointer
               transition-colors duration-200
               ${isDragActive ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50 hover:bg-secondary/30'}
-              ${(loading || !activeNotebookId) ? 'opacity-50 cursor-not-allowed' : ''}
+              ${loading || !activeNotebookId ? 'opacity-50 cursor-not-allowed' : ''}
             `}
           >
-            <input {...getInputProps()} />
+            <Input {...getInputProps({ type: 'file' })} hidden onChange={undefined} />
             <UploadCloud className="h-10 w-10 text-primary mx-auto mb-3" />
             <p className="text-body font-medium">
-              {isDragActive ? 'Solte os arquivos aqui…' : 'Arraste PDFs e DOCX ou clique para selecionar'}
+              {isDragActive
+                ? 'Solte os arquivos aqui…'
+                : 'Arraste PDFs e DOCX ou clique para selecionar'}
             </p>
             <p className="text-meta text-muted-foreground mt-1">
               Até 20 MB por arquivo. PDF escaneado usa OCR automático (Granite Vision).
@@ -144,9 +169,9 @@ export function DocumentUploadTab() {
           <Alert>
             <Info className="h-4 w-4" />
             <AlertDescription className="text-meta">
-              PDFs com texto nativo são extraídos instantaneamente. PDFs escaneados são
-              rasterizados no navegador e enviados para OCR página a página, com custos
-              registrados no simulador (categoria <code>ocr.page</code>).
+              PDFs com texto nativo são extraídos instantaneamente. PDFs escaneados são rasterizados
+              no navegador e enviados para OCR página a página, com custos registrados no simulador
+              (categoria <code>ocr.page</code>).
             </AlertDescription>
           </Alert>
         </CardContent>
@@ -164,9 +189,14 @@ export function DocumentUploadTab() {
           ) : (
             <div className="space-y-2">
               {ingestions.map((ing) => (
-                <IngestionRow key={ing.id} ing={ing} onChanged={(r) => {
-                  setIngestions((prev) => prev.map(p => p.id === r.id ? r : p));
-                }} onRemoved={(id) => setIngestions((prev) => prev.filter(p => p.id !== id))} />
+                <IngestionRow
+                  key={ing.id}
+                  ing={ing}
+                  onChanged={(r) => {
+                    setIngestions((prev) => prev.map((p) => (p.id === r.id ? r : p)));
+                  }}
+                  onRemoved={(id) => setIngestions((prev) => prev.filter((p) => p.id !== id))}
+                />
               ))}
             </div>
           )}
@@ -197,12 +227,15 @@ function IngestionRow({ ing, onRemoved }: RowProps) {
       await retryIngestion(ing.id);
       toast.success('Reprocessamento iniciado');
     } catch (e) {
-      toast.error('Falha ao reprocessar', { description: e instanceof Error ? e.message : String(e) });
-    } finally { setBusy(false); }
+      toast.error('Falha ao reprocessar', {
+        description: e instanceof Error ? e.message : String(e),
+      });
+    } finally {
+      setBusy(false);
+    }
   };
 
   const doCancel = async () => {
-    if (!confirm(`Cancelar o processamento de "${ing.filename}"?`)) return;
     setBusy(true);
     try {
       await cancelIngestion(ing.id);
@@ -211,11 +244,12 @@ function IngestionRow({ ing, onRemoved }: RowProps) {
       });
     } catch (e) {
       toast.error('Falha ao cancelar', { description: e instanceof Error ? e.message : String(e) });
-    } finally { setBusy(false); }
+    } finally {
+      setBusy(false);
+    }
   };
 
   const doDelete = async () => {
-    if (!confirm(`Remover "${ing.filename}" e todos os chunks?`)) return;
     setBusy(true);
     try {
       await deleteIngestion(ing);
@@ -223,9 +257,10 @@ function IngestionRow({ ing, onRemoved }: RowProps) {
       toast.success('Removido');
     } catch (e) {
       toast.error('Falha ao remover', { description: e instanceof Error ? e.message : String(e) });
-    } finally { setBusy(false); }
+    } finally {
+      setBusy(false);
+    }
   };
-
 
   return (
     <div className="flex items-center gap-3 p-3 rounded-lg border border-border/50 hover:bg-secondary/30 transition-colors">
@@ -238,14 +273,16 @@ function IngestionRow({ ing, onRemoved }: RowProps) {
               {methodLabel(ing.extraction_method)}
             </Badge>
           )}
-          {ing.pages && <Badge variant="outline" className="text-meta">{ing.pages} pág.</Badge>}
+          {ing.pages && (
+            <Badge variant="outline" className="text-meta">
+              {ing.pages} pág.
+            </Badge>
+          )}
           <span className="text-meta text-muted-foreground">{humanBytes(ing.size_bytes)}</span>
         </div>
         <div className="flex items-center gap-3 mt-1">
           <span className={`text-meta ${statusColor(ing.status)}`}>{statusLabel(ing.status)}</span>
-          {isRunning && (
-            <Progress value={ing.progress_pct} className="h-1.5 flex-1 max-w-xs" />
-          )}
+          {isRunning && <Progress value={ing.progress_pct} className="h-1.5 flex-1 max-w-xs" />}
         </div>
         {ing.error_message && (
           <p className="text-meta text-destructive mt-1 truncate" title={ing.error_message}>
@@ -264,16 +301,25 @@ function IngestionRow({ ing, onRemoved }: RowProps) {
           <History className="h-4 w-4" />
         </Button>
         {isRunning && (
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={doCancel}
-            disabled={busy}
-            title="Cancelar processamento"
-            className="text-destructive hover:text-destructive"
-          >
-            <StopCircle className="h-4 w-4" />
-          </Button>
+          <ConfirmDialog
+            trigger={
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={busy}
+                title="Cancelar processamento"
+                className="text-destructive hover:text-destructive"
+                aria-label={`Cancelar o processamento de ${ing.filename}`}
+              >
+                <StopCircle className="h-4 w-4" />
+              </Button>
+            }
+            title={`Cancelar o processamento de “${ing.filename}”?`}
+            description="A leitura para na próxima etapa. Dá para reprocessar o arquivo depois."
+            confirmLabel="Cancelar processamento"
+            variant="destructive"
+            onConfirm={() => void doCancel()}
+          />
         )}
         {ing.status === 'ready' && ing.document_id && (
           <Button
@@ -291,9 +337,24 @@ function IngestionRow({ ing, onRemoved }: RowProps) {
             <RefreshCw className="h-4 w-4" />
           </Button>
         )}
-        <Button size="sm" variant="ghost" onClick={doDelete} disabled={busy} title="Remover">
-          <Trash2 className="h-4 w-4" />
-        </Button>
+        <ConfirmDialog
+          trigger={
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={busy}
+              title="Remover"
+              aria-label={`Remover ${ing.filename} e todos os chunks`}
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          }
+          title={`Remover “${ing.filename}” e todos os chunks?`}
+          description="O arquivo, os trechos indexados e o que a busca semântica aprendeu com ele saem da base. Não dá para desfazer."
+          confirmLabel="Remover"
+          variant="destructive"
+          onConfirm={() => void doDelete()}
+        />
       </div>
       {ing.document_id && (
         <DocumentChunkingDialog
@@ -312,7 +373,5 @@ function IngestionRow({ ing, onRemoved }: RowProps) {
     </div>
   );
 }
-
-
 
 export default DocumentUploadTab;

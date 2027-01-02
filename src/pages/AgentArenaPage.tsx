@@ -113,14 +113,14 @@ export default function AgentArenaPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
       <PageHeader
-        title="Agent Battle Arena"
+        title="Comparar agentes"
         description="Duelo de inteligências. Coloque dois agentes frente a frente e deixe o Oráculo julgar a performance."
         gradient={true}
       />
 
       <div className="grid grid-cols-12 gap-6">
         <div className="col-span-12 lg:col-span-4 space-y-6">
-          <Card className="nexus-card">
+          <Card className="">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-body-sm font-bold uppercase tracking-wider">
                 <Swords className="h-4 w-4 text-primary" />
@@ -136,7 +136,11 @@ export default function AgentArenaPage() {
                   Competidor A
                 </label>
                 <Select value={agentA} onValueChange={setAgentA}>
-                  <SelectTrigger id="arena-agent-a" className="bg-secondary/30 h-11">
+                  <SelectTrigger
+                    id="arena-agent-a"
+                    className="bg-secondary/30 h-11"
+                    aria-label="Selecione Agente A"
+                  >
                     <SelectValue placeholder="Selecione Agente A" />
                   </SelectTrigger>
                   <SelectContent>
@@ -163,7 +167,11 @@ export default function AgentArenaPage() {
                   Competidor B
                 </label>
                 <Select value={agentB} onValueChange={setAgentB}>
-                  <SelectTrigger id="arena-agent-b" className="bg-secondary/30 h-11">
+                  <SelectTrigger
+                    id="arena-agent-b"
+                    className="bg-secondary/30 h-11"
+                    aria-label="Selecione Agente B"
+                  >
                     <SelectValue placeholder="Selecione Agente B" />
                   </SelectTrigger>
                   <SelectContent>
@@ -186,7 +194,7 @@ export default function AgentArenaPage() {
                 <Textarea
                   id="arena-prompt"
                   placeholder="Ex: Escreva um código Python que ordene uma lista usando bubble sort..."
-                  className="min-h-[120px] bg-secondary/20 text-body-sm"
+                  className="min-h-[120px] bg-secondary/20 "
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
                 />
@@ -195,7 +203,11 @@ export default function AgentArenaPage() {
               <Button
                 onClick={handleRunArena}
                 disabled={running || !agentA || !agentB || !prompt.trim()}
-                className="w-full h-11 nexus-gradient-bg text-primary-foreground font-black uppercase tracking-widest text-meta"
+                aria-describedby={
+                  running || (agentA && agentB && prompt.trim()) ? undefined : 'arena-falta'
+                }
+                className="w-full h-11 text-primary-foreground font-bold uppercase tracking-widest text-meta"
+                size="xs"
               >
                 {running ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -204,6 +216,16 @@ export default function AgentArenaPage() {
                 )}
                 {running ? 'Batalhando...' : 'Iniciar Batalha'}
               </Button>
+              {!running && (!agentA || !agentB) && (
+                <p id="arena-falta" className="text-caption text-muted-foreground">
+                  Escolha os dois agentes para começar a batalha.
+                </p>
+              )}
+              {!running && agentA && agentB && !prompt.trim() && (
+                <p className="text-caption text-muted-foreground">
+                  Escreva o desafio para começar a batalha.
+                </p>
+              )}
             </CardContent>
           </Card>
 
@@ -228,9 +250,9 @@ export default function AgentArenaPage() {
 
         <div className="col-span-12 lg:col-span-8">
           {!results && !running ? (
-            <div className="h-full flex flex-col items-center justify-center border-2 border-dashed border-border/40 rounded-[2rem] bg-muted/5 p-12 text-center">
+            <div className="h-full flex flex-col items-center justify-center border-2 border-dashed border-border/40 rounded-xl bg-muted/5 p-12 text-center">
               <div className="h-16 w-16 rounded-full bg-primary/5 flex items-center justify-center mb-6">
-                <BarChart3 className="h-8 w-8 text-muted-foreground/30" />
+                <BarChart3 className="h-8 w-8 text-muted-foreground" />
               </div>
               <h3 className="text-title-sm font-bold text-foreground">Aguardando Arena</h3>
               <p className="text-body-sm text-muted-foreground max-w-xs mt-2 leading-relaxed">
@@ -277,11 +299,11 @@ function CompetidorResult({
 }) {
   return (
     <Card
-      className={`relative overflow-hidden transition-all duration-500 rounded-3xl ${isWinner ? 'ring-2 ring-nexus-emerald shadow-nexus-2xl shadow-nexus-emerald/10' : 'opacity-80 border-border/40'}`}
+      className={`relative overflow-hidden transition-all duration-200 rounded-xl ${isWinner ? 'ring-2 ring-nexus-emerald shadow-nexus-sm shadow-nexus-emerald/10' : 'opacity-80 border-border/40'}`}
     >
       {isWinner && (
         <div className="absolute top-0 right-0 p-3">
-          <Badge className="bg-nexus-emerald text-white animate-bounce text-meta font-black">
+          <Badge className="bg-nexus-emerald text-white animate-bounce text-meta font-bold">
             VENCEDOR
           </Badge>
         </div>
@@ -293,7 +315,7 @@ function CompetidorResult({
             {label}
           </Badge>
         </div>
-        <CardTitle className="text-xl font-black truncate">{name}</CardTitle>
+        <CardTitle className="text-title font-bold truncate">{name}</CardTitle>
       </CardHeader>
 
       <CardContent className="p-6 space-y-6">
@@ -304,7 +326,7 @@ function CompetidorResult({
               <div className="h-3 w-10 bg-muted animate-pulse rounded" />
             </div>
             <Progress value={45} className="h-1.5 animate-pulse" />
-            <div className="h-32 w-full bg-muted animate-pulse rounded-2xl" />
+            <div className="h-32 w-full bg-muted animate-pulse rounded-xl" />
           </div>
         ) : result ? (
           <>
@@ -319,7 +341,7 @@ function CompetidorResult({
               />
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-2">
               <MetricItem icon={Timer} label="Latência" value={`${result.latency_ms}ms`} />
               <MetricItem icon={Coins} label="Custo" value={`$${result.cost.toFixed(4)}`} />
               <MetricItem icon={BarChart3} label="Tokens" value={result.tokens.toString()} />
@@ -329,7 +351,7 @@ function CompetidorResult({
               <span className="block text-meta font-bold uppercase tracking-widest text-muted-foreground">
                 Resposta
               </span>
-              <div className="bg-muted/30 rounded-2xl p-4 border border-border/20 max-h-[250px] overflow-y-auto text-meta font-medium leading-relaxed scrollbar-hide">
+              <div className="bg-muted/30 rounded-xl p-4 border border-border/20 max-h-[250px] overflow-y-auto text-meta font-medium leading-relaxed scrollbar-hide">
                 {result.response}
               </div>
             </div>
@@ -350,12 +372,12 @@ function MetricItem({
   value: string;
 }) {
   return (
-    <div className="bg-secondary/10 p-2.5 rounded-2xl border border-border/20 text-center">
+    <div className="bg-secondary/10 p-2.5 rounded-xl border border-border/20 text-center">
       <Icon className="h-3 w-3 mx-auto mb-1 text-muted-foreground" />
-      <div className="text-[9px] text-muted-foreground uppercase font-bold mb-0.5 tracking-tighter">
+      <div className="text-meta text-muted-foreground uppercase font-bold mb-0.5 tracking-tighter">
         {label}
       </div>
-      <div className="text-meta font-black truncate">{value}</div>
+      <div className="text-meta font-bold truncate">{value}</div>
     </div>
   );
 }

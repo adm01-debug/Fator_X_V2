@@ -34,6 +34,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { formatMoney } from '@/lib/format';
 
 type Payout = {
   id: string;
@@ -48,7 +49,7 @@ type Payout = {
 };
 
 function formatBRL(cents: number) {
-  return (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  return formatMoney(cents / 100, 'BRL');
 }
 
 function statusBadge(s: Payout['status']) {
@@ -127,19 +128,19 @@ export default function CreatorPayoutsPage() {
           <CardHeader className="pb-2">
             <CardTitle className="text-body-sm text-muted-foreground">Ciclos</CardTitle>
           </CardHeader>
-          <CardContent className="text-3xl font-bold">{stats.count}</CardContent>
+          <CardContent className="text-hero font-bold">{stats.count}</CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-body-sm text-muted-foreground">Total acumulado</CardTitle>
           </CardHeader>
-          <CardContent className="text-2xl font-bold">{formatBRL(stats.total)}</CardContent>
+          <CardContent className="text-title-lg font-bold">{formatBRL(stats.total)}</CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-body-sm text-muted-foreground">Pago</CardTitle>
           </CardHeader>
-          <CardContent className="text-2xl font-bold text-nexus-emerald">
+          <CardContent className="text-title-lg font-bold text-nexus-emerald">
             {formatBRL(stats.paid)}
           </CardContent>
         </Card>
@@ -147,7 +148,7 @@ export default function CreatorPayoutsPage() {
           <CardHeader className="pb-2">
             <CardTitle className="text-body-sm text-muted-foreground">A receber</CardTitle>
           </CardHeader>
-          <CardContent className="text-2xl font-bold text-nexus-amber">
+          <CardContent className="text-title-lg font-bold text-nexus-amber">
             {formatBRL(stats.pending)}
           </CardContent>
         </Card>

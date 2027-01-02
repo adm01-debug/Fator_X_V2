@@ -73,6 +73,8 @@ import {
   riskVariant,
   typeLabel,
 } from '@/services/changeManagementService';
+import { MetricCard } from '@/components/shared/MetricCard';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const TYPES: ChangeType[] = ['standard', 'normal', 'emergency'];
 const RISKS: ChangeRiskLevel[] = ['low', 'medium', 'high', 'critical'];
@@ -286,216 +288,242 @@ export default function ChangeManagementPage() {
 
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <header className="flex items-start justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="text-3xl font-heading font-bold tracking-tight bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text">
-            Mudanças (CAB)
-          </h1>
-          <p className="text-muted-foreground mt-1 text-body-sm">
-            Change Advisory Board — ITIL 4 / SOC2 CC8.1 / ISO 27001 A.12.1.2
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Dialog open={freezeOpen} onOpenChange={setFreezeOpen}>
-            <DialogTrigger asChild>
-              <Button variant="outline" className="gap-2">
-                <Snowflake className="h-4 w-4" /> Nova janela
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Nova janela de freeze</DialogTitle>
-                <DialogDescription>
-                  Bloqueia mudanças não-emergenciais durante o período
-                </DialogDescription>
-              </DialogHeader>
-              <div className="space-y-3">
-                <div>
-                  <Label>Nome</Label>
-                  <Input
-                    value={freezeForm.name}
-                    onChange={(e) => setFreezeForm({ ...freezeForm, name: e.target.value })}
-                    placeholder="Ex: Black Friday"
-                  />
-                </div>
-                <div>
-                  <Label>Motivo</Label>
-                  <Textarea
-                    value={freezeForm.reason}
-                    onChange={(e) => setFreezeForm({ ...freezeForm, reason: e.target.value })}
-                    rows={2}
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <Label>Início</Label>
-                    <Input
-                      type="datetime-local"
-                      value={freezeForm.starts_at}
-                      onChange={(e) => setFreezeForm({ ...freezeForm, starts_at: e.target.value })}
-                    />
+      <PageHeader
+        title="Mudanças (CAB)"
+        description="Change Advisory Board — ITIL 4 / SOC2 CC8.1 / ISO 27001 A.12.1.2"
+        actions={
+          <>
+            <div className="flex gap-2">
+              <Dialog open={freezeOpen} onOpenChange={setFreezeOpen}>
+                <DialogTrigger asChild>
+                  <Button variant="outline" className="gap-2">
+                    <Snowflake className="h-4 w-4" /> Nova janela
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Nova janela de freeze</DialogTitle>
+                    <DialogDescription>
+                      Bloqueia mudanças não-emergenciais durante o período
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-3">
+                    <div>
+                      <Label htmlFor="changemanagementpage-nome">Nome</Label>
+                      <Input
+                        id="changemanagementpage-nome"
+                        value={freezeForm.name}
+                        onChange={(e) => setFreezeForm({ ...freezeForm, name: e.target.value })}
+                        placeholder="Ex: Black Friday"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="changemanagementpage-motivo">Motivo</Label>
+                      <Textarea
+                        id="changemanagementpage-motivo"
+                        value={freezeForm.reason}
+                        onChange={(e) => setFreezeForm({ ...freezeForm, reason: e.target.value })}
+                        rows={2}
+                      />
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <Label htmlFor="changemanagementpage-inicio">Início</Label>
+                        <Input
+                          id="changemanagementpage-inicio"
+                          type="datetime-local"
+                          value={freezeForm.starts_at}
+                          onChange={(e) =>
+                            setFreezeForm({ ...freezeForm, starts_at: e.target.value })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="changemanagementpage-fim">Fim</Label>
+                        <Input
+                          id="changemanagementpage-fim"
+                          type="datetime-local"
+                          value={freezeForm.ends_at}
+                          onChange={(e) =>
+                            setFreezeForm({ ...freezeForm, ends_at: e.target.value })
+                          }
+                        />
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Switch
+                        checked={freezeForm.allow_emergency}
+                        onCheckedChange={(v) =>
+                          setFreezeForm({ ...freezeForm, allow_emergency: v })
+                        }
+                      />
+                      <Label className="cursor-pointer">Permitir emergências</Label>
+                    </div>
                   </div>
-                  <div>
-                    <Label>Fim</Label>
-                    <Input
-                      type="datetime-local"
-                      value={freezeForm.ends_at}
-                      onChange={(e) => setFreezeForm({ ...freezeForm, ends_at: e.target.value })}
-                    />
+                  <DialogFooter>
+                    <Button variant="ghost" onClick={() => setFreezeOpen(false)}>
+                      Cancelar
+                    </Button>
+                    <Button onClick={handleCreateFreeze}>Criar freeze</Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+              <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+                <DialogTrigger asChild>
+                  <Button className="gap-2">
+                    <Plus className="h-4 w-4" /> Nova mudança
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-2xl">
+                  <DialogHeader>
+                    <DialogTitle>Nova mudança</DialogTitle>
+                    <DialogDescription>Submeter para aprovação do CAB</DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-2">
+                    <div>
+                      <Label htmlFor="changemanagementpage-titulo">Título *</Label>
+                      <Input
+                        id="changemanagementpage-titulo"
+                        value={form.title}
+                        onChange={(e) => setForm({ ...form, title: e.target.value })}
+                        placeholder="Ex: Migrar DB para PG16"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="changemanagementpage-descricao">Descrição</Label>
+                      <Textarea
+                        id="changemanagementpage-descricao"
+                        value={form.description}
+                        onChange={(e) => setForm({ ...form, description: e.target.value })}
+                        rows={2}
+                      />
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <Label>Tipo</Label>
+                        <Select
+                          value={form.change_type}
+                          onValueChange={(v) => setForm({ ...form, change_type: v as ChangeType })}
+                        >
+                          <SelectTrigger aria-label="Tipo">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {TYPES.map((t) => (
+                              <SelectItem key={t} value={t}>
+                                {typeLabel(t)}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <Label>Risco</Label>
+                        <Select
+                          value={form.risk_level}
+                          onValueChange={(v) =>
+                            setForm({ ...form, risk_level: v as ChangeRiskLevel })
+                          }
+                        >
+                          <SelectTrigger aria-label="Risco">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {RISKS.map((r) => (
+                              <SelectItem key={r} value={r}>
+                                {r}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                    <div>
+                      <Label htmlFor="changemanagementpage-sistemas-afetados-separados-por-">
+                        Sistemas afetados (separados por vírgula)
+                      </Label>
+                      <Input
+                        id="changemanagementpage-sistemas-afetados-separados-por-"
+                        value={form.affected_systems}
+                        onChange={(e) => setForm({ ...form, affected_systems: e.target.value })}
+                        placeholder="auth-service, billing-api"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="changemanagementpage-agendado-para">Agendado para</Label>
+                      <Input
+                        id="changemanagementpage-agendado-para"
+                        type="datetime-local"
+                        value={form.scheduled_for}
+                        onChange={(e) => setForm({ ...form, scheduled_for: e.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="changemanagementpage-plano-de-rollback">
+                        Plano de rollback
+                      </Label>
+                      <Textarea
+                        id="changemanagementpage-plano-de-rollback"
+                        value={form.rollback_plan}
+                        onChange={(e) => setForm({ ...form, rollback_plan: e.target.value })}
+                        rows={3}
+                        placeholder="Passos para reverter caso a mudança falhe..."
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="changemanagementpage-validacao-pos-deploy">
+                        Validação pós-deploy
+                      </Label>
+                      <Textarea
+                        id="changemanagementpage-validacao-pos-deploy"
+                        value={form.validation_steps}
+                        onChange={(e) => setForm({ ...form, validation_steps: e.target.value })}
+                        rows={3}
+                        placeholder="Como confirmar que a mudança foi bem-sucedida..."
+                      />
+                    </div>
                   </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Switch
-                    checked={freezeForm.allow_emergency}
-                    onCheckedChange={(v) => setFreezeForm({ ...freezeForm, allow_emergency: v })}
-                  />
-                  <Label className="cursor-pointer">Permitir emergências</Label>
-                </div>
-              </div>
-              <DialogFooter>
-                <Button variant="ghost" onClick={() => setFreezeOpen(false)}>
-                  Cancelar
-                </Button>
-                <Button onClick={handleCreateFreeze}>Criar freeze</Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-          <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-            <DialogTrigger asChild>
-              <Button className="gap-2">
-                <Plus className="h-4 w-4" /> Nova mudança
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl">
-              <DialogHeader>
-                <DialogTitle>Nova mudança</DialogTitle>
-                <DialogDescription>Submeter para aprovação do CAB</DialogDescription>
-              </DialogHeader>
-              <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-2">
-                <div>
-                  <Label>Título *</Label>
-                  <Input
-                    value={form.title}
-                    onChange={(e) => setForm({ ...form, title: e.target.value })}
-                    placeholder="Ex: Migrar DB para PG16"
-                  />
-                </div>
-                <div>
-                  <Label>Descrição</Label>
-                  <Textarea
-                    value={form.description}
-                    onChange={(e) => setForm({ ...form, description: e.target.value })}
-                    rows={2}
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <Label>Tipo</Label>
-                    <Select
-                      value={form.change_type}
-                      onValueChange={(v) => setForm({ ...form, change_type: v as ChangeType })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {TYPES.map((t) => (
-                          <SelectItem key={t} value={t}>
-                            {typeLabel(t)}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div>
-                    <Label>Risco</Label>
-                    <Select
-                      value={form.risk_level}
-                      onValueChange={(v) => setForm({ ...form, risk_level: v as ChangeRiskLevel })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {RISKS.map((r) => (
-                          <SelectItem key={r} value={r}>
-                            {r}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                <div>
-                  <Label>Sistemas afetados (separados por vírgula)</Label>
-                  <Input
-                    value={form.affected_systems}
-                    onChange={(e) => setForm({ ...form, affected_systems: e.target.value })}
-                    placeholder="auth-service, billing-api"
-                  />
-                </div>
-                <div>
-                  <Label>Agendado para</Label>
-                  <Input
-                    type="datetime-local"
-                    value={form.scheduled_for}
-                    onChange={(e) => setForm({ ...form, scheduled_for: e.target.value })}
-                  />
-                </div>
-                <div>
-                  <Label>Plano de rollback</Label>
-                  <Textarea
-                    value={form.rollback_plan}
-                    onChange={(e) => setForm({ ...form, rollback_plan: e.target.value })}
-                    rows={3}
-                    placeholder="Passos para reverter caso a mudança falhe..."
-                  />
-                </div>
-                <div>
-                  <Label>Validação pós-deploy</Label>
-                  <Textarea
-                    value={form.validation_steps}
-                    onChange={(e) => setForm({ ...form, validation_steps: e.target.value })}
-                    rows={3}
-                    placeholder="Como confirmar que a mudança foi bem-sucedida..."
-                  />
-                </div>
-              </div>
-              <DialogFooter>
-                <Button variant="ghost" onClick={() => setCreateOpen(false)}>
-                  Cancelar
-                </Button>
-                <Button onClick={handleCreate}>Submeter</Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        </div>
-      </header>
+                  <DialogFooter>
+                    <Button variant="ghost" onClick={() => setCreateOpen(false)}>
+                      Cancelar
+                    </Button>
+                    <Button onClick={handleCreate}>Submeter</Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            </div>
+          </>
+        }
+      />
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard
-          icon={<AlertOctagon className="h-4 w-4 text-nexus-amber" />}
-          label="Pendentes aprovação"
+        <MetricCard
+          compact
+          iconNode={<AlertOctagon className="h-4 w-4 text-nexus-amber" />}
+          title="Pendentes aprovação"
           value={summary?.pending ?? 0}
           loading={loading}
         />
-        <StatCard
-          icon={<Calendar className="h-4 w-4 text-primary" />}
-          label="Agendadas (7 dias)"
+        <MetricCard
+          compact
+          iconNode={<Calendar className="h-4 w-4 text-primary" />}
+          title="Agendadas (7 dias)"
           value={summary?.scheduled_7d ?? 0}
           loading={loading}
         />
-        <StatCard
-          icon={<Snowflake className="h-4 w-4 text-primary" />}
-          label="Freezes ativos"
+        <MetricCard
+          compact
+          iconNode={<Snowflake className="h-4 w-4 text-primary" />}
+          title="Freezes ativos"
           value={summary?.in_freeze ?? 0}
           loading={loading}
-          pulse={(summary?.in_freeze ?? 0) > 0}
+          highlight={(summary?.in_freeze ?? 0) > 0}
         />
-        <StatCard
-          icon={<CheckCircle2 className="h-4 w-4 text-nexus-emerald" />}
-          label="Taxa de sucesso (30d)"
+        <MetricCard
+          compact
+          iconNode={<CheckCircle2 className="h-4 w-4 text-nexus-emerald" />}
+          title="Taxa de sucesso (30d)"
           value={`${summary?.success_rate_30d ?? 0}%`}
           loading={loading}
         />
@@ -514,7 +542,7 @@ export default function ChangeManagementPage() {
         <TabsContent value="changes" className="space-y-4">
           <div className="flex gap-2 flex-wrap">
             <Select value={filterStatus} onValueChange={setFilterStatus}>
-              <SelectTrigger className="w-[200px]">
+              <SelectTrigger className="w-[200px]" aria-label="Status">
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent>
@@ -527,7 +555,7 @@ export default function ChangeManagementPage() {
               </SelectContent>
             </Select>
             <Select value={filterType} onValueChange={setFilterType}>
-              <SelectTrigger className="w-[180px]">
+              <SelectTrigger className="w-[180px]" aria-label="Tipo">
                 <SelectValue placeholder="Tipo" />
               </SelectTrigger>
               <SelectContent>
@@ -602,7 +630,7 @@ export default function ChangeManagementPage() {
                                 }
                               >
                                 {new Date(c.scheduled_for).toLocaleString('pt-BR')}
-                                {inFreeze && ' ⚠ freeze'}
+                                {inFreeze && '  freeze'}
                               </span>
                             ) : (
                               <span className="text-muted-foreground">—</span>
@@ -773,8 +801,9 @@ export default function ChangeManagementPage() {
                   {selected.status === 'pending_approval' && (
                     <Card>
                       <CardContent className="p-4 space-y-3">
-                        <Label>Decidir</Label>
+                        <Label htmlFor="changemanagementpage-decidir">Decidir</Label>
                         <Textarea
+                          id="changemanagementpage-decidir"
                           value={approveComment}
                           onChange={(e) => setApproveComment(e.target.value)}
                           rows={2}
@@ -897,33 +926,6 @@ export default function ChangeManagementPage() {
         </SheetContent>
       </Sheet>
     </div>
-  );
-}
-
-function StatCard({
-  icon,
-  label,
-  value,
-  loading,
-  pulse,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: number | string;
-  loading: boolean;
-  pulse?: boolean;
-}) {
-  return (
-    <Card className={pulse ? 'border-destructive/40' : undefined}>
-      <CardContent className="p-4">
-        <div className="flex items-center gap-2 text-meta font-medium text-muted-foreground uppercase tracking-wide">
-          {icon} {label}
-        </div>
-        <div className={`text-3xl font-bold mt-2 ${pulse ? 'text-destructive animate-pulse' : ''}`}>
-          {loading ? <Skeleton className="h-8 w-16" /> : value}
-        </div>
-      </CardContent>
-    </Card>
   );
 }
 

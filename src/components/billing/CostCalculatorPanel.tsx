@@ -23,6 +23,7 @@ import {
   type ModelPricing,
 } from '@/services/costCalculatorService';
 import { Button } from '@/components/ui/button';
+import { formatNumber } from '@/lib/format';
 
 export function CostCalculatorPanel() {
   const [allPricing, setAllPricing] = useState<ModelPricing[]>([]);
@@ -97,14 +98,14 @@ export function CostCalculatorPanel() {
 
   if (loading) {
     return (
-      <div className="nexus-card h-40 flex items-center justify-center">
+      <div className="h-40 flex items-center justify-center p-5">
         <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
       </div>
     );
   }
 
   return (
-    <div className="nexus-card space-y-4">
+    <div className="space-y-4 p-5">
       <div className="flex items-center gap-2.5">
         <div className="h-9 w-9 rounded-xl bg-nexus-amber/10 flex items-center justify-center">
           <Calculator className="h-4 w-4 text-nexus-amber" />
@@ -118,7 +119,7 @@ export function CostCalculatorPanel() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5">
         <div className="space-y-1">
           <label
             htmlFor="cost-calc-provider"
@@ -133,7 +134,7 @@ export function CostCalculatorPanel() {
               setModel('');
             }}
           >
-            <SelectTrigger id="cost-calc-provider" className="h-8 text-meta">
+            <SelectTrigger id="cost-calc-provider" className="h-8 text-meta" aria-label="Provedor">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -153,7 +154,7 @@ export function CostCalculatorPanel() {
             Modelo
           </label>
           <Select value={model || modelsForProvider[0]?.model || ''} onValueChange={setModel}>
-            <SelectTrigger id="cost-calc-model" className="h-8 text-meta">
+            <SelectTrigger id="cost-calc-model" className="h-8 text-meta" aria-label="Modelo">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -174,7 +175,7 @@ export function CostCalculatorPanel() {
           </label>
           <Input
             id="cost-calc-input-tokens"
-            className="h-8 text-meta"
+            className="h-8 "
             type="number"
             value={inputTokens}
             onChange={(e) => setInputTokens(e.target.value)}
@@ -189,7 +190,7 @@ export function CostCalculatorPanel() {
           </label>
           <Input
             id="cost-calc-output-tokens"
-            className="h-8 text-meta"
+            className="h-8 "
             type="number"
             value={outputTokens}
             onChange={(e) => setOutputTokens(e.target.value)}
@@ -228,22 +229,22 @@ export function CostCalculatorPanel() {
       </div>
 
       {result && (
-        <div className="grid grid-cols-3 gap-2.5 animate-fade-in">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 animate-fade-in">
           <div className="rounded-lg border border-border bg-muted/20 p-3 text-center">
-            <p className="text-title-sm font-black text-foreground">
+            <p className="text-title-sm font-bold text-foreground">
               {formatCostUsd(result.totalCostUsd)}
             </p>
             <p className="text-meta text-muted-foreground">Custo USD</p>
           </div>
           <div className="rounded-lg border border-border bg-muted/20 p-3 text-center">
-            <p className="text-title-sm font-black text-foreground">
+            <p className="text-title-sm font-bold text-foreground">
               {formatCostBrl(result.totalCostUsd)}
             </p>
             <p className="text-meta text-muted-foreground">Custo BRL</p>
           </div>
           <div className="rounded-lg border border-border bg-muted/20 p-3 text-center">
-            <p className="text-title-sm font-black text-foreground">
-              {result.totalTokens.toLocaleString()}
+            <p className="text-title-sm font-bold text-foreground">
+              {formatNumber(result.totalTokens)}
             </p>
             <p className="text-meta text-muted-foreground">Total Tokens</p>
           </div>

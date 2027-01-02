@@ -207,20 +207,20 @@ export default function VoiceAgentStudioPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
-        title="Voice Agent Studio"
+        title="Estúdio de Voz"
         description="Pipeline industrial WebRTC ↔ Real-time LLM ↔ Low-latency TTS com suporte a Barge-in e VAD avançado."
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
-          <Card className="border-primary/20 bg-card/50 backdrop-blur-xl shadow-nexus-2xl overflow-hidden relative">
+          <Card className="border-primary/20 bg-card/50 backdrop-blur-xl shadow-nexus-sm overflow-hidden relative">
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-nexus-purple via-primary to-nexus-blue opacity-50" />
 
             <CardContent className="p-10">
               <div className="flex flex-col items-center gap-8">
                 <div className="relative group">
                   <div
-                    className={`w-40 h-40 rounded-full border-[6px] flex items-center justify-center transition-all duration-500 ${
+                    className={`w-40 h-40 rounded-full border-[6px] flex items-center justify-center transition-all duration-200 ${
                       connected
                         ? 'border-primary bg-primary/10 shadow-[0_0_60px_hsl(var(--primary)/0.5)]'
                         : 'border-border/40 bg-muted/20'
@@ -230,7 +230,7 @@ export default function VoiceAgentStudioPage() {
                     {connected ? (
                       <Mic className="h-20 w-20 text-primary animate-pulse" />
                     ) : (
-                      <MicOff className="h-16 w-16 text-muted-foreground/40" />
+                      <MicOff className="h-16 w-16 text-muted-foreground" />
                     )}
                   </div>
 
@@ -255,7 +255,7 @@ export default function VoiceAgentStudioPage() {
                   <div className="text-title-sm font-bold tracking-tight">
                     {connected ? 'Monitoramento em Tempo Real' : 'Sessão Inativa'}
                   </div>
-                  <div className="flex items-center justify-center gap-4 text-meta text-muted-foreground">
+                  <div className="flex flex-wrap items-center justify-center gap-2 text-meta text-muted-foreground">
                     <span className="flex items-center gap-1.5">
                       <Zap className="h-3 w-3 text-nexus-amber" />
                       Latência:{' '}
@@ -285,7 +285,7 @@ export default function VoiceAgentStudioPage() {
                     size="lg"
                     variant={connected ? 'destructive' : 'default'}
                     onClick={toggleConnection}
-                    className="h-14 px-8 rounded-2xl font-bold shadow-nexus-xl shadow-primary/10 transition-all hover:scale-105"
+                    className="h-10 px-8 rounded-xl font-bold shadow-nexus-sm shadow-primary/10 transition-all hover:scale-105"
                   >
                     {connected ? (
                       <>
@@ -303,7 +303,7 @@ export default function VoiceAgentStudioPage() {
                       variant="outline"
                       onClick={toggleMic}
                       disabled={busy}
-                      className="h-14 px-8 rounded-2xl border-primary/20 bg-background/50 hover:bg-primary/5"
+                      className="h-10 px-8 rounded-xl border-primary/20 bg-background/50 hover:bg-primary/5"
                     >
                       <Mic className="h-5 w-5 mr-3 text-primary" />
                       {recording ? 'Parar e enviar' : 'Falar'}
@@ -317,7 +317,7 @@ export default function VoiceAgentStudioPage() {
           <Card className="border-border/40 bg-card/30">
             <CardHeader className="pb-3 flex-row items-center justify-between">
               <CardTitle className="text-body-sm font-bold flex items-center gap-2">
-                <Activity className="h-4 w-4 text-primary" /> Transcrição Neural (Live)
+                <Activity className="h-4 w-4 text-primary" /> Transcrição (ao vivo)
               </CardTitle>
               <Badge variant="outline" className="text-meta font-mono">
                 Real-time STT
@@ -327,9 +327,9 @@ export default function VoiceAgentStudioPage() {
               <ScrollArea className="h-[320px] pr-4">
                 <div className="space-y-4">
                   {turns.length === 0 && (
-                    <div className="flex flex-col items-center justify-center py-24 text-muted-foreground/40 gap-3">
+                    <div className="flex flex-col items-center justify-center py-24 text-muted-foreground gap-3">
                       <Mic className="h-12 w-12 opacity-20" />
-                      <p className="text-meta font-black uppercase tracking-widest">
+                      <p className="text-meta font-bold uppercase tracking-widest">
                         Aguardando fluxo de áudio...
                       </p>
                     </div>
@@ -360,14 +360,14 @@ export default function VoiceAgentStudioPage() {
                           {t.ms > 0 && (
                             <Badge
                               variant="outline"
-                              className="h-4 text-[8px] border-nexus-amber/20 text-nexus-amber"
+                              className="h-4 text-meta border-nexus-amber/20 text-nexus-amber"
                             >
                               {t.ms}ms
                             </Badge>
                           )}
                         </div>
                         <div
-                          className={`p-4 rounded-2xl text-body-sm leading-relaxed shadow-nexus-sm border ${
+                          className={`p-4 rounded-xl text-body-sm leading-relaxed shadow-nexus-sm border ${
                             t.role === 'user'
                               ? 'bg-primary text-primary-foreground border-primary/20 rounded-tr-none'
                               : 'bg-muted/50 text-foreground border-border/20 rounded-tl-none'
@@ -395,14 +395,17 @@ export default function VoiceAgentStudioPage() {
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <Label className="text-meta font-bold uppercase tracking-wider opacity-60">
-                    Voz Neural (TTS)
+                    Voz sintetizada (TTS)
                   </Label>
                   <Badge variant="secondary" className="text-meta">
                     OpenAI/Eleven
                   </Badge>
                 </div>
                 <Select value={voice} onValueChange={setVoice}>
-                  <SelectTrigger className="h-10 bg-muted/20 border-border/40 rounded-xl">
+                  <SelectTrigger
+                    className="h-10 bg-muted/20 border-border/40 rounded-xl"
+                    aria-label="Filtro de Voz"
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -417,10 +420,11 @@ export default function VoiceAgentStudioPage() {
 
               <div className="space-y-4">
                 <div className="flex justify-between text-meta font-bold">
-                  <Label className="uppercase tracking-wider opacity-60">Sensibilidade VAD</Label>
+                  <Label className="tracking-wider opacity-60">Sensibilidade VAD</Label>
                   <span className="text-primary font-mono">{vadThreshold[0].toFixed(2)}</span>
                 </div>
                 <Slider
+                  aria-label="Sensibilidade VAD"
                   value={vadThreshold}
                   onValueChange={setVadThreshold}
                   min={0}
@@ -439,10 +443,11 @@ export default function VoiceAgentStudioPage() {
 
               <div className="space-y-4">
                 <div className="flex justify-between text-meta font-bold">
-                  <Label className="uppercase tracking-wider opacity-60">Latência Alvo</Label>
+                  <Label className="tracking-wider opacity-60">Latência Alvo</Label>
                   <span className="text-nexus-amber font-mono">{latencyMs}ms</span>
                 </div>
                 <Slider
+                  aria-label="Latência Alvo"
                   value={[latencyMs]}
                   onValueChange={(v) => setLatencyMs(v[0])}
                   min={200}
@@ -454,28 +459,38 @@ export default function VoiceAgentStudioPage() {
               <div className="space-y-4 pt-4 border-t border-border/40">
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
-                    <Label className="text-meta font-bold">Smart VAD</Label>
+                    <Label htmlFor="voiceagentstudiopage-smart-vad">Smart VAD</Label>
                     <p className="text-meta text-muted-foreground leading-tight">
                       Silêncio inteligente entre turnos.
                     </p>
                   </div>
-                  <Switch checked={vadEnabled} onCheckedChange={setVadEnabled} />
+                  <Switch
+                    id="voiceagentstudiopage-smart-vad"
+                    checked={vadEnabled}
+                    onCheckedChange={setVadEnabled}
+                  />
                 </div>
 
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
-                    <Label className="text-meta font-bold">Barge-in Protection</Label>
+                    <Label htmlFor="voiceagentstudiopage-barge-in-protection">
+                      Barge-in Protection
+                    </Label>
                     <p className="text-meta text-muted-foreground leading-tight">
                       Permite interrupção do agente.
                     </p>
                   </div>
-                  <Switch checked={bargeIn} onCheckedChange={setBargeIn} />
+                  <Switch
+                    id="voiceagentstudiopage-barge-in-protection"
+                    checked={bargeIn}
+                    onCheckedChange={setBargeIn}
+                  />
                 </div>
               </div>
 
-              <div className="p-4 bg-muted/30 rounded-2xl border border-border/40 space-y-3">
+              <div className="p-4 bg-muted/30 rounded-xl border border-border/40 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-meta font-black uppercase tracking-widest text-muted-foreground">
+                  <span className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
                     Volume Inbound
                   </span>
                   <Volume2 className="h-3 w-3 text-muted-foreground" />

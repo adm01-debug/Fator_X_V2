@@ -12,7 +12,6 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Skeleton } from '@/components/ui/skeleton';
-import { toast } from '@/hooks/use-toast';
 import { Save, Target } from 'lucide-react';
 import {
   ensureDefaultIcpProfile,
@@ -20,6 +19,7 @@ import {
   type IcpProfile,
 } from '@/services/crmScoringService';
 import { LeadScoreSimulator } from './LeadScoreSimulator';
+import { toast } from 'sonner';
 
 const WEIGHTS = [
   { key: 'weight_industry', label: 'Setor' },
@@ -71,17 +71,14 @@ export function IcpProfilePanel() {
       });
     },
     onSuccess: () => {
-      toast({
-        title: 'Perfil de ICP salvo',
+      toast.success('Perfil de ICP salvo', {
         description: 'Os próximos scores usarão estes critérios.',
       });
       queryClient.invalidateQueries({ queryKey: ['crm', 'icp-profile'] });
     },
     onError: (error: unknown) =>
-      toast({
-        title: 'Falha ao salvar ICP',
+      toast.error('Falha ao salvar ICP', {
         description: error instanceof Error ? error.message : String(error),
-        variant: 'destructive',
       }),
   });
 

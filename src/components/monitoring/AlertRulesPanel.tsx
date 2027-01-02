@@ -12,6 +12,16 @@ import {
 } from '@/services/monitoringService';
 import { toast } from 'sonner';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { toastError } from '@/lib/feedback';
 
 export function AlertRulesPanel() {
   const queryClient = useQueryClient();
@@ -59,7 +69,7 @@ export function AlertRulesPanel() {
       setRuleName('');
       queryClient.invalidateQueries({ queryKey: ['alert_rules'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro inesperado');
+      toastError('inesperado', e);
     } finally {
       setCreating(false);
     }
@@ -77,7 +87,7 @@ export function AlertRulesPanel() {
   };
 
   return (
-    <div className="nexus-card mt-6">
+    <div className="mt-6 p-5">
       {erroConsulta && <QueryErrorState error={erroConsulta} onRetry={recarregar} />}
       <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3">
         Regras de Alerta Automático
@@ -86,12 +96,12 @@ export function AlertRulesPanel() {
         Crie regras que disparam alertas quando métricas ultrapassam limites.
       </p>
 
-      <div className="grid grid-cols-2 md:grid-cols-6 gap-2 mb-4 items-end">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-2 mb-4 items-end">
         <div>
           <label htmlFor="alerta-regra-nome" className="text-meta text-muted-foreground">
             Nome
           </label>
-          <input
+          <Input
             id="alerta-regra-nome"
             value={ruleName}
             onChange={(e) => setRuleName(e.target.value)}
@@ -103,40 +113,46 @@ export function AlertRulesPanel() {
           <label htmlFor="alerta-regra-metrica" className="text-meta text-muted-foreground">
             Métrica
           </label>
-          <select
-            id="alerta-regra-metrica"
-            value={ruleMetric}
-            onChange={(e) => setRuleMetric(e.target.value)}
-            className="w-full rounded-lg border border-border bg-secondary/50 px-2 py-1.5 text-meta"
-          >
-            <option value="cost_usd">Custo (USD)</option>
-            <option value="latency_ms">Latência (ms)</option>
-            <option value="tokens_used">Tokens</option>
-            <option value="error_count">Erros</option>
-          </select>
+          <Select value={ruleMetric} onValueChange={setRuleMetric}>
+            <SelectTrigger
+              id="alerta-regra-metrica"
+              className="h-9 w-full rounded-lg border-border bg-secondary/50 text-meta"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="cost_usd">Custo (USD)</SelectItem>
+              <SelectItem value="latency_ms">Latência (ms)</SelectItem>
+              <SelectItem value="tokens_used">Tokens</SelectItem>
+              <SelectItem value="error_count">Erros</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
         <div>
           <label htmlFor="alerta-regra-operador" className="text-meta text-muted-foreground">
             Operador
           </label>
-          <select
-            id="alerta-regra-operador"
-            value={ruleOp}
-            onChange={(e) => setRuleOp(e.target.value)}
-            className="w-full rounded-lg border border-border bg-secondary/50 px-2 py-1.5 text-meta"
-          >
-            <option value=">">&gt;</option>
-            <option value=">=">&gt;=</option>
-            <option value="<">&lt;</option>
-            <option value="<=">&lt;=</option>
-            <option value="==">=</option>
-          </select>
+          <Select value={ruleOp} onValueChange={setRuleOp}>
+            <SelectTrigger
+              id="alerta-regra-operador"
+              className="h-9 w-full rounded-lg border-border bg-secondary/50 text-meta"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value=">">&gt;</SelectItem>
+              <SelectItem value=">=">&gt;=</SelectItem>
+              <SelectItem value="<">&lt;</SelectItem>
+              <SelectItem value="<=">&lt;=</SelectItem>
+              <SelectItem value="==">=</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
         <div>
           <label htmlFor="alerta-regra-threshold" className="text-meta text-muted-foreground">
             Threshold
           </label>
-          <input
+          <Input
             type="number"
             id="alerta-regra-threshold"
             value={ruleThreshold}
@@ -148,22 +164,25 @@ export function AlertRulesPanel() {
           <label htmlFor="alerta-regra-severidade" className="text-meta text-muted-foreground">
             Severidade
           </label>
-          <select
-            id="alerta-regra-severidade"
-            value={ruleSeverity}
-            onChange={(e) => setRuleSeverity(e.target.value)}
-            className="w-full rounded-lg border border-border bg-secondary/50 px-2 py-1.5 text-meta"
-          >
-            <option value="info">Info</option>
-            <option value="warning">Warning</option>
-            <option value="critical">Critical</option>
-          </select>
+          <Select value={ruleSeverity} onValueChange={setRuleSeverity}>
+            <SelectTrigger
+              id="alerta-regra-severidade"
+              className="h-9 w-full rounded-lg border-border bg-secondary/50 text-meta"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="info">Info</SelectItem>
+              <SelectItem value="warning">Warning</SelectItem>
+              <SelectItem value="critical">Critical</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
         <Button
           size="sm"
           onClick={handleCreateRule}
           disabled={creating}
-          className="nexus-gradient-bg text-primary-foreground text-meta"
+          className="text-primary-foreground text-meta"
         >
           {creating ? <Loader2 className="h-3 w-3 animate-spin" /> : 'Criar regra'}
         </Button>
@@ -171,7 +190,7 @@ export function AlertRulesPanel() {
 
       {rules.length === 0 ? (
         <p className="text-meta text-muted-foreground text-center py-4">
-          Nenhuma regra criada. Alertas de budget são automáticos via trigger.
+          Nenhuma regra criada. Alertas de orçamento são automáticos via trigger.
         </p>
       ) : (
         <div className="space-y-2">
@@ -186,7 +205,7 @@ export function AlertRulesPanel() {
               className="flex items-center justify-between py-2 px-3 rounded-lg bg-secondary/30 text-meta"
             >
               <div className="flex items-center gap-3">
-                <input
+                <Input
                   type="checkbox"
                   checked={Boolean(rule.is_enabled)}
                   onChange={(e) => handleToggleRule(String(rule.id), e.target.checked)}
@@ -205,14 +224,22 @@ export function AlertRulesPanel() {
                   {String(rule.severity)}
                 </Badge>
               </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-6 w-6 text-destructive"
-                onClick={() => handleDeleteRule(String(rule.id))}
-              >
-                <Trash2 className="h-3 w-3" />
-              </Button>
+              <ConfirmDialog
+                trigger={
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-6 text-destructive"
+                    aria-label="Excluir"
+                  >
+                    <Trash2 className="h-3 w-3" />
+                  </Button>
+                }
+                title={`Excluir a regra “${String(rule.name ?? rule.id)}”?`}
+                description={`Os avisos dessa regra não serão mais enviados.`}
+                confirmLabel="Excluir alerta"
+                onConfirm={() => handleDeleteRule(String(rule.id))}
+              />
             </div>
           ))}
         </div>

@@ -30,7 +30,7 @@ export function RateLimitingPanel() {
     );
 
   return (
-    <div className="nexus-card">
+    <div className="p-5">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
           <ShieldAlert className="h-4 w-4 text-primary" /> Atividade na trilha de auditoria
@@ -38,7 +38,7 @@ export function RateLimitingPanel() {
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 text-meta gap-1"
+          className="h-8 text-meta gap-1"
           onClick={load}
           disabled={loading}
         >

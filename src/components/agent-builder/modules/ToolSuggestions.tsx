@@ -103,7 +103,7 @@ export function ToolSuggestions({ mission, existingToolNames = [], onAdd }: Prop
   }
 
   return (
-    <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
+    <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
       <div className="flex items-center justify-between">
         <h4 className="text-meta font-semibold text-nexus-blue flex items-center gap-1.5 uppercase tracking-wider">
           <Sparkles className="h-3 w-3" /> Sugestões da IA
@@ -127,14 +127,14 @@ export function ToolSuggestions({ mission, existingToolNames = [], onAdd }: Prop
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="text-body-sm font-bold text-foreground">{s.name}</span>
-                <Badge variant="outline" className="text-[9px] h-4 uppercase">
+                <Badge variant="outline" className="text-meta h-4 uppercase">
                   {s.category}
                 </Badge>
               </div>
               <Button
                 size="sm"
                 variant="outline"
-                className="h-7 gap-1 text-meta border-nexus-blue/30 hover:bg-nexus-blue/10"
+                className="h-8 gap-1 text-meta border-nexus-blue/30 hover:bg-nexus-blue/10"
                 onClick={() => {
                   onAdd(s);
                   setSuggestions((prev) => prev.filter((_, idx) => idx !== i));
@@ -145,7 +145,7 @@ export function ToolSuggestions({ mission, existingToolNames = [], onAdd }: Prop
               </Button>
             </div>
             <p className="text-meta text-muted-foreground leading-relaxed">{s.description}</p>
-            <div className="flex items-center gap-1.5 text-[9px] text-nexus-blue/70 font-medium">
+            <div className="flex items-center gap-1.5 text-meta text-nexus-blue/70 font-medium">
               <Check className="h-2.5 w-2.5" /> {s.reason}
             </div>
           </div>

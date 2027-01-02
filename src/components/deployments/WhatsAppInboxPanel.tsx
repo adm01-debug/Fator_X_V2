@@ -20,6 +20,7 @@ import {
 import { cn } from '@/lib/utils';
 import { JanelaAviso } from '@/components/shared/JanelaAviso';
 import { toast } from 'sonner';
+import { formatDateTimeShort } from '@/lib/format';
 
 interface WhatsAppEvent {
   id: string;
@@ -70,14 +71,6 @@ const STATUS_META: Record<
     bg: 'bg-muted/40',
   },
 };
-
-function fmtDate(iso: string) {
-  try {
-    return new Date(iso).toLocaleString('pt-BR');
-  } catch {
-    return iso;
-  }
-}
 
 function maskPhone(p: string | null) {
   if (!p) return '—';
@@ -164,14 +157,14 @@ export function WhatsAppInboxPanel() {
   };
 
   return (
-    <div className="bg-card/50 backdrop-blur-xl border border-border/40 p-8 rounded-[3rem] shadow-nexus-xl shadow-primary/5">
+    <div className="bg-card/50 backdrop-blur-xl border border-border/40 p-8 rounded-xl shadow-nexus-sm shadow-primary/5">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-xl bg-nexus-emerald/10 flex items-center justify-center">
             <MessageSquare className="h-5 w-5 text-nexus-emerald" />
           </div>
           <div>
-            <h3 className="text-xl font-heading font-black text-foreground">Inbox WhatsApp</h3>
+            <h3 className="text-title font-heading font-bold text-foreground">Inbox WhatsApp</h3>
             <p className="text-meta text-muted-foreground font-medium uppercase tracking-widest">
               Eventos recebidos em tempo real
             </p>
@@ -190,7 +183,7 @@ export function WhatsAppInboxPanel() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-4 gap-3 mb-5">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
         {[
           { label: 'Total', val: stats.total, color: 'text-foreground' },
           { label: 'Roteados', val: stats.routed, color: 'text-nexus-emerald' },
@@ -199,10 +192,10 @@ export function WhatsAppInboxPanel() {
         ].map((s) => (
           <div
             key={s.label}
-            className="rounded-2xl border border-border/30 bg-secondary/30 p-3 text-center"
+            className="rounded-xl border border-border/30 bg-secondary/30 p-3 text-center"
           >
-            <div className={cn('text-title-sm font-black font-mono', s.color)}>{s.val}</div>
-            <div className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">
+            <div className={cn('text-title-sm font-bold font-mono', s.color)}>{s.val}</div>
+            <div className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
               {s.label}
             </div>
           </div>
@@ -221,8 +214,8 @@ export function WhatsAppInboxPanel() {
         banco inteiro; a lista e os filtros cobrem só a janela.
       </JanelaAviso>
 
-      <div className="flex flex-col sm:flex-row gap-2 mb-4">
-        <div className="relative flex-1">
+      <div className="flex flex-col gap-2 mb-4">
+        <div className="relative min-w-0">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Buscar por telefone, texto ou tipo…"
@@ -247,16 +240,16 @@ export function WhatsAppInboxPanel() {
       </div>
 
       {/* List */}
-      <ScrollArea className="h-[420px] pr-2">
+      <ScrollArea className="h-[420px]">
         {isLoading ? (
           <div className="text-center text-meta text-muted-foreground py-16">Carregando…</div>
         ) : filtered.length === 0 ? (
-          <div className="text-center py-16 border border-dashed border-border/40 rounded-2xl">
+          <div className="text-center py-16 border border-dashed border-border/40 rounded-xl">
             <MessageSquare className="h-8 w-8 text-muted-foreground mx-auto mb-2 opacity-40" />
             <p className="text-body-sm text-muted-foreground font-medium">
               Nenhum evento WhatsApp encontrado.
             </p>
-            <p className="text-meta text-muted-foreground/70 mt-1">
+            <p className="text-meta text-muted-foreground/80 mt-1">
               Configure o webhook do provedor (Twilio, Meta, Z-API, Evolution) para começar.
             </p>
           </div>
@@ -267,9 +260,10 @@ export function WhatsAppInboxPanel() {
               const Icon = meta.icon;
               return (
                 <button
+                  type="button"
                   key={evt.id}
                   onClick={() => setSelected(evt)}
-                  className="w-full text-left flex items-center gap-3 p-3.5 rounded-2xl bg-secondary/20 border border-border/30 hover:border-primary/30 hover:bg-secondary/40 transition-all group"
+                  className="w-full text-left flex items-center gap-3 p-3.5 rounded-xl bg-secondary/20 border border-border/30 hover:border-primary/30 hover:bg-secondary/40 transition-all group"
                 >
                   <div
                     className={cn(
@@ -286,12 +280,12 @@ export function WhatsAppInboxPanel() {
                       </span>
                       <Badge
                         variant="outline"
-                        className="h-5 px-2 rounded-lg text-[9px] font-black uppercase tracking-widest border-border/40"
+                        className="h-5 px-2 rounded-lg shrink-0 text-caption font-bold uppercase tracking-widest border-border/40"
                       >
                         {evt.provider}
                       </Badge>
                       {!evt.signature_valid && (
-                        <Badge className="h-5 px-2 rounded-lg text-[9px] font-black uppercase tracking-widest bg-destructive/10 text-destructive border-none">
+                        <Badge className="h-5 px-2 rounded-lg shrink-0 text-caption font-bold uppercase tracking-widest bg-destructive/10 text-destructive border-none">
                           Assinatura
                         </Badge>
                       )}
@@ -302,12 +296,15 @@ export function WhatsAppInboxPanel() {
                   </div>
                   <div className="text-right shrink-0">
                     <div
-                      className={cn('text-meta font-black uppercase tracking-widest', meta.color)}
+                      className={cn(
+                        'text-caption font-bold uppercase tracking-widest whitespace-nowrap',
+                        meta.color,
+                      )}
                     >
                       {meta.label}
                     </div>
-                    <div className="text-[9px] text-muted-foreground font-mono mt-0.5">
-                      {fmtDate(evt.received_at)}
+                    <div className="text-caption text-muted-foreground font-mono mt-0.5 whitespace-nowrap tabular-nums">
+                      {formatDateTimeShort(evt.received_at)}
                     </div>
                   </div>
                 </button>
@@ -319,16 +316,16 @@ export function WhatsAppInboxPanel() {
 
       {/* Detail Dialog */}
       <Dialog open={!!selected} onOpenChange={(open) => !open && setSelected(null)}>
-        <DialogContent className="sm:max-w-2xl rounded-[2rem] border-border/40 p-8">
+        <DialogContent className="sm:max-w-2xl rounded-xl border-border/40 p-8">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-heading font-black flex items-center gap-3">
+            <DialogTitle className="text-title-lg font-heading font-bold flex items-center gap-3">
               <MessageSquare className="h-6 w-6 text-nexus-emerald" />
               Evento WhatsApp
             </DialogTitle>
           </DialogHeader>
           {selected && (
             <div className="space-y-4 mt-4">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Field label="De" value={maskPhone(selected.from_phone)} />
                 <Field label="Para" value={maskPhone(selected.to_phone)} />
                 <Field label="Tipo" value={selected.event_type} />
@@ -339,20 +336,20 @@ export function WhatsAppInboxPanel() {
                 />
                 <Field
                   label="Assinatura"
-                  value={selected.signature_valid ? '✓ Válida' : '✗ Inválida'}
+                  value={selected.signature_valid ? 'Válida' : 'Inválida'}
                 />
                 <Field label="Message ID" value={selected.message_id ?? '—'} mono />
                 <Field label="Trace ID" value={selected.trace_id ?? '—'} mono />
-                <Field label="Recebido" value={fmtDate(selected.received_at)} />
+                <Field label="Recebido" value={formatDateTimeShort(selected.received_at)} />
                 <Field
                   label="Processado"
-                  value={selected.processed_at ? fmtDate(selected.processed_at) : '—'}
+                  value={selected.processed_at ? formatDateTimeShort(selected.processed_at) : '—'}
                 />
               </div>
 
               {selected.body_preview && (
-                <div className="p-4 rounded-2xl bg-secondary/40 border border-border/40">
-                  <p className="text-meta font-black uppercase tracking-widest text-muted-foreground mb-2">
+                <div className="p-4 rounded-xl bg-secondary/40 border border-border/40">
+                  <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground mb-2">
                     Preview da mensagem
                   </p>
                   <p className="text-body-sm text-foreground whitespace-pre-wrap">
@@ -362,8 +359,8 @@ export function WhatsAppInboxPanel() {
               )}
 
               {selected.routing_error && (
-                <div className="p-4 rounded-2xl bg-destructive/10 border border-destructive/30">
-                  <p className="text-meta font-black uppercase tracking-widest text-destructive mb-2">
+                <div className="p-4 rounded-xl bg-destructive/10 border border-destructive/30">
+                  <p className="text-meta font-bold uppercase tracking-widest text-destructive mb-2">
                     Erro de roteamento
                   </p>
                   <p className="text-body-sm text-destructive/90 font-mono break-all">
@@ -374,7 +371,7 @@ export function WhatsAppInboxPanel() {
 
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <p className="text-meta font-black uppercase tracking-widest text-muted-foreground">
+                  <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
                     Payload bruto
                   </p>
                   <Button
@@ -387,7 +384,7 @@ export function WhatsAppInboxPanel() {
                     <span className="text-meta font-bold">Copiar</span>
                   </Button>
                 </div>
-                <pre className="p-4 rounded-2xl bg-background/60 border border-border/40 text-meta font-mono text-muted-foreground max-h-64 overflow-auto">
+                <pre className="p-4 rounded-xl bg-background/60 border border-border/40 text-meta font-mono text-muted-foreground max-h-64 overflow-auto">
                   {JSON.stringify(selected.raw_payload, null, 2)}
                 </pre>
               </div>
@@ -402,7 +399,7 @@ export function WhatsAppInboxPanel() {
 function Field({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   return (
     <div className="p-3 rounded-xl bg-secondary/30 border border-border/30">
-      <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground mb-1">
+      <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground mb-1">
         {label}
       </p>
       <p className={cn('text-body-sm text-foreground break-all', mono && 'font-mono text-meta')}>

@@ -125,8 +125,11 @@ export function LightAreaChart({
 
   return (
     <div ref={ref} className="relative w-full" style={{ height }}>
-      <svg width={width || '100%'} height={inner.height + m.top + m.bottom || height}
-        className="block w-full overflow-visible">
+      <svg
+        width={width || '100%'}
+        height={inner.height + m.top + m.bottom || height}
+        className="block w-full overflow-visible"
+      >
         <defs>
           {series.map((s, i) => (
             <linearGradient key={i} id={`grad-${uid}-${i}`} x1="0" y1="0" x2="0" y2="1">
@@ -155,7 +158,7 @@ export function LightAreaChart({
                   textAnchor="end"
                   dominantBaseline="middle"
                   className="fill-muted-foreground"
-                  style={{ fontSize: 10 }}
+                  style={{ fontSize: 12 }}
                 >
                   {yFormatter(t)}
                 </text>
@@ -205,7 +208,7 @@ export function LightAreaChart({
                 y={inner.height + 14}
                 textAnchor="middle"
                 className="fill-muted-foreground"
-                style={{ fontSize: 10 }}
+                style={{ fontSize: 12 }}
               >
                 {d[xKey]}
               </text>

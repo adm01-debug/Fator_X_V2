@@ -45,7 +45,7 @@ export function ResearchProgress({ depth, maxIterations, startedAt }: ResearchPr
   const StageIcon = STAGE_LABELS[stageIdx].icon;
 
   return (
-    <Card className="p-6 bg-card border border-border/60 rounded-2xl shadow-nexus-sm animate-in fade-in slide-in-from-top-2">
+    <Card className="p-6 bg-card border border-border/60 rounded-xl shadow-nexus-sm animate-in fade-in slide-in-from-top-2">
       <div className="flex flex-col gap-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -63,7 +63,7 @@ export function ResearchProgress({ depth, maxIterations, startedAt }: ResearchPr
         {/* Barra global */}
         <div className="relative h-1.5 w-full bg-secondary/60 rounded-full overflow-hidden">
           <div
-            className="absolute inset-y-0 left-0 nexus-gradient-bg transition-all duration-500"
+            className="absolute inset-y-0 left-0 nexus-gradient-bg transition-all duration-200"
             style={{ width: `${totalProgress}%` }}
           />
         </div>
@@ -76,7 +76,7 @@ export function ResearchProgress({ depth, maxIterations, startedAt }: ResearchPr
             return (
               <div key={i} className="flex items-center gap-2 flex-1">
                 <div
-                  className={`h-8 w-8 rounded-lg flex items-center justify-center text-meta font-bold shrink-0 transition-all duration-500 ${
+                  className={`h-8 w-8 rounded-lg flex items-center justify-center text-meta font-bold shrink-0 transition-all duration-200 ${
                     isCompleted
                       ? 'bg-nexus-emerald/10 text-nexus-emerald border border-nexus-emerald/20'
                       : isCurrent
@@ -89,7 +89,7 @@ export function ResearchProgress({ depth, maxIterations, startedAt }: ResearchPr
                 {i < maxIterations - 1 && (
                   <div className="flex-1 h-0.5 bg-secondary/50 rounded-full overflow-hidden">
                     <div
-                      className={`h-full bg-primary transition-all duration-1000 ${
+                      className={`h-full bg-primary transition-all duration-200 ${
                         isCompleted ? 'w-full' : isCurrent ? 'w-1/2 animate-pulse' : 'w-0'
                       }`}
                     />

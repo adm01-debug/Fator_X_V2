@@ -2,15 +2,16 @@ import { useAgentBuilderStore } from '@/stores/agentBuilderStore';
 import { SectionTitle, NexusBadge, ToggleField, SliderField, SelectField } from '../ui';
 import { CollapsibleCard } from '../ui/CollapsibleCard';
 import { Button } from '@/components/ui/button';
-import { Plus, Trash2, Wrench } from 'lucide-react';
+import { Globe, Plug, Plus, Trash2, Wrench } from 'lucide-react';
 import type { AgentTool, MCPServer, CustomAPI } from '@/types/agentTypes';
+import { Input } from '@/components/ui/input';
 import { ToolSuggestions } from './ToolSuggestions';
 
 const TOOL_CATEGORIES = [
-  { id: 'data', label: '📊 Dados', description: 'Consultas, leitura de bancos e APIs de dados.' },
-  { id: 'action', label: '⚡ Ações', description: 'Enviar email, criar ticket, postar mensagem.' },
-  { id: 'compute', label: '🖥️ Compute', description: 'Executar código, cálculos, transformações.' },
-  { id: 'integration', label: '🔌 Integrações', description: 'Conectores com serviços externos.' },
+  { id: 'data', label: 'Dados', description: 'Consultas, leitura de bancos e APIs de dados.' },
+  { id: 'action', label: 'Ações', description: 'Enviar email, criar ticket, postar mensagem.' },
+  { id: 'compute', label: 'Compute', description: 'Executar código, cálculos, transformações.' },
+  { id: 'integration', label: 'Integrações', description: 'Conectores com serviços externos.' },
 ];
 
 const DEFAULT_TOOL: Omit<AgentTool, 'id'> = {
@@ -97,7 +98,7 @@ export function ToolsModule() {
       <section>
         <div className="flex items-center justify-between mb-2">
           <SectionTitle
-            icon="🔧"
+            icon={Wrench}
             title="Ferramentas"
             subtitle="Capacidades que o agente pode usar durante a execução."
             badge={<NexusBadge color="blue">{enabledTools} ativas</NexusBadge>}
@@ -116,7 +117,7 @@ export function ToolsModule() {
           {toolsByCategory.map((cat) => (
             <CollapsibleCard
               key={cat.id}
-              icon={cat.label.slice(0, 2)}
+              icon={Wrench}
               title={cat.label.slice(2).trim()}
               subtitle={cat.description}
               badge={<NexusBadge color="muted">{cat.tools.length}</NexusBadge>}
@@ -134,8 +135,8 @@ export function ToolsModule() {
                           checked={tool.enabled}
                           onCheckedChange={(v) => updateTool(tool.id, { enabled: v })}
                         />
-                        <input
-                          className="flex-1 bg-transparent border-none text-body-sm font-medium text-foreground outline-none placeholder:text-muted-foreground"
+                        <Input
+                          className="flex-1 bg-transparent border-none font-medium text-foreground outline-none placeholder:text-muted-foreground"
                           value={tool.name}
                           onChange={(e) => updateTool(tool.id, { name: e.target.value })}
                           placeholder="Nome da ferramenta"
@@ -152,8 +153,8 @@ export function ToolsModule() {
                     </div>
                     {tool.enabled && (
                       <div className="space-y-3 pt-2 border-t border-border">
-                        <input
-                          className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-meta text-foreground placeholder:text-muted-foreground"
+                        <Input
+                          className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-foreground placeholder:text-muted-foreground"
                           value={tool.description}
                           onChange={(e) => updateTool(tool.id, { description: e.target.value })}
                           placeholder="Descrição da ferramenta"
@@ -251,7 +252,7 @@ export function ToolsModule() {
       {/* Seção B — MCP Servers */}
       <section>
         <SectionTitle
-          icon="🔌"
+          icon={Plug}
           title="MCP Servers"
           subtitle="Conecte servidores MCP para estender as capacidades do agente."
           badge={<NexusBadge color="purple">{agent.mcp_servers.length} servidores</NexusBadge>}
@@ -282,9 +283,9 @@ export function ToolsModule() {
                   >
                     Nome
                   </label>
-                  <input
+                  <Input
                     id={`mcp-name-${server.id}`}
-                    className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-body-sm text-foreground"
+                    className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-foreground"
                     value={server.name}
                     onChange={(e) => updateMCP(server.id, { name: e.target.value })}
                     placeholder="Ex: Notion MCP"
@@ -297,9 +298,9 @@ export function ToolsModule() {
                   >
                     URL
                   </label>
-                  <input
+                  <Input
                     id={`mcp-url-${server.id}`}
-                    className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-body-sm text-foreground"
+                    className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-foreground"
                     value={server.url}
                     onChange={(e) => updateMCP(server.id, { url: e.target.value })}
                     placeholder="https://mcp-server.example.com"
@@ -317,7 +318,7 @@ export function ToolsModule() {
       {/* Seção C — APIs Customizadas */}
       <section>
         <SectionTitle
-          icon="🌐"
+          icon={Globe}
           title="APIs Customizadas"
           subtitle="Endpoints REST que o agente pode chamar diretamente."
           badge={<NexusBadge color="orange">{agent.custom_apis.length} APIs</NexusBadge>}
@@ -326,7 +327,7 @@ export function ToolsModule() {
           {agent.custom_apis.map((api) => (
             <CollapsibleCard
               key={api.id}
-              icon="🌐"
+              icon={Globe}
               title={api.name || 'Nova API'}
               subtitle={`${api.method} ${api.url || '—'}`}
             >
@@ -339,9 +340,9 @@ export function ToolsModule() {
                     >
                       Nome
                     </label>
-                    <input
+                    <Input
                       id={`api-name-${api.id}`}
-                      className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-body-sm text-foreground"
+                      className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-foreground"
                       value={api.name}
                       onChange={(e) => updateAPI(api.id, { name: e.target.value })}
                       placeholder="Nome da API"
@@ -366,9 +367,9 @@ export function ToolsModule() {
                   >
                     URL
                   </label>
-                  <input
+                  <Input
                     id={`api-url-${api.id}`}
-                    className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-body-sm text-foreground"
+                    className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-foreground"
                     value={api.url}
                     onChange={(e) => updateAPI(api.id, { url: e.target.value })}
                     placeholder="https://api.example.com/endpoint"
@@ -394,9 +395,9 @@ export function ToolsModule() {
                     >
                       Descrição
                     </label>
-                    <input
+                    <Input
                       id={`api-desc-${api.id}`}
-                      className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-body-sm text-foreground"
+                      className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-foreground"
                       value={api.description}
                       onChange={(e) => updateAPI(api.id, { description: e.target.value })}
                       placeholder="O que este endpoint faz"

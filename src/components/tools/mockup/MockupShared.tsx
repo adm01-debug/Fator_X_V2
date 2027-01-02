@@ -2,6 +2,7 @@ import { Upload, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { isSafePreviewUrl } from "./safePreview";
+import { Input } from '@/components/ui/input';
 
 export function FilePicker({
   id,
@@ -18,7 +19,7 @@ export function FilePicker({
     <div className="space-y-2">
       <Label htmlFor={id}>{label}</Label>
       <div className="flex items-center gap-2">
-        <input
+        <Input
           id={id}
           type="file"
           accept="image/*"

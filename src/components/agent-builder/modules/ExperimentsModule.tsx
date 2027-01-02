@@ -8,7 +8,13 @@ import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
 import {
   Select,
   SelectContent,
@@ -16,7 +22,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Loader2, Plus, Play, Pause, CheckCircle, Trash2, Trophy, FlaskConical, Activity, DollarSign, Clock, Star } from 'lucide-react';
+import {
+  Activity,
+  BarChart3,
+  CheckCircle,
+  Clock,
+  DollarSign,
+  FlaskConical,
+  Loader2,
+  Pause,
+  Play,
+  Plus,
+  Star,
+  Trash2,
+  Trophy,
+} from 'lucide-react';
 import {
   useExperiments,
   useExperimentRuns,
@@ -29,11 +49,19 @@ import {
   type ExperimentVariant,
 } from '@/hooks/useAgentExperiments';
 import { toast } from 'sonner';
+import { MetricCard } from '@/components/shared/MetricCard';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 const STATUS_STYLES: Record<string, { label: string; className: string }> = {
   draft: { label: 'Rascunho', className: 'bg-muted text-muted-foreground' },
-  running: { label: 'Executando', className: 'bg-nexus-emerald/10 text-nexus-emerald border-nexus-emerald/30' },
-  paused: { label: 'Pausado', className: 'bg-nexus-amber/10 text-nexus-amber border-nexus-amber/30' },
+  running: {
+    label: 'Executando',
+    className: 'bg-nexus-emerald/10 text-nexus-emerald border-nexus-emerald/30',
+  },
+  paused: {
+    label: 'Pausado',
+    className: 'bg-nexus-amber/10 text-nexus-amber border-nexus-amber/30',
+  },
   completed: { label: 'Concluído', className: 'bg-primary/10 text-primary border-primary/30' },
 };
 
@@ -59,9 +87,8 @@ export function ExperimentsModule() {
   if (!agentId) {
     return (
       <div className="space-y-6">
-        <SectionTitle icon="🧪" title="Experimentos A/B" subtitle="Compare duas variantes do agente." />
+        <SectionTitle title="Experimentos A/B" subtitle="Compare duas variantes do agente." />
         <EmptyState
-          icon="🧪"
           title="Salve o agente primeiro"
           description="Você precisa salvar o agente antes de criar experimentos."
         />
@@ -74,7 +101,6 @@ export function ExperimentsModule() {
       <section>
         <div className="flex items-start justify-between gap-4 mb-4">
           <SectionTitle
-            icon="🧪"
             title="Experimentos A/B"
             subtitle="Compare duas variantes do agente com split de tráfego e métricas."
             badge={<NexusBadge color="blue">{experiments.length} experimentos</NexusBadge>}
@@ -90,7 +116,6 @@ export function ExperimentsModule() {
           </div>
         ) : experiments.length === 0 ? (
           <EmptyState
-            icon="⚗️"
             title="Nenhum experimento ainda"
             description="Crie seu primeiro teste A/B para comparar variantes do agente."
             actionLabel="Criar experimento"
@@ -103,16 +128,21 @@ export function ExperimentsModule() {
               const isActive = selected?.id === exp.id;
               return (
                 <button
+                  type="button"
                   key={exp.id}
                   onClick={() => setSelectedId(exp.id)}
                   className={`w-full text-left rounded-lg border px-4 py-3 transition-all ${
-                    isActive ? 'border-primary bg-primary/5' : 'border-border bg-card hover:border-primary/30'
+                    isActive
+                      ? 'border-primary bg-primary/5'
+                      : 'border-border bg-card hover:border-primary/30'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <p className="text-body-sm font-medium text-foreground truncate">{exp.name}</p>
+                        <p className="text-body-sm font-medium text-foreground truncate">
+                          {exp.name}
+                        </p>
                         <Badge variant="outline" className={`text-meta ${st.className}`}>
                           {st.label}
                         </Badge>
@@ -123,7 +153,9 @@ export function ExperimentsModule() {
                         )}
                       </div>
                       {exp.description && (
-                        <p className="text-meta text-muted-foreground truncate mt-0.5">{exp.description}</p>
+                        <p className="text-meta text-muted-foreground truncate mt-0.5">
+                          {exp.description}
+                        </p>
                       )}
                     </div>
                     <span className="text-meta text-muted-foreground shrink-0">
@@ -137,9 +169,7 @@ export function ExperimentsModule() {
         )}
       </section>
 
-      {selected && (
-        <ExperimentDetail experiment={selected} onApplyWinner={handleApplyWinner} />
-      )}
+      {selected && <ExperimentDetail experiment={selected} onApplyWinner={handleApplyWinner} />}
 
       <CreateExperimentDialog
         open={createOpen}
@@ -176,14 +206,20 @@ function ExperimentDetail({
   return (
     <section className="space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <SectionTitle icon="📊" title="Detalhes do Experimento" subtitle={experiment.name} />
+        <SectionTitle icon={BarChart3} title="Detalhes do Experimento" subtitle={experiment.name} />
         <div className="flex items-center gap-2">
           {canRun && (
             <Button
               size="sm"
               variant="outline"
               className="gap-1.5"
-              onClick={() => updateStatus.mutate({ id: experiment.id, status: 'running', agent_id: experiment.agent_id })}
+              onClick={() =>
+                updateStatus.mutate({
+                  id: experiment.id,
+                  status: 'running',
+                  agent_id: experiment.agent_id,
+                })
+              }
             >
               <Play className="h-3.5 w-3.5" /> Iniciar
             </Button>
@@ -193,7 +229,13 @@ function ExperimentDetail({
               size="sm"
               variant="outline"
               className="gap-1.5"
-              onClick={() => updateStatus.mutate({ id: experiment.id, status: 'paused', agent_id: experiment.agent_id })}
+              onClick={() =>
+                updateStatus.mutate({
+                  id: experiment.id,
+                  status: 'paused',
+                  agent_id: experiment.agent_id,
+                })
+              }
             >
               <Pause className="h-3.5 w-3.5" /> Pausar
             </Button>
@@ -203,21 +245,34 @@ function ExperimentDetail({
               size="sm"
               variant="outline"
               className="gap-1.5"
-              onClick={() => updateStatus.mutate({ id: experiment.id, status: 'completed', agent_id: experiment.agent_id })}
+              onClick={() =>
+                updateStatus.mutate({
+                  id: experiment.id,
+                  status: 'completed',
+                  agent_id: experiment.agent_id,
+                })
+              }
             >
               <CheckCircle className="h-3.5 w-3.5" /> Concluir
             </Button>
           )}
-          <Button
-            size="sm"
-            variant="ghost"
-            className="text-destructive hover:text-destructive"
-            onClick={() => {
-              if (confirm('Remover este experimento?')) del.mutate({ id: experiment.id, agent_id: experiment.agent_id });
-            }}
-          >
-            <Trash2 className="h-3.5 w-3.5" />
-          </Button>
+          <ConfirmDialog
+            trigger={
+              <Button
+                size="sm"
+                variant="ghost"
+                className="text-destructive hover:text-destructive"
+                aria-label={`Remover o experimento ${experiment.name ?? experiment.id}`}
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </Button>
+            }
+            title={`Remover o experimento “${experiment.name ?? experiment.id}”?`}
+            description="O teste A/B para de dividir o tráfego e o histórico de execuções das duas variantes some do painel."
+            confirmLabel="Remover"
+            variant="destructive"
+            onConfirm={() => del.mutate({ id: experiment.id, agent_id: experiment.agent_id })}
+          />
         </div>
       </div>
 
@@ -247,7 +302,9 @@ function ExperimentDetail({
           totalRuns={totalRuns}
           isWinner={experiment.winner === 'a'}
           experiment={experiment}
-          onDeclare={() => declareWinner.mutate({ id: experiment.id, winner: 'a', agent_id: experiment.agent_id })}
+          onDeclare={() =>
+            declareWinner.mutate({ id: experiment.id, winner: 'a', agent_id: experiment.agent_id })
+          }
           onApply={() => onApplyWinner(experiment)}
         />
         <VariantPanel
@@ -258,7 +315,9 @@ function ExperimentDetail({
           totalRuns={totalRuns}
           isWinner={experiment.winner === 'b'}
           experiment={experiment}
-          onDeclare={() => declareWinner.mutate({ id: experiment.id, winner: 'b', agent_id: experiment.agent_id })}
+          onDeclare={() =>
+            declareWinner.mutate({ id: experiment.id, winner: 'b', agent_id: experiment.agent_id })
+          }
           onApply={() => onApplyWinner(experiment)}
         />
       </div>
@@ -293,7 +352,9 @@ function VariantPanel({
   onDeclare: () => void;
   onApply: () => void;
 }) {
-  const config = (variant === 'a' ? experiment.variant_a_config : experiment.variant_b_config) as Record<string, unknown>;
+  const config = (
+    variant === 'a' ? experiment.variant_a_config : experiment.variant_b_config
+  ) as Record<string, unknown>;
   const sharePct = totalRuns > 0 ? (stats.runs / totalRuns) * 100 : 0;
 
   return (
@@ -316,11 +377,31 @@ function VariantPanel({
 
       <Progress value={sharePct} className="h-1.5" />
 
-      <div className="grid grid-cols-2 gap-2">
-        <Metric icon={<Activity className="h-3.5 w-3.5" />} label="Runs" value={String(stats.runs)} />
-        <Metric icon={<Clock className="h-3.5 w-3.5" />} label="Latência" value={`${stats.avgLatency}ms`} />
-        <Metric icon={<DollarSign className="h-3.5 w-3.5" />} label="Custo méd." value={`$${stats.avgCost.toFixed(4)}`} />
-        <Metric icon={<Star className="h-3.5 w-3.5" />} label="Score méd." value={stats.avgScore ? stats.avgScore.toFixed(2) : '—'} />
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <MetricCard
+          compact
+          iconNode={<Activity className="h-3.5 w-3.5" />}
+          title="Runs"
+          value={String(stats.runs)}
+        />
+        <MetricCard
+          compact
+          iconNode={<Clock className="h-3.5 w-3.5" />}
+          title="Latência"
+          value={`${stats.avgLatency}ms`}
+        />
+        <MetricCard
+          compact
+          iconNode={<DollarSign className="h-3.5 w-3.5" />}
+          title="Custo méd."
+          value={`$${stats.avgCost.toFixed(4)}`}
+        />
+        <MetricCard
+          compact
+          iconNode={<Star className="h-3.5 w-3.5" />}
+          title="Score méd."
+          value={stats.avgScore ? stats.avgScore.toFixed(2) : '—'}
+        />
       </div>
 
       {/* Config preview */}
@@ -337,7 +418,12 @@ function VariantPanel({
 
       <div className="flex gap-2 pt-1">
         {!experiment.winner && experiment.status !== 'draft' && stats.runs > 0 && (
-          <Button size="sm" variant="outline" className="flex-1 text-meta gap-1" onClick={onDeclare}>
+          <Button
+            size="sm"
+            variant="outline"
+            className="flex-1 text-meta gap-1"
+            onClick={onDeclare}
+          >
             <Trophy className="h-3 w-3" /> Declarar vencedor
           </Button>
         )}
@@ -347,17 +433,6 @@ function VariantPanel({
           </Button>
         )}
       </div>
-    </div>
-  );
-}
-
-function Metric({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
-  return (
-    <div className="rounded-lg bg-muted/30 p-2">
-      <div className="flex items-center gap-1 text-muted-foreground text-meta mb-0.5">
-        {icon} {label}
-      </div>
-      <p className="text-body-sm font-semibold text-foreground">{value}</p>
     </div>
   );
 }
@@ -379,7 +454,9 @@ function CreateExperimentDialog({
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [split, setSplit] = useState(50);
-  const [variantField, setVariantField] = useState<'model' | 'system_prompt' | 'temperature'>('model');
+  const [variantField, setVariantField] = useState<'model' | 'system_prompt' | 'temperature'>(
+    'model',
+  );
   const [valueA, setValueA] = useState('');
   const [valueB, setValueB] = useState('');
 
@@ -399,8 +476,7 @@ function CreateExperimentDialog({
       return;
     }
 
-    const parseValue = (v: string) =>
-      variantField === 'temperature' ? Number(v) : v;
+    const parseValue = (v: string) => (variantField === 'temperature' ? Number(v) : v);
 
     await create.mutateAsync({
       agent_id: agentId,
@@ -430,8 +506,9 @@ function CreateExperimentDialog({
 
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <Label className="text-meta">Nome</Label>
+            <Label htmlFor="experimentsmodule-nome">Nome</Label>
             <Input
+              id="experimentsmodule-nome"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Ex: Modelo flash vs pro"
@@ -440,8 +517,9 @@ function CreateExperimentDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-meta">Descrição (opcional)</Label>
+            <Label htmlFor="experimentsmodule-descricao-opcional">Descrição (opcional)</Label>
             <Textarea
+              id="experimentsmodule-descricao-opcional"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Hipótese a ser testada..."
@@ -451,8 +529,11 @@ function CreateExperimentDialog({
 
           <div className="space-y-1.5">
             <Label className="text-meta">Campo a comparar</Label>
-            <Select value={variantField} onValueChange={(v) => setVariantField(v as typeof variantField)}>
-              <SelectTrigger className="text-body-sm">
+            <Select
+              value={variantField}
+              onValueChange={(v) => setVariantField(v as typeof variantField)}
+            >
+              <SelectTrigger className="text-body-sm" aria-label="Campo a comparar">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -463,11 +544,12 @@ function CreateExperimentDialog({
             </Select>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label className="text-meta text-primary">Variante A (controle)</Label>
+              <Label htmlFor="experimentsmodule-variante-a-controle">Variante A (controle)</Label>
               {variantField === 'system_prompt' ? (
                 <Textarea
+                  id="experimentsmodule-variante-a-controle"
                   value={valueA}
                   onChange={(e) => setValueA(e.target.value)}
                   placeholder={String(currentConfig[variantField] ?? '(atual)')}
@@ -483,9 +565,10 @@ function CreateExperimentDialog({
               )}
             </div>
             <div className="space-y-1.5">
-              <Label className="text-meta text-nexus-orange">Variante B (teste)</Label>
+              <Label htmlFor="experimentsmodule-variante-b-teste">Variante B (teste)</Label>
               {variantField === 'system_prompt' ? (
                 <Textarea
+                  id="experimentsmodule-variante-b-teste"
                   value={valueB}
                   onChange={(e) => setValueB(e.target.value)}
                   placeholder="Novo valor..."
@@ -509,7 +592,14 @@ function CreateExperimentDialog({
                 A {100 - split}% / B {split}%
               </span>
             </div>
-            <Slider value={[split]} onValueChange={(v) => setSplit(v[0])} min={10} max={90} step={5} />
+            <Slider
+              aria-label="Split de tráfego"
+              value={[split]}
+              onValueChange={(v) => setSplit(v[0])}
+              min={10}
+              max={90}
+              step={5}
+            />
           </div>
         </div>
 
@@ -518,7 +608,11 @@ function CreateExperimentDialog({
             Cancelar
           </Button>
           <Button onClick={handleCreate} disabled={create.isPending} className="gap-1.5">
-            {create.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
+            {create.isPending ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Plus className="h-3.5 w-3.5" />
+            )}
             Criar experimento
           </Button>
         </DialogFooter>

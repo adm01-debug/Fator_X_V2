@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Bell, Plus, Sparkles, TriangleAlert } from 'lucide-react';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -40,7 +41,12 @@ export default function AgentAlertsPage() {
     enabled: !!agentId,
   });
 
-  const { data: traceData = { traces: [], total: 0 } } = useQuery({
+  const {
+    data: traceData = { traces: [], total: 0 },
+    isError: tracesError,
+    error: tracesErrorObj,
+    refetch: refetchTraces,
+  } = useQuery({
     queryKey: ['agent-traces-for-alerts', agentId],
     queryFn: () => listAgentTraces({ agentId, sinceHours: 24, limit: 500 }),
     staleTime: 30_000,
@@ -67,11 +73,16 @@ export default function AgentAlertsPage() {
     setRules(alertRulesService.peek(workspaceId, agentId));
     alertRulesService
       .list(workspaceId, agentId)
-      .then((rows) => { if (!cancelled) setRules(rows); })
+      .then((rows) => {
+        if (!cancelled) setRules(rows);
+      })
       .catch((err: unknown) => {
-        if (!cancelled) toast.error('Não foi possível carregar as regras', { description: String(err) });
+        if (!cancelled)
+          toast.error('Não foi possível carregar as regras', { description: String(err) });
       });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [agentId, workspaceId]);
 
   // Pick a default selection when rules change
@@ -198,6 +209,14 @@ export default function AgentAlertsPage() {
         }
       />
 
+      {tracesError && (
+        <QueryErrorState
+          error={tracesErrorObj}
+          onRetry={() => refetchTraces()}
+          title="Não foi possível carregar as execuções do agente"
+        />
+      )}
+
       {/* Summary */}
       <Card>
         <CardContent className="p-4 flex items-center gap-4 flex-wrap">
@@ -209,17 +228,18 @@ export default function AgentAlertsPage() {
           <div className="ml-auto flex items-center gap-2">
             <span className="text-meta text-muted-foreground">Disparariam agora:</span>
             <Badge className="bg-nexus-amber/15 text-nexus-amber border-nexus-amber/30 border">
-              ⚠ {summary.warnings} warning
+              {summary.warnings} warning
             </Badge>
             <Badge className="bg-destructive/15 text-destructive border-destructive/30 border">
-              ✗ {summary.criticals} critical
+              {summary.criticals} critical
             </Badge>
           </div>
         </CardContent>
         {tracesTruncated && (
           <CardContent className="pt-0 pb-4 flex items-center gap-2 text-meta text-nexus-amber">
             <TriangleAlert className="h-3.5 w-3.5 shrink-0" aria-hidden />
-            Avaliando apenas os {traces.length} eventos mais recentes de {tracesTotal} nas últimas 24h — regras podem não disparar para eventos fora dessa janela.
+            Avaliando apenas os {traces.length} eventos mais recentes de {tracesTotal} nas últimas
+            24h — regras podem não disparar para eventos fora dessa janela.
           </CardContent>
         )}
       </Card>

@@ -44,7 +44,7 @@ function PasswordStrength({ password }: { password: string }) {
           />
         ))}
       </div>
-      <div className="grid grid-cols-2 gap-1">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
         {checks.map((c) => (
           <span
             key={c.label}
@@ -133,10 +133,12 @@ export default function ResetPasswordPage() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <div className="w-full max-w-md space-y-8 text-center">
-          <div className="h-14 w-14 rounded-2xl bg-nexus-emerald/15 flex items-center justify-center mx-auto">
+          <div className="h-14 w-14 rounded-xl bg-nexus-emerald/15 flex items-center justify-center mx-auto">
             <ShieldCheck className="h-7 w-7 text-nexus-emerald" />
           </div>
-          <h1 className="text-2xl font-heading font-bold text-foreground">Senha redefinida!</h1>
+          <h1 className="text-title-lg font-heading font-bold text-foreground">
+            Senha redefinida!
+          </h1>
           <p className="text-body-sm text-muted-foreground">Redirecionando para o painel...</p>
         </div>
       </div>
@@ -147,10 +149,10 @@ export default function ResetPasswordPage() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <div className="w-full max-w-md space-y-8 text-center">
-          <div className="h-14 w-14 rounded-2xl bg-primary/15 flex items-center justify-center mx-auto">
+          <div className="h-14 w-14 rounded-xl bg-primary/15 flex items-center justify-center mx-auto">
             <Bot className="h-7 w-7 text-primary" />
           </div>
-          <h1 className="text-2xl font-heading font-bold text-foreground">Link inválido</h1>
+          <h1 className="text-title-lg font-heading font-bold text-foreground">Link inválido</h1>
           <p className="text-body-sm text-muted-foreground">
             Este link de recuperação é inválido ou expirou.
           </p>
@@ -167,18 +169,18 @@ export default function ResetPasswordPage() {
       <div className="w-full max-w-md space-y-8">
         <div className="text-center space-y-2">
           <div
-            className="h-14 w-14 rounded-2xl bg-primary/15 flex items-center justify-center mx-auto"
+            className="h-14 w-14 rounded-xl bg-primary/15 flex items-center justify-center mx-auto"
             aria-hidden="true"
           >
             <Bot className="h-7 w-7 text-primary" />
           </div>
-          <h1 className="text-2xl font-heading font-bold text-foreground">Redefinir senha</h1>
+          <h1 className="text-title-lg font-heading font-bold text-foreground">Redefinir senha</h1>
           <p className="text-body-sm text-muted-foreground">
             Escolha uma nova senha para sua conta
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="nexus-card space-y-5" noValidate>
+        <form onSubmit={handleSubmit} className="space-y-5" noValidate>
           <div className="space-y-4">
             <div>
               <Label htmlFor="new-password" className="text-body-sm">
@@ -259,7 +261,7 @@ export default function ResetPasswordPage() {
           <Button
             type="submit"
             disabled={loading}
-            className="w-full gap-2 nexus-gradient-bg text-primary-foreground hover:opacity-90 min-h-[44px]"
+            className="w-full gap-2 text-primary-foreground hover:opacity-90 min-h-[44px]"
           >
             {loading ? 'Aguarde...' : 'Redefinir senha'}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />

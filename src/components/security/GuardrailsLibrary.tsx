@@ -17,6 +17,7 @@ import {
 import { listGuardrailPolicies, installGuardrailPreset } from '@/services/securityService';
 import { getWorkspaceId } from '@/lib/agentService';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { toastError } from '@/lib/feedback';
 
 export function GuardrailsLibrary() {
   const qc = useQueryClient();
@@ -67,7 +68,7 @@ export function GuardrailsLibrary() {
       toast.success(`"${preset.name}" instalado no workspace`);
       qc.invalidateQueries({ queryKey: ['guardrail_policies'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao instalar');
+      toastError('instalar', e);
     } finally {
       setInstalling(null);
     }
@@ -87,14 +88,14 @@ export function GuardrailsLibrary() {
       toast.success(`${presets.length} guardrails instalados`);
       qc.invalidateQueries({ queryKey: ['guardrail_policies'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao instalar pacote');
+      toastError('instalar pacote', e);
     }
   };
 
   const totalInstalled = installedPresetIds.size;
 
   return (
-    <div className="nexus-card p-6 space-y-5">
+    <div className="p-6 space-y-5">
       {erroConsulta && <QueryErrorState error={erroConsulta} onRetry={recarregar} />}
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
@@ -156,7 +157,7 @@ export function GuardrailsLibrary() {
               <Button
                 size="sm"
                 variant="outline"
-                className="text-meta h-7"
+                className="text-meta h-8"
                 onClick={() => handleInstallCategory(activeCat as GuardrailPresetCategory)}
               >
                 <Plus className="h-3 w-3 mr-1" /> Instalar pacote
@@ -189,7 +190,7 @@ export function GuardrailsLibrary() {
                             {Array.from({ length: 5 }).map((_, i) => (
                               <Star
                                 key={i}
-                                className={`h-2.5 w-2.5 ${i < preset.popularity ? 'fill-nexus-amber text-nexus-amber' : 'text-muted-foreground/30'}`}
+                                className={`h-2.5 w-2.5 ${i < preset.popularity ? 'fill-nexus-amber text-nexus-amber' : 'text-muted-foreground'}`}
                               />
                             ))}
                           </div>
@@ -197,7 +198,7 @@ export function GuardrailsLibrary() {
                       </div>
                       <Badge
                         variant="outline"
-                        className={`text-[9px] uppercase tracking-wide shrink-0 ${
+                        className={`text-meta uppercase tracking-wide shrink-0 ${
                           preset.severity === 'block'
                             ? 'border-destructive/40 text-destructive'
                             : preset.severity === 'warn'
@@ -215,8 +216,8 @@ export function GuardrailsLibrary() {
 
                     <Tooltip>
                       <TooltipTrigger asChild>
-                        <p className="text-meta text-muted-foreground/70 italic line-clamp-1 mb-3 cursor-help">
-                          💡 {preset.rationale}
+                        <p className="text-meta text-muted-foreground/80 italic line-clamp-1 mb-3 cursor-help">
+                          {preset.rationale}
                         </p>
                       </TooltipTrigger>
                       <TooltipContent className="max-w-xs text-meta">
@@ -229,13 +230,13 @@ export function GuardrailsLibrary() {
                         <Badge
                           key={fw}
                           variant="outline"
-                          className="text-[9px] py-0 h-4 border-primary/30 text-primary"
+                          className="text-meta py-0 h-4 border-primary/30 text-primary"
                         >
                           {fw}
                         </Badge>
                       ))}
                       {preset.tags.slice(0, 2).map((tag) => (
-                        <Badge key={tag} variant="secondary" className="text-[9px] py-0 h-4">
+                        <Badge key={tag} variant="secondary" className="text-meta py-0 h-4">
                           {tag}
                         </Badge>
                       ))}
@@ -244,7 +245,7 @@ export function GuardrailsLibrary() {
                     <Button
                       size="sm"
                       variant={isInstalled ? 'outline' : 'default'}
-                      className={`w-full text-meta h-7 ${isInstalled ? '' : 'nexus-gradient-bg text-primary-foreground'}`}
+                      className="w-full text-meta h-8"
                       disabled={isInstalled || installing === preset.id}
                       onClick={() => handleInstall(preset)}
                     >

@@ -4,22 +4,40 @@ import { SectionTitle, NexusBadge, InputField, TextAreaField } from '../ui';
 import { CollapsibleCard } from '../ui/CollapsibleCard';
 import { CodeBlock } from '../ui/CodeBlock';
 import { Button } from '@/components/ui/button';
+import type { LucideIcon } from 'lucide-react';
 import {
+  ArrowLeftRight,
+  Braces,
+  Check,
+  ClipboardList,
+  Copy,
+  FileEdit,
+  FileText,
+  FlaskConical,
+  GitBranch,
+  MessageSquare,
+  PenLine,
+  Play,
   Plus,
   Trash2,
-  Copy,
-  GitBranch,
-  Check,
-  ArrowLeftRight,
-  Play,
-  Wand2,
   Undo2,
+  Upload,
+  Wand2,
+  Wrench,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { PromptTechnique, FewShotExample, OutputFormat } from '@/types/agentTypes';
 import { PromptDiff } from '@/components/prompts/PromptDiff';
 import { PromptABTestDialog } from './PromptABTestDialog';
 import { handleKeyboardClick } from '@/lib/a11y';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 const PROMPT_TECHNIQUES: {
   id: string;
@@ -78,33 +96,37 @@ const IMPACT_COLORS: Record<string, 'blue' | 'green' | 'red'> = {
   Crítico: 'red',
 };
 
-const OUTPUT_FORMATS: { value: OutputFormat; label: string; description: string; icon: string }[] =
-  [
-    {
-      value: 'text',
-      label: 'Texto Livre',
-      description: 'Resposta em linguagem natural.',
-      icon: '📝',
-    },
-    {
-      value: 'json',
-      label: 'JSON Estruturado',
-      description: 'Saída estruturada em JSON.',
-      icon: '{ }',
-    },
-    {
-      value: 'markdown',
-      label: 'Markdown Formatado',
-      description: 'Formatação rica com headers e listas.',
-      icon: '📄',
-    },
-    {
-      value: 'structured',
-      label: 'Hybrid',
-      description: 'Schema definido pelo usuário.',
-      icon: '🔧',
-    },
-  ];
+const OUTPUT_FORMATS: {
+  value: OutputFormat;
+  label: string;
+  description: string;
+  icon: LucideIcon;
+}[] = [
+  {
+    value: 'text',
+    label: 'Texto Livre',
+    description: 'Resposta em linguagem natural.',
+    icon: FileEdit,
+  },
+  {
+    value: 'json',
+    label: 'JSON Estruturado',
+    description: 'Saída estruturada em JSON.',
+    icon: Braces,
+  },
+  {
+    value: 'markdown',
+    label: 'Markdown Formatado',
+    description: 'Formatação rica com headers e listas.',
+    icon: FileText,
+  },
+  {
+    value: 'structured',
+    label: 'Hybrid',
+    description: 'Schema definido pelo usuário.',
+    icon: Wrench,
+  },
+];
 
 export function PromptModule() {
   const {
@@ -207,7 +229,7 @@ export function PromptModule() {
       {/* System Prompt Editor */}
       <section>
         <SectionTitle
-          icon="✍️"
+          icon={PenLine}
           title="System Prompt"
           subtitle="O prompt principal que define o comportamento do agente."
           badge={<NexusBadge color="blue">v{agent.system_prompt_version}</NexusBadge>}
@@ -241,7 +263,7 @@ export function PromptModule() {
       {/* Prompt Versioning */}
       <section>
         <SectionTitle
-          icon="📋"
+          icon={ClipboardList}
           title="Versionamento de Prompt"
           subtitle="Salve, compare e ative diferentes versões do prompt."
           badge={<NexusBadge color="purple">{promptVersions.length} versões</NexusBadge>}
@@ -257,10 +279,12 @@ export function PromptModule() {
                 className="pr-10"
               />
               <button
+                type="button"
                 onClick={handleAutoGenerateSummary}
                 disabled={!agent.system_prompt}
                 className="absolute right-3 top-[10px] text-primary hover:text-primary/80 disabled:opacity-50 transition-colors"
                 title="Sugerir resumo a partir do que mudou no texto do prompt"
+                aria-label="Sugerir resumo a partir do que mudou no texto do prompt"
               >
                 <Wand2 className="h-4 w-4" />
               </button>
@@ -309,26 +333,29 @@ export function PromptModule() {
                         >
                           <Check className="h-3.5 w-3.5" />
                         </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="hover:text-nexus-amber"
-                          onClick={() => {
-                            if (
-                              confirm(
-                                `Deseja criar uma nova versão v${promptVersions.length + 1} com o conteúdo da v${pv.version}?`,
-                              )
-                            ) {
-                              rollbackToVersion(pv.id);
-                              toast.success(
-                                `Rollback concluído! Criada v${promptVersions.length + 1}`,
-                              );
-                            }
+                        <ConfirmDialog
+                          trigger={
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="hover:text-nexus-amber"
+                              title={`Rollback da v${pv.version} (cria nova versão)`}
+                              aria-label={`Fazer rollback para a versão v${pv.version}`}
+                            >
+                              <Undo2 className="h-3.5 w-3.5" />
+                            </Button>
+                          }
+                          title={`Criar a v${promptVersions.length + 1} com o conteúdo da v${pv.version}?`}
+                          description="O conteúdo da versão antiga volta como uma versão nova no fim da lista. O histórico não é apagado."
+                          confirmLabel="Criar versão"
+                          variant="default"
+                          onConfirm={() => {
+                            rollbackToVersion(pv.id);
+                            toast.success(
+                              `Rollback concluído! Criada v${promptVersions.length + 1}`,
+                            );
                           }}
-                          title="Rollback (cria nova versão)"
-                        >
-                          <Undo2 className="h-3.5 w-3.5" />
-                        </Button>
+                        />
                       </>
                     )}
                   </div>
@@ -358,33 +385,43 @@ export function PromptModule() {
               </div>
               {diffMode && (
                 <div className="space-y-3">
-                  <div className="grid grid-cols-2 gap-3">
-                    <select
-                      aria-label="Selecionar versão A para comparação"
-                      className="w-full rounded-md border border-border bg-muted/30 px-3 py-2 text-body-sm"
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <Select
                       value={diffVersionA || ''}
-                      onChange={(e) => setDiffVersionA(e.target.value || null)}
+                      onValueChange={(v) => setDiffVersionA(v || null)}
                     >
-                      <option value="">Selecionar versão A</option>
-                      {promptVersions.map((v) => (
-                        <option key={v.id} value={v.id}>
-                          v{v.version}
-                        </option>
-                      ))}
-                    </select>
-                    <select
-                      aria-label="Selecionar versão B para comparação"
-                      className="w-full rounded-md border border-border bg-muted/30 px-3 py-2 text-body-sm"
+                      <SelectTrigger
+                        className="w-full border-border bg-muted/30 text-body-sm"
+                        aria-label="Selecionar versão A para comparação"
+                      >
+                        <SelectValue placeholder="Selecionar versão A" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {promptVersions.map((v) => (
+                          <SelectItem key={v.id} value={v.id}>
+                            v{v.version}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Select
                       value={diffVersionB || ''}
-                      onChange={(e) => setDiffVersionB(e.target.value || null)}
+                      onValueChange={(v) => setDiffVersionB(v || null)}
                     >
-                      <option value="">Selecionar versão B</option>
-                      {promptVersions.map((v) => (
-                        <option key={v.id} value={v.id}>
-                          v{v.version}
-                        </option>
-                      ))}
-                    </select>
+                      <SelectTrigger
+                        className="w-full border-border bg-muted/30 text-body-sm"
+                        aria-label="Selecionar versão B para comparação"
+                      >
+                        <SelectValue placeholder="Selecionar versão B" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {promptVersions.map((v) => (
+                          <SelectItem key={v.id} value={v.id}>
+                            v{v.version}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                   {versionA && versionB && (
                     <PromptDiff
@@ -404,7 +441,7 @@ export function PromptModule() {
       {/* Técnicas de Prompting */}
       <section>
         <SectionTitle
-          icon="🧪"
+          icon={FlaskConical}
           title="Técnicas de Prompt Engineering"
           subtitle="Ative técnicas que serão incorporadas ao prompt."
           badge={
@@ -423,7 +460,7 @@ export function PromptModule() {
                 onKeyDown={handleKeyboardClick}
                 key={pt.id}
                 onClick={() => updateTechnique(pt.id, { enabled: !isEnabled })}
-                className={`cursor-pointer rounded-xl border p-4 transition-all duration-300 ${
+                className={`cursor-pointer rounded-xl border p-4 transition-all duration-200 ${
                   isEnabled
                     ? 'border-primary bg-primary/5 ring-1 ring-primary/20'
                     : 'border-border bg-card hover:border-muted-foreground/30 hover:shadow-nexus-lg hover:shadow-primary/5'
@@ -444,7 +481,7 @@ export function PromptModule() {
       {/* Few-Shot Examples */}
       <section>
         <SectionTitle
-          icon="💬"
+          icon={MessageSquare}
           title="Few-Shot Examples"
           subtitle="Exemplos de entrada/saída para guiar o comportamento do agente."
           badge={<NexusBadge color="orange">{agent.few_shot_examples.length} exemplos</NexusBadge>}
@@ -453,7 +490,7 @@ export function PromptModule() {
           {agent.few_shot_examples.map((example, idx) => (
             <CollapsibleCard
               key={example.id}
-              icon="💬"
+              icon={MessageSquare}
               title={`Exemplo ${idx + 1}`}
               subtitle={example.input.slice(0, 60) || 'Sem entrada definida'}
             >
@@ -508,11 +545,11 @@ export function PromptModule() {
       {/* Formato de Saída */}
       <section>
         <SectionTitle
-          icon="📤"
+          icon={Upload}
           title="Formato de Saída"
           subtitle="Como o agente deve formatar suas respostas."
         />
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {OUTPUT_FORMATS.map((fmt) => (
             <div
               role="button"
@@ -520,13 +557,15 @@ export function PromptModule() {
               onKeyDown={handleKeyboardClick}
               key={fmt.value}
               onClick={() => updateAgent({ output_format: fmt.value })}
-              className={`cursor-pointer rounded-xl border p-4 text-center transition-all duration-300 ${
+              className={`cursor-pointer rounded-xl border p-4 text-center transition-all duration-200 ${
                 agent.output_format === fmt.value
                   ? 'border-primary bg-primary/5 ring-1 ring-primary/20 shadow-nexus-lg shadow-primary/5'
                   : 'border-border bg-card hover:border-muted-foreground/30'
               }`}
             >
-              <span className="text-2xl">{fmt.icon}</span>
+              <span className="flex justify-center">
+                <fmt.icon className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+              </span>
               <p className="text-body-sm font-semibold text-foreground mt-2">{fmt.label}</p>
               <p className="text-meta text-muted-foreground mt-1">{fmt.description}</p>
             </div>

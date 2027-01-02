@@ -37,6 +37,7 @@ import { toast } from 'sonner';
 import { restoreAgentVersion, type AgentVersion } from '@/services/agentsService';
 import { summarizeRestoreOptions } from './restoreHelpers';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { formatDateTimeLong } from '@/lib/format';
 
 /**
  * Fallback: busca uma versão específica do agente direto do servidor.
@@ -108,19 +109,7 @@ function extractRestoreMeta(v: AgentVersion): RestoreMetadata | null {
   };
 }
 
-function formatDate(iso: string): string {
-  try {
-    return new Date(iso).toLocaleString('pt-BR', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  } catch {
-    return iso;
-  }
-}
+const formatDate = (iso: string): string => formatDateTimeLong(iso);
 
 const FIELD_LABELS = {
   copyPrompt: 'Prompt + missão',
@@ -345,7 +334,7 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
   const nextVersionNumber = (currentVersion?.version ?? 0) + 1;
 
   return (
-    <div className="nexus-card mt-4">
+    <div className="mt-4 p-5">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <Undo2 className="h-3.5 w-3.5 text-nexus-amber" aria-hidden />
@@ -379,7 +368,7 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
       <ol className="space-y-2 max-h-[280px] overflow-y-auto">
         {entries.length === 0 && (
           <li className="flex flex-col items-center justify-center py-8 text-center bg-secondary/10 rounded-lg border border-dashed border-border/40">
-            <Clock className="h-6 w-6 text-muted-foreground/40 mb-2" />
+            <Clock className="h-6 w-6 text-muted-foreground mb-2" />
             <p className="text-meta text-muted-foreground">
               Nenhum rollback encontrado para este filtro.
             </p>
@@ -470,13 +459,13 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
                   label="modelo"
                 />
                 {entry.meta.custom_summary && (
-                  <span className="text-[9px] uppercase tracking-wider text-primary bg-primary/10 px-1.5 py-0.5 rounded font-semibold">
+                  <span className="text-meta uppercase tracking-wider text-primary bg-primary/10 px-1.5 py-0.5 rounded font-semibold">
                     personalizado
                   </span>
                 )}
                 {entry.meta.config_overrides && (
                   <span
-                    className="text-[9px] uppercase tracking-wider text-nexus-amber bg-nexus-amber/10 px-1.5 py-0.5 rounded font-semibold border border-nexus-amber/20"
+                    className="text-meta uppercase tracking-wider text-nexus-amber bg-nexus-amber/10 px-1.5 py-0.5 rounded font-semibold border border-nexus-amber/20"
                     title={`Ajustes manuais: ${Object.entries(entry.meta.config_overrides)
                       .map(([k, v]) => `${k}=${v}`)
                       .join(', ')}`}
@@ -486,7 +475,7 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
                 )}
                 {entry.meta.model_override && (
                   <span
-                    className="text-[9px] uppercase tracking-wider text-nexus-emerald bg-nexus-emerald/10 px-1.5 py-0.5 rounded font-semibold border border-nexus-emerald/20"
+                    className="text-meta uppercase tracking-wider text-nexus-emerald bg-nexus-emerald/10 px-1.5 py-0.5 rounded font-semibold border border-nexus-emerald/20"
                     title={`Modelo alterado para: ${entry.meta.model_override}`}
                   >
                     modelo novo
@@ -496,7 +485,7 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="h-5 px-1.5 text-[9px] gap-1 text-nexus-amber hover:bg-nexus-amber/10 border border-nexus-amber/20"
+                    className="h-8 px-1.5 text-meta gap-1 text-nexus-amber hover:bg-nexus-amber/10 border border-nexus-amber/20"
                     onClick={() => handleReuseOverrides(entry)}
                     title="Reutilizar estas mesmas configurações em um novo rollback"
                   >
@@ -543,7 +532,7 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="h-5 px-1.5 text-meta gap-0.5 text-nexus-amber hover:text-nexus-amber hover:bg-nexus-amber/10 disabled:opacity-40"
+                    className="h-8 px-1.5 text-meta gap-0.5 text-nexus-amber hover:text-nexus-amber hover:bg-nexus-amber/10 disabled:opacity-40"
                     onClick={() => {
                       if (stale) {
                         toast.error(
@@ -585,7 +574,7 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="h-5 px-1.5 text-meta gap-0.5"
+                    className="h-8 px-1.5 text-meta gap-0.5"
                     onClick={() => navigate(`/agents/${agentId}/versions/v/${entry.versionId}`)}
                   >
                     Ver versão <ArrowRight className="h-2.5 w-2.5" aria-hidden />
@@ -654,7 +643,7 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
                         <span className="font-mono text-foreground">
                           v{undoTarget?.versionNumber}
                           {undoTarget?.meta.restored_from_version !== undefined && (
-                            <span className="text-muted-foreground/70">
+                            <span className="text-muted-foreground/80">
                               {' '}
                               (restaurado de v{undoTarget.meta.restored_from_version})
                             </span>
@@ -688,18 +677,18 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
                             <li
                               key={key}
                               className={`flex items-center gap-2 text-meta ${
-                                active ? 'text-foreground' : 'text-muted-foreground/50 line-through'
+                                active ? 'text-foreground' : 'text-muted-foreground line-through'
                               }`}
                             >
                               <Icon
                                 className={`h-3 w-3 ${
-                                  active ? 'text-primary' : 'text-muted-foreground/40'
+                                  active ? 'text-primary' : 'text-muted-foreground'
                                 }`}
                                 aria-hidden
                               />
                               {FIELD_LABELS[key]}
                               {!active && (
-                                <span className="text-meta uppercase tracking-wider text-muted-foreground/60">
+                                <span className="text-meta uppercase tracking-wider text-muted-foreground">
                                   (não incluído)
                                 </span>
                               )}
@@ -861,7 +850,7 @@ function FilterButton({
     <button
       type="button"
       onClick={onClick}
-      className={`text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded transition-colors ${
+      className={`text-meta uppercase tracking-wider px-1.5 py-0.5 rounded transition-colors ${
         active
           ? 'bg-primary/20 text-primary font-bold border border-primary/30'
           : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground border border-transparent'
@@ -885,7 +874,7 @@ function RestoreOptionBadge({
       className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-meta font-mono ${
         active
           ? 'bg-primary/10 text-primary border border-primary/20'
-          : 'bg-muted/30 text-muted-foreground/50 border border-border/40 line-through'
+          : 'bg-muted/30 text-muted-foreground border border-border/40 line-through'
       }`}
     >
       {icon}

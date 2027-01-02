@@ -1,6 +1,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -17,6 +18,7 @@ import {
   MessageSquare,
   Wrench,
   Cpu,
+  Pencil,
 } from 'lucide-react';
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import {
@@ -76,6 +78,7 @@ export default function AgentDetailPage() {
     data: agent,
     isLoading,
     error,
+    refetch: refetchAgent,
   } = useQuery({
     queryKey: ['agent', id],
     queryFn: () => getAgentById(id!),
@@ -132,7 +135,19 @@ export default function AgentDetailPage() {
     );
   }
 
-  if (!agent || error) {
+  if (error) {
+    return (
+      <div className="mx-auto max-w-[720px] p-6 sm:p-10">
+        <QueryErrorState
+          error={error}
+          onRetry={() => refetchAgent()}
+          title="Não foi possível carregar o agente"
+        />
+      </div>
+    );
+  }
+
+  if (!agent) {
     return (
       <div className="flex flex-col items-center justify-center h-[60vh] text-center">
         <Bot className="h-12 w-12 text-muted-foreground mb-4" />
@@ -151,7 +166,10 @@ export default function AgentDetailPage() {
         backTo="/agents"
         actions={
           <div className="flex items-center gap-2">
-            <AgentCardViewer agentId={agent.id} agentName={agent.name} />
+            {/* E074: uma única ação primária, sempre a primeira da linha. */}
+            <Button variant="gradient" size="sm" onClick={() => navigate(`/builder/${agent.id}`)}>
+              <Pencil className="h-3.5 w-3.5 mr-1.5" /> Editar no Builder
+            </Button>
             <Button
               variant="outline"
               size="sm"
@@ -169,24 +187,22 @@ export default function AgentDetailPage() {
             <Button variant="outline" size="sm" onClick={handleOpenSimulator} disabled={simRunning}>
               <Play className="h-3.5 w-3.5 mr-1.5" /> Simular run
             </Button>
-            <Button variant="outline" size="sm" onClick={() => navigate(`/builder/${agent.id}`)}>
-              Editar no Builder
-            </Button>
+            <AgentCardViewer agentId={agent.id} agentName={agent.name} />
           </div>
         }
       />
 
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-card border border-border p-6 rounded-2xl">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-card border border-border p-6 rounded-xl">
         <div className="flex items-center gap-4">
-          <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-primary/15 to-accent/10 flex items-center justify-center text-3xl shadow-nexus-sm">
-            {agent.avatar_emoji || '🤖'}
+          <div className="h-16 w-16 rounded-xl bg-gradient-to-br from-primary/15 to-accent/10 flex items-center justify-center text-hero shadow-nexus-sm">
+            {agent.avatar_emoji || ''}
           </div>
           <div>
             <div className="flex items-center gap-2.5">
-              <h1 className="text-xl font-bold text-foreground">{agent.name}</h1>
+              <p className="text-title-sm font-bold text-foreground">{agent.name}</p>
               <StatusBadge status={agent.status || 'draft'} />
             </div>
-            <div className="flex items-center gap-3 mt-1.5 text-meta text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-3 mt-1.5 text-meta text-muted-foreground">
               <span className="flex items-center gap-1 bg-secondary/50 px-2 py-0.5 rounded text-meta font-mono">
                 <Cpu className="h-3 w-3" /> {String(agent.model ?? '')}
               </span>
@@ -204,22 +220,16 @@ export default function AgentDetailPage() {
 
         <div className="flex items-center gap-6 border-l border-border/50 pl-6 hidden md:flex">
           <div className="text-center">
-            <p className="text-meta text-muted-foreground uppercase font-bold tracking-wider mb-1">
-              Health Score
-            </p>
-            <p className="text-xl font-bold text-nexus-emerald">98%</p>
+            <p className="text-meta text-muted-foreground mb-1">Saúde</p>
+            <p className="text-title font-bold text-nexus-emerald">98%</p>
           </div>
           <div className="text-center">
-            <p className="text-meta text-muted-foreground uppercase font-bold tracking-wider mb-1">
-              Uptime
-            </p>
-            <p className="text-xl font-bold text-nexus-blue">99.9%</p>
+            <p className="text-meta text-muted-foreground mb-1">Uptime</p>
+            <p className="text-title font-bold text-nexus-blue">99.9%</p>
           </div>
           <div className="text-center">
-            <p className="text-meta text-muted-foreground uppercase font-bold tracking-wider mb-1">
-              Avg Latency
-            </p>
-            <p className="text-xl font-bold text-foreground">145ms</p>
+            <p className="text-meta text-muted-foreground mb-1">Latência média</p>
+            <p className="text-title font-bold text-foreground">145ms</p>
           </div>
         </div>
       </div>
@@ -230,23 +240,21 @@ export default function AgentDetailPage() {
             <Wrench className="h-4 w-4 text-primary" />
             <h3 className="text-body-sm font-bold text-foreground">Configuração</h3>
           </div>
-          <div className="grid grid-cols-2 gap-x-8 gap-y-3 text-meta">
-            <div className="flex justify-between border-b border-border/50 pb-1.5">
-              <span className="text-muted-foreground uppercase font-bold text-[9px]">Modelo</span>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-meta">
+            <div className="flex items-center justify-between gap-3 border-b border-border/50 pb-1.5">
+              <span className="shrink-0 text-meta text-muted-foreground">Modelo</span>
               <span className="text-foreground font-mono">{String(agent.model ?? '—')}</span>
             </div>
-            <div className="flex justify-between border-b border-border/50 pb-1.5">
-              <span className="text-muted-foreground uppercase font-bold text-[9px]">Persona</span>
+            <div className="flex items-center justify-between gap-3 border-b border-border/50 pb-1.5">
+              <span className="shrink-0 text-meta text-muted-foreground">Persona</span>
               <span className="text-foreground">{String(agent.persona ?? '—')}</span>
             </div>
-            <div className="flex justify-between border-b border-border/50 pb-1.5">
-              <span className="text-muted-foreground uppercase font-bold text-[9px]">
-                Raciocínio
-              </span>
+            <div className="flex items-center justify-between gap-3 border-b border-border/50 pb-1.5">
+              <span className="shrink-0 text-meta text-muted-foreground">Raciocínio</span>
               <span className="text-foreground">{String(agent.reasoning ?? '—')}</span>
             </div>
-            <div className="flex justify-between border-b border-border/50 pb-1.5">
-              <span className="text-muted-foreground uppercase font-bold text-[9px]">Versão</span>
+            <div className="flex items-center justify-between gap-3 border-b border-border/50 pb-1.5">
+              <span className="shrink-0 text-meta text-muted-foreground">Versão</span>
               <span className="text-foreground font-mono">v{String(agent.version ?? '1')}</span>
             </div>
           </div>
@@ -430,7 +438,7 @@ function VersionHistory({ agentId }: { agentId: string }) {
 
   return (
     <>
-      <div className="nexus-card">
+      <div className="p-5">
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-body-sm font-heading font-semibold text-foreground">
             Histórico de Versões
@@ -440,7 +448,7 @@ function VersionHistory({ agentId }: { agentId: string }) {
               <Button
                 variant="outline"
                 size="sm"
-                className="gap-1.5 text-meta h-7 border-nexus-amber/40 text-nexus-amber hover:bg-nexus-amber/10 hover:text-nexus-amber"
+                className="gap-1.5 text-meta h-8 border-nexus-amber/40 text-nexus-amber hover:bg-nexus-amber/10 hover:text-nexus-amber"
                 onClick={() => setRollbackOpen(true)}
                 disabled={rollbackMut.isPending}
                 title={`Restaurar v${previous.version} criando v${nextVersionNumber}`}
@@ -456,7 +464,7 @@ function VersionHistory({ agentId }: { agentId: string }) {
             <Button
               variant="outline"
               size="sm"
-              className="gap-1.5 text-meta h-7"
+              className="gap-1.5 text-meta h-8"
               onClick={() => navigate(`/agents/${agentId}/versions`)}
             >
               <GitBranch className="h-3 w-3" /> Gerenciar versões
@@ -465,7 +473,7 @@ function VersionHistory({ agentId }: { agentId: string }) {
               <Button
                 variant="ghost"
                 size="sm"
-                className="gap-1.5 text-meta h-7"
+                className="gap-1.5 text-meta h-8"
                 onClick={() => setDiffOpen(true)}
               >
                 <GitCompare className="h-3 w-3" /> Comparar

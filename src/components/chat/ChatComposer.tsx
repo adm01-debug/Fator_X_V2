@@ -9,6 +9,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { EmojiPicker } from './EmojiPicker';
+import { Input } from '@/components/ui/input';
 
 const MAX_LEN = 4000;
 const WARN_AT = 3600;
@@ -124,27 +125,30 @@ export function ChatComposer({
           Você está offline. Reconecte-se para enviar mensagens.
         </div>
       )}
-      <div className="flex items-end gap-2 p-3">
-        <EmojiPicker onPick={insertEmoji} disabled={isDisabled} />
+      {/* E081: no celular o campo ocupa a linha inteira e os botões descem para a linha de baixo. */}
+      <div className="flex flex-wrap items-end gap-2 p-3">
+        <div className="order-2 flex items-center gap-1 sm:order-none sm:contents">
+          <EmojiPicker onPick={insertEmoji} disabled={isDisabled} />
 
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="shrink-0"
-              aria-label="Anexar arquivo"
-              disabled={isDisabled}
-              onClick={() => fileRef.current?.click()}
-            >
-              <Paperclip className="h-4 w-4" />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>
-            {attachments.length > 0 ? 'Adicionar mais anexos' : 'Anexar arquivo'}
-          </TooltipContent>
-        </Tooltip>
-        <input
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="shrink-0"
+                aria-label="Anexar arquivo"
+                disabled={isDisabled}
+                onClick={() => fileRef.current?.click()}
+              >
+                <Paperclip className="h-4 w-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              {attachments.length > 0 ? 'Adicionar mais anexos' : 'Anexar arquivo'}
+            </TooltipContent>
+          </Tooltip>
+        </div>
+        <Input
           ref={fileRef}
           type="file"
           multiple
@@ -185,7 +189,7 @@ export function ChatComposer({
           </ul>
         )}
 
-        <div className="flex-1 relative">
+        <div className="relative order-1 w-full min-w-0 sm:order-none sm:flex-1">
           <textarea
             ref={ref}
             value={value}
@@ -202,8 +206,8 @@ export function ChatComposer({
             aria-label="Mensagem"
             aria-invalid={overLimit || undefined}
             className={cn(
-              'w-full resize-none rounded-2xl bg-muted/50 border border-border/50',
-              'px-3.5 py-2.5 text-body-sm text-foreground placeholder:text-muted-foreground',
+              'w-full resize-none rounded-xl bg-muted/50 border border-border/50',
+              'px-3.5 py-2.5 text-body-lg md:text-body-sm text-foreground placeholder:text-muted-foreground',
               'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus:border-primary/60',
               'transition-colors disabled:opacity-60 disabled:cursor-not-allowed',
               overLimit && 'border-destructive/70 focus:border-destructive',

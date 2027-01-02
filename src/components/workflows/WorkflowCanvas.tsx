@@ -17,8 +17,10 @@ import {
 } from './nodes';
 import { executeWorkflow } from '@/services/workflowsService';
 import { toast } from 'sonner';
-import { handleKeyboardClick } from "@/lib/a11y";
+import { handleKeyboardClick } from '@/lib/a11y';
 import { CanvasMinimap } from './CanvasMinimap';
+import { Button } from '@/components/ui/button';
+import { toastError } from '@/lib/feedback';
 
 // ═══ Custom Node Component ═══
 /**
@@ -109,9 +111,9 @@ function WorkflowNode({
           <span className="text-meta text-primary animate-pulse">Executando...</span>
         )}
         {data.status === 'success' && (
-          <span className="text-meta text-nexus-emerald">✓ Concluído</span>
+          <span className="text-meta text-nexus-emerald">Concluído</span>
         )}
-        {data.status === 'error' && <span className="text-meta text-destructive">✗ Erro</span>}
+        {data.status === 'error' && <span className="text-meta text-destructive">Erro</span>}
       </div>
 
       {data.type !== 'start' && (
@@ -199,6 +201,7 @@ function NodePalette({ onAddNode }: { onAddNode: (type: NodeType) => void }) {
               const info = NODE_TYPES[nodeType as NodeType];
               return (
                 <button
+                  type="button"
                   key={nodeType}
                   onClick={() => onAddNode(nodeType as NodeType)}
                   className="w-full flex items-center gap-2 px-3 py-2 rounded-lg bg-card hover:bg-secondary border border-transparent hover:border-border transition-all text-left group"
@@ -238,31 +241,35 @@ function WorkflowToolbar({
   return (
     <div className="h-14 bg-background border-b border-border flex items-center justify-between px-4">
       <div className="flex items-center gap-3">
-        <span className="text-title-sm">🔀</span>
         <h2 className="text-title-sm font-bold text-foreground">{name}</h2>
-        {isDirty && <span className="text-meta text-nexus-amber">● Não salvo</span>}
+        {isDirty && <span className="text-meta text-nexus-amber">Não salvo</span>}
       </div>
       <div className="flex items-center gap-2">
         <button
+          type="button"
           onClick={onClear}
           className="px-3 py-1.5 text-meta text-muted-foreground hover:text-foreground border border-border rounded-lg hover:bg-secondary transition-colors"
         >
           Limpar
         </button>
         <button
+          type="button"
           onClick={onSave}
           disabled={!isDirty}
           className="px-3 py-1.5 text-meta text-foreground bg-secondary rounded-lg hover:bg-secondary/80 disabled:opacity-50 transition-colors"
         >
-          💾 Salvar
+          Salvar
         </button>
-        <button
+        <Button
+          type="button"
           onClick={onExecute}
           disabled={isExecuting}
-          className="px-4 py-1.5 text-meta text-primary-foreground nexus-gradient-bg rounded-lg hover:opacity-90 disabled:opacity-50 transition-opacity"
+          variant="gradient"
+          size="sm"
+          className="text-meta"
         >
-          {isExecuting ? '⏳ Executando...' : '▶️ Executar'}
-        </button>
+          {isExecuting ? 'Executando...' : 'Executar'}
+        </Button>
       </div>
     </div>
   );
@@ -415,7 +422,7 @@ export function WorkflowCanvas() {
         toast.success(`Workflow executado: ${passos} steps concluídos`);
       }
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao executar workflow');
+      toastError('executar workflow', e);
     } finally {
       store.setExecuting(null);
     }
@@ -439,7 +446,10 @@ export function WorkflowCanvas() {
       <div className="flex flex-1 overflow-hidden">
         <NodePalette onAddNode={addNode} />
 
-        <div role="button" tabIndex={0} onKeyDown={handleKeyboardClick}
+        <div
+          role="button"
+          tabIndex={0}
+          onKeyDown={handleKeyboardClick}
           ref={canvasRef}
           className="flex-1 relative overflow-auto bg-background"
           style={{
@@ -579,13 +589,9 @@ export function WorkflowCanvas() {
           {store.nodes.length === 0 && (
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="text-center max-w-sm">
-                <div className="relative mx-auto mb-6 h-24 w-24 rounded-2xl bg-gradient-to-br from-primary/10 to-accent/10 border border-dashed border-primary/30 flex items-center justify-center">
-                  <span className="text-5xl" aria-hidden="true">
-                    🔀
-                  </span>
-                  <div className="absolute -bottom-2 -right-2 h-8 w-8 rounded-lg bg-card border border-border flex items-center justify-center shadow-nexus-md">
-                    <span className="text-body-sm">➕</span>
-                  </div>
+                <div className="relative mx-auto mb-6 h-24 w-24 rounded-xl bg-gradient-to-br from-primary/10 to-accent/10 border border-dashed border-primary/30 flex items-center justify-center">
+                  <span className="text-hero-lg" aria-hidden="true"></span>
+                  <div className="absolute -bottom-2 -right-2 h-8 w-8 rounded-lg bg-card border border-border flex items-center justify-center shadow-nexus-md"></div>
                 </div>
                 <h3 className="text-title-sm font-heading font-bold text-foreground mb-2">
                   Canvas Vazio
@@ -595,7 +601,7 @@ export function WorkflowCanvas() {
                   para criar seu pipeline de automação.
                 </p>
                 <p className="text-meta text-primary/60 mt-3">
-                  💡 Dica: comece com "Início / Trigger" para definir o ponto de partida
+                  Dica: comece com "Início / Trigger" para definir o ponto de partida
                 </p>
               </div>
             </div>
@@ -614,6 +620,7 @@ export function WorkflowCanvas() {
 
           <div className="absolute bottom-4 right-4 flex items-center gap-2 bg-card border border-border rounded-lg px-3 py-2 shadow-nexus-md">
             <button
+              type="button"
               onClick={() => setZoom((z) => Math.max(0.25, z - 0.1))}
               className="text-muted-foreground hover:text-foreground transition-colors"
             >
@@ -623,12 +630,14 @@ export function WorkflowCanvas() {
               {Math.round(zoom * 100)}%
             </span>
             <button
+              type="button"
               onClick={() => setZoom((z) => Math.min(2, z + 0.1))}
               className="text-muted-foreground hover:text-foreground transition-colors"
             >
               +
             </button>
             <button
+              type="button"
               onClick={() => setZoom(1)}
               className="text-meta text-primary ml-1 hover:underline"
             >

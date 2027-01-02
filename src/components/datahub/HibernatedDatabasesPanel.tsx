@@ -1,18 +1,11 @@
-import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  Loader2,
-  Snowflake,
-  Power,
-  CheckCircle2,
-  RefreshCw,
-  Database,
-  Clock,
-} from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { toast } from "sonner";
-import { supabaseExternal } from "@/integrations/supabase/externalClient";
+import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Loader2, Snowflake, Power, CheckCircle2, RefreshCw, Database, Clock } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { toast } from 'sonner';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { toastError } from '@/lib/feedback';
 
 interface HibernatedDb {
   project_ref: string;
@@ -92,9 +85,10 @@ export function HibernatedDatabasesPanel() {
             hibernated_since: null,
             last_attempt: new Date().toISOString(),
             reachable_after_wake: !error && !!data,
-            table_count: typeof (data as Record<string, unknown>)?.table_count === 'number'
-              ? (data as Record<string, number>).table_count
-              : null,
+            table_count:
+              typeof (data as Record<string, unknown>)?.table_count === 'number'
+                ? (data as Record<string, number>).table_count
+                : null,
           });
         } catch {
           databases.push({
@@ -148,14 +142,14 @@ export function HibernatedDatabasesPanel() {
       }
       await queryClient.invalidateQueries({ queryKey: ['hibernated-databases'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao reativar');
+      toastError('reativar', e);
     } finally {
       setWakingRef(null);
     }
   };
 
   return (
-    <div className="nexus-card space-y-3">
+    <div className="space-y-3 p-5">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-2">
           <Snowflake className="h-4 w-4 text-primary" />
@@ -173,13 +167,18 @@ export function HibernatedDatabasesPanel() {
           className="h-7 gap-1.5 text-meta"
           disabled={isLoading}
         >
-          {isLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
+          {isLoading ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <RefreshCw className="h-3.5 w-3.5" />
+          )}
           Verificar
         </Button>
       </div>
 
       <p className="text-meta text-muted-foreground">
-        Projetos Supabase hibernam após inatividade. Use o botão "Reativar" para acordar o projeto enviando 3 requisições em sequência.
+        Projetos Supabase hibernam após inatividade. Use o botão "Reativar" para acordar o projeto
+        enviando 3 requisições em sequência.
       </p>
 
       {isLoading ? (
@@ -210,14 +209,14 @@ export function HibernatedDatabasesPanel() {
                   )}
                   <div className="min-w-0">
                     <p className="text-meta font-semibold text-foreground">{db.name}</p>
-                    <code className="text-[9px] text-muted-foreground font-mono block truncate">
+                    <code className="text-meta text-muted-foreground font-mono block truncate">
                       {db.project_ref}
                     </code>
                   </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   {db.reachable_after_wake && db.table_count != null && (
-                    <Badge variant="outline" className="text-[9px]">
+                    <Badge variant="outline" className="text-meta">
                       <Database className="h-2.5 w-2.5 mr-0.5" /> {db.table_count}
                     </Badge>
                   )}
@@ -241,7 +240,13 @@ export function HibernatedDatabasesPanel() {
               {db.last_attempt && (
                 <p className="text-meta text-muted-foreground mt-1.5 flex items-center gap-1">
                   <Clock className="h-2.5 w-2.5" />
-                  Última tentativa: {new Date(db.last_attempt).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
+                  Última tentativa:{' '}
+                  {new Date(db.last_attempt).toLocaleString('pt-BR', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}
                 </p>
               )}
             </div>

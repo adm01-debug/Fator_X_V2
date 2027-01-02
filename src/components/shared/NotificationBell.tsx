@@ -18,8 +18,8 @@ export function NotificationBell() {
       <PopoverTrigger asChild>
         <Button
           variant="ghost"
-          size="sm"
-          className="relative h-8 w-8 p-0"
+          size="icon-sm"
+          className="relative"
           aria-label={`Notificações${unreadCount > 0 ? ` (${unreadCount} não lidas)` : ''}`}
         >
           <Bell className="h-4 w-4" aria-hidden="true" />
@@ -45,7 +45,7 @@ export function NotificationBell() {
             <Button
               variant="ghost"
               size="sm"
-              className="text-meta h-6 gap-1"
+              className="text-meta h-8 gap-1"
               onClick={markAllAsRead}
             >
               <CheckCheck className="h-3 w-3" /> Marcar todas
@@ -60,7 +60,7 @@ export function NotificationBell() {
             </div>
           ) : notifications.length === 0 ? (
             <div className="py-8 text-center">
-              <Bell className="h-8 w-8 text-muted-foreground/30 mx-auto mb-2" />
+              <Bell className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
               <p className="text-meta text-muted-foreground">Nenhuma notificação</p>
             </div>
           ) : (
@@ -87,7 +87,7 @@ export function NotificationBell() {
                           {n.subject || n.channel}
                         </p>
                         <p className="text-meta text-muted-foreground truncate">{n.body}</p>
-                        <p className="text-meta text-muted-foreground/60 mt-0.5">
+                        <p className="text-meta text-muted-foreground mt-0.5">
                           {n.created_at
                             ? new Date(n.created_at).toLocaleString('pt-BR', {
                                 day: '2-digit',

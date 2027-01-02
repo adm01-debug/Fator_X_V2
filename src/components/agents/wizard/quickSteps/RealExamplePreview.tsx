@@ -27,6 +27,7 @@ import { quickPromptSchema, type QuickAgentForm } from '@/lib/validations/quickA
 import { QUICK_AGENT_MOCK_INPUTS, type QuickAgentType } from '@/data/quickAgentTemplates';
 import { cn } from '@/lib/utils';
 import { lerErroTeste, montarPedidoTeste } from '@/lib/agente/testeRapido';
+import { formatMoney } from '@/lib/format';
 
 interface Props {
   form: QuickAgentForm;
@@ -52,7 +53,7 @@ const MAX_TOKENS = 800;
 function formatBrl(brl: number | null): string {
   if (brl === null || !Number.isFinite(brl)) return 'sem preço';
   if (brl < 0.01) return 'R$ <0,01';
-  return `R$ ${brl.toFixed(brl < 1 ? 4 : 2).replace('.', ',')}`;
+  return formatMoney(brl, 'BRL', brl < 1 ? 4 : 2);
 }
 function formatLatency(ms: number): string {
   if (ms < 1000) return `${ms}ms`;
@@ -213,7 +214,7 @@ export function RealExamplePreview({
   return (
     <div
       className={cn(
-        'nexus-card border-primary/30 space-y-4 transition-shadow',
+        ' border-primary/30 space-y-4 transition-shadow',
         isValidated && 'ring-1 ring-nexus-emerald/40',
       )}
     >
@@ -253,7 +254,7 @@ export function RealExamplePreview({
 
       {/* Scenario chips */}
       <div className="space-y-1.5">
-        <p className="text-meta uppercase tracking-wider text-muted-foreground">Cenário de teste</p>
+        <p className="text-meta tracking-wider text-muted-foreground">Cenário de teste</p>
         <div className="flex items-center gap-1.5 flex-wrap">
           {mocks.map((m) => {
             const active = selectedMockLabel === m.label;
@@ -286,7 +287,7 @@ export function RealExamplePreview({
                 : 'bg-secondary/40 border-border/60 text-muted-foreground hover:text-foreground hover:border-border',
             )}
           >
-            ✏️ Customizado
+            Customizado
           </button>
         </div>
       </div>
@@ -403,7 +404,7 @@ export function RealExamplePreview({
               <pre className="text-meta font-mono leading-relaxed text-foreground/85 whitespace-pre-wrap break-words p-3 pr-24">
                 {curlCommand}
               </pre>
-              <p className="text-meta text-muted-foreground/70 px-3 pb-2 font-mono">
+              <p className="text-meta text-muted-foreground/80 px-3 pb-2 font-mono">
                 Cole no terminal para reproduzir a chamada exatamente como o app faz.
               </p>
             </div>
@@ -495,7 +496,7 @@ export function RealExamplePreview({
               <span className="text-muted-foreground italic">(resposta vazia)</span>
             )}
           </pre>
-          <p className="text-meta font-mono text-muted-foreground/70 pt-1 border-t border-nexus-emerald/15">
+          <p className="text-meta font-mono text-muted-foreground/80 pt-1 border-t border-nexus-emerald/15">
             servido por: {result.model_used}
           </p>
         </div>

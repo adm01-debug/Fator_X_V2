@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { toast } from 'sonner';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { toastError } from '@/lib/feedback';
 
 interface SyncStatus {
   source_db: string;
@@ -106,7 +107,7 @@ export function DataHubSyncTab() {
       toast.success(r?.mensagem ?? 'Totais medidos');
       await queryClient.invalidateQueries({ queryKey: ['datahub-sync-status'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao sincronizar');
+      toastError('sincronizar', e);
     } finally {
       setSyncingAll(false);
     }
@@ -161,19 +162,19 @@ export function DataHubSyncTab() {
           <p className="text-meta text-muted-foreground uppercase tracking-wider">
             Tabelas Configuradas
           </p>
-          <p className="text-xl font-bold text-primary mt-1">{report?.configured_count ?? 0}</p>
+          <p className="text-title font-bold text-primary mt-1">{report?.configured_count ?? 0}</p>
         </div>
         <div className="nexus-card text-center py-3">
           <p className="text-meta text-muted-foreground uppercase tracking-wider">
             Total de Registros
           </p>
-          <p className="text-xl font-bold text-nexus-purple mt-1">
+          <p className="text-title font-bold text-nexus-purple mt-1">
             {report?.total_records?.toLocaleString('pt-BR') ?? 0}
           </p>
         </div>
-        <div className="nexus-card text-center py-3">
-          <p className="text-meta text-muted-foreground uppercase tracking-wider">Sincronizados</p>
-          <p className="text-xl font-bold text-nexus-emerald mt-1">
+        <div className="text-center py-3">
+          <p className="text-meta text-muted-foreground tracking-wider">Sincronizados</p>
+          <p className="text-title font-bold text-nexus-emerald mt-1">
             {report?.synced_records?.toLocaleString('pt-BR') ?? 0}
           </p>
         </div>
@@ -188,7 +189,7 @@ export function DataHubSyncTab() {
       </div>
 
       {/* Progress bar */}
-      <div className="nexus-card">
+      <div className="p-5">
         <div className="flex items-center justify-between mb-2">
           <span className="text-meta text-muted-foreground">Progresso de sincronização</span>
           <span className="text-meta font-mono font-semibold text-primary">
@@ -197,7 +198,7 @@ export function DataHubSyncTab() {
         </div>
         <div className="h-2 rounded-full bg-secondary/40 overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-primary to-nexus-emerald transition-all duration-500"
+            className="h-full bg-gradient-to-r from-primary to-nexus-emerald transition-all duration-200"
             style={{ width: `${syncProgress}%` }}
           />
         </div>
@@ -220,12 +221,12 @@ export function DataHubSyncTab() {
           </Button>
         </div>
       ) : (report?.statuses?.length ?? 0) === 0 ? (
-        <div className="nexus-card text-center py-12">
-          <Database className="h-12 w-12 mx-auto text-muted-foreground/30 mb-3" />
+        <div className="text-center py-12">
+          <Database className="h-12 w-12 mx-auto text-muted-foreground/80 mb-3" />
           <p className="text-body-sm text-muted-foreground">
             Nenhuma tabela configurada para sincronização
           </p>
-          <p className="text-meta text-muted-foreground/70 mt-1">
+          <p className="text-meta text-muted-foreground/80 mt-1">
             Configure mapeamentos de entidade na aba Schema para ativar a sincronização
           </p>
         </div>
@@ -239,7 +240,7 @@ export function DataHubSyncTab() {
               s.records_total > 0 ? (s.records_synced / s.records_total) * 100 : 0;
 
             return (
-              <div key={i} className="nexus-card">
+              <div key={i} className="p-5">
                 <div className="flex items-center justify-between gap-3 mb-2">
                   <div className="flex items-center gap-2 min-w-0 flex-1">
                     <StatusIcon
@@ -257,7 +258,7 @@ export function DataHubSyncTab() {
                   <div className="flex items-center gap-3 shrink-0">
                     <Badge
                       variant="outline"
-                      className="text-[9px]"
+                      className="text-meta"
                       style={{ borderColor: cfg.color + '80', color: cfg.color }}
                     >
                       {cfg.label}
@@ -290,7 +291,7 @@ export function DataHubSyncTab() {
 
                 <div className="h-1 rounded-full bg-secondary/40 overflow-hidden">
                   <div
-                    className="h-full transition-all duration-500"
+                    className="h-full transition-all duration-200"
                     style={{
                       width: `${tableProgress}%`,
                       backgroundColor: cfg.color,

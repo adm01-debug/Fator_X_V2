@@ -2,6 +2,7 @@ import jsPDF from 'jspdf';
 import type { SLOMetrics, ViolationDay, DailyPoint } from './agentMetricsHelpers';
 import { sloHealth } from './agentMetricsHelpers';
 import type { SLOTargetsConfig } from '@/hooks/useAgentSLOTargets';
+import { formatDateTimeShort, formatNumber } from '@/lib/format';
 
 export interface SLOReportInput {
   agentName: string;
@@ -35,13 +36,8 @@ function statusColor(status: 'healthy' | 'warning' | 'critical') {
   return COLORS.emerald;
 }
 
-function fmtNum(n: number): string {
-  return n.toLocaleString('pt-BR');
-}
-
-function fmtDateTime(d: Date): string {
-  return d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-}
+const fmtNum = (n: number): string => formatNumber(n);
+const fmtDateTime = (d: Date): string => formatDateTimeShort(d);
 
 export function generateSLOReportPdf(input: SLOReportInput): jsPDF {
   const doc = new jsPDF({ unit: 'pt', format: 'a4' });

@@ -10,6 +10,7 @@ import { Fingerprint, ShieldCheck, ShieldAlert, Search, Link2, Eye } from 'lucid
 
 import { supabase } from '@/integrations/supabase/client';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { JanelaAviso } from '@/components/shared/JanelaAviso';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -54,7 +55,7 @@ export default function ForensicSnapshotsPage() {
   const [detail, setDetail] = useState<Snapshot | null>(null);
   const [snapLimit, setSnapLimit] = useState(200);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['forensic_snapshots', executionFilter, snapLimit],
     queryFn: async () => {
       let query = supabase
@@ -111,7 +112,7 @@ export default function ForensicSnapshotsPage() {
             <Fingerprint className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold">{chainStats.total}</p>
+            <p className="text-hero font-bold">{chainStats.total}</p>
             <p className="text-meta text-muted-foreground">
               nas {chainStats.total} decisões mais recentes
             </p>
@@ -125,7 +126,7 @@ export default function ForensicSnapshotsPage() {
             <ShieldCheck className="h-4 w-4 text-nexus-green" />
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold text-nexus-green">{chainStats.valid}</p>
+            <p className="text-hero font-bold text-nexus-green">{chainStats.valid}</p>
             <p className="text-meta text-muted-foreground">hash anterior confere</p>
           </CardContent>
         </Card>
@@ -138,7 +139,7 @@ export default function ForensicSnapshotsPage() {
           </CardHeader>
           <CardContent>
             <p
-              className={`text-3xl font-bold ${chainStats.broken > 0 ? 'text-nexus-red' : 'text-muted-foreground'}`}
+              className={`text-hero font-bold ${chainStats.broken > 0 ? 'text-nexus-red' : 'text-muted-foreground'}`}
             >
               {chainStats.broken}
             </p>
@@ -192,6 +193,12 @@ export default function ForensicSnapshotsPage() {
                 <Skeleton key={i} className="h-12 w-full" />
               ))}
             </div>
+          ) : isError ? (
+            <QueryErrorState
+              error={error}
+              onRetry={() => refetch()}
+              title="Não foi possível carregar os snapshots"
+            />
           ) : snapshots.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <Fingerprint className="h-10 w-10 text-muted-foreground mb-3" />
@@ -251,7 +258,7 @@ export default function ForensicSnapshotsPage() {
           </DialogHeader>
           {detail && (
             <div className="space-y-4 text-body-sm">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <p className="text-meta text-muted-foreground">Execução</p>
                   <p className="font-mono text-meta break-all">{detail.execution_id}</p>

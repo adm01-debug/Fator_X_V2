@@ -26,15 +26,32 @@ import {
 } from '@/services/knowledgeManagementService';
 import { useAuth } from '@/contexts/AuthContext';
 import type { DbRow } from '@/types/dbRow';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { toastError } from '@/lib/feedback';
 
 export default function PublicForumPage() {
   const { slug, threadId } = useParams<{ slug: string; threadId?: string }>();
-  const { data: hc } = useQuery({
+  const {
+    data: hc,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['public_hc', slug],
     queryFn: () => (slug ? getHelpCenterBySlug(slug) : null),
     enabled: !!slug,
   });
 
+  if (isError)
+    return (
+      <div className="min-h-screen flex items-center justify-center p-6">
+        <QueryErrorState
+          error={error}
+          onRetry={() => refetch()}
+          title="Não foi possível carregar a central de ajuda"
+        />
+      </div>
+    );
   if (!hc)
     return (
       <div className="min-h-screen flex items-center justify-center text-muted-foreground">
@@ -57,7 +74,9 @@ export default function PublicForumPage() {
             <ArrowLeft className="h-4 w-4" />
             Voltar para {hc.title}
           </Link>
-          <h1 className="text-2xl font-heading font-bold text-foreground">Fórum da Comunidade</h1>
+          <h1 className="text-title-lg font-heading font-bold text-foreground">
+            Fórum da Comunidade
+          </h1>
         </div>
       </header>
 
@@ -140,7 +159,7 @@ function ThreadList({
                     qc.invalidateQueries({ queryKey: ['forum_threads'] });
                     navigate(`/help/${hcSlug}/forum/${t.id}`);
                   } catch (e) {
-                    toast.error(e instanceof Error ? e.message : 'Falhou');
+                    toastError('Falhou', e);
                   }
                 }}
               >
@@ -164,7 +183,7 @@ function ThreadList({
             <Link
               key={t.id}
               to={`/help/${hcSlug}/forum/${t.id}`}
-              className="nexus-card block hover:border-primary/50 transition-colors"
+              className="block hover:border-primary/50 transition-colors"
             >
               <div className="flex items-start gap-3">
                 <div className="flex-1 min-w-0">
@@ -209,7 +228,12 @@ function ThreadView({
 }) {
   const { user } = useAuth();
   const qc = useQueryClient();
-  const { data: thread } = useQuery({
+  const {
+    data: thread,
+    isError: threadError,
+    error: threadErrorObj,
+    refetch: refetchThread,
+  } = useQuery({
     queryKey: ['thread', threadId],
     queryFn: () => getThread(threadId),
   });
@@ -219,7 +243,33 @@ function ThreadView({
   });
   const [reply, setReply] = useState('');
 
-  if (!thread) return <div className="text-center text-muted-foreground py-12">Carregando...</div>;
+  if (threadError)
+    return (
+      <div className="py-6">
+        <QueryErrorState
+          error={threadErrorObj}
+          onRetry={() => refetchThread()}
+          title="Não foi possível carregar o tópico"
+        />
+      </div>
+    );
+
+  if (!thread)
+    return (
+      <div className="p-8 text-center space-y-3">
+        <p className="text-body font-semibold text-foreground">Tópico não encontrado</p>
+        <p className="text-body-sm text-muted-foreground">
+          Ele pode ter sido removido ou o link está incorreto.
+        </p>
+        <Link
+          to={`/help/${hcSlug}/forum`}
+          className="text-body-sm text-primary hover:underline inline-flex items-center gap-2"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Ver todos os tópicos
+        </Link>
+      </div>
+    );
 
   return (
     <div className="space-y-6">
@@ -231,7 +281,7 @@ function ThreadView({
         Todos os tópicos
       </Link>
 
-      <div className="nexus-card">
+      <div className="p-5">
         <div className="flex items-center gap-2 mb-2">
           {thread.is_resolved && <Badge className="bg-nexus-emerald">Resolvido</Badge>}
           {thread.is_pinned && (
@@ -241,7 +291,9 @@ function ThreadView({
             </Badge>
           )}
         </div>
-        <h1 className="break-words text-2xl font-heading font-bold text-foreground mb-2">{thread.title}</h1>
+        <h2 className="break-words text-title-lg font-heading font-bold text-foreground mb-2">
+          {thread.title}
+        </h2>
         <div className="text-meta text-muted-foreground mb-4">
           por {thread.author_name} • {new Date(thread.created_at).toLocaleString('pt-BR')}
         </div>
@@ -252,7 +304,7 @@ function ThreadView({
       {posts.map((p: DbRow) => (
         <div
           key={p.id}
-          className={`nexus-card ${p.is_answer ? 'border-nexus-emerald/50 bg-nexus-emerald/5' : ''}`}
+          className="${p.is_answer ? 'border-nexus-emerald/50 bg-nexus-emerald/5' : ''} p-5"
         >
           {p.is_answer && (
             <Badge className="bg-nexus-emerald mb-2">
@@ -292,7 +344,7 @@ function ThreadView({
       ))}
 
       {user && !thread.is_locked && (
-        <div className="nexus-card space-y-3">
+        <div className="space-y-3 p-5">
           <h3 className="font-semibold">Sua resposta</h3>
           <Textarea
             value={reply}
@@ -311,7 +363,7 @@ function ThreadView({
                 qc.invalidateQueries({ queryKey: ['thread', threadId] });
                 toast.success('Publicada');
               } catch (e) {
-                toast.error(e instanceof Error ? e.message : 'Falhou');
+                toastError('Falhou', e);
               }
             }}
           >

@@ -1,9 +1,10 @@
 /**
- * Skills Marketplace — Browse, search, and install agent skills
+ * Loja de skills — Browse, search, and install agent skills
  * Connects to skill_registry table via skillsRegistryService
  */
 import { useState } from 'react';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { InfoHint } from '@/components/shared/InfoHint';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { CardGridSkeleton } from '@/components/shared/PageSkeleton';
@@ -75,7 +76,7 @@ export default function SkillsMarketplacePage() {
   // estar corrompido ou vir de uma versão futura do app.
   const license = normalizeLicenseFilter(filters.license);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['skills_marketplace', search, category],
     queryFn: () =>
       listSkills({
@@ -94,7 +95,7 @@ export default function SkillsMarketplacePage() {
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <PageHeader
-          title="Skills Marketplace"
+          title="Loja de skills"
           description="Descubra e instale habilidades para potencializar seus agentes"
         />
         <Button asChild variant="default" className="gap-2">
@@ -125,7 +126,7 @@ export default function SkillsMarketplacePage() {
           value={category}
           onValueChange={(value) => setFilters((prev) => ({ ...prev, category: value }))}
         >
-          <SelectTrigger className="w-[180px] bg-secondary/50">
+          <SelectTrigger className="w-[180px] bg-secondary/50" aria-label="Categoria">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -157,6 +158,12 @@ export default function SkillsMarketplacePage() {
 
       {isLoading ? (
         <CardGridSkeleton count={9} cols={3} />
+      ) : isError ? (
+        <QueryErrorState
+          error={error}
+          onRetry={() => refetch()}
+          title="Não foi possível carregar o marketplace"
+        />
       ) : skills.length === 0 ? (
         <EmptyState
           icon={Package}
@@ -194,7 +201,7 @@ function SkillCard({ skill }: { skill: AgentSkillDefinition }) {
   const colorClass = CATEGORY_COLORS[skill.category] || 'bg-muted text-muted-foreground';
 
   return (
-    <div className="nexus-card flex flex-col gap-3">
+    <div className="flex flex-col gap-3 p-5">
       <div className="flex items-start justify-between">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
@@ -227,7 +234,7 @@ function SkillCard({ skill }: { skill: AgentSkillDefinition }) {
         <Button
           size="sm"
           variant="outline"
-          className="h-7 text-meta gap-1"
+          className="h-8 text-meta gap-1"
           onClick={() => toast.info(`Selecione um agente para instalar "${skill.name}"`)}
         >
           <CheckCircle2 className="h-3 w-3" /> Instalar

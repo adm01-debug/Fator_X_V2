@@ -42,6 +42,8 @@ import { buildInstallCapRecord, shouldAuditInstall } from '@/lib/skills/installC
 import { audit } from '@/lib/auditService';
 import { MAX_PROMPT_SKILLS } from '@/lib/skills/promptSimulation';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { toastError } from '@/lib/feedback';
 
 export function SkillLibraryInstallPanel() {
   const queryClient = useQueryClient();
@@ -142,8 +144,7 @@ export function SkillLibraryInstallPanel() {
         });
       }
     },
-    onError: (e: unknown) =>
-      toast.error(e instanceof Error ? e.message : 'Falha ao instalar skills'),
+    onError: (e: unknown) => toastError('instalar skills', e),
   });
 
   const uninstall = useMutation({
@@ -152,7 +153,7 @@ export function SkillLibraryInstallPanel() {
       invalidate();
       toast.success(`${removed.length} skill(s) removida(s)`);
     },
-    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : 'Falha ao remover skill'),
+    onError: (e: unknown) => toastError('remover skill', e),
   });
 
   const toggle = (id: string) =>
@@ -169,7 +170,7 @@ export function SkillLibraryInstallPanel() {
       <CardContent className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row">
           <Select value={agentId} onValueChange={setAgentId} disabled={loadingAgents}>
-            <SelectTrigger className="sm:w-64">
+            <SelectTrigger className="sm:w-64" aria-label="Escolha o agente-alvo">
               <SelectValue placeholder="Escolha o agente-alvo" />
             </SelectTrigger>
             <SelectContent>
@@ -223,17 +224,26 @@ export function SkillLibraryInstallPanel() {
                         </Badge>
                       )}
                       {isInstalled ? (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="gap-1 text-destructive"
-                          onClick={() => uninstall.mutate(skill.id)}
-                          disabled={uninstall.isPending}
-                        >
-                          <Trash2 className="h-3.5 w-3.5" /> Remover
-                        </Button>
+                        <ConfirmDialog
+                          trigger={
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="gap-1 text-destructive"
+                              disabled={uninstall.isPending}
+                              aria-label={`Remover a skill ${skill.name}`}
+                            >
+                              <Trash2 className="h-3.5 w-3.5" /> Remover
+                            </Button>
+                          }
+                          title={`Desinstalar a skill “${skill.name}”?`}
+                          description="Ela sai do seu catálogo e deixa de aparecer para os agentes. Dá para instalar de novo pela biblioteca."
+                          confirmLabel="Desinstalar"
+                          variant="destructive"
+                          onConfirm={() => uninstall.mutate(skill.id)}
+                        />
                       ) : (
-                        <PackageCheck className="h-4 w-4 shrink-0 text-muted-foreground/40" />
+                        <PackageCheck className="h-4 w-4 shrink-0 text-muted-foreground" />
                       )}
                     </div>
                   );

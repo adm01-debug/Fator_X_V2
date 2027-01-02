@@ -22,6 +22,7 @@ import { sendWhatsappMessage } from '@/services/openclawDeployService';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { toastError } from '@/lib/feedback';
 
 type VoiceSession = {
   id: string;
@@ -234,13 +235,13 @@ export default function AgentSessionsPage() {
         </TabsList>
 
         <TabsContent value="voice" className="space-y-4">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-body-sm text-muted-foreground">Total</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-2xl font-semibold">{voiceStats.total}</p>
+                <p className="text-title-lg font-semibold">{voiceStats.total}</p>
               </CardContent>
             </Card>
             <Card>
@@ -248,7 +249,7 @@ export default function AgentSessionsPage() {
                 <CardTitle className="text-body-sm text-muted-foreground">Ativas</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-2xl font-semibold text-primary">{voiceStats.active}</p>
+                <p className="text-title-lg font-semibold text-primary">{voiceStats.active}</p>
               </CardContent>
             </Card>
             <Card>
@@ -256,7 +257,9 @@ export default function AgentSessionsPage() {
                 <CardTitle className="text-body-sm text-muted-foreground">Áudio total</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-2xl font-semibold">{Math.round(voiceStats.total_seconds)}s</p>
+                <p className="text-title-lg font-semibold">
+                  {Math.round(voiceStats.total_seconds)}s
+                </p>
               </CardContent>
             </Card>
             <Card>
@@ -264,7 +267,7 @@ export default function AgentSessionsPage() {
                 <CardTitle className="text-body-sm text-muted-foreground">Custo total</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-2xl font-semibold">{fmtCost(voiceStats.total_cost)}</p>
+                <p className="text-title-lg font-semibold">{fmtCost(voiceStats.total_cost)}</p>
               </CardContent>
             </Card>
           </div>
@@ -322,13 +325,13 @@ export default function AgentSessionsPage() {
         </TabsContent>
 
         <TabsContent value="browser" className="space-y-4">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-body-sm text-muted-foreground">Total</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-2xl font-semibold">{browserStats.total}</p>
+                <p className="text-title-lg font-semibold">{browserStats.total}</p>
               </CardContent>
             </Card>
             <Card>
@@ -336,7 +339,7 @@ export default function AgentSessionsPage() {
                 <CardTitle className="text-body-sm text-muted-foreground">Rodando</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-2xl font-semibold text-primary">{browserStats.running}</p>
+                <p className="text-title-lg font-semibold text-primary">{browserStats.running}</p>
               </CardContent>
             </Card>
             <Card>
@@ -344,7 +347,9 @@ export default function AgentSessionsPage() {
                 <CardTitle className="text-body-sm text-muted-foreground">Falhas</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-2xl font-semibold text-destructive">{browserStats.failed}</p>
+                <p className="text-title-lg font-semibold text-destructive">
+                  {browserStats.failed}
+                </p>
               </CardContent>
             </Card>
             <Card>
@@ -352,7 +357,7 @@ export default function AgentSessionsPage() {
                 <CardTitle className="text-body-sm text-muted-foreground">Custo total</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-2xl font-semibold">{fmtCost(browserStats.total_cost)}</p>
+                <p className="text-title-lg font-semibold">{fmtCost(browserStats.total_cost)}</p>
               </CardContent>
             </Card>
           </div>
@@ -530,7 +535,7 @@ export default function AgentSessionsPage() {
                         setReplyText('');
                         void load();
                       } catch (err) {
-                        toast.error(err instanceof Error ? err.message : 'Falha ao enviar');
+                        toastError('enviar', err);
                       } finally {
                         setSending(false);
                       }

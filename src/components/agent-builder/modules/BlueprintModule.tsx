@@ -7,7 +7,7 @@ import {
   type Version as VersionType,
 } from '@/components/agents/VersionDiffDialog';
 import { Button } from '@/components/ui/button';
-import { GitCompare, History } from 'lucide-react';
+import { CheckCircle2, ClipboardList, Clock, GitCompare, History, Package } from 'lucide-react';
 import { toast } from 'sonner';
 
 export function BlueprintModule() {
@@ -83,13 +83,13 @@ export function BlueprintModule() {
   return (
     <div className="space-y-8">
       <SectionTitle
-        icon="📋"
+        icon={ClipboardList}
         title="Blueprint & Export"
         subtitle="Resumo completo e exportação do agente"
       />
 
       {/* Summary Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
         {summaryCards.map((card) => (
           <div key={card.label} className="rounded-xl border border-border bg-card p-4">
             <p className="text-meta text-muted-foreground mb-1">{card.label}</p>
@@ -100,13 +100,14 @@ export function BlueprintModule() {
 
       {/* Export */}
       <SectionTitle
-        icon="📦"
+        icon={Package}
         title="Exportação"
         subtitle="Exporte a configuração completa do agente"
       />
       <div className="rounded-xl border border-border bg-card p-4 space-y-4">
         <div className="flex gap-2">
           <button
+            type="button"
             onClick={() => setShowFormat('json')}
             className={`px-4 py-2 rounded-lg text-body-sm transition-all ${
               showFormat === 'json'
@@ -117,6 +118,7 @@ export function BlueprintModule() {
             JSON
           </button>
           <button
+            type="button"
             onClick={() => setShowFormat('markdown')}
             className={`px-4 py-2 rounded-lg text-body-sm transition-all ${
               showFormat === 'markdown'
@@ -137,14 +139,16 @@ export function BlueprintModule() {
 
         <div className="flex gap-2">
           <button
+            type="button"
             onClick={() =>
               handleCopy(showFormat === 'json' ? json : markdown, showFormat.toUpperCase())
             }
             className="px-4 py-2 rounded-lg bg-muted text-foreground text-body-sm hover:bg-muted/80 transition-all"
           >
-            📋 Copiar {showFormat.toUpperCase()}
+            Copiar {showFormat.toUpperCase()}
           </button>
           <button
+            type="button"
             onClick={() =>
               handleDownload(
                 showFormat === 'json' ? json : markdown,
@@ -154,14 +158,14 @@ export function BlueprintModule() {
             }
             className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-body-sm hover:bg-primary/90 transition-all"
           >
-            💾 Baixar .{showFormat === 'json' ? 'json' : 'md'}
+            Baixar .{showFormat === 'json' ? 'json' : 'md'}
           </button>
         </div>
       </div>
 
       {/* Readiness Checklist */}
       <SectionTitle
-        icon="✅"
+        icon={CheckCircle2}
         title="Checklist de Prontidão"
         subtitle="Resumo rápido dos itens essenciais"
       />
@@ -169,7 +173,7 @@ export function BlueprintModule() {
         {checks.map((check) => (
           <div key={check.label} className="flex items-center gap-3 text-body-sm">
             <span className={`text-title-sm ${check.ok ? '' : 'opacity-50'}`}>
-              {check.ok ? '✅' : '❌'}
+              {check.ok ? null : null}
             </span>
             <span className={check.ok ? 'text-muted-foreground' : 'text-foreground'}>
               {check.label}
@@ -187,7 +191,7 @@ export function BlueprintModule() {
       {agent.id && versions.length > 0 && (
         <>
           <SectionTitle
-            icon="🕒"
+            icon={Clock}
             title="Histórico de Versões"
             subtitle={`${versions.length} versões salvas`}
           />

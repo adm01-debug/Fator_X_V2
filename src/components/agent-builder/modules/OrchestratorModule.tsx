@@ -26,10 +26,22 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Save, Play, Trash2, Loader2, BookOpen, Wand2, LayoutDashboard } from 'lucide-react';
+import {
+  BookOpen,
+  LayoutDashboard,
+  Loader2,
+  Palette,
+  Play,
+  Plus,
+  Save,
+  Trash2,
+  Wand2,
+} from 'lucide-react';
 import { nodeTypes, NODE_PALETTE } from '../orchestrator/nodes/CustomNodes';
 import { toast } from 'sonner';
 import { SectionTitle } from '../ui';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { toastError } from '@/lib/feedback';
 
 export function OrchestratorModule() {
   const agent = useAgentBuilderStore((s) => s.agent);
@@ -91,7 +103,7 @@ export function OrchestratorModule() {
       toast.success('Execução concluída');
       logger.info('Workflow execution result', { workflow_id: active.id, result });
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Falha na execução');
+      toastError('execução', e);
     } finally {
       setRunning(false);
     }
@@ -178,7 +190,7 @@ export function OrchestratorModule() {
   return (
     <div className="space-y-6">
       <SectionTitle
-        icon="🎨"
+        icon={Palette}
         title="Visual Orchestrator"
         subtitle="Construa fluxos multi-agente arrastando blocos."
       />
@@ -198,22 +210,36 @@ export function OrchestratorModule() {
                 <p className="text-meta text-muted-foreground py-2 text-center">Nenhum workflow</p>
               )}
               {workflows.data?.map((w: AgentWorkflow) => (
-                <button
+                <div
                   key={w.id}
-                  onClick={() => setActiveId(w.id)}
-                  className={`w-full text-left px-2 py-1.5 rounded text-meta flex items-center justify-between group ${
+                  className={`w-full px-2 py-1.5 rounded text-meta flex items-center justify-between group ${
                     activeId === w.id ? 'bg-primary/10 text-primary' : 'hover:bg-muted'
                   }`}
                 >
-                  <span className="truncate">{w.name}</span>
-                  <Trash2
-                    className="h-3 w-3 opacity-0 group-hover:opacity-100 text-destructive"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (confirm('Remover?')) deleteWorkflow.mutate(w.id);
-                    }}
+                  <button
+                    type="button"
+                    onClick={() => setActiveId(w.id)}
+                    className="flex-1 min-w-0 text-left"
+                  >
+                    <span className="truncate">{w.name}</span>
+                  </button>
+                  <ConfirmDialog
+                    trigger={
+                      <button
+                        type="button"
+                        className="shrink-0 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+                        aria-label={`Remover o workflow ${w.name}`}
+                      >
+                        <Trash2 className="h-3 w-3 text-destructive" />
+                      </button>
+                    }
+                    title={`Remover o workflow “${w.name}”?`}
+                    description="O desenho do fluxo e as execuções registradas dele saem da lista. Não dá para desfazer."
+                    confirmLabel="Remover"
+                    variant="destructive"
+                    onConfirm={() => deleteWorkflow.mutate(w.id)}
                   />
-                </button>
+                </div>
               ))}
             </div>
           </Card>
@@ -224,6 +250,7 @@ export function OrchestratorModule() {
               <div className="space-y-1">
                 {NODE_PALETTE.map((p) => (
                   <button
+                    type="button"
                     key={p.type}
                     onClick={() => addNode(p.type)}
                     className="w-full text-left px-2 py-1.5 rounded text-meta hover:bg-muted flex items-center gap-2"
@@ -290,13 +317,15 @@ export function OrchestratorModule() {
               </div>
 
               {autoDoc && (
-                <Card className="bg-primary/5 border-primary/20 p-3 animate-in fade-in slide-in-from-top-1 duration-300">
+                <Card className="bg-primary/5 border-primary/20 p-3 animate-in fade-in slide-in-from-top-1 duration-200">
                   <div className="flex items-center gap-2 mb-1.5">
                     <BookOpen className="h-3.5 w-3.5 text-primary" />
                     <span className="text-meta font-bold text-primary uppercase">
                       Documentação Automática (IA)
                     </span>
                     <button
+                      type="button"
+                      aria-label="Fechar documentação automática"
                       onClick={() => setAutoDoc(null)}
                       className="ml-auto text-muted-foreground hover:text-foreground"
                     >

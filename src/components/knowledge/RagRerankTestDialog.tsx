@@ -1,12 +1,21 @@
-import { useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { Loader2, FlaskConical, Trophy } from "lucide-react";
-import { toast } from "sonner";
-import { invokeRagRerank } from "@/services/ragPipelineService";
+import { useState } from 'react';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import { Loader2, FlaskConical, Trophy } from 'lucide-react';
+import { toast } from 'sonner';
+import { invokeRagRerank } from '@/services/ragPipelineService';
+import { toastError } from '@/lib/feedback';
+import { formatPercent } from '@/lib/format';
 
 interface RerankedItem {
   chunk: Record<string, unknown>;
@@ -15,9 +24,11 @@ interface RerankedItem {
 
 export function RagRerankTestDialog() {
   const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState("Quais brindes promocionais funcionam melhor para feiras de tecnologia?");
+  const [query, setQuery] = useState(
+    'Quais brindes promocionais funcionam melhor para feiras de tecnologia?',
+  );
   const [chunksRaw, setChunksRaw] = useState(
-    'Canetas personalizadas funcionam para qualquer feira mas têm baixa retenção.\nCadernos e blocos de anotação são premiados em feiras corporativas.\nPower banks e produtos de tech são os campeões em feiras de tecnologia.\nSquezzes esportivos atraem público fitness, não tech.\nMochilas premium têm o maior ROI em feiras B2B de tecnologia.'
+    'Canetas personalizadas funcionam para qualquer feira mas têm baixa retenção.\nCadernos e blocos de anotação são premiados em feiras corporativas.\nPower banks e produtos de tech são os campeões em feiras de tecnologia.\nSquezzes esportivos atraem público fitness, não tech.\nMochilas premium têm o maior ROI em feiras B2B de tecnologia.',
   );
   const [topK, setTopK] = useState(3);
   const [running, setRunning] = useState(false);
@@ -26,14 +37,14 @@ export function RagRerankTestDialog() {
 
   const handleRun = async () => {
     if (!query.trim() || !chunksRaw.trim()) {
-      toast.error("Preencha query e chunks");
+      toast.error('Preencha query e chunks');
       return;
     }
     setRunning(true);
     setResults(null);
     try {
       const chunks = chunksRaw
-        .split("\n")
+        .split('\n')
         .map((line) => line.trim())
         .filter(Boolean)
         .map((content, i) => ({ id: `chunk-${i + 1}`, content }));
@@ -45,10 +56,10 @@ export function RagRerankTestDialog() {
       });
 
       setResults(result.reranked ?? []);
-      setMethod(result.method ?? "unknown");
-      toast.success(`Reranked com ${result.method ?? "—"}`);
+      setMethod(result.method ?? 'unknown');
+      toast.success(`Reranked com ${result.method ?? '—'}`);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Falha no rerank");
+      toastError('rerank', e);
     } finally {
       setRunning(false);
     }
@@ -110,20 +121,26 @@ export function RagRerankTestDialog() {
             <div className="space-y-2 pt-2 border-t border-border">
               <div className="flex items-center justify-between">
                 <Label>Resultados Rerankeados</Label>
-                {method && <span className="text-meta text-muted-foreground">método: <code>{method}</code></span>}
+                {method && (
+                  <span className="text-meta text-muted-foreground">
+                    método: <code>{method}</code>
+                  </span>
+                )}
               </div>
               {results.length === 0 ? (
-                <p className="text-meta text-muted-foreground italic">Nenhum resultado retornado.</p>
+                <p className="text-meta text-muted-foreground italic">
+                  Nenhum resultado retornado.
+                </p>
               ) : (
                 <div className="space-y-2">
                   {results.map((r, i) => (
                     <div key={i} className="p-3 rounded-lg bg-secondary/30 border border-border/50">
                       <div className="flex items-start justify-between gap-3">
-                        <p className="text-meta flex-1">{String(r.chunk.content ?? "")}</p>
+                        <p className="text-meta flex-1">{String(r.chunk.content ?? '')}</p>
                         <div className="flex items-center gap-1 shrink-0">
                           {i === 0 && <Trophy className="h-3.5 w-3.5 text-nexus-amber" />}
                           <span className="text-meta font-mono text-primary">
-                            {(r.relevance_score * 100).toFixed(1)}%
+                            {formatPercent(r.relevance_score, 1)}
                           </span>
                         </div>
                       </div>
@@ -140,7 +157,11 @@ export function RagRerankTestDialog() {
             Fechar
           </Button>
           <Button onClick={handleRun} disabled={running} className="gap-1.5">
-            {running ? <Loader2 className="h-4 w-4 animate-spin" /> : <FlaskConical className="h-4 w-4" />}
+            {running ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <FlaskConical className="h-4 w-4" />
+            )}
             Executar Rerank
           </Button>
         </DialogFooter>

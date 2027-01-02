@@ -1,11 +1,12 @@
 /**
- * Nexus Agents Studio — SLO Dashboard
+ * Nexus Agents Studio — Painel de metas de serviço
  * ═══════════════════════════════════════════════════════════════
  * Real-time view of Service Level Objectives.
  * Sprint 27 — Continuous Hardening.
  */
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
+import { StatusBadge } from '@/components/shared/StatusBadge';
 import { SloHourlySeriesPanel } from '@/components/slo/SloHourlySeriesPanel';
 import {
   Activity,
@@ -26,6 +27,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { ManualCopyDialog } from '@/components/shared/ManualCopyDialog';
 import { fetchSLOSummary, type SLOSummary } from '@/lib/slo/sloService';
 import {
@@ -39,9 +49,7 @@ import {
   SLO_TARGETS,
   errorBudgetStatus,
   latencyStatus,
-  statusBg,
   statusColor,
-  statusLabel,
   successRateStatus,
   type SLOStatus,
 } from '@/lib/slo/sloTargets';
@@ -169,15 +177,12 @@ function parseAutoParam(raw: string | null, fallback: number): number {
   return AUTO_REFRESH_OPTIONS.some((o) => o.value === n) ? n : fallback;
 }
 
-function StatusBadge({ status }: { status: SLOStatus }) {
-  const Icon = status === 'healthy' ? Check : status === 'warning' ? AlertTriangle : AlertTriangle;
-  return (
-    <Badge variant="outline" className={`${statusBg[status]} gap-1 font-semibold`}>
-      <Icon className="h-3 w-3" />
-      {statusLabel[status]}
-    </Badge>
-  );
-}
+/** Estados do SLO traduzidos para as chaves do dicionario unico (E066). */
+const statusKey: Record<SLOStatus, string> = {
+  healthy: 'success',
+  warning: 'warning',
+  breached: 'critical',
+};
 
 interface MetricCardProps {
   title: string;
@@ -242,7 +247,7 @@ function MetricCard({
         <Icon className={`h-4 w-4 ${statusColor[status]}`} />
       </CardHeader>
       <CardContent>
-        <div className={`text-2xl font-bold ${statusColor[status]}`}>{value}</div>
+        <div className={`text-title-lg font-bold ${statusColor[status]}`}>{value}</div>
         <div className="flex items-center justify-between mt-2">
           <p className="text-meta text-muted-foreground">Alvo: {target}</p>
           <StatusBadge status={status} />
@@ -773,7 +778,7 @@ export default function SLODashboard() {
       </div>
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight bg-gradient-to-r from-foreground to-foreground/60 bg-clip-text">
+          <h1 className="text-hero font-bold tracking-tight text-foreground">
             SLO Dashboard
             {sanitizeWindowName(windowName) && (
               <span
@@ -1055,7 +1060,7 @@ export default function SLODashboard() {
       ) : isEmpty ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-16 text-center">
-            <Activity className="h-12 w-12 text-muted-foreground/40 mb-4" />
+            <Activity className="h-12 w-12 text-muted-foreground mb-4" />
             <h3 className="text-title-sm font-semibold mb-2">Sem dados ainda</h3>
             <p className="text-body-sm text-muted-foreground max-w-md">
               Execute um agente ou workflow para gerar traces — as métricas de SLO aparecerão aqui
@@ -1587,7 +1592,7 @@ export default function SLODashboard() {
                                   {diff?.isNew && (
                                     <Badge
                                       variant="outline"
-                                      className="text-[9px] px-1 py-0 h-4 border-nexus-amber/40 text-nexus-amber shrink-0"
+                                      className="text-meta px-1 py-0 h-4 border-nexus-amber/40 text-nexus-amber shrink-0"
                                     >
                                       novo
                                     </Badge>
@@ -1786,7 +1791,7 @@ export default function SLODashboard() {
                         <p className="text-meta uppercase text-muted-foreground tracking-wide">
                           Traces analisados
                         </p>
-                        <p className="text-2xl font-bold tabular-nums mt-1">
+                        <p className="text-title-lg font-bold tabular-nums mt-1">
                           {summary.total_traces.toLocaleString('pt-BR')}
                         </p>
                         <p className="text-meta text-muted-foreground mt-0.5">
@@ -1798,7 +1803,7 @@ export default function SLODashboard() {
                           Cobertura temporal
                         </p>
                         <p
-                          className={`text-2xl font-bold tabular-nums mt-1 ${statusColor[coverageStatus]}`}
+                          className={`text-title-lg font-bold tabular-nums mt-1 ${statusColor[coverageStatus]}`}
                         >
                           {coveragePct.toFixed(1)}%
                         </p>
@@ -1810,7 +1815,9 @@ export default function SLODashboard() {
                         <p className="text-meta uppercase text-muted-foreground tracking-wide">
                           Lacunas
                         </p>
-                        <p className="text-2xl font-bold tabular-nums mt-1">{missingBuckets}</p>
+                        <p className="text-title-lg font-bold tabular-nums mt-1">
+                          {missingBuckets}
+                        </p>
                         <p className="text-meta text-muted-foreground mt-0.5">
                           {missingBuckets === 0
                             ? 'sem horas vazias'
@@ -1821,7 +1828,9 @@ export default function SLODashboard() {
                         <p className="text-meta uppercase text-muted-foreground tracking-wide">
                           Confiança
                         </p>
-                        <p className={`text-2xl font-bold mt-1 ${statusColor[coverageStatus]}`}>
+                        <p
+                          className={`text-title-lg font-bold mt-1 ${statusColor[coverageStatus]}`}
+                        >
                           {coverageStatus === 'healthy'
                             ? 'Alta'
                             : coverageStatus === 'warning'
@@ -1889,20 +1898,20 @@ export default function SLODashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="overflow-x-auto">
-                    <table className="w-full text-body-sm">
-                      <thead className="text-meta uppercase text-muted-foreground border-b">
-                        <tr>
-                          <th className="text-left py-2 font-semibold">Métrica</th>
-                          <th className="text-right py-2 font-semibold">
+                    <Table className="w-full text-body-sm">
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead className="text-left py-2 font-semibold">Métrica</TableHead>
+                          <TableHead className="text-right py-2 font-semibold">
                             {windowLabel(windowHours)} (atual)
-                          </th>
-                          <th className="text-right py-2 font-semibold">
+                          </TableHead>
+                          <TableHead className="text-right py-2 font-semibold">
                             {windowLabel(compareHours)}
-                          </th>
-                          <th className="text-right py-2 font-semibold">Δ</th>
-                        </tr>
-                      </thead>
-                      <tbody>
+                          </TableHead>
+                          <TableHead className="text-right py-2 font-semibold">Δ</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
                         {(
                           [
                             {
@@ -1985,27 +1994,24 @@ export default function SLODashboard() {
                             `${row.prefix ?? ''}${row.decimals !== undefined ? n.toFixed(row.decimals) : n.toLocaleString('pt-BR')}${row.suffix}`;
                           const d = formatDelta(row.curr, row.prev, row.lowerBetter);
                           return (
-                            <tr
-                              key={row.label}
-                              className="border-b last:border-b-0 hover:bg-secondary/30"
-                            >
-                              <td className="py-2.5 font-medium">{row.label}</td>
-                              <td className="text-right tabular-nums font-semibold">
+                            <TableRow key={row.label}>
+                              <TableCell className="py-2.5 font-medium">{row.label}</TableCell>
+                              <TableCell numeric className="font-semibold">
                                 {fmt(row.curr)}
-                              </td>
-                              <td className="text-right tabular-nums text-muted-foreground">
+                              </TableCell>
+                              <TableCell numeric className="text-muted-foreground">
                                 {fmt(row.prev)}
-                              </td>
-                              <td
+                              </TableCell>
+                              <TableCell
                                 className={`text-right tabular-nums font-mono font-semibold ${d.className}`}
                               >
                                 {d.arrow} {Math.abs(d.pct).toFixed(1)}%
-                              </td>
-                            </tr>
+                              </TableCell>
+                            </TableRow>
                           );
                         })}
-                      </tbody>
-                    </table>
+                      </TableBody>
+                    </Table>
                   </div>
                 </CardContent>
               </Card>
@@ -2028,20 +2034,20 @@ export default function SLODashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="overflow-x-auto">
-                    <table className="w-full text-body-sm">
-                      <thead className="text-meta uppercase text-muted-foreground border-b">
-                        <tr>
-                          <th className="text-left py-2 font-semibold">Tipo</th>
-                          <th className="text-right py-2 font-semibold">
+                    <Table className="w-full text-body-sm">
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead className="text-left py-2 font-semibold">Tipo</TableHead>
+                          <TableHead className="text-right py-2 font-semibold">
                             {windowLabel(windowHours)} (atual)
-                          </th>
-                          <th className="text-right py-2 font-semibold">
+                          </TableHead>
+                          <TableHead className="text-right py-2 font-semibold">
                             {windowLabel(compareHours)}
-                          </th>
-                          <th className="text-right py-2 font-semibold">Δ</th>
-                        </tr>
-                      </thead>
-                      <tbody>
+                          </TableHead>
+                          <TableHead className="text-right py-2 font-semibold">Δ</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
                         {ALL_FAILURE_MODES.map((mode) => {
                           const meta = FAILURE_MODE_META[mode];
                           const curr = modeCountsCurrent[mode];
@@ -2052,11 +2058,8 @@ export default function SLODashboard() {
                             totalBucketsCompare > 0 ? (prev / totalBucketsCompare) * 100 : 0;
                           const d = formatDelta(curr, prev, true);
                           return (
-                            <tr
-                              key={mode}
-                              className="border-b last:border-b-0 hover:bg-secondary/30"
-                            >
-                              <td className="py-2.5 font-medium">
+                            <TableRow key={mode}>
+                              <TableCell className="py-2.5 font-medium">
                                 <span className="inline-flex items-center gap-2">
                                   <span
                                     className={`inline-block h-2.5 w-2.5 rounded-full ${meta.swatchClass}`}
@@ -2064,36 +2067,36 @@ export default function SLODashboard() {
                                   />
                                   <span title={meta.description}>{meta.label}</span>
                                 </span>
-                              </td>
-                              <td className="text-right tabular-nums font-semibold">
+                              </TableCell>
+                              <TableCell numeric className="font-semibold">
                                 {curr.toLocaleString('pt-BR')}
                                 <span className="ml-1 text-meta font-normal text-muted-foreground">
                                   ({currPct.toFixed(1)}%)
                                 </span>
-                              </td>
-                              <td className="text-right tabular-nums text-muted-foreground">
+                              </TableCell>
+                              <TableCell numeric className="text-muted-foreground">
                                 {prev.toLocaleString('pt-BR')}
                                 <span className="ml-1 text-meta">({prevPct.toFixed(1)}%)</span>
-                              </td>
-                              <td
+                              </TableCell>
+                              <TableCell
                                 className={`text-right tabular-nums font-mono font-semibold ${d.className}`}
                               >
                                 {d.arrow} {Math.abs(d.pct).toFixed(1)}%
-                              </td>
-                            </tr>
+                              </TableCell>
+                            </TableRow>
                           );
                         })}
-                      </tbody>
-                      <tfoot className="text-meta text-muted-foreground border-t">
-                        <tr>
-                          <td className="pt-2" colSpan={4}>
+                      </TableBody>
+                      <TableFooter className="text-meta text-muted-foreground border-t">
+                        <TableRow>
+                          <TableCell className="pt-2" colSpan={4}>
                             Base: {totalBucketsCurrent} buckets na janela atual ·{' '}
                             {totalBucketsCompare} buckets na comparação. Percentuais relativos ao
                             total de buckets de cada janela.
-                          </td>
-                        </tr>
-                      </tfoot>
-                    </table>
+                          </TableCell>
+                        </TableRow>
+                      </TableFooter>
+                    </Table>
                   </div>
                 </CardContent>
               </Card>
@@ -2217,7 +2220,7 @@ export default function SLODashboard() {
                             {row.label}
                           </p>
                           <div className="flex items-baseline justify-between gap-2 mt-1">
-                            <p className="text-xl font-bold tabular-nums">{row.value}</p>
+                            <p className="text-title font-bold tabular-nums">{row.value}</p>
                             {row.trend && (
                               <span
                                 className={`text-meta font-mono font-semibold tabular-nums ${row.trend.className}`}
@@ -2528,7 +2531,7 @@ export default function SLODashboard() {
                                   className={`flex items-center gap-1.5 text-meta rounded-md px-1.5 py-0.5 border transition-colors focus-ring ${
                                     enabled
                                       ? 'text-foreground border-border bg-secondary/40 hover:bg-secondary/70'
-                                      : 'text-muted-foreground/70 line-through border-transparent hover:bg-secondary/40 hover:text-muted-foreground'
+                                      : 'text-muted-foreground/80 line-through border-transparent hover:bg-secondary/40 hover:text-muted-foreground'
                                   } ${isLastEnabled ? 'cursor-not-allowed opacity-80' : 'cursor-pointer'}`}
                                 >
                                   <span
@@ -2663,26 +2666,26 @@ export default function SLODashboard() {
                   </p>
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-body-sm">
-                      <thead className="text-meta uppercase text-muted-foreground border-b">
-                        <tr>
-                          <th className="text-left py-2 font-semibold">Agente</th>
-                          <th className="text-right py-2 font-semibold">Traces</th>
-                          <th className="text-right py-2 font-semibold">Erros</th>
-                          <th className="text-right py-2 font-semibold">Sucesso</th>
-                          <th className="text-right py-2 font-semibold">P95</th>
-                          <th className="text-right py-2 font-semibold">Status</th>
-                        </tr>
-                      </thead>
-                      <tbody>
+                    <Table className="w-full text-body-sm">
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead className="text-left py-2 font-semibold">Agente</TableHead>
+                          <TableHead className="text-right py-2 font-semibold">Traces</TableHead>
+                          <TableHead className="text-right py-2 font-semibold">Erros</TableHead>
+                          <TableHead className="text-right py-2 font-semibold">Sucesso</TableHead>
+                          <TableHead className="text-right py-2 font-semibold">P95</TableHead>
+                          <TableHead className="text-right py-2 font-semibold">Status</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
                         {summary.top_agents.map((a) => {
                           const s = latencyStatus(a.p95_ms, SLO_TARGETS.p95LatencyMs);
                           const isSelected = a.agent_id === selectedAgentId;
                           return (
-                            <tr
+                            <TableRow
                               key={a.agent_id}
                               onClick={() => setSelectedAgentId(isSelected ? '' : a.agent_id)}
-                              className={`border-b last:border-b-0 cursor-pointer transition-colors ${
+                              className={`cursor-pointer ${
                                 isSelected
                                   ? 'bg-primary/10 hover:bg-primary/15'
                                   : 'hover:bg-secondary/30'
@@ -2694,34 +2697,42 @@ export default function SLODashboard() {
                               }
                               aria-selected={isSelected}
                             >
-                              <td className="py-3 font-medium">
+                              <TableCell className="py-3 font-medium">
                                 {isSelected && (
                                   <span className="mr-1.5 text-primary" aria-hidden>
                                     ●
                                   </span>
                                 )}
-                                {a.agent_name}
-                              </td>
-                              <td className="text-right tabular-nums">{a.traces}</td>
-                              <td className="text-right tabular-nums text-destructive">
+                                <button
+                                  type="button"
+                                  className="rounded text-left underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                  onClick={(ev) => {
+                                    ev.stopPropagation();
+                                    setSelectedAgentId(isSelected ? '' : a.agent_id);
+                                  }}
+                                  aria-pressed={isSelected}
+                                >
+                                  {a.agent_name}
+                                </button>
+                              </TableCell>
+                              <TableCell numeric>{a.traces}</TableCell>
+                              <TableCell numeric className="text-destructive">
                                 {a.errors}
-                              </td>
-                              <td className="text-right tabular-nums">
-                                {(a.success_rate ?? 100).toFixed(1)}%
-                              </td>
-                              <td
+                              </TableCell>
+                              <TableCell numeric>{(a.success_rate ?? 100).toFixed(1)}%</TableCell>
+                              <TableCell
                                 className={`text-right tabular-nums font-semibold ${statusColor[s]}`}
                               >
                                 {a.p95_ms}ms
-                              </td>
-                              <td className="text-right">
-                                <StatusBadge status={s} />
-                              </td>
-                            </tr>
+                              </TableCell>
+                              <TableCell className="text-right">
+                                <StatusBadge status={statusKey[s] ?? s} />
+                              </TableCell>
+                            </TableRow>
                           );
                         })}
-                      </tbody>
-                    </table>
+                      </TableBody>
+                    </Table>
                   </div>
                 )}
               </CardContent>

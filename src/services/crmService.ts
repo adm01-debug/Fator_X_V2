@@ -11,6 +11,7 @@ import { getWorkspaceId } from '@/lib/agentService';
 import { logger } from '@/lib/logger';
 import { asJson } from '@/lib/supabaseExtended';
 import { emitCrmEvent } from '@/services/crmEventDispatch';
+import { formatMoney } from '@/lib/format';
 
 // ═══ Tipos de domínio ═══
 
@@ -621,11 +622,7 @@ export function summarizeDeals(deals: CrmDeal[], stages: CrmStage[]): CrmSummary
 }
 
 export function formatCurrency(value: number, currency = 'BRL'): string {
-  return new Intl.NumberFormat('pt-BR', {
-    style: 'currency',
-    currency,
-    maximumFractionDigits: 0,
-  }).format(value);
+  return formatMoney(value, currency === 'USD' ? 'USD' : 'BRL', 0);
 }
 
 /**

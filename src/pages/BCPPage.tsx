@@ -67,6 +67,8 @@ import {
   STATUS_LABEL,
   TEST_TYPE_LABEL,
 } from '@/services/bcpService';
+import { MetricCard } from '@/components/shared/MetricCard';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const tierBadgeClass = (t: BcpCriticality) =>
   ({
@@ -288,180 +290,194 @@ export default function BCPPage() {
 
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <div className="flex items-start justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="text-3xl font-heading font-bold flex items-center gap-2">
-            <LifeBuoy className="h-7 w-7 text-primary" />
-            Continuidade de Negócios (BCP)
-          </h1>
-          <p className="text-muted-foreground mt-1">
-            BIA, RTO/RPO e testes de continuidade conforme ISO 22301 / SOC2 A1.2.
-          </p>
-        </div>
-        <Dialog open={newOpen} onOpenChange={setNewOpen}>
-          <DialogTrigger asChild>
-            <Button className="gap-2">
-              <Plus className="h-4 w-4" /> Novo sistema
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>Cadastrar sistema crítico</DialogTitle>
-              <DialogDescription>
-                Defina criticidade, RTO/RPO e estratégia de recuperação. A próxima data de teste é
-                calculada automaticamente.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="space-y-4 py-2">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label>Nome *</Label>
-                  <Input
-                    value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    placeholder="Ex.: Auth Service"
-                  />
+      <PageHeader
+        title="Continuidade de Negócios (BCP)"
+        leading={<LifeBuoy className="h-7 w-7 text-primary" />}
+        description="BIA, RTO/RPO e testes de continuidade conforme ISO 22301 / SOC2 A1.2."
+        actions={
+          <>
+            <Dialog open={newOpen} onOpenChange={setNewOpen}>
+              <DialogTrigger asChild>
+                <Button className="gap-2">
+                  <Plus className="h-4 w-4" /> Novo sistema
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle>Cadastrar sistema crítico</DialogTitle>
+                  <DialogDescription>
+                    Defina criticidade, RTO/RPO e estratégia de recuperação. A próxima data de teste
+                    é calculada automaticamente.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4 py-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="bcppage-nome">Nome *</Label>
+                      <Input
+                        id="bcppage-nome"
+                        value={form.name}
+                        onChange={(e) => setForm({ ...form, name: e.target.value })}
+                        placeholder="Ex.: Auth Service"
+                      />
+                    </div>
+                    <div>
+                      <Label>Categoria</Label>
+                      <Select
+                        value={form.category}
+                        onValueChange={(v) => setForm({ ...form, category: v as BcpCategory })}
+                      >
+                        <SelectTrigger aria-label="Categoria">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {Object.entries(CATEGORY_LABEL).map(([k, l]) => (
+                            <SelectItem key={k} value={k}>
+                              {l}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  <div>
+                    <Label htmlFor="bcppage-descricao">Descrição</Label>
+                    <Textarea
+                      id="bcppage-descricao"
+                      value={form.description}
+                      onChange={(e) => setForm({ ...form, description: e.target.value })}
+                      rows={2}
+                    />
+                  </div>
+                  <div>
+                    <Label>Criticidade</Label>
+                    <Select
+                      value={form.criticality}
+                      onValueChange={(v) => setForm({ ...form, criticality: v as BcpCriticality })}
+                    >
+                      <SelectTrigger aria-label="Criticidade">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {Object.entries(TIER_LABEL).map(([k, l]) => (
+                          <SelectItem key={k} value={k}>
+                            {l}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label>RTO — Recovery Time Objective: {formatDuration(form.rto_minutes)}</Label>
+                    <Slider
+                      aria-label="Criticidade"
+                      min={5}
+                      max={1440}
+                      step={5}
+                      value={[form.rto_minutes]}
+                      onValueChange={(v) => setForm({ ...form, rto_minutes: v[0] })}
+                      className="mt-2"
+                    />
+                  </div>
+                  <div>
+                    <Label>
+                      RPO — Recovery Point Objective: {formatDuration(form.rpo_minutes)}
+                    </Label>
+                    <Slider
+                      min={1}
+                      max={1440}
+                      step={1}
+                      value={[form.rpo_minutes]}
+                      onValueChange={(v) => setForm({ ...form, rpo_minutes: v[0] })}
+                      className="mt-2"
+                    />
+                  </div>
+                  <div>
+                    <Label>MTPD — Maximum Tolerable Period of Disruption: {form.mtpd_hours}h</Label>
+                    <Slider
+                      min={1}
+                      max={168}
+                      step={1}
+                      value={[form.mtpd_hours]}
+                      onValueChange={(v) => setForm({ ...form, mtpd_hours: v[0] })}
+                      className="mt-2"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="bcppage-dependencias-separadas-por-virgu">
+                      Dependências (separadas por vírgula)
+                    </Label>
+                    <Input
+                      id="bcppage-dependencias-separadas-por-virgu"
+                      value={form.dependencies}
+                      onChange={(e) => setForm({ ...form, dependencies: e.target.value })}
+                      placeholder="Postgres, Redis, Stripe API"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="bcppage-estrategia-de-recuperacao">
+                      Estratégia de recuperação
+                    </Label>
+                    <Textarea
+                      id="bcppage-estrategia-de-recuperacao"
+                      value={form.recovery_strategy}
+                      onChange={(e) => setForm({ ...form, recovery_strategy: e.target.value })}
+                      rows={3}
+                      placeholder="Hot standby em região alternativa, failover automático em < 15min..."
+                    />
+                  </div>
                 </div>
-                <div>
-                  <Label>Categoria</Label>
-                  <Select
-                    value={form.category}
-                    onValueChange={(v) => setForm({ ...form, category: v as BcpCategory })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {Object.entries(CATEGORY_LABEL).map(([k, l]) => (
-                        <SelectItem key={k} value={k}>
-                          {l}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-              <div>
-                <Label>Descrição</Label>
-                <Textarea
-                  value={form.description}
-                  onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  rows={2}
-                />
-              </div>
-              <div>
-                <Label>Criticidade</Label>
-                <Select
-                  value={form.criticality}
-                  onValueChange={(v) => setForm({ ...form, criticality: v as BcpCriticality })}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {Object.entries(TIER_LABEL).map(([k, l]) => (
-                      <SelectItem key={k} value={k}>
-                        {l}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <Label>RTO — Recovery Time Objective: {formatDuration(form.rto_minutes)}</Label>
-                <Slider
-                  min={5}
-                  max={1440}
-                  step={5}
-                  value={[form.rto_minutes]}
-                  onValueChange={(v) => setForm({ ...form, rto_minutes: v[0] })}
-                  className="mt-2"
-                />
-              </div>
-              <div>
-                <Label>RPO — Recovery Point Objective: {formatDuration(form.rpo_minutes)}</Label>
-                <Slider
-                  min={1}
-                  max={1440}
-                  step={1}
-                  value={[form.rpo_minutes]}
-                  onValueChange={(v) => setForm({ ...form, rpo_minutes: v[0] })}
-                  className="mt-2"
-                />
-              </div>
-              <div>
-                <Label>MTPD — Maximum Tolerable Period of Disruption: {form.mtpd_hours}h</Label>
-                <Slider
-                  min={1}
-                  max={168}
-                  step={1}
-                  value={[form.mtpd_hours]}
-                  onValueChange={(v) => setForm({ ...form, mtpd_hours: v[0] })}
-                  className="mt-2"
-                />
-              </div>
-              <div>
-                <Label>Dependências (separadas por vírgula)</Label>
-                <Input
-                  value={form.dependencies}
-                  onChange={(e) => setForm({ ...form, dependencies: e.target.value })}
-                  placeholder="Postgres, Redis, Stripe API"
-                />
-              </div>
-              <div>
-                <Label>Estratégia de recuperação</Label>
-                <Textarea
-                  value={form.recovery_strategy}
-                  onChange={(e) => setForm({ ...form, recovery_strategy: e.target.value })}
-                  rows={3}
-                  placeholder="Hot standby em região alternativa, failover automático em < 15min..."
-                />
-              </div>
-            </div>
-            <DialogFooter>
-              <Button variant="ghost" onClick={() => setNewOpen(false)}>
-                Cancelar
-              </Button>
-              <Button onClick={handleCreate} disabled={creating}>
-                {creating ? 'Cadastrando...' : 'Cadastrar'}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      </div>
+                <DialogFooter>
+                  <Button variant="ghost" onClick={() => setNewOpen(false)}>
+                    Cancelar
+                  </Button>
+                  <Button onClick={handleCreate} disabled={creating}>
+                    {creating ? 'Cadastrando...' : 'Cadastrar'}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          </>
+        }
+      />
 
       {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-        <StatCard
-          label="Total ativos"
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
+        <MetricCard
+          compact
+          title="Total ativos"
           value={summary?.total ?? 0}
-          icon={<Activity className="h-4 w-4" />}
+          iconNode={<Activity className="h-4 w-4" />}
           loading={loading}
         />
-        <StatCard
-          label="Tier 1 (críticos)"
+        <MetricCard
+          compact
+          title="Tier 1 (críticos)"
           value={summary?.tier_1 ?? 0}
-          icon={<ShieldAlert className="h-4 w-4 text-destructive" />}
+          iconNode={<ShieldAlert className="h-4 w-4 text-destructive" />}
           loading={loading}
         />
-        <StatCard
-          label="Testes vencidos"
+        <MetricCard
+          compact
+          title="Testes vencidos"
           value={summary?.tests_overdue ?? 0}
-          icon={<Clock className="h-4 w-4 text-nexus-amber" />}
+          iconNode={<Clock className="h-4 w-4 text-nexus-amber" />}
           loading={loading}
           highlight={(summary?.tests_overdue ?? 0) > 0}
         />
-        <StatCard
-          label="Breaches RTO"
+        <MetricCard
+          compact
+          title="Breaches RTO"
           value={summary?.rto_breaches ?? 0}
-          icon={<AlertTriangle className="h-4 w-4 text-destructive" />}
+          iconNode={<AlertTriangle className="h-4 w-4 text-destructive" />}
           loading={loading}
           highlight={(summary?.rto_breaches ?? 0) > 0}
         />
-        <StatCard
-          label="Down / Degradados"
+        <MetricCard
+          compact
+          title="Down / Degradados"
           value={(summary?.down ?? 0) + (summary?.degraded ?? 0)}
-          icon={<AlertTriangle className="h-4 w-4 text-destructive" />}
+          iconNode={<AlertTriangle className="h-4 w-4 text-destructive" />}
           loading={loading}
           highlight={(summary?.down ?? 0) > 0}
         />
@@ -475,7 +491,7 @@ export default function BCPPage() {
         <CardContent className="space-y-4">
           <div className="flex flex-wrap gap-3">
             <Select value={tierFilter} onValueChange={(v) => setTierFilter(v as typeof tierFilter)}>
-              <SelectTrigger className="w-48">
+              <SelectTrigger className="w-48" aria-label="Criticidade">
                 <SelectValue placeholder="Criticidade" />
               </SelectTrigger>
               <SelectContent>
@@ -488,7 +504,7 @@ export default function BCPPage() {
               </SelectContent>
             </Select>
             <Select value={catFilter} onValueChange={(v) => setCatFilter(v as typeof catFilter)}>
-              <SelectTrigger className="w-40">
+              <SelectTrigger className="w-40" aria-label="Categoria">
                 <SelectValue placeholder="Categoria" />
               </SelectTrigger>
               <SelectContent>
@@ -504,7 +520,7 @@ export default function BCPPage() {
               value={statusFilter}
               onValueChange={(v) => setStatusFilter(v as typeof statusFilter)}
             >
-              <SelectTrigger className="w-40">
+              <SelectTrigger className="w-40" aria-label="Status">
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent>
@@ -622,7 +638,7 @@ export default function BCPPage() {
                 </TabsList>
 
                 <TabsContent value="details" className="space-y-4 pt-4">
-                  <div className="grid grid-cols-2 gap-4 text-body-sm">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-body-sm">
                     <Field label="Categoria" value={CATEGORY_LABEL[selected.category]} />
                     <Field label="MTPD" value={`${selected.mtpd_hours}h`} />
                     <Field label="RTO objetivo" value={formatDuration(selected.rto_minutes)} />
@@ -650,7 +666,7 @@ export default function BCPPage() {
                       value={selected.status}
                       onValueChange={(v) => handleStatusChange(v as BcpSystemStatus)}
                     >
-                      <SelectTrigger className="mt-1">
+                      <SelectTrigger className="mt-1" aria-label="Status operacional">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -692,7 +708,7 @@ export default function BCPPage() {
                       <CardTitle className="text-title-sm">Registrar novo teste</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-3">
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                           <Label className="text-meta">Tipo</Label>
                           <Select
@@ -701,7 +717,7 @@ export default function BCPPage() {
                               setTestForm({ ...testForm, test_type: v as BcpTestType })
                             }
                           >
-                            <SelectTrigger>
+                            <SelectTrigger aria-label="Tipo">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -721,7 +737,7 @@ export default function BCPPage() {
                               setTestForm({ ...testForm, success: v === 'yes' })
                             }
                           >
-                            <SelectTrigger>
+                            <SelectTrigger aria-label="Sucesso">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -732,18 +748,20 @@ export default function BCPPage() {
                         </div>
                       </div>
                       <div>
-                        <Label className="text-meta">Cenário *</Label>
+                        <Label htmlFor="bcppage-cenario">Cenário *</Label>
                         <Textarea
+                          id="bcppage-cenario"
                           rows={2}
                           value={testForm.scenario}
                           onChange={(e) => setTestForm({ ...testForm, scenario: e.target.value })}
                           placeholder="Ex.: Falha total da região primária; failover para us-west-2"
                         />
                       </div>
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                          <Label className="text-meta">RTO real (min)</Label>
+                          <Label htmlFor="bcppage-rto-real-min">RTO real (min)</Label>
                           <Input
+                            id="bcppage-rto-real-min"
                             type="number"
                             min={0}
                             value={testForm.actual_rto_minutes}
@@ -753,8 +771,9 @@ export default function BCPPage() {
                           />
                         </div>
                         <div>
-                          <Label className="text-meta">RPO real (min)</Label>
+                          <Label htmlFor="bcppage-rpo-real-min">RPO real (min)</Label>
                           <Input
+                            id="bcppage-rpo-real-min"
                             type="number"
                             min={0}
                             value={testForm.actual_rpo_minutes}
@@ -775,8 +794,9 @@ export default function BCPPage() {
                         />
                       </div>
                       <div>
-                        <Label className="text-meta">Action items</Label>
+                        <Label htmlFor="bcppage-action-items">Action items</Label>
                         <Textarea
+                          id="bcppage-action-items"
                           rows={2}
                           value={testForm.action_items}
                           onChange={(e) =>
@@ -884,36 +904,6 @@ export default function BCPPage() {
         </SheetContent>
       </Sheet>
     </div>
-  );
-}
-
-function StatCard({
-  label,
-  value,
-  icon,
-  loading,
-  highlight,
-}: {
-  label: string;
-  value: number;
-  icon: React.ReactNode;
-  loading?: boolean;
-  highlight?: boolean;
-}) {
-  return (
-    <Card className={highlight ? 'border-destructive/40' : ''}>
-      <CardContent className="pt-4">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-meta text-muted-foreground">{label}</span>
-          {icon}
-        </div>
-        {loading ? (
-          <Skeleton className="h-7 w-16" />
-        ) : (
-          <div className="text-2xl font-bold tabular-nums">{value}</div>
-        )}
-      </CardContent>
-    </Card>
   );
 }
 

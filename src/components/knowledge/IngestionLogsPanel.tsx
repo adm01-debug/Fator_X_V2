@@ -99,12 +99,14 @@ export function IngestionLogsPanel({ ingestionId = null, className }: Props) {
   const aoVivo = Boolean(idEmUso) && !erro;
 
   return (
-    <Card className={cn('flex flex-col h-full bg-card/30 border-border/40 overflow-hidden', className)}>
+    <Card
+      className={cn('flex flex-col h-full bg-card/30 border-border/40 overflow-hidden', className)}
+    >
       <div className="p-4 border-b border-border/40 bg-muted/20 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <Terminal className="h-4 w-4 text-primary shrink-0" />
           <div className="min-w-0">
-            <h3 className="text-meta font-bold uppercase tracking-widest">Eventos de ingestão</h3>
+            <h3 className="text-meta font-bold tracking-widest">Eventos de ingestão</h3>
             {ingestao ? (
               <p className="text-meta text-muted-foreground truncate">{ingestao.filename}</p>
             ) : null}
@@ -169,7 +171,7 @@ export function IngestionLogsPanel({ ingestionId = null, className }: Props) {
                   <div className="flex items-center gap-2">
                     {iconeDe(evento.status)}
                     <div className="space-y-0.5">
-                      <p className="text-meta font-black uppercase tracking-tight text-foreground">
+                      <p className="text-meta font-bold uppercase tracking-tight text-foreground">
                         {evento.status} · {evento.progress_pct}%
                       </p>
                       <p className="text-meta text-muted-foreground font-mono">
@@ -204,7 +206,7 @@ export function IngestionLogsPanel({ ingestionId = null, className }: Props) {
             );
 
             // Só vira elemento interativo quando há metadado para abrir — e aí é
-            // um <button> de verdade, em vez de div com role: teclado e leitor de
+            // um <button type="button"> de verdade, em vez de div com role: teclado e leitor de
             // tela funcionam sem remendo.
             return detalhe ? (
               <button

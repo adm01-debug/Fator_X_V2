@@ -10,7 +10,6 @@ import {
   Power,
   PowerOff,
   Trash2,
-  Loader2,
   Building2,
   MessageCircle,
   Mail,
@@ -24,6 +23,14 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from '@/components/ui/table';
 import { toast } from 'sonner';
 import { useI18n } from '@/hooks/useI18n';
 import {
@@ -37,6 +44,8 @@ import {
 import { listAgents } from '@/lib/agentService';
 import { RoutingEventsMonitor } from '@/components/routing/RoutingEventsMonitor';
 import { handleKeyboardClick } from '@/lib/a11y';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 // lucide-react 1.x removeu os ícones de marca; usa um genérico de mensagem.
 const SOURCE_ICONS: Record<string, typeof Building2> = {
@@ -55,7 +64,13 @@ export function RoutingConfigPage() {
   const [search, setSearch] = useState('');
   const [filterSource, setFilterSource] = useState<string | null>(null);
 
-  const { data: routes = [], isLoading } = useQuery({
+  const {
+    data: routes = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['agent_routing_all'],
     queryFn: listAllRoutes,
   });
@@ -129,7 +144,7 @@ export function RoutingConfigPage() {
         <div className="flex items-center gap-3">
           <Network className="h-6 w-6 text-primary" />
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+            <h1 className="text-title-lg font-semibold tracking-tight text-foreground">
               {t('routing.title')}
             </h1>
             <p className="text-body-sm text-muted-foreground mt-0.5">{t('routing.subtitle')}</p>
@@ -160,22 +175,23 @@ export function RoutingConfigPage() {
           const isActive = filterSource === s.source;
           return (
             <button
+              type="button"
               key={s.source}
               onClick={() => setFilterSource(isActive ? null : s.source)}
-              className={`nexus-card text-left transition-all ${isActive ? 'ring-2 ring-primary' : ''}`}
+              className={`rounded-lg border border-border/50 bg-card p-4 text-left transition-all ${isActive ? 'ring-2 ring-primary hover:border-primary' : 'hover:border-border'}`}
             >
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
                   <Icon className="h-4 w-4 text-primary" />
-                  <h3 className="text-body-sm font-semibold text-foreground">
+                  <h2 className="text-body-sm font-semibold text-foreground">
                     {getSourceLabel(s.source)}
-                  </h3>
+                  </h2>
                 </div>
-                <Badge variant="outline" className="text-[9px]">
+                <Badge variant="outline" className="text-meta">
                   {s.total}
                 </Badge>
               </div>
-              <div className="grid grid-cols-2 gap-2 text-meta">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-meta">
                 <div className="flex items-center gap-1">
                   <CheckCircle2 className="h-3 w-3 text-nexus-emerald" />
                   <span className="text-foreground">
@@ -210,24 +226,26 @@ export function RoutingConfigPage() {
                 >
                   <Power className="h-2.5 w-2.5" /> {t('routing.enable_all')}
                 </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleBulkToggle(s.source, false);
-                  }}
-                  className="h-8 text-meta gap-1 text-destructive flex-1"
-                >
-                  <PowerOff className="h-2.5 w-2.5" /> {t('routing.pause_all')}
-                </Button>
+                <ConfirmDialog
+                  trigger={
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-8 text-meta gap-1 text-destructive flex-1"
+                    >
+                      <PowerOff className="h-2.5 w-2.5" /> {t('routing.pause_all')}
+                    </Button>
+                  }
+                  title={`Pausar todas as rotas de ${getSourceLabel(s.source)}?`}
+                  description={`As ${routes.filter((x) => x.source === s.source).length} rotas dessa origem deixarao de disparar agentes ate serem reativadas.`}
+                  confirmLabel="Pausar todas"
+                  onConfirm={() => handleBulkToggle(s.source, false)}
+                />
               </div>
             </button>
           );
         })}
       </div>
-
-      <RoutingEventsMonitor />
 
       {/* Search + filter */}
       <div className="flex items-center gap-2">
@@ -253,101 +271,121 @@ export function RoutingConfigPage() {
       </div>
 
       {/* Unified table */}
-      <div className="nexus-card overflow-hidden p-0">
+      <div className="overflow-hidden p-0">
         <div className="px-4 py-2 border-b border-border/40 bg-secondary/30 flex items-center justify-between">
-          <h4 className="text-meta uppercase tracking-wider text-muted-foreground">
+          <h3 className="text-meta uppercase tracking-wider text-muted-foreground">
             {t('routing.all_routes')} {filterSource ? `· ${getSourceLabel(filterSource)}` : ''}
-          </h4>
-          <Badge variant="outline" className="text-[9px]">
+          </h3>
+          <Badge variant="outline" className="text-meta">
             {filteredRoutes.length} {t('routing.results')}
           </Badge>
         </div>
         {isLoading ? (
-          <div className="flex justify-center py-12">
-            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-          </div>
+          <>
+            <div className="space-y-3" aria-busy="true">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="h-14 rounded-lg bg-card/50 border border-border/20 skeleton-shimmer"
+                />
+              ))}
+            </div>
+          </>
+        ) : isError ? (
+          <QueryErrorState
+            error={error}
+            onRetry={() => refetch()}
+            title="Não foi possível carregar as rotas"
+          />
         ) : filteredRoutes.length === 0 ? (
           <div className="py-12 text-center text-meta text-muted-foreground">
             {routes.length === 0 ? t('routing.no_routes') : t('routing.no_results')}
           </div>
         ) : (
           <div className="max-h-[600px] overflow-y-auto">
-            <table className="w-full text-meta">
-              <thead className="border-b border-border/30 sticky top-0 bg-card z-10">
-                <tr>
-                  <th className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">
+            <Table className="w-full text-meta">
+              <TableHeader className="border-b border-border/30 sticky top-0 bg-card z-10">
+                <TableRow>
+                  <TableHead className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">
                     {t('routing.source')}
-                  </th>
-                  <th className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">
+                  </TableHead>
+                  <TableHead className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">
                     {t('routing.event')}
-                  </th>
-                  <th className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">
+                  </TableHead>
+                  <TableHead className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">
                     {t('routing.agent')}
-                  </th>
-                  <th className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">
+                  </TableHead>
+                  <TableHead className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">
                     {t('routing.updated')}
-                  </th>
-                  <th className="text-center px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">
+                  </TableHead>
+                  <TableHead className="text-center px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">
                     {t('routing.enabled')}
-                  </th>
-                  <th className="px-2 py-2 w-10" />
-                </tr>
-              </thead>
-              <tbody>
+                  </TableHead>
+                  <TableHead className="px-2 py-2 w-10" />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {filteredRoutes.map((r) => {
                   const Icon = SOURCE_ICONS[r.source] ?? Globe;
                   const agent = agents.find((a) => a.id === r.agent_id);
                   return (
-                    <tr key={r.id} className="border-b border-border/20 hover:bg-secondary/20">
-                      <td className="px-3 py-2">
+                    <TableRow
+                      key={r.id}
+                      className="border-b border-border/20 hover:bg-secondary/20"
+                    >
+                      <TableCell className="px-3 py-2">
                         <div className="flex items-center gap-1.5">
                           <Icon className="h-3 w-3 text-primary" />
                           <span className="text-foreground">{getSourceLabel(r.source)}</span>
                         </div>
-                      </td>
-                      <td className="px-3 py-2">
+                      </TableCell>
+                      <TableCell className="px-3 py-2">
                         <code className="text-meta font-mono text-foreground">{r.event_type}</code>
-                      </td>
-                      <td className="px-3 py-2 text-foreground">
+                      </TableCell>
+                      <TableCell className="px-3 py-2 text-foreground">
                         {agent?.name ?? (
                           <span className="text-nexus-amber italic text-meta">
                             {t('routing.orphan_label')}
                           </span>
                         )}
-                      </td>
-                      <td className="px-3 py-2 text-meta text-muted-foreground">
+                      </TableCell>
+                      <TableCell className="px-3 py-2 text-meta text-muted-foreground">
                         {new Date(r.updated_at).toLocaleString('pt-BR', {
                           day: '2-digit',
                           month: '2-digit',
                           hour: '2-digit',
                           minute: '2-digit',
                         })}
-                      </td>
-                      <td className="px-3 py-2 text-center">
+                      </TableCell>
+                      <TableCell className="px-3 py-2 text-center">
                         <Switch
                           checked={r.is_enabled}
                           onCheckedChange={() => handleToggle(r.id, r.is_enabled)}
                         />
-                      </td>
-                      <td className="px-2 py-2">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-7 w-7 p-0"
-                          onClick={() => handleDelete(r.id)}
-                          aria-label={t('routing.delete')}
-                        >
-                          <Trash2 className="h-3 w-3 text-destructive" />
-                        </Button>
-                      </td>
-                    </tr>
+                      </TableCell>
+                      <TableCell className="px-2 py-2">
+                        <ConfirmDialog
+                          trigger={
+                            <Button variant="ghost" className="w-7 p-0">
+                              <Trash2 className="h-3 w-3 text-destructive" />
+                            </Button>
+                          }
+                          title={`Excluir a rota “${r.source} → ${r.event_type}”?`}
+                          description={`Os eventos dessa origem deixarão de ser enviados para o agente.`}
+                          confirmLabel="Excluir rota"
+                          onConfirm={() => handleDelete(r.id)}
+                        />
+                      </TableCell>
+                    </TableRow>
                   );
                 })}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )}
       </div>
+
+      <RoutingEventsMonitor />
     </div>
   );
 }

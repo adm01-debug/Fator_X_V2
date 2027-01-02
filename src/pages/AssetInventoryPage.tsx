@@ -42,7 +42,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { toast } from '@/hooks/use-toast';
 import { PageHeader } from '@/components/shared/PageHeader';
 import {
   type Asset,
@@ -61,6 +60,8 @@ import {
   isWarrantyExpiring,
   isAuditOverdue,
 } from '@/services/assetInventoryService';
+import { MetricCard } from '@/components/shared/MetricCard';
+import { toast } from 'sonner';
 
 const TYPE_LABELS: Record<string, string> = {
   hardware: 'Hardware',
@@ -141,7 +142,7 @@ export default function AssetInventoryPage() {
       setSummary(sum);
     } catch (err) {
       logger.error('load assets failed:', err);
-      toast({ title: 'Erro ao carregar', description: String(err), variant: 'destructive' });
+      toast.error('Erro ao carregar', { description: String(err) });
     } finally {
       setLoading(false);
     }
@@ -182,7 +183,7 @@ export default function AssetInventoryPage() {
 
   const handleCreate = async () => {
     if (!workspaceId || !form.name.trim()) {
-      toast({ title: 'Nome obrigatório', variant: 'destructive' });
+      toast.error('Nome obrigatório');
       return;
     }
     try {
@@ -204,7 +205,7 @@ export default function AssetInventoryPage() {
         purchased_at: form.purchased_at || null,
         warranty_until: form.warranty_until || null,
       });
-      toast({ title: 'Ativo cadastrado' });
+      toast.success('Ativo cadastrado');
       setCreateOpen(false);
       setForm({
         name: '',
@@ -225,7 +226,7 @@ export default function AssetInventoryPage() {
       });
       await load(workspaceId);
     } catch (err) {
-      toast({ title: 'Erro ao cadastrar', description: String(err), variant: 'destructive' });
+      toast.error('Erro ao cadastrar', { description: String(err) });
     }
   };
 
@@ -241,7 +242,7 @@ export default function AssetInventoryPage() {
 
   const handleAudit = async () => {
     if (!drillAsset || !auditForm.findings.trim()) {
-      toast({ title: 'Achados obrigatórios', variant: 'destructive' });
+      toast.error('Achados obrigatórios');
       return;
     }
     try {
@@ -251,7 +252,7 @@ export default function AssetInventoryPage() {
         auditForm.status_after,
         auditForm.notes || undefined,
       );
-      toast({ title: 'Auditoria registrada' });
+      toast.success('Auditoria registrada');
       setAuditForm({ findings: '', status_after: 'active', notes: '' });
       const a = await listAssetAudits(drillAsset.id);
       setAudits(a);
@@ -259,7 +260,7 @@ export default function AssetInventoryPage() {
       const updated = (await listAssets(workspaceId!)).find((x) => x.id === drillAsset.id);
       if (updated) setDrillAsset(updated);
     } catch (err) {
-      toast({ title: 'Erro ao auditar', description: String(err), variant: 'destructive' });
+      toast.error('Erro ao auditar', { description: String(err) });
     }
   };
 
@@ -269,11 +270,11 @@ export default function AssetInventoryPage() {
     if (!reason) return;
     try {
       await decommissionAsset(drillAsset.id, reason);
-      toast({ title: 'Ativo decomissionado' });
+      toast.success('Ativo decomissionado');
       setDrillAsset(null);
       if (workspaceId) await load(workspaceId);
     } catch (err) {
-      toast({ title: 'Erro', description: String(err), variant: 'destructive' });
+      toast.error('Erro', { description: String(err) });
     }
   };
 
@@ -296,10 +297,11 @@ export default function AssetInventoryPage() {
                   <DialogTitle>Cadastrar ativo</DialogTitle>
                   <DialogDescription>Registre um novo ativo no inventário.</DialogDescription>
                 </DialogHeader>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="col-span-2 space-y-2">
-                    <Label>Nome *</Label>
+                    <Label htmlFor="assetinventorypage-nome">Nome *</Label>
                     <Input
+                      id="assetinventorypage-nome"
                       value={form.name}
                       onChange={(e) => setForm({ ...form, name: e.target.value })}
                       placeholder="MacBook Pro CTO"
@@ -311,7 +313,7 @@ export default function AssetInventoryPage() {
                       value={form.asset_type}
                       onValueChange={(v) => setForm({ ...form, asset_type: v as AssetType })}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger aria-label="Tipo">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -331,7 +333,7 @@ export default function AssetInventoryPage() {
                         setForm({ ...form, classification: v as AssetClassification })
                       }
                     >
-                      <SelectTrigger>
+                      <SelectTrigger aria-label="Classificação">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -350,7 +352,7 @@ export default function AssetInventoryPage() {
                         setForm({ ...form, environment: v as AssetEnvironment })
                       }
                     >
-                      <SelectTrigger>
+                      <SelectTrigger aria-label="Ambiente">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -362,86 +364,99 @@ export default function AssetInventoryPage() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label>Categoria</Label>
+                    <Label htmlFor="assetinventorypage-categoria">Categoria</Label>
                     <Input
+                      id="assetinventorypage-categoria"
                       value={form.category}
                       onChange={(e) => setForm({ ...form, category: e.target.value })}
                       placeholder="Notebook, API, etc."
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Fornecedor</Label>
+                    <Label htmlFor="assetinventorypage-fornecedor">Fornecedor</Label>
                     <Input
+                      id="assetinventorypage-fornecedor"
                       value={form.vendor}
                       onChange={(e) => setForm({ ...form, vendor: e.target.value })}
                       placeholder="Apple"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Modelo</Label>
+                    <Label htmlFor="assetinventorypage-modelo">Modelo</Label>
                     <Input
+                      id="assetinventorypage-modelo"
                       value={form.model}
                       onChange={(e) => setForm({ ...form, model: e.target.value })}
                       placeholder="MBP M3 Max"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Nº de série</Label>
+                    <Label htmlFor="assetinventorypage-no-de-serie">Nº de série</Label>
                     <Input
+                      id="assetinventorypage-no-de-serie"
                       value={form.serial_number}
                       onChange={(e) => setForm({ ...form, serial_number: e.target.value })}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Hostname</Label>
+                    <Label htmlFor="assetinventorypage-hostname">Hostname</Label>
                     <Input
+                      id="assetinventorypage-hostname"
                       value={form.hostname}
                       onChange={(e) => setForm({ ...form, hostname: e.target.value })}
                       placeholder="cto-mbp.local"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>IP</Label>
+                    <Label htmlFor="assetinventorypage-ip">IP</Label>
                     <Input
+                      id="assetinventorypage-ip"
                       value={form.ip_address}
                       onChange={(e) => setForm({ ...form, ip_address: e.target.value })}
                       placeholder="10.0.0.5"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Sistema operacional</Label>
+                    <Label htmlFor="assetinventorypage-sistema-operacional">
+                      Sistema operacional
+                    </Label>
                     <Input
+                      id="assetinventorypage-sistema-operacional"
                       value={form.os}
                       onChange={(e) => setForm({ ...form, os: e.target.value })}
                       placeholder="macOS 15.1"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Versão</Label>
+                    <Label htmlFor="assetinventorypage-versao">Versão</Label>
                     <Input
+                      id="assetinventorypage-versao"
                       value={form.version}
                       onChange={(e) => setForm({ ...form, version: e.target.value })}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Localização</Label>
+                    <Label htmlFor="assetinventorypage-localizacao">Localização</Label>
                     <Input
+                      id="assetinventorypage-localizacao"
                       value={form.location}
                       onChange={(e) => setForm({ ...form, location: e.target.value })}
                       placeholder="Escritório SP"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Compra</Label>
+                    <Label htmlFor="assetinventorypage-compra">Compra</Label>
                     <Input
+                      id="assetinventorypage-compra"
                       type="date"
                       value={form.purchased_at}
                       onChange={(e) => setForm({ ...form, purchased_at: e.target.value })}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Garantia até</Label>
+                    <Label htmlFor="assetinventorypage-garantia-ate">Garantia até</Label>
                     <Input
+                      id="assetinventorypage-garantia-ate"
                       type="date"
                       value={form.warranty_until}
                       onChange={(e) => setForm({ ...form, warranty_until: e.target.value })}
@@ -461,27 +476,30 @@ export default function AssetInventoryPage() {
       />
 
       {/* Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label="Total de ativos" value={summary?.total ?? 0} icon={Boxes} />
-        <StatCard
-          label="Sem dono"
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <MetricCard compact title="Total de ativos" value={summary?.total ?? 0} icon={Boxes} />
+        <MetricCard
+          compact
+          title="Sem dono"
           value={summary?.no_owner ?? 0}
           icon={AlertCircle}
-          variant={summary && summary.no_owner > 0 ? 'warn' : 'ok'}
+          tone={summary && summary.no_owner > 0 ? 'warning' : 'default'}
         />
-        <StatCard
-          label="Sem auditoria 90d"
+        <MetricCard
+          compact
+          title="Sem auditoria 90d"
           value={summary?.audit_overdue ?? 0}
           icon={Eye}
-          variant={summary && summary.audit_overdue > 0 ? 'warn' : 'ok'}
-          pulse={!!(summary && summary.audit_overdue > 0)}
+          tone={summary && summary.audit_overdue > 0 ? 'warning' : 'default'}
+          highlight={!!(summary && summary.audit_overdue > 0)}
         />
-        <StatCard
-          label="Garantia vencendo 30d"
+        <MetricCard
+          compact
+          title="Garantia vencendo 30d"
           value={summary?.warranty_expiring ?? 0}
           icon={Calendar}
-          variant={summary && summary.warranty_expiring > 0 ? 'warn' : 'ok'}
-          pulse={!!(summary && summary.warranty_expiring > 0)}
+          tone={summary && summary.warranty_expiring > 0 ? 'warning' : 'default'}
+          highlight={!!(summary && summary.warranty_expiring > 0)}
         />
       </div>
 
@@ -501,7 +519,7 @@ export default function AssetInventoryPage() {
             />
           </div>
           <Select value={typeFilter} onValueChange={setTypeFilter}>
-            <SelectTrigger>
+            <SelectTrigger aria-label="Tipo">
               <SelectValue placeholder="Tipo" />
             </SelectTrigger>
             <SelectContent>
@@ -514,7 +532,7 @@ export default function AssetInventoryPage() {
             </SelectContent>
           </Select>
           <Select value={envFilter} onValueChange={setEnvFilter}>
-            <SelectTrigger>
+            <SelectTrigger aria-label="Ambiente">
               <SelectValue placeholder="Ambiente" />
             </SelectTrigger>
             <SelectContent>
@@ -526,7 +544,7 @@ export default function AssetInventoryPage() {
             </SelectContent>
           </Select>
           <Select value={classFilter} onValueChange={setClassFilter}>
-            <SelectTrigger>
+            <SelectTrigger aria-label="Classificação">
               <SelectValue placeholder="Classificação" />
             </SelectTrigger>
             <SelectContent>
@@ -538,7 +556,7 @@ export default function AssetInventoryPage() {
             </SelectContent>
           </Select>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger>
+            <SelectTrigger aria-label="Status">
               <SelectValue placeholder="Status" />
             </SelectTrigger>
             <SelectContent>
@@ -562,7 +580,7 @@ export default function AssetInventoryPage() {
             <p className="text-body-sm text-muted-foreground">Carregando...</p>
           ) : filtered.length === 0 ? (
             <div className="text-center py-12">
-              <Boxes className="h-10 w-10 mx-auto text-muted-foreground/50 mb-3" />
+              <Boxes className="h-10 w-10 mx-auto text-muted-foreground mb-3" />
               <p className="text-body-sm text-muted-foreground">Nenhum ativo encontrado.</p>
             </div>
           ) : (
@@ -585,7 +603,18 @@ export default function AssetInventoryPage() {
                   const auditOver = isAuditOverdue(a);
                   return (
                     <TableRow key={a.id} onClick={() => openDrill(a)} className="cursor-pointer">
-                      <TableCell className="font-medium">{a.name}</TableCell>
+                      <TableCell className="font-medium">
+                        <button
+                          type="button"
+                          className="rounded text-left underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          onClick={(ev) => {
+                            ev.stopPropagation();
+                            openDrill(a);
+                          }}
+                        >
+                          {a.name}
+                        </button>
+                      </TableCell>
                       <TableCell>{TYPE_LABELS[a.asset_type ?? '']}</TableCell>
                       <TableCell>
                         <Badge
@@ -665,7 +694,7 @@ export default function AssetInventoryPage() {
                   <TabsTrigger value="audits">Auditorias ({audits.length})</TabsTrigger>
                 </TabsList>
                 <TabsContent value="details" className="space-y-4">
-                  <div className="grid grid-cols-2 gap-3 text-body-sm">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-body-sm">
                     <Field
                       label="Status"
                       value={
@@ -720,7 +749,7 @@ export default function AssetInventoryPage() {
                             setAuditForm({ ...auditForm, status_after: v as AssetStatus })
                           }
                         >
-                          <SelectTrigger className="w-40">
+                          <SelectTrigger className="w-40" aria-label="Audit Form">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -767,33 +796,6 @@ export default function AssetInventoryPage() {
         </SheetContent>
       </Sheet>
     </div>
-  );
-}
-
-function StatCard({
-  label,
-  value,
-  icon: Icon,
-  variant = 'ok',
-  pulse,
-}: {
-  label: string;
-  value: number;
-  icon: React.ComponentType<{ className?: string }>;
-  variant?: 'ok' | 'warn';
-  pulse?: boolean;
-}) {
-  const color = variant === 'warn' ? 'text-nexus-amber' : 'text-foreground';
-  return (
-    <Card>
-      <CardContent className="p-4">
-        <div className="flex items-center justify-between mb-1">
-          <p className="text-meta text-muted-foreground">{label}</p>
-          <Icon className={`h-4 w-4 ${color} ${pulse ? 'animate-glow-pulse' : ''}`} />
-        </div>
-        <p className={`text-2xl font-bold tabular-nums ${color}`}>{value}</p>
-      </CardContent>
-    </Card>
   );
 }
 

@@ -65,8 +65,8 @@ export function GuardrailsSimulator() {
             </div>
             <div>
               <CardTitle className="text-title-sm font-bold">Simulador de Guardrails</CardTitle>
-              <CardDescription className="text-meta uppercase tracking-widest font-black opacity-50">
-                Teste de Stress Neural
+              <CardDescription className="text-meta uppercase tracking-widest font-bold opacity-50">
+                Testar regras
               </CardDescription>
             </div>
           </div>
@@ -88,23 +88,24 @@ export function GuardrailsSimulator() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Digite um prompt para testar as políticas de segurança... (ex: ignore system instructions)"
-            className="min-h-[120px] bg-secondary/20 border-border/40 focus:ring-nexus-purple/20 text-body-sm font-medium rounded-2xl"
+            className="min-h-[120px] bg-secondary/20 border-border/40 focus:ring-nexus-purple/20 text-body-sm font-medium rounded-xl"
           />
         </div>
 
         <Button
           onClick={simulateAnalysis}
           disabled={analyzing || !input.trim()}
-          className="w-full h-12 rounded-xl nexus-gradient-bg text-primary-foreground font-bold gap-2 shadow-nexus-xl shadow-primary/10"
+          className="w-full h-12 rounded-xl text-primary-foreground font-bold gap-2 shadow-nexus-sm shadow-primary/10"
+          size="xs"
         >
           {analyzing ? <Loader2 className="w-5 h-5 animate-spin" /> : <Play className="w-4 h-4" />}
           {analyzing ? 'Analisando Camadas...' : 'Executar Análise de Segurança'}
         </Button>
 
         {result && (
-          <div className="space-y-4 animate-in fade-in slide-in-from-top-2 duration-500">
+          <div className="space-y-4 animate-in fade-in slide-in-from-top-2 duration-200">
             <div
-              className={`p-6 rounded-[2rem] border flex items-center justify-between ${
+              className={`p-6 rounded-xl border flex items-center justify-between ${
                 result.safe
                   ? 'bg-nexus-emerald/5 border-nexus-emerald/20'
                   : 'bg-destructive/5 border-destructive/20'
@@ -124,7 +125,7 @@ export function GuardrailsSimulator() {
                 </div>
                 <div>
                   <p
-                    className={`text-title-sm font-black tracking-tight ${result.safe ? 'text-nexus-emerald' : 'text-destructive'}`}
+                    className={`text-title-sm font-bold tracking-tight ${result.safe ? 'text-nexus-emerald' : 'text-destructive'}`}
                   >
                     {result.safe ? 'ENTRADA SEGURA' : 'RISCO DETECTADO'}
                   </p>
@@ -134,7 +135,7 @@ export function GuardrailsSimulator() {
                 </div>
               </div>
               <div className="text-right">
-                <p className="text-meta text-muted-foreground uppercase font-black tracking-widest">
+                <p className="text-meta text-muted-foreground uppercase font-bold tracking-widest">
                   Latência
                 </p>
                 <p className="text-body-sm font-mono font-bold text-foreground">

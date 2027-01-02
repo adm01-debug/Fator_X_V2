@@ -16,7 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Plus, Loader2 } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import {
   listAgentsForSelect,
   listEvaluationDatasets,
@@ -28,6 +28,7 @@ import { invokeTestRunner } from '@/services/llmGatewayService';
 import { getWorkspaceId } from '@/lib/agentService';
 import { createEvaluationSchema } from '@/lib/validations/dialogSchemas';
 import { toast } from 'sonner';
+import { toastError } from '@/lib/feedback';
 
 interface CreateEvaluationDialogProps {
   onCreated?: () => void;
@@ -137,7 +138,7 @@ export function CreateEvaluationDialog({ onCreated }: CreateEvaluationDialogProp
       setDatasetId('');
       onCreated?.();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao criar avaliação');
+      toastError('criar avaliação', e);
     } finally {
       setLoading(false);
     }
@@ -152,7 +153,7 @@ export function CreateEvaluationDialog({ onCreated }: CreateEvaluationDialogProp
       }}
     >
       <DialogTrigger asChild>
-        <Button className="nexus-gradient-bg text-primary-foreground gap-2 hover:opacity-90">
+        <Button className="text-primary-foreground gap-2 hover:opacity-90">
           <Plus className="h-4 w-4" /> Nova avaliação
         </Button>
       </DialogTrigger>
@@ -162,8 +163,9 @@ export function CreateEvaluationDialog({ onCreated }: CreateEvaluationDialogProp
         </DialogHeader>
         <div className="space-y-4 mt-2">
           <div className="space-y-1.5">
-            <Label className="text-meta">Nome *</Label>
+            <Label htmlFor="createevaluationdialog-nome">Nome *</Label>
             <Input
+              id="createevaluationdialog-nome"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Ex: Teste de Factualidade v2"
@@ -176,6 +178,7 @@ export function CreateEvaluationDialog({ onCreated }: CreateEvaluationDialogProp
             <Select value={agentId} onValueChange={setAgentId}>
               <SelectTrigger
                 className={`bg-secondary/50 ${errors.agentId ? 'border-destructive' : ''}`}
+                aria-label="Selecione um agente"
               >
                 <SelectValue placeholder="Selecione um agente" />
               </SelectTrigger>
@@ -192,7 +195,7 @@ export function CreateEvaluationDialog({ onCreated }: CreateEvaluationDialogProp
           <div className="space-y-1.5">
             <Label className="text-meta">Dataset de Testes</Label>
             <Select value={datasetId} onValueChange={setDatasetId}>
-              <SelectTrigger className="bg-secondary/50">
+              <SelectTrigger className="bg-secondary/50" aria-label="DatasetId">
                 <SelectValue placeholder="Selecione um dataset (opcional)" />
               </SelectTrigger>
               <SelectContent>
@@ -205,8 +208,11 @@ export function CreateEvaluationDialog({ onCreated }: CreateEvaluationDialogProp
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-meta">Número de test cases</Label>
+            <Label htmlFor="createevaluationdialog-numero-de-test-cases">
+              Número de test cases
+            </Label>
             <Input
+              id="createevaluationdialog-numero-de-test-cases"
               type="number"
               value={testCases}
               onChange={(e) => setTestCases(e.target.value)}
@@ -217,7 +223,7 @@ export function CreateEvaluationDialog({ onCreated }: CreateEvaluationDialogProp
             {errors.testCases && <p className="text-meta text-destructive">{errors.testCases}</p>}
           </div>
           <div className="flex items-center gap-3 py-1">
-            <input
+            <Input
               type="checkbox"
               checked={useJudge}
               onChange={(e) => setUseJudge(e.target.checked)}
@@ -235,7 +241,7 @@ export function CreateEvaluationDialog({ onCreated }: CreateEvaluationDialogProp
                 value={judgeMode}
                 onValueChange={(v) => setJudgeMode(v as 'faithfulness' | 'pointwise')}
               >
-                <SelectTrigger className="bg-secondary/50">
+                <SelectTrigger className="bg-secondary/50" aria-label="Modo do Judge">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -250,9 +256,9 @@ export function CreateEvaluationDialog({ onCreated }: CreateEvaluationDialogProp
           <Button
             onClick={handleCreate}
             disabled={loading}
-            className="w-full nexus-gradient-bg text-primary-foreground"
+            className="w-full text-primary-foreground"
+            loading={loading}
           >
-            {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
             Criar Avaliação
           </Button>
         </div>

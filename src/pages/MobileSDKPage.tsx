@@ -21,6 +21,13 @@ const QRCodeSVG = lazy(() => import('qrcode.react').then((m) => ({ default: m.QR
 import { useAgents } from '@/hooks/use-data';
 import { toast } from 'sonner';
 import { downloadText } from '@/lib/downloadText';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 const SDK_VERSIONS = [
   {
@@ -123,11 +130,12 @@ export default function MobileSDKPage() {
         description="SDKs nativos para iOS, Android, React Native e Flutter — embarque agentes Nexus em qualquer app mobile."
       />
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
         {SDK_VERSIONS.map((s) => {
           const Icon = s.icon;
           return (
             <button
+              type="button"
               key={s.platform}
               onClick={() => setSelected(s.platform)}
               className={`p-4 rounded-lg border-2 text-left transition-all ${selected === s.platform ? 'border-primary bg-primary/8 shadow-nexus-md' : 'border-border/40 hover:border-border'}`}
@@ -137,13 +145,13 @@ export default function MobileSDKPage() {
               <div className="text-meta text-muted-foreground mt-0.5">
                 v{s.version} · {s.lang}
               </div>
-              <div className="text-meta text-muted-foreground/70 mt-1">{s.min}</div>
+              <div className="text-meta text-muted-foreground/80 mt-1">{s.min}</div>
             </button>
           );
         })}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-4">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1fr_360px]">
         <Card>
           <CardHeader className="pb-3 flex-row items-center justify-between">
             <CardTitle className="text-body-sm flex items-center gap-2">
@@ -228,7 +236,7 @@ dependencies:
                 <div key={f.name} className="flex items-center justify-between">
                   <span>{f.name}</span>
                   <Badge variant={f.on ? 'default' : 'outline'} className="text-meta">
-                    {f.on ? '✓' : 'Em breve'}
+                    {f.on ? null : 'Em breve'}
                   </Badge>
                 </div>
               ))}
@@ -239,7 +247,7 @@ dependencies:
             <CardHeader className="pb-3">
               <CardTitle className="text-body-sm">Form factors</CardTitle>
             </CardHeader>
-            <CardContent className="grid grid-cols-3 gap-2 text-center">
+            <CardContent className="grid grid-cols-2 lg:grid-cols-3 gap-2 text-center">
               <div className="p-3 rounded-md bg-primary/8">
                 <Phone className="h-5 w-5 mx-auto text-primary" />
                 <div className="text-meta mt-1">Phone</div>
@@ -264,19 +272,25 @@ dependencies:
             </CardHeader>
             <CardContent className="space-y-3">
               <div>
-                <Label className="text-meta">Agente</Label>
-                <select
-                  value={agentId}
-                  onChange={(e) => setAgentId(e.target.value)}
-                  className="mt-1 w-full h-9 rounded-md border border-input bg-background px-3 text-body-sm"
-                >
-                  <option value="">— Selecione —</option>
-                  {agents.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.avatar_emoji ?? '🤖'} {a.name}
-                    </option>
-                  ))}
-                </select>
+                <Label htmlFor="mobile-sdk-agente" className="text-meta">
+                  Agente
+                </Label>
+                <Select value={agentId} onValueChange={setAgentId}>
+                  <SelectTrigger
+                    id="mobile-sdk-agente"
+                    className="mt-1 h-9 rounded-md border-input bg-background text-body-sm"
+                    aria-label="Agente"
+                  >
+                    <SelectValue placeholder="— Selecione —" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {agents.map((a) => (
+                      <SelectItem key={a.id} value={a.id}>
+                        {a.avatar_emoji ?? null} {a.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <div>
                 <Label className="text-meta">API Key</Label>
@@ -289,7 +303,7 @@ dependencies:
                   onChange={(e) => setApiKey(e.target.value)}
                   className="mt-1 font-mono text-meta"
                 />
-                <p className="text-meta text-muted-foreground/70 mt-1">
+                <p className="text-meta text-muted-foreground/80 mt-1">
                   A chave entra no link do QR code; quem ler o código recebe a chave. Use uma chave
                   restrita, de teste.
                 </p>

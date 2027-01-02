@@ -13,7 +13,7 @@ import { getNotificationStats, type NotificationStats } from '@/services/notific
 import { getExecutionStats } from '@/services/executionHistoryService';
 import { getVaultStats, type VaultStats } from '@/services/credentialVaultService';
 import { getAllCircuitBreakers, type CircuitBreakerState } from '@/services/retryEngineService';
-import { useToast } from '@/hooks/use-toast';
+import { toast } from 'sonner';
 
 export interface AutomationDashboardData {
   schedules: ScheduleStats | null;
@@ -35,7 +35,6 @@ export function useAutomationDashboard(refreshIntervalMs: number = 30000) {
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  useToast();
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const refresh = useCallback(async () => {
@@ -89,7 +88,6 @@ export function useAsyncAction<TArgs extends unknown[], TResult>(
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<TResult | null>(null);
-  const { toast } = useToast();
 
   const execute = useCallback(
     async (...args: TArgs): Promise<TResult | null> => {
@@ -102,13 +100,13 @@ export function useAsyncAction<TArgs extends unknown[], TResult>(
       } catch (e) {
         const msg = e instanceof Error ? e.message : 'Erro inesperado';
         setError(msg);
-        toast({ title: 'Erro', description: msg, variant: 'destructive' });
+        toast.error('Erro', { description: msg });
         return null;
       } finally {
         setLoading(false);
       }
     },
-    [action, toast],
+    [action],
   );
 
   return { execute, loading, error, result };

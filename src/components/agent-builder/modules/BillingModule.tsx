@@ -7,6 +7,14 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from '@/components/ui/table';
+import {
   listPricedModels,
   USD_TO_BRL,
   USD_TO_BRL_LABEL,
@@ -17,15 +25,25 @@ import {
   type PricedModel,
 } from '@/lib/llmPricing';
 import type { AgentConfig } from '@/types/agentTypes';
-import { Calculator, TrendingDown, Zap, Check } from 'lucide-react';
+import {
+  BarChart3,
+  Calculator,
+  Check,
+  CircleDollarSign,
+  Target,
+  TrendingDown,
+  TrendingUp,
+  Zap,
+} from 'lucide-react';
+import { formatNumber, formatPercent } from '@/lib/format';
 
 // Real data from Supabase via useBillingData hook — no more mocks!
 
 const COST_CATEGORIES = [
-  { key: 'llm', label: '🧠 LLM Tokens', color: 'hsl(var(--nexus-blue))' },
-  { key: 'embedding', label: '🔢 Embeddings', color: 'hsl(var(--nexus-green))' },
-  { key: 'tools', label: '🔧 Tool Calls', color: 'hsl(var(--nexus-yellow))' },
-  { key: 'storage', label: '💾 Storage', color: 'hsl(var(--nexus-purple))' },
+  { key: 'llm', label: 'LLM Tokens', color: 'hsl(var(--nexus-blue))' },
+  { key: 'embedding', label: 'Embeddings', color: 'hsl(var(--nexus-green))' },
+  { key: 'tools', label: 'Tool Calls', color: 'hsl(var(--nexus-yellow))' },
+  { key: 'storage', label: 'Storage', color: 'hsl(var(--nexus-purple))' },
 ];
 
 // Classes Tailwind estaticas por cor: uma classe arbitraria montada via
@@ -132,26 +150,28 @@ export function BillingModule() {
   return (
     <div className="space-y-8">
       <SectionTitle
-        icon="💰"
+        icon={CircleDollarSign}
         title="Uso & Custos"
-        subtitle="Dashboard de custos, budget e projeções"
+        subtitle="Painel de custos, orçamento e projeções"
       />
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
         {[
-          { label: 'Custo Semanal', value: `$${totalWeek.toFixed(2)}`, color: 'nexus-blue' },
-          { label: 'Média Diária', value: `$${avgDaily.toFixed(2)}`, color: 'nexus-green' },
+          { label: 'Custo Semanal', value: `$${formatNumber(totalWeek, 2)}`, color: 'nexus-blue' },
+          { label: 'Média Diária', value: `$${formatNumber(avgDaily, 2)}`, color: 'nexus-green' },
           {
             label: 'Projeção Mensal',
-            value: `$${projectedMonth.toFixed(0)}`,
+            value: `$${formatNumber(projectedMonth, 0)}`,
             color: 'nexus-yellow',
           },
           { label: 'Interações/dia', value: '~340', color: 'nexus-purple' },
         ].map((c) => (
           <div key={c.label} className="rounded-xl border border-border bg-card p-4">
             <p className="text-meta text-muted-foreground">{c.label}</p>
-            <p className={`text-2xl font-bold ${SUMMARY_CARD_COLOR_CLASS[c.color]}`}>{c.value}</p>
+            <p className={`text-title-lg font-bold ${SUMMARY_CARD_COLOR_CLASS[c.color]}`}>
+              {c.value}
+            </p>
           </div>
         ))}
       </div>
@@ -163,6 +183,7 @@ export function BillingModule() {
           <div className="flex gap-1">
             {(['daily', 'weekly', 'monthly'] as const).map((p) => (
               <button
+                type="button"
                 key={p}
                 onClick={() => setPeriod(p)}
                 className={`px-3 py-1 rounded-md text-meta transition-all ${
@@ -208,7 +229,7 @@ export function BillingModule() {
       </div>
 
       {/* Category Breakdown */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
         {COST_CATEGORIES.map((cat) => {
           const total = billing.dailyUsage.reduce(
             (s: number, d) => s + (d[cat.key as keyof typeof d] as number),
@@ -218,28 +239,34 @@ export function BillingModule() {
           return (
             <div key={cat.key} className="rounded-xl border border-border bg-card p-4 space-y-2">
               <p className="text-body-sm font-medium">{cat.label}</p>
-              <p className="text-xl font-bold" style={{ color: cat.color }}>
-                ${total.toFixed(2)}
+              <p className="text-title font-bold" style={{ color: cat.color }}>
+                ${formatNumber(total, 2)}
               </p>
               <ProgressBar value={pct} max={100} color={cat.color} />
-              <p className="text-meta text-muted-foreground">{pct.toFixed(0)}% do total</p>
+              <p className="text-meta text-muted-foreground">
+                {formatPercent(pct, 0, 'cem')} do total
+              </p>
             </div>
           );
         })}
       </div>
 
       {/* Budget & Alerts */}
-      <SectionTitle icon="🎯" title="Budget & Alertas" subtitle="Controle de gastos e limites" />
+      <SectionTitle
+        icon={Target}
+        title="Orçamento e alertas"
+        subtitle="Controle de gastos e limites"
+      />
       <div className="rounded-xl border border-border bg-card p-6 space-y-4">
         {/* Etapa 196: nada aqui é gravado em `agents` (as colunas não existem) e nada
             aqui bloqueia chamada. O teto que bloqueia é o do workspace, aplicado por
             `check_budget` no llm-gateway. */}
         <p className="text-meta text-muted-foreground">
           Prévia do builder. O bloqueio de gasto é o orçamento do workspace (
-          <em>Budget &amp; Limits</em>).
+          <em>Orçamento e limites</em>).
         </p>
         <InputField
-          label="Budget mensal ($)"
+          label="Orçamento mensal (R$)"
           type="number"
           value={agent.monthly_budget?.toString() ?? ''}
           onChange={(v) => updateAgent({ monthly_budget: v ? Number(v) : undefined })}
@@ -262,7 +289,7 @@ export function BillingModule() {
         {agent.monthly_budget && (
           <div className="space-y-2 pt-2">
             <div className="flex justify-between text-body-sm">
-              <span className="text-muted-foreground">Uso projetado vs Budget</span>
+              <span className="text-muted-foreground">Uso projetado contra o orçamento</span>
               <span
                 className={
                   budgetUsed > 100
@@ -272,7 +299,7 @@ export function BillingModule() {
                       : 'text-[hsl(var(--nexus-green))]'
                 }
               >
-                ${projectedMonth.toFixed(0)} / ${agent.monthly_budget}
+                ${formatNumber(projectedMonth, 0)} / ${agent.monthly_budget}
               </span>
             </div>
             <ProgressBar
@@ -292,7 +319,7 @@ export function BillingModule() {
 
       {/* Cost Simulator — Compare models */}
       <SectionTitle
-        icon="🧮"
+        icon={Calculator}
         title="Simulador de Custos"
         subtitle="Compare custo e latência entre modelos para um mesmo input"
       />
@@ -338,17 +365,17 @@ export function BillingModule() {
             <div className="rounded-lg border border-nexus-green/30 bg-nexus-green/5 p-3 flex items-center gap-3">
               <TrendingDown className="h-5 w-5 text-[hsl(var(--nexus-green))]" />
               <div className="flex-1 min-w-0">
-                <p className="text-meta text-muted-foreground uppercase">Mais barato</p>
+                <p className="text-meta text-muted-foreground ">Mais barato</p>
                 <p className="text-body-sm font-semibold truncate">{cheapest.label}</p>
               </div>
               <Badge variant="outline" className="text-meta font-mono">
-                ${cheapest.costUsd.toFixed(5)} · {cheapest.label}
+                ${formatNumber(cheapest.costUsd, 5)} · {cheapest.label}
               </Badge>
             </div>
             <div className="rounded-lg border border-nexus-blue/30 bg-nexus-blue/5 p-3 flex items-center gap-3">
               <Zap className="h-5 w-5 text-[hsl(var(--nexus-blue))]" />
               <div className="flex-1 min-w-0">
-                <p className="text-meta text-muted-foreground uppercase">Mais rápido</p>
+                <p className="text-meta text-muted-foreground ">Mais rápido</p>
                 <p className="text-body-sm font-semibold truncate">{fastest.label}</p>
               </div>
               <Badge variant="outline" className="text-meta font-mono">
@@ -366,54 +393,54 @@ export function BillingModule() {
         )}
 
         <div className="overflow-x-auto -mx-6 px-6">
-          <table className="w-full text-meta">
-            <thead>
-              <tr className="border-b border-border text-muted-foreground">
-                <th className="text-left py-2 font-medium">Modelo</th>
-                <th className="text-right py-2 font-medium">Provider</th>
-                <th className="text-right py-2 font-medium">Custo USD</th>
-                <th className="text-right py-2 font-medium">Custo BRL</th>
-                <th className="text-right py-2 font-medium">Latência</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="w-full text-meta">
+            <TableHeader>
+              <TableRow className="border-b border-border text-muted-foreground">
+                <TableHead className="text-left py-2 font-medium">Modelo</TableHead>
+                <TableHead className="text-right py-2 font-medium">Provider</TableHead>
+                <TableHead className="text-right py-2 font-medium">Custo USD</TableHead>
+                <TableHead className="text-right py-2 font-medium">Custo BRL</TableHead>
+                <TableHead className="text-right py-2 font-medium">Latência</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {simulation.map((row, i: number) => (
-                <tr
+                <TableRow
                   key={row.model}
                   className={`border-b border-border/30 hover:bg-muted/20 ${i === 0 ? 'bg-nexus-green/5' : ''}`}
                 >
-                  <td className="py-2 font-medium">
+                  <TableCell className="py-2 font-medium">
                     {row.label}
                     {i === 0 && (
-                      <Badge className="ml-2 bg-nexus-green/20 text-[hsl(var(--nexus-green))] text-[9px] h-4">
+                      <Badge className="ml-2 bg-nexus-green/20 text-[hsl(var(--nexus-green))] text-meta h-4">
                         BEST
                       </Badge>
                     )}
-                  </td>
-                  <td className="py-2 text-right text-muted-foreground capitalize">
+                  </TableCell>
+                  <TableCell className="py-2 text-right text-muted-foreground capitalize">
                     {row.provider}
-                  </td>
-                  <td className="py-2 text-right font-mono">
-                    {row.precificado ? `$${row.costUsd.toFixed(5)}` : '—'}
-                  </td>
-                  <td className="py-2 text-right font-mono text-muted-foreground">
+                  </TableCell>
+                  <TableCell className="py-2 text-right font-mono">
+                    {row.precificado ? `$${formatNumber(row.costUsd, 5)}` : '—'}
+                  </TableCell>
+                  <TableCell className="py-2 text-right font-mono text-muted-foreground">
                     {row.precificado
-                      ? `R$ ${row.costBrl.toFixed(4).replace('.', ',')}`
+                      ? `R$ ${formatNumber(row.costBrl, 4).replace('.', ',')}`
                       : 'sem preço cadastrado'}
-                  </td>
-                  <td className="py-2 text-right font-mono text-muted-foreground">
+                  </TableCell>
+                  <TableCell className="py-2 text-right font-mono text-muted-foreground">
                     {row.avg_latency_ms ? `~${(row.avg_latency_ms / 1000).toFixed(1)}s` : 'n/d'}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </div>
 
       {/* Traffic Simulation & 3-Month Forecast */}
       <SectionTitle
-        icon="📊"
+        icon={BarChart3}
         title="Simulação de Crescimento"
         subtitle="Projeção de custos baseada em volume de tráfego"
       />
@@ -462,8 +489,8 @@ export function BillingModule() {
                     </Badge>
                   </div>
                   <p className="text-body-sm text-muted-foreground">
-                    Baseado no volume de {dailyInteractions.toLocaleString()} requisições diárias,
-                    este modelo economizaria aprox.
+                    Baseado no volume de {formatNumber(dailyInteractions)} requisições diárias, este
+                    modelo economizaria aprox.
                     <span className="font-bold text-foreground">
                       {' '}
                       ${(trafficProjection[0].cost * 1.5 - trafficProjection[0].cost).toFixed(0)}
@@ -487,11 +514,11 @@ export function BillingModule() {
                   <p className="text-meta text-muted-foreground font-medium uppercase">{p.month}</p>
                   <div className="flex items-end justify-between mt-1">
                     <div>
-                      <p className="text-xl font-bold">${p.cost.toFixed(0)}</p>
+                      <p className="text-title font-bold">${formatNumber(p.cost, 0)}</p>
                       <p className="text-meta text-muted-foreground">Custo estimado</p>
                     </div>
                     <div className="text-right">
-                      <p className="text-body-sm font-semibold">{p.traffic.toLocaleString()} req</p>
+                      <p className="text-body-sm font-semibold">{formatNumber(p.traffic)} req</p>
                       <p className="text-meta text-muted-foreground">Volume mensal</p>
                     </div>
                   </div>
@@ -508,7 +535,7 @@ export function BillingModule() {
                 ]}
                 height={200}
                 yFormatter={(v: number) => `$${v}`}
-                tooltipFormatter={(v: number) => `$${v.toFixed(2)}`}
+                tooltipFormatter={(v: number) => `$${formatNumber(v, 2)}`}
               />
             </div>
           </>
@@ -517,14 +544,14 @@ export function BillingModule() {
 
       {/* Existing Projection */}
       <SectionTitle
-        icon="📈"
+        icon={TrendingUp}
         title="Histórico de Tendência"
         subtitle="Uso real vs Tendência nos últimos 7 dias"
       />
       <div className="rounded-xl border border-border bg-card p-6">
         <p className="text-body-sm text-muted-foreground mb-4">
           Baseado no uso atual, projeção para o mês:{' '}
-          <span className="text-foreground font-bold">${projectedMonth.toFixed(0)}</span>
+          <span className="text-foreground font-bold">${formatNumber(projectedMonth, 0)}</span>
         </p>
         <LightLineChart
           data={billing.projection}

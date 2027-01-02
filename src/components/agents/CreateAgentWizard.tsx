@@ -32,7 +32,12 @@ import { toast } from 'sonner';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { useAuth } from '@/contexts/AuthContext';
 import { saveDraftVersion } from '@/services/agentDraftVersionsService';
-import { AGENT_TEMPLATES as STATIC_TEMPLATES, enrichTemplate, type AgentTemplate, type AgentTemplateRaw } from '@/data/agentTemplates';
+import {
+  AGENT_TEMPLATES as STATIC_TEMPLATES,
+  enrichTemplate,
+  type AgentTemplate,
+  type AgentTemplateRaw,
+} from '@/data/agentTemplates';
 import type { AgentConfig } from '@/types/agentTypes';
 
 interface MagicPreview {
@@ -190,19 +195,6 @@ export function CreateAgentWizard() {
         ? 'gpt-4o'
         : 'claude-3.5-sonnet';
 
-    const emoji =
-      type === 'support'
-        ? '🎧'
-        : type === 'analyst'
-          ? '📊'
-          : type === 'sdr'
-            ? '💰'
-            : type === 'researcher'
-              ? '🔍'
-              : type === 'orchestrator'
-                ? '🎼'
-                : '🤖';
-
     const tools = [];
     if (
       idea.includes('busca') ||
@@ -228,7 +220,6 @@ export function CreateAgentWizard() {
       mission: magicIdea,
       type,
       model,
-      emoji,
       tools,
       guardrails: [
         { name: 'toxicity', enabled: true },
@@ -314,14 +305,14 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
       {mode === 'choose' && (
         <>
           <div className="text-center space-y-4">
-            <h1 className="text-3xl font-bold">Criação de Agente</h1>
+            <h1 className="text-title-lg font-bold">Criação de Agente</h1>
             <p className="text-muted-foreground">Escolha um modo de criação</p>
           </div>
 
           <Card className="p-6 bg-gradient-to-br from-primary/5 to-background border-primary/20">
             <div className="flex items-center gap-2 mb-4">
               <Sparkles className="text-primary" />
-              <h3 className="font-bold">Geração Mágica</h3>
+              <h2 className="font-bold">Geração Mágica</h2>
             </div>
             <div className="flex gap-2">
               <Input
@@ -329,15 +320,20 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
                 onChange={(e) => setMagicIdea(e.target.value)}
                 placeholder="Descreva seu agente..."
               />
-              <Button onClick={handleMagicCreate} disabled={isGeneratingMagic}>
-                {isGeneratingMagic ? <Loader2 className="animate-spin" /> : <Wand2 />}
+              <Button onClick={handleMagicCreate} disabled={isGeneratingMagic} className="gap-2">
+                {isGeneratingMagic ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Wand2 className="h-4 w-4" />
+                )}
+                {isGeneratingMagic ? 'Gerando…' : 'Gerar agente'}
               </Button>
             </div>
             {magicPreview && readiness && (
               <div className="mt-4 p-5 border rounded-xl bg-background/50 animate-in fade-in slide-in-from-top-2 space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <span className="text-3xl">{magicPreview.emoji || '🤖'}</span>
+                    <span className="text-hero">{magicPreview.emoji || '🤖'}</span>
                     <div>
                       <p className="font-bold text-title-sm">{magicPreview.name}</p>
                       <p className="text-meta text-muted-foreground uppercase tracking-wider font-semibold">
@@ -358,7 +354,7 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
                   </Badge>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4 py-2 border-y border-border/50">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 py-2 border-y border-border/50">
                   <div className="space-y-1">
                     <span className="text-meta text-muted-foreground font-bold uppercase">
                       Modelo
@@ -419,30 +415,40 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
             )}
           </Card>
 
-          <div className="grid grid-cols-3 gap-4">
+          {/* E075: cada caminho explica em uma frase o que a pessoa vai fazer. */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <Button
               onClick={() => setMode('quick')}
               variant="outline"
-              className="h-32 flex flex-col gap-2"
+              className="h-auto flex-col items-start gap-2 whitespace-normal p-4 text-left"
             >
               <Zap className="h-6 w-6 text-nexus-amber" />
-              <span>Criação Assistida</span>
+              <span className="font-semibold text-foreground">Criação assistida</span>
+              <span className="text-body-sm font-normal text-muted-foreground">
+                Responda 5 passos guiados
+              </span>
             </Button>
             <Button
               onClick={() => setMode('template')}
               variant="outline"
-              className="h-32 flex flex-col gap-2"
+              className="h-auto flex-col items-start gap-2 whitespace-normal p-4 text-left"
             >
               <LayoutTemplate className="h-6 w-6 text-primary" />
-              <span>Blueprints</span>
+              <span className="font-semibold text-foreground">Modelos</span>
+              <span className="text-body-sm font-normal text-muted-foreground">
+                Comece de um modelo pronto
+              </span>
             </Button>
             <Button
               onClick={() => setMode('scratch')}
               variant="outline"
-              className="h-32 flex flex-col gap-2"
+              className="h-auto flex-col items-start gap-2 whitespace-normal p-4 text-left"
             >
               <PenTool className="h-6 w-6 text-muted-foreground" />
-              <span>Custom Total</span>
+              <span className="font-semibold text-foreground">Do zero</span>
+              <span className="text-body-sm font-normal text-muted-foreground">
+                Monte tudo você mesmo, campo a campo
+              </span>
             </Button>
           </div>
         </>
@@ -476,7 +482,7 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
               </Badge>
             ))}
           </div>
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredTemplates.map((t) => (
               <Card
                 key={t.id}
@@ -484,7 +490,7 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
                 onClick={() => handleTemplateClick(t)}
               >
                 <div className="flex items-center gap-3">
-                  <span className="text-2xl">{t.emoji}</span>
+                  <span className="text-title-lg">{t.emoji}</span>
                   <div className="font-medium text-body-sm">{t.name}</div>
                 </div>
                 <p className="text-meta text-muted-foreground mt-2 line-clamp-2">{t.description}</p>
@@ -498,11 +504,11 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
         <DialogContent className="max-w-3xl overflow-hidden flex flex-col max-h-[90vh]">
           <DialogHeader className="px-6 pt-6 shrink-0">
             <div className="flex items-center gap-4">
-              <div className="h-16 w-16 rounded-2xl bg-primary/10 flex items-center justify-center text-4xl shadow-nexus-inner border border-primary/20">
+              <div className="h-16 w-16 rounded-xl bg-primary/10 flex items-center justify-center text-hero shadow-nexus-inner border border-primary/20">
                 {viewingTemplate?.emoji}
               </div>
               <div>
-                <DialogTitle className="text-2xl font-bold tracking-tight">
+                <DialogTitle className="text-title-lg font-bold tracking-tight">
                   {viewingTemplate?.name}
                 </DialogTitle>
                 <div className="flex items-center gap-2 mt-1">
@@ -527,7 +533,7 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="p-4 rounded-xl border bg-secondary/20 space-y-2">
                   <h5 className="text-meta font-bold uppercase text-muted-foreground tracking-widest">
                     Configuração
@@ -588,7 +594,7 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
             </Button>
             <Button
               onClick={() => viewingTemplate && applyTemplate(viewingTemplate)}
-              className="nexus-gradient-bg gap-2"
+              className="gap-2"
             >
               Ativar este Blueprint <ChevronRight className="h-4 w-4" />
             </Button>

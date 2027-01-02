@@ -284,7 +284,7 @@ export default function PromptABTestPage() {
             <Card>
               <CardContent className="p-4">
                 <div className="text-meta text-muted-foreground">Total runs</div>
-                <div className="text-2xl font-bold">{totalRuns.toLocaleString('pt-BR')}</div>
+                <div className="text-title-lg font-bold">{totalRuns.toLocaleString('pt-BR')}</div>
                 {stats.excluded_runs > 0 && (
                   <div className="text-meta text-muted-foreground">
                     {stats.excluded_runs} excluída(s) por não serem medição real
@@ -296,7 +296,7 @@ export default function PromptABTestPage() {
               <CardContent className="p-4">
                 <div className="text-meta text-muted-foreground">Significância</div>
                 <div
-                  className={`text-2xl font-bold ${stats.significant ? 'text-nexus-green' : 'text-muted-foreground'}`}
+                  className={`text-title-lg font-bold ${stats.significant ? 'text-nexus-green' : 'text-muted-foreground'}`}
                 >
                   {stats.significant ? 'Sim' : 'Ainda não'}
                 </div>

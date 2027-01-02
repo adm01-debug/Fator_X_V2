@@ -1,13 +1,22 @@
 import { useEffect, useState } from 'react';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogDescription,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -83,15 +92,16 @@ export function DocumentChunkingDialog({ open, onOpenChange, documentId, documen
       setStrategy(s.chunk_strategy);
       setLoading(false);
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [open, documentId, onOpenChange]);
 
   const changed =
-    !!initial && (
-      size !== initial.chunk_size ||
+    !!initial &&
+    (size !== initial.chunk_size ||
       overlap !== initial.chunk_overlap ||
-      strategy !== initial.chunk_strategy
-    );
+      strategy !== initial.chunk_strategy);
 
   const overlapMax = Math.max(0, size - 1);
   const overlapClamped = Math.min(overlap, overlapMax);
@@ -138,8 +148,11 @@ export function DocumentChunkingDialog({ open, onOpenChange, documentId, documen
             Chunking &amp; Re-embed
           </DialogTitle>
           <DialogDescription className="truncate">
-            {documentTitle ?? 'Documento'}{initial && (
-              <span className="ml-2"><Badge variant="outline">v{initial.chunk_version}</Badge></span>
+            {documentTitle ?? 'Documento'}
+            {initial && (
+              <span className="ml-2">
+                <Badge variant="outline">v{initial.chunk_version}</Badge>
+              </span>
             )}
           </DialogDescription>
         </DialogHeader>
@@ -153,10 +166,14 @@ export function DocumentChunkingDialog({ open, onOpenChange, documentId, documen
             <div className="space-y-2">
               <Label>Estratégia</Label>
               <Select value={strategy} onValueChange={(v) => setStrategy(v as ChunkStrategy)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Filtro de Estratégia">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
-                  {(Object.keys(STRATEGY_LABELS) as ChunkStrategy[]).map(k => (
-                    <SelectItem key={k} value={k}>{STRATEGY_LABELS[k]}</SelectItem>
+                  {(Object.keys(STRATEGY_LABELS) as ChunkStrategy[]).map((k) => (
+                    <SelectItem key={k} value={k}>
+                      {STRATEGY_LABELS[k]}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -169,6 +186,7 @@ export function DocumentChunkingDialog({ open, onOpenChange, documentId, documen
                 <span className="text-meta font-mono">{size} chars</span>
               </div>
               <Slider
+                aria-label="Tamanho do bloco"
                 value={[size]}
                 min={200}
                 max={4000}
@@ -184,9 +202,13 @@ export function DocumentChunkingDialog({ open, onOpenChange, documentId, documen
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <Label>Overlap</Label>
-                <span className="text-meta font-mono">{overlapClamped} chars ({size > 0 ? Math.round((overlapClamped / size) * 100) : 0}%)</span>
+                <span className="text-meta font-mono">
+                  {overlapClamped} chars ({size > 0 ? Math.round((overlapClamped / size) * 100) : 0}
+                  %)
+                </span>
               </div>
               <Slider
+                aria-label="Overlap"
                 value={[overlapClamped]}
                 min={0}
                 max={overlapMax}
@@ -202,8 +224,8 @@ export function DocumentChunkingDialog({ open, onOpenChange, documentId, documen
               <Alert variant="destructive">
                 <Info className="h-4 w-4" />
                 <AlertDescription>
-                  Este documento foi ingerido antes do salvamento de texto ({'<'} v2). Envie o arquivo novamente
-                  para habilitar o re-chunking sem re-OCR.
+                  Este documento foi ingerido antes do salvamento de texto ({'<'} v2). Envie o
+                  arquivo novamente para habilitar o re-chunking sem re-OCR.
                 </AlertDescription>
               </Alert>
             )}
@@ -212,20 +234,26 @@ export function DocumentChunkingDialog({ open, onOpenChange, documentId, documen
               <Info className="h-4 w-4" />
               <AlertDescription className="text-meta">
                 Blocos antigos ficam arquivados (não deletados), garantindo que as citações
-                históricas continuem resolvendo. Uma nova versão (v{(initial?.chunk_version ?? 1) + 1}) será
-                criada e re-embedada em background.
+                históricas continuem resolvendo. Uma nova versão (v
+                {(initial?.chunk_version ?? 1) + 1}) será criada e re-embedada em background.
               </AlertDescription>
             </Alert>
           </div>
         )}
 
         <DialogFooter>
-          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={busy}>Cancelar</Button>
+          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={busy}>
+            Cancelar
+          </Button>
           <Button
             onClick={doRechunk}
             disabled={busy || loading || !changed || !initial?.has_parsed_text}
           >
-            {busy ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <RefreshCw className="h-4 w-4 mr-2" />}
+            {busy ? (
+              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+            ) : (
+              <RefreshCw className="h-4 w-4 mr-2" />
+            )}
             Reprocessar &amp; Re-embed
           </Button>
         </DialogFooter>

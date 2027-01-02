@@ -209,13 +209,13 @@ export default function PostmortemsPage() {
         description="Documentação estruturada de incidentes com timeline, root cause e action items rastreáveis"
       />
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-body-sm text-muted-foreground">Total</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-semibold">{stats.total}</p>
+            <p className="text-title-lg font-semibold">{stats.total}</p>
           </CardContent>
         </Card>
         <Card>
@@ -223,7 +223,7 @@ export default function PostmortemsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Publicados</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-semibold text-primary">{stats.published}</p>
+            <p className="text-title-lg font-semibold text-primary">{stats.published}</p>
           </CardContent>
         </Card>
         <Card>
@@ -231,7 +231,7 @@ export default function PostmortemsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Ações Abertas</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-semibold">{stats.open_actions}</p>
+            <p className="text-title-lg font-semibold">{stats.open_actions}</p>
           </CardContent>
         </Card>
         <Card>
@@ -239,7 +239,7 @@ export default function PostmortemsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">SEV1/SEV2</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-semibold text-destructive">{stats.sev1_sev2}</p>
+            <p className="text-title-lg font-semibold text-destructive">{stats.sev1_sev2}</p>
           </CardContent>
         </Card>
       </div>
@@ -361,7 +361,7 @@ export default function PostmortemsPage() {
               <Label>Título</Label>
               <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <Label>Origem</Label>
                 <Select value={form.incident_source} onValueChange={(v) => setForm({ ...form, incident_source: v as Source })}>

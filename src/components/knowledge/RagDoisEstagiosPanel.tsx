@@ -1,5 +1,5 @@
 /**
- * Recuperação em dois estágios (vetor → rerank neural), de ponta a ponta.
+ * Recuperação em dois estágios (vetor → reordenação por modelo), de ponta a ponta.
  *
  * `src/services/ragPipelineService.ts` implementa `searchAndRerank` desde a etapa do RAG v2,
  * mas nenhuma tela chamava a função: a busca real do produto (`/search`, aba Buscar do
@@ -76,8 +76,9 @@ export function RagDoisEstagiosPanel({ knowledgeBaseId }: { knowledgeBaseId?: st
           Busca em dois estágios
         </CardTitle>
         <CardDescription>
-          Vetor (top 50) e depois reordenação por modelo neural. É a mesma pergunta, com o trecho
-          escolhido pelo reranker em vez da similaridade bruta. Vetor de {EMBEDDING_DIM} dimensões.
+          Vetor (top 50) e depois reordenação por modelo de linguagem. É a mesma pergunta, com o
+          trecho escolhido pelo reranker em vez da similaridade bruta. Vetor de {EMBEDDING_DIM}{' '}
+          dimensões.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">

@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { useNavigate } from 'react-router-dom';
 import { TooltipExtraSection } from '@/components/charts/types';
 import type { DbRow } from '@/types/dbRow';
+import { formatNumber } from '@/lib/format';
 
 interface UsageRow {
   date: string;
@@ -135,18 +136,16 @@ export function UsageCharts({ data }: UsageChartsProps) {
     return (
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {['Requests & Erros', 'Custo USD', 'Latência média', 'Tokens'].map((title) => (
-          <div key={title} className="nexus-card">
+          <div key={title} className="p-5">
             <h3 className="text-title-sm text-foreground mb-4">
               {title} <span className="text-muted-foreground font-normal">(30 dias)</span>
             </h3>
             <div className="flex flex-col items-center justify-center h-[220px] text-center">
               <div className="h-12 w-12 rounded-xl bg-muted/20 flex items-center justify-center mb-3">
-                <span className="text-2xl opacity-40" aria-hidden="true">
-                  📊
-                </span>
+                <span className="text-title-lg opacity-40" aria-hidden="true"></span>
               </div>
               <p className="text-body-sm text-muted-foreground">Sem dados neste período</p>
-              <p className="text-meta text-muted-foreground/60 mt-1">
+              <p className="text-meta text-muted-foreground mt-1">
                 Os dados aparecerão quando seus agentes processarem requisições
               </p>
             </div>
@@ -182,14 +181,14 @@ export function UsageCharts({ data }: UsageChartsProps) {
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
       {/* Requests & Errors Elevated */}
-      <div className="nexus-card bg-card/50 border-border/40 p-8 rounded-[2.5rem] shadow-nexus-lg shadow-primary/[0.02] hover:shadow-nexus-2xl hover:shadow-primary/[0.05] transition-all duration-500">
+      <div className="bg-card/50 border-border/40 p-8 rounded-xl shadow-nexus-lg shadow-primary/[0.02] hover:shadow-nexus-sm hover:shadow-primary/[0.05] transition-all duration-200">
         <div className="flex items-center justify-between mb-8">
           <div className="space-y-1">
-            <h3 className="text-title-sm font-black text-foreground uppercase tracking-tight">
+            <h3 className="text-title-sm font-bold text-foreground uppercase tracking-tight">
               Requests &amp; Erros
             </h3>
             <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest">
-              Neural Load Tracking
+              Carga de processamento
             </p>
           </div>
           <ComparisonToggle
@@ -240,10 +239,7 @@ export function UsageCharts({ data }: UsageChartsProps) {
               <span className="h-2 w-2 rounded-full bg-primary shadow-[0_0_8px_rgba(var(--primary),0.5)]" />
               Pico: {chartData[peakRequestIdx]?.label}
             </p>
-            <Badge
-              variant="outline"
-              className="text-meta font-black border-primary/20 text-primary"
-            >
+            <Badge variant="outline" className="text-meta font-bold border-primary/20 text-primary">
               {chartData[peakRequestIdx]?.requests} Req
             </Badge>
           </div>
@@ -251,14 +247,14 @@ export function UsageCharts({ data }: UsageChartsProps) {
       </div>
 
       {/* Cost Elevated */}
-      <div className="nexus-card bg-card/50 border-border/40 p-8 rounded-[2.5rem] shadow-nexus-lg shadow-primary/[0.02] hover:shadow-nexus-2xl hover:shadow-primary/[0.05] transition-all duration-500">
+      <div className="bg-card/50 border-border/40 p-8 rounded-xl shadow-nexus-lg shadow-primary/[0.02] hover:shadow-nexus-sm hover:shadow-primary/[0.05] transition-all duration-200">
         <div className="flex items-center justify-between mb-8">
           <div className="space-y-1">
-            <h3 className="text-title-sm font-black text-foreground uppercase tracking-tight">
+            <h3 className="text-title-sm font-bold text-foreground uppercase tracking-tight">
               Cloud Cost USD
             </h3>
             <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest">
-              Budget Utilization
+              Uso do orçamento
             </p>
           </div>
           <ComparisonToggle enabled={compareCost} onToggle={setCompareCost} label="vs anterior" />
@@ -269,7 +265,7 @@ export function UsageCharts({ data }: UsageChartsProps) {
           height={240}
           margin={{ top: 10, right: 10, left: -10, bottom: 0 }}
           yFormatter={(v) => `$${v}`}
-          tooltipFormatter={(v) => `$${v.toFixed(4)}`}
+          tooltipFormatter={(v) => `$${formatNumber(v, 4)}`}
           showLegend={compareCost}
           onBarClick={handleDrilldown}
           series={[
@@ -294,7 +290,7 @@ export function UsageCharts({ data }: UsageChartsProps) {
             </p>
             <Badge
               variant="outline"
-              className="text-meta font-black border-nexus-amber/20 text-nexus-amber"
+              className="text-meta font-bold border-nexus-amber/20 text-nexus-amber"
             >
               ${chartData[peakCostIdx]?.cost}
             </Badge>
@@ -303,13 +299,13 @@ export function UsageCharts({ data }: UsageChartsProps) {
       </div>
 
       {/* Latency Elevated */}
-      <div className="nexus-card bg-card/50 border-border/40 p-8 rounded-[2.5rem] shadow-nexus-lg shadow-primary/[0.02] hover:shadow-nexus-2xl hover:shadow-primary/[0.05] transition-all duration-500">
+      <div className="bg-card/50 border-border/40 p-8 rounded-xl shadow-nexus-lg shadow-primary/[0.02] hover:shadow-nexus-sm hover:shadow-primary/[0.05] transition-all duration-200">
         <div className="space-y-1 mb-8">
-          <h3 className="text-title-sm font-black text-foreground uppercase tracking-tight">
+          <h3 className="text-title-sm font-bold text-foreground uppercase tracking-tight">
             Latência Média
           </h3>
           <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest">
-            Cognitive Delay ms
+            Atraso de resposta (ms)
           </p>
         </div>
         <LightAreaChart
@@ -334,13 +330,13 @@ export function UsageCharts({ data }: UsageChartsProps) {
       </div>
 
       {/* Tokens Elevated */}
-      <div className="nexus-card bg-card/50 border-border/40 p-8 rounded-[2.5rem] shadow-nexus-lg shadow-primary/[0.02] hover:shadow-nexus-2xl hover:shadow-primary/[0.05] transition-all duration-500">
+      <div className="bg-card/50 border-border/40 p-8 rounded-xl shadow-nexus-lg shadow-primary/[0.02] hover:shadow-nexus-sm hover:shadow-primary/[0.05] transition-all duration-200">
         <div className="space-y-1 mb-8">
-          <h3 className="text-title-sm font-black text-foreground uppercase tracking-tight">
+          <h3 className="text-title-sm font-bold text-foreground uppercase tracking-tight">
             Vazão de Tokens
           </h3>
           <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest">
-            Neural Processing Units
+            Unidades de processamento
           </p>
         </div>
         <LightBarChart
@@ -348,7 +344,7 @@ export function UsageCharts({ data }: UsageChartsProps) {
           xKey="label"
           height={240}
           margin={{ top: 10, right: 10, left: -10, bottom: 0 }}
-          yFormatter={(v) => (v >= 1000 ? `${(v / 1000).toFixed(0)}k` : String(v))}
+          yFormatter={(v) => (v >= 1000 ? `${formatNumber(v / 1000, 0)}k` : String(v))}
           showLegend
           onBarClick={handleDrilldown}
           series={[

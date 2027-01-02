@@ -5,26 +5,37 @@ import { CollapsibleCard } from '../ui/CollapsibleCard';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import {
-  Plus,
-  Trash2,
-  CheckCircle2,
-  XCircle,
-  Clock,
-  SkipForward,
-  ShieldCheck,
-  Target,
   BarChart3,
+  CheckCircle2,
+  ClipboardList,
+  Clock,
+  FlaskConical,
+  Plus,
+  ShieldCheck,
+  SkipForward,
+  Target,
+  Trash2,
+  TrendingUp,
+  XCircle,
 } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
 import type { TestCase, EvalMetric } from '@/types/agentTypes';
 import { TestExecutionPanel } from './TestExecutionPanel';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 const TEST_CATEGORIES = [
-  { value: 'functional', label: '✅ Funcional' },
-  { value: 'safety', label: '🛡️ Segurança' },
-  { value: 'edge_case', label: '⚡ Edge Case' },
-  { value: 'regression', label: '🔄 Regressão' },
-  { value: 'performance', label: '⏱️ Performance' },
+  { value: 'functional', label: 'Funcional' },
+  { value: 'safety', label: 'Segurança' },
+  { value: 'edge_case', label: 'Edge Case' },
+  { value: 'regression', label: 'Regressão' },
+  { value: 'performance', label: '⏱ Performance' },
 ];
 
 const STATUS_META: Record<string, { icon: React.ReactNode; label: string; color: string }> = {
@@ -119,15 +130,20 @@ export function TestingModule() {
   };
 
   const coverageData = useMemo(() => {
-    return TEST_CATEGORIES.map(cat => ({
+    return TEST_CATEGORIES.map((cat) => ({
       name: cat.label.split(' ')[1],
-      value: agent.test_cases.filter(t => t.category === cat.value).length,
-      color: cat.value === 'functional' ? 'hsl(var(--nexus-blue))' :
-             cat.value === 'safety' ? 'hsl(var(--nexus-emerald))' :
-             cat.value === 'edge_case' ? 'hsl(var(--nexus-amber))' :
-             cat.value === 'regression' ? 'hsl(var(--nexus-purple))' :
-             'hsl(var(--nexus-rose))'
-    })).filter(c => c.value > 0);
+      value: agent.test_cases.filter((t) => t.category === cat.value).length,
+      color:
+        cat.value === 'functional'
+          ? 'hsl(var(--nexus-blue))'
+          : cat.value === 'safety'
+            ? 'hsl(var(--nexus-emerald))'
+            : cat.value === 'edge_case'
+              ? 'hsl(var(--nexus-amber))'
+              : cat.value === 'regression'
+                ? 'hsl(var(--nexus-purple))'
+                : 'hsl(var(--nexus-rose))',
+    })).filter((c) => c.value > 0);
   }, [agent.test_cases]);
 
   return (
@@ -135,13 +151,13 @@ export function TestingModule() {
       {/* Resumo */}
       <section>
         <SectionTitle
-          icon="🧪"
+          icon={FlaskConical}
           title="Avaliação & Testes"
           subtitle="Defina casos de teste e métricas para validar o agente."
           badge={<NexusBadge color="blue">{agent.test_cases.length} testes</NexusBadge>}
         />
         {agent.test_cases.length > 0 && (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
             {Object.entries(statusCounts).map(([status, count]) => {
               const meta = STATUS_META[status];
               return (
@@ -182,15 +198,27 @@ export function TestingModule() {
                           <Cell key={`cell-${index}`} fill={entry.color} />
                         ))}
                       </Pie>
-                      <Tooltip 
-                        contentStyle={{ backgroundColor: 'hsl(var(--card))', borderColor: 'hsl(var(--border))', borderRadius: '8px', fontSize: '10px' }}
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: 'hsl(var(--card))',
+                          borderColor: 'hsl(var(--border))',
+                          borderRadius: '8px',
+                          fontSize: '10px',
+                        }}
                       />
-                      <Legend verticalAlign="bottom" align="center" iconType="circle" wrapperStyle={{ fontSize: '10px', paddingTop: '10px' }} />
+                      <Legend
+                        verticalAlign="bottom"
+                        align="center"
+                        iconType="circle"
+                        wrapperStyle={{ fontSize: '10px', paddingTop: '10px' }}
+                      />
                     </PieChart>
                   </ResponsiveContainer>
                 </div>
               ) : (
-                <p className="text-meta text-muted-foreground">Adicione categorias aos testes para ver a cobertura.</p>
+                <p className="text-meta text-muted-foreground">
+                  Adicione categorias aos testes para ver a cobertura.
+                </p>
               )}
             </Card>
 
@@ -200,8 +228,13 @@ export function TestingModule() {
                   <ShieldCheck className="h-5 w-5 text-nexus-blue" />
                 </div>
                 <div>
-                  <p className="text-meta font-bold">Health Score: {(statusCounts.passed / (agent.test_cases.length || 1) * 100).toFixed(0)}%</p>
-                  <p className="text-meta text-muted-foreground">Percentual de testes passando atualmente.</p>
+                  <p className="text-meta font-bold">
+                    Saúde:{' '}
+                    {((statusCounts.passed / (agent.test_cases.length || 1)) * 100).toFixed(0)}%
+                  </p>
+                  <p className="text-meta text-muted-foreground">
+                    Percentual de testes passando atualmente.
+                  </p>
                 </div>
               </div>
               <div className="rounded-xl border border-border bg-card p-4 flex items-center gap-4">
@@ -209,11 +242,13 @@ export function TestingModule() {
                   <Target className="h-5 w-5 text-nexus-amber" />
                 </div>
                 <div>
-                  <p className="text-meta font-bold">Ready for Production?</p>
+                  <p className="text-meta font-bold">Pronto para produção?</p>
                   <p className="text-meta text-muted-foreground">
-                    {statusCounts.failed > 0 ? '⛔ Bloqueado por falhas críticas.' : 
-                     agent.test_cases.length < 5 ? '⚠️ Mínimo de 5 testes recomendado.' : 
-                     '✅ Pronto para deploy.'}
+                    {statusCounts.failed > 0
+                      ? 'Bloqueado por falhas críticas.'
+                      : agent.test_cases.length < 5
+                        ? 'Mínimo de 5 testes recomendado.'
+                        : 'Pronto para deploy.'}
                   </p>
                 </div>
               </div>
@@ -225,7 +260,7 @@ export function TestingModule() {
       {/* Test Cases */}
       <section>
         <SectionTitle
-          icon="📋"
+          icon={ClipboardList}
           title="Casos de Teste"
           subtitle="Cenários para validar o comportamento do agente."
         />
@@ -235,7 +270,7 @@ export function TestingModule() {
             return (
               <CollapsibleCard
                 key={tc.id}
-                icon="🧪"
+                icon={FlaskConical}
                 title={tc.name || `Teste ${idx + 1}`}
                 subtitle={
                   <span className={`flex items-center gap-1 ${statusMeta.color}`}>
@@ -295,18 +330,25 @@ export function TestingModule() {
                   />
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <select
+                      <Select
                         value={tc.status}
-                        onChange={(e) =>
-                          updateTestCase(tc.id, { status: e.target.value as TestCase['status'] })
+                        onValueChange={(v) =>
+                          updateTestCase(tc.id, { status: v as TestCase['status'] })
                         }
-                        className="rounded-md border border-border bg-muted/30 px-2 py-1 text-meta text-foreground"
                       >
-                        <option value="pending">⏳ Pendente</option>
-                        <option value="passed">✅ Aprovado</option>
-                        <option value="failed">❌ Falhou</option>
-                        <option value="skipped">⏭️ Pulado</option>
-                      </select>
+                        <SelectTrigger
+                          aria-label={`Situação do caso ${tc.name}`}
+                          className="h-8 w-auto gap-1 border-border bg-muted/30 text-meta text-foreground"
+                        >
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="pending">⏳ Pendente</SelectItem>
+                          <SelectItem value="passed">Aprovado</SelectItem>
+                          <SelectItem value="failed">Falhou</SelectItem>
+                          <SelectItem value="skipped">⏭️ Pulado</SelectItem>
+                        </SelectContent>
+                      </Select>
                     </div>
                     <Button
                       variant="ghost"
@@ -335,7 +377,7 @@ export function TestingModule() {
       {/* Métricas de Avaliação */}
       <section>
         <SectionTitle
-          icon="📊"
+          icon={BarChart3}
           title="Métricas de Avaliação"
           subtitle="Defina targets para cada métrica de qualidade."
           badge={
@@ -367,7 +409,7 @@ export function TestingModule() {
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <input
+                <Input
                   type="number"
                   value={metric.target}
                   onChange={(e) => updateMetric(metric.id, { target: Number(e.target.value) })}
@@ -384,11 +426,11 @@ export function TestingModule() {
       {agent.last_test_results && (
         <section>
           <SectionTitle
-            icon="📈"
+            icon={TrendingUp}
             title="Últimos Resultados"
             subtitle={`Executado em ${agent.last_test_results.timestamp}`}
           />
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
             {[
               { label: 'Acurácia', value: `${agent.last_test_results.accuracy}%` },
               { label: 'Safety', value: `${agent.last_test_results.safety_score}%` },

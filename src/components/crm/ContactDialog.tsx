@@ -36,8 +36,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { toast } from '@/hooks/use-toast';
 import { Trash2, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
 import {
   createContact,
   updateContact,
@@ -96,18 +96,15 @@ export function ContactDialog({ open, onOpenChange, contact, companies }: Contac
       await createContact(payload);
     },
     onSuccess: () => {
-      toast({
-        title: isEdit ? 'Contato atualizado' : 'Contato criado',
+      toast.success(isEdit ? 'Contato atualizado' : 'Contato criado', {
         description: fullName.trim(),
       });
       invalidate();
       onOpenChange(false);
     },
     onError: (error: unknown) =>
-      toast({
-        title: isEdit ? 'Falha ao salvar contato' : 'Falha ao criar contato',
+      toast.error(isEdit ? 'Falha ao salvar contato' : 'Falha ao criar contato', {
         description: error instanceof Error ? error.message : String(error),
-        variant: 'destructive',
       }),
   });
 
@@ -117,15 +114,13 @@ export function ContactDialog({ open, onOpenChange, contact, companies }: Contac
       await softDeleteContact(contact.id);
     },
     onSuccess: () => {
-      toast({ title: 'Contato excluído', description: contact?.full_name ?? '' });
+      toast.success('Contato excluído', { description: contact?.full_name ?? '' });
       invalidate();
       onOpenChange(false);
     },
     onError: (error: unknown) =>
-      toast({
-        title: 'Falha ao excluir contato',
+      toast.error('Falha ao excluir contato', {
         description: error instanceof Error ? error.message : String(error),
-        variant: 'destructive',
       }),
   });
 

@@ -34,7 +34,11 @@ interface Recommendation {
 
 export function CostOptimizationPanel() {
   const navigate = useNavigate();
-  const { data: usageResult, error, refetch} = useQuery({
+  const {
+    data: usageResult,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['agent_usage_opt'],
     queryFn: () => getAgentUsage(30),
   });
@@ -165,19 +169,14 @@ export function CostOptimizationPanel() {
   };
 
   return (
-    <div className="nexus-card space-y-4">
-
-
-    {erroConsulta && (
-
-      <QueryErrorState error={erroConsulta} onRetry={recarregar} />
-
-    )}
-    {usoTruncado && (
-      <p className="text-meta text-muted-foreground">
-        Uso acima de {usage.length} registros no período — as recomendações consideram só os primeiros.
-      </p>
-    )}
+    <div className="space-y-4 p-5">
+      {erroConsulta && <QueryErrorState error={erroConsulta} onRetry={recarregar} />}
+      {usoTruncado && (
+        <p className="text-meta text-muted-foreground">
+          Uso acima de {usage.length} registros no período — as recomendações consideram só os
+          primeiros.
+        </p>
+      )}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <div className="h-9 w-9 rounded-xl bg-nexus-emerald/10 flex items-center justify-center">
@@ -216,7 +215,7 @@ export function CostOptimizationPanel() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="shrink-0 h-7 text-meta gap-1"
+                  className="shrink-0 h-8 text-meta gap-1"
                   onClick={() => navigate(rec.actionPath!)}
                 >
                   {rec.actionLabel} <ArrowRight className="h-3 w-3" />

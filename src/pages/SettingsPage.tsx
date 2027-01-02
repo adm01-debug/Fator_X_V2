@@ -12,20 +12,20 @@ import {
 } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
-  Palette,
-  Globe,
+  Activity,
   Bell,
+  Database,
+  Globe,
   Key,
+  Laptop,
+  Loader2,
+  Moon,
+  Palette,
   Save,
   Server,
   Share2,
-  Database,
-  Activity,
-  Radio,
-  Cpu,
-  ShieldCheck,
   Shield,
-  Loader2,
+  Sun,
 } from 'lucide-react';
 import { MCPServerManager } from '@/components/integrations/MCPServerManager';
 import { MCPServersPanel } from '@/components/settings/MCPServersPanel';
@@ -49,6 +49,8 @@ import { ApiKeysTab } from '@/components/settings/ApiKeysTab';
 import { HuggingFaceTab } from '@/components/settings/HuggingFaceTab';
 import { Badge } from '@/components/ui/badge';
 import { getUserFilters, saveUserFilters } from '@/services/userFilterPreferencesService';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export default function SettingsPage() {
   const queryClient = useQueryClient();
@@ -129,7 +131,12 @@ export default function SettingsPage() {
     toast.success('Alteracoes descartadas');
   };
 
-  const { data: workspace } = useQuery({
+  const {
+    data: workspace,
+    isError: workspaceError,
+    error: workspaceErrorObj,
+    refetch: refetchWorkspace,
+  } = useQuery({
     queryKey: ['workspace_settings'],
     queryFn: async () => {
       const wsId = await getWorkspaceId();
@@ -140,44 +147,21 @@ export default function SettingsPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-10 max-w-[1440px] mx-auto animate-page-enter">
       {/* Header Elevated 10/10 */}
-      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-[2.5rem] shadow-nexus-2xl shadow-primary/5 relative overflow-hidden group">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/[0.04] rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/[0.06] transition-colors duration-500 pointer-events-none" />
+      <PageHeader
+        title="Configurações"
+        description="Configuração global do seu ambiente. Gerencie o workspace, infraestrutura"
+      />
 
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
-          <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-7 min-w-0">
-            <div className="hidden shrink-0 sm:flex h-20 w-20 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
-              <Cpu className="h-11 w-11 text-primary animate-float" />
-            </div>
-            <div className="space-y-1">
-              <div className="flex items-center gap-3">
-                <h1 className="text-4xl font-heading font-black text-foreground tracking-tight sm:text-5xl">
-                  Control Center
-                </h1>
-                <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-meta font-bold uppercase tracking-widest border border-primary/20">
-                  <Radio className="h-3 w-3 animate-pulse" /> Operational
-                </div>
-              </div>
-              <p className="text-title-sm text-muted-foreground max-w-xl font-medium leading-relaxed">
-                Orquestração global do seu ecossistema neural. Gerencie o workspace, infraestrutura
-                e governança de IA.
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="flex flex-col items-end gap-1">
-              <div className="flex items-center gap-2 text-nexus-emerald font-black text-body-sm uppercase tracking-tighter">
-                <ShieldCheck className="h-4 w-4" /> Nexus Verified
-              </div>
-              <p className="text-meta text-muted-foreground font-bold tracking-widest uppercase">
-                v1.2.0 Industrial Grade
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
+      {workspaceError && (
+        <QueryErrorState
+          error={workspaceErrorObj}
+          onRetry={() => refetchWorkspace()}
+          title="Não foi possível carregar as configurações do workspace"
+        />
+      )}
 
       <Tabs defaultValue="general" className="w-full">
-        <div className="flex overflow-x-auto pb-2 scrollbar-hide">
+        <div className="overflow-x-auto pb-2 [mask-image:linear-gradient(to_right,black_calc(100%-24px),transparent)]">
           <TabsList className="bg-secondary/30 border border-border/50 p-1 h-auto flex-nowrap shrink-0">
             <TabsTrigger value="general" className="text-meta gap-1.5 px-3 py-2">
               <Globe className="h-3.5 w-3.5" /> Geral
@@ -186,7 +170,7 @@ export default function SettingsPage() {
               <Palette className="h-3.5 w-3.5" /> Aparência
             </TabsTrigger>
             <TabsTrigger value="apikeys" className="text-meta gap-1.5 px-3 py-2">
-              <Key className="h-3.5 w-3.5" /> API Keys
+              <Key className="h-3.5 w-3.5" /> Chaves de API
             </TabsTrigger>
             <TabsTrigger value="security" className="text-meta gap-1.5 px-3 py-2">
               <Shield className="h-3.5 w-3.5" /> Segurança
@@ -201,7 +185,7 @@ export default function SettingsPage() {
               <Database className="h-3.5 w-3.5" /> Modelos ML
             </TabsTrigger>
             <TabsTrigger value="mcp" className="text-meta gap-1.5 px-3 py-2">
-              <Server className="h-3.5 w-3.5" /> MCP Servers
+              <Server className="h-3.5 w-3.5" /> Servidores MCP
             </TabsTrigger>
             <TabsTrigger value="integrations" className="text-meta gap-1.5 px-3 py-2">
               <Share2 className="h-3.5 w-3.5" /> Conexões
@@ -212,7 +196,7 @@ export default function SettingsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 mt-6">
           <div className="lg:col-span-3 space-y-6">
             <TabsContent value="general" className="m-0 focus-visible:outline-none">
-              <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-6">
+              <div className="bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-6">
                 <div className="flex items-center justify-between border-b border-border/40 pb-4">
                   <div>
                     <h3 className="text-title-sm font-semibold text-foreground">
@@ -240,11 +224,10 @@ export default function SettingsPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-meta font-medium uppercase tracking-tight text-muted-foreground">
-                      Status do Plano
-                    </Label>
+                    <Label htmlFor="settingspage-status-do-plano">Status do Plano</Label>
                     <div className="relative">
                       <Input
+                        id="settingspage-status-do-plano"
                         value="Plano Enterprise (Ativo)"
                         disabled
                         className="bg-background/30 border-border/20 text-foreground font-medium"
@@ -257,7 +240,10 @@ export default function SettingsPage() {
                       Idioma Regional
                     </Label>
                     <Select value={locale} onValueChange={setLocale}>
-                      <SelectTrigger className="bg-background/50 border-border/40">
+                      <SelectTrigger
+                        className="bg-background/50 border-border/40"
+                        aria-label="Locale"
+                      >
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -272,7 +258,10 @@ export default function SettingsPage() {
                       Fuso Horário Operacional
                     </Label>
                     <Select value={timezone} onValueChange={setTimezone}>
-                      <SelectTrigger className="bg-background/50 border-border/40">
+                      <SelectTrigger
+                        className="bg-background/50 border-border/40"
+                        aria-label="Timezone"
+                      >
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -297,7 +286,7 @@ export default function SettingsPage() {
                     size="sm"
                     onClick={handleSaveGeneral}
                     disabled={savingGeneral}
-                    className="nexus-gradient-bg text-primary-foreground gap-1.5 px-6 shadow-nexus-lg shadow-primary/10 transition-all hover:scale-[1.02]"
+                    className="text-primary-foreground gap-1.5 px-6 shadow-nexus-lg shadow-primary/10 transition-all hover:scale-[1.02]"
                   >
                     {savingGeneral ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -311,7 +300,7 @@ export default function SettingsPage() {
             </TabsContent>
 
             <TabsContent value="appearance" className="m-0 focus-visible:outline-none">
-              <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-6">
+              <div className="bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-6">
                 <div>
                   <h3 className="text-title-sm font-semibold text-foreground">
                     Motor de Renderização e Temas
@@ -326,23 +315,24 @@ export default function SettingsPage() {
                     {
                       value: 'dark',
                       label: 'Modo Escuro (HQ)',
-                      icon: '🌙',
+                      icon: Moon,
                       desc: 'Contraste otimizado para longas sessões',
                     },
                     {
                       value: 'light',
                       label: 'Modo Claro',
-                      icon: '☀️',
+                      icon: Sun,
                       desc: 'Ideal para ambientes externos',
                     },
                     {
                       value: 'system',
                       label: 'Sincronizar OS',
-                      icon: '💻',
+                      icon: Laptop,
                       desc: 'Segue as diretrizes do hardware',
                     },
                   ].map((t) => (
                     <button
+                      type="button"
                       key={t.value}
                       onClick={() => setTheme(t.value)}
                       className={`group p-5 rounded-xl border text-left transition-all relative overflow-hidden ${
@@ -352,7 +342,7 @@ export default function SettingsPage() {
                       }`}
                     >
                       <div className="flex items-center justify-between mb-3">
-                        <span className="text-2xl">{t.icon}</span>
+                        <t.icon className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
                         {theme === t.value && (
                           <div className="h-2 w-2 rounded-full bg-primary animate-pulse" />
                         )}
@@ -406,7 +396,7 @@ export default function SettingsPage() {
             </TabsContent>
 
             <TabsContent value="notifications" className="m-0 focus-visible:outline-none">
-              <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-6">
+              <div className="bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-6">
                 <div>
                   <h3 className="text-title-sm font-semibold text-foreground">
                     Matriz de Notificações e Alertas
@@ -435,7 +425,7 @@ export default function SettingsPage() {
                     },
                     {
                       key: 'billing',
-                      label: 'Quota & Budget Guardrails',
+                      label: 'Limites de uso e orçamento',
                       desc: 'Notificações proativas ao atingir 80% do limite de tokens mensal',
                     },
                     {
@@ -468,7 +458,7 @@ export default function SettingsPage() {
                     size="sm"
                     onClick={handleSaveNotifications}
                     disabled={savingNotifications}
-                    className="nexus-gradient-bg text-primary-foreground gap-1.5 px-8"
+                    className="text-primary-foreground gap-1.5 px-8"
                   >
                     <Save className="h-3.5 w-3.5" />{' '}
                     {savingNotifications ? 'Salvando...' : 'Salvar Preferências'}
@@ -478,7 +468,7 @@ export default function SettingsPage() {
             </TabsContent>
 
             <TabsContent value="integrations" className="m-0 focus-visible:outline-none">
-              <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-6">
+              <div className="bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-6">
                 <div className="flex items-center justify-between border-b border-border/40 pb-4">
                   <div>
                     <h3 className="text-title-sm font-semibold text-foreground">
@@ -495,7 +485,7 @@ export default function SettingsPage() {
                 <MigracaoCrmLegado />
               </div>
 
-              <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-4">
+              <div className="bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-4">
                 <div className="border-b border-border/40 pb-4">
                   <h3 className="text-title-sm font-semibold text-foreground">Slack</h3>
                   <p className="text-meta text-muted-foreground">
@@ -510,7 +500,7 @@ export default function SettingsPage() {
           </div>
 
           <div className="space-y-6">
-            <div className="nexus-card bg-primary/5 border-primary/20 p-5 space-y-4">
+            <div className="bg-primary/5 border-primary/20 p-5 space-y-4">
               <div className="flex items-center gap-2">
                 <Shield className="h-4 w-4 text-primary" />
                 <h4 className="text-meta font-bold uppercase tracking-widest text-primary">
@@ -533,7 +523,7 @@ export default function SettingsPage() {
                 <div className="overflow-hidden h-2 mb-4 text-meta flex rounded bg-primary/10">
                   <div
                     style={{ width: '92%' }}
-                    className="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-nexus-emerald transition-all duration-1000"
+                    className="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-nexus-emerald transition-all duration-200"
                   ></div>
                 </div>
               </div>
@@ -550,14 +540,14 @@ export default function SettingsPage() {
               </Button>
             </div>
 
-            <div className="nexus-card p-5 space-y-4">
+            <div className="p-5 space-y-4">
               <h4 className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
                 Status do Cluster
               </h4>
               <div className="space-y-3">
                 {[
-                  { label: 'Inference Engine', status: 'Nominal', time: '14ms' },
-                  { label: 'Vector Database', status: 'Nominal', time: '8ms' },
+                  { label: 'Motor de inferência', status: 'Nominal', time: '14ms' },
+                  { label: 'Banco vetorial', status: 'Nominal', time: '8ms' },
                   { label: 'MCP Mesh', status: 'Aviso', time: '210ms' },
                 ].map((s) => (
                   <div key={s.label} className="flex items-center justify-between">
@@ -567,7 +557,7 @@ export default function SettingsPage() {
                     </div>
                     <Badge
                       variant="outline"
-                      className={`text-[9px] h-5 ${s.status === 'Nominal' ? 'border-nexus-emerald/30 text-nexus-emerald' : 'border-nexus-amber/30 text-nexus-amber'}`}
+                      className={`text-meta h-5 ${s.status === 'Nominal' ? 'border-nexus-emerald/30 text-nexus-emerald' : 'border-nexus-amber/30 text-nexus-amber'}`}
                     >
                       {s.status}
                     </Badge>
@@ -576,7 +566,7 @@ export default function SettingsPage() {
               </div>
             </div>
 
-            <div className="nexus-card p-5 space-y-3 bg-gradient-to-br from-secondary/50 to-background border-border/40">
+            <div className="p-5 space-y-3 bg-gradient-to-br from-secondary/50 to-background border-border/40">
               <h4 className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
                 Uso de Recursos
               </h4>

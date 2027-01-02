@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { Loader2, Plus, GitCompare, Eye, GitBranch, Link2, Check } from 'lucide-react';
+import { Loader2, Plus, GitCompare, Eye, GitBranch, Link2, Check, X } from 'lucide-react';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { toast } from 'sonner';
 import {
   getAgentById,
@@ -159,7 +160,13 @@ export default function AgentVersioningPage() {
     enabled: !!id,
   });
 
-  const { data: versions = [], isLoading } = useQuery({
+  const {
+    data: versions = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['agent-versions', id],
     queryFn: () => getAgentVersions(id!, 50),
     enabled: !!id,
@@ -416,23 +423,32 @@ export default function AgentVersioningPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
-        title={`Versionamento & Rastro Histórico — ${agent.name}`}
-        description="Audite a evolução do DNA digital. Compare deltas estruturais, reverta para estados íntegros e visualize diffs semânticos com precisão industrial."
+        title="Versões"
+        description={`${agent.name} — compare versões, reverta para estados anteriores e veja o que mudou em cada passo.`}
         backTo={`/agents/${id}`}
         actions={
           <div className="flex items-center gap-2">
             <CopyLinkButton />
             <Button
               size="sm"
-              className="gap-1.5 nexus-gradient-bg text-primary-foreground hover:opacity-90 font-bold px-4 rounded-xl shadow-nexus-lg shadow-primary/20"
+              variant="gradient"
+              className="gap-1.5"
               onClick={() => setNewOpen(true)}
               disabled={!selected}
             >
-              <Plus className="h-4 w-4" /> Nova Versão Canônica
+              <Plus className="h-4 w-4" /> Nova versão
             </Button>
           </div>
         }
       />
+
+      {isError && (
+        <QueryErrorState
+          error={error}
+          onRetry={() => refetch()}
+          title="Não foi possível carregar as versões"
+        />
+      )}
 
       {/* Banner de restauração de contexto — aparece quando o usuário chega
           via link compartilhado com `?run=`, `?focus=` ou `?sel=` ativos.
@@ -470,7 +486,7 @@ export default function AgentVersioningPage() {
             type="button"
             size="sm"
             variant="ghost"
-            className="h-7 px-2 text-meta gap-1 text-muted-foreground hover:text-foreground shrink-0"
+            className="h-8 px-2 text-meta gap-1 text-muted-foreground hover:text-foreground shrink-0"
             onClick={() => {
               // Remove todos os params de "contexto restaurado" e o highlight
               // visual. Mantém preset/range/types/mode pois esses são filtros
@@ -494,15 +510,24 @@ export default function AgentVersioningPage() {
             }}
             title="Remove run, foco e seleção da URL — mantém filtros operacionais"
           >
-            <Eye className="h-3 w-3" />
-            Limpar contexto
+            <X className="h-3 w-3" />
+            Limpar
           </Button>
         </div>
       )}
 
-      {versions.length === 0 ? (
-        <div className="nexus-card flex flex-col items-center justify-center py-16 text-center">
-          <GitBranch className="h-10 w-10 text-muted-foreground/30 mb-3" aria-hidden />
+      {isLoading ? (
+        <div className="space-y-3" aria-busy="true">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div
+              key={i}
+              className="h-14 rounded-lg bg-card/50 border border-border/20 skeleton-shimmer"
+            />
+          ))}
+        </div>
+      ) : versions.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-16 text-center">
+          <GitBranch className="h-10 w-10 text-muted-foreground mb-3" aria-hidden />
           <h3 className="text-body-sm font-semibold text-foreground mb-1">
             Nenhuma versão registrada
           </h3>
@@ -544,7 +569,7 @@ export default function AgentVersioningPage() {
                   type="button"
                   size="sm"
                   variant="ghost"
-                  className="h-6 px-2 text-meta text-muted-foreground hover:text-foreground"
+                  className="h-8 px-2 text-meta text-muted-foreground hover:text-foreground"
                   onClick={() =>
                     setRange({
                       mode: 'version',
@@ -640,7 +665,7 @@ export default function AgentVersioningPage() {
               <Button
                 size="sm"
                 variant={mode === 'detail' ? 'default' : 'ghost'}
-                className="h-7 text-meta gap-1.5"
+                className="h-8 text-meta gap-1.5"
                 onClick={() => setMode('detail')}
               >
                 <Eye className="h-3 w-3" /> Detalhe {selected ? `v${selected.version}` : ''}
@@ -648,7 +673,7 @@ export default function AgentVersioningPage() {
               <Button
                 size="sm"
                 variant={mode === 'compare' ? 'default' : 'ghost'}
-                className="h-7 text-meta gap-1.5"
+                className="h-8 text-meta gap-1.5"
                 disabled={!canCompare}
                 onClick={() => setMode('compare')}
                 title={
@@ -677,8 +702,8 @@ export default function AgentVersioningPage() {
             )}
 
             {mode === 'compare' && !canCompare && (
-              <div className="nexus-card text-center py-10">
-                <GitCompare className="h-8 w-8 text-muted-foreground/30 mx-auto mb-2" aria-hidden />
+              <div className="text-center py-10">
+                <GitCompare className="h-8 w-8 text-muted-foreground mx-auto mb-2" aria-hidden />
                 <p className="text-meta text-muted-foreground">
                   Selecione duas versões diferentes (botões A e B na timeline) para comparar.
                 </p>

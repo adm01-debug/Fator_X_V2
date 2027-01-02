@@ -85,7 +85,7 @@ export default function EnterpriseSSOPage() {
         <CardContent className="p-4 flex items-start gap-3">
           <AlertCircle className="h-4 w-4 text-nexus-amber mt-0.5 shrink-0" />
           <div className="space-y-1">
-            <p className="text-body-sm font-bold text-foreground">Configuracao nao persistida</p>
+            <p className="text-body-sm font-bold text-foreground">Configuração não persistida</p>
             <p className="text-meta text-muted-foreground">
               Esta tela ainda nao grava a configuracao de SSO. Os campos abaixo servem como
               referencia dos valores que seu provedor de identidade vai precisar; nada e salvo e
@@ -120,9 +120,10 @@ export default function EnterpriseSSOPage() {
               <CardDescription>Selecione seu IdP e configure o SAML SSO</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                 {PROVIDERS.map((p) => (
                   <button
+                    type="button"
                     key={p.key}
                     onClick={() => setProvider(p.key)}
                     className={`p-3 rounded-lg border-2 text-left transition-all ${provider === p.key ? 'border-primary bg-primary/8 shadow-nexus-md' : 'border-border/50 hover:border-border'}`}
@@ -143,33 +144,52 @@ export default function EnterpriseSSOPage() {
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="space-y-1.5">
-                  <Label className="text-meta">ACS URL (Assertion Consumer Service)</Label>
+                  <Label htmlFor="enterprisessopage-acs-url-assertion-consumer-servi">
+                    ACS URL (Assertion Consumer Service)
+                  </Label>
                   <div className="flex gap-2">
-                    <Input value={acsUrl} readOnly className="font-mono text-meta" />
-                    <Button size="icon" variant="outline" onClick={() => copy(acsUrl, 'ACS URL')}>
-                      <Copy className="h-3.5 w-3.5" />
-                    </Button>
-                  </div>
-                </div>
-                <div className="space-y-1.5">
-                  <Label className="text-meta">Entity ID / Audience</Label>
-                  <div className="flex gap-2">
-                    <Input value="urn:nexus:fatorx:saml" readOnly className="font-mono text-meta" />
+                    <Input
+                      id="enterprisessopage-acs-url-assertion-consumer-servi"
+                      value={acsUrl}
+                      readOnly
+                      className="font-mono "
+                    />
                     <Button
                       size="icon"
                       variant="outline"
-                      onClick={() => copy('urn:nexus:fatorx:saml', 'Entity ID')}
+                      onClick={() => copy(acsUrl, 'ACS URL')}
+                      aria-label="Copiar"
                     >
                       <Copy className="h-3.5 w-3.5" />
                     </Button>
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-meta">Name ID Format</Label>
+                  <Label htmlFor="enterprisessopage-entity-id-audience">Entity ID / Audience</Label>
+                  <div className="flex gap-2">
+                    <Input
+                      id="enterprisessopage-entity-id-audience"
+                      value="urn:nexus:fatorx:saml"
+                      readOnly
+                      className="font-mono "
+                    />
+                    <Button
+                      size="icon"
+                      variant="outline"
+                      onClick={() => copy('urn:nexus:fatorx:saml', 'Entity ID')}
+                      aria-label="Copiar"
+                    >
+                      <Copy className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="enterprisessopage-name-id-format">Name ID Format</Label>
                   <Input
+                    id="enterprisessopage-name-id-format"
                     value="urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress"
                     readOnly
-                    className="font-mono text-meta"
+                    className="font-mono "
                   />
                 </div>
                 <div className="text-meta text-muted-foreground p-3 bg-muted/30 rounded-md">
@@ -185,8 +205,9 @@ export default function EnterpriseSSOPage() {
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="space-y-1.5">
-                  <Label className="text-meta">Metadata URL</Label>
+                  <Label htmlFor="enterprisessopage-metadata-url">Metadata URL</Label>
                   <Input
+                    id="enterprisessopage-metadata-url"
                     value={metadataUrl}
                     onChange={(e) => setMetadataUrl(e.target.value)}
                     placeholder="https://your-idp.com/metadata.xml"
@@ -195,8 +216,11 @@ export default function EnterpriseSSOPage() {
                 </div>
                 <div className="text-center text-meta text-muted-foreground py-1">— ou —</div>
                 <div className="space-y-1.5">
-                  <Label className="text-meta">SAML Entity ID do IdP</Label>
+                  <Label htmlFor="enterprisessopage-saml-entity-id-do-idp">
+                    SAML Entity ID do IdP
+                  </Label>
                   <Input
+                    id="enterprisessopage-saml-entity-id-do-idp"
                     value={entityId}
                     onChange={(e) => setEntityId(e.target.value)}
                     placeholder="http://www.okta.com/exk..."
@@ -204,17 +228,20 @@ export default function EnterpriseSSOPage() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-meta">Certificate (X.509 PEM)</Label>
+                  <Label htmlFor="enterprisessopage-certificate-x-509-pem">
+                    Certificate (X.509 PEM)
+                  </Label>
                   <Textarea
+                    id="enterprisessopage-certificate-x-509-pem"
                     placeholder="-----BEGIN CERTIFICATE-----&#10;..."
-                    className="text-meta font-mono h-24"
+                    className="font-mono h-24"
                   />
                 </div>
                 <Button
                   className="w-full"
                   onClick={() =>
                     toast.warning(
-                      'Configuracao SAML nao foi salva: persistencia de SSO ainda nao implementada',
+                      'Configuração SAML não foi salva: persistência de SSO ainda não implementada',
                     )
                   }
                 >
@@ -259,26 +286,33 @@ export default function EnterpriseSSOPage() {
               {scimEnabled && (
                 <>
                   <div className="space-y-1.5">
-                    <Label className="text-meta">SCIM Base URL</Label>
+                    <Label htmlFor="enterprisessopage-scim-base-url">SCIM Base URL</Label>
                     <div className="flex gap-2">
-                      <Input value={scimEndpoint} readOnly className="font-mono text-meta" />
+                      <Input
+                        id="enterprisessopage-scim-base-url"
+                        value={scimEndpoint}
+                        readOnly
+                        className="font-mono "
+                      />
                       <Button
                         size="icon"
                         variant="outline"
                         onClick={() => copy(scimEndpoint, 'SCIM URL')}
+                        aria-label="Copiar"
                       >
                         <Copy className="h-3.5 w-3.5" />
                       </Button>
                     </div>
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-meta">Bearer Token</Label>
+                    <Label htmlFor="enterprisessopage-bearer-token">Bearer Token</Label>
                     <div className="flex gap-2">
                       <Input
+                        id="enterprisessopage-bearer-token"
                         value=""
                         placeholder="Nenhum token emitido"
                         readOnly
-                        className="font-mono text-meta"
+                        className="font-mono "
                         disabled
                       />
                     </div>
@@ -288,19 +322,19 @@ export default function EnterpriseSSOPage() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-3 pt-2">
+                  <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 pt-2">
                     <Card>
                       <CardContent className="p-3">
                         <div className="text-meta text-muted-foreground">
                           Usuários sincronizados
                         </div>
-                        <div className="text-2xl font-bold">0</div>
+                        <div className="text-title-lg font-bold">0</div>
                       </CardContent>
                     </Card>
                     <Card>
                       <CardContent className="p-3">
                         <div className="text-meta text-muted-foreground">Grupos</div>
-                        <div className="text-2xl font-bold">0</div>
+                        <div className="text-title-lg font-bold">0</div>
                       </CardContent>
                     </Card>
                     <Card>
@@ -371,8 +405,8 @@ export default function EnterpriseSSOPage() {
                       )}
                       <Button
                         variant="ghost"
-                        size="sm"
-                        className="h-7 w-7 p-0"
+
+                        className="w-7 p-0"
                         onClick={() => handleRemoveDomain(d.domain)}
                         aria-label={`Remover ${d.domain}`}
                         title={`Remover ${d.domain}`}

@@ -5,13 +5,23 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { EmptyState } from '@/components/shared/EmptyState';
 import type { SkillOutput, SkillInputType } from '@/lib/skillComposer/skillDraft';
 import { newId } from '@/lib/skillComposer/skillDraft';
 
 const TYPE_LABELS: Record<SkillInputType, string> = {
-  string: 'Texto', number: 'Número', boolean: 'Booleano', enum: 'Lista', json: 'JSON',
+  string: 'Texto',
+  number: 'Número',
+  boolean: 'Booleano',
+  enum: 'Lista',
+  json: 'JSON',
 };
 
 interface OutputsBuilderProps {
@@ -68,8 +78,9 @@ export function OutputsBuilder({ outputs, onChange }: OutputsBuilderProps) {
           <li key={o.id} className="rounded-lg border border-border bg-card p-3 space-y-3">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_180px_auto]">
               <div className="space-y-1.5">
-                <Label className="text-meta">Nome</Label>
+                <Label htmlFor="outputsandpromptbuilder-nome">Nome</Label>
                 <Input
+                  id="outputsandpromptbuilder-nome"
                   value={o.name}
                   onChange={(e) => update(o.id, { name: e.target.value })}
                   maxLength={40}
@@ -79,11 +90,18 @@ export function OutputsBuilder({ outputs, onChange }: OutputsBuilderProps) {
               </div>
               <div className="space-y-1.5">
                 <Label className="text-meta">Tipo</Label>
-                <Select value={o.type} onValueChange={(v) => update(o.id, { type: v as SkillInputType })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                <Select
+                  value={o.type}
+                  onValueChange={(v) => update(o.id, { type: v as SkillInputType })}
+                >
+                  <SelectTrigger aria-label="Filtro de Tipo">
+                    <SelectValue />
+                  </SelectTrigger>
                   <SelectContent>
                     {(Object.keys(TYPE_LABELS) as SkillInputType[]).map((t) => (
-                      <SelectItem key={t} value={t}>{TYPE_LABELS[t]}</SelectItem>
+                      <SelectItem key={t} value={t}>
+                        {TYPE_LABELS[t]}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -101,8 +119,9 @@ export function OutputsBuilder({ outputs, onChange }: OutputsBuilderProps) {
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-meta">Descrição</Label>
+              <Label htmlFor="outputsandpromptbuilder-descricao">Descrição</Label>
               <Textarea
+                id="outputsandpromptbuilder-descricao"
                 value={o.description}
                 onChange={(e) => update(o.id, { description: e.target.value })}
                 rows={2}

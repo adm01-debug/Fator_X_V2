@@ -29,6 +29,7 @@ import {
   type RiskTreatment,
 } from '@/services/riskService';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -61,6 +62,7 @@ import {
 } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 import type { DbRow } from '@/types/dbRow';
+import { MetricCard } from '@/components/shared/MetricCard';
 
 const CATEGORIES: RiskCategory[] = [
   'strategic',
@@ -75,8 +77,8 @@ const TREATMENTS: RiskTreatment[] = ['accept', 'mitigate', 'transfer', 'avoid'];
 const STATUSES: RiskStatus[] = ['identified', 'assessed', 'treated', 'monitored', 'closed'];
 
 const statusColor: Record<RiskStatus, string> = {
-  identified: 'bg-nexus-muted/40 text-foreground',
-  assessed: 'bg-nexus-info/20 text-nexus-info',
+  identified: 'bg-muted/40 text-foreground',
+  assessed: 'bg-info/20 text-info',
   treated: 'bg-warning/20 text-warning',
   monitored: 'bg-primary/20 text-primary',
   closed: 'bg-success/20 text-success',
@@ -94,7 +96,13 @@ export default function RiskRegisterPage() {
   const qc = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
 
-  const { data: risks = [], isLoading } = useQuery({
+  const {
+    data: risks = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['risk_register', workspaceId],
     queryFn: async () => {
       return listRisks(workspaceId!);
@@ -192,6 +200,8 @@ export default function RiskRegisterPage() {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const topRisks = [...risks].sort((a, b) => b.inherent_score - a.inherent_score).slice(0, 5);
+
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
@@ -213,28 +223,32 @@ export default function RiskRegisterPage() {
         }
       />
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <StatCard
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+        <MetricCard
+          compact
           icon={ShieldAlert}
-          label="Total"
+          title="Total"
           value={summary ? summary.total + summary.closed : stats.total}
-          tone="muted"
+          tone="default"
         />
-        <StatCard
+        <MetricCard
+          compact
           icon={AlertTriangle}
-          label="Abertos"
+          title="Abertos"
           value={summary?.total ?? stats.open}
           tone="warning"
         />
-        <StatCard
+        <MetricCard
+          compact
           icon={TrendingUp}
-          label="Críticos (≥15)"
+          title="Críticos (≥15)"
           value={summary?.critical ?? stats.critical}
           tone="danger"
         />
-        <StatCard
+        <MetricCard
+          compact
           icon={Clock}
-          label="Revisão Atrasada"
+          title="Revisão Atrasada"
           value={summary?.overdue_reviews ?? stats.overdue}
           tone="warning"
         />
@@ -242,59 +256,17 @@ export default function RiskRegisterPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-body">Matriz de Risco (Probabilidade × Impacto)</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="overflow-x-auto">
-            <div
-              className="inline-grid gap-1"
-              style={{ gridTemplateColumns: 'auto repeat(5, minmax(64px, 1fr))' }}
-            >
-              <div />
-              {[1, 2, 3, 4, 5].map((i) => (
-                <div key={`h-${i}`} className="text-center text-meta text-muted-foreground pb-1">
-                  Impacto {i}
-                </div>
-              ))}
-              {[5, 4, 3, 2, 1].map((likelihood) => (
-                <>
-                  <div
-                    key={`l-${likelihood}`}
-                    className="text-meta text-muted-foreground pr-2 self-center whitespace-nowrap"
-                  >
-                    Prob. {likelihood}
-                  </div>
-                  {[1, 2, 3, 4, 5].map((impact) => {
-                    const cell = heatmap[likelihood - 1][impact - 1];
-                    const score = likelihood * impact;
-                    return (
-                      <div
-                        key={`${likelihood}-${impact}`}
-                        className={cn(
-                          'rounded-md p-2 min-h-[64px] flex flex-col items-center justify-center text-meta font-medium',
-                          scoreColor(score),
-                        )}
-                        title={`Score ${score} — ${cell.length} risco(s)`}
-                      >
-                        <span className="text-title-sm font-bold">{cell.length}</span>
-                        <span className="opacity-80">score {score}</span>
-                      </div>
-                    );
-                  })}
-                </>
-              ))}
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-body">Riscos Registrados</CardTitle>
+          <CardTitle className="text-body">Riscos registrados</CardTitle>
         </CardHeader>
         <CardContent>
           {isLoading ? (
             <p className="text-body-sm text-muted-foreground">Carregando...</p>
+          ) : isError ? (
+            <QueryErrorState
+              error={error}
+              onRetry={() => refetch()}
+              title="Não foi possível carregar os riscos"
+            />
           ) : risks.length === 0 ? (
             <p className="text-body-sm text-muted-foreground">
               Nenhum risco registrado. Clique em "Novo Risco" para começar.
@@ -342,8 +314,8 @@ export default function RiskRegisterPage() {
                       <div className="flex items-center justify-end gap-1">
                         <Button
                           variant="ghost"
-                          size="icon"
-                          className="h-8 w-8"
+
+                          className="w-8"
                           aria-label={`Revisar ${r.title}`}
                           title="Registrar revisão"
                           onClick={() => setReviewTarget(r)}
@@ -356,7 +328,10 @@ export default function RiskRegisterPage() {
                             updateStatus.mutate({ id: r.id, status: v as RiskStatus })
                           }
                         >
-                          <SelectTrigger className="w-32 h-8 text-meta">
+                          <SelectTrigger
+                            className="w-32 h-8 text-meta"
+                            aria-label="Status do risco"
+                          >
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -377,6 +352,81 @@ export default function RiskRegisterPage() {
         </CardContent>
       </Card>
 
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-body">Matriz de risco</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-6 lg:grid-cols-12">
+            <div className="overflow-x-auto lg:col-span-7">
+              <div
+                className="inline-grid gap-1"
+                style={{ gridTemplateColumns: 'auto repeat(5, minmax(36px, 1fr))' }}
+              >
+                <div />
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <div
+                    key={`h-${i}`}
+                    className="whitespace-nowrap pb-1 text-center text-caption text-muted-foreground"
+                  >
+                    Impacto {i}
+                  </div>
+                ))}
+                {[5, 4, 3, 2, 1].map((likelihood) => (
+                  <>
+                    <div
+                      key={`l-${likelihood}`}
+                      className="self-center whitespace-nowrap pr-2 text-caption text-muted-foreground"
+                    >
+                      Prob. {likelihood}
+                    </div>
+                    {[1, 2, 3, 4, 5].map((impact) => {
+                      const cell = heatmap[likelihood - 1][impact - 1];
+                      const score = likelihood * impact;
+                      return (
+                        <div
+                          key={`${likelihood}-${impact}`}
+                          className={cn(
+                            'flex min-h-[40px] flex-col items-center justify-center rounded-md text-caption font-medium',
+                            scoreColor(score),
+                          )}
+                          title={`Score ${score} — ${cell.length} risco(s)`}
+                        >
+                          <span className="text-body-sm font-bold tabular-nums">{cell.length}</span>
+                        </div>
+                      );
+                    })}
+                  </>
+                ))}
+              </div>
+            </div>
+
+            <div className="min-w-0 space-y-2 lg:col-span-5">
+              <p className="text-meta font-medium text-muted-foreground">Maiores riscos</p>
+              {topRisks.length === 0 ? (
+                <p className="text-body-sm text-muted-foreground">Nenhum risco registrado.</p>
+              ) : (
+                <ul className="space-y-1.5">
+                  {topRisks.map((r) => (
+                    <li key={r.id} className="flex items-center gap-2">
+                      <span
+                        className={cn(
+                          'inline-flex min-w-[28px] items-center justify-center rounded px-1.5 py-0.5 text-caption font-bold tabular-nums',
+                          scoreColor(r.inherent_score),
+                        )}
+                      >
+                        {r.inherent_score}
+                      </span>
+                      <span className="truncate text-body-sm text-foreground">{r.title}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       <Dialog open={!!reviewTarget} onOpenChange={(open) => !open && setReviewTarget(null)}>
         {reviewTarget && (
           <ReviewRiskDialog
@@ -387,35 +437,6 @@ export default function RiskRegisterPage() {
         )}
       </Dialog>
     </div>
-  );
-}
-
-interface StatCardProps {
-  icon: React.ComponentType<{ className?: string }>;
-  label: string;
-  value: number;
-  tone: 'muted' | 'warning' | 'danger' | 'success';
-}
-
-function StatCard({ icon: Icon, label, value, tone }: StatCardProps) {
-  const toneClass = {
-    muted: 'text-muted-foreground',
-    warning: 'text-warning',
-    danger: 'text-destructive',
-    success: 'text-success',
-  }[tone];
-  return (
-    <Card>
-      <CardContent className="pt-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-meta text-muted-foreground">{label}</p>
-            <p className="text-2xl font-bold mt-1">{value}</p>
-          </div>
-          <Icon className={cn('h-8 w-8', toneClass)} />
-        </div>
-      </CardContent>
-    </Card>
   );
 }
 
@@ -459,22 +480,28 @@ function NewRiskDialog({ onSubmit, isPending }: NewRiskDialogProps) {
       </DialogHeader>
       <div className="grid gap-4 py-2">
         <div className="grid gap-2">
-          <Label>Título</Label>
+          <Label htmlFor="riskregisterpage-titulo">Título</Label>
           <Input
+            id="riskregisterpage-titulo"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Ex: Exposição de chaves de API em logs"
           />
         </div>
         <div className="grid gap-2">
-          <Label>Descrição</Label>
-          <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} />
+          <Label htmlFor="riskregisterpage-descricao">Descrição</Label>
+          <Textarea
+            id="riskregisterpage-descricao"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            rows={2}
+          />
         </div>
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
           <div className="grid gap-2">
             <Label>Categoria</Label>
             <Select value={category} onValueChange={(v) => setCategory(v as RiskCategory)}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Filtro de Categoria">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -489,7 +516,7 @@ function NewRiskDialog({ onSubmit, isPending }: NewRiskDialogProps) {
           <div className="grid gap-2">
             <Label>Probabilidade (1-5)</Label>
             <Select value={String(likelihood)} onValueChange={(v) => setLikelihood(Number(v))}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Probabilidade (1-5)">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -504,7 +531,7 @@ function NewRiskDialog({ onSubmit, isPending }: NewRiskDialogProps) {
           <div className="grid gap-2">
             <Label>Impacto (1-5)</Label>
             <Select value={String(impact)} onValueChange={(v) => setImpact(Number(v))}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Impacto (1-5)">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -520,7 +547,7 @@ function NewRiskDialog({ onSubmit, isPending }: NewRiskDialogProps) {
         <div className="grid gap-2">
           <Label>Tratamento</Label>
           <Select value={treatment} onValueChange={(v) => setTreatment(v as RiskTreatment)}>
-            <SelectTrigger>
+            <SelectTrigger aria-label="Treatment">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -533,8 +560,9 @@ function NewRiskDialog({ onSubmit, isPending }: NewRiskDialogProps) {
           </Select>
         </div>
         <div className="grid gap-2">
-          <Label>Plano de Mitigação</Label>
+          <Label htmlFor="riskregisterpage-plano-de-mitigacao">Plano de Mitigação</Label>
           <Textarea
+            id="riskregisterpage-plano-de-mitigacao"
             value={mitigationPlan}
             onChange={(e) => setMitigationPlan(e.target.value)}
             rows={3}
@@ -588,7 +616,7 @@ function ReviewRiskDialog({ risk, onSubmit, isPending }: ReviewRiskDialogProps) 
         <DialogDescription>{risk.title}</DialogDescription>
       </DialogHeader>
       <div className="grid gap-4 py-2">
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="rounded-md bg-muted p-3">
             <p className="text-meta text-muted-foreground">Score inerente</p>
             <p className="font-bold">{risk.inherent_score}</p>

@@ -1,21 +1,22 @@
-import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
+import { useState } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { Loader2, MessageSquare, Send } from "lucide-react";
-import { toast } from "sonner";
-import { chatWithOpenclawAgent, type OpenclawAgent } from "@/services/openclawDeployService";
+} from '@/components/ui/select';
+import { Loader2, MessageSquare, Send } from 'lucide-react';
+import { toast } from 'sonner';
+import { chatWithOpenclawAgent, type OpenclawAgent } from '@/services/openclawDeployService';
+import { toastError } from '@/lib/feedback';
 
 interface Turn {
-  role: "user" | "assistant";
+  role: 'user' | 'assistant';
   text: string;
   ts: string;
 }
@@ -27,32 +28,32 @@ interface OpenclawTestConsoleProps {
 
 /** Chat rápido para validar um agente do runtime OpenClaw. */
 export function OpenclawTestConsole({ agents, disabled }: OpenclawTestConsoleProps) {
-  const [agentId, setAgentId] = useState<string>(agents[0]?.id ?? "");
-  const [message, setMessage] = useState("");
+  const [agentId, setAgentId] = useState<string>(agents[0]?.id ?? '');
+  const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [history, setHistory] = useState<Turn[]>([]);
 
   const handleSend = async () => {
     if (!agentId) {
-      toast.error("Selecione um agent para testar");
+      toast.error('Selecione um agent para testar');
       return;
     }
     if (!message.trim()) return;
-    const userTurn: Turn = { role: "user", text: message.trim(), ts: new Date().toISOString() };
+    const userTurn: Turn = { role: 'user', text: message.trim(), ts: new Date().toISOString() };
     setHistory((h) => [...h, userTurn]);
-    setMessage("");
+    setMessage('');
     setBusy(true);
     try {
       const res = await chatWithOpenclawAgent(agentId, userTurn.text);
-      const reply = res.data?.reply ?? "(sem resposta)";
-      setHistory((h) => [...h, { role: "assistant", text: reply, ts: new Date().toISOString() }]);
+      const reply = res.data?.reply ?? '(sem resposta)';
+      setHistory((h) => [...h, { role: 'assistant', text: reply, ts: new Date().toISOString() }]);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Falha na chamada");
+      toastError('chamada', e);
       setHistory((h) => [
         ...h,
         {
-          role: "assistant",
-          text: `⚠ Erro: ${e instanceof Error ? e.message : "desconhecido"}`,
+          role: 'assistant',
+          text: `Erro: ${e instanceof Error ? e.message : 'desconhecido'}`,
           ts: new Date().toISOString(),
         },
       ]);
@@ -72,9 +73,17 @@ export function OpenclawTestConsole({ agents, disabled }: OpenclawTestConsolePro
         <div className="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-3">
           <div className="space-y-2">
             <Label htmlFor="oc-agent">Agent</Label>
-            <Select value={agentId} onValueChange={setAgentId} disabled={disabled || agents.length === 0}>
-              <SelectTrigger id="oc-agent" className="bg-background border-border">
-                <SelectValue placeholder={agents.length ? "Selecionar" : "Sem agents"} />
+            <Select
+              value={agentId}
+              onValueChange={setAgentId}
+              disabled={disabled || agents.length === 0}
+            >
+              <SelectTrigger
+                id="oc-agent"
+                className="bg-background border-border"
+                aria-label="Agent"
+              >
+                <SelectValue placeholder={agents.length ? 'Selecionar' : 'Sem agents'} />
               </SelectTrigger>
               <SelectContent>
                 {agents.map((a) => (
@@ -101,13 +110,13 @@ export function OpenclawTestConsole({ agents, disabled }: OpenclawTestConsolePro
               <div
                 key={i}
                 className={`text-body-sm p-2 rounded ${
-                  t.role === "user"
-                    ? "bg-primary/10 border border-primary/20 ml-8"
-                    : "bg-secondary/50 border border-border/50 mr-8"
+                  t.role === 'user'
+                    ? 'bg-primary/10 border border-primary/20 ml-8'
+                    : 'bg-secondary/50 border border-border/50 mr-8'
                 }`}
               >
                 <p className="text-meta text-muted-foreground uppercase tracking-wider mb-1">
-                  {t.role === "user" ? "Você" : "Agent"}
+                  {t.role === 'user' ? 'Você' : 'Agent'}
                 </p>
                 <p className="whitespace-pre-wrap">{t.text}</p>
               </div>
@@ -123,7 +132,7 @@ export function OpenclawTestConsole({ agents, disabled }: OpenclawTestConsolePro
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+                if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
                   e.preventDefault();
                   handleSend();
                 }
