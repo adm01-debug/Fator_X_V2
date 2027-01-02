@@ -89,6 +89,22 @@ export const LLMGatewayContracts = {
     workspace_id: z.string().uuid().optional(),
     agent_id: z.string().uuid().optional(),
     session_id: z.string().uuid().optional(),
+    /**
+     * Etapa 056 do plano de IA: a mesma chave devolve o mesmo resultado, sem cobrar de novo.
+     * A chave é do chamador; o gateway a escopa por usuário para uma chave de um
+     * inquilino não devolver resposta de outro.
+     */
+    idempotency_key: z.string().min(8).max(200).optional(),
+    /**
+     * Etapa 032: guardar a resposta de pergunta repetida. `false` quando a resposta não
+     * pode ser reaproveitada (dado sensível, temperatura alta, conversa com histórico).
+     * `true` força o reaproveitamento; ausente decide pela heurística conservadora.
+     */
+    cache: z.boolean().optional(),
+    /** Opção por agente (D115): mascara CPF/telefone/e-mail. Segredo e cartão são sempre barrados. */
+    mascarar_pii: z.boolean().optional(),
+    /** Etapa 037: só encolhe o teto do tipo da chamada; nunca estica. */
+    timeout_ms: z.number().int().positive().max(90_000).optional(),
   }),
   /** v2: workspace_id and agent_id are required; adds tools and tool_choice */
   v2: z.object({
