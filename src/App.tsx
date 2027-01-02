@@ -21,6 +21,7 @@ import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { TwoFactorChallengeGate } from '@/components/security/TwoFactorChallengeGate';
 import { I18nProvider } from '@/i18n/I18nProvider';
 import { ProtectedRoute } from '@/components/rbac/ProtectedRoute';
+import { PlatformAdminOnly } from '@/components/rbac/PlatformAdminOnly';
 import type { ReactNode } from 'react';
 
 // Lazy-loaded pages
@@ -1064,7 +1065,9 @@ const App = () => {
                       element={
                         <SafePage>
                           <ProtectedRoute permission="settings.write">
-                            <CreditosIAAdminPage />
+                            <PlatformAdminOnly>
+                              <CreditosIAAdminPage />
+                            </PlatformAdminOnly>
                           </ProtectedRoute>
                         </SafePage>
                       }

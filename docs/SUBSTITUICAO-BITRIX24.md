@@ -13,22 +13,24 @@ foram migrados. Nada foi perdido — a tabela do Bitrix está em `arquivo`, com 
 | Roteamento de agentes         | `agent_routing_config.source = 'bitrix24'`                                | **Removido**              | CHECK em produção aceita `whatsapp, slack, email, api, crm` — `bitrix24` não está mais na lista                                                             |
 | CRM (deals/contatos/empresas) | CRUD dentro do Bitrix                                                     | **Substituído**           | CRM nativo `crm_deals` / `crm_contacts` / `crm_companies`, `src/services/crmService.ts`                                                                     |
 | Ação de CRM para agentes      | tool `bitrix24` no catálogo                                               | **Substituída**           | tool `crm_action` — nó executável em `supabase/functions/agent-workflow-runner/index.ts:308`                                                                |
-| Conexão de canal              | `deploy_connections.channel = 'bitrix24'`                                 | **Último resquício**      | `20261223220000_deploy_connections_sem_bitrix24.sql` remove o valor do CHECK                                                                                |
+| Conexão de canal              | `deploy_connections.channel = 'bitrix24'`                                 | **Removido**              | `20261223220000_deploy_connections_sem_bitrix24.sql` remove o valor do CHECK; `DeployChannel` (`src/types/agentTypes.ts:231`) e o canal padrão do `DeployModule` acompanham — a UI não oferece mais um canal que o banco rejeita |
 | Telas                         | Painéis de Configurações/Ferramentas                                      | **Removidos**             | `SettingsPage.tsx` / `ToolsPage.tsx` sem referência                                                                                                         |
 | Credenciais/segredos          | Tokens do Bitrix                                                          | **Removidos**             | `src/services/crmEventDispatch.ts:6` — "não há credencial nem registro espelhado em produção"                                                               |
 
 ## 2. O que ainda citava "bitrix" no código
 
-Cinco ocorrências, todas em comentário — **nenhuma chamada de API, webhook ou credencial**:
+Revisado em 29/12/2026. O que resta, por natureza:
 
 | Arquivo                                            | Natureza                                                                          |
 | -------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `src/components/crm/CrmEventAutomationPanel.tsx:4` | "Substitui o painel de webhooks do Bitrix24"                                      |
-| `src/services/crmEventDispatch.ts:2,6`             | "substituto do webhook do Bitrix24" / "era o emissor anterior; não há credencial" |
-| `src/services/crmService.ts:5`                     | `external_ref` é o vínculo histórico com registros vindos de fora                 |
-| `supabase/functions/crm-event-dispatch/index.ts:6` | "Substitui o `bitrix24-webhook`"                                                  |
+| `src/components/crm/CrmEventAutomationPanel.tsx:4` | "Substitui o painel de webhooks do Bitrix24" — documentação                       |
+| `src/services/crmEventDispatch.ts:2,6`             | "substituto do webhook do Bitrix24" — documentação                                |
+| `src/services/crmService.ts:5`                     | `external_ref` é o vínculo histórico com registros vindos de fora                  |
+| `src/components/integrations/MigracaoCrmLegado.tsx` | Único uso executável: botão que dispara `crm-bitrix-sync` para **trazer o histórico** do Bitrix ao CRM nativo. Não cria dependência — é a ponte de migração, e sai quando a carga terminar |
+| `src/components/agent-builder/modules/DeployModule.tsx` | Removido em 29/12: o canal `bitrix24` não é mais oferecido                     |
+| `src/pages/RoutingConfigPage.tsx`                  | Removido em 29/12: ícone do `source = 'bitrix24'` saiu do mapa                    |
 
-São documentação da substituição. Zero dependência executável.
+São documentação da substituição, mais a ponte de migração. Nenhuma chamada a API do Bitrix.
 
 ## 3. Por que a troca de tool é segura
 

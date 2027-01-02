@@ -19,6 +19,7 @@ export interface Role {
   icon: string;
   is_system: boolean;
   is_active: boolean;
+  workspace_id: string | null;
 }
 
 export interface Permission {
