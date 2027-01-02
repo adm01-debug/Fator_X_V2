@@ -8,7 +8,7 @@
   },
   "summary": {
     "function_count": 90,
-    "source_file_count": 150,
+    "source_file_count": 151,
     "verify_jwt_true": 77,
     "verify_jwt_false": 13
   },
@@ -445,8 +445,8 @@
     },
     {
       "path": "supabase/functions/llm-gateway/index.ts",
-      "bytes": 79285,
-      "sha256": "e0aa38cc626af6a7f13a56004577d01bfab6add5e15a8a57ca62f06ed286ac36"
+      "bytes": 80107,
+      "sha256": "6fa6edb378ce72aace284ec16cc8320fc83e5064e97cba2c4b66215f4041ade2"
     },
     {
       "path": "supabase/functions/llm-gateway/mensagensSeguras.ts",
@@ -484,14 +484,19 @@
       "sha256": "7c5d4d8d828ae3256b49104174508ea564721dcccd6ad5ca5b42861292ff7502"
     },
     {
+      "path": "supabase/functions/llm-gateway/recusaDeChave.ts",
+      "bytes": 4506,
+      "sha256": "eebd97d8e1d3b44165a7818f572ca47da8556ce553416f87578028ea98cb9675"
+    },
+    {
       "path": "supabase/functions/llm-gateway/types.ts",
       "bytes": 553,
       "sha256": "de4eef27851da36954e9e84454b6cd26ab09701b2dc3c18ad2320eba4df717c8"
     },
     {
       "path": "supabase/functions/llm-gateway/utils.ts",
-      "bytes": 1719,
-      "sha256": "1823a449550fc4c09df6fb45934677e1737f801185f2cd98cc22ba327fc2cfc1"
+      "bytes": 1812,
+      "sha256": "c2321e56c34e32e5e3bd49fd80c1be1064c294db75cc9fc935253df8e1537e95"
     },
     {
       "path": "supabase/functions/memory-manager/index.ts",
@@ -1874,7 +1879,7 @@
       "name": "llm-gateway",
       "entrypoint": "supabase/functions/llm-gateway/index.ts",
       "verify_jwt": true,
-      "source_sha256": "62587393d9ab0c27fbdc79db42759b2bfeaaec293b695ca452dab9a8bc852af7",
+      "source_sha256": "ef127e870e728b76911e07572c888bd442c6783f08b0d6ae10a5e746dbda5b6e",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -1907,6 +1912,7 @@
         "supabase/functions/llm-gateway/providers/lovable.ts",
         "supabase/functions/llm-gateway/providers/openai.ts",
         "supabase/functions/llm-gateway/providers/openrouter.ts",
+        "supabase/functions/llm-gateway/recusaDeChave.ts",
         "supabase/functions/llm-gateway/types.ts",
         "supabase/functions/llm-gateway/utils.ts"
       ]
@@ -3158,5 +3164,5 @@
       ]
     }
   ],
-  "manifest_sha256": "34872b12ff91982c5ded71568b6a145738b0c6f3d97efd1501f18175e3cf64fc"
+  "manifest_sha256": "0ac0fd8b179a57c84d00e99680d34fdda402fb1022005722bdd03fbc1ed6a820"
 }

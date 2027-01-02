@@ -20,6 +20,7 @@ import {
   barrarSegredos,
 } from '../_shared/mod.ts';
 import { acharSegredos, montarCallParams, safeMessagesParaProvider } from './mensagensSeguras.ts';
+import { recusaDeChaveDoErro, recusasDoRelatorio, avisarPelaRecusa } from './recusaDeChave.ts';
 import { LLMGatewayContracts } from '../_shared/contracts.ts';
 import { startEdgeTrace } from '../_shared/otel.ts';
 import { maybeInjectFault, applyFault } from '../_shared/chaos.ts';
@@ -878,6 +879,12 @@ async function callWithFallback(
       // Continue to next provider
     }
   }
+  const recusas = recusasDoRelatorio(errors);
+  if (recusas.length > 0) {
+    for (const r of recusas) {
+      await avisarPelaRecusa(bancoDaCarteira(), r.provedor, r.recusa, { provedorQueRespondeu: null });
+    }
+  }
   throw new Error(`Todos os ${chain.length} provedores falharam: ${errors.join(' | ')}`);
 }
 
@@ -887,6 +894,8 @@ serveComTelemetria('llm-gateway', async (req) => {
 
   // ═══ OTel root trace (Sprint 26) — accepts client `traceparent` for cross-tier correlation
   const trace = startEdgeTrace(req, { rootName: 'llm-gateway.handle' });
+  // Etapa 446: provedores que recusaram a chave nesta chamada (avisados uma vez ao gestor de TI).
+  const recusasDeChaveDaChamada: string[] = [];
   const rootSpan = trace.startSpan('llm-gateway.handle', 'server');
   rootSpan.setAttribute('http.method', req.method);
   rootSpan.setAttribute('http.route', '/llm-gateway');
@@ -1459,6 +1468,7 @@ serveComTelemetria('llm-gateway', async (req) => {
                 console.error(
                   `Stream provider ${opt.provider} failed (${resp.status}): ${errText.substring(0, 200)}`,
                 );
+                if (recusaDeChaveDoErro(`HTTP ${resp.status}`)) recusasDeChaveDaChamada.push(opt.provider);
                 continue; // Try next provider
               }
               streamSuccess = true;
@@ -1622,6 +1632,11 @@ serveComTelemetria('llm-gateway', async (req) => {
             }
           }
           if (!streamSuccess) {
+            if (recusasDeChaveDaChamada.length > 0) {
+              for (const p of recusasDeChaveDaChamada) {
+                await avisarPelaRecusa(bancoDaCarteira(), p, 'chave_recusada', { provedorQueRespondeu: null });
+              }
+            }
             controller.enqueue(
               encoder.encode(
                 `data: ${JSON.stringify({ error: 'All streaming providers failed' })}\n\n`,

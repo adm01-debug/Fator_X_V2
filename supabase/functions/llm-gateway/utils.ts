@@ -11,6 +11,8 @@ export async function assertProviderOk(response: Response, provider: string): Pr
   const countsForBreaker = status < 400 || status >= 500 || status === 408 || status === 429;
   throw Object.assign(new Error(`${provider} HTTP ${status}: ${body.slice(0, 200)}`), {
     countsForBreaker,
+    // Etapa 446: o status viaja no erro para a recusa de chave ser reconhecida.
+    status,
   });
 }
 
