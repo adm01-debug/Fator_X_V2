@@ -37,6 +37,7 @@ import { toast } from 'sonner';
 import { RedTeamingPanel } from '@/components/security/RedTeamingPanel';
 import { PIIScannerPanel } from '@/components/security/PIIScannerPanel';
 import { TwoFactorSetup } from '@/components/security/TwoFactorSetup';
+import { SegundoFatorDosAdministradores } from '@/components/security/SegundoFatorDosAdministradores';
 import { AccessControlPanel } from '@/components/security/AccessControlPanel';
 import { GuardrailsLibrary } from '@/components/security/GuardrailsLibrary';
 import { GuardrailsSimulator } from '@/components/security/GuardrailsSimulator';
@@ -353,6 +354,7 @@ export default function SecurityPage() {
               <SecurityPosture />
               <div className="grid md:grid-cols-2 gap-8">
                 <TwoFactorSetup />
+                <SegundoFatorDosAdministradores />
                 <RateLimitingPanel />
               </div>
             </div>
