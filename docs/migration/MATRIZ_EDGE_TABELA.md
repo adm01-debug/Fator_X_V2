@@ -13,7 +13,7 @@
 | `a2a-server` | `agents` |
 | `agent-conversational-builder` | — |
 | `agent-eval-runner` | `agent_eval_datasets`, `agent_eval_results`, `agent_eval_runs`, `agents`, `workspace_members` |
-| `agent-invoke` | `agent_traces`, `agents` |
+| `agent-invoke` | `agent_memories_v2`, `agent_traces`, `agents` |
 | `agent-workflow-runner` | `agent_workflow_runs`, `agent_workflows`, `agents`, `crm_companies`, `crm_contacts`, `crm_deals` |
 | `audio-transcribe` | — |
 | `automation-pipeline` | `automation_logs`, `automation_rules` |
@@ -111,7 +111,7 @@
 | `agent_eval_runs` | `agent-eval-runner`, `lgpd-manager` |
 | `agent_graphs` | `graph-execute` |
 | `agent_memories` | `cerebro-brain`, `lgpd-manager`, `memory-manager`, `memory-tools` |
-| `agent_memories_v2` | `rag-embed-backfill`, `slack-rag-sync` |
+| `agent_memories_v2` | `agent-invoke`, `rag-embed-backfill`, `slack-rag-sync` |
 | `agent_routing_config` | `crm-event-dispatch`, `whatsapp-webhook` |
 | `agent_traces` | `agent-invoke`, `cerebro-brain`, `cerebro-query`, `hf-autotrain`, `llm-gateway`, `smolagent-runtime` |
 | `agent_usage` | `llm-gateway` |

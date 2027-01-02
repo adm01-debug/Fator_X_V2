@@ -1,3 +1,5 @@
+import { pingTarget } from './sonda.ts';
+
 /**
  * synthetic-runner — executa checks sintéticos pendentes (cron 1min).
  *
@@ -32,71 +34,6 @@ interface Check {
   last_run_at: string | null;
 }
 
-async function pingTarget(target: string): Promise<{
-  success: boolean;
-  latency_ms: number;
-  status_code: number | null;
-  error: string | null;
-}> {
-  const start = performance.now();
-  try {
-    let url: string;
-    let init: RequestInit = {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${SERVICE_ROLE}`,
-        apikey: SERVICE_ROLE,
-        'x-synthetic-probe': '1',
-      },
-      signal: AbortSignal.timeout(15_000),
-    };
-
-    if (target === 'health') {
-      url = `${SUPABASE_URL}/rest/v1/`;
-      init = {
-        method: 'GET',
-        headers: { apikey: SERVICE_ROLE },
-        signal: AbortSignal.timeout(15_000),
-      };
-    } else if (target === 'llm-gateway') {
-      url = `${SUPABASE_URL}/functions/v1/llm-gateway`;
-      init.body = JSON.stringify({
-        synthetic: true,
-        messages: [{ role: 'user', content: 'ping' }],
-        model: 'google/gemini-2.5-flash-lite',
-      });
-    } else if (target === 'agent-workflow-runner') {
-      url = `${SUPABASE_URL}/functions/v1/agent-workflow-runner`;
-      init.body = JSON.stringify({ synthetic: true });
-    } else {
-      return {
-        success: false,
-        latency_ms: 0,
-        status_code: null,
-        error: `unknown target: ${target}`,
-      };
-    }
-
-    const resp = await fetch(url, init);
-    const latency_ms = Math.round(performance.now() - start);
-    // Synthetic probes accept 2xx OR 4xx (auth/validation = service alive); only 5xx + network = down
-    const success = resp.status < 500;
-    return {
-      success,
-      latency_ms,
-      status_code: resp.status,
-      error: success ? null : `HTTP ${resp.status}`,
-    };
-  } catch (e) {
-    return {
-      success: false,
-      latency_ms: Math.round(performance.now() - start),
-      status_code: null,
-      error: e instanceof Error ? e.message : String(e),
-    };
-  }
-}
 
 Deno.serve(handlerComTelemetria('synthetic-runner', async (req) => {
   const corsHeaders = getCorsHeaders(req);
