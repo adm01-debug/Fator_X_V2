@@ -2,6 +2,7 @@
  * RoutingConfigPage — Nexus Agents Studio (sprint #4)
  * Unified cross-source view of agent_routing_config.
  */
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { useState, useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -55,12 +56,17 @@ export function RoutingConfigPage() {
   const [search, setSearch] = useState('');
   const [filterSource, setFilterSource] = useState<string | null>(null);
 
-  const { data: routes = [], isLoading } = useQuery({
+  const {
+    data: routes = [],
+    isLoading,
+    error: erroRotas,
+    refetch: recarregarRotas,
+  } = useQuery({
     queryKey: ['agent_routing_all'],
     queryFn: listAllRoutes,
   });
 
-  const { data: agents = [] } = useQuery({
+  const { data: agents = [], isError: agentesFalharam } = useQuery({
     queryKey: ['agents_for_routing_unified'],
     queryFn: () => listAgents(),
   });
@@ -266,6 +272,8 @@ export function RoutingConfigPage() {
           <div className="flex justify-center py-12">
             <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
           </div>
+        ) : erroRotas ? (
+          <QueryErrorState error={erroRotas} onRetry={() => void recarregarRotas()} />
         ) : filteredRoutes.length === 0 ? (
           <div className="py-12 text-center text-meta text-muted-foreground">
             {routes.length === 0 ? t('routing.no_routes') : t('routing.no_results')}
@@ -311,7 +319,7 @@ export function RoutingConfigPage() {
                       <td className="px-3 py-2 text-foreground">
                         {agent?.name ?? (
                           <span className="text-nexus-amber italic text-meta">
-                            {t('routing.orphan_label')}
+                            {r.agent_id && agentesFalharam ? '—' : t('routing.orphan_label')}
                           </span>
                         )}
                       </td>

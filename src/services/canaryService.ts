@@ -187,6 +187,19 @@ async function versaoNoAr(agentId: string): Promise<number | null> {
   return (data?.version as number | null) ?? null;
 }
 
+/** Percentual gravado em `agents.config.canary.traffic`; `null` = nunca foi definido. */
+export async function lerTrafegoCanary(agentId: string): Promise<number | null> {
+  const { data, error } = await supabaseExternal
+    .from('agents')
+    .select('config')
+    .eq('id', agentId)
+    .maybeSingle();
+  if (error) throw error;
+  const config = (data?.config ?? {}) as { canary?: { traffic?: unknown } };
+  const traffic = config.canary?.traffic;
+  return typeof traffic === 'number' ? traffic : null;
+}
+
 /**
  * Trafego escolhido pela coorte: a versao estavel e a "no ar" para todos, a
  * canary so para a fatia sorteada. O percentual fica em `agents.config.canary`,
