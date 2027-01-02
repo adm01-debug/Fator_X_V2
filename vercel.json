@@ -11,6 +11,15 @@
     }
   },
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/builder", "destination": "/agents/new", "permanent": false },
+    { "source": "/agent-builder", "destination": "/agents/new", "permanent": false },
+    {
+      "source": "/super-cerebro/n/:notebookId/note/:noteId",
+      "destination": "/brain",
+      "permanent": false
+    }
+  ],
   "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
   "headers": [
     {
