@@ -1,14 +1,25 @@
 import type { Database } from '@/integrations/supabase/types';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { PUBLISH_APPROVAL_MESSAGE } from '@/lib/agentAtivacao';
 
 type AgentStatus = Database['public']['Enums']['agent_status'];
 
 export async function bulkUpdateStatus(ids: string[], status: AgentStatus): Promise<void> {
-  const { error } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('agents')
     .update({ status })
-    .in('id', ids);
+    .in('id', ids)
+    .select('id');
   if (error) throw error;
+  // E131: o gatilho do banco nao falha, ele cancela a linha. Publicacao sem aprovacao
+  // volta com menos ids do que foram pedidos; sem esta conferencia a lista dizia "ok".
+  const gravados = new Set((data ?? []).map((linha) => linha.id as string));
+  const recusados = ids.filter((id) => !gravados.has(id));
+  if (recusados.length > 0) {
+    const aviso = new Error(PUBLISH_APPROVAL_MESSAGE) as Error & { recusados?: string[] };
+    aviso.recusados = recusados;
+    throw aviso;
+  }
 }
 
 export async function bulkDelete(ids: string[]): Promise<void> {
