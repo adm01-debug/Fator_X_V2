@@ -130,7 +130,7 @@ export function GenAIProtocolPanel() {
 
   return (
     <div className="space-y-4">
-      <div className="nexus-card p-5">
+      <div className="p-5">
         <div className="flex items-start justify-between gap-3 mb-4">
           <div>
             <h3 className="text-body font-bold text-foreground flex items-center gap-2">
@@ -147,13 +147,17 @@ export function GenAIProtocolPanel() {
           </Badge>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 sm:grid-cols-3 gap-3">
           <div className="space-y-1">
             <Label htmlFor="genai-system" className="text-meta">
               Sistema
             </Label>
             <Select value={system} onValueChange={setSystem}>
-              <SelectTrigger id="genai-system" className="bg-background border-border">
+              <SelectTrigger
+                id="genai-system"
+                className="bg-background border-border"
+                aria-label="Filtro de Sistema"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -273,7 +277,7 @@ export function GenAIProtocolPanel() {
         </div>
       </div>
 
-      <div className="nexus-card p-5">
+      <div className="p-5">
         <div className="flex items-start justify-between gap-3 mb-4">
           <div>
             <h3 className="text-body font-bold text-foreground flex items-center gap-2">

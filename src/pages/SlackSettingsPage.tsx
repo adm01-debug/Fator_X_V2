@@ -127,7 +127,7 @@ export default function SlackSettingsPage() {
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Integração Slack"
         description="Envie alertas, notificações de agentes e habilite o bot Nexus dentro do seu workspace Slack."
@@ -292,7 +292,7 @@ export default function SlackSettingsPage() {
                   })
                 }
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Categoria">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -307,16 +307,18 @@ export default function SlackSettingsPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-2">
-                <Label>ID do canal</Label>
+                <Label htmlFor="slacksettingspage-id-do-canal">ID do canal</Label>
                 <Input
+                  id="slacksettingspage-id-do-canal"
                   placeholder="C0123456789"
                   value={form.channel_id}
                   onChange={(e) => setForm({ ...form, channel_id: e.target.value.trim() })}
                 />
               </div>
               <div className="space-y-2">
-                <Label>Nome (opcional)</Label>
+                <Label htmlFor="slacksettingspage-nome-opcional">Nome (opcional)</Label>
                 <Input
+                  id="slacksettingspage-nome-opcional"
                   placeholder="alerts-prod"
                   value={form.channel_name ?? ''}
                   onChange={(e) => setForm({ ...form, channel_name: e.target.value })}
@@ -330,7 +332,7 @@ export default function SlackSettingsPage() {
                 value={form.min_severity}
                 onValueChange={(v) => setForm({ ...form, min_severity: v as SlackSeverity })}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Severidade mínima">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -344,8 +346,11 @@ export default function SlackSettingsPage() {
             </div>
 
             <div className="space-y-2">
-              <Label>Menções (IDs de usuário Slack separados por vírgula)</Label>
+              <Label htmlFor="slacksettingspage-mencoes-ids-de-usuario-slack-sep">
+                Menções (IDs de usuário Slack separados por vírgula)
+              </Label>
               <Input
+                id="slacksettingspage-mencoes-ids-de-usuario-slack-sep"
                 placeholder="U012ABC, U345DEF"
                 value={(form.mention_users ?? []).join(', ')}
                 onChange={(e) =>
@@ -364,7 +369,7 @@ export default function SlackSettingsPage() {
               <div>
                 <div className="font-medium">Rota ativa</div>
                 <div className="text-body-sm text-muted-foreground">
-                  Desative para pausar temporariamente sem apagar a configuração.
+                  Desative para pausar temporariamente sem excluir a configuração.
                 </div>
               </div>
               <Switch

@@ -96,3 +96,72 @@ export const typographyValidNoFalsePositive: ValidCase[] = [
   { code: 'const x = "text-body text-meta text-title-lg";' },
   { code: 'const x = "text-muted-foreground";' },
 ];
+
+export const typographyInvalidExtended: InvalidCase[] = [
+  {
+    code: 'const x = "text-xl text-2xl text-3xl text-4xl text-5xl text-6xl";',
+    output: 'const x = "text-title text-title-lg text-hero text-hero text-hero-lg text-hero-lg";',
+    errors: 6,
+  },
+  {
+    code: 'const x = "text-[9px] text-[13px] text-[18px] text-[32px]";',
+    output: 'const x = "text-meta text-body-sm text-title-sm text-hero";',
+    errors: 4,
+  },
+  {
+    code: 'const x = "font-black font-extrabold";',
+    output: 'const x = "font-bold font-bold";',
+    errors: 2,
+  },
+];
+
+export const typographyValidExtended: ValidCase[] = [
+  { code: 'const x = "text-hero-lg text-hero text-title text-title-lg";' },
+  { code: 'const x = "font-bold font-semibold font-medium";' },
+  { code: 'const x = "text-nexus-blue";' },
+];
+
+export const shapeInvalidBasic: InvalidCase[] = [
+  {
+    code: 'const x = "rounded-2xl rounded-3xl rounded-[12px]";',
+    output: 'const x = "rounded-xl rounded-xl rounded-lg";',
+    errors: 3,
+  },
+  {
+    code: 'const x = "z-[999] duration-500 hover:duration-700";',
+    output: 'const x = "z-50 duration-200 hover:duration-200";',
+    errors: 3,
+  },
+];
+
+export const shapeValidBasic: ValidCase[] = [
+  { code: 'const x = "rounded-sm rounded-md rounded-lg rounded-xl rounded-full";' },
+  { code: 'const x = "z-10 z-50 duration-75 duration-150 duration-200";' },
+  { code: 'const x = "border-2";' },
+];
+
+export const tokenInvalidBasic: InvalidCase[] = [
+  {
+    code: 'const x = "text-nexus-primary bg-nexus-success";',
+    errors: 2,
+  },
+  {
+    code: 'const x = "border-primary-500 text-muted-foreground/40";',
+    errors: 2,
+  },
+  {
+    code: 'const x = "bg-nexus-surface-4 hover:text-foreground/30";',
+    errors: 2,
+  },
+];
+
+export const tokenValidBasic: ValidCase[] = [
+  {
+    code: 'const x = "bg-background text-foreground border-border text-muted-foreground/80";',
+  },
+  {
+    code: 'const x = "text-nexus-cyan bg-nexus-emerald/15 border-nexus-amber/30 text-success";',
+  },
+  { code: 'const x = "text-center bg-cover border-2 hover:text-card-foreground";' },
+  { code: 'const x = "bg-sidebar-accent text-sidebar-primary border-sidebar-border";' },
+];

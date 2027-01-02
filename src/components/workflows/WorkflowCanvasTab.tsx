@@ -156,14 +156,17 @@ export function WorkflowCanvasTab() {
                 })}
               </>
             ) : (
-              <span className="opacity-50">⌘S salva · auto-save 3s</span>
+              <span className="opacity-50">Ctrl+S salva · auto-save 3s</span>
             )}
           </span>
         )}
 
         {persistence.workflows.length > 0 && (
           <Select onValueChange={handleLoad} value={persistence.selectedId ?? undefined}>
-            <SelectTrigger className="max-w-[220px] text-body-sm">
+            <SelectTrigger
+              className="max-w-[220px] text-body-sm"
+              aria-label="Seleção: Carregar workflow..."
+            >
               <FolderOpen className="h-3.5 w-3.5 mr-1.5 shrink-0" />
               <SelectValue placeholder="Carregar workflow..." />
             </SelectTrigger>
@@ -189,12 +192,12 @@ export function WorkflowCanvasTab() {
                   variant="ghost"
                   className="gap-1.5 text-destructive hover:text-destructive"
                 >
-                  <Trash2 className="h-3.5 w-3.5" /> Deletar
+                  <Trash2 className="h-3.5 w-3.5" /> Excluir
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Deletar workflow?</AlertDialogTitle>
+                  <AlertDialogTitle>Excluir fluxo?</AlertDialogTitle>
                   <AlertDialogDescription>
                     Esta ação é irreversível. O workflow será removido permanentemente do banco de
                     dados.
@@ -206,7 +209,7 @@ export function WorkflowCanvasTab() {
                     onClick={handleDeleteWorkflow}
                     className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                   >
-                    Deletar
+                    Excluir
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>

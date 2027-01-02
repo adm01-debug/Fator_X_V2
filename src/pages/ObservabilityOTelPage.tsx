@@ -22,12 +22,22 @@ import { getRecentTraceEvents } from '@/services/monitoringService';
 import { getSystemHealth } from '@/services/healthService';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { Input } from '@/components/ui/input';
+import { ArrowUpRight } from 'lucide-react';
 
 export default function ObservabilityOTelPage() {
   const [traceFilter, setTraceFilter] = useState('');
   const [slowFirst, setSlowFirst] = useState(false);
   const navigate = useNavigate();
-  const { data: traces = [], isLoading: tracesLoading } = useQuery({
+  const {
+    data: traces = [],
+    isLoading: tracesLoading,
+    isError: tracesError,
+    error: tracesErrorObj,
+    refetch: refetchTraces,
+  } = useQuery({
     queryKey: ['recent-traces'],
     queryFn: () => getRecentTraceEvents(30),
     refetchInterval: 10000,
@@ -75,92 +85,73 @@ export default function ObservabilityOTelPage() {
   })();
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-8 max-w-[1400px] mx-auto animate-page-enter">
       {/* OTel Industrial Header */}
-      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-[2.5rem] shadow-nexus-xl shadow-primary/5 relative overflow-hidden group">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/[0.04] rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 pointer-events-none" />
-
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
-          <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-7 min-w-0">
-            <div className="hidden shrink-0 sm:flex h-20 w-20 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
-              <Activity className="h-11 w-11 text-primary animate-pulse" />
-            </div>
-            <div className="space-y-1">
-              <div className="flex items-center gap-3">
-                <h1 className="text-4xl font-heading font-black text-foreground tracking-tight sm:text-5xl">
-                  OpenTelemetry
-                </h1>
-                <Badge className="bg-primary/10 text-primary border-none font-black px-3 py-1 rounded-full text-meta tracking-widest uppercase">
-                  GenAI Semantic Conventions
-                </Badge>
-              </div>
-              <p className="text-title-sm text-muted-foreground max-w-xl font-medium leading-relaxed">
-                Observabilidade total do ciclo de vida das requisições IA. Rastreamento granular de
-                spans, tokens e latência P95.
-              </p>
-            </div>
-          </div>
+      <PageHeader
+        title="OpenTelemetry"
+        description="Observabilidade total do ciclo de vida das requisições IA. Rastreamento granular de"
+        actions={
           <div className="flex items-center gap-4">
             <Button
               variant="outline"
-              className="h-12 px-6 rounded-2xl border-border/40 font-bold gap-2.5 bg-background/50"
+              className="h-12 px-6 rounded-xl border-border/40 font-bold gap-2.5 bg-background/50"
               onClick={() => toast.success('Configurações do Collector abertas')}
             >
               <Box className="h-5 w-5 text-muted-foreground" />
-              Collector Settings
+              Ajustes do coletor
             </Button>
           </div>
-        </div>
-      </div>
+        }
+      />
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <MetricCard
-          label="Spans Ingested"
+        <PulseMetricCard
+          title="Spans Ingested"
           value="2.8M"
           icon={Layers}
           trend="+14%"
-          subLabel="Last 24h"
+          subtitle="Last 24h"
         />
-        <MetricCard
-          label="P95 Latency"
+        <PulseMetricCard
+          title="P95 Latency"
           value={`${health?.checks?.gateway?.latency_ms || 142}ms`}
           icon={Clock}
           trend="-4ms"
-          subLabel="Gateway Neural"
+          subtitle="Porta de entrada"
           color="text-nexus-emerald"
         />
-        <MetricCard
-          label="Active Traces"
+        <PulseMetricCard
+          title="Active Traces"
           value={traces.length.toString()}
           icon={Activity}
-          subLabel="Buffer Live"
+          subtitle="Buffer Live"
           color="text-primary"
         />
-        <MetricCard
-          label="System Health"
+        <PulseMetricCard
+          title="Saúde do sistema"
           value={health?.status?.toUpperCase() || 'OK'}
           icon={ShieldAlert}
-          subLabel="Node-level Status"
+          subtitle="Node-level Status"
           color={statusColor(health?.status || 'ok')}
         />
       </div>
 
       <div className="grid lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
-          <Card className="border-border/40 rounded-[2rem] overflow-hidden">
+          <Card className="border-border/40 rounded-xl overflow-hidden">
             <CardHeader className="p-8 border-b bg-muted/20 flex flex-row items-center justify-between">
               <div>
-                <CardTitle className="text-xl font-bold flex items-center gap-3">
-                  <Terminal className="h-5 w-5 text-primary" /> Trace Stream (Live)
+                <CardTitle className="text-title font-bold flex items-center gap-3">
+                  <Terminal className="h-5 w-5 text-primary" /> Fluxo de rastros (ao vivo)
                 </CardTitle>
-                <CardDescription className="text-meta uppercase tracking-widest font-black mt-1">
+                <CardDescription className="text-meta uppercase tracking-widest font-bold mt-1">
                   Spans compatíveis com OTel GenAI v1.2
                 </CardDescription>
               </div>
               <div className="flex items-center gap-2">
                 <div className="relative">
                   <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-                  <input
+                  <Input
                     value={traceFilter}
                     onChange={(e) => setTraceFilter(e.target.value)}
                     placeholder="Filtrar spans..."
@@ -184,16 +175,24 @@ export default function ObservabilityOTelPage() {
             <CardContent className="p-0">
               <div className="divide-y divide-border/40">
                 {tracesLoading ? (
-                  <div className="p-10 text-center text-muted-foreground">
+                  <div className="p-6 text-center text-muted-foreground">
                     <Activity className="h-10 w-10 mx-auto mb-4 animate-pulse opacity-20" />
-                    <p className="text-meta uppercase font-black tracking-widest">
+                    <p className="text-meta uppercase font-bold tracking-widest">
                       Interceptando Fluxo...
                     </p>
+                  </div>
+                ) : tracesError ? (
+                  <div className="p-6">
+                    <QueryErrorState
+                      error={tracesErrorObj}
+                      onRetry={() => refetchTraces()}
+                      title="Não foi possível carregar os rastros"
+                    />
                   </div>
                 ) : visibleTraces.length === 0 ? (
                   <div className="p-20 text-center opacity-30">
                     <Database className="h-12 w-12 mx-auto mb-4" />
-                    <p className="text-meta font-black uppercase tracking-widest">
+                    <p className="text-meta font-bold uppercase tracking-widest">
                       Nenhum rastro capturado
                     </p>
                   </div>
@@ -204,7 +203,7 @@ export default function ObservabilityOTelPage() {
                       className="p-6 hover:bg-muted/30 transition-all group flex items-center justify-between gap-6 cursor-pointer"
                     >
                       <div className="flex items-center gap-5 min-w-0">
-                        <div className="h-12 w-12 rounded-2xl bg-secondary/50 flex items-center justify-center border border-border/40 group-hover:border-primary/20 transition-all">
+                        <div className="h-12 w-12 rounded-xl bg-secondary/50 flex items-center justify-center border border-border/40 group-hover:border-primary/20 transition-all">
                           {trace.event_type.includes('error') ? (
                             <AlertCircle className="h-6 w-6 text-destructive" />
                           ) : (
@@ -218,7 +217,7 @@ export default function ObservabilityOTelPage() {
                           <div className="flex items-center gap-3 mt-1.5">
                             <Badge
                               variant="outline"
-                              className="text-[9px] font-black h-4 px-1.5 border-border/60 bg-background/50"
+                              className="text-meta font-bold h-4 px-1.5 border-border/60 bg-background/50"
                             >
                               OTEL_SPAN
                             </Badge>
@@ -231,7 +230,7 @@ export default function ObservabilityOTelPage() {
 
                       <div className="flex items-center gap-8 shrink-0">
                         <div className="text-right">
-                          <p className="text-meta font-black uppercase text-muted-foreground tracking-tighter">
+                          <p className="text-meta font-bold uppercase text-muted-foreground tracking-tighter">
                             Latência
                           </p>
                           <p className="text-body-sm font-bold font-mono text-nexus-amber">
@@ -241,7 +240,7 @@ export default function ObservabilityOTelPage() {
                           </p>
                         </div>
                         <div className="text-right w-24 hidden md:block">
-                          <p className="text-meta font-black uppercase text-muted-foreground tracking-tighter">
+                          <p className="text-meta font-bold uppercase text-muted-foreground tracking-tighter">
                             Consumo
                           </p>
                           <p className="text-body-sm font-bold font-mono text-primary">
@@ -251,7 +250,7 @@ export default function ObservabilityOTelPage() {
                           </p>
                         </div>
                         <div className="text-right">
-                          <p className="text-meta font-black uppercase text-muted-foreground tracking-tighter">
+                          <p className="text-meta font-bold uppercase text-muted-foreground tracking-tighter">
                             Time
                           </p>
                           <p className="text-meta font-medium text-foreground opacity-60">
@@ -266,8 +265,9 @@ export default function ObservabilityOTelPage() {
               <div className="p-6 border-t border-border/40 bg-muted/10">
                 <Button
                   variant="outline"
-                  className="w-full h-12 rounded-2xl font-bold uppercase text-meta tracking-widest border-border/40 shadow-nexus-sm"
+                  className="w-full h-12 rounded-xl font-bold uppercase text-meta tracking-widest border-border/40 shadow-nexus-sm"
                   asChild
+                  size="xs"
                 >
                   <a href="https://jaeger.nexus.local" target="_blank" rel="noreferrer">
                     Full Jaeger UI Breakdown <ArrowUpRight className="ml-2 h-4 w-4" />
@@ -279,10 +279,10 @@ export default function ObservabilityOTelPage() {
         </div>
 
         <div className="space-y-8">
-          <Card className="border-border/40 rounded-[2.5rem] bg-card/50 backdrop-blur-xl">
+          <Card className="border-border/40 rounded-xl bg-card/50 backdrop-blur-xl">
             <CardHeader className="p-8 border-b">
               <CardTitle className="text-title-sm font-bold flex items-center gap-2">
-                <Box className="h-5 w-5 text-primary" /> Active Exporters
+                <Box className="h-5 w-5 text-primary" /> Exportadores ativos
               </CardTitle>
             </CardHeader>
             <CardContent className="p-6 space-y-4">
@@ -314,7 +314,7 @@ export default function ObservabilityOTelPage() {
               ].map((exp, i) => (
                 <div
                   key={i}
-                  className="flex items-center justify-between p-4 rounded-2xl bg-secondary/30 border border-border/20 group hover:border-primary/20 transition-all"
+                  className="flex items-center justify-between p-4 rounded-xl bg-secondary/30 border border-border/20 group hover:border-primary/20 transition-all"
                 >
                   <div className="flex items-center gap-3">
                     <div
@@ -326,7 +326,7 @@ export default function ObservabilityOTelPage() {
                     />
                     <div>
                       <p className="text-meta font-bold text-foreground">{exp.name}</p>
-                      <p className="text-meta text-muted-foreground uppercase font-black tracking-widest">
+                      <p className="text-meta text-muted-foreground uppercase font-bold tracking-widest">
                         {exp.status}
                       </p>
                     </div>
@@ -337,9 +337,9 @@ export default function ObservabilityOTelPage() {
             </CardContent>
           </Card>
 
-          <Card className="border-border/40 rounded-[2.5rem] bg-primary/5">
+          <Card className="border-border/40 rounded-xl bg-primary/5">
             <CardContent className="p-8 space-y-4">
-              <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20">
+              <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20">
                 <Database className="h-6 w-6 text-primary" />
               </div>
               <h3 className="text-title-sm font-bold">Cold Storage (L2)</h3>
@@ -362,24 +362,24 @@ export default function ObservabilityOTelPage() {
   );
 }
 
-interface MetricCardProps {
-  label: string;
+interface PulseMetricCardProps {
+  title: string;
   value: React.ReactNode;
   icon: LucideIcon;
   trend?: string;
-  subLabel?: string;
+  subtitle?: string;
   color?: string;
 }
-function MetricCard({
-  label,
+function PulseMetricCard({
+  title,
   value,
   icon: Icon,
   trend,
-  subLabel,
+  subtitle,
   color = 'text-foreground',
-}: MetricCardProps) {
+}: PulseMetricCardProps) {
   return (
-    <Card className="bg-card/50 border-border/40 rounded-[2rem] p-6 shadow-nexus-sm group hover:border-primary/20 transition-all">
+    <Card className="bg-card/50 border-border/40 rounded-xl p-6 shadow-nexus-sm group hover:border-primary/20 transition-all">
       <div className="flex items-start justify-between mb-4">
         <div className="h-10 w-10 rounded-xl bg-secondary flex items-center justify-center border border-border/20 group-hover:scale-105 transition-transform">
           <Icon className="h-5 w-5 text-primary" />
@@ -388,7 +388,7 @@ function MetricCard({
           <Badge
             variant="outline"
             className={cn(
-              'text-[9px] font-bold border-none',
+              'text-meta font-bold border-none',
               trend.startsWith('+') ? 'text-nexus-emerald' : 'text-nexus-amber',
             )}
           >
@@ -396,18 +396,16 @@ function MetricCard({
           </Badge>
         )}
       </div>
-      <p className="text-3xl font-black tracking-tight mb-1 truncate flex items-center gap-2">
+      <p className="text-hero font-bold tracking-tight mb-1 truncate flex items-center gap-2">
         <span className={color}>{value}</span>
       </p>
       <div className="flex items-center gap-2">
-        <p className="text-meta font-black uppercase tracking-widest text-muted-foreground">
-          {label}
+        <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
+          {title}
         </p>
         <span className="h-1 w-1 rounded-full bg-border" />
-        <p className="text-meta font-medium text-muted-foreground opacity-60">{subLabel}</p>
+        <p className="text-meta font-medium text-muted-foreground opacity-60">{subtitle}</p>
       </div>
     </Card>
   );
 }
-
-import { ArrowUpRight } from 'lucide-react';

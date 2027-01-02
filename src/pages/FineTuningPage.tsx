@@ -46,6 +46,7 @@ import {
   type TrlConfig,
 } from '@/services/fineTuningService';
 import { logger } from '@/lib/logger';
+import { toastError } from '@/lib/feedback';
 
 const BASE_MODELS: Record<string, string> = {
   llama: 'meta-llama/Llama-3.1-8B-Instruct',
@@ -244,7 +245,7 @@ export default function FineTuningPage() {
       }
       await loadJobs();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Falha ao iniciar o treinamento');
+      toastError('iniciar o treinamento', err);
     } finally {
       setSubmitting(false);
     }
@@ -266,7 +267,7 @@ export default function FineTuningPage() {
       setSamplesCount(result.samples_count ?? 0);
       toast.success('Dataset preparado a partir das traces do agente');
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Falha ao preparar o dataset');
+      toastError('preparar o dataset', err);
     } finally {
       setPreparing(false);
     }
@@ -311,7 +312,7 @@ export default function FineTuningPage() {
       setSamplesCount(result.dataset_size);
       toast.success(`${result.dataset_size} exemplos exportados no formato ${result.format}`);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Falha ao exportar traces');
+      toastError('exportar traces', err);
     } finally {
       setExportingTraces(false);
     }
@@ -326,7 +327,7 @@ export default function FineTuningPage() {
     try {
       setDpo(await prepareDpoDataset(agentId.trim()));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Falha ao montar dataset DPO');
+      toastError('montar dataset DPO', err);
     } finally {
       setLoadingDpo(false);
     }
@@ -346,7 +347,7 @@ export default function FineTuningPage() {
         }),
       );
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Falha ao gerar configs TRL');
+      toastError('gerar configs TRL', err);
     } finally {
       setLoadingTrl(false);
     }
@@ -362,10 +363,10 @@ export default function FineTuningPage() {
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Fine-Tuning No-Code"
-        description="Treine modelos customizados com LoRA, QLoRA ou Full Fine-Tuning. Sem codigo, sem GPU local."
+        description="Treine modelos customizados com LoRA, QLoRA ou Full Fine-Tuning. Código não é necessário e a GPU é local."
       />
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-4">
         <Card>
@@ -376,7 +377,7 @@ export default function FineTuningPage() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <Label htmlFor="ft-name" className="text-meta">
                   Nome
@@ -394,7 +395,7 @@ export default function FineTuningPage() {
                   Modelo base
                 </Label>
                 <Select value={baseModel} onValueChange={setBaseModel}>
-                  <SelectTrigger id="ft-base-model" className="mt-1">
+                  <SelectTrigger id="ft-base-model" className="mt-1" aria-label="BaseModel">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -440,13 +441,14 @@ export default function FineTuningPage() {
             </div>
             <div>
               <Label className="text-meta mb-2 block">Metodo</Label>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-2">
                 {[
                   { id: 'lora', name: 'LoRA', desc: 'Rapido' },
                   { id: 'qlora', name: 'QLoRA', desc: '4-bit' },
                   { id: 'full', name: 'Full FT', desc: 'Maxima qualidade' },
                 ].map((m) => (
                   <button
+                    type="button"
                     key={m.id}
                     onClick={() => setMethod(m.id)}
                     className={`p-2.5 rounded-md border text-left transition-all ${method === m.id ? 'border-primary bg-primary/8' : 'border-border/40'}`}
@@ -463,7 +465,14 @@ export default function FineTuningPage() {
                   <Label>LoRA rank</Label>
                   <span className="font-mono">{rank[0]}</span>
                 </div>
-                <Slider value={rank} onValueChange={setRank} min={4} max={64} step={4} />
+                <Slider
+                  aria-label="LoRA rank"
+                  value={rank}
+                  onValueChange={setRank}
+                  min={4}
+                  max={64}
+                  step={4}
+                />
               </div>
             )}
             <div>
@@ -471,14 +480,28 @@ export default function FineTuningPage() {
                 <Label>Epochs</Label>
                 <span className="font-mono">{epochs[0]}</span>
               </div>
-              <Slider value={epochs} onValueChange={setEpochs} min={1} max={10} step={1} />
+              <Slider
+                aria-label="Epochs"
+                value={epochs}
+                onValueChange={setEpochs}
+                min={1}
+                max={10}
+                step={1}
+              />
             </div>
             <div>
               <div className="flex justify-between text-meta mb-1.5">
                 <Label>Learning rate</Label>
                 <span className="font-mono">{lr[0]}e-4</span>
               </div>
-              <Slider value={lr} onValueChange={setLr} min={1} max={10} step={1} />
+              <Slider
+                aria-label="Learning rate"
+                value={lr}
+                onValueChange={setLr}
+                min={1}
+                max={10}
+                step={1}
+              />
             </div>
             <div className="p-3 bg-muted/30 rounded text-meta space-y-1">
               <div className="flex justify-between gap-3">
@@ -591,8 +614,8 @@ export default function FineTuningPage() {
           </CardHeader>
           <CardContent className="space-y-3">
             <p className="text-meta text-muted-foreground">
-              Registro local de cada treinamento iniciado aqui — continua visível mesmo se o
-              Hugging Face não responder.
+              Registro local de cada treinamento iniciado aqui — continua visível mesmo se o Hugging
+              Face não responder.
             </p>
             {historyError && (
               <div role="alert" className="text-meta text-destructive flex items-start gap-1.5">
@@ -697,6 +720,7 @@ export default function FineTuningPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                 {hubModels.map((m) => (
                   <button
+                    type="button"
                     key={m.id}
                     onClick={() => {
                       setBaseModel(m.id);
@@ -714,9 +738,7 @@ export default function FineTuningPage() {
                         </Badge>
                       )}
                     </div>
-                    <div className="text-meta text-muted-foreground truncate font-mono">
-                      {m.id}
-                    </div>
+                    <div className="text-meta text-muted-foreground truncate font-mono">{m.id}</div>
                   </button>
                 ))}
               </div>

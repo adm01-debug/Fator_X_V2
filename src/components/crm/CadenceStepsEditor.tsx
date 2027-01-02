@@ -20,8 +20,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useToast } from '@/hooks/use-toast';
 import { Plus, Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import {
   deleteCadenceStep,
   listCadenceSteps,
@@ -41,7 +42,6 @@ export interface CadenceStepsEditorProps {
 }
 
 export function CadenceStepsEditor({ cadenceId }: CadenceStepsEditorProps) {
-  const { toast } = useToast();
   const queryClient = useQueryClient();
   const [channel, setChannel] = useState<CadenceChannel>('email');
   const [delayHours, setDelayHours] = useState('24');
@@ -75,13 +75,11 @@ export function CadenceStepsEditor({ cadenceId }: CadenceStepsEditorProps) {
       setSubject('');
       setBody('');
       invalidate();
-      toast({ title: 'Passo adicionado' });
+      toast.success('Passo adicionado');
     },
     onError: (error: unknown) =>
-      toast({
-        title: 'Falha ao adicionar passo',
+      toast.error('Falha ao adicionar passo', {
         description: error instanceof Error ? error.message : String(error),
-        variant: 'destructive',
       }),
   });
 
@@ -89,7 +87,7 @@ export function CadenceStepsEditor({ cadenceId }: CadenceStepsEditorProps) {
     mutationFn: (id: string) => deleteCadenceStep(id),
     onSuccess: () => {
       invalidate();
-      toast({ title: 'Passo removido' });
+      toast.success('Passo removido');
     },
   });
 
@@ -116,15 +114,23 @@ export function CadenceStepsEditor({ cadenceId }: CadenceStepsEditorProps) {
               {step.subject && <p className="text-body-sm font-medium">{step.subject}</p>}
               <p className="text-body-sm text-muted-foreground line-clamp-2">{step.body}</p>
             </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={`Remover passo ${index + 1}`}
-              onClick={() => removeStep.mutate(step.id)}
-              disabled={removeStep.isPending}
-            >
-              <Trash2 className="h-4 w-4" aria-hidden="true" />
-            </Button>
+            <ConfirmDialog
+              trigger={
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Remover passo ${index + 1}`}
+                  disabled={removeStep.isPending}
+                >
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />
+                </Button>
+              }
+              title={`Remover o passo ${index + 1} da cadência?`}
+              description="Este passo deixa de ser enviado aos contatos que ainda não o receberam."
+              confirmLabel="Remover"
+              variant="destructive"
+              onConfirm={() => removeStep.mutate(step.id)}
+            />
           </li>
         ))}
         {steps.length === 0 && (
@@ -139,7 +145,7 @@ export function CadenceStepsEditor({ cadenceId }: CadenceStepsEditorProps) {
           <div className="space-y-1.5">
             <Label htmlFor="cadence-channel">Canal</Label>
             <Select value={channel} onValueChange={(v) => setChannel(v as CadenceChannel)}>
-              <SelectTrigger id="cadence-channel">
+              <SelectTrigger id="cadence-channel" aria-label="Filtro de Canal">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

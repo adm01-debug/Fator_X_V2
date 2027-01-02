@@ -37,6 +37,7 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { InfoHint } from '@/components/shared/InfoHint';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { CardGridSkeleton } from '@/components/shared/PageSkeleton';
@@ -55,6 +56,7 @@ import {
   type MarketplaceSkill,
   type ListSkillsFilters,
 } from '@/services/marketplaceService';
+import { MetricCard } from '@/components/shared/MetricCard';
 
 export default function MarketplaceMonetizedPage() {
   const [tab, setTab] = useState('browse');
@@ -62,7 +64,13 @@ export default function MarketplaceMonetizedPage() {
   const [search, setSearch] = useState('');
   const [selectedSkillId, setSelectedSkillId] = useState<string | null>(null);
 
-  const { data: skills = [], isLoading } = useQuery({
+  const {
+    data: skills = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['mkt-skills', filters, search],
     queryFn: () => listSkills({ ...filters, search: search || undefined }),
   });
@@ -77,7 +85,7 @@ export default function MarketplaceMonetizedPage() {
   const totalInstalls = useMemo(() => skills.reduce((s, k) => s + k.install_count, 0), [skills]);
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Marketplace Monetizado"
         description="Publique skills e receba revenue share. Free, one-time ou subscription."
@@ -90,24 +98,26 @@ export default function MarketplaceMonetizedPage() {
         Connect na próxima iteração.
       </InfoHint>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <StatCard
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+        <MetricCard
+          compact
           icon={DollarSign}
-          label="Receita marketplace"
+          title="Receita marketplace"
           value={formatPrice((earnings?.total_revenue_cents ?? 0) + 0)}
         />
-        <StatCard
+        <MetricCard
+          compact
           icon={Wallet}
-          label="Seus ganhos"
+          title="Seus ganhos"
           value={formatPrice(earnings?.total_payout_cents ?? 0)}
-          accent
         />
-        <StatCard
+        <MetricCard
+          compact
           icon={Download}
-          label="Total instalações"
+          title="Total instalações"
           value={totalInstalls.toLocaleString('pt-BR')}
         />
-        <StatCard icon={TrendingUp} label="Revenue share" value="70 / 30 (padrão)" />
+        <MetricCard compact icon={TrendingUp} title="Revenue share" value="70 / 30 (padrão)" />
       </div>
 
       <Tabs value={tab} onValueChange={setTab}>
@@ -141,7 +151,10 @@ export default function MarketplaceMonetizedPage() {
               value={filters.category ?? 'all'}
               onValueChange={(v) => setFilters((f) => ({ ...f, category: v }))}
             >
-              <SelectTrigger className="w-[150px] bg-secondary/50">
+              <SelectTrigger
+                className="w-[150px] bg-secondary/50"
+                aria-label="Filtro de categorias"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -159,7 +172,7 @@ export default function MarketplaceMonetizedPage() {
                 setFilters((f) => ({ ...f, pricing: v as 'all' | 'free' | 'paid' }))
               }
             >
-              <SelectTrigger className="w-[130px] bg-secondary/50">
+              <SelectTrigger className="w-[130px] bg-secondary/50" aria-label="Filtro de preços">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -174,7 +187,7 @@ export default function MarketplaceMonetizedPage() {
                 setFilters((f) => ({ ...f, sort: v as 'popular' | 'newest' | 'top_rated' }))
               }
             >
-              <SelectTrigger className="w-[150px] bg-secondary/50">
+              <SelectTrigger className="w-[150px] bg-secondary/50" aria-label="Ordenar por">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -187,6 +200,12 @@ export default function MarketplaceMonetizedPage() {
 
           {isLoading ? (
             <CardGridSkeleton count={9} cols={3} />
+          ) : isError ? (
+            <QueryErrorState
+              error={error}
+              onRetry={() => refetch()}
+              title="Não foi possível carregar o marketplace"
+            />
           ) : skills.length === 0 ? (
             <EmptyState
               icon={Store}
@@ -242,18 +261,24 @@ export default function MarketplaceMonetizedPage() {
 
         <TabsContent value="creator" className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <StatCard
+            <MetricCard
+              compact
               icon={DollarSign}
-              label="Receita total"
+              title="Receita total"
               value={formatPrice(earnings?.total_revenue_cents ?? 0)}
             />
-            <StatCard
+            <MetricCard
+              compact
               icon={Wallet}
-              label="Seu repasse"
+              title="Seu repasse"
               value={formatPrice(earnings?.total_payout_cents ?? 0)}
-              accent
             />
-            <StatCard icon={BarChart3} label="Vendas" value={String(earnings?.total_sales ?? 0)} />
+            <MetricCard
+              compact
+              icon={BarChart3}
+              title="Vendas"
+              value={String(earnings?.total_sales ?? 0)}
+            />
           </div>
           <Card>
             <CardHeader>
@@ -264,7 +289,7 @@ export default function MarketplaceMonetizedPage() {
                 <EmptyState
                   icon={Upload}
                   title="Nenhuma venda ainda"
-                  description="Publique skills no painel de Skills Marketplace para começar a vender."
+                  description="Publique skills no painel de Loja de skills para começar a vender."
                 />
               ) : (
                 sales.map((s) => (
@@ -301,30 +326,6 @@ export default function MarketplaceMonetizedPage() {
   );
 }
 
-function StatCard({
-  icon: Icon,
-  label,
-  value,
-  accent,
-}: {
-  icon: React.ElementType;
-  label: string;
-  value: string;
-  accent?: boolean;
-}) {
-  return (
-    <Card>
-      <CardContent className="p-4">
-        <div className="flex items-center gap-2 text-meta text-muted-foreground">
-          <Icon className="h-3.5 w-3.5" />
-          {label}
-        </div>
-        <div className={`text-2xl font-bold mt-1 ${accent ? 'text-nexus-green' : ''}`}>{value}</div>
-      </CardContent>
-    </Card>
-  );
-}
-
 function SkillCard({ skill, onOpen }: { skill: MarketplaceSkill; onOpen: () => void }) {
   return (
     <Card className="hover:shadow-nexus-md transition-shadow cursor-pointer" onClick={onOpen}>
@@ -332,7 +333,16 @@ function SkillCard({ skill, onOpen }: { skill: MarketplaceSkill; onOpen: () => v
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <div className="font-semibold text-body-sm truncate">{skill.name}</div>
+              <button
+                type="button"
+                className="truncate rounded text-left font-semibold text-body-sm underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpen();
+                }}
+              >
+                {skill.name}
+              </button>
               {skill.verified && <Shield className="h-3.5 w-3.5 text-nexus-emerald shrink-0" />}
             </div>
             <div className="text-meta text-muted-foreground mt-0.5 truncate">
@@ -385,7 +395,7 @@ function SkillCard({ skill, onOpen }: { skill: MarketplaceSkill; onOpen: () => v
  * que o usuário lê coincidem. Mesma forma de AlertRuleEditor.tsx:38-41.
  */
 const MOCK_BADGE = (
-  <Badge variant="outline" className="text-[9px] h-4 border-nexus-amber/40 text-nexus-amber">
+  <Badge variant="outline" className="text-meta h-4 border-nexus-amber/40 text-nexus-amber">
     cobrança simulada
   </Badge>
 );
@@ -471,13 +481,16 @@ function SkillDetailDialog({ skillId, onClose }: { skillId: string; onClose: () 
 
               <div className="flex items-center justify-between p-4 rounded-lg bg-muted/40 border border-border/40">
                 <div>
-                  <div className="text-2xl font-bold">{formatPrice(skill.price_cents)}</div>
+                  <div className="text-title-lg font-bold">{formatPrice(skill.price_cents)}</div>
                   <div className="text-meta text-muted-foreground capitalize">
                     {skill.pricing_model.replace('_', ' ')}
                   </div>
                 </div>
-                <Button onClick={() => buyMut.mutate()} disabled={buyMut.isPending}>
-                  {buyMut.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                <Button
+                  onClick={() => buyMut.mutate()}
+                  disabled={buyMut.isPending}
+                  loading={buyMut.isPending}
+                >
                   {skill.price_cents === 0
                     ? 'Instalar grátis'
                     : `Comprar ${formatPrice(skill.price_cents)}`}
@@ -489,7 +502,13 @@ function SkillDetailDialog({ skillId, onClose }: { skillId: string; onClose: () 
                 <h4 className="text-body-sm font-semibold">Deixar uma avaliação</h4>
                 <div className="flex gap-1">
                   {[1, 2, 3, 4, 5].map((n) => (
-                    <button key={n} onClick={() => setRating(n)} className="p-0.5">
+                    <button
+                      type="button"
+                      key={n}
+                      aria-label={`${n} ${n === 1 ? 'estrela' : 'estrelas'}`}
+                      onClick={() => setRating(n)}
+                      className="p-0.5"
+                    >
                       <Star
                         className={`h-5 w-5 ${n <= rating ? 'fill-nexus-amber text-nexus-amber' : 'text-muted-foreground'}`}
                       />

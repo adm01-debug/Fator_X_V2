@@ -97,7 +97,7 @@ export function SkillClassificationStatusCard({
               );
             })}
 
-            <div className="grid grid-cols-2 gap-3 pt-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               <div className="rounded-lg border border-border bg-muted/30 p-3">
                 <p className="text-meta text-muted-foreground">Sem departamento</p>
                 <p className="text-title-sm font-semibold tabular-nums">

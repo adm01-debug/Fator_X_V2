@@ -151,7 +151,7 @@ export function PromptSectionChecklist({
       role="status"
       aria-live="polite"
       className={cn(
-        'nexus-card space-y-2.5 transition-colors',
+        ' space-y-2.5 transition-colors',
         allOk
           ? 'border-nexus-emerald/30 bg-nexus-emerald/5'
           : 'border-nexus-amber/40 bg-nexus-amber/5',
@@ -216,7 +216,7 @@ export function PromptSectionChecklist({
                 type="button"
                 size="sm"
                 variant="outline"
-                className="h-7 gap-1.5 text-meta"
+                className="h-8 gap-1.5 text-meta"
                 aria-label="Inspecionar conteúdo extraído de cada seção"
                 title="Ver corpo extraído + contagem de palavras de cada seção"
               >
@@ -311,7 +311,7 @@ export function PromptSectionChecklist({
                         </div>
                       </header>
                       {body.body ? (
-                        <pre className="text-[12px] leading-relaxed whitespace-pre-wrap break-words font-mono text-foreground/85 max-h-64 overflow-y-auto bg-background/60 rounded-md p-2.5 border border-border/40">
+                        <pre className="text-meta leading-relaxed whitespace-pre-wrap break-words font-mono text-foreground/85 max-h-64 overflow-y-auto bg-background/60 rounded-md p-2.5 border border-border/40">
                           {body.body.trim()}
                         </pre>
                       ) : (
@@ -370,7 +370,7 @@ export function PromptSectionChecklist({
             )}
             title={`${ok} de ${total} seções obrigatórias com conteúdo suficiente`}
           >
-            {ok}/{total} ✓
+            {ok}/{total}
           </span>
         </div>
       </div>
@@ -405,7 +405,7 @@ export function PromptSectionChecklist({
                 <span
                   className={cn(
                     'text-meta font-mono truncate hidden sm:inline',
-                    isThin ? 'text-nexus-amber/80' : 'text-muted-foreground/70',
+                    isThin ? 'text-nexus-amber/80' : 'text-muted-foreground/80',
                   )}
                 >
                   {isOk
@@ -523,7 +523,7 @@ function SectionTemplatePicker({
           type="button"
           size="sm"
           variant="ghost"
-          className="h-7 px-1.5 text-primary hover:bg-primary/10 rounded-l-none"
+          className="h-8 px-1.5 text-primary hover:bg-primary/10 rounded-l-none"
           aria-label={`Escolher template para ${sectionLabel}`}
           title="Escolher um template pronto"
         >

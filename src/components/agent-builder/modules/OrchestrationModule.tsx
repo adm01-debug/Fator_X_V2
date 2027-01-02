@@ -3,15 +3,58 @@ import { SectionTitle, NexusBadge, ToggleField, SliderField, InputField } from '
 import { SelectionGrid } from '../ui/SelectionGrid';
 import { CollapsibleCard } from '../ui/CollapsibleCard';
 import { Button } from '@/components/ui/button';
-import { Plus, Trash2 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import {
+  BarChart3,
+  Bot,
+  Boxes,
+  Building2,
+  Handshake,
+  Link,
+  Music,
+  Plus,
+  RefreshCw,
+  Target,
+  Timer,
+  Trash2,
+  Users,
+} from 'lucide-react';
 import type { OrchestrationPattern, SubAgentRef } from '@/types/agentTypes';
+import { Input } from '@/components/ui/input';
 import { HandoffPanel } from '../HandoffPanel';
 
-const ORCHESTRATION_PATTERNS: { id: OrchestrationPattern; icon: string; title: string; description: string; badge?: string }[] = [
-  { id: 'single', icon: '🎯', title: 'Single Agent', description: 'Um único agente executa tudo de forma autônoma.' },
-  { id: 'sequential', icon: '🔗', title: 'Sequential', description: 'Agentes executam em cadeia, passando contexto.' },
-  { id: 'hierarchical', icon: '🏛️', title: 'Hierarchical', description: 'Um supervisor delega tarefas a sub-agentes.', badge: 'Avançado' },
-  { id: 'swarm', icon: '🐝', title: 'Swarm', description: 'Agentes colaboram em paralelo sem hierarquia.' },
+const ORCHESTRATION_PATTERNS: {
+  id: OrchestrationPattern;
+  icon: LucideIcon;
+  title: string;
+  description: string;
+  badge?: string;
+}[] = [
+  {
+    id: 'single',
+    icon: Target,
+    title: 'Single Agent',
+    description: 'Um único agente executa tudo de forma autônoma.',
+  },
+  {
+    id: 'sequential',
+    icon: Link,
+    title: 'Sequential',
+    description: 'Agentes executam em cadeia, passando contexto.',
+  },
+  {
+    id: 'hierarchical',
+    icon: Building2,
+    title: 'Hierarchical',
+    description: 'Um supervisor delega tarefas a sub-agentes.',
+    badge: 'Avançado',
+  },
+  {
+    id: 'swarm',
+    icon: Boxes,
+    title: 'Swarm',
+    description: 'Agentes colaboram em paralelo sem hierarquia.',
+  },
 ];
 
 export function OrchestrationModule() {
@@ -44,7 +87,9 @@ export function OrchestrationModule() {
   };
 
   const removeTrigger = (idx: number) => {
-    updateAgent({ human_in_loop_triggers: agent.human_in_loop_triggers.filter((_, i) => i !== idx) });
+    updateAgent({
+      human_in_loop_triggers: agent.human_in_loop_triggers.filter((_, i) => i !== idx),
+    });
   };
 
   const updateTrigger = (idx: number, value: string) => {
@@ -58,7 +103,7 @@ export function OrchestrationModule() {
       {/* Seção A — Padrão de Orquestração */}
       <section>
         <SectionTitle
-          icon="🎼"
+          icon={Music}
           title="Padrão de Orquestração"
           subtitle="Como o agente se organiza para cumprir tarefas complexas."
         />
@@ -77,7 +122,7 @@ export function OrchestrationModule() {
       {isMultiAgent && (
         <section>
           <SectionTitle
-            icon="🤝"
+            icon={Handshake}
             title="Sub-Agentes"
             subtitle="Defina os agentes que participam da orquestração."
             badge={<NexusBadge color="blue">{agent.sub_agents.length} agentes</NexusBadge>}
@@ -86,7 +131,7 @@ export function OrchestrationModule() {
             {agent.sub_agents.map((sub, idx) => (
               <CollapsibleCard
                 key={sub.id}
-                icon="🤖"
+                icon={Bot}
                 title={sub.name || `Sub-Agente ${idx + 1}`}
                 subtitle={sub.role || 'Sem papel definido'}
               >
@@ -125,7 +170,12 @@ export function OrchestrationModule() {
                 </div>
               </CollapsibleCard>
             ))}
-            <Button variant="outline" size="sm" onClick={addSubAgent} className="w-full border-dashed">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={addSubAgent}
+              className="w-full border-dashed"
+            >
               <Plus className="h-4 w-4 mr-2" /> Adicionar Sub-Agente
             </Button>
           </div>
@@ -135,7 +185,7 @@ export function OrchestrationModule() {
       {/* Seção C — Human-in-the-Loop */}
       <section>
         <SectionTitle
-          icon="🧑‍💼"
+          icon={Users}
           title="Human-in-the-Loop"
           subtitle="Quando o agente deve solicitar aprovação humana."
         />
@@ -151,12 +201,12 @@ export function OrchestrationModule() {
               <p className="text-meta font-medium text-foreground">Gatilhos de aprovação</p>
               {agent.human_in_loop_triggers.map((trigger, idx) => (
                 <div key={idx} className="flex items-center gap-2">
-                   <input
+                  <Input
                     aria-label={`Gatilho de aprovação ${idx + 1}`}
-                    className="flex-1 rounded-lg border border-border bg-muted/30 px-3 py-2 text-body-sm text-foreground placeholder:text-muted-foreground"
+                    className="flex-1 rounded-lg border border-border bg-muted/30 px-3 py-2 text-foreground placeholder:text-muted-foreground"
                     value={trigger}
                     onChange={(e) => updateTrigger(idx, e.target.value)}
-                    placeholder="Ex: Enviar email, deletar dados, valor > R$1000"
+                    placeholder="Ex: enviar e-mail, excluir dados, valor acima de R$ 1.000"
                   />
                   <Button
                     variant="ghost"
@@ -168,7 +218,12 @@ export function OrchestrationModule() {
                   </Button>
                 </div>
               ))}
-              <Button variant="outline" size="sm" onClick={addTrigger} className="w-full border-dashed">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={addTrigger}
+                className="w-full border-dashed"
+              >
                 <Plus className="h-4 w-4 mr-2" /> Adicionar Gatilho
               </Button>
             </div>
@@ -179,7 +234,7 @@ export function OrchestrationModule() {
       {/* Seção D — Limites de Execução */}
       <section>
         <SectionTitle
-          icon="⏱️"
+          icon={Timer}
           title="Limites de Execução"
           subtitle="Controles de iteração e timeout para evitar loops infinitos."
         />
@@ -208,31 +263,41 @@ export function OrchestrationModule() {
 
       {/* Seção E — Resumo */}
       <section>
-        <SectionTitle icon="📊" title="Resumo da Orquestração" subtitle="Visão geral da configuração atual." />
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <SectionTitle
+          icon={BarChart3}
+          title="Resumo da Orquestração"
+          subtitle="Visão geral da configuração atual."
+        />
+        <div className="grid grid-cols-1 sm:grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="rounded-xl border border-border bg-card p-4 text-center">
-            <p className="text-2xl mb-1">
-              {ORCHESTRATION_PATTERNS.find((p) => p.id === agent.orchestration_pattern)?.icon}
-            </p>
+            <div className="mb-1 flex justify-center">
+              {(() => {
+                const PadraoIcone = ORCHESTRATION_PATTERNS.find(
+                  (p) => p.id === agent.orchestration_pattern,
+                )?.icon;
+                return PadraoIcone ? (
+                  <PadraoIcone className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
+                ) : null;
+              })()}
+            </div>
             <p className="text-meta font-medium text-foreground">
               {ORCHESTRATION_PATTERNS.find((p) => p.id === agent.orchestration_pattern)?.title}
             </p>
             <p className="text-meta text-muted-foreground">Padrão</p>
           </div>
           <div className="rounded-xl border border-border bg-card p-4 text-center">
-            <p className="text-2xl mb-1">🤖</p>
             <p className="text-meta font-medium text-foreground">{agent.sub_agents.length}</p>
             <p className="text-meta text-muted-foreground">Sub-agentes</p>
           </div>
           <div className="rounded-xl border border-border bg-card p-4 text-center">
-            <p className="text-2xl mb-1">{agent.human_in_loop ? '✅' : '❌'}</p>
+            <p className="text-title-lg mb-1">{agent.human_in_loop ? null : null}</p>
             <p className="text-meta font-medium text-foreground">
               {agent.human_in_loop ? 'Ativo' : 'Inativo'}
             </p>
             <p className="text-meta text-muted-foreground">Human-in-Loop</p>
           </div>
           <div className="rounded-xl border border-border bg-card p-4 text-center">
-            <p className="text-2xl mb-1">⏱️</p>
+            <p className="text-title-lg mb-1">⏱️</p>
             <p className="text-meta font-medium text-foreground">{agent.timeout_seconds}s</p>
             <p className="text-meta text-muted-foreground">Timeout</p>
           </div>
@@ -242,7 +307,11 @@ export function OrchestrationModule() {
       {/* Handoff Panel */}
       {isMultiAgent && (
         <section>
-          <SectionTitle icon="🔄" title="Agent Handoff" subtitle="Configure handoffs formais entre agentes do time." />
+          <SectionTitle
+            icon={RefreshCw}
+            title="Agent Handoff"
+            subtitle="Configure handoffs formais entre agentes do time."
+          />
           <HandoffPanel agentId={agent.id || 'draft'} />
         </section>
       )}

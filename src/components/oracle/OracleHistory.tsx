@@ -24,6 +24,8 @@ import {
   type OracleMode,
 } from '@/stores/oracleStore';
 import { toast } from 'sonner';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { formatNumber } from '@/lib/format';
 
 interface OracleHistoryProps {
   onClose?: () => void;
@@ -92,7 +94,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
 
   if (loading) {
     return (
-      <div className="nexus-card text-center py-8 text-body-sm text-muted-foreground">
+      <div className="text-center py-8 text-body-sm text-muted-foreground">
         Carregando histórico...
       </div>
     );
@@ -121,14 +123,14 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
       {/* Filters */}
       {showFilters && (
         <div className="overflow-hidden">
-          <div className="p-3 rounded-lg bg-secondary/30 border border-border/30 grid grid-cols-3 gap-3">
+          <div className="p-3 rounded-lg bg-secondary/30 border border-border/30 grid grid-cols-2 lg:grid-cols-3 gap-3">
             <Select
               value={filters.mode || '__all'}
               onValueChange={(v) =>
                 setFilters((f) => ({ ...f, mode: v === '__all' ? undefined : (v as OracleMode) }))
               }
             >
-              <SelectTrigger className="h-8 text-meta">
+              <SelectTrigger className="h-8 text-meta" aria-label="Modo">
                 <SelectValue placeholder="Modo" />
               </SelectTrigger>
               <SelectContent>
@@ -148,7 +150,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
                 setFilters((f) => ({ ...f, presetId: v === '__all' ? undefined : v }))
               }
             >
-              <SelectTrigger className="h-8 text-meta">
+              <SelectTrigger className="h-8 text-meta" aria-label="Preset">
                 <SelectValue placeholder="Preset" />
               </SelectTrigger>
               <SelectContent>
@@ -164,7 +166,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
             </Select>
             <Input
               type="date"
-              className="h-8 text-meta"
+              className="h-8 "
               value={filters.dateFrom || ''}
               onChange={(e) => setFilters((f) => ({ ...f, dateFrom: e.target.value || undefined }))}
             />
@@ -174,7 +176,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
 
       {/* Entries */}
       {entries.length === 0 ? (
-        <div className="nexus-card text-center py-8 text-body-sm text-muted-foreground">
+        <div className="text-center py-8 text-body-sm text-muted-foreground">
           Nenhuma consulta no histórico
         </div>
       ) : (
@@ -182,7 +184,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
           {entries.map((entry) => {
             const modeConf = ORACLE_MODES[entry.mode as OracleMode];
             return (
-              <div key={entry.id} className="nexus-card p-3">
+              <div key={entry.id} className="p-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
                     <p className="text-meta text-foreground line-clamp-2 font-medium">
@@ -212,27 +214,29 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
                     <Button
                       size="icon"
                       variant="ghost"
-                      className="h-7 w-7 text-nexus-emerald hover:bg-nexus-emerald/10"
+                      className="h-8 w-7 text-nexus-emerald hover:bg-nexus-emerald/10"
                       onClick={() => {
                         store.replayEntry(entry.results);
                         onClose?.();
                         toast.info('Iniciando replay da sessão histórica...');
                       }}
+                      aria-label="Executar"
                     >
                       <Play className="h-3.5 w-3.5" />
                     </Button>
                     <Button
                       size="icon"
                       variant="ghost"
-                      className="h-7 w-7"
+                      className="h-8 w-7"
                       onClick={() => setExpandedId(expandedId === entry.id ? null : entry.id)}
+                      aria-label="Ver detalhes"
                     >
                       <Eye className="h-3.5 w-3.5" />
                     </Button>
                     <Button
                       size="icon"
                       variant="ghost"
-                      className="h-7 w-7"
+                      className="h-8 w-7"
                       onClick={() => handleExportMd(entry)}
                       title="Exportar MD"
                     >
@@ -241,7 +245,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
                     <Button
                       size="icon"
                       variant="ghost"
-                      className="h-7 w-7"
+                      className="h-8 w-7"
                       onClick={() => handleExportPdf(entry)}
                       title="Exportar PDF"
                     >
@@ -250,20 +254,29 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
                     <Button
                       size="icon"
                       variant="ghost"
-                      className="h-7 w-7"
+                      className="h-8 w-7"
                       onClick={() => handleExportJson(entry)}
                       title="Exportar JSON"
                     >
                       <FileJson className="h-3.5 w-3.5" />
                     </Button>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="h-7 w-7 text-destructive"
-                      onClick={() => handleDelete(entry.id)}
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </Button>
+                    <ConfirmDialog
+                      trigger={
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="h-8 w-7 text-destructive"
+                          aria-label="Excluir esta consulta do histórico"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      }
+                      title={`Excluir a consulta “${String(entry.query).slice(0, 60)}${String(entry.query).length > 60 ? '…' : ''}” do histórico?`}
+                      description="A resposta e o custo registrado desta consulta saem da lista. Não dá para desfazer."
+                      confirmLabel="Excluir"
+                      variant="destructive"
+                      onConfirm={() => handleDelete(entry.id)}
+                    />
                   </div>
                 </div>
                 {expandedId === entry.id && (
@@ -272,9 +285,9 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
                       {entry.results?.final_response || 'Sem resposta'}
                     </div>
                     <div className="flex gap-2 mt-2 text-meta text-muted-foreground">
-                      <span>💰 ${Number(entry.total_cost_usd || 0).toFixed(4)}</span>
-                      <span>⏱️ {((entry.total_latency_ms || 0) / 1000).toFixed(1)}s</span>
-                      <span>📊 {entry.total_tokens?.toLocaleString()} tokens</span>
+                      <span>${Number(entry.total_cost_usd || 0).toFixed(4)}</span>
+                      <span>{((entry.total_latency_ms || 0) / 1000).toFixed(1)}s</span>
+                      <span>{formatNumber(entry.total_tokens)} tokens</span>
                     </div>
                   </div>
                 )}

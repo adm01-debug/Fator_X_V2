@@ -126,7 +126,7 @@ export function AuditTrailPanel() {
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <CardTitle className="flex items-center gap-2 text-title-sm">
             <Shield className="h-4 w-4 text-nexus-purple" />
-            Audit Trail
+            Trilha de auditoria
             <Badge variant="outline" className="text-meta border-border">
               últimas 200 entradas
             </Badge>
@@ -136,7 +136,10 @@ export function AuditTrailPanel() {
               value={actionFilter}
               onValueChange={(v) => setActionFilter(v as AuditAction | 'all')}
             >
-              <SelectTrigger className="bg-background border-border h-8 text-meta w-[180px]">
+              <SelectTrigger
+                className="bg-background border-border h-8 text-meta w-[180px]"
+                aria-label="Filtro de ações"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="bg-card border-border">
@@ -176,22 +179,22 @@ export function AuditTrailPanel() {
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
           <div className="p-3 rounded-lg bg-background border border-border">
-            <p className="text-meta text-muted-foreground uppercase tracking-wider">Total</p>
-            <p className="text-xl font-bold text-primary mt-1">{stats.total}</p>
+            <p className="text-meta text-muted-foreground tracking-wider">Total</p>
+            <p className="text-title font-bold text-primary mt-1">{stats.total}</p>
           </div>
           <div className="p-3 rounded-lg bg-background border border-border">
-            <p className="text-meta text-muted-foreground uppercase tracking-wider">Sucessos</p>
-            <p className="text-xl font-bold text-nexus-emerald mt-1">{stats.success}</p>
+            <p className="text-meta text-muted-foreground tracking-wider">Sucessos</p>
+            <p className="text-title font-bold text-nexus-emerald mt-1">{stats.success}</p>
           </div>
           <div className="p-3 rounded-lg bg-background border border-border">
-            <p className="text-meta text-muted-foreground uppercase tracking-wider">Falhas</p>
-            <p className="text-xl font-bold text-destructive mt-1">{stats.failed}</p>
+            <p className="text-meta text-muted-foreground tracking-wider">Falhas</p>
+            <p className="text-title font-bold text-destructive mt-1">{stats.failed}</p>
           </div>
           <div className="p-3 rounded-lg bg-background border border-border">
-            <p className="text-meta text-muted-foreground uppercase tracking-wider">Negadas</p>
-            <p className="text-xl font-bold text-nexus-amber mt-1">{stats.denied}</p>
+            <p className="text-meta text-muted-foreground tracking-wider">Negadas</p>
+            <p className="text-title font-bold text-nexus-amber mt-1">{stats.denied}</p>
           </div>
         </div>
 
@@ -256,7 +259,7 @@ export function AuditTrailPanel() {
                     </p>
                   )}
                   {e.user_id && (
-                    <p className="text-meta text-muted-foreground/70 mt-1 pl-5 font-mono">
+                    <p className="text-meta text-muted-foreground/80 mt-1 pl-5 font-mono">
                       user: {e.user_id.slice(0, 8)}…
                     </p>
                   )}

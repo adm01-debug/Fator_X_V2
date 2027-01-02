@@ -111,13 +111,17 @@ export function FieldValue({
           ) : (
             <>
               <button
+                type="button"
+                aria-label="Salvar"
                 onClick={handleSave}
                 className="p-0.5 rounded hover:bg-primary/10 text-primary"
               >
                 <Check className="h-3 w-3" />
               </button>
               <button
+                type="button"
                 onClick={handleCancel}
+                aria-label="Cancelar edição"
                 className="p-0.5 rounded hover:bg-destructive/10 text-muted-foreground"
               >
                 <XIcon className="h-3 w-3" />
@@ -132,11 +136,13 @@ export function FieldValue({
           </span>
           {editable && (
             <button
+              type="button"
+              aria-label="Editar"
               onClick={() => {
                 setEditValue(String(value ?? ''));
                 setEditing(true);
               }}
-              className="opacity-0 group-hover:opacity-100 transition-opacity p-0.5 rounded hover:bg-primary/10 text-muted-foreground hover:text-primary"
+              className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 transition-opacity p-0.5 rounded hover:bg-primary/10 text-muted-foreground hover:text-primary"
             >
               <Pencil className="h-3 w-3" />
             </button>
@@ -234,7 +240,7 @@ export function SupplierScoreCard({ data }: { data: Array<Record<string, unknown
           <span className="text-foreground font-medium">Fornecedor</span>
           {s.homologado !== undefined && (
             <Badge variant={s.homologado ? 'default' : 'secondary'} className="text-meta h-4">
-              {s.homologado ? '✅ Homologado' : 'Não homologado'}
+              {s.homologado ? 'Homologado' : 'Não homologado'}
             </Badge>
           )}
         </div>

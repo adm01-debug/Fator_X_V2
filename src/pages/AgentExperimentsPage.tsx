@@ -2,28 +2,28 @@
  * Agent Experiments — A/B testing de configurações de agentes.
  * Compara duas variantes (A/B) por latência, custo, score e tokens.
  */
-import { useMemo, useState } from "react";
-import { FlaskConical, Play, Pause, Trophy, Trash2, Plus, CircleDot } from "lucide-react";
-import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { useMemo, useState } from 'react';
+import { FlaskConical, Play, Pause, Trophy, Trash2, Plus, CircleDot } from 'lucide-react';
+import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 
-import { PageHeader } from "@/components/shared/PageHeader";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Slider } from "@/components/ui/slider";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { PageHeader } from '@/components/shared/PageHeader';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Slider } from '@/components/ui/slider';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from '@/components/ui/select';
 import {
   Dialog,
   DialogContent,
@@ -31,10 +31,13 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+} from '@/components/ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-import { useAgents } from "@/hooks/use-data";
+import { useAgents } from '@/hooks/use-data';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { EmptyState } from '@/components/shared/EmptyState';
+import { formatMoney, formatNumber } from '@/lib/format';
 import {
   useExperiments,
   useExperimentRuns,
@@ -45,24 +48,30 @@ import {
   computeVariantStats,
   type AgentExperiment,
   type ExperimentStatus,
-} from "@/hooks/useAgentExperiments";
+} from '@/hooks/useAgentExperiments';
 
 function statusBadge(status: ExperimentStatus) {
   const map: Record<ExperimentStatus, { label: string; className: string }> = {
-    draft: { label: "Rascunho", className: "bg-muted text-muted-foreground" },
+    draft: { label: 'Rascunho', className: 'bg-muted text-muted-foreground' },
     running: {
-      label: "Em execução",
-      className: "bg-nexus-emerald/15 text-nexus-emerald border-nexus-emerald/30",
+      label: 'Em execução',
+      className: 'bg-nexus-emerald/15 text-nexus-emerald border-nexus-emerald/30',
     },
-    paused: { label: "Pausado", className: "bg-nexus-amber/15 text-nexus-amber border-nexus-amber/30" },
-    completed: { label: "Concluído", className: "bg-nexus-cyan/15 text-nexus-cyan border-nexus-cyan/30" },
+    paused: {
+      label: 'Pausado',
+      className: 'bg-nexus-amber/15 text-nexus-amber border-nexus-amber/30',
+    },
+    completed: {
+      label: 'Concluído',
+      className: 'bg-nexus-cyan/15 text-nexus-cyan border-nexus-cyan/30',
+    },
   };
   const cfg = map[status];
   return <Badge className={cfg.className}>{cfg.label}</Badge>;
 }
 
 function fmtUsd(v: number) {
-  return `$${v.toFixed(4)}`;
+  return formatMoney(v, 'USD', 4);
 }
 
 function fmtMs(v: number) {
@@ -75,10 +84,7 @@ export default function AgentExperimentsPage() {
   const [selected, setSelected] = useState<AgentExperiment | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
 
-  const activeAgent = useMemo(
-    () => agents?.find((a) => a.id === agentId),
-    [agents, agentId],
-  );
+  const activeAgent = useMemo(() => agents?.find((a) => a.id === agentId), [agents, agentId]);
 
   const { data: experiments, isLoading: expLoading } = useExperiments(agentId);
   const { data: runs } = useExperimentRuns(selected?.id);
@@ -88,13 +94,13 @@ export default function AgentExperimentsPage() {
   const declareWinner = useDeclareWinner();
   const deleteExp = useDeleteExperiment();
 
-  const statsA = useMemo(() => computeVariantStats(runs ?? [], "a"), [runs]);
-  const statsB = useMemo(() => computeVariantStats(runs ?? [], "b"), [runs]);
+  const statsA = useMemo(() => computeVariantStats(runs ?? [], 'a'), [runs]);
+  const statsB = useMemo(() => computeVariantStats(runs ?? [], 'b'), [runs]);
 
   // form state
   const [form, setForm] = useState({
-    name: "",
-    description: "",
+    name: '',
+    description: '',
     variant_a: '{\n  "temperature": 0.7\n}',
     variant_b: '{\n  "temperature": 0.3\n}',
     split: 50,
@@ -112,7 +118,7 @@ export default function AgentExperimentsPage() {
     }
     await createExp.mutateAsync({
       agent_id: agentId,
-      workspace_id: activeAgent.workspace_id ?? "",
+      workspace_id: activeAgent.workspace_id ?? '',
       name: form.name.trim(),
       description: form.description.trim() || undefined,
       variant_a_config: a,
@@ -120,11 +126,11 @@ export default function AgentExperimentsPage() {
       traffic_split: form.split,
     });
     setDialogOpen(false);
-    setForm({ ...form, name: "", description: "" });
+    setForm({ ...form, name: '', description: '' });
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Experimentos A/B de Agentes"
         description="Compare configurações de agentes em produção com métricas objetivas de latência, custo e qualidade."
@@ -146,21 +152,29 @@ export default function AgentExperimentsPage() {
             }}
             disabled={agentsLoading}
           >
-            <SelectTrigger className="max-w-md">
+            <SelectTrigger className="max-w-md" aria-label="Escolha um agente">
               <SelectValue placeholder="Escolha um agente" />
             </SelectTrigger>
             <SelectContent>
               {agents?.map((a) => (
                 <SelectItem key={a.id} value={a.id}>
-                  {a.avatar_emoji ?? "🤖"} {a.name}
+                  {a.avatar_emoji ?? null} {a.name}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
+          {!agentId && (
+            <p id="experimentos-escolha-agente" className="text-caption text-muted-foreground">
+              Escolha um agente para criar um experimento.
+            </p>
+          )}
 
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogTrigger asChild>
-              <Button disabled={!agentId}>
+              <Button
+                disabled={!agentId}
+                aria-describedby={!agentId ? 'experimentos-escolha-agente' : undefined}
+              >
                 <Plus className="size-4 mr-2" /> Novo experimento
               </Button>
             </DialogTrigger>
@@ -170,16 +184,18 @@ export default function AgentExperimentsPage() {
               </DialogHeader>
               <div className="space-y-4 py-2">
                 <div className="space-y-2">
-                  <Label>Nome</Label>
+                  <Label htmlFor="agentexperimentspage-nome">Nome</Label>
                   <Input
+                    id="agentexperimentspage-nome"
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                     placeholder="Ex.: Temperatura alta vs baixa"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Descrição</Label>
+                  <Label htmlFor="agentexperimentspage-descricao">Descrição</Label>
                   <Textarea
+                    id="agentexperimentspage-descricao"
                     value={form.description}
                     onChange={(e) => setForm({ ...form, description: e.target.value })}
                     rows={2}
@@ -187,18 +203,20 @@ export default function AgentExperimentsPage() {
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div className="space-y-2">
-                    <Label>Variante A (JSON)</Label>
+                    <Label htmlFor="agentexperimentspage-variante-a-json">Variante A (JSON)</Label>
                     <Textarea
-                      className="font-mono text-meta"
+                      id="agentexperimentspage-variante-a-json"
+                      className="font-mono "
                       rows={6}
                       value={form.variant_a}
                       onChange={(e) => setForm({ ...form, variant_a: e.target.value })}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Variante B (JSON)</Label>
+                    <Label htmlFor="agentexperimentspage-variante-b-json">Variante B (JSON)</Label>
                     <Textarea
-                      className="font-mono text-meta"
+                      id="agentexperimentspage-variante-b-json"
+                      className="font-mono "
                       rows={6}
                       value={form.variant_b}
                       onChange={(e) => setForm({ ...form, variant_b: e.target.value })}
@@ -206,7 +224,9 @@ export default function AgentExperimentsPage() {
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label>Divisão de tráfego: {form.split}% A / {100 - form.split}% B</Label>
+                  <Label>
+                    Divisão de tráfego: {form.split}% A / {100 - form.split}% B
+                  </Label>
                   <Slider
                     min={0}
                     max={100}
@@ -220,17 +240,22 @@ export default function AgentExperimentsPage() {
                 <Button variant="outline" onClick={() => setDialogOpen(false)}>
                   Cancelar
                 </Button>
-                <Button
-                  onClick={submitCreate}
-                  disabled={!form.name.trim() || createExp.isPending}
-                >
-                  {createExp.isPending ? "Criando..." : "Criar"}
+                <Button onClick={submitCreate} disabled={!form.name.trim() || createExp.isPending}>
+                  {createExp.isPending ? 'Criando...' : 'Criar'}
                 </Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
         </CardContent>
       </Card>
+
+      {!agentId && (
+        <EmptyState
+          icon={FlaskConical}
+          title="Escolha um agente"
+          description="Os experimentos comparam duas variantes do agente escolhido. Selecione um agente acima para começar."
+        />
+      )}
 
       {agentId && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -241,18 +266,24 @@ export default function AgentExperimentsPage() {
             <CardContent className="space-y-2 max-h-[600px] overflow-y-auto">
               {expLoading && <Skeleton className="h-20 w-full" />}
               {!expLoading && experiments?.length === 0 && (
-                <p className="text-body-sm text-muted-foreground text-center py-6">
-                  Nenhum experimento ainda.
-                </p>
+                <EmptyState
+                  icon={FlaskConical}
+                  title="Nenhum experimento ainda"
+                  description="Compare duas variantes do agente e escolha a que entrega mais qualidade."
+                  actionLabel="Novo experimento"
+                  onAction={() => setDialogOpen(true)}
+                  variant="compact"
+                />
               )}
               {experiments?.map((exp) => (
                 <button
+                  type="button"
                   key={exp.id}
                   onClick={() => setSelected(exp)}
                   className={`w-full text-left p-3 rounded-lg border transition-colors ${
                     selected?.id === exp.id
-                      ? "bg-primary/10 border-primary"
-                      : "bg-card/40 hover:bg-card/60"
+                      ? 'bg-primary/10 border-primary'
+                      : 'bg-card/40 hover:bg-card/60'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -265,7 +296,7 @@ export default function AgentExperimentsPage() {
                     </div>
                   )}
                   <p className="text-meta text-muted-foreground mt-1">
-                    {format(new Date(exp.created_at), "dd MMM yyyy", { locale: ptBR })} · Split{" "}
+                    {format(new Date(exp.created_at), 'dd MMM yyyy', { locale: ptBR })} · Split{' '}
                     {exp.traffic_split}/{100 - exp.traffic_split}
                   </p>
                 </button>
@@ -299,13 +330,13 @@ export default function AgentExperimentsPage() {
                     {statusBadge(selected.status)}
                   </CardHeader>
                   <CardContent className="flex flex-wrap gap-2">
-                    {selected.status === "draft" && (
+                    {selected.status === 'draft' && (
                       <Button
                         size="sm"
                         onClick={() =>
                           updateStatus.mutate({
                             id: selected.id,
-                            status: "running",
+                            status: 'running',
                             agent_id: selected.agent_id,
                           })
                         }
@@ -313,14 +344,14 @@ export default function AgentExperimentsPage() {
                         <Play className="size-4 mr-2" /> Iniciar
                       </Button>
                     )}
-                    {selected.status === "running" && (
+                    {selected.status === 'running' && (
                       <Button
                         size="sm"
                         variant="outline"
                         onClick={() =>
                           updateStatus.mutate({
                             id: selected.id,
-                            status: "paused",
+                            status: 'paused',
                             agent_id: selected.agent_id,
                           })
                         }
@@ -328,13 +359,13 @@ export default function AgentExperimentsPage() {
                         <Pause className="size-4 mr-2" /> Pausar
                       </Button>
                     )}
-                    {selected.status === "paused" && (
+                    {selected.status === 'paused' && (
                       <Button
                         size="sm"
                         onClick={() =>
                           updateStatus.mutate({
                             id: selected.id,
-                            status: "running",
+                            status: 'running',
                             agent_id: selected.agent_id,
                           })
                         }
@@ -342,7 +373,7 @@ export default function AgentExperimentsPage() {
                         <Play className="size-4 mr-2" /> Retomar
                       </Button>
                     )}
-                    {selected.status !== "completed" && !selected.winner && (
+                    {selected.status !== 'completed' && !selected.winner && (
                       <>
                         <Button
                           size="sm"
@@ -350,7 +381,7 @@ export default function AgentExperimentsPage() {
                           onClick={() =>
                             declareWinner.mutate({
                               id: selected.id,
-                              winner: "a",
+                              winner: 'a',
                               agent_id: selected.agent_id,
                             })
                           }
@@ -364,7 +395,7 @@ export default function AgentExperimentsPage() {
                           onClick={() =>
                             declareWinner.mutate({
                               id: selected.id,
-                              winner: "b",
+                              winner: 'b',
                               agent_id: selected.agent_id,
                             })
                           }
@@ -374,22 +405,29 @@ export default function AgentExperimentsPage() {
                         </Button>
                       </>
                     )}
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="text-destructive hover:text-destructive"
-                      onClick={() => {
-                        if (window.confirm(`Excluir "${selected.name}"?`)) {
-                          deleteExp.mutate({
-                            id: selected.id,
-                            agent_id: selected.agent_id,
-                          });
-                          setSelected(null);
-                        }
+                    <ConfirmDialog
+                      trigger={
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="text-destructive hover:text-destructive"
+                          aria-label={`Excluir o experimento ${selected.name}`}
+                        >
+                          <Trash2 className="size-4 mr-2" /> Excluir
+                        </Button>
+                      }
+                      title={`Excluir o experimento “${selected.name}”?`}
+                      description="O teste A/B e o histórico de execuções das variantes saem do painel. Não dá para desfazer."
+                      confirmLabel="Excluir"
+                      variant="destructive"
+                      onConfirm={() => {
+                        deleteExp.mutate({
+                          id: selected.id,
+                          agent_id: selected.agent_id,
+                        });
+                        setSelected(null);
                       }}
-                    >
-                      <Trash2 className="size-4 mr-2" /> Excluir
-                    </Button>
+                    />
                   </CardContent>
                 </Card>
 
@@ -403,8 +441,12 @@ export default function AgentExperimentsPage() {
                   <TabsContent value="metrics" className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {(
                       [
-                        { key: "a", stats: statsA, tone: "border-nexus-cyan/30 bg-nexus-cyan/5" },
-                        { key: "b", stats: statsB, tone: "border-nexus-purple/30 bg-nexus-purple/5" },
+                        { key: 'a', stats: statsA, tone: 'border-nexus-cyan/30 bg-nexus-cyan/5' },
+                        {
+                          key: 'b',
+                          stats: statsB,
+                          tone: 'border-nexus-purple/30 bg-nexus-purple/5',
+                        },
                       ] as const
                     ).map(({ key, stats, tone }) => (
                       <Card key={key} className={tone}>
@@ -437,7 +479,7 @@ export default function AgentExperimentsPage() {
                           </div>
                           <div className="flex justify-between">
                             <span className="text-muted-foreground">Tokens totais</span>
-                            <span className="font-mono">{stats.totalTokens.toLocaleString()}</span>
+                            <span className="font-mono">{formatNumber(stats.totalTokens)}</span>
                           </div>
                         </CardContent>
                       </Card>
@@ -484,19 +526,21 @@ export default function AgentExperimentsPage() {
                                 <Badge
                                   variant="outline"
                                   className={
-                                    r.variant === "a"
-                                      ? "border-nexus-cyan/40 text-nexus-cyan"
-                                      : "border-nexus-purple/40 text-nexus-purple"
+                                    r.variant === 'a'
+                                      ? 'border-nexus-cyan/40 text-nexus-cyan'
+                                      : 'border-nexus-purple/40 text-nexus-purple'
                                   }
                                 >
                                   {r.variant.toUpperCase()}
                                 </Badge>
                                 <span className="text-muted-foreground w-40">
-                                  {format(new Date(r.created_at), "dd/MM HH:mm:ss")}
+                                  {format(new Date(r.created_at), 'dd/MM HH:mm:ss')}
                                 </span>
                                 <span>{fmtMs(r.latency_ms ?? 0)}</span>
                                 <span>{fmtUsd(Number(r.cost_usd))}</span>
-                                <span>score: {r.score != null ? Number(r.score).toFixed(2) : "—"}</span>
+                                <span>
+                                  score: {r.score != null ? Number(r.score).toFixed(2) : '—'}
+                                </span>
                               </div>
                             ))}
                           </div>

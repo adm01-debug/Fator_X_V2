@@ -73,7 +73,7 @@ const alertColors: Record<string, string> = {
   info: 'text-nexus-cyan bg-nexus-cyan/10',
   debug: 'text-muted-foreground bg-secondary/50',
   success: 'text-nexus-emerald bg-nexus-emerald/10',
-  evaluation: 'text-nexus-violet bg-nexus-violet/10',
+  evaluation: 'text-nexus-purple bg-nexus-purple/10',
 };
 
 export function NotificationsDrawer() {
@@ -154,7 +154,7 @@ export function NotificationsDrawer() {
 
           // Show toast for errors/critical
           if ((row.level === 'error' || row.level === 'critical') && permitido('agent.error')) {
-            toast.error(`⚠️ Falha no agente: ${row.event}`, { duration: 5000 });
+            toast.error(`Falha no agente: ${row.event}`, { duration: 5000 });
           }
         },
       )
@@ -190,11 +190,11 @@ export function NotificationsDrawer() {
             setRealtimeNotifs((prev) => [notif, ...prev.slice(0, 49)]);
             if (!permitido('agent.status')) return;
             if (isPromotion) {
-              toast.success(`🚀 "${row.name}" está em ${row.status}!`, { duration: 5000 });
+              toast.success(`"${row.name}" está em ${row.status}!`, { duration: 5000 });
             } else if (isFailure) {
-              toast.warning(`⚠️ "${row.name}" foi ${row.status}`, { duration: 5000 });
+              toast.warning(`"${row.name}" foi ${row.status}`, { duration: 5000 });
             } else {
-              toast.info(`🔄 "${row.name}" → ${row.status}`, { duration: 4000 });
+              toast.info(`"${row.name}" → ${row.status}`, { duration: 4000 });
             }
           }
         },
@@ -230,7 +230,7 @@ export function NotificationsDrawer() {
             };
             setRealtimeNotifs((prev) => [notif, ...prev.slice(0, 49)]);
             if (permitido('eval.completed')) {
-              toast.success(`✅ Avaliação "${row.name}" concluída!`, { duration: 5000 });
+              toast.success(`Avaliação "${row.name}" concluída!`, { duration: 5000 });
             }
           }
         },
@@ -341,7 +341,7 @@ export function NotificationsDrawer() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="text-meta text-muted-foreground h-7"
+                className="text-meta text-muted-foreground h-8"
                 onClick={markAllRead}
               >
                 Marcar como lidas
@@ -363,7 +363,7 @@ export function NotificationsDrawer() {
             <div className="flex flex-col items-center justify-center py-20 text-center">
               <Bell className="h-10 w-10 text-muted-foreground mb-3" />
               <p className="text-body-sm text-muted-foreground">Nenhuma notificação</p>
-              <p className="text-meta text-muted-foreground/60 mt-1">
+              <p className="text-meta text-muted-foreground mt-1">
                 Alertas de agentes e avaliações aparecerão aqui em tempo real
               </p>
             </div>

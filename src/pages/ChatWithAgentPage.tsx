@@ -389,7 +389,7 @@ export default function ChatWithAgentPage() {
       setPreviews((p) => ({
         ...p,
         [activeAgent.id]: {
-          lastMessage: attachments.length > 0 ? `📎 ${attachments[0].name}` : text.slice(0, 80),
+          lastMessage: attachments.length > 0 ? `${attachments[0].name}` : text.slice(0, 80),
           lastAt: timestamp,
           unread: 0,
         },
@@ -555,13 +555,13 @@ export default function ChatWithAgentPage() {
   }, [messages]);
 
   return (
-    <div className="chat-fill flex h-full min-h-0 flex-col p-6 sm:p-8 lg:p-10 max-w-[1400px] mx-auto w-full animate-page-enter">
+    <div className="chat-fill flex h-full min-h-0 flex-col p-4 md:p-6 max-w-[1400px] mx-auto w-full animate-page-enter">
       <PageHeader
         title="Conversar com Agentes"
         description="Envie mensagens diretas aos seus agentes com respostas em tempo real."
       />
 
-      <div className="flex-1 min-h-0 rounded-2xl overflow-hidden border border-border/60 bg-card/30 backdrop-blur-sm shadow-nexus-lg flex">
+      <div className="flex-1 min-h-0 rounded-xl overflow-hidden border border-border/60 bg-card/30 backdrop-blur-sm shadow-nexus-lg flex">
         <div className={activeAgent ? 'hidden md:flex' : 'flex flex-1 md:flex-none'}>
           <AgentListPane
             agents={agents}
@@ -619,7 +619,7 @@ export default function ChatWithAgentPage() {
                     {messages.length === 0 && !isStreaming ? (
                       <div className="mx-auto my-8 max-w-md rounded-xl bg-muted/50 backdrop-blur-sm border border-border/50 px-4 py-3 text-center text-body-sm text-muted-foreground">
                         Diga olá para{' '}
-                        <span className="text-foreground font-medium">{activeAgent.name}</span> ✨
+                        <span className="text-foreground font-medium">{activeAgent.name}</span>
                       </div>
                     ) : (
                       messagesWithSeparators.map((item) =>

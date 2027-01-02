@@ -2,20 +2,34 @@
  * Roles Page — visualiza as 5 funções padrão do sistema com badges,
  * cores, hierarquia e contagem de permissões por função.
  */
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { PageHeader } from "@/components/shared/PageHeader";
-import { InfoHint } from "@/components/shared/InfoHint";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { listRoles, listPermissions, type Role } from "@/services/rbacService";
-import { fromTable } from "@/lib/supabaseExtended";
-import { Crown, Edit, PlayCircle, FileSearch, Eye, Shield, ArrowRight, Loader2 } from "lucide-react";
-import { toast } from "sonner";
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { InfoHint } from '@/components/shared/InfoHint';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { listRoles, listPermissions, type Role } from '@/services/rbacService';
+import { fromTable } from '@/lib/supabaseExtended';
+import {
+  Crown,
+  Edit,
+  PlayCircle,
+  FileSearch,
+  Eye,
+  Shield,
+  ArrowRight,
+  Loader2,
+} from 'lucide-react';
+import { toast } from 'sonner';
 
 const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
-  Crown, Edit, PlayCircle, FileSearch, Eye, Shield,
+  Crown,
+  Edit,
+  PlayCircle,
+  FileSearch,
+  Eye,
+  Shield,
 };
 
 export default function RolesPage() {
@@ -32,7 +46,7 @@ export default function RolesPage() {
         setTotalPerms(permsData.length);
 
         // Count permissions per role
-        const { data: rpData } = await fromTable("role_permissions").select("role_id");
+        const { data: rpData } = await fromTable('role_permissions').select('role_id');
         const counts: Record<string, number> = {};
         ((rpData ?? []) as Array<Record<string, unknown>>).forEach((rp) => {
           const id = String(rp.role_id);
@@ -40,7 +54,9 @@ export default function RolesPage() {
         });
         setPermsByRole(counts);
       } catch (e) {
-        toast.error("Falha ao carregar funções", { description: e instanceof Error ? e.message : String(e) });
+        toast.error('Falha ao carregar funções', {
+          description: e instanceof Error ? e.message : String(e),
+        });
       } finally {
         setLoading(false);
       }
@@ -48,15 +64,15 @@ export default function RolesPage() {
   }, []);
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Funções (Roles)"
         description="Defina o que cada tipo de usuário pode fazer no workspace"
       />
 
       <InfoHint title="Como funciona o RBAC">
-        Cada função (role) agrupa um conjunto de permissões. Atribua funções a usuários no painel de Equipe.
-        Funções com nível mais alto têm precedência hierárquica em verificações de acesso.
+        Cada função (role) agrupa um conjunto de permissões. Atribua funções a usuários no painel de
+        Equipe. Funções com nível mais alto têm precedência hierárquica em verificações de acesso.
       </InfoHint>
 
       {loading ? (
@@ -70,7 +86,10 @@ export default function RolesPage() {
             const permCount = permsByRole[role.id] ?? 0;
             const pct = totalPerms ? Math.round((permCount / totalPerms) * 100) : 0;
             return (
-              <Card key={role.id} className="p-5 space-y-4 hover:border-primary/50 transition-colors">
+              <Card
+                key={role.id}
+                className="p-5 space-y-4 hover:border-primary/50 transition-colors"
+              >
                 <div className="flex items-start justify-between">
                   <div
                     className="w-12 h-12 rounded-xl flex items-center justify-center"
@@ -78,18 +97,24 @@ export default function RolesPage() {
                   >
                     <Icon className="w-6 h-6" />
                   </div>
-                  <Badge variant="outline" className="text-meta">Nível {role.level}</Badge>
+                  <Badge variant="outline" className="text-meta">
+                    Nível {role.level}
+                  </Badge>
                 </div>
 
                 <div>
                   <h3 className="text-title-sm font-bold text-foreground">{role.name}</h3>
-                  <p className="text-meta text-muted-foreground mt-1 line-clamp-2">{role.description}</p>
+                  <p className="text-meta text-muted-foreground mt-1 line-clamp-2">
+                    {role.description}
+                  </p>
                 </div>
 
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between text-meta text-muted-foreground">
                     <span>Permissões</span>
-                    <span className="font-mono">{permCount}/{totalPerms} ({pct}%)</span>
+                    <span className="font-mono">
+                      {permCount}/{totalPerms} ({pct}%)
+                    </span>
                   </div>
                   <div className="h-1.5 bg-secondary rounded-full overflow-hidden">
                     <div

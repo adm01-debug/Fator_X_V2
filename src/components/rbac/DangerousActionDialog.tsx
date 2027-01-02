@@ -38,9 +38,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { AlertTriangle, Loader2 } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import { toast } from 'sonner';
 import { logAudit, type AuditAction } from '@/services/auditLogService';
+import { toastError } from '@/lib/feedback';
 
 export interface DangerousActionContext {
   reason: string;
@@ -177,7 +178,7 @@ export function DangerousActionDialog({
           error: e instanceof Error ? e.message : String(e),
         },
       });
-      toast.error(e instanceof Error ? e.message : 'Falha ao executar ação');
+      toastError('executar ação', e);
       setLoading(false);
     }
   };
@@ -209,7 +210,9 @@ export function DangerousActionDialog({
           <div className="space-y-2">
             <Label htmlFor="danger-reason" className="text-meta">
               Motivo <span className="text-destructive">*</span>
-              <span className="text-muted-foreground ml-1">(mín. {minReasonLength} caracteres)</span>
+              <span className="text-muted-foreground ml-1">
+                (mín. {minReasonLength} caracteres)
+              </span>
             </Label>
             <Textarea
               id="danger-reason"
@@ -230,7 +233,10 @@ export function DangerousActionDialog({
           {confirmText && (
             <div className="space-y-2">
               <Label htmlFor="danger-confirm-text" className="text-meta">
-                Digite <code className="px-1 py-0.5 rounded bg-secondary font-mono text-meta">{confirmText}</code>{' '}
+                Digite{' '}
+                <code className="px-1 py-0.5 rounded bg-secondary font-mono text-meta">
+                  {confirmText}
+                </code>{' '}
                 para confirmar <span className="text-destructive">*</span>
               </Label>
               <Input
@@ -271,8 +277,8 @@ export function DangerousActionDialog({
             onClick={handleConfirm}
             disabled={!canConfirm || loading}
             className="gap-1.5"
+            loading={loading}
           >
-            {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             {confirmLabel}
           </Button>
           {/* Hidden native confirm to satisfy AlertDialogAction API surface */}

@@ -74,7 +74,6 @@ import {
   Snowflake,
   Briefcase,
   Coins,
-  Wrench,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -97,6 +96,7 @@ import { getWorkspaceInfo } from '@/lib/agentService';
 import { useI18n } from '@/hooks/useI18n';
 import { cn } from '@/lib/utils';
 import { filtrarMenuVisivel } from '@/lib/navegacao/permissoesMenu';
+import { itemDeMenuAtivo } from '@/lib/navegacao/rotasDoMenu';
 import { useRBAC } from '@/hooks/useRBAC';
 import { Badge } from '@/components/ui/badge';
 
@@ -127,10 +127,10 @@ const navSections = [
     key: 'dev',
     items: [
       { title: 'Conhecimento / RAG', url: '/knowledge', icon: BookOpen },
-      { title: 'Memória', url: '/memory', icon: Brain },
+      { title: 'Motor de Memória', url: '/memory', icon: Brain },
       { title: 'Ferramentas', url: '/tools', icon: Puzzle },
       { title: 'MCP Servers', url: '/mcp-servers', icon: Boxes },
-      { title: 'Prompts', url: '/prompts', icon: FileText },
+      { title: 'Engine de Prompts', url: '/prompts', icon: FileText },
       { title: 'Workflows', url: '/workflows', icon: GitBranch },
       { title: 'Orquestração Multi-Agente', url: '/orchestration', icon: Network },
       { title: 'Painel A2A', url: '/a2a', icon: Share2 },
@@ -138,7 +138,7 @@ const navSections = [
       { title: 'Fine-tuning', url: '/fine-tuning', icon: Dna },
       { title: 'Smolagent', url: '/smolagent', icon: Workflow },
       { title: 'Biblioteca de Skills', url: '/skills/library', icon: Library },
-      { title: 'Skills Marketplace', url: '/skills', icon: Package },
+      { title: 'Loja de skills', url: '/skills', icon: Package },
       { title: 'Skillbook · Auditoria', url: '/skills/audit', icon: BookOpen },
       { title: 'Coleta de Skills', url: '/skills/harvest', icon: Download },
       { title: 'Skills dos Agentes', url: '/agents/installed-skills', icon: Puzzle },
@@ -153,22 +153,22 @@ const navSections = [
       { title: 'NLP Pipeline', url: '/nlp', icon: Languages },
       { title: 'Computer Use', url: '/computer-use', icon: Monitor },
       { title: 'Browser Agent', url: '/browser-agent', icon: Globe2 },
-      { title: 'Vision Agents', url: '/vision', icon: Eye },
+      { title: 'Agentes de visão', url: '/vision', icon: Eye },
       { title: 'Mobile SDK', url: '/mobile-sdk', icon: Smartphone },
       { title: 'A/B Test Prompts', url: '/ab-test', icon: TestTube2 },
-      { title: 'Marketplace Pro', url: '/marketplace-pro', icon: Store },
-      { title: 'Synthetic Data', url: '/synthetic-data', icon: Wand2 },
+      { title: 'Marketplace Monetizado', url: '/marketplace-pro', icon: Store },
+      { title: 'Dados Sintéticos', url: '/synthetic-data', icon: Wand2 },
       { title: 'Canary Deploys', url: '/canary', icon: GitMerge },
-      { title: 'Code Interpreter', url: '/code-interpreter', icon: Terminal },
+      { title: 'Executor de código', url: '/code-interpreter', icon: Terminal },
       { title: 'Email Triggers', url: '/email-triggers', icon: Mail },
-      { title: 'Agent Debugger', url: '/debugger', icon: Bug },
-      { title: 'Compliance Reports', url: '/compliance-reports', icon: FileCheck2 },
-      { title: 'Frameworks Compliance', url: '/compliance-frameworks', icon: ShieldCheck },
+      { title: 'Depurador de agentes', url: '/debugger', icon: Bug },
+      { title: 'Relatórios de Conformidade', url: '/compliance-reports', icon: FileCheck2 },
+      { title: 'Frameworks de Compliance', url: '/compliance-frameworks', icon: ShieldCheck },
       { title: 'Voice & Telefonia', url: '/voice-telephony', icon: PhoneCall },
-      { title: 'Knowledge Graph', url: '/knowledge-graph', icon: Network },
+      { title: 'Mapa de conhecimento', url: '/knowledge-graph', icon: Network },
       { title: 'Simulation Lab', url: '/simulation', icon: FlaskRound },
-      { title: 'Cost Optimizer', url: '/cost-optimizer', icon: TrendingDown },
-      { title: 'Observability', url: '/observability', icon: Radar },
+      { title: 'Otimização de custos', url: '/cost-optimizer', icon: TrendingDown },
+      { title: 'OpenTelemetry', url: '/observability', icon: Radar },
       { title: 'Disaster Recovery', url: '/disaster-recovery', icon: ShieldAlert },
     ],
   },
@@ -181,33 +181,33 @@ const navSections = [
       { title: 'Experimentos A/B', url: '/agent-experiments', icon: FlaskConical },
       { title: 'Decaimento de Conhecimento', url: '/knowledge-decay', icon: Archive },
       { title: 'Jobs de Sistema', url: '/system-jobs', icon: ServerCog },
-      { title: 'Playbook Particionamento', url: '/docs/partitioning', icon: BookOpen },
-      { title: 'Dicionario do Banco', url: '/schema-dictionary', icon: Database },
+      { title: 'Playbook de Particionamento', url: '/docs/partitioning', icon: BookOpen },
+      { title: 'Dicionário do banco', url: '/schema-dictionary', icon: Database },
       { title: 'Eventos de Webhook', url: '/webhook-events', icon: Zap },
       { title: 'Governança', url: '/governance', icon: ShieldCheck },
       { title: 'Janelas de Congelamento', url: '/governance/freeze-windows', icon: Snowflake },
-      { title: 'Orçamentos', url: '/budgets', icon: Wallet },
+      { title: 'Orçamentos e Custos', url: '/budgets', icon: Wallet },
       { title: 'Implantações', url: '/deployments', icon: Rocket },
       { title: 'Runtime OpenClaw', url: '/openclaw', icon: ServerCog },
       { title: 'Templates OpenClaw', url: '/openclaw/templates', icon: Sparkles },
-      { title: 'Widget Builder', url: '/widget-builder', icon: MessageSquare },
+      { title: 'Criador de widget', url: '/widget-builder', icon: MessageSquare },
       { title: 'Monitoramento', url: '/monitoring', icon: Activity },
       { title: 'Métricas Diárias', url: '/monitoring/metrics', icon: Activity },
       { title: 'Traces & Spans', url: '/traces', icon: Activity },
-      { title: 'SLO Dashboard', url: '/observability/slo', icon: Activity },
-      { title: 'Chaos Lab', url: '/observability/chaos', icon: Zap },
-      { title: 'Synthetic Monitoring', url: '/observability/synthetic', icon: Radar },
+      { title: 'Painel de metas de serviço', url: '/observability/slo', icon: Activity },
+      { title: 'Laboratório de falhas', url: '/observability/chaos', icon: Zap },
+      { title: 'Monitoramento Sintético', url: '/observability/synthetic', icon: Radar },
       { title: 'Anomalias de Custo', url: '/observability/cost-anomalies', icon: TrendingDown },
       { title: 'Simulador de Custos', url: '/cost-simulator', icon: Calculator },
       { title: 'Game Days', url: '/observability/game-days', icon: Swords },
-      { title: 'Playbooks', url: '/observability/playbooks', icon: BookOpen },
+      { title: 'Playbooks de Incidente', url: '/observability/playbooks', icon: BookOpen },
       { title: 'On-Call', url: '/observability/oncall', icon: Phone },
       { title: 'DR Drills', url: '/observability/dr-drills', icon: Archive },
       { title: 'Postmortems', url: '/observability/postmortems', icon: FileText },
       { title: 'Replay & Fork', url: '/replay', icon: GitBranchIcon },
-      { title: 'Agent Battle Arena', url: '/arena', icon: Swords },
-      { title: 'Voice Agent', url: '/voice', icon: Mic },
-      { title: 'Voice Realtime', url: '/voice-agents', icon: Mic },
+      { title: 'Comparar agentes', url: '/arena', icon: Swords },
+      { title: 'Estúdio de Voz', url: '/voice', icon: Mic },
+      { title: 'Interface de Voz', url: '/voice-agents', icon: Mic },
       { title: 'Dados & Storage', url: '/data-storage', icon: Database },
       { title: 'DataHub', url: '/datahub', icon: ServerCog },
     ],
@@ -226,7 +226,7 @@ const navSections = [
       { title: 'Fornecedores', url: '/security/vendors', icon: Building2 },
       { title: 'Continuidade (BCP)', url: '/security/bcp', icon: LifeBuoy },
       { title: 'Mudanças (CAB)', url: '/security/changes', icon: GitPullRequest },
-      { title: 'Playbooks (IR)', url: '/security/ir', icon: BookOpen },
+      { title: 'Playbooks de IR', url: '/security/ir', icon: BookOpen },
       { title: 'Inventário (CMDB)', url: '/security/assets', icon: Boxes },
       { title: 'IP Whitelist', url: '/security/ip-whitelist', icon: Network },
       { title: 'Snapshots Forenses', url: '/security/forensic-snapshots', icon: Fingerprint },
@@ -236,16 +236,15 @@ const navSections = [
       { title: 'Governança LGPD', url: '/lgpd-governanca', icon: ShieldCheck },
       { title: 'Aprovações', url: '/approvals', icon: CircleCheckBig },
       { title: 'Equipe', url: '/team', icon: Users },
-      { title: 'Papéis', url: '/rbac/roles', icon: Users },
+      { title: 'Funções (Roles)', url: '/rbac/roles', icon: Users },
       { title: 'Permissões', url: '/rbac/permissions', icon: KeyRound },
       { title: 'Faturamento', url: '/billing', icon: CreditCard },
       { title: 'Payouts do Criador', url: '/creator-payouts', icon: Wallet },
-      { title: 'Orçamento', url: '/settings/budget', icon: Wallet },
+      { title: 'Orçamento e limites', url: '/settings/budget', icon: Wallet },
       { title: 'Configurações', url: '/settings', icon: Settings },
       { title: 'Admin BD', url: '/admin', icon: ServerCog },
       { title: 'Creditos de IA', url: '/settings/creditos-ia', icon: Coins },
       { title: 'Meus Creditos', url: '/creditos-ia', icon: Wallet },
-      { title: 'Ferramentas Internas', url: '/tools', icon: Wrench },
     ],
   },
 ];
@@ -285,9 +284,7 @@ export function AppSidebar() {
   useEffect(() => {
     setSectionCollapsed((prev) => {
       for (const section of navSections) {
-        const hasActive = section.items.some((item) =>
-          item.url === '/' ? location.pathname === '/' : location.pathname.startsWith(item.url),
-        );
+        const hasActive = itemDeMenuAtivo(section.items, location.pathname) !== undefined;
         if (hasActive && prev[section.key]) {
           const next = { ...prev, [section.key]: false };
           try {
@@ -341,6 +338,11 @@ export function AppSidebar() {
     can,
   });
 
+  const itemAtivo = itemDeMenuAtivo(
+    secoesVisiveis.flatMap((s) => s.items),
+    location.pathname,
+  );
+
   return (
     <Sidebar
       collapsible="icon"
@@ -355,13 +357,13 @@ export function AppSidebar() {
           {!collapsed && (
             <div className="flex flex-col">
               <span
-                className="font-black text-title-sm tracking-tight leading-none text-foreground uppercase"
+                className="font-bold text-title-sm tracking-tight leading-none text-foreground uppercase"
                 aria-label="Fator X"
               >
                 Fator<span className="text-primary">X</span>
               </span>
-              <span className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.2em] mt-1">
-                Industrial Intelligence
+              <span className="text-meta font-bold text-muted-foreground uppercase tracking-[0.2em] mt-1">
+                Inteligência Industrial
               </span>
             </div>
           )}
@@ -375,16 +377,17 @@ export function AppSidebar() {
             <SidebarGroup key={section.label}>
               {!collapsed ? (
                 <button
+                  type="button"
                   onClick={() => toggleSection(section.key)}
                   className="flex items-center justify-between w-full px-2.5 mb-1 group/label hover:bg-secondary/30 rounded-md py-1 transition-colors"
                   aria-expanded={!isCollapsedSection}
                   aria-controls={`nav-section-${section.key}`}
                 >
-                  <SidebarGroupLabel className="text-meta font-black uppercase tracking-[0.2em] text-muted-foreground pointer-events-none p-0 h-auto">
+                  <SidebarGroupLabel className="text-meta font-bold uppercase tracking-[0.2em] text-muted-foreground pointer-events-none p-0 h-auto">
                     {section.label}
                   </SidebarGroupLabel>
                   <ChevronDown
-                    className={`h-3 w-3 text-muted-foreground/40 transition-all duration-300 group-hover/label:text-primary ${isCollapsedSection ? '-rotate-90' : ''}`}
+                    className={`h-3 w-3 text-muted-foreground transition-all duration-200 group-hover/label:text-primary ${isCollapsedSection ? '-rotate-90' : ''}`}
                     aria-hidden="true"
                   />
                 </button>
@@ -397,19 +400,16 @@ export function AppSidebar() {
               >
                 <SidebarMenu>
                   {section.items.map((item) => {
-                    const isActive =
-                      item.url === '/'
-                        ? location.pathname === '/'
-                        : location.pathname.startsWith(item.url);
+                    const isActive = itemAtivo === item;
                     return (
                       <SidebarMenuItem key={item.title}>
                         <SidebarMenuButton asChild isActive={isActive} tooltip={item.title}>
                           <NavLink
                             to={item.url}
                             end={item.url === '/'}
-                            className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-body-sm transition-all duration-300 group/navitem ${
+                            className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-body-sm transition-all duration-200 group/navitem ${
                               isActive
-                                ? 'text-primary font-black bg-primary/10 shadow-nexus-sm shadow-primary/5'
+                                ? 'text-primary font-bold bg-primary/10 shadow-nexus-sm shadow-primary/5'
                                 : 'text-sidebar-foreground/70 hover:bg-secondary/40 hover:text-foreground hover:translate-x-1'
                             }`}
                             activeClassName=""
@@ -445,14 +445,14 @@ export function AppSidebar() {
         {!collapsed && (
           <>
             <Separator className="bg-border/30" />
-            <div className="rounded-2xl bg-secondary/30 border border-border/40 p-4 shadow-nexus-sm">
+            <div className="rounded-xl bg-secondary/30 border border-border/40 p-4 shadow-nexus-sm">
               <div className="flex items-center justify-between mb-3">
-                <p className="text-meta font-black uppercase tracking-widest text-muted-foreground/80">
+                <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground/80">
                   Vazão do Workspace
                 </p>
                 <Badge
                   variant="outline"
-                  className="bg-primary/5 text-primary border-none text-[9px] font-black"
+                  className="bg-primary/5 text-primary border-none text-meta font-bold"
                 >
                   {planLabel}
                 </Badge>
@@ -467,7 +467,7 @@ export function AppSidebar() {
               >
                 <div
                   className={cn(
-                    'h-full rounded-full transition-all duration-1000',
+                    'h-full rounded-full transition-all duration-200',
                     usage >= 100 ? 'bg-destructive' : 'nexus-gradient-bg',
                   )}
                   style={{ width: `${Math.max(usage, 4)}%` }}
@@ -480,7 +480,7 @@ export function AppSidebar() {
               {usage >= 80 && planLabel === 'Free' && (
                 <Button
                   onClick={() => navigate('/billing')}
-                  className="w-full h-8 rounded-xl bg-nexus-amber/10 border border-nexus-amber/20 text-nexus-amber hover:bg-nexus-amber/20 text-meta font-black uppercase tracking-widest gap-2"
+                  className="w-full h-8 rounded-xl bg-nexus-amber/10 border border-nexus-amber/20 text-nexus-amber hover:bg-nexus-amber/20 text-meta font-bold uppercase tracking-widest gap-2"
                 >
                   <Crown className="h-3 w-3" /> UPGRADE
                 </Button>
@@ -488,7 +488,7 @@ export function AppSidebar() {
             </div>
             <Separator className="bg-border/30" />
             {user && (
-              <div className="flex items-center gap-3 px-3 py-2.5 rounded-2xl bg-secondary/20 border border-border/40 hover:bg-secondary/30 transition-all group">
+              <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-secondary/20 border border-border/40 hover:bg-secondary/30 transition-all group">
                 <div className="relative shrink-0">
                   {user.user_metadata?.avatar_url ? (
                     <img
@@ -498,14 +498,14 @@ export function AppSidebar() {
                       referrerPolicy="no-referrer"
                     />
                   ) : (
-                    <div className="h-9 w-9 rounded-xl nexus-gradient-bg flex items-center justify-center text-meta font-black text-primary-foreground shadow-nexus-sm">
+                    <div className="h-9 w-9 rounded-xl nexus-gradient-bg flex items-center justify-center text-meta font-bold text-primary-foreground shadow-nexus-sm">
                       {(wsInfo?.userName?.[0] || user.email?.[0] || 'U').toUpperCase()}
                     </div>
                   )}
                   <div className="absolute -bottom-1 -right-1 h-3 w-3 rounded-full bg-nexus-emerald border-2 border-background shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-meta font-black text-foreground uppercase tracking-tight truncate">
+                  <p className="text-meta font-bold text-foreground uppercase tracking-tight truncate">
                     {wsInfo?.userName || 'Operador'}
                   </p>
                   <p className="text-meta font-medium text-muted-foreground truncate">
@@ -514,22 +514,24 @@ export function AppSidebar() {
                 </div>
                 <Button
                   variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl"
+
+                  className="w-8 shrink-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl"
                   onClick={signOut}
                   aria-label="Sair da conta"
+                  size="icon-sm"
                 >
                   <LogOut className="h-4 w-4" />
                 </Button>
               </div>
             )}
             <div className="flex items-center justify-between px-3 pt-1">
-              <p className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.2em] select-none">
+              <p className="text-meta font-bold text-muted-foreground uppercase tracking-[0.2em] select-none">
                 Fator X Core v1.0
               </p>
               <button
+                type="button"
                 onClick={() => setLocale(locale === 'pt-BR' ? 'en' : 'pt-BR')}
-                className="text-[9px] font-black text-muted-foreground hover:text-primary transition-colors uppercase tracking-widest"
+                className="text-meta font-bold text-muted-foreground hover:text-primary transition-colors uppercase tracking-widest"
                 aria-label="Alternar idioma"
               >
                 {locale === 'pt-BR' ? 'EN' : 'PT'}

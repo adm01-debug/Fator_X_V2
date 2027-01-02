@@ -9,9 +9,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { 
-  Loader2, Sparkles, ArrowUpDown, Search, 
-  History, Layers, ShieldCheck, Zap 
+import {
+  Loader2,
+  Sparkles,
+  ArrowUpDown,
+  Search,
+  History,
+  Layers,
+  ShieldCheck,
+  Zap,
 } from 'lucide-react';
 import { invokeCerebroQuery, queryTiered } from '@/services/cerebroService';
 import { toast } from 'sonner';
@@ -26,12 +32,10 @@ import { CitedMarkdown } from './CitedMarkdown';
 import { splitCitationsSentinel, type CerebroCitation } from '@/types/cerebroCitations';
 import { useCerebroStore } from '@/stores/cerebroStore';
 import { useNotebooks } from '@/services/notebooksService';
-import {
-  searchNotebookChunks,
-  type NotebookChunkHit,
-} from '@/services/notebookSearchService';
+import { searchNotebookChunks, type NotebookChunkHit } from '@/services/notebookSearchService';
 import { useCurrentWorkspace } from '@/hooks/useCurrentWorkspace';
 import { NotebookPen } from 'lucide-react';
+import { toastError } from '@/lib/feedback';
 
 const HISTORY_KEY = 'nexus-cerebro-search-history';
 const HISTORY_MAX = 10;
@@ -68,8 +72,8 @@ export function SearchTab() {
 
   // Tiered Search state
   const [isTieredSearching, setIsTieredSearching] = useState(false);
-  const [tieredResults, setTieredResults] = useState<{ 
-    l2Results: ContextTier[]; 
+  const [tieredResults, setTieredResults] = useState<{
+    l2Results: ContextTier[];
     tokensSaved: number;
     l0Results: number;
     l1Results: number;
@@ -81,7 +85,11 @@ export function SearchTab() {
 
   useEffect(() => {
     listKnowledgeBases()
-      .then(({ data: kbs }) => setKnowledgeBases(kbs.map((kb: { id: string; name: string }) => ({ id: kb.id, name: kb.name }))))
+      .then(({ data: kbs }) =>
+        setKnowledgeBases(
+          kbs.map((kb: { id: string; name: string }) => ({ id: kb.id, name: kb.name })),
+        ),
+      )
       .catch(() => {
         /* KBs unavailable — search still works without filter */
       });
@@ -114,18 +122,23 @@ export function SearchTab() {
   const handleSearch = async () => {
     if (!query.trim()) return;
     setIsSearching(true);
-    setSearchResults("");
+    setSearchResults('');
     setCitations([]);
     // Trechos do banco em paralelo: se o LLM falhar, o usuário ainda vê resultado.
     void runChunkSearch(query);
     try {
-      const body = await invokeCerebroQuery({ query, mode: 'chat', stream: true, notebook_id: activeNotebookId ?? undefined });
+      const body = await invokeCerebroQuery({
+        query,
+        mode: 'chat',
+        stream: true,
+        notebook_id: activeNotebookId ?? undefined,
+      });
 
       if (body instanceof ReadableStream) {
         const reader = body.getReader();
         const decoder = new TextDecoder();
         let done = false;
-        let fullText = "";
+        let fullText = '';
 
         while (!done) {
           const { value, done: doneReading } = await reader.read();
@@ -150,7 +163,7 @@ export function SearchTab() {
       setHistory(next);
       saveHistory(next);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro na consulta');
+      toastError('consulta', e);
     } finally {
       setIsSearching(false);
     }
@@ -189,7 +202,7 @@ export function SearchTab() {
         `Re-ranking concluído! Método: ${result.method} • ${result.total_input} chunks → top ${result.top_k}`,
       );
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro no re-ranking');
+      toastError('re-ranking', e);
     } finally {
       setIsReranking(false);
     }
@@ -203,7 +216,7 @@ export function SearchTab() {
       const result = await queryTiered(query, {
         l0Limit: 20,
         l1Limit: 8,
-        l2Limit: 3
+        l2Limit: 3,
       });
       setTieredResults(result);
       toast.success(`Busca hierárquica concluída! Economia: ${result.tokensSaved} tokens`);
@@ -231,14 +244,14 @@ export function SearchTab() {
       <div className="flex items-center gap-2 flex-wrap">
         <Badge variant="outline" className="gap-1.5 text-meta">
           <NotebookPen className="h-3.5 w-3.5 text-primary" />
-          Buscando em:{" "}
+          Buscando em:{' '}
           <span className="font-semibold">
-            {activeNotebook ? activeNotebook.name : "Todos os notebooks"}
+            {activeNotebook ? activeNotebook.name : 'Todos os notebooks'}
           </span>
         </Badge>
       </div>
       {/* ── Context Tiers (Hierarchical Search) ── */}
-      <div className="nexus-card space-y-4 border-primary/20 bg-primary/5 shadow-nexus-lg">
+      <div className="space-y-4 border-primary/20 bg-primary/5 shadow-nexus-lg p-5">
         <div className="flex items-center justify-between">
           <h3 className="text-title-sm font-heading font-bold text-foreground flex items-center gap-2">
             <Layers className="h-5 w-5 text-primary" /> Context Tiers L0/L1/L2
@@ -247,25 +260,27 @@ export function SearchTab() {
             <Zap className="h-3.5 w-3.5" /> AGENT BRAIN OPTIMIZED
           </Badge>
         </div>
-        
+
         <div className="bg-background/50 p-4 rounded-xl space-y-3">
           <p className="text-meta text-muted-foreground leading-relaxed">
-            O Nexus utiliza uma arquitetura de contexto hierárquica inspirada no <span className="text-foreground font-semibold">OpenViking</span>. 
-            Este mecanismo permite que os agentes consultem bases massivas mantendo a precisão e economizando até <span className="text-nexus-emerald font-bold">80% de tokens</span>.
+            O Nexus utiliza uma arquitetura de contexto hierárquica inspirada no{' '}
+            <span className="text-foreground font-semibold">OpenViking</span>. Este mecanismo
+            permite que os agentes consultem bases massivas mantendo a precisão e economizando até{' '}
+            <span className="text-nexus-emerald font-bold">80% de tokens</span>.
           </p>
-          <div className="grid grid-cols-3 gap-2 py-2">
-             <div className="text-center space-y-1">
-               <div className="text-meta font-black uppercase text-muted-foreground">L0 Abstract</div>
-               <div className="text-meta font-mono text-primary">Relevance</div>
-             </div>
-             <div className="text-center space-y-1">
-               <div className="text-meta font-black uppercase text-muted-foreground">L1 Overview</div>
-               <div className="text-meta font-mono text-nexus-amber">Planning</div>
-             </div>
-             <div className="text-center space-y-1">
-               <div className="text-meta font-black uppercase text-muted-foreground">L2 Full</div>
-               <div className="text-meta font-mono text-nexus-emerald">Context</div>
-             </div>
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 py-2">
+            <div className="text-center space-y-1">
+              <div className="text-meta font-bold text-muted-foreground">L0 Abstract</div>
+              <div className="text-meta font-mono text-primary">Relevance</div>
+            </div>
+            <div className="text-center space-y-1">
+              <div className="text-meta font-bold text-muted-foreground">L1 Overview</div>
+              <div className="text-meta font-mono text-nexus-amber">Planning</div>
+            </div>
+            <div className="text-center space-y-1">
+              <div className="text-meta font-bold text-muted-foreground">L2 Full</div>
+              <div className="text-meta font-mono text-nexus-emerald">Context</div>
+            </div>
           </div>
         </div>
 
@@ -275,7 +290,7 @@ export function SearchTab() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Consulte o cérebro usando tiers... Ex: Qual o histórico de negociação com a Ambev?"
-            className="h-14 pl-12 bg-background border-primary/20 focus:ring-primary/20 text-title-sm rounded-2xl shadow-nexus-inner"
+            className="h-14 pl-12 bg-background border-primary/20 focus:ring-primary/20 text-title-sm rounded-xl shadow-nexus-inner"
             onKeyDown={(e) => {
               if (e.key === 'Enter') handleTieredSearch();
             }}
@@ -287,7 +302,7 @@ export function SearchTab() {
             onClick={handleTieredSearch}
             disabled={isTieredSearching || !query.trim()}
             size="lg"
-            className="flex-1 gap-2 nexus-gradient-bg text-primary-foreground shadow-nexus-xl shadow-primary/20 h-12 font-bold"
+            className="flex-1 gap-2 text-primary-foreground shadow-nexus-sm shadow-primary/20 h-10 font-bold"
           >
             {isTieredSearching ? (
               <Loader2 className="h-5 w-5 animate-spin" />
@@ -296,15 +311,19 @@ export function SearchTab() {
             )}
             {isTieredSearching ? 'Filtrando Camadas...' : 'Executar Busca Hierárquica'}
           </Button>
-          
+
           <Button
             onClick={handleSearch}
             disabled={isSearching || !query.trim()}
             variant="outline"
             size="lg"
-            className="gap-2 h-12 px-6 border-primary/20"
+            className="gap-2 h-10 px-6 border-primary/20"
           >
-            {isSearching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 text-primary" />}
+            {isSearching ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Sparkles className="h-4 w-4 text-primary" />
+            )}
             Modo Chat
           </Button>
         </div>
@@ -316,7 +335,9 @@ export function SearchTab() {
         )}
 
         {chunksError && (
-          <p className="text-meta text-destructive">Não foi possível buscar trechos: {chunksError}</p>
+          <p className="text-meta text-destructive">
+            Não foi possível buscar trechos: {chunksError}
+          </p>
         )}
 
         {!isLoadingChunks && !chunksError && chunkHits.length > 0 && (
@@ -357,44 +378,69 @@ export function SearchTab() {
         )}
 
         {tieredResults && (
-          <div className="space-y-4 animate-in fade-in slide-in-from-top-4 duration-500">
-            <div className="grid grid-cols-3 gap-3">
+          <div className="space-y-4 animate-in fade-in slide-in-from-top-4 duration-200">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
               <div className="bg-background/40 backdrop-blur-sm rounded-xl p-3 text-center border border-border/20 shadow-nexus-sm">
-                <p className="text-xl font-black text-primary">{tieredResults.l0Results}</p>
-                <p className="text-[9px] text-muted-foreground uppercase tracking-widest font-bold">L0 Matches</p>
+                <p className="text-title font-bold text-primary">{tieredResults.l0Results}</p>
+                <p className="text-meta text-muted-foreground uppercase tracking-widest font-bold">
+                  L0 Matches
+                </p>
               </div>
               <div className="bg-background/40 backdrop-blur-sm rounded-xl p-3 text-center border border-border/20 shadow-nexus-sm">
-                <p className="text-xl font-black text-nexus-amber">{tieredResults.l1Results}</p>
-                <p className="text-[9px] text-muted-foreground uppercase tracking-widest font-bold">L1 Filtered</p>
+                <p className="text-title font-bold text-nexus-amber">{tieredResults.l1Results}</p>
+                <p className="text-meta text-muted-foreground uppercase tracking-widest font-bold">
+                  L1 Filtered
+                </p>
               </div>
               <div className="bg-nexus-emerald/5 backdrop-blur-sm rounded-xl p-3 text-center border border-nexus-emerald/20 shadow-nexus-sm ring-1 ring-nexus-emerald/10">
-                <p className="text-xl font-black text-nexus-emerald">{tieredResults.tokensSaved}</p>
-                <p className="text-[9px] text-muted-foreground uppercase tracking-widest font-bold">Tokens Saved</p>
+                <p className="text-title font-bold text-nexus-emerald">
+                  {tieredResults.tokensSaved}
+                </p>
+                <p className="text-meta text-muted-foreground uppercase tracking-widest font-bold">
+                  Tokens economizados
+                </p>
               </div>
             </div>
 
             <div className="space-y-2">
-              <h4 className="text-meta font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2 px-1">
+              <h4 className="text-meta font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2 px-1">
                 <div className="w-1 h-3 bg-primary rounded-full" /> Top Relevant Context (L2 Tier)
               </h4>
               <div className="grid grid-cols-1 gap-2">
                 {tieredResults.l2Results.map((tier, idx) => (
-                  <div key={tier.chunk_id} className="group p-4 rounded-2xl bg-background/60 border border-border/40 hover:border-primary/40 transition-all hover:shadow-nexus-md">
+                  <div
+                    key={tier.chunk_id}
+                    className="group p-4 rounded-xl bg-background/60 border border-border/40 hover:border-primary/40 transition-all hover:shadow-nexus-md"
+                  >
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
-                        <Badge variant="secondary" className="text-[9px] font-black">RANK #{idx + 1}</Badge>
-                        <span className="text-meta text-muted-foreground font-mono bg-secondary/50 px-1.5 py-0.5 rounded">ID: {tier.chunk_id.slice(0, 8)}</span>
+                        <Badge variant="secondary" className="text-meta font-bold">
+                          RANK #{idx + 1}
+                        </Badge>
+                        <span className="text-meta text-muted-foreground font-mono bg-secondary/50 px-1.5 py-0.5 rounded">
+                          ID: {tier.chunk_id.slice(0, 8)}
+                        </span>
                       </div>
-                      <span className="text-meta font-bold text-nexus-emerald">{tier.token_count} tokens</span>
+                      <span className="text-meta font-bold text-nexus-emerald">
+                        {tier.token_count} tokens
+                      </span>
                     </div>
                     <div className="space-y-3">
                       <div className="bg-secondary/20 p-2 rounded-lg border border-border/10">
-                        <p className="text-[9px] font-black uppercase text-primary/60 mb-1">L0 Abstract (Relevance)</p>
-                        <p className="text-meta text-foreground italic leading-relaxed">"{tier.l0_abstract}..."</p>
+                        <p className="text-meta font-bold uppercase text-primary/60 mb-1">
+                          L0 Abstract (Relevance)
+                        </p>
+                        <p className="text-meta text-foreground italic leading-relaxed">
+                          "{tier.l0_abstract}..."
+                        </p>
                       </div>
                       <div>
-                        <p className="text-[9px] font-black uppercase text-nexus-emerald/60 mb-1">L2 Full Content (Context)</p>
-                        <p className="text-meta text-muted-foreground line-clamp-4 leading-relaxed">{tier.l2_content}</p>
+                        <p className="text-meta font-bold uppercase text-nexus-emerald/60 mb-1">
+                          L2 Full Content (Context)
+                        </p>
+                        <p className="text-meta text-muted-foreground line-clamp-4 leading-relaxed">
+                          {tier.l2_content}
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -405,24 +451,27 @@ export function SearchTab() {
         )}
 
         {searchResults && !tieredResults && (
-          <div className="p-5 rounded-2xl bg-secondary/20 border border-border/40 animate-in fade-in slide-in-from-top-4">
+          <div className="p-5 rounded-xl bg-secondary/20 border border-border/40 animate-in fade-in slide-in-from-top-4">
             <div className="flex items-center gap-2 mb-3">
               <Sparkles className="h-4 w-4 text-primary" />
-              <p className="text-meta font-bold uppercase tracking-widest text-foreground">Resposta do Super Cérebro</p>
+              <p className="text-meta font-bold uppercase tracking-widest text-foreground">
+                Resposta do Super Cérebro
+              </p>
             </div>
             <CitedMarkdown text={searchResults} citations={citations} />
           </div>
         )}
       </div>
 
-      <div className="nexus-card opacity-60 hover:opacity-100 transition-opacity">
+      <div className="opacity-60 hover:opacity-100 transition-opacity p-5">
         <h3 className="text-meta font-bold uppercase tracking-widest text-muted-foreground mb-3 flex items-center gap-2">
-          <History className="h-3.5 w-3.5" /> Histórico Sináptico
+          <History className="h-3.5 w-3.5" /> Histórico de buscas
         </h3>
         {history.length > 0 ? (
           <div className="flex flex-wrap gap-2">
             {history.map((h, i) => (
               <button
+                type="button"
                 key={i}
                 onClick={() => setQuery(h)}
                 className="px-3 py-1.5 text-meta font-medium rounded-xl bg-secondary/50 border border-border/30 text-muted-foreground hover:text-primary hover:border-primary/40 transition-all max-w-[200px] truncate"
@@ -432,12 +481,14 @@ export function SearchTab() {
             ))}
           </div>
         ) : (
-          <p className="text-meta italic text-muted-foreground">Nenhuma consulta recente registrada.</p>
+          <p className="text-meta italic text-muted-foreground">
+            Nenhuma consulta recente registrada.
+          </p>
         )}
       </div>
 
       {/* ── Re-Ranking Manual ── */}
-      <div className="nexus-card space-y-4">
+      <div className="space-y-4 p-5">
         <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
           <ArrowUpDown className="h-4 w-4 text-primary" /> Re-Ranking Manual de Chunks
         </h3>
@@ -466,11 +517,15 @@ export function SearchTab() {
             </div>
           </div>
           <div className="w-48 space-y-1">
-            <label htmlFor="rerank-kb" className="text-meta text-muted-foreground">
+            <label htmlFor="kb-filtro" className="text-meta text-muted-foreground">
               Knowledge Base
             </label>
             <Select value={selectedKbId} onValueChange={setSelectedKbId}>
-              <SelectTrigger className="bg-secondary/50 text-body-sm">
+              <SelectTrigger
+                id="kb-filtro"
+                className="bg-secondary/50 text-body-sm"
+                aria-label="Knowledge Base"
+              >
                 <SelectValue placeholder="Todas" />
               </SelectTrigger>
               <SelectContent>
@@ -500,7 +555,7 @@ export function SearchTab() {
           <Button
             onClick={handleRerank}
             disabled={isReranking || !rerankQuery.trim()}
-            className="nexus-gradient-bg text-primary-foreground gap-2"
+            className="text-primary-foreground gap-2"
           >
             {isReranking ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -539,7 +594,7 @@ export function SearchTab() {
                       ? 'text-nexus-amber'
                       : 'text-muted-foreground';
                 return (
-                  <div key={idx} className="nexus-card p-3">
+                  <div key={idx} className="p-3">
                     <div className="flex items-center justify-between mb-1.5">
                       <div className="flex items-center gap-2">
                         <span className="text-meta font-bold text-primary">#{idx + 1}</span>

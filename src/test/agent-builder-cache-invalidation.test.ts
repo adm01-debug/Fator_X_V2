@@ -56,9 +56,9 @@ import { DEFAULT_AGENT } from '@/data/agentBuilderData';
 
 beforeEach(() => {
   vi.clearAllMocks();
-  // O agente local esta na versao 1 e o banco na 3: o save abre o dialogo de
-  // conflito (`window.confirm`). Aqui ele e "sobrescrever mesmo assim".
-  vi.spyOn(window, 'confirm').mockReturnValue(true);
+  // O agente local esta na versao 1 e o banco na 3: o save para no conflito e
+  // sinaliza em `versionConflict` (a tela e que pergunta). Aqui o teste
+  // "sobrescrever mesmo assim" e reproduzido passando `overwrite`.
   estado.erro = null;
   useAgentBuilderStore.setState({
     // Sem tools: o loop de `tool_policies` e outro assunto (etapa 142); aqui
@@ -73,7 +73,7 @@ beforeEach(() => {
 describe('agent-builder — cache é avisado a cada gravação', () => {
   it('saveAgent bem-sucedido incrementa savedSignal', async () => {
     const antes = useAgentBuilderStore.getState().savedSignal;
-    await useAgentBuilderStore.getState().saveAgent();
+    await useAgentBuilderStore.getState().saveAgent(undefined, { overwrite: true });
     expect(useAgentBuilderStore.getState().savedSignal).toBe(antes + 1);
   });
 

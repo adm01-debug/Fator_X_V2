@@ -22,7 +22,7 @@ interface Props {
 export function ClearFiltersToast({ toastId, cleared, storageKeys, onUndo, onClose }: Props) {
   return (
     <div
-      className="w-[360px] rounded-xl bg-card/95 backdrop-blur-xl border border-border/50 shadow-nexus-2xl p-4 space-y-3"
+      className="w-[360px] rounded-xl bg-card/95 backdrop-blur-xl border border-border/50 shadow-nexus-sm p-4 space-y-3"
       role="status"
       aria-label="Filtros limpos"
     >
@@ -79,6 +79,7 @@ export function ClearFiltersToast({ toastId, cleared, storageKeys, onUndo, onClo
           <Undo2 className="h-3 w-3" /> Desfazer
         </Button>
         <button
+          type="button"
           onClick={onClose}
           className="text-meta text-muted-foreground hover:text-foreground transition-colors"
           aria-label="Fechar notificação"

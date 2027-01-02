@@ -25,17 +25,17 @@ interface Props {
   validation?: RestoreValidation | null;
 }
 
-const RISK_EMOJI: Record<FieldChange['risk'], string> = {
-  critical: '🔴',
-  high: '🟠',
-  medium: '🟡',
-  low: '🟢',
+const RISK_LABEL: Record<FieldChange['risk'], string> = {
+  critical: 'Crítico',
+  high: 'Alto',
+  medium: 'Médio',
+  low: 'Baixo',
 };
 
 const KIND_LABEL: Record<FieldChange['kind'], string> = {
-  added: '➕ Adicionado',
-  removed: '➖ Removido',
-  modified: '✏️ Alterado',
+  added: 'Adicionado',
+  removed: 'Removido',
+  modified: 'Alterado',
 };
 
 function trunc(v: unknown, max = 80): string {
@@ -46,7 +46,13 @@ function trunc(v: unknown, max = 80): string {
 }
 
 function buildMarkdown({
-  agentName, current, source, nextVersion, diff, options, validation,
+  agentName,
+  current,
+  source,
+  nextVersion,
+  diff,
+  options,
+  validation,
 }: Props): string {
   const lines: string[] = [];
   const date = new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
@@ -55,16 +61,20 @@ function buildMarkdown({
   if (options.copyTools) fields.push('tools');
   if (options.copyModel) fields.push('modelo/parâmetros');
 
-  lines.push(`### 🔄 Rollback proposto — ${agentName}`);
+  lines.push(`###  Rollback proposto — ${agentName}`);
   lines.push('');
-  lines.push(`> **De:** v${current?.version ?? '?'} → **Aplicar v${source.version}** _(criará v${nextVersion})_`);
+  lines.push(
+    `> **De:** v${current?.version ?? '?'} → **Aplicar v${source.version}** _(criará v${nextVersion})_`,
+  );
   lines.push(`> **Quando:** ${date}`);
   lines.push(`> **Campos:** ${fields.join(', ') || '_(nenhum)_'}`);
   lines.push('');
 
   // Sumário de risco agregado
   const totalChanges = diff.changes.length;
-  lines.push(`**Resumo:** ${totalChanges} alteração(ões) · risco agregado **${diff.overallRisk.toUpperCase()}** (${diff.overallImpact}/100)`);
+  lines.push(
+    `**Resumo:** ${totalChanges} alteração(ões) · risco agregado **${diff.overallRisk.toUpperCase()}** (${diff.overallImpact}/100)`,
+  );
   if (diff.toolsAdded.length || diff.toolsRemoved.length) {
     const parts: string[] = [];
     if (diff.toolsAdded.length) parts.push(`+${diff.toolsAdded.length} tool(s)`);
@@ -78,19 +88,25 @@ function buildMarkdown({
 
   // Validação
   if (validation && (validation.errors.length || validation.warnings.length)) {
-    lines.push('**⚠️ Validação:**');
-    validation.errors.forEach((e) => lines.push(`- ❌ ${e.title}${e.detail ? ` — ${e.detail}` : ''}`));
-    validation.warnings.forEach((w) => lines.push(`- ⚠️ ${w.title}${w.detail ? ` — ${w.detail}` : ''}`));
+    lines.push('**Validação:**');
+    validation.errors.forEach((e) =>
+      lines.push(`-  ${e.title}${e.detail ? ` — ${e.detail}` : ''}`),
+    );
+    validation.warnings.forEach((w) =>
+      lines.push(`-  ${w.title}${w.detail ? ` — ${w.detail}` : ''}`),
+    );
     lines.push('');
   }
 
   // Top riscos (até 5)
   const topRisks = [...diff.changes].sort((a, b) => b.impact - a.impact).slice(0, 5);
   if (topRisks.length > 0) {
-    lines.push('### 🎯 Top mudanças por impacto');
+    lines.push('### Top mudanças por impacto');
     lines.push('');
     topRisks.forEach((c, idx) => {
-      lines.push(`${idx + 1}. ${RISK_EMOJI[c.risk]} **${c.label}** — ${c.reason} _(impacto ${c.impact}/100)_`);
+      lines.push(
+        `${idx + 1}. ${RISK_LABEL[c.risk]} **${c.label}** — ${c.reason} _(impacto ${c.impact}/100)_`,
+      );
       // Critérios resumidos (até 3)
       c.criteria.slice(0, 3).forEach((cr) => {
         const sign = cr.points >= 0 ? '+' : '';
@@ -101,17 +117,23 @@ function buildMarkdown({
   }
 
   // Antes/depois — tabela compacta
-  lines.push('### 📋 Antes/Depois');
+  lines.push('###  Antes/Depois');
   lines.push('');
   lines.push('| Campo | Antes | Depois |');
   lines.push('|-------|-------|--------|');
   diff.changes.forEach((c) => {
     if (c.field === 'tools') {
-      const beforeT = diff.toolsRemoved.length ? `−${diff.toolsRemoved.join(', ')}` : '_(nenhuma removida)_';
-      const afterT = diff.toolsAdded.length ? `+${diff.toolsAdded.join(', ')}` : '_(nenhuma adicionada)_';
+      const beforeT = diff.toolsRemoved.length
+        ? `−${diff.toolsRemoved.join(', ')}`
+        : '_(nenhuma removida)_';
+      const afterT = diff.toolsAdded.length
+        ? `+${diff.toolsAdded.join(', ')}`
+        : '_(nenhuma adicionada)_';
       lines.push(`| ${KIND_LABEL[c.kind]} **${c.label}** | ${beforeT} | ${afterT} |`);
     } else {
-      lines.push(`| ${KIND_LABEL[c.kind]} **${c.label}** | ${trunc(c.before)} | ${trunc(c.after)} |`);
+      lines.push(
+        `| ${KIND_LABEL[c.kind]} **${c.label}** | ${trunc(c.before)} | ${trunc(c.after)} |`,
+      );
     }
   });
   lines.push('');
@@ -158,7 +180,11 @@ export function RestoreSummaryShare(props: Props) {
             aria-expanded={expanded}
             title={expanded ? 'Recolher preview' : 'Expandir preview do markdown'}
           >
-            {expanded ? <ChevronUp className="h-2.5 w-2.5" /> : <ChevronDown className="h-2.5 w-2.5" />}
+            {expanded ? (
+              <ChevronUp className="h-2.5 w-2.5" />
+            ) : (
+              <ChevronDown className="h-2.5 w-2.5" />
+            )}
             {expanded ? 'Recolher' : 'Pré-visualizar'}
           </button>
           <button
@@ -178,8 +204,8 @@ export function RestoreSummaryShare(props: Props) {
       </div>
 
       <div className="px-3 py-2 text-meta text-muted-foreground leading-relaxed">
-        Cole no Slack, Notion ou e-mail para alinhar com o time antes de confirmar.
-        Inclui antes/depois, top 5 riscos com critérios e validações pendentes.
+        Cole no Slack, Notion ou e-mail para alinhar com o time antes de confirmar. Inclui
+        antes/depois, top 5 riscos com critérios e validações pendentes.
       </div>
 
       {expanded && (

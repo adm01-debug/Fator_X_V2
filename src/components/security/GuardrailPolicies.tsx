@@ -43,6 +43,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getWorkspaceId } from '@/lib/agentService';
 import { toast } from 'sonner';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { toastError } from '@/lib/feedback';
 import {
   listGuardrailPolicies,
   createGuardrailPolicy,
@@ -69,7 +70,12 @@ export function GuardrailPolicies() {
   const [grType, setGrType] = useState('content_filter');
   const [saving, setSaving] = useState(false);
 
-  const { data: guardrails = [], isLoading, error, refetch } = useQuery({
+  const {
+    data: guardrails = [],
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['guardrail_policies'],
     queryFn: listGuardrailPolicies,
   });
@@ -90,7 +96,7 @@ export function GuardrailPolicies() {
       setGrName('');
       queryClient.invalidateQueries({ queryKey: ['guardrail_policies'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro inesperado');
+      toastError('inesperado', e);
     } finally {
       setSaving(false);
     }
@@ -116,7 +122,7 @@ export function GuardrailPolicies() {
   };
 
   return (
-    <div className="nexus-card">
+    <div className="p-5">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
           <ShieldAlert className="h-4 w-4 text-primary" /> Guardrail Policies{' '}
@@ -126,10 +132,7 @@ export function GuardrailPolicies() {
         </h3>
         <Dialog open={newOpen} onOpenChange={setNewOpen}>
           <DialogTrigger asChild>
-            <Button
-              className="nexus-gradient-bg text-primary-foreground gap-2 hover:opacity-90"
-              size="sm"
-            >
+            <Button className="text-primary-foreground gap-2 hover:opacity-90" size="sm">
               <Plus className="h-4 w-4" /> Novo guardrail
             </Button>
           </DialogTrigger>
@@ -139,8 +142,9 @@ export function GuardrailPolicies() {
             </DialogHeader>
             <div className="space-y-3 mt-2">
               <div className="space-y-1">
-                <Label className="text-meta">Nome *</Label>
+                <Label htmlFor="guardrailpolicies-nome">Nome *</Label>
                 <Input
+                  id="guardrailpolicies-nome"
                   value={grName}
                   onChange={(e) => setGrName(e.target.value)}
                   className="bg-secondary/50"
@@ -150,7 +154,7 @@ export function GuardrailPolicies() {
               <div className="space-y-1">
                 <Label className="text-meta">Tipo</Label>
                 <Select value={grType} onValueChange={setGrType}>
-                  <SelectTrigger className="bg-secondary/50">
+                  <SelectTrigger className="bg-secondary/50" aria-label="GrType">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -165,9 +169,10 @@ export function GuardrailPolicies() {
               <Button
                 onClick={handleCreate}
                 disabled={saving}
-                className="w-full nexus-gradient-bg text-primary-foreground"
+                className="w-full text-primary-foreground"
+                loading={saving}
               >
-                {saving && <Loader2 className="h-4 w-4 animate-spin mr-2" />} Criar
+                Criar
               </Button>
             </div>
           </DialogContent>
@@ -175,9 +180,7 @@ export function GuardrailPolicies() {
       </div>
 
       {erroConsulta ? (
-
         <QueryErrorState error={erroConsulta} onRetry={recarregar} />
-
       ) : isLoading ? (
         <div className="flex items-center justify-center py-12">
           <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
@@ -212,8 +215,9 @@ export function GuardrailPolicies() {
                 <AlertDialogTrigger asChild>
                   <Button
                     variant="ghost"
-                    size="sm"
-                    className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100 shrink-0"
+
+                    className="w-6 p-0 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 shrink-0"
+                    size="icon-sm"
                   >
                     <Trash2 className="h-3 w-3 text-destructive" />
                   </Button>
@@ -287,7 +291,7 @@ function GuardrailTester() {
       setResult(data);
       toast.success('Verificação concluída!');
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao testar guardrails');
+      toastError('testar guardrails', e);
     } finally {
       setTesting(false);
     }
@@ -330,8 +334,8 @@ function GuardrailTester() {
         </div>
         {engineConfig && (
           <p className="text-meta text-muted-foreground">
-            {engineConfig.catalog.rails.length} rails · {engineConfig.catalog.layers.length} camadas (
-            {engineConfig.catalog.layers.join(' → ')}) · regras em vigor:{' '}
+            {engineConfig.catalog.rails.length} rails · {engineConfig.catalog.layers.length} camadas
+            ({engineConfig.catalog.layers.join(' → ')}) · regras em vigor:{' '}
             {engineConfig.effective_rules.filter((r) => r.enabled).length}
             {engineConfig.used_defaults ? ' (padrão do sistema)' : ' (policy salva)'}
           </p>
@@ -349,7 +353,8 @@ function GuardrailTester() {
                   : 'Aprovado'}
             </Badge>
             <span className="text-meta text-muted-foreground">
-              {result.passed} aprovado(s) · {result.warnings} aviso(s) · {result.blocked} bloqueio(s)
+              {result.passed} aprovado(s) · {result.warnings} aviso(s) · {result.blocked}{' '}
+              bloqueio(s)
             </span>
           </div>
           <div className="space-y-1.5">

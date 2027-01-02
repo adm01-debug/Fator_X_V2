@@ -59,6 +59,10 @@ import { WebVitalsPanel } from '@/components/monitoring/WebVitalsPanel';
 import { MiddlewarePipelinePanel } from '@/components/monitoring/MiddlewarePipelinePanel';
 import { RetryEnginePanel } from '@/components/monitoring/RetryEnginePanel';
 import { GenAIProtocolPanel } from '@/components/monitoring/GenAIProtocolPanel';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { toastError } from '@/lib/feedback';
+import { formatNumber } from '@/lib/format';
 
 const PIE_COLORS = [
   'hsl(var(--primary))',
@@ -92,7 +96,13 @@ export default function MonitoringPage() {
     queryFn: () => getAgentsForFilter(),
   });
   const agentsList = agentsResult.data;
-  const { data: traces = [], isLoading } = useQuery({
+  const {
+    data: traces = [],
+    isLoading,
+    isError: tracesError,
+    error: tracesErrorObj,
+    refetch: refetchTraces,
+  } = useQuery({
     queryKey: ['agent_traces', agentFilter],
     queryFn: () => getAgentTraces({ agentId: agentFilter !== 'all' ? agentFilter : undefined }),
   });
@@ -179,43 +189,27 @@ export default function MonitoringPage() {
       toast.success('Alerta resolvido');
       queryClient.invalidateQueries({ queryKey: ['alerts'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro inesperado');
+      toastError('inesperado', e);
     }
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-8 max-w-[1400px] mx-auto animate-page-enter">
       {/* Header Elevated 10/10 */}
-      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-[2.5rem] shadow-nexus-xl shadow-primary/5 mb-10 relative overflow-hidden group">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/[0.04] rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 pointer-events-none" />
-
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
-          <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-7 min-w-0">
-            <div className="hidden shrink-0 sm:flex h-20 w-20 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
-              <Activity className="h-11 w-11 text-primary animate-pulse" />
-            </div>
-            <div className="space-y-1">
-              <div className="flex items-center gap-3">
-                <h1 className="text-4xl font-heading font-black text-foreground tracking-tight sm:text-5xl">
-                  Observabilidade
-                </h1>
-                <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-nexus-emerald/10 text-nexus-emerald text-meta font-bold uppercase tracking-widest border border-nexus-emerald/20">
-                  <Radio className="h-3 w-3 animate-pulse" /> Live
-                </div>
-              </div>
-              <p className="text-title-sm text-muted-foreground max-w-xl font-medium leading-relaxed">
-                Central de telemetria em tempo real. Monitore saúde, latência e custos de toda a
-                infraestrutura neural.
-              </p>
-            </div>
-          </div>
+      <PageHeader
+        title="Monitoramento"
+        description="Central de telemetria em tempo real. Monitore saúde, latência e custos de toda a"
+        actions={
           <div className="flex flex-wrap items-center gap-3">
             <Select value={agentFilter} onValueChange={setAgentFilter}>
-              <SelectTrigger className="w-[240px] h-12 rounded-2xl bg-background/50 border-border/50 hover:border-primary/30 transition-all font-bold text-body-sm">
+              <SelectTrigger
+                className="h-9 w-[200px] rounded-lg border-border/50 bg-background/50 text-body-sm font-medium transition-all hover:border-primary/30"
+                aria-label="Filtrar Agente"
+              >
                 <Filter className="h-4 w-4 mr-2 text-muted-foreground" />
                 <SelectValue placeholder="Filtrar Agente" />
               </SelectTrigger>
-              <SelectContent className="rounded-2xl border-border/40">
+              <SelectContent className="rounded-xl border-border/40">
                 <SelectItem value="all">Todos os Agentes</SelectItem>
                 {agentsList.map((a) => (
                   <SelectItem key={a.id} value={String(a.id)}>
@@ -237,87 +231,102 @@ export default function MonitoringPage() {
                 exportTracesCsv(filteredTraces as unknown as Record<string, unknown>[]);
                 toast.success(`${filteredTraces.length} traces exportados`);
               }}
-              className="h-12 px-6 rounded-2xl border-border/40 font-bold gap-2"
+              className="h-9 gap-2 rounded-lg border-border/40"
             >
               <BarChart3 className="h-5 w-5" /> Exportar Dados
             </Button>
           </div>
-        </div>
-      </div>
+        }
+      />
 
       <SystemHealthBanner />
 
-      <div className="bg-card/30 p-4 rounded-3xl border border-border/40">
-        <AdvancedTraceFilters filters={traceFilters} onChange={setTraceFilters} />
-      </div>
-
-      <Tabs defaultValue="traces" className="space-y-8">
-        <TabsList className="bg-muted/50 p-1.5 rounded-2xl border border-border/40 h-auto flex-wrap gap-1">
-          <TabsTrigger
-            value="traces"
-            className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
-          >
-            Traces
-          </TabsTrigger>
-          <TabsTrigger
-            value="sessions"
-            className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
-          >
-            <Layers className="h-4 w-4" /> Sessões{' '}
-            {sessions.length > 0 && (
-              <Badge className="bg-primary/10 text-primary border-none font-bold text-meta ml-1">
-                {sessions.length}
-              </Badge>
-            )}
-          </TabsTrigger>
-          <TabsTrigger
-            value="alerts"
-            className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
-          >
-            Alertas{' '}
-            {unresolvedCount > 0 && (
-              <Badge variant="destructive" className="font-bold text-meta ml-1">
-                {unresolvedCount}
-              </Badge>
-            )}
-          </TabsTrigger>
-          <TabsTrigger
-            value="tracing"
-            className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
-          >
-            <Zap className="h-4 w-4" /> Tracing
-          </TabsTrigger>
-          <TabsTrigger
-            value="vitals"
-            className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
-          >
-            ⚡ Vitals
-          </TabsTrigger>
-          <TabsTrigger
-            value="middleware"
-            className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
-          >
-            <Layers className="h-4 w-4" /> Middleware
-          </TabsTrigger>
-          <TabsTrigger
-            value="resilience"
-            className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
-          >
-            <Shield className="h-4 w-4" /> Resiliência
-          </TabsTrigger>
-          <TabsTrigger
-            value="protocolo"
-            className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
-          >
-            <Radio className="h-4 w-4" /> Protocolo GenAI
-          </TabsTrigger>
-        </TabsList>
+      <Tabs defaultValue="traces" className="space-y-6">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <TabsList className="h-auto w-full flex-wrap justify-start gap-1 rounded-xl border border-border/40 bg-muted/50 p-1 lg:w-auto">
+            <TabsTrigger
+              value="traces"
+              className="rounded-lg px-3 py-2 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
+            >
+              Traces
+            </TabsTrigger>
+            <TabsTrigger
+              value="sessions"
+              className="rounded-lg px-3 py-2 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
+            >
+              <Layers className="h-4 w-4" /> Sessões{' '}
+              {sessions.length > 0 && (
+                <Badge className="bg-primary/10 text-primary border-none font-bold text-meta ml-1">
+                  {sessions.length}
+                </Badge>
+              )}
+            </TabsTrigger>
+            <TabsTrigger
+              value="alerts"
+              className="rounded-lg px-3 py-2 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
+            >
+              Alertas{' '}
+              {unresolvedCount > 0 && (
+                <Badge variant="destructive" className="font-bold text-meta ml-1">
+                  {unresolvedCount}
+                </Badge>
+              )}
+            </TabsTrigger>
+            <TabsTrigger
+              value="tracing"
+              className="rounded-lg px-3 py-2 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
+            >
+              <Zap className="h-4 w-4" /> Tracing
+            </TabsTrigger>
+            <TabsTrigger
+              value="vitals"
+              className="rounded-lg px-3 py-2 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
+            >
+              Vitals
+            </TabsTrigger>
+            <TabsTrigger
+              value="middleware"
+              className="rounded-lg px-3 py-2 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
+            >
+              <Layers className="h-4 w-4" /> Middleware
+            </TabsTrigger>
+            <TabsTrigger
+              value="resilience"
+              className="rounded-lg px-3 py-2 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
+            >
+              <Shield className="h-4 w-4" /> Resiliência
+            </TabsTrigger>
+            <TabsTrigger
+              value="protocolo"
+              className="rounded-lg px-3 py-2 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
+            >
+              <Radio className="h-4 w-4" /> Protocolo GenAI
+            </TabsTrigger>
+          </TabsList>
+          <AdvancedTraceFilters filters={traceFilters} onChange={setTraceFilters} />
+        </div>
 
         <TabsContent value="traces">
           {isLoading ? (
-            <div className="flex items-center justify-center py-20">
-              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-            </div>
+            <>
+              <div
+                className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"
+                aria-busy="true"
+              >
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="h-[260px] rounded-xl bg-card/50 border border-border/20 skeleton-shimmer"
+                  />
+                ))}
+              </div>
+            </>
+          ) : tracesError ? (
+            <QueryErrorState
+              error={tracesErrorObj}
+              onRetry={() => refetchTraces()}
+              title="Não foi possível carregar os traces"
+            />
           ) : filteredTraces.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center">
               <Activity className="h-12 w-12 text-muted-foreground mb-4" />
@@ -330,34 +339,34 @@ export default function MonitoringPage() {
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
-                <div className="bg-card border border-border/40 p-6 rounded-3xl flex flex-col items-center justify-center gap-1 group hover:border-primary/20 transition-all">
-                  <p className="text-3xl font-heading font-black text-foreground group-hover:scale-110 transition-transform duration-300">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 mb-8">
+                <div className="bg-card border border-border/40 p-6 rounded-xl flex flex-col items-center justify-center gap-1 group hover:border-primary/20 transition-all">
+                  <p className="text-hero font-heading font-bold text-foreground group-hover:scale-110 transition-transform duration-200">
                     {stats.total}
                   </p>
                   <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
-                    Total Traces
+                    Total de rastros
                   </p>
                 </div>
-                <div className="bg-card border border-border/40 p-6 rounded-3xl flex flex-col items-center justify-center gap-1 group hover:border-destructive/20 transition-all">
-                  <p className="text-3xl font-heading font-black text-destructive group-hover:scale-110 transition-transform duration-300">
+                <div className="bg-card border border-border/40 p-6 rounded-xl flex flex-col items-center justify-center gap-1 group hover:border-destructive/20 transition-all">
+                  <p className="text-hero font-heading font-bold text-destructive group-hover:scale-110 transition-transform duration-200">
                     {stats.errors}
                   </p>
                   <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
                     Eventos Críticos
                   </p>
                 </div>
-                <div className="bg-card border border-border/40 p-6 rounded-3xl flex flex-col items-center justify-center gap-1 group hover:border-nexus-cyan/20 transition-all">
-                  <p className="text-3xl font-heading font-black text-foreground group-hover:scale-110 transition-transform duration-300">
+                <div className="bg-card border border-border/40 p-6 rounded-xl flex flex-col items-center justify-center gap-1 group hover:border-nexus-cyan/20 transition-all">
+                  <p className="text-hero font-heading font-bold text-foreground group-hover:scale-110 transition-transform duration-200">
                     {stats.avgLatency}ms
                   </p>
                   <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
                     Latência Média
                   </p>
                 </div>
-                <div className="bg-card border border-border/40 p-6 rounded-3xl flex flex-col items-center justify-center gap-1 group hover:border-nexus-emerald/20 transition-all">
-                  <p className="text-3xl font-heading font-black text-nexus-emerald group-hover:scale-110 transition-transform duration-300">
-                    ${stats.totalCost.toFixed(3)}
+                <div className="bg-card border border-border/40 p-6 rounded-xl flex flex-col items-center justify-center gap-1 group hover:border-nexus-emerald/20 transition-all">
+                  <p className="text-hero font-heading font-bold text-nexus-emerald group-hover:scale-110 transition-transform duration-200">
+                    ${formatNumber(stats.totalCost, 3)}
                   </p>
                   <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
                     Custo Alocado
@@ -365,7 +374,7 @@ export default function MonitoringPage() {
                 </div>
               </div>
               <div className="grid lg:grid-cols-2 gap-4">
-                <div className="nexus-card">
+                <div className="p-5">
                   <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3">
                     Latência por evento
                   </h3>
@@ -385,7 +394,7 @@ export default function MonitoringPage() {
                     ]}
                   />
                 </div>
-                <div className="nexus-card">
+                <div className="p-5">
                   <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3">
                     Distribuição por nível
                   </h3>
@@ -408,7 +417,7 @@ export default function MonitoringPage() {
                   {filteredTraces.map((trace) => (
                     <div
                       key={trace.id}
-                      className={`nexus-card cursor-pointer p-3 ${selected?.id === trace.id ? 'border-primary/40 nexus-glow-sm' : ''}`}
+                      className="cursor-pointer p-3 ${selected?.id === trace.id ? 'border-primary/40 nexus-glow-sm' : ''}"
                       role="button"
                       tabIndex={0}
                       onClick={() => setSelectedId(trace.id)}
@@ -426,12 +435,13 @@ export default function MonitoringPage() {
                       <div className="flex items-center gap-3 mt-2 text-meta text-muted-foreground">
                         {trace.latency_ms && (
                           <span className="flex items-center gap-1">
-                            <Clock className="h-3 w-3" /> {(trace.latency_ms / 1000).toFixed(1)}s
+                            <Clock className="h-3 w-3" /> {formatNumber(trace.latency_ms / 1000, 1)}
+                            s
                           </span>
                         )}
                         {trace.cost_usd != null && (
                           <span className="flex items-center gap-1">
-                            <DollarSign className="h-3 w-3" /> ${Number(trace.cost_usd).toFixed(3)}
+                            <DollarSign className="h-3 w-3" /> ${formatNumber(trace.cost_usd, 3)}
                           </span>
                         )}
                         {trace.tokens_used && (
@@ -444,7 +454,7 @@ export default function MonitoringPage() {
                   ))}
                 </div>
                 {selected && (
-                  <div className="lg:col-span-2 nexus-card">
+                  <div className="lg:col-span-2 p-5">
                     <div className="flex items-center justify-between mb-4 pb-3 border-b border-border/50">
                       <div>
                         <h3 className="text-body-sm font-heading font-semibold text-foreground">
@@ -483,7 +493,7 @@ export default function MonitoringPage() {
                         </div>
                       )}
                     </div>
-                    <div className="mt-4 pt-4 border-t border-border/50 grid grid-cols-3 gap-4 text-center">
+                    <div className="mt-4 pt-4 border-t border-border/50 grid grid-cols-2 lg:grid-cols-3 gap-4 text-center">
                       <div>
                         <p className="text-title-sm font-heading font-bold text-foreground">
                           {selected.latency_ms
@@ -494,14 +504,14 @@ export default function MonitoringPage() {
                       </div>
                       <div>
                         <p className="text-title-sm font-heading font-bold text-foreground">
-                          {selected.tokens_used?.toLocaleString() || '—'}
+                          {formatNumber(selected.tokens_used) || '—'}
                         </p>
                         <p className="text-meta text-muted-foreground">Tokens</p>
                       </div>
                       <div>
                         <p className="text-title-sm font-heading font-bold text-foreground">
                           {selected.cost_usd != null
-                            ? `$${Number(selected.cost_usd).toFixed(3)}`
+                            ? `$${formatNumber(selected.cost_usd, 3)}`
                             : '—'}
                         </p>
                         <p className="text-meta text-muted-foreground">Custo</p>
@@ -529,7 +539,7 @@ export default function MonitoringPage() {
           ) : (
             <div className="space-y-3">
               {sessions.map((session) => (
-                <div key={session.id} className="nexus-card">
+                <div key={session.id} className="p-5">
                   <div
                     className="flex items-center justify-between cursor-pointer"
                     role="button"
@@ -599,7 +609,7 @@ export default function MonitoringPage() {
                                     <span className="text-muted-foreground font-mono w-[55px] shrink-0">
                                       {new Date(ev.created_at || '').toLocaleTimeString('pt-BR')}
                                     </span>
-                                    <Badge variant="outline" className="text-[8px] shrink-0">
+                                    <Badge variant="outline" className="text-meta shrink-0">
                                       {ev.event_type}
                                     </Badge>
                                     {ev.data && (
@@ -681,7 +691,7 @@ export default function MonitoringPage() {
               {alerts.map((alert) => (
                 <div
                   key={alert.id}
-                  className={`nexus-card flex items-start gap-3 ${alert.is_resolved ? 'opacity-60' : ''}`}
+                  className="flex items-start gap-3 ${alert.is_resolved ? 'opacity-60' : ''} p-5"
                 >
                   <div
                     className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 ${alert.severity === 'critical' ? 'bg-destructive/10' : alert.severity === 'warning' ? 'bg-nexus-amber/10' : 'bg-primary/10'}`}

@@ -244,7 +244,11 @@ function RestoreModeSelector({ mode, onChange, summary }: RestoreModeSelectorPro
 
   return (
     <div className="rounded-lg border border-border/40 bg-background/30 p-2 space-y-2">
-      <div role="radiogroup" aria-label="Modo de restauração" className="grid grid-cols-2 gap-1.5">
+      <div
+        role="radiogroup"
+        aria-label="Modo de restauração"
+        className="grid grid-cols-1 sm:grid-cols-2 gap-1.5"
+      >
         <button
           type="button"
           role="radio"
@@ -341,7 +345,7 @@ function RestoreModeSelector({ mode, onChange, summary }: RestoreModeSelectorPro
             </div>
             <div className="flex items-start gap-1.5">
               <SkipForward
-                className="h-3 w-3 text-muted-foreground/70 mt-0.5 shrink-0"
+                className="h-3 w-3 text-muted-foreground/80 mt-0.5 shrink-0"
                 aria-hidden
               />
               <p className="text-muted-foreground">
@@ -429,24 +433,24 @@ function DraftPreviewLine({ entry }: { entry: DraftBannerEntry }) {
       aria-label="Prévia do rascunho antes de restaurar"
     >
       <div className="flex items-center gap-1.5 flex-wrap">
-        <span className="text-muted-foreground/70 uppercase tracking-wider text-meta">Prévia</span>
+        <span className="text-muted-foreground/80 tracking-wider text-meta">Prévia</span>
         <span className="text-foreground font-medium truncate max-w-[220px]" title={name}>
           {name}
         </span>
-        <span className="text-muted-foreground/50">·</span>
+        <span className="text-muted-foreground">·</span>
         <span className="font-mono tabular-nums" title="Salvo em">
           {absolute}
         </span>
       </div>
       <div className="flex items-center gap-1 flex-wrap">
-        <span className="text-muted-foreground/70">Preenchidos:</span>
+        <span className="text-muted-foreground/80">Preenchidos:</span>
         {filled.length === 0 ? (
-          <span className="italic text-muted-foreground/60">nenhum campo ainda</span>
+          <span className="italic text-muted-foreground">nenhum campo ainda</span>
         ) : (
           filled.map((f, i) => (
             <span key={f} className="inline-flex items-center">
               <span className="text-nexus-emerald font-medium">{f}</span>
-              {i < filled.length - 1 && <span className="text-muted-foreground/40 mx-1">·</span>}
+              {i < filled.length - 1 && <span className="text-muted-foreground/80 mx-1">·</span>}
             </span>
           ))
         )}
@@ -503,7 +507,7 @@ function CompletionMeter({
     >
       <div className="flex-1 h-1.5 rounded-full bg-secondary/60 overflow-hidden">
         <div
-          className={`h-full rounded-full transition-all duration-500 ${tone}`}
+          className={`h-full rounded-full transition-all duration-200 ${tone}`}
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -563,7 +567,7 @@ export function DraftRecoveryBanner({
       <div
         role="status"
         aria-live="polite"
-        className="nexus-card animate-page-enter border-primary/30 bg-primary/5 space-y-3"
+        className="animate-page-enter border-primary/30 bg-primary/5 space-y-3 p-5"
       >
         <div className="flex items-start gap-3">
           <div className="h-10 w-10 rounded-xl bg-primary/15 flex items-center justify-center shrink-0">
@@ -641,7 +645,7 @@ export function DraftRecoveryBanner({
                   ? 'Restaurar só os campos preenchidos e destacar os pendentes'
                   : 'Restaurar tudo do rascunho e continuar do primeiro campo pendente'
             }
-            className="gap-1.5 nexus-gradient-bg text-primary-foreground"
+            className="gap-1.5 text-primary-foreground"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             {restoreMode === 'partial' ? 'Restaurar parcial' : 'Restaurar completo'}
@@ -668,7 +672,7 @@ export function DraftRecoveryBanner({
     <div
       role="status"
       aria-live="polite"
-      className="nexus-card animate-page-enter border-primary/30 bg-primary/5 space-y-3"
+      className="animate-page-enter border-primary/30 bg-primary/5 space-y-3 p-5"
     >
       <div className="flex items-start gap-3">
         <div className="h-10 w-10 rounded-xl bg-primary/15 flex items-center justify-center shrink-0">
@@ -831,7 +835,7 @@ export function DraftRecoveryBanner({
                     ? 'Restaurar só os campos preenchidos do rascunho selecionado'
                     : 'Restaurar tudo do rascunho selecionado'
               }
-              className="gap-1.5 nexus-gradient-bg text-primary-foreground"
+              className="gap-1.5 text-primary-foreground"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               {restoreMode === 'partial' ? 'Restaurar parcial' : 'Restaurar completo'}

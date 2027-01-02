@@ -418,13 +418,7 @@ export function StepQuickPrompt({
 
       {lockEvents && lockEvents.length > 0 && <PromptLockEventLog events={lockEvents} />}
 
-      <div
-        className={`nexus-card space-y-3 transition-shadow ${
-          pulsedSection
-            ? 'ring-2 ring-nexus-amber/60 shadow-[0_0_0_4px_hsl(var(--nexus-amber)/0.15)]'
-            : ''
-        }`}
-      >
+      <div className="space-y-3 transition-shadow ${ pulsedSection ? 'ring-2 ring-nexus-amber/60 shadow-[0_0_0_4px_hsl(var(--nexus-amber)/0.15)]' : '' } p-5">
         <Label htmlFor="qa-prompt" className="sr-only">
           System prompt
         </Label>
@@ -435,7 +429,7 @@ export function StepQuickPrompt({
             className="text-meta text-nexus-amber bg-nexus-amber/10 border border-nexus-amber/30 rounded-md px-2.5 py-1 flex items-center justify-between gap-2"
           >
             <span>
-              📍 Ancorado em{' '}
+              Ancorado em{' '}
               <strong>## {pulsedSection.charAt(0).toUpperCase() + pulsedSection.slice(1)}</strong> —
               corrija e clique para sair.
             </span>
@@ -475,7 +469,7 @@ export function StepQuickPrompt({
               zIndex: 2,
               background: 'transparent',
             }}
-            className={`bg-secondary/50 border-border/50 font-mono text-meta leading-relaxed resize-none ${
+            className={`bg-secondary/50 border-border/50 font-mono leading-relaxed resize-none ${
               errors.prompt ? 'border-destructive' : ''
             } ${promptPulsing ? FIELD_HIGHLIGHT_CLS : ''} ${
               pulsedSection ? 'border-nexus-amber/50' : ''

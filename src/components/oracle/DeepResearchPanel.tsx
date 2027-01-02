@@ -21,6 +21,7 @@ import { ResearchProgress } from './ResearchProgress';
 import { ResearchSettingsDialog } from './ResearchSettingsDialog';
 import { useResearchConfig } from '@/lib/researchConfig';
 import { downloadText } from '@/lib/oracleExport';
+import { formatNumber } from '@/lib/format';
 
 interface ResearchResult {
   report: string;
@@ -104,7 +105,7 @@ export function DeepResearchPanel({
   }, [query, depth, effectiveIterations, config]);
 
   return (
-    <Card className="p-8 bg-card border-border rounded-3xl shadow-nexus-sm relative overflow-hidden group">
+    <Card className="p-8 bg-card border-border rounded-xl shadow-nexus-sm relative overflow-hidden group">
       <div className="absolute top-0 right-0 w-64 h-64 bg-primary/[0.02] rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
 
       <div className="flex items-start justify-between gap-4 mb-6 relative">
@@ -113,7 +114,7 @@ export function DeepResearchPanel({
             <Search className="w-6 h-6 text-primary" />
           </div>
           <div>
-            <h3 className="text-xl font-bold text-foreground flex items-center gap-2">
+            <h3 className="text-title font-bold text-foreground flex items-center gap-2">
               Deep Research v2
               <Badge className="bg-primary/20 text-primary border-none text-meta font-bold px-2 py-0">
                 EXPERIMENTAL
@@ -134,21 +135,22 @@ export function DeepResearchPanel({
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Ex: Análise completa do mercado de semicondutores e tendências para chips de IA em 2027..."
           rows={3}
-          className="w-full bg-secondary/40 border border-border/60 rounded-2xl p-4 text-title-sm text-foreground placeholder-muted-foreground/60 resize-none focus:ring-primary focus:border-primary transition-all shadow-nexus-inner"
+          className="w-full bg-secondary/40 border border-border/60 rounded-xl p-4 text-title-sm text-foreground placeholder-muted-foreground/60 resize-none focus:ring-primary focus:border-primary transition-all shadow-nexus-inner"
         />
-        <div className="absolute bottom-3 right-3 text-meta font-mono text-muted-foreground/50 uppercase tracking-widest">
+        <div className="absolute bottom-3 right-3 text-meta font-mono text-muted-foreground uppercase tracking-widest">
           Protocolo Web-Browsing Ativo
         </div>
       </div>
 
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-6 p-4 bg-secondary/30 rounded-2xl border border-border/40">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-6 p-4 bg-secondary/30 rounded-xl border border-border/40">
         <div className="flex items-center gap-4">
-          <span className="text-meta font-extrabold text-muted-foreground uppercase tracking-widest ml-1">
+          <span className="text-meta font-bold text-muted-foreground uppercase tracking-widest ml-1">
             Profundidade:
           </span>
           <div className="flex gap-1">
             {(['quick', 'standard', 'deep'] as const).map((d) => (
               <button
+                type="button"
                 key={d}
                 onClick={() => setDepth(d)}
                 className={`px-4 py-1.5 text-meta font-bold rounded-lg uppercase tracking-tighter transition-all ${
@@ -157,7 +159,7 @@ export function DeepResearchPanel({
                     : 'bg-card text-muted-foreground hover:bg-secondary hover:text-foreground border border-border/60'
                 }`}
               >
-                {d === 'quick' ? '⚡ Rápido' : d === 'standard' ? '📊 Padrão' : '🔬 Profundo'}
+                {d === 'quick' ? 'Rápido' : d === 'standard' ? 'Padrão' : 'Profundo'}
               </button>
             ))}
           </div>
@@ -166,7 +168,7 @@ export function DeepResearchPanel({
         <Button
           onClick={startResearch}
           disabled={isResearching || !query.trim()}
-          className="nexus-gradient-bg h-10 px-8 rounded-xl shadow-nexus-lg shadow-primary/20 hover:scale-[1.02] transition-all font-bold group"
+          className="h-10 px-8 rounded-xl shadow-nexus-lg shadow-primary/20 hover:scale-[1.02] transition-all font-bold group"
           size="sm"
         >
           {isResearching ? (
@@ -190,7 +192,7 @@ export function DeepResearchPanel({
       )}
 
       {error && (
-        <Card className="mt-6 bg-destructive/5 border-destructive/20 p-4 animate-in shake-1 duration-500">
+        <Card className="mt-6 bg-destructive/5 border-destructive/20 p-4 animate-in shake-1 duration-200">
           <p className="text-meta text-destructive font-medium flex items-center gap-2">
             <AlertTriangle className="h-3.5 w-3.5" /> {error}
           </p>
@@ -198,14 +200,14 @@ export function DeepResearchPanel({
       )}
 
       {result && (
-        <div className="space-y-6 mt-8 animate-in fade-in slide-in-from-top-4 duration-700">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="space-y-6 mt-8 animate-in fade-in slide-in-from-top-4 duration-200">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
             {[
               { label: 'Ciclos IA', value: result.iterations, cls: 'text-primary' },
               { label: 'Fontes Web', value: result.sources.length, cls: 'text-nexus-cyan' },
               {
                 label: 'Quorum Tokens',
-                value: result.total_tokens.toLocaleString(),
+                value: formatNumber(result.total_tokens),
                 cls: 'text-nexus-emerald',
               },
               {
@@ -215,15 +217,15 @@ export function DeepResearchPanel({
               },
             ].map((m) => (
               <Card key={m.label} className="bg-card border-border/60 p-4 text-center">
-                <div className={`text-2xl font-heading font-extrabold ${m.cls}`}>{m.value}</div>
-                <div className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest mt-1">
+                <div className={`text-title-lg font-heading font-bold ${m.cls}`}>{m.value}</div>
+                <div className="text-meta font-bold text-muted-foreground uppercase tracking-widest mt-1">
                   {m.label}
                 </div>
               </Card>
             ))}
           </div>
 
-          <Card className="p-8 rounded-3xl border-border/60 bg-card/60 relative overflow-hidden">
+          <Card className="p-8 rounded-xl border-border/60 bg-card/60 relative overflow-hidden">
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-3">
                 <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center">
@@ -252,6 +254,7 @@ export function DeepResearchPanel({
           {result.steps && result.steps.length > 0 && (
             <div className="space-y-4">
               <button
+                type="button"
                 onClick={() => setShowSteps(!showSteps)}
                 className="flex items-center gap-2 text-meta font-bold text-muted-foreground hover:text-primary transition-colors uppercase tracking-widest px-1"
               >
@@ -264,7 +267,7 @@ export function DeepResearchPanel({
               </button>
 
               {showSteps && (
-                <div className="grid grid-cols-1 gap-3 animate-in fade-in slide-in-from-top-2 duration-500">
+                <div className="grid grid-cols-1 gap-3 animate-in fade-in slide-in-from-top-2 duration-200">
                   {result.steps.map((step, i) => (
                     <Card key={i} className="p-4 bg-secondary/20 border-border/40 flex gap-4">
                       <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-meta font-bold text-primary shrink-0">
@@ -280,7 +283,7 @@ export function DeepResearchPanel({
                               <Badge
                                 key={j}
                                 variant="outline"
-                                className="text-[9px] bg-nexus-amber/5 text-nexus-amber border-nexus-amber/20 font-bold px-2 py-0"
+                                className="text-meta bg-nexus-amber/5 text-nexus-amber border-nexus-amber/20 font-bold px-2 py-0"
                               >
                                 GAP: {gap}
                               </Badge>
@@ -296,7 +299,7 @@ export function DeepResearchPanel({
           )}
 
           {result.sources.length > 0 && (
-            <div className="p-4 bg-muted/30 rounded-2xl border border-border/40">
+            <div className="p-4 bg-muted/30 rounded-xl border border-border/40">
               <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest mb-3 px-1">
                 Referências Consultadas
               </p>

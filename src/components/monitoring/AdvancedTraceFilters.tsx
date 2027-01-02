@@ -72,7 +72,7 @@ export function AdvancedTraceFilters({ filters, onChange }: Props) {
           <Button
             variant="ghost"
             size="sm"
-            className="gap-1 text-meta h-7 text-muted-foreground"
+            className="gap-1 text-meta h-8 text-muted-foreground"
             onClick={handleClear}
           >
             <X className="h-3 w-3" /> Limpar
@@ -81,7 +81,7 @@ export function AdvancedTraceFilters({ filters, onChange }: Props) {
       </div>
 
       {expanded && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 p-3 rounded-lg bg-secondary/30 border border-border/30 animate-fade-in">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 p-3 rounded-lg bg-secondary/30 border border-border/30 animate-fade-in">
           <div className="space-y-1">
             <label htmlFor="tf-date-from" className="text-meta font-medium text-muted-foreground">
               Data início
@@ -165,7 +165,11 @@ export function AdvancedTraceFilters({ filters, onChange }: Props) {
               Nível
             </label>
             <Select value={filters.level} onValueChange={(v) => onChange({ ...filters, level: v })}>
-              <SelectTrigger id="tf-level" className="h-8 text-meta bg-background">
+              <SelectTrigger
+                id="tf-level"
+                className="h-8 text-meta bg-background"
+                aria-label="Custo máx ($)"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

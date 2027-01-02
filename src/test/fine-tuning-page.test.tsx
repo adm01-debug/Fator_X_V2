@@ -12,7 +12,10 @@ vi.mock('@/services/fineTuningService', () => ({
   syncFineTuneJob: vi.fn(),
 }));
 
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('sonner', () => ({
+  toast: { success: vi.fn(), error: vi.fn(), info: vi.fn(), message: vi.fn() },
+}));
+vi.mock('@/lib/feedback', () => ({ toastError: vi.fn(), classificarErro: vi.fn() }));
 
 import FineTuningPage from '@/pages/FineTuningPage';
 import {
@@ -22,6 +25,7 @@ import {
   prepareDataset,
 } from '@/services/fineTuningService';
 import { toast } from 'sonner';
+import { toastError } from '@/lib/feedback';
 
 const mockList = listTrainingJobs as unknown as ReturnType<typeof vi.fn>;
 const mockStart = startTraining as unknown as ReturnType<typeof vi.fn>;
@@ -195,9 +199,8 @@ describe('FineTuningPage', () => {
     fireEvent.change(screen.getByLabelText('Nome'), { target: { value: 'x' } });
     fireEvent.click(screen.getByRole('button', { name: /Iniciar fine-tuning/i }));
 
-    await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('unauthorized')),
-    );
+    await waitFor(() => expect(toastError).toHaveBeenCalled());
+    expect(toastError).toHaveBeenCalledWith('iniciar o treinamento', expect.any(Error));
   });
 
   it('prepara o dataset a partir das traces do agente', async () => {

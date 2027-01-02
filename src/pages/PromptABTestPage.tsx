@@ -183,7 +183,7 @@ export default function PromptABTestPage() {
       : [];
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="A/B Testing de Prompts"
         description="Experimentos reais de prompt: os números vêm de compute_experiment_stats, que só conta execuções medidas."
@@ -284,7 +284,7 @@ export default function PromptABTestPage() {
             <Card>
               <CardContent className="p-4">
                 <div className="text-meta text-muted-foreground">Total runs</div>
-                <div className="text-2xl font-bold">{totalRuns.toLocaleString('pt-BR')}</div>
+                <div className="text-title-lg font-bold">{totalRuns.toLocaleString('pt-BR')}</div>
                 {stats.excluded_runs > 0 && (
                   <div className="text-meta text-muted-foreground">
                     {stats.excluded_runs} excluída(s) por não serem medição real
@@ -296,7 +296,7 @@ export default function PromptABTestPage() {
               <CardContent className="p-4">
                 <div className="text-meta text-muted-foreground">Significância</div>
                 <div
-                  className={`text-2xl font-bold ${stats.significant ? 'text-nexus-green' : 'text-muted-foreground'}`}
+                  className={`text-title-lg font-bold ${stats.significant ? 'text-nexus-green' : 'text-muted-foreground'}`}
                 >
                   {stats.significant ? 'Sim' : 'Ainda não'}
                 </div>

@@ -17,6 +17,7 @@ import { toast } from 'sonner';
 import { useCerebroStore } from '@/stores/cerebroStore';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { JanelaAviso } from '@/components/shared/JanelaAviso';
+import { toastError } from '@/lib/feedback';
 
 interface Props {
   workspaceId: string;
@@ -83,7 +84,7 @@ export function SourcesPanel({ workspaceId, collectionId }: Props) {
       setActiveNote(n.id);
       toast.success('Nota criada');
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao criar nota');
+      toastError('criar nota', e);
     }
   };
 
@@ -97,7 +98,7 @@ export function SourcesPanel({ workspaceId, collectionId }: Props) {
       <div className="p-3 space-y-2 border-b border-border/50">
         <div className="flex items-center justify-between gap-2">
           <span className="text-meta font-semibold">Fontes</span>
-          <Button size="sm" variant="outline" onClick={handleNew} className="h-7">
+          <Button size="sm" variant="outline" onClick={handleNew} className="h-8">
             <Plus className="h-3 w-3 mr-1" /> Nova nota
           </Button>
         </div>
@@ -113,7 +114,7 @@ export function SourcesPanel({ workspaceId, collectionId }: Props) {
         {selected.length > 0 && (
           <div className="flex items-center justify-between text-meta text-muted-foreground">
             <span>{selected.length} fontes selecionadas</span>
-            <button className="underline" onClick={clearSources}>
+            <button type="button" className="underline" onClick={clearSources}>
               Limpar
             </button>
           </div>
@@ -162,7 +163,7 @@ export function SourcesPanel({ workspaceId, collectionId }: Props) {
                   <StickyNote className="h-3.5 w-3.5 text-primary shrink-0" />
                   <span className="text-meta truncate flex-1">{n.title}</span>
                   {n.tags?.length > 0 && (
-                    <Badge variant="outline" className="text-[9px] h-4 px-1">
+                    <Badge variant="outline" className="text-meta h-4 px-1">
                       #{n.tags[0]}
                       {n.tags.length > 1 ? ` +${n.tags.length - 1}` : ''}
                     </Badge>

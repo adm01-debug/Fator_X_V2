@@ -2,6 +2,8 @@ import { DollarSign, Clock, Hash, Zap } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import type { CostEstimateResult } from '@/hooks/useCostEstimate';
 import { cn } from '@/lib/utils';
+import { MetricCard } from '@/components/shared/MetricCard';
+import { formatMoney } from '@/lib/format';
 
 interface CostEstimateCardProps {
   estimate: CostEstimateResult;
@@ -12,9 +14,13 @@ interface CostEstimateCardProps {
 export function CostEstimateCard({ estimate, compact = false, className }: CostEstimateCardProps) {
   // `null` = modelo sem preço em `model_pricing`: mostra "sem preço", não "$0".
   const formatUsd = (v: number | null) =>
-    v === null || !Number.isFinite(v) ? 'sem preço' : v < 0.0001 ? '<$0.0001' : `$${v.toFixed(4)}`;
+    v === null || !Number.isFinite(v)
+      ? 'sem preço'
+      : v < 0.0001
+        ? '<$0.0001'
+        : formatMoney(v, 'USD', 4);
   const formatBrl = (v: number | null) =>
-    v === null || !Number.isFinite(v) ? 'sem preço' : `R$ ${v.toFixed(4).replace('.', ',')}`;
+    v === null || !Number.isFinite(v) ? 'sem preço' : formatMoney(v, 'BRL', 4);
 
   if (compact) {
     return (
@@ -54,70 +60,44 @@ export function CostEstimateCard({ estimate, compact = false, className }: CostE
           {estimate.pricing?.label ?? 'preço não cadastrado'}
         </Badge>
       </div>
-      <div className="grid grid-cols-2 gap-3">
-        <Metric
-          icon={<Hash className="h-3 w-3" />}
-          label="Input tokens"
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <MetricCard
+          compact
+          iconNode={<Hash className="h-3 w-3" />}
+          title="Input tokens"
           value={`~${estimate.inputTokens}`}
         />
-        <Metric
-          icon={<Hash className="h-3 w-3" />}
-          label="Output tokens"
+        <MetricCard
+          compact
+          iconNode={<Hash className="h-3 w-3" />}
+          title="Output tokens"
           value={`~${estimate.outputTokens}`}
         />
-        <Metric
-          icon={<DollarSign className="h-3 w-3" />}
-          label="Custo USD"
+        <MetricCard
+          compact
+          iconNode={<DollarSign className="h-3 w-3" />}
+          title="Custo USD"
           value={formatUsd(estimate.costUsd)}
-          accent
         />
-        <Metric
-          icon={<DollarSign className="h-3 w-3" />}
-          label="Custo BRL"
+        <MetricCard
+          compact
+          iconNode={<DollarSign className="h-3 w-3" />}
+          title="Custo BRL"
           value={formatBrl(estimate.costBrl)}
         />
-        <Metric
-          icon={<Clock className="h-3 w-3" />}
-          label="Latência"
+        <MetricCard
+          compact
+          iconNode={<Clock className="h-3 w-3" />}
+          title="Latência"
           value={`~${(estimate.estLatencyMs / 1000).toFixed(1)}s`}
         />
-        <Metric
-          icon={<Zap className="h-3 w-3" />}
-          label="Janela"
-          value={
-            estimate.pricing ? `${(estimate.pricing.context_window / 1000).toFixed(0)}K` : '—'
-          }
+        <MetricCard
+          compact
+          iconNode={<Zap className="h-3 w-3" />}
+          title="Janela"
+          value={estimate.pricing ? `${(estimate.pricing.context_window / 1000).toFixed(0)}K` : '—'}
         />
       </div>
-    </div>
-  );
-}
-
-function Metric({
-  icon,
-  label,
-  value,
-  accent,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-  accent?: boolean;
-}) {
-  return (
-    <div className="space-y-1">
-      <div className="flex items-center gap-1 text-meta text-muted-foreground">
-        {icon}
-        <span>{label}</span>
-      </div>
-      <p
-        className={cn(
-          'text-body-sm font-mono font-semibold',
-          accent ? 'text-primary' : 'text-foreground',
-        )}
-      >
-        {value}
-      </p>
     </div>
   );
 }

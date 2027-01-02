@@ -25,6 +25,7 @@ import {
 import { toast } from 'sonner';
 import type { DbRow } from '@/types/dbRow';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 interface Props {
   current: { copyPrompt: boolean; copyTools: boolean; copyModel: boolean };
@@ -119,7 +120,7 @@ export function RestorePresetMenu({ current, onApply, onPresetsLoaded, disabled 
           type="button"
           variant="outline"
           size="sm"
-          className="h-6 px-2 text-meta gap-1 border-border/60"
+          className="h-8 px-2 text-meta gap-1 border-border/60"
           disabled={disabled}
           title="Gerenciar presets de campos"
         >
@@ -141,7 +142,7 @@ export function RestorePresetMenu({ current, onApply, onPresetsLoaded, disabled 
               type="button"
               variant="ghost"
               size="sm"
-              className="h-6 px-1.5 text-meta gap-1"
+              className="h-8 px-1.5 text-meta gap-1"
               onClick={() => setCreating(true)}
               disabled={!canSaveCurrent}
               title={!canSaveCurrent ? 'Marque ao menos um campo' : 'Salvar seleção atual'}
@@ -195,7 +196,7 @@ export function RestorePresetMenu({ current, onApply, onPresetsLoaded, disabled 
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-6 px-2 text-meta"
+                className="h-8 px-2 text-meta"
                 onClick={() => {
                   setCreating(false);
                   setNewName('');
@@ -208,7 +209,7 @@ export function RestorePresetMenu({ current, onApply, onPresetsLoaded, disabled 
               <Button
                 type="submit"
                 size="sm"
-                className="h-6 px-2 text-meta gap-1"
+                className="h-8 px-2 text-meta gap-1"
                 disabled={!newName.trim() || createMut.isPending}
               >
                 {createMut.isPending ? (
@@ -267,7 +268,7 @@ export function RestorePresetMenu({ current, onApply, onPresetsLoaded, disabled 
                     <span className="w-3 shrink-0" />
                   )}
                   <span className="font-medium text-foreground truncate">{p.name}</span>
-                  <span className="text-[9px] font-mono text-muted-foreground shrink-0">
+                  <span className="text-meta font-mono text-muted-foreground shrink-0">
                     {[p.copy_prompt && 'P', p.copy_tools && 'T', p.copy_model && 'M']
                       .filter(Boolean)
                       .join('')}
@@ -275,7 +276,7 @@ export function RestorePresetMenu({ current, onApply, onPresetsLoaded, disabled 
                 </button>
                 <button
                   type="button"
-                  className={`p-1 rounded hover:bg-muted/60 ${p.is_default ? 'text-nexus-amber' : 'text-muted-foreground/40 opacity-0 group-hover:opacity-100'}`}
+                  className={`p-1 rounded hover:bg-muted/60 ${p.is_default ? 'text-nexus-amber' : 'text-muted-foreground opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100'}`}
                   onClick={() => !p.is_default && setDefaultMut.mutate(p.id)}
                   disabled={setDefaultMut.isPending || p.is_default}
                   title={
@@ -285,18 +286,24 @@ export function RestorePresetMenu({ current, onApply, onPresetsLoaded, disabled 
                 >
                   <Star className={`h-3 w-3 ${p.is_default ? 'fill-current' : ''}`} aria-hidden />
                 </button>
-                <button
-                  type="button"
-                  className="p-1 rounded hover:bg-destructive/10 text-muted-foreground/40 hover:text-destructive opacity-0 group-hover:opacity-100"
-                  onClick={() => {
-                    if (confirm(`Apagar o preset "${p.name}"?`)) deleteMut.mutate(p.id);
-                  }}
-                  disabled={deleteMut.isPending}
-                  title="Apagar preset"
-                  aria-label={`Apagar preset ${p.name}`}
-                >
-                  <Trash2 className="h-3 w-3" aria-hidden />
-                </button>
+                <ConfirmDialog
+                  trigger={
+                    <button
+                      type="button"
+                      className="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100"
+                      disabled={deleteMut.isPending}
+                      title="Excluir preset"
+                      aria-label={`Excluir preset ${p.name}`}
+                    >
+                      <Trash2 className="h-3 w-3" aria-hidden />
+                    </button>
+                  }
+                  title={`Excluir o preset “${p.name}”?`}
+                  description="O conjunto de ajustes salvos sai do menu de presets. As configurações já aplicadas ao agente ficam como estão."
+                  confirmLabel="Excluir"
+                  variant="destructive"
+                  onConfirm={() => deleteMut.mutate(p.id)}
+                />
               </div>
             );
           })}

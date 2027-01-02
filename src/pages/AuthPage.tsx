@@ -11,6 +11,7 @@ import { FatorXLogo } from '@/components/shared/FatorXLogo';
 import { PasswordStrength } from '@/components/auth/PasswordStrength';
 import { AuthBrandingPanel, GridBackground, GoogleIcon } from '@/components/auth/AuthBrandingPanel';
 import { usePasswordBreachCheck } from '@/hooks/usePasswordBreachCheck';
+import { toastError } from '@/lib/feedback';
 import {
   loginSchema,
   signUpSchema,
@@ -155,7 +156,7 @@ export default function AuthPage() {
         navigate('/');
       }
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro inesperado');
+      toastError('inesperado', e);
     } finally {
       setLoading(false);
     }
@@ -165,20 +166,20 @@ export default function AuthPage() {
     <div className="min-h-screen relative flex bg-background overflow-hidden">
       <GridBackground />
       <AuthBrandingPanel />
-      <div className="flex-1 flex items-center justify-center p-6 sm:p-8 lg:p-12 relative z-10">
+      <div className="flex-1 flex items-center justify-center p-4 md:p-6 relative z-10">
         <div className="w-full max-w-[420px] space-y-8 animate-fade-in">
           <div className="lg:hidden text-center space-y-3">
             <div className="flex items-center justify-center gap-3">
               <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-nexus-lg shadow-primary/20">
                 <FatorXLogo size={22} className="text-primary-foreground" />
               </div>
-              <span className="text-xl font-heading font-bold text-foreground tracking-tight">
+              <span className="text-title font-heading font-bold text-foreground tracking-tight">
                 Fator X
               </span>
             </div>
           </div>
           <div className="space-y-1.5">
-            <h1 className="text-2xl font-heading font-bold text-foreground tracking-tight">
+            <h1 className="text-title-lg font-heading font-bold text-foreground tracking-tight">
               {isForgotPassword
                 ? 'Recuperar senha'
                 : isLogin
@@ -217,7 +218,7 @@ export default function AuthPage() {
           )}
           <form
             onSubmit={isForgotPassword ? handleForgotPassword : handleSubmit}
-            className="space-y-5 rounded-2xl border border-border/50 bg-card/80 backdrop-blur-sm p-6 sm:p-8 shadow-nexus-2xl shadow-primary/[0.04]"
+            className="space-y-5 rounded-xl border border-border/50 bg-card/80 backdrop-blur-sm p-6 sm:p-8 shadow-nexus-sm shadow-primary/[0.04]"
             noValidate
           >
             <div className="space-y-4">
@@ -226,7 +227,7 @@ export default function AuthPage() {
                   E-mail
                 </Label>
                 <div className="relative">
-                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/50" />
+                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     id="auth-email"
                     type="email"
@@ -256,7 +257,7 @@ export default function AuthPage() {
                     Senha
                   </Label>
                   <div className="relative">
-                    <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/50" />
+                    <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
                       id="auth-password"
                       type={showPassword ? 'text' : 'password'}
@@ -273,7 +274,7 @@ export default function AuthPage() {
                       type="button"
                       aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground/50 hover:text-foreground"
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                     >
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
@@ -297,7 +298,8 @@ export default function AuthPage() {
             <Button
               type="submit"
               disabled={loading || isLockedOut}
-              className="w-full h-12 nexus-gradient-bg text-primary-foreground font-medium gap-2"
+              className="w-full h-12 text-primary-foreground font-medium gap-2"
+              size="xs"
             >
               {loading ? (
                 <span className="animate-spin h-4 w-4 border-2 border-current border-t-transparent rounded-full" />
@@ -315,6 +317,7 @@ export default function AuthPage() {
           <p className="text-center text-body-sm text-muted-foreground">
             {isForgotPassword ? (
               <button
+                type="button"
                 onClick={() => setIsForgotPassword(false)}
                 className="text-primary hover:underline font-medium"
               >
@@ -324,6 +327,7 @@ export default function AuthPage() {
               <>
                 {isLogin ? 'Não tem conta?' : 'Já tem conta?'}{' '}
                 <button
+                  type="button"
                   onClick={() => {
                     setIsLogin(!isLogin);
                     setErrors({});

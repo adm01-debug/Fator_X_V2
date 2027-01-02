@@ -96,13 +96,7 @@ async function perguntar(
   }
 }
 
-export function PromptABTestDialog({
-  open,
-  onOpenChange,
-  versionA,
-  versionB,
-  model,
-}: Props) {
+export function PromptABTestDialog({ open, onOpenChange, versionA, versionB, model }: Props) {
   const navigate = useNavigate();
   const [running, setRunning] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -187,18 +181,18 @@ export function PromptABTestDialog({
                   <div className="bg-muted/30 px-4 py-2 text-meta font-bold border-b">
                     PERGUNTA #{r.id}: {r.input}
                   </div>
-                  <div className="grid grid-cols-2 divide-x divide-border">
-                    {([
-                      ['A', versionA.version, r.a],
-                      ['B', versionB.version, r.b],
-                    ] as const).map(([lado, versao, resultado]) => (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 divide-x divide-border">
+                    {(
+                      [
+                        ['A', versionA.version, r.a],
+                        ['B', versionB.version, r.b],
+                      ] as const
+                    ).map(([lado, versao, resultado]) => (
                       <div key={lado} className="p-4 text-meta space-y-2">
                         <div className="flex items-center justify-between">
                           <span className="font-bold opacity-50">v{versao}</span>
                           <span className="opacity-50 font-mono">
-                            {resultado.latenciaMs === null
-                              ? ''
-                              : `${resultado.latenciaMs} ms`}
+                            {resultado.latenciaMs === null ? '' : `${resultado.latenciaMs} ms`}
                           </span>
                         </div>
                         {resultado.erro ? (

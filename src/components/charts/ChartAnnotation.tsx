@@ -68,7 +68,7 @@ export function ChartAnnotations({
                 textAnchor="middle"
                 dominantBaseline="middle"
                 y={-3}
-                style={{ fontSize: 9, fontWeight: 500 }}
+                style={{ fontSize: 12, fontWeight: 500 }}
                 className="fill-foreground"
               >
                 {ann.label}

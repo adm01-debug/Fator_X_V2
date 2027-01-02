@@ -26,6 +26,7 @@ import {
 } from '@/services/freezeWindowService';
 import { useWorkspaceId } from '@/hooks/use-data';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -35,6 +36,8 @@ import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { EmptyState } from '@/components/shared/EmptyState';
 import {
   Dialog,
   DialogContent,
@@ -67,7 +70,7 @@ function statusOf(w: FreezeWindow, now: Date): Status {
 }
 
 function toLocalInput(iso: string): string {
-  // yyyy-MM-ddTHH:mm in local time for <input type="datetime-local">
+  // yyyy-MM-ddTHH:mm in local time for <Input type="datetime-local">
   const d = new Date(iso);
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -83,14 +86,19 @@ export default function FreezeWindowsPage() {
   const [endsAt, setEndsAt] = useState('');
   const [allowEmergency, setAllowEmergency] = useState(true);
 
-  const { data: windows, isLoading } = useQuery({
+  const {
+    data: windows,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['freeze_windows', workspaceId],
     enabled: !!workspaceId,
     queryFn: async () => listFreezeWindows(workspaceId!),
   });
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- dependências intencionalmente estáveis / efeito de montagem
-  const now = new Date();
+  const now = useMemo(() => new Date(), []);
 
   const stats = useMemo(() => {
     const list = windows ?? [];
@@ -155,7 +163,15 @@ export default function FreezeWindowsPage() {
   const nowLocal = toLocalInput(new Date().toISOString());
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+      {isError && (
+        <QueryErrorState
+          error={error}
+          onRetry={() => refetch()}
+          title="Não foi possível carregar as janelas"
+        />
+      )}
+
       <PageHeader
         title="Janelas de Congelamento"
         description="Bloqueie mudanças no workspace durante períodos críticos. Deploys e automações respeitam as janelas ativas."
@@ -184,30 +200,30 @@ export default function FreezeWindowsPage() {
         </Alert>
       )}
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 sm:grid-cols-4 gap-4">
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-body-sm text-muted-foreground">Total</CardTitle>
           </CardHeader>
-          <CardContent className="text-3xl font-bold">{stats.total}</CardContent>
+          <CardContent className="text-hero font-bold">{stats.total}</CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-body-sm text-muted-foreground">Ativas</CardTitle>
           </CardHeader>
-          <CardContent className="text-3xl font-bold text-nexus-amber">{stats.active}</CardContent>
+          <CardContent className="text-hero font-bold text-nexus-amber">{stats.active}</CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-body-sm text-muted-foreground">Agendadas</CardTitle>
           </CardHeader>
-          <CardContent className="text-3xl font-bold text-primary">{stats.scheduled}</CardContent>
+          <CardContent className="text-hero font-bold text-primary">{stats.scheduled}</CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-body-sm text-muted-foreground">Expiradas</CardTitle>
           </CardHeader>
-          <CardContent className="text-3xl font-bold text-muted-foreground">
+          <CardContent className="text-hero font-bold text-muted-foreground">
             {stats.expired}
           </CardContent>
         </Card>
@@ -301,9 +317,14 @@ export default function FreezeWindowsPage() {
         <CardContent className="space-y-2">
           {isLoading && <Skeleton className="h-24 w-full" />}
           {!isLoading && (windows?.length ?? 0) === 0 && (
-            <p className="text-body-sm text-muted-foreground py-6 text-center">
-              Nenhuma janela cadastrada ainda.
-            </p>
+            <EmptyState
+              icon={Snowflake}
+              title="Nenhuma janela de congelamento"
+              description="Crie uma janela para impedir mudanças em datas de risco, como fechamento ou pico de uso."
+              actionLabel="Nova janela"
+              onAction={() => setDialogOpen(true)}
+              variant="compact"
+            />
           )}
           {windows?.map((w) => {
             const status = statusOf(w, now);
@@ -355,17 +376,18 @@ export default function FreezeWindowsPage() {
                       onCheckedChange={(v) => toggleEmergency.mutate({ id: w.id, allow: v })}
                     />
                   </div>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => {
-                      if (window.confirm(`Remover janela "${w.name}"?`)) {
-                        remove.mutate(w.id);
-                      }
-                    }}
-                  >
-                    <Trash2 className="size-4 text-destructive" />
-                  </Button>
+                  <ConfirmDialog
+                    trigger={
+                      <Button variant="ghost" size="icon" aria-label={`Remover a janela ${w.name}`}>
+                        <Trash2 className="size-4 text-destructive" />
+                      </Button>
+                    }
+                    title={`Remover a janela “${w.name}”?`}
+                    description="As mudanças deixam de ser seguras dentro desse horário e a exceção de emergência se perde."
+                    confirmLabel="Remover"
+                    variant="destructive"
+                    onConfirm={() => remove.mutate(w.id)}
+                  />
                 </div>
               </div>
             );

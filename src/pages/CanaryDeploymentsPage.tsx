@@ -192,14 +192,14 @@ export default function CanaryDeploymentsPage() {
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
-        title="Canary Deployments"
+        title="Liberação gradual"
         description="Deploy gradual com rollback automático. Compare métricas entre versão estável e canary em tempo real."
       />
       <div className="flex flex-wrap items-center gap-3">
         <Select value={agentId} onValueChange={setAgentId}>
-          <SelectTrigger className="w-[320px]">
+          <SelectTrigger className="w-[320px]" aria-label="Selecione o agente">
             <SelectValue placeholder="Selecione o agente" />
           </SelectTrigger>
           <SelectContent>
@@ -323,7 +323,7 @@ export default function CanaryDeploymentsPage() {
                   key={p}
                   size="sm"
                   variant="outline"
-                  className="h-7 text-meta flex-1"
+                  className="h-8 text-meta flex-1"
                   disabled={!canary}
                   onClick={() => void aplicarTrafego(p)}
                 >
@@ -360,10 +360,10 @@ export default function CanaryDeploymentsPage() {
                   {d.status}
                 </Badge>
               </CardTitle>
-              <div className="text-2xl font-bold">{d.traffic}%</div>
+              <div className="text-title-lg font-bold">{d.traffic}%</div>
             </CardHeader>
             <CardContent className="space-y-3">
-              <div className="grid grid-cols-3 gap-2 text-meta">
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 text-meta">
                 <div className="p-2.5 bg-muted/30 rounded">
                   <div className="text-muted-foreground">Error rate</div>
                   <div

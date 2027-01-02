@@ -32,9 +32,7 @@ export function IngestionConfigPanel() {
           </div>
           <div>
             <h3 className="text-title-sm font-bold text-foreground">Pipeline Tuning</h3>
-            <p className="text-meta text-muted-foreground">
-              Configure os parâmetros de ingestão neural
-            </p>
+            <p className="text-meta text-muted-foreground">Configure os parâmetros de ingestão</p>
           </div>
         </div>
         <Badge variant="outline" className="text-meta border-primary/20 text-primary">
@@ -47,7 +45,7 @@ export function IngestionConfigPanel() {
         <div className="space-y-6">
           <div className="flex items-center gap-2">
             <Layers className="h-4 w-4 text-nexus-purple" />
-            <h4 className="text-meta font-black uppercase tracking-widest text-foreground">
+            <h4 className="text-meta font-bold uppercase tracking-widest text-foreground">
               Chunking Strategy
             </h4>
           </div>
@@ -116,9 +114,12 @@ export function IngestionConfigPanel() {
             </div>
 
             <div className="space-y-3">
-              <Label className="text-meta font-bold uppercase tracking-tight">Splitter Type</Label>
+              <Label className="text-meta font-bold tracking-tight">Splitter Type</Label>
               <Select defaultValue="recursive">
-                <SelectTrigger className="bg-secondary/20 border-border/40 h-10">
+                <SelectTrigger
+                  className="bg-secondary/20 border-border/40 h-10"
+                  aria-label="Select splitter"
+                >
                   <SelectValue placeholder="Select splitter" />
                 </SelectTrigger>
                 <SelectContent>
@@ -136,8 +137,8 @@ export function IngestionConfigPanel() {
         <div className="space-y-6">
           <div className="flex items-center gap-2">
             <Cpu className="h-4 w-4 text-nexus-amber" />
-            <h4 className="text-meta font-black uppercase tracking-widest text-foreground">
-              Neural Encoding
+            <h4 className="text-meta font-bold uppercase tracking-widest text-foreground">
+              Codificação do conteúdo
             </h4>
           </div>
 
@@ -147,8 +148,11 @@ export function IngestionConfigPanel() {
                 Embedding Model
               </Label>
               <Select defaultValue="text-embedding-3-small">
-                <SelectTrigger className="bg-secondary/20 border-border/40 h-10">
-                  <SelectValue placeholder="Select model" />
+                <SelectTrigger
+                  className="bg-secondary/20 border-border/40 h-10"
+                  aria-label="Selecionar modelo"
+                >
+                  <SelectValue placeholder="Selecionar modelo" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="text-embedding-3-small">OpenAI v3 Small (1536d)</SelectItem>
@@ -160,10 +164,8 @@ export function IngestionConfigPanel() {
 
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <Label className="text-meta font-bold uppercase tracking-tight">
-                  L2 Normalization
-                </Label>
-                <Switch defaultChecked />
+                <Label htmlFor="ingestionconfigpanel-l2-normalization">L2 Normalization</Label>
+                <Switch id="ingestionconfigpanel-l2-normalization" defaultChecked />
               </div>
               <p className="text-meta text-muted-foreground">
                 Normaliza vetores para busca por similaridade de cosseno.
@@ -172,10 +174,8 @@ export function IngestionConfigPanel() {
 
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <Label className="text-meta font-bold uppercase tracking-tight">
-                  Rerank Filter
-                </Label>
-                <Switch defaultChecked />
+                <Label htmlFor="ingestionconfigpanel-rerank-filter">Rerank Filter</Label>
+                <Switch id="ingestionconfigpanel-rerank-filter" defaultChecked />
               </div>
               <p className="text-meta text-muted-foreground">
                 Adiciona camada secundária de precisão após a recuperação vetorial.

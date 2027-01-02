@@ -11,7 +11,7 @@ import { AgentDrilldownBadge } from '@/components/shared/AgentDrilldownBadge';
 import { DirectionalTransition } from '@/components/shared/DirectionalTransition';
 import { NavigationProgress } from '@/components/shared/NavigationProgress';
 import { BackButton } from '@/components/shared/BackButton';
-import { Breadcrumbs } from '@/components/shared/Breadcrumbs';
+import { BreadcrumbsDaPagina } from '@/components/shared/Breadcrumbs';
 import { ScrollRestoration } from '@/components/shared/ScrollRestoration';
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
 import { SwipeNavigation } from '@/components/shared/SwipeNavigation';
@@ -195,7 +195,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           <AppSidebar />
           <div className="flex-1 flex flex-col min-w-0">
             <header
-              className="h-16 flex items-center justify-between border-b border-border/40 px-6 bg-background/80 backdrop-blur-md sticky top-0 z-40 transition-all duration-300"
+              className="h-16 flex items-center justify-between border-b border-border/40 px-6 bg-background/80 backdrop-blur-md sticky top-0 z-40 transition-all duration-200"
               role="banner"
             >
               <div className="flex items-center gap-4 flex-1 min-w-0">
@@ -209,12 +209,10 @@ export function AppLayout({ children }: AppLayoutProps) {
                 </div>
 
                 {/* Breadcrumb Elevated */}
-                <div className="hidden lg:flex items-center gap-3 ml-2">
-                  <Breadcrumbs />
-                </div>
 
                 {/* Mobile search icon */}
                 <button
+                  type="button"
                   onClick={() => {
                     document.dispatchEvent(
                       new KeyboardEvent('keydown', { key: 'k', metaKey: true, bubbles: true }),
@@ -227,6 +225,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                 </button>
                 {/* Desktop search bar Elevated */}
                 <button
+                  type="button"
                   onClick={() => {
                     document.dispatchEvent(
                       new KeyboardEvent('keydown', { key: 'k', metaKey: true, bubbles: true }),
@@ -243,7 +242,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                     Busca Global...
                   </span>
                   <kbd
-                    className="ml-6 inline-flex h-6 items-center gap-1 rounded-lg border border-border/40 bg-background/50 px-2 text-meta font-black font-mono text-muted-foreground/60 shadow-nexus-sm"
+                    className="ml-6 inline-flex h-6 items-center gap-1 rounded-lg border border-border/40 bg-background/50 px-2 text-meta font-bold font-mono text-muted-foreground shadow-nexus-sm"
                     aria-hidden="true"
                   >
                     <Command className="h-3 w-3" />K
@@ -253,7 +252,7 @@ export function AppLayout({ children }: AppLayoutProps) {
 
               <div className="flex items-center gap-3 sm:gap-4 ml-4">
                 <WorkspaceSwitcher />
-                <div className="flex items-center gap-1 bg-secondary/20 p-1 rounded-2xl border border-border/40">
+                <div className="flex items-center gap-1 bg-secondary/20 p-1 rounded-xl border border-border/40">
                   <AgentDrilldownBadge />
                   <ThemeToggle />
                   <NotificationBell />
@@ -266,7 +265,8 @@ export function AppLayout({ children }: AppLayoutProps) {
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <button
-                      className="relative h-10 w-10 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 overflow-hidden group hover:scale-105 transition-transform duration-300 shadow-nexus-lg shadow-primary/5"
+                      type="button"
+                      className="relative h-10 w-10 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 overflow-hidden group hover:scale-105 transition-transform duration-200 shadow-nexus-lg shadow-primary/5"
                       aria-label="Menu do usuário"
                     >
                       {user?.user_metadata?.avatar_url ? (
@@ -277,11 +277,11 @@ export function AppLayout({ children }: AppLayoutProps) {
                           referrerPolicy="no-referrer"
                         />
                       ) : (
-                        <div className="h-full w-full nexus-gradient-bg flex items-center justify-center text-body-sm font-black text-primary-foreground">
+                        <div className="h-full w-full nexus-gradient-bg flex items-center justify-center text-body-sm font-bold text-primary-foreground">
                           {(user?.email?.[0] || 'U').toUpperCase()}
                         </div>
                       )}
-                      <div className="absolute inset-0 border border-white/10 rounded-2xl pointer-events-none" />
+                      <div className="absolute inset-0 border border-white/10 rounded-xl pointer-events-none" />
                       <span
                         className="absolute bottom-1 right-1 h-2.5 w-2.5 rounded-full bg-nexus-emerald border-2 border-background shadow-[0_0_8px_rgba(16,185,129,0.5)]"
                         aria-label="Online"
@@ -290,12 +290,12 @@ export function AppLayout({ children }: AppLayoutProps) {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent
                     align="end"
-                    className="w-64 rounded-2xl border-border/40 shadow-nexus-2xl p-2"
+                    className="w-64 rounded-xl border-border/40 shadow-nexus-sm p-2"
                   >
                     <DropdownMenuLabel className="font-normal px-4 py-3">
                       <div className="flex flex-col space-y-1">
-                        <p className="text-body-sm font-black text-foreground uppercase tracking-tight">
-                          Comando Central
+                        <p className="text-body-sm font-bold text-foreground uppercase tracking-tight">
+                          Minha conta
                         </p>
                         <p className="text-meta font-medium text-muted-foreground truncate">
                           {user?.email}
@@ -318,7 +318,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                         className="gap-3 cursor-pointer rounded-xl py-2.5 font-bold text-meta uppercase tracking-wider"
                       >
                         <Keyboard className="h-4 w-4 text-primary" /> Atalhos
-                        <kbd className="ml-auto h-5 px-1.5 flex items-center justify-center rounded border border-border/40 bg-muted/50 text-meta font-black">
+                        <kbd className="ml-auto h-5 px-1.5 flex items-center justify-center rounded border border-border/40 bg-muted/50 text-meta font-bold">
                           ?
                         </kbd>
                       </DropdownMenuItem>
@@ -327,7 +327,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                     <div className="p-1">
                       <DropdownMenuItem
                         onClick={signOut}
-                        className="gap-3 cursor-pointer text-destructive focus:text-destructive focus:bg-destructive/10 rounded-xl py-2.5 font-black text-meta uppercase tracking-wider"
+                        className="gap-3 cursor-pointer text-destructive focus:text-destructive focus:bg-destructive/10 rounded-xl py-2.5 font-bold text-meta uppercase tracking-wider"
                       >
                         <LogOut className="h-4 w-4" /> Encerrar Sessão
                       </DropdownMenuItem>
@@ -342,6 +342,11 @@ export function AppLayout({ children }: AppLayoutProps) {
               tabIndex={-1}
               aria-label={pageTitle}
             >
+              <div className="px-4 pt-4 lg:hidden">
+                <Suspense fallback={null}>
+                  <BreadcrumbsDaPagina forcarVisivel />
+                </Suspense>
+              </div>
               <ErrorBoundary>
                 {isMobile ? (
                   <SwipeNavigation>

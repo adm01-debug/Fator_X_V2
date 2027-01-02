@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { StatusBadge } from '@/components/shared/StatusBadge';
+import { formatDate } from '@/lib/format';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -185,9 +187,9 @@ export default function ComplianceReportsPage() {
   }, [controls]);
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
-        title="Compliance Reports"
+        title="Relatórios de Conformidade"
         description="Relatórios automáticos para SOC 2, ISO 27001 e LGPD com coleta de evidências do backend."
         actions={
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
@@ -208,7 +210,7 @@ export default function ComplianceReportsPage() {
                     value={form.frameworkCode}
                     onValueChange={(v) => setForm({ ...form, frameworkCode: v })}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Framework">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -221,25 +223,28 @@ export default function ComplianceReportsPage() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Nome do relatório</Label>
+                  <Label htmlFor="compliancereportspage-nome-do-relatorio">Nome do relatório</Label>
                   <Input
+                    id="compliancereportspage-nome-do-relatorio"
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                     placeholder="Ex: SOC 2 Q2 2026"
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-2">
-                    <Label>Início</Label>
+                    <Label htmlFor="compliancereportspage-inicio">Início</Label>
                     <Input
+                      id="compliancereportspage-inicio"
                       type="date"
                       value={form.periodStart}
                       onChange={(e) => setForm({ ...form, periodStart: e.target.value })}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Fim</Label>
+                    <Label htmlFor="compliancereportspage-fim">Fim</Label>
                     <Input
+                      id="compliancereportspage-fim"
                       type="date"
                       value={form.periodEnd}
                       onChange={(e) => setForm({ ...form, periodEnd: e.target.value })}
@@ -251,8 +256,7 @@ export default function ComplianceReportsPage() {
                 <Button variant="outline" onClick={() => setDialogOpen(false)}>
                   Cancelar
                 </Button>
-                <Button onClick={handleGenerate} disabled={generating}>
-                  {generating && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                <Button onClick={handleGenerate} disabled={generating} loading={generating}>
                   Gerar
                 </Button>
               </DialogFooter>
@@ -261,29 +265,29 @@ export default function ComplianceReportsPage() {
         }
       />
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
         <Card>
           <CardContent className="p-4">
             <div className="text-meta text-muted-foreground">Frameworks disponíveis</div>
-            <div className="text-2xl font-bold mt-1">{frameworks.length}</div>
+            <div className="text-title-lg font-bold mt-1">{frameworks.length}</div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
             <div className="text-meta text-muted-foreground">Relatórios gerados</div>
-            <div className="text-2xl font-bold mt-1">{stats.total}</div>
+            <div className="text-title-lg font-bold mt-1">{stats.total}</div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
             <div className="text-meta text-muted-foreground">Publicados</div>
-            <div className="text-2xl font-bold mt-1 text-nexus-green">{stats.published}</div>
+            <div className="text-title-lg font-bold mt-1 text-nexus-green">{stats.published}</div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
             <div className="text-meta text-muted-foreground">Score médio</div>
-            <div className="text-2xl font-bold mt-1">{stats.avgScore}%</div>
+            <div className="text-title-lg font-bold mt-1">{stats.avgScore}%</div>
           </CardContent>
         </Card>
       </div>
@@ -324,22 +328,22 @@ export default function ComplianceReportsPage() {
                           <BadgeCheck className="h-4 w-4 text-nexus-green ml-auto" />
                         )}
                       </CardTitle>
-                      <div className="flex items-center gap-2 text-meta text-muted-foreground">
-                        <Badge variant="outline">{fw?.code ?? '—'}</Badge>
-                        <Badge variant={r.status === 'published' ? 'default' : 'secondary'}>
-                          {r.status}
+                      <div className="flex min-w-0 items-center gap-2 text-meta text-muted-foreground">
+                        <Badge variant="outline" className="shrink-0">
+                          {fw?.code ?? '—'}
                         </Badge>
+                        <StatusBadge status={r.status} size="sm" />
                       </div>
                     </CardHeader>
                     <CardContent className="space-y-3">
                       <div>
-                        <div className="flex justify-between text-meta mb-1.5">
-                          <span>Score</span>
-                          <span className="font-bold">{score}%</span>
+                        <div className="flex items-baseline justify-between mb-1.5">
+                          <span className="text-meta text-muted-foreground">Nota</span>
+                          <span className="text-title font-semibold tabular-nums">{score}%</span>
                         </div>
                         <Progress value={score} />
                       </div>
-                      <div className="grid grid-cols-2 gap-2 text-meta">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-meta">
                         <div className="p-2 bg-nexus-green/10 rounded">
                           <div className="text-muted-foreground">Passando</div>
                           <div className="font-bold text-nexus-green">
@@ -356,8 +360,10 @@ export default function ComplianceReportsPage() {
                         </div>
                       </div>
                       <div className="text-meta text-muted-foreground flex items-center gap-1.5">
-                        <Calendar className="h-3 w-3" />
-                        {r.period_start} → {r.period_end}
+                        <Calendar className="h-3 w-3 shrink-0" />
+                        <span className="truncate">
+                          {formatDate(r.period_start)} → {formatDate(r.period_end)}
+                        </span>
                       </div>
                       <div className="flex gap-2 pt-1">
                         <Button
@@ -370,7 +376,12 @@ export default function ComplianceReportsPage() {
                           Detalhes
                         </Button>
                         {r.status !== 'published' && (
-                          <Button size="sm" className="flex-1" onClick={() => handlePublish(r)}>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="flex-1"
+                            onClick={() => handlePublish(r)}
+                          >
                             <BadgeCheck className="h-3.5 w-3.5 mr-1" />
                             Publicar
                           </Button>
@@ -392,17 +403,17 @@ export default function ComplianceReportsPage() {
           </SheetHeader>
           {activeReport && (
             <div className="space-y-4 mt-4">
-              <div className="grid grid-cols-3 gap-2 text-meta">
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 text-meta">
                 <Card>
                   <CardContent className="p-3">
                     <div className="text-muted-foreground">Score</div>
-                    <div className="text-xl font-bold">{Number(activeReport.score ?? 0)}%</div>
+                    <div className="text-title font-bold">{Number(activeReport.score ?? 0)}%</div>
                   </CardContent>
                 </Card>
                 <Card>
                   <CardContent className="p-3">
                     <div className="text-muted-foreground">Passando</div>
-                    <div className="text-xl font-bold text-nexus-green">
+                    <div className="text-title font-bold text-nexus-green">
                       {activeReport.passed_controls}
                     </div>
                   </CardContent>
@@ -410,7 +421,7 @@ export default function ComplianceReportsPage() {
                 <Card>
                   <CardContent className="p-3">
                     <div className="text-muted-foreground">Falhando</div>
-                    <div className="text-xl font-bold text-nexus-red">
+                    <div className="text-title font-bold text-nexus-red">
                       {activeReport.failed_controls}
                     </div>
                   </CardContent>
@@ -437,9 +448,9 @@ export default function ComplianceReportsPage() {
                             {ctrl?.description}
                           </div>
                           <div className={`text-meta mt-1 ${statusColor(ev.status)}`}>
-                            {ev.status === 'passed' && `✓ ${checkCount} registros encontrados`}
-                            {ev.status === 'failed' && `✗ Sem evidências (${checkCount})`}
-                            {ev.status === 'pending' && '⏳ Verificação manual necessária'}
+                            {ev.status === 'passed' && `${checkCount} registros encontrados`}
+                            {ev.status === 'failed' && `Sem evidências (${checkCount})`}
+                            {ev.status === 'pending' && 'Verificação manual necessária'}
                           </div>
                         </div>
                       </div>

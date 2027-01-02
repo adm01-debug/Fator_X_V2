@@ -14,17 +14,20 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { listAccountLockouts, releaseAccountLockout } from '@/services/accountLockoutService';
 import { cn } from '@/lib/utils';
-
-function formatWhen(iso: string | null): string {
-  if (!iso) return '?';
-  return new Date(iso).toLocaleString('pt-BR');
-}
+import { toastError } from '@/lib/feedback';
+import { formatDateTimeShort } from '@/lib/format';
 
 export function AccountLockoutsPanel({ workspaceId }: { workspaceId: string | null }) {
   const queryClient = useQueryClient();
   const [releasing, setReleasing] = useState<string | null>(null);
 
-  const { data: lockouts = [], isLoading, isFetching, refetch, error } = useQuery({
+  const {
+    data: lockouts = [],
+    isLoading,
+    isFetching,
+    refetch,
+    error,
+  } = useQuery({
     queryKey: ['account_lockouts', workspaceId],
     queryFn: () => listAccountLockouts(workspaceId as string),
     enabled: Boolean(workspaceId),
@@ -38,7 +41,7 @@ export function AccountLockoutsPanel({ workspaceId }: { workspaceId: string | nu
       toast.success(`Bloqueio de ${email ?? 'origem desconhecida'} liberado`);
       await queryClient.invalidateQueries({ queryKey: ['account_lockouts', workspaceId] });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Falha ao liberar bloqueio');
+      toastError('liberar bloqueio', err);
     } finally {
       setReleasing(null);
     }
@@ -47,7 +50,7 @@ export function AccountLockoutsPanel({ workspaceId }: { workspaceId: string | nu
   if (!workspaceId) return null;
 
   return (
-    <div className="nexus-card">
+    <div className="p-5">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
           <Lock className="h-4 w-4 text-nexus-amber" /> Bloqueios de Login
@@ -89,11 +92,13 @@ export function AccountLockoutsPanel({ workspaceId }: { workspaceId: string | nu
                   {l.email ?? l.ip_address ?? 'origem desconhecida'}
                 </p>
                 <p className="text-meta text-muted-foreground">
-                  {l.lockout_type === 'permanent' ? 'Permanente' : 'Temporário'} ·{' '}
-                  {l.failure_count} falha{l.failure_count === 1 ? '' : 's'} · bloqueado em{' '}
-                  {formatWhen(l.locked_at)}
-                  {l.expires_at && !l.unlocked_at ? ` · expira em ${formatWhen(l.expires_at)}` : ''}
-                  {l.unlocked_at ? ` · liberado em ${formatWhen(l.unlocked_at)}` : ''}
+                  {l.lockout_type === 'permanent' ? 'Permanente' : 'Temporário'} · {l.failure_count}{' '}
+                  falha{l.failure_count === 1 ? '' : 's'} · bloqueado em{' '}
+                  {formatDateTimeShort(l.locked_at)}
+                  {l.expires_at && !l.unlocked_at
+                    ? ` · expira em ${formatDateTimeShort(l.expires_at)}`
+                    : ''}
+                  {l.unlocked_at ? ` · liberado em ${formatDateTimeShort(l.unlocked_at)}` : ''}
                 </p>
               </div>
               {!l.unlocked_at && (

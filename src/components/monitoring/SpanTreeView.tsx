@@ -9,9 +9,10 @@
  * src/lib/tracing.ts SpanData) plus the trace start_time and total
  * duration to compute relative bar positions.
  */
-import { useMemo, useState } from "react";
-import { ChevronRight, ChevronDown, AlertCircle, CheckCircle2, Circle } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { useMemo, useState } from 'react';
+import { ChevronRight, ChevronDown, AlertCircle, CheckCircle2, Circle } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { formatNumber } from '@/lib/format';
 
 export interface SpanLike {
   span_id: string;
@@ -33,15 +34,15 @@ interface SpanNode extends SpanLike {
 }
 
 const KIND_COLOR: Record<string, string> = {
-  llm: "hsl(217 91% 60%)",
-  tool: "hsl(38 92% 50%)",
-  rag: "hsl(280 65% 60%)",
-  guardrail: "hsl(0 84% 60%)",
-  memory: "hsl(190 80% 50%)",
-  workflow: "hsl(262 83% 58%)",
-  http: "hsl(142 71% 45%)",
-  db: "hsl(48 96% 53%)",
-  custom: "hsl(220 9% 46%)",
+  llm: 'hsl(217 91% 60%)',
+  tool: 'hsl(38 92% 50%)',
+  rag: 'hsl(280 65% 60%)',
+  guardrail: 'hsl(0 84% 60%)',
+  memory: 'hsl(190 80% 50%)',
+  workflow: 'hsl(262 83% 58%)',
+  http: 'hsl(142 71% 45%)',
+  db: 'hsl(48 96% 53%)',
+  custom: 'hsl(220 9% 46%)',
 };
 
 function colorForKind(kind: string): string {
@@ -103,13 +104,13 @@ function SpanRow({ node, traceStart, traceDuration, expanded, onToggle }: SpanRo
   const widthPct = traceDuration > 0 ? Math.max(0.5, (duration / traceDuration) * 100) : 0;
 
   const StatusIcon =
-    node.status === 'error' ? AlertCircle :
-    node.status === 'ok' ? CheckCircle2 :
-    Circle;
+    node.status === 'error' ? AlertCircle : node.status === 'ok' ? CheckCircle2 : Circle;
   const statusColor =
-    node.status === 'error' ? 'text-destructive' :
-    node.status === 'ok' ? 'text-nexus-emerald' :
-    'text-muted-foreground';
+    node.status === 'error'
+      ? 'text-destructive'
+      : node.status === 'ok'
+        ? 'text-nexus-emerald'
+        : 'text-muted-foreground';
 
   return (
     <>
@@ -126,7 +127,11 @@ function SpanRow({ node, traceStart, traceDuration, expanded, onToggle }: SpanRo
               className="shrink-0 text-muted-foreground hover:text-foreground"
               aria-label={isExpanded ? 'Recolher' : 'Expandir'}
             >
-              {isExpanded ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+              {isExpanded ? (
+                <ChevronDown className="h-3 w-3" />
+              ) : (
+                <ChevronRight className="h-3 w-3" />
+              )}
             </button>
           ) : (
             <span className="w-3 shrink-0" />
@@ -134,7 +139,7 @@ function SpanRow({ node, traceStart, traceDuration, expanded, onToggle }: SpanRo
           <StatusIcon className={`h-3 w-3 shrink-0 ${statusColor}`} />
           <Badge
             variant="outline"
-            className="text-[9px] font-mono shrink-0"
+            className="text-meta font-mono shrink-0"
             style={{ borderColor: color + '80', color }}
           >
             {node.kind}
@@ -146,7 +151,7 @@ function SpanRow({ node, traceStart, traceDuration, expanded, onToggle }: SpanRo
 
         {/* Duration */}
         <div className="text-right text-muted-foreground tabular-nums">
-          {duration > 0 ? `${duration.toFixed(0)}ms` : '—'}
+          {duration > 0 ? `${formatNumber(duration, 0)}ms` : '—'}
         </div>
 
         {/* Timing bar */}
@@ -159,22 +164,24 @@ function SpanRow({ node, traceStart, traceDuration, expanded, onToggle }: SpanRo
               backgroundColor: color,
               opacity: 0.7,
             }}
-            title={`${duration.toFixed(0)}ms @ +${startOffset}ms`}
+            title={`${formatNumber(duration, 0)}ms @ +${startOffset}ms`}
           />
         </div>
       </div>
 
       {/* Children */}
-      {isExpanded && hasChildren && node.children.map((child) => (
-        <SpanRow
-          key={child.span_id}
-          node={child}
-          traceStart={traceStart}
-          traceDuration={traceDuration}
-          expanded={expanded}
-          onToggle={onToggle}
-        />
-      ))}
+      {isExpanded &&
+        hasChildren &&
+        node.children.map((child) => (
+          <SpanRow
+            key={child.span_id}
+            node={child}
+            traceStart={traceStart}
+            traceDuration={traceDuration}
+            expanded={expanded}
+            onToggle={onToggle}
+          />
+        ))}
 
       {/* Error message inline — always visible (not gated by expansion) */}
       {node.status === 'error' && node.status_message && (
@@ -182,7 +189,7 @@ function SpanRow({ node, traceStart, traceDuration, expanded, onToggle }: SpanRo
           className="text-meta text-destructive italic py-1 px-2 border-b border-border/20 bg-destructive/5"
           style={{ paddingLeft: `${node.depth * 16 + 32}px` }}
         >
-          ⚠ {node.status_message}
+          {node.status_message}
         </div>
       )}
     </>
@@ -218,7 +225,7 @@ export function SpanTreeView({
   }, [tree]);
 
   const [expanded, setExpanded] = useState<Set<string>>(
-    defaultExpanded ? allExpandedIds : new Set()
+    defaultExpanded ? allExpandedIds : new Set(),
   );
 
   const toggle = (id: string) => {
@@ -241,9 +248,7 @@ export function SpanTreeView({
     if (traceDurationMs != null && traceDurationMs > 0) return traceDurationMs;
     if (spans.length === 0) return 0;
     const start = computedStart;
-    const end = Math.max(
-      ...spans.map((s) => s.end_time ?? s.start_time + (s.duration_ms ?? 0))
-    );
+    const end = Math.max(...spans.map((s) => s.end_time ?? s.start_time + (s.duration_ms ?? 0)));
     return Math.max(1, end - start);
   }, [spans, computedStart, traceDurationMs]);
 
@@ -261,7 +266,7 @@ export function SpanTreeView({
       <div className="grid grid-cols-[minmax(180px,1fr)_120px_1fr] gap-2 px-2 py-1.5 bg-secondary/30 border-b border-border/40 text-meta uppercase tracking-wider text-muted-foreground font-medium">
         <div>Span</div>
         <div className="text-right">Duração</div>
-        <div>Linha do tempo ({computedDuration.toFixed(0)}ms)</div>
+        <div>Linha do tempo ({formatNumber(computedDuration, 0)}ms)</div>
       </div>
 
       {/* Rows */}

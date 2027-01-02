@@ -110,11 +110,9 @@ export function EmptyTracesForAgent({
       {/* Illustration: agent silhouette with empty inbox cue */}
       <div className="relative mb-5">
         <div
-          className="h-20 w-20 rounded-2xl bg-gradient-to-br from-primary/10 to-accent/10 border border-primary/15 flex items-center justify-center shadow-nexus-sm"
+          className="h-20 w-20 rounded-xl bg-gradient-to-br from-primary/10 to-accent/10 border border-primary/15 flex items-center justify-center shadow-nexus-sm"
           aria-hidden
-        >
-          <span className="text-3xl">📭</span>
-        </div>
+        ></div>
         <div
           className="absolute -bottom-1 -right-1 h-8 w-8 rounded-xl bg-card border border-border flex items-center justify-center shadow-nexus-sm"
           aria-hidden
@@ -167,7 +165,7 @@ export function EmptyTracesForAgent({
                     </p>
                   </div>
                   <ArrowRight
-                    className="h-3.5 w-3.5 text-muted-foreground/50 group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0 mt-1"
+                    className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0 mt-1"
                     aria-hidden
                   />
                 </button>

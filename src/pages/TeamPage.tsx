@@ -1,7 +1,16 @@
+import { useState } from 'react';
 import { TableSkeleton } from '@/components/shared/PageSkeleton';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { Button } from '@/components/ui/button';
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from '@/components/ui/table';
 import { Users, Trash2, CheckCircle } from 'lucide-react';
 import { AccessControl, DangerousActionDialog } from '@/components/rbac';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -24,6 +33,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { listRoles } from '@/services/rbacService';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { toastError } from '@/lib/feedback';
 
 const roleLabels: Record<string, string> = {
   workspace_admin: 'Admin do workspace',
@@ -37,6 +48,55 @@ const roleLabels: Record<string, string> = {
   owner: 'Owner (legado)',
 };
 
+interface ConvitesPendentesProps {
+  invites: { id: string; role: string | null; workspace_name?: string | null }[];
+  onAccept: (id: string) => void;
+}
+
+/** Faixa recolhivel: fechada quando ha mais de dois convites para nao empurrar os membros. */
+function ConvitesPendentes({ invites, onAccept }: ConvitesPendentesProps) {
+  const [aberto, setAberto] = useState(false);
+  const recolhido = invites.length > 2 && !aberto;
+  return (
+    <div className="rounded-xl border border-primary/30 bg-primary/5">
+      <button
+        type="button"
+        className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
+        aria-expanded={!recolhido}
+        onClick={() => setAberto((v: boolean) => !v)}
+      >
+        <span className="text-body-sm font-medium text-foreground">
+          {invites.length} {invites.length === 1 ? 'convite' : 'convites'} para você
+        </span>
+        {invites.length > 2 && (
+          <span className="text-meta text-muted-foreground">
+            {recolhido ? 'Mostrar' : 'Ocultar'}
+          </span>
+        )}
+      </button>
+      {!recolhido && (
+        <div className="space-y-2 px-4 pb-3">
+          {invites.map((invite) => (
+            <div key={invite.id} className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="truncate text-body-sm font-medium text-foreground">
+                  Convite para {invite.workspace_name ?? 'um workspace'}
+                </p>
+                <p className="text-meta text-muted-foreground">
+                  Papel: {roleLabels[invite.role || 'editor'] || invite.role}
+                </p>
+              </div>
+              <Button variant="outline" size="sm" onClick={() => onAccept(invite.id)}>
+                <CheckCircle className="h-4 w-4" /> Aceitar
+              </Button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function TeamPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -44,6 +104,8 @@ export default function TeamPage() {
   const {
     data: members = [],
     isLoading,
+    isError,
+    error,
     refetch,
   } = useQuery({
     queryKey: ['workspace_members'],
@@ -76,7 +138,7 @@ export default function TeamPage() {
       queryClient.invalidateQueries({ queryKey: ['workspace_members'] });
       queryClient.invalidateQueries({ queryKey: ['pending_invites'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao aceitar convite');
+      toastError('aceitar convite', e);
     }
   };
 
@@ -108,47 +170,30 @@ export default function TeamPage() {
       toast.success('Membro removido');
       refetch();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro inesperado');
+      toastError('inesperado', e);
     }
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Equipe & Papéis"
         description="Gerencie membros, papéis e permissões do workspace"
         actions={<InviteMemberDialog onInvited={() => refetch()} />}
       />
 
-      {/* Pending invitations banner */}
       {pendingInvites.length > 0 && (
-        <div className="space-y-2">
-          {pendingInvites.map((invite) => (
-            <div
-              key={invite.id}
-              className="nexus-card border-primary/30 flex items-center justify-between"
-            >
-              <div>
-                <p className="text-body-sm font-medium text-foreground">
-                  Convite pendente para um workspace
-                </p>
-                <p className="text-meta text-muted-foreground">
-                  Papel: {roleLabels[invite.role || 'editor'] || invite.role}
-                </p>
-              </div>
-              <Button
-                onClick={() => handleAcceptInvite(invite.id)}
-                className="nexus-gradient-bg text-primary-foreground gap-1.5"
-              >
-                <CheckCircle className="h-4 w-4" /> Aceitar
-              </Button>
-            </div>
-          ))}
-        </div>
+        <ConvitesPendentes invites={pendingInvites} onAccept={handleAcceptInvite} />
       )}
 
       {isLoading ? (
         <TableSkeleton rows={5} cols={4} />
+      ) : isError ? (
+        <QueryErrorState
+          error={error}
+          onRetry={() => refetch()}
+          title="Não foi possível carregar os membros"
+        />
       ) : members.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <Users className="h-12 w-12 text-muted-foreground mb-4" />
@@ -158,23 +203,23 @@ export default function TeamPage() {
           </p>
         </div>
       ) : (
-        <div className="nexus-card overflow-x-auto p-0">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b border-border/50 text-meta text-muted-foreground uppercase tracking-wider">
-                <th className="text-left px-5 py-3 font-medium">Membro</th>
-                <th className="text-left px-5 py-3 font-medium">Papel</th>
-                <th className="text-left px-5 py-3 font-medium">Status</th>
-                <th className="text-right px-5 py-3 font-medium">Ações</th>
-              </tr>
-            </thead>
-            <tbody>
+        <div className="overflow-x-auto p-0">
+          <Table className="w-full">
+            <TableHeader>
+              <TableRow className="border-b border-border/50 text-meta text-muted-foreground uppercase tracking-wider">
+                <TableHead className="text-left px-5 py-3 font-medium">Membro</TableHead>
+                <TableHead className="text-left px-5 py-3 font-medium">Papel</TableHead>
+                <TableHead className="text-left px-5 py-3 font-medium">Status</TableHead>
+                <TableHead className="text-right px-5 py-3 font-medium">Ações</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {members.map((m) => (
-                <tr
+                <TableRow
                   key={m.id}
                   className="border-b border-border/30 hover:bg-secondary/30 transition-colors"
                 >
-                  <td className="px-5 py-3">
+                  <TableCell className="px-5 py-3">
                     <div className="flex items-center gap-3">
                       <div className="h-8 w-8 rounded-full nexus-gradient-bg flex items-center justify-center text-meta font-semibold text-primary-foreground">
                         {(m.name || m.email || '?')[0].toUpperCase()}
@@ -186,8 +231,8 @@ export default function TeamPage() {
                         <p className="text-meta text-muted-foreground">{m.email || '—'}</p>
                       </div>
                     </div>
-                  </td>
-                  <td className="px-5 py-3">
+                  </TableCell>
+                  <TableCell className="px-5 py-3">
                     <AccessControl
                       permission="team.roles"
                       fallback={
@@ -230,11 +275,11 @@ export default function TeamPage() {
                         </Select>
                       )}
                     </AccessControl>
-                  </td>
-                  <td className="px-5 py-3">
+                  </TableCell>
+                  <TableCell className="px-5 py-3">
                     <StatusBadge status={m.accepted_at ? 'active' : 'invited'} />
-                  </td>
-                  <td className="px-5 py-3 text-right">
+                  </TableCell>
+                  <TableCell className="px-5 py-3 text-right">
                     {m.user_id !== user?.id && (
                       <AccessControl permission="team.remove">
                         <DangerousActionDialog
@@ -242,7 +287,7 @@ export default function TeamPage() {
                             <Button
                               variant="ghost"
                               size="sm"
-                              className="h-7 text-meta text-destructive gap-1"
+                              className="h-8 text-meta text-destructive gap-1"
                             >
                               <Trash2 className="h-3 w-3" /> Remover
                             </Button>
@@ -272,11 +317,11 @@ export default function TeamPage() {
                         />
                       </AccessControl>
                     )}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
     </div>

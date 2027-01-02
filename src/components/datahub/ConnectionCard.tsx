@@ -1,7 +1,8 @@
 import { Badge } from '@/components/ui/badge';
 import { StatusBadge } from '@/components/shared/StatusBadge';
-import { Link2, Clock, Snowflake, XCircle, AlertTriangle } from 'lucide-react';
+import { AlertTriangle, Clock, Link2, Snowflake, XCircle } from 'lucide-react';
 import { ENTITY_LIST } from '@/config/datahub-entities';
+import { formatNumber } from '@/lib/format';
 
 export interface ConnectionDef {
   id: string;
@@ -29,9 +30,7 @@ export function ConnectionCard({ conn }: { conn: ConnectionDef }) {
   const isHibernated = conn.status === 'hibernated';
 
   return (
-    <div
-      className={`nexus-card group transition-colors ${isHibernated ? 'opacity-60' : 'hover:border-primary/30'}`}
-    >
+    <div className="group transition-colors ${isHibernated ? 'opacity-60' : 'hover:border-primary/30'} p-5">
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center text-title-sm">
@@ -72,7 +71,7 @@ export function ConnectionCard({ conn }: { conn: ConnectionDef }) {
         {conn.status === 'connected' && conn.count !== undefined && (
           <div className="flex justify-between text-meta">
             <span className="text-muted-foreground">Registros (tabela principal)</span>
-            <span className="text-foreground font-mono">{conn.count.toLocaleString()}</span>
+            <span className="text-foreground font-mono">{formatNumber(conn.count)}</span>
           </div>
         )}
         {!isHibernated && (
@@ -134,7 +133,7 @@ export const DEFAULT_CONNECTIONS: ConnectionDef[] = [
     desc: 'Companies, customers, contacts, interactions',
     status: 'disconnected',
     tables: 14,
-    icon: '👤',
+    icon: 'User',
   },
   {
     id: 'supabase-fuchsia-kite',
@@ -142,7 +141,7 @@ export const DEFAULT_CONNECTIONS: ConnectionDef[] = [
     desc: 'Products, variants, suppliers, pricing',
     status: 'disconnected',
     tables: 12,
-    icon: '📦',
+    icon: 'Package',
   },
   {
     id: 'gestao_time_promo',
@@ -150,7 +149,7 @@ export const DEFAULT_CONNECTIONS: ConnectionDef[] = [
     desc: 'Colaboradores, ponto, departamentos, cargos',
     status: 'disconnected',
     tables: 6,
-    icon: '👨‍💼',
+    icon: '',
   },
   {
     id: 'backupgiftstore',
@@ -158,7 +157,7 @@ export const DEFAULT_CONNECTIONS: ConnectionDef[] = [
     desc: 'Contacts, messages, media',
     status: 'disconnected',
     tables: 3,
-    icon: '💬',
+    icon: 'MessageSquare',
   },
   {
     id: 'financeiro_promo',
@@ -166,6 +165,6 @@ export const DEFAULT_CONNECTIONS: ConnectionDef[] = [
     desc: 'Contas a pagar/receber, fluxo de caixa — HIBERNADO',
     status: 'hibernated',
     tables: 0,
-    icon: '💰',
+    icon: 'CircleDollarSign',
   },
 ];

@@ -1,44 +1,67 @@
 /**
  * Cost Anomalies Page — Sprint 30
  */
-import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { AlertTriangle, CheckCircle2, RefreshCw, TrendingUp, Eye } from "lucide-react";
-import { Link } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Skeleton } from "@/components/ui/skeleton";
-import { listAlerts, acknowledgeAlert, runDetectionNow, type CostAlert } from "@/services/costAnomalyService";
-import { CostBaselinePanel } from "@/components/cost/CostBaselinePanel";
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { AlertTriangle, CheckCircle2, RefreshCw, Eye } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { formatMoney } from '@/lib/format';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
+import {
+  listAlerts,
+  acknowledgeAlert,
+  runDetectionNow,
+  type CostAlert,
+} from '@/services/costAnomalyService';
+import { CostBaselinePanel } from '@/components/cost/CostBaselinePanel';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
-const severityVariant: Record<string, "destructive" | "default" | "secondary"> = {
-  critical: "destructive",
-  warning: "default",
-  info: "secondary",
+const severityVariant: Record<string, 'destructive' | 'warning' | 'secondary'> = {
+  critical: 'destructive',
+  warning: 'warning',
+  info: 'secondary',
 };
 
 export default function CostAnomaliesPage() {
   const qc = useQueryClient();
-  const [severityFilter, setSeverityFilter] = useState<string>("all");
+  const [severityFilter, setSeverityFilter] = useState<string>('all');
   const [showAck, setShowAck] = useState(false);
 
-  const { data: alerts, isLoading } = useQuery({
-    queryKey: ["cost-alerts", severityFilter, showAck],
+  const {
+    data: alerts,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: ['cost-alerts', severityFilter, showAck],
     queryFn: () =>
       listAlerts({
         onlyActive: !showAck,
-        severity: severityFilter === "all" ? undefined : (severityFilter as "info" | "warning" | "critical"),
+        severity:
+          severityFilter === 'all'
+            ? undefined
+            : (severityFilter as 'info' | 'warning' | 'critical'),
       }),
   });
 
   const ackMut = useMutation({
     mutationFn: acknowledgeAlert,
     onSuccess: () => {
-      toast.success("Alerta marcado como tratado");
-      qc.invalidateQueries({ queryKey: ["cost-alerts"] });
+      toast.success('Alerta marcado como tratado');
+      qc.invalidateQueries({ queryKey: ['cost-alerts'] });
     },
   });
 
@@ -46,28 +69,32 @@ export default function CostAnomaliesPage() {
     mutationFn: runDetectionNow,
     onSuccess: (r) => {
       toast.success(`Detecção executada — ${r.alerts_created} anomalia(s) encontrada(s)`);
-      qc.invalidateQueries({ queryKey: ["cost-alerts"] });
+      qc.invalidateQueries({ queryKey: ['cost-alerts'] });
     },
   });
 
   return (
     <div className="container mx-auto p-6 space-y-6 page-enter">
-      <div className="flex items-center justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="text-3xl font-bold gradient-text">Anomalias de Custo</h1>
-          <p className="text-muted-foreground mt-1">
-            Detecção proativa de spikes anormais de spend (z-score &gt; 2σ)
-          </p>
-        </div>
-        <Button onClick={() => detectMut.mutate()} disabled={detectMut.isPending} variant="outline">
-          <RefreshCw className={`h-4 w-4 mr-2 ${detectMut.isPending ? "animate-spin" : ""}`} />
-          Detectar agora
-        </Button>
-      </div>
+      <PageHeader
+        title="Anomalias de Custo"
+        description="Detecção proativa de spikes anormais de spend (z-score > 2σ)"
+        actions={
+          <Button
+            onClick={() => detectMut.mutate()}
+            disabled={detectMut.isPending}
+            variant="outline"
+          >
+            <RefreshCw className={`h-4 w-4 mr-2 ${detectMut.isPending ? 'animate-spin' : ''}`} />
+            Detectar agora
+          </Button>
+        }
+      />
 
       <div className="flex gap-3 flex-wrap">
         <Select value={severityFilter} onValueChange={setSeverityFilter}>
-          <SelectTrigger className="w-48"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="w-48" aria-label="Filtro de severidades">
+            <SelectValue />
+          </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Todas severidades</SelectItem>
             <SelectItem value="critical">Crítico</SelectItem>
@@ -75,28 +102,40 @@ export default function CostAnomaliesPage() {
             <SelectItem value="info">Info</SelectItem>
           </SelectContent>
         </Select>
-        <Button variant={showAck ? "default" : "outline"} size="sm" onClick={() => setShowAck((v) => !v)}>
-          {showAck ? "Mostrando tratados" : "Apenas ativos"}
+        <Button
+          variant={showAck ? 'default' : 'outline'}
+          size="sm"
+          onClick={() => setShowAck((v) => !v)}
+        >
+          {showAck ? 'Mostrando tratados' : 'Apenas ativos'}
         </Button>
       </div>
 
       {isLoading ? (
         <div className="grid gap-3">
-          {[1, 2, 3].map((i) => <Skeleton key={i} className="h-32" />)}
+          {[1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-32" />
+          ))}
         </div>
+      ) : isError ? (
+        <QueryErrorState
+          error={error}
+          onRetry={() => refetch()}
+          title="Não foi possível carregar as anomalias"
+        />
       ) : !alerts || alerts.length === 0 ? (
         <Card>
           <CardContent className="py-16 text-center">
             <CheckCircle2 className="h-12 w-12 text-success mx-auto mb-4" />
             <p className="text-title-sm font-medium">Sem anomalias detectadas</p>
-            <p className="text-body-sm text-muted-foreground mt-1">
-              Custos dentro do esperado ✅
-            </p>
+            <p className="text-body-sm text-muted-foreground mt-1">Custos dentro do esperado</p>
           </CardContent>
         </Card>
       ) : (
         <div className="grid gap-3">
-          {alerts.map((alert) => <AlertCard key={alert.id} alert={alert} onAck={(id) => ackMut.mutate(id)} />)}
+          {alerts.map((alert) => (
+            <AlertCard key={alert.id} alert={alert} onAck={(id) => ackMut.mutate(id)} />
+          ))}
         </div>
       )}
 
@@ -109,65 +148,71 @@ function AlertCard({ alert, onAck }: { alert: CostAlert; onAck: (id: string) => 
   const delta = alert.observed_cost_usd - alert.baseline_cost_usd;
   const pct = alert.baseline_cost_usd > 0 ? (delta / alert.baseline_cost_usd) * 100 : 0;
   return (
-    <Card className={alert.acknowledged_at ? "opacity-60" : ""}>
-      <CardHeader className="pb-3">
+    <Card>
+      <CardContent className="space-y-3 p-4">
         <div className="flex items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <AlertTriangle className={`h-5 w-5 mt-0.5 ${alert.severity === "critical" ? "text-destructive" : "text-warning"}`} />
-            <div>
-              <CardTitle className="text-title-sm">
+          <div className="flex min-w-0 items-start gap-3">
+            <AlertTriangle
+              className={`mt-0.5 h-5 w-5 shrink-0 ${alert.severity === 'critical' ? 'text-destructive' : 'text-warning'}`}
+            />
+            <div className="min-w-0">
+              <p className="truncate text-body-sm font-medium text-foreground">
                 {alert.scope_label ?? `${alert.scope}`}
-              </CardTitle>
-              <p className="text-meta text-muted-foreground mt-1">
-                Disparado {new Date(alert.triggered_at).toLocaleString("pt-BR")}
+              </p>
+              <p className="text-meta text-muted-foreground">
+                Disparado {new Date(alert.triggered_at).toLocaleString('pt-BR')} · z-score{' '}
+                <span className="tabular-nums">{alert.z_score.toFixed(1)}σ</span>
               </p>
             </div>
           </div>
-          <Badge variant={severityVariant[alert.severity]}>{alert.severity.toUpperCase()}</Badge>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="grid grid-cols-3 gap-4 text-body-sm">
-          <div>
-            <p className="text-muted-foreground text-meta">Observado</p>
-            <p className="font-mono font-bold text-title-sm">${alert.observed_cost_usd.toFixed(2)}</p>
-          </div>
-          <div>
-            <p className="text-muted-foreground text-meta">Baseline</p>
-            <p className="font-mono text-title-sm">${alert.baseline_cost_usd.toFixed(2)}</p>
-          </div>
-          <div>
-            <p className="text-muted-foreground text-meta">Z-score</p>
-            <p className="font-mono font-bold text-title-sm flex items-center gap-1">
-              <TrendingUp className="h-4 w-4" />
-              {alert.z_score.toFixed(1)}σ
-            </p>
+          <div className="flex shrink-0 items-center gap-2">
+            {alert.acknowledged_at && <Badge variant="secondary">Tratado</Badge>}
+            <Badge variant={severityVariant[alert.severity]}>
+              {alert.severity === 'critical' ? 'Crítico' : 'Atenção'}
+            </Badge>
           </div>
         </div>
-        <div className="text-meta text-muted-foreground">
-          +${delta.toFixed(2)} ({pct > 0 ? "+" : ""}{pct.toFixed(0)}%) acima do esperado para esta hora/dia
+
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span className="text-title font-semibold tabular-nums text-foreground">
+            +{formatMoney(delta)}
+          </span>
+          <span className="text-title tabular-nums text-muted-foreground">
+            {pct > 0 ? '+' : ''}
+            {pct.toFixed(0)}%
+          </span>
+          <span className="text-meta text-muted-foreground">
+            acima do esperado para esta hora/dia
+          </span>
         </div>
-        {!alert.acknowledged_at && (
-          <div className="flex gap-2">
-            <Button size="sm" variant="outline" onClick={() => onAck(alert.id)}>
-              <CheckCircle2 className="h-3 w-3 mr-1.5" />
-              Acknowledge
+
+        <div className="flex flex-wrap items-center gap-2 text-caption text-muted-foreground">
+          <span className="tabular-nums">Observado {formatMoney(alert.observed_cost_usd)}</span>
+          <span aria-hidden>·</span>
+          <span className="tabular-nums">Esperado {formatMoney(alert.baseline_cost_usd)}</span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {!alert.acknowledged_at && (
+            <Button size="xs" variant="outline" onClick={() => onAck(alert.id)}>
+              <CheckCircle2 className="h-3 w-3" />
+              Marcar como tratado
             </Button>
-            {alert.scope === "agent" && alert.scope_id && (
-              <Button size="sm" variant="ghost" asChild>
-                <Link to={`/traces?agent_id=${alert.scope_id}`}>
-                  <Eye className="h-3 w-3 mr-1.5" />
-                  Investigar traces
-                </Link>
-              </Button>
-            )}
-          </div>
-        )}
-        {alert.acknowledged_at && (
-          <p className="text-meta text-muted-foreground">
-            ✓ Tratado em {new Date(alert.acknowledged_at).toLocaleString("pt-BR")}
-          </p>
-        )}
+          )}
+          {alert.scope === 'agent' && alert.scope_id && (
+            <Button size="xs" variant="ghost" asChild>
+              <Link to={`/traces?agent_id=${alert.scope_id}`}>
+                <Eye className="h-3 w-3" />
+                Investigar traces
+              </Link>
+            </Button>
+          )}
+          {alert.acknowledged_at && (
+            <span className="text-meta text-muted-foreground">
+              Tratado em {new Date(alert.acknowledged_at).toLocaleString('pt-BR')}
+            </span>
+          )}
+        </div>
       </CardContent>
     </Card>
   );

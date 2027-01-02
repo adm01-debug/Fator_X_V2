@@ -7,6 +7,7 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { budgetStatusFor } from '@/services/billingService';
 import { useWorkspaceId } from '@/hooks/use-data';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { PaginationControls } from '@/components/shared/PaginationControls';
 import { usePaginatedQuery } from '@/hooks/use-paginated-query';
 import { Card } from '@/components/ui/card';
@@ -29,6 +30,8 @@ import { toast } from 'sonner';
 import { AlertTriangle, DollarSign, Plus, Trash2, TrendingUp } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { formatMoney } from '@/lib/format';
 
 interface Budget {
   id: string;
@@ -64,8 +67,7 @@ interface WorkspaceBudget {
   notify_emails: string[] | null;
 }
 
-const fmtUsd = (n: number) =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(n ?? 0);
+const fmtUsd = (n: number) => formatMoney(n ?? 0, 'USD');
 
 export default function BudgetsPage() {
   const qc = useQueryClient();
@@ -190,7 +192,7 @@ export default function BudgetsPage() {
   const ws = wsBudgetQ.data;
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Orçamentos e Custos"
         description="Controle limites de gastos por workspace e por escopo, com alertas automáticos"
@@ -199,7 +201,7 @@ export default function BudgetsPage() {
       {overThreshold.length > 0 && (
         <Alert variant="destructive">
           <AlertTriangle className="h-4 w-4" />
-          <AlertTitle>{overThreshold.length} orçamento(s) acima do threshold</AlertTitle>
+          <AlertTitle>{overThreshold.length} orçamento(s) acima do limite de alerta</AlertTitle>
           <AlertDescription>
             {overThreshold.map((b) => b.name).join(', ')} — considere ajustar limites ou pausar
             consumo.
@@ -220,6 +222,7 @@ export default function BudgetsPage() {
           </div>
           <div className="text-h2 font-heading mt-1">{fmtUsd(totalCurrent)}</div>
           <Progress
+            alertaNoLimite
             className="mt-2"
             value={totalLimit > 0 ? Math.min(100, (totalCurrent / totalLimit) * 100) : 0}
           />
@@ -267,7 +270,7 @@ export default function BudgetsPage() {
               <div>
                 <Label htmlFor="b-period">Período</Label>
                 <Select value={period} onValueChange={setPeriod}>
-                  <SelectTrigger id="b-period">
+                  <SelectTrigger id="b-period" aria-label="Period">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -303,7 +306,14 @@ export default function BudgetsPage() {
 
           <div className="space-y-2">
             {budgetsQ.isLoading && <p className="text-muted-foreground text-meta">Carregando…</p>}
-            {budgets.length === 0 && !budgetsQ.isLoading && (
+            {budgetsQ.isError && (
+              <QueryErrorState
+                error={budgetsQ.error}
+                onRetry={() => void budgetsQ.refetch()}
+                title="Não foi possível carregar os orçamentos"
+              />
+            )}
+            {budgets.length === 0 && !budgetsQ.isLoading && !budgetsQ.isError && (
               <Card className="p-8 text-center text-muted-foreground">
                 Nenhum orçamento criado ainda.
               </Card>
@@ -314,7 +324,6 @@ export default function BudgetsPage() {
                 b.limit_usd,
                 b.alert_threshold,
               );
-              const isOver = budgetStatus !== 'ok';
               return (
                 <Card key={b.id} className="p-4">
                   <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -322,31 +331,48 @@ export default function BudgetsPage() {
                       <div className="flex items-center gap-2 flex-wrap">
                         <h4 className="font-heading font-semibold">{b.name}</h4>
                         <Badge variant="outline">{b.period}</Badge>
-                        {isOver && <Badge variant="destructive">Acima do threshold</Badge>}
+                        {budgetStatus === 'exceeded' && (
+                          <Badge variant="destructive">Acima do limite</Badge>
+                        )}
+                        {budgetStatus === 'warning' && (
+                          <Badge variant="warning">Acima do alerta</Badge>
+                        )}
                         {!b.is_active && <Badge variant="secondary">Inativo</Badge>}
                       </div>
                       <p className="text-meta text-muted-foreground mt-1">
-                        {fmtUsd(b.current_usd)} de {fmtUsd(b.limit_usd)} · alerta em{' '}
+                        {fmtUsd(b.current_usd)} de {fmtUsd(b.limit_usd)} · limite de alerta em{' '}
                         {(b.alert_threshold * 100).toFixed(0)}%
                       </p>
+                      {b.current_usd > b.limit_usd && (
+                        <p className="text-meta font-medium text-destructive mt-1">
+                          {fmtUsd(b.current_usd - b.limit_usd)} acima do limite
+                        </p>
+                      )}
                     </div>
                     <div className="flex items-center gap-3">
                       <Switch
                         checked={b.is_active}
                         onCheckedChange={(v) => toggleMut.mutate({ id: b.id, is_active: v })}
                       />
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => {
-                          if (confirm(`Remover orçamento "${b.name}"?`)) deleteMut.mutate(b.id);
-                        }}
-                      >
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
+                      <ConfirmDialog
+                        trigger={
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={`Remover o orçamento ${b.name}`}
+                          >
+                            <Trash2 className="h-4 w-4 text-destructive" />
+                          </Button>
+                        }
+                        title={`Remover o orçamento “${b.name}”?`}
+                        description="O limite de gasto e os avisos automáticos ligados a ele param de valer imediatamente."
+                        confirmLabel="Remover"
+                        variant="destructive"
+                        onConfirm={() => deleteMut.mutate(b.id)}
+                      />
                     </div>
                   </div>
-                  <Progress className="mt-3" value={Math.min(100, pct)} />
+                  <Progress alertaNoLimite className="mt-3" value={Math.min(100, pct)} />
                 </Card>
               );
             })}
@@ -365,8 +391,9 @@ export default function BudgetsPage() {
             </div>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <div>
-                <Label>Limite mensal (USD)</Label>
+                <Label htmlFor="budgetspage-limite-mensal-usd">Limite mensal (USD)</Label>
                 <Input
+                  id="budgetspage-limite-mensal-usd"
                   type="number"
                   min={0}
                   defaultValue={ws?.monthly_limit_usd ?? 0}
@@ -374,8 +401,9 @@ export default function BudgetsPage() {
                 />
               </div>
               <div>
-                <Label>Limite diário (USD)</Label>
+                <Label htmlFor="budgetspage-limite-diario-usd">Limite diário (USD)</Label>
                 <Input
+                  id="budgetspage-limite-diario-usd"
                   type="number"
                   min={0}
                   defaultValue={ws?.daily_limit_usd ?? 0}
@@ -383,8 +411,9 @@ export default function BudgetsPage() {
                 />
               </div>
               <div>
-                <Label>Threshold de alerta (%)</Label>
+                <Label htmlFor="budgetspage-limite-de-alerta">Limite de alerta (%)</Label>
                 <Input
+                  id="budgetspage-limite-de-alerta"
                   type="number"
                   min={1}
                   max={100}
@@ -419,7 +448,8 @@ export default function BudgetsPage() {
                     <div className="flex items-center gap-2 flex-wrap">
                       <Badge
                         variant={
-                          e.event_type.includes('exceed') || e.event_type.includes('hard')
+                          String(e.event_type ?? '').includes('exceed') ||
+                          String(e.event_type ?? '').includes('hard')
                             ? 'destructive'
                             : 'outline'
                         }
@@ -434,7 +464,7 @@ export default function BudgetsPage() {
                     </p>
                   </div>
                   <span className="text-meta text-muted-foreground">
-                    {formatDistanceToNow(new Date(e.triggered_at), {
+                    {formatDistanceToNow(new Date(e.triggered_at || Date.now()), {
                       addSuffix: true,
                       locale: ptBR,
                     })}

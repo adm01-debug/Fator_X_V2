@@ -28,7 +28,7 @@ export default function VoiceTelephonyPage() {
       <header className="space-y-2">
         <div className="flex items-center gap-3">
           <PhoneCall className="h-8 w-8 text-primary" />
-          <h1 className="text-3xl font-bold text-foreground">Voice Agents & Telefonia</h1>
+          <h1 className="text-title-lg font-bold text-foreground">Voz e telefonia</h1>
         </div>
         <p className="text-muted-foreground">
           Agentes que falam — atendimento por voz, SDR outbound e cobrança automática.
@@ -42,7 +42,7 @@ export default function VoiceTelephonyPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-body-sm text-muted-foreground">{label}</p>
-                  <p className="text-2xl font-bold">—</p>
+                  <p className="text-title-lg font-bold">—</p>
                 </div>
                 <Icon className="h-8 w-8 text-primary opacity-50" />
               </div>

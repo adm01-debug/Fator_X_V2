@@ -127,7 +127,7 @@ export function SecurityMonitoringPanel() {
       <CardHeader className="border-b border-border/40 bg-muted/20">
         <div className="flex items-center justify-between">
           <div className="space-y-1">
-            <CardTitle className="text-xl font-bold flex items-center gap-2">
+            <CardTitle className="text-title font-bold flex items-center gap-2">
               <Bell className="h-5 w-5 text-primary" /> Central de Monitoramento
             </CardTitle>
             <CardDescription>Alertas em tempo real sobre RLS e RBAC</CardDescription>
@@ -151,7 +151,7 @@ export function SecurityMonitoringPanel() {
                 </TabsTrigger>
               </TabsList>
             </Tabs>
-            <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => loadAlerts()}>
+            <Button variant="ghost" className="w-8" onClick={() => loadAlerts()}>
               <Filter className="h-4 w-4" />
             </Button>
           </div>
@@ -194,7 +194,7 @@ export function SecurityMonitoringPanel() {
                     <div className="flex items-center gap-2">
                       <Badge
                         variant="outline"
-                        className="text-[9px] uppercase tracking-widest font-black py-0 px-1.5 h-4"
+                        className="text-meta uppercase tracking-widest font-bold py-0 px-1.5 h-4"
                       >
                         {alert.category}
                       </Badge>
@@ -207,7 +207,7 @@ export function SecurityMonitoringPanel() {
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="opacity-0 group-hover:opacity-100 h-7 text-meta px-2 rounded-lg hover:bg-nexus-emerald/10 hover:text-nexus-emerald"
+                        className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 h-8 text-meta px-2 rounded-lg hover:bg-nexus-emerald/10 hover:text-nexus-emerald"
                         onClick={() => resolveAlert(alert.id)}
                       >
                         <CheckCircle className="h-3 w-3 mr-1" /> Resolver

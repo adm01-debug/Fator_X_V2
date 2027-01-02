@@ -12,7 +12,16 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { Activity, DollarSign, Hash, Pause, Play, Trash2, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from '@/components/ui/table';
 import { logger } from '@/lib/logger';
+import { formatNumber } from '@/lib/format';
 
 interface StreamEvent {
   id: string;
@@ -165,35 +174,35 @@ export function RealTimeCostStream() {
       </div>
 
       {/* Live totals */}
-      <div className="grid grid-cols-3 gap-3">
-        <div className="nexus-card">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="p-5">
           <div className="flex items-center gap-2 mb-1">
             <DollarSign className="h-3.5 w-3.5 text-primary" />
             <span className="text-meta uppercase tracking-wider text-muted-foreground">
               Custo (sessão)
             </span>
           </div>
-          <p className="text-xl font-heading font-bold text-foreground tabular-nums">
-            ${totals.cost.toFixed(4)}
+          <p className="text-title font-heading font-bold text-foreground tabular-nums">
+            ${formatNumber(totals.cost, 4)}
           </p>
         </div>
-        <div className="nexus-card">
+        <div className="p-5">
           <div className="flex items-center gap-2 mb-1">
             <Hash className="h-3.5 w-3.5 text-primary" />
-            <span className="text-meta uppercase tracking-wider text-muted-foreground">Tokens</span>
+            <span className="text-meta tracking-wider text-muted-foreground">Tokens</span>
           </div>
-          <p className="text-xl font-heading font-bold text-foreground tabular-nums">
-            {totals.tokens.toLocaleString()}
+          <p className="text-title font-heading font-bold text-foreground tabular-nums">
+            {formatNumber(totals.tokens)}
           </p>
         </div>
-        <div className="nexus-card">
+        <div className="p-5">
           <div className="flex items-center gap-2 mb-1">
             <Activity className="h-3.5 w-3.5 text-primary" />
             <span className="text-meta uppercase tracking-wider text-muted-foreground">
               Eventos
             </span>
           </div>
-          <p className="text-xl font-heading font-bold text-foreground tabular-nums">
+          <p className="text-title font-heading font-bold text-foreground tabular-nums">
             {totals.count}
           </p>
         </div>
@@ -201,7 +210,7 @@ export function RealTimeCostStream() {
 
       {/* Per-type breakdown */}
       {byType.length > 0 && (
-        <div className="nexus-card">
+        <div className="p-5">
           <h4 className="text-meta uppercase tracking-wider text-muted-foreground mb-3">
             Por tipo
           </h4>
@@ -210,7 +219,7 @@ export function RealTimeCostStream() {
               <Badge key={type} variant="outline" className="text-meta gap-1.5">
                 <span className="font-mono">{type}</span>
                 <span className="text-muted-foreground">·</span>
-                <span className="text-foreground tabular-nums">${agg.cost.toFixed(4)}</span>
+                <span className="text-foreground tabular-nums">${formatNumber(agg.cost, 4)}</span>
                 <span className="text-muted-foreground">({agg.count})</span>
               </Badge>
             ))}
@@ -219,7 +228,7 @@ export function RealTimeCostStream() {
       )}
 
       {/* Event ticker */}
-      <div className="nexus-card overflow-hidden p-0">
+      <div className="overflow-hidden p-0">
         <div className="px-4 py-2 border-b border-border/50 flex items-center justify-between">
           <h4 className="text-meta uppercase tracking-wider text-muted-foreground">
             Últimos eventos (máx {MAX_EVENTS})
@@ -230,51 +239,51 @@ export function RealTimeCostStream() {
           <div className="flex flex-col items-center justify-center py-12 text-center">
             <Activity className="h-10 w-10 text-muted-foreground mb-3" />
             <p className="text-meta text-muted-foreground">Aguardando eventos de uso...</p>
-            <p className="text-meta text-muted-foreground/70 mt-1">
+            <p className="text-meta text-muted-foreground/80 mt-1">
               Eventos aparecerão aqui assim que agentes consumirem tokens.
             </p>
           </div>
         ) : (
           <div className="max-h-[420px] overflow-y-auto">
-            <table className="w-full">
-              <thead className="sticky top-0 bg-card">
-                <tr className="border-b border-border/50 text-meta text-muted-foreground uppercase tracking-wider">
-                  <th className="text-left px-4 py-2 font-medium">Tipo</th>
-                  <th className="text-left px-4 py-2 font-medium">Modelo</th>
-                  <th className="text-right px-4 py-2 font-medium">Tokens</th>
-                  <th className="text-right px-4 py-2 font-medium">Custo</th>
-                  <th className="text-right px-4 py-2 font-medium">Quando</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table className="w-full">
+              <TableHeader className="sticky top-0 bg-card">
+                <TableRow className="border-b border-border/50 text-meta text-muted-foreground uppercase tracking-wider">
+                  <TableHead className="text-left px-4 py-2 font-medium">Tipo</TableHead>
+                  <TableHead className="text-left px-4 py-2 font-medium">Modelo</TableHead>
+                  <TableHead className="text-right px-4 py-2 font-medium">Tokens</TableHead>
+                  <TableHead className="text-right px-4 py-2 font-medium">Custo</TableHead>
+                  <TableHead className="text-right px-4 py-2 font-medium">Quando</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {events.map((e, idx) => (
-                  <tr
+                  <TableRow
                     key={e.id}
                     className={`border-b border-border/30 hover:bg-secondary/30 transition-colors ${
                       idx === 0 ? 'animate-pulse-once bg-primary/5' : ''
                     }`}
                   >
-                    <td className="px-4 py-2">
+                    <TableCell className="px-4 py-2">
                       <Badge variant="outline" className="text-meta font-mono">
                         {e.record_type}
                       </Badge>
-                    </td>
-                    <td className="px-4 py-2 text-meta text-muted-foreground font-mono truncate max-w-[140px]">
+                    </TableCell>
+                    <TableCell className="px-4 py-2 text-meta text-muted-foreground font-mono truncate max-w-[140px]">
                       {e.model ?? '—'}
-                    </td>
-                    <td className="px-4 py-2 text-right text-meta text-foreground tabular-nums">
-                      {e.tokens.toLocaleString()}
-                    </td>
-                    <td className="px-4 py-2 text-right text-meta text-foreground tabular-nums">
-                      ${e.cost_usd.toFixed(6)}
-                    </td>
-                    <td className="px-4 py-2 text-right text-meta text-muted-foreground">
+                    </TableCell>
+                    <TableCell className="px-4 py-2 text-right text-meta text-foreground tabular-nums">
+                      {formatNumber(e.tokens)}
+                    </TableCell>
+                    <TableCell className="px-4 py-2 text-right text-meta text-foreground tabular-nums">
+                      ${formatNumber(e.cost_usd, 6)}
+                    </TableCell>
+                    <TableCell className="px-4 py-2 text-right text-meta text-muted-foreground">
                       {formatRelative(e.receivedAt)}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )}
       </div>

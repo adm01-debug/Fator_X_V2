@@ -1,5 +1,6 @@
 import { FerramentasInternas } from '@/components/super-cerebro/FerramentasInternas';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -69,6 +70,15 @@ import { ProductMockupPanel } from '@/components/tools/ProductMockupPanel';
 import { ImageAnalysisDialog } from '@/components/tools/ImageAnalysisDialog';
 import { SKILL_CATEGORIES } from '@/services/skillsRegistryService';
 import { Progress } from '@/components/ui/progress';
+import { toastError } from '@/lib/feedback';
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from '@/components/ui/table';
 
 const builtInTools = [
   {
@@ -117,7 +127,7 @@ const builtInTools = [
     latency: '310ms',
   },
   {
-    name: 'Neural Webhook',
+    name: 'Webhook de agente',
     category: 'Integração',
     icon: Webhook,
     desc: 'Requisições HTTP adaptativas com retry exponencial',
@@ -148,7 +158,13 @@ export default function ToolsPage() {
   const [saving, setSaving] = useState(false);
 
   // Tool integrations from DB
-  const { data: toolIntegrations = [], isLoading } = useQuery({
+  const {
+    data: toolIntegrations = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['tool_integrations'],
     queryFn: listToolIntegrations,
   });
@@ -173,7 +189,7 @@ export default function ToolsPage() {
       setToolDesc('');
       queryClient.invalidateQueries({ queryKey: ['tool_integrations'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha na integração');
+      toastError('integração', e);
     } finally {
       setSaving(false);
     }
@@ -233,13 +249,13 @@ export default function ToolsPage() {
     .sort((a, b) => (sortByLatency ? latencyOf(a.latency) - latencyOf(b.latency) : 0));
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1600px] mx-auto animate-in fade-in duration-500">
+    <div className="p-4 md:p-6 space-y-8 max-w-[1400px] mx-auto animate-in fade-in duration-200">
       <FerramentasInternas />
 
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <PageHeader
-          title="Mesh de Ferramentas & Capacidades"
-          description="Orquestre as habilidades cognitivas e integrações sistêmicas dos seus agentes"
+          title="Ferramentas"
+          description="Orquestre as habilidades e integrações dos seus agentes"
           actions={
             <div className="flex items-center gap-3">
               <AccessControl permission="tools.read">
@@ -247,7 +263,7 @@ export default function ToolsPage() {
               </AccessControl>
               <Dialog open={newToolOpen} onOpenChange={setNewToolOpen}>
                 <DialogTrigger asChild>
-                  <Button className="nexus-gradient-bg text-primary-foreground gap-2 shadow-nexus-lg shadow-primary/20 hover:scale-[1.02] transition-all">
+                  <Button className="text-primary-foreground gap-2 shadow-nexus-lg shadow-primary/20 hover:scale-[1.02] transition-all">
                     <Plus className="h-4 w-4" /> Nova Capacidade
                   </Button>
                 </DialogTrigger>
@@ -285,7 +301,10 @@ export default function ToolsPage() {
                         Protocolo de Conexão
                       </Label>
                       <Select value={toolType} onValueChange={setToolType}>
-                        <SelectTrigger className="bg-background/50 border-border/40">
+                        <SelectTrigger
+                          className="bg-background/50 border-border/40"
+                          aria-label="ToolType"
+                        >
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -299,7 +318,8 @@ export default function ToolsPage() {
                     <Button
                       onClick={handleCreateTool}
                       disabled={saving}
-                      className="w-full nexus-gradient-bg text-primary-foreground h-11"
+                      className="w-full text-primary-foreground h-11"
+                      size="xs"
                     >
                       {saving ? (
                         <Loader2 className="h-4 w-4 animate-spin mr-2" />
@@ -337,7 +357,7 @@ export default function ToolsPage() {
               <div className="relative flex-1 md:w-80">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Filtrar capacidades cognitivas..."
+                  placeholder="Filtrar habilidades..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   className="pl-9 bg-card/50 border-border/40 focus:ring-primary/20"
@@ -346,16 +366,16 @@ export default function ToolsPage() {
               <div className="flex border border-border/40 rounded-lg p-1 bg-card/50">
                 <Button
                   variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
-                  size="icon"
-                  className="h-8 w-8"
+
+                  className="w-8"
                   onClick={() => setViewMode('grid')}
                 >
                   <LayoutGrid className="h-4 w-4" />
                 </Button>
                 <Button
                   variant={viewMode === 'list' ? 'secondary' : 'ghost'}
-                  size="icon"
-                  className="h-8 w-8"
+
+                  className="w-8"
                   onClick={() => setViewMode('list')}
                 >
                   <List className="h-4 w-4" />
@@ -400,7 +420,13 @@ export default function ToolsPage() {
             </div>
           </div>
 
-          {isLoading ? (
+          {isError ? (
+            <QueryErrorState
+              error={error}
+              onRetry={() => refetch()}
+              title="Não foi possível carregar o mesh de ferramentas"
+            />
+          ) : isLoading ? (
             <div className="flex flex-col items-center justify-center py-40 gap-4">
               <div className="relative">
                 <div className="h-12 w-12 rounded-full border-t-2 border-primary animate-spin" />
@@ -417,18 +443,18 @@ export default function ToolsPage() {
               {filtered.map((tool) => (
                 <div
                   key={tool.id}
-                  className="nexus-card group hover:border-primary/40 transition-all hover:shadow-nexus-2xl hover:shadow-primary/5 p-0 overflow-hidden flex flex-col"
+                  className="group hover:border-primary/40 transition-all hover:shadow-nexus-sm hover:shadow-primary/5 p-0 overflow-hidden flex flex-col"
                 >
                   <div className="p-5 flex-1">
                     <div className="flex items-center justify-between mb-4">
                       <div
-                        className={`h-11 w-11 rounded-2xl ${tool.bg} flex items-center justify-center border border-border/20 group-hover:scale-110 transition-transform`}
+                        className={`h-11 w-11 rounded-xl ${tool.bg} flex items-center justify-center border border-border/20 group-hover:scale-110 transition-transform`}
                       >
                         <tool.icon className={`h-5 w-5 ${tool.color}`} />
                       </div>
                       <div className="flex items-center gap-2">
                         {tool.built_in && (
-                          <Badge className="bg-primary/10 text-primary border-none text-[8px] uppercase tracking-widest h-5">
+                          <Badge className="bg-primary/10 text-primary border-none text-meta uppercase tracking-widest h-5">
                             Core
                           </Badge>
                         )}
@@ -479,7 +505,8 @@ export default function ToolsPage() {
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="h-7 w-7 text-muted-foreground hover:text-destructive hover:bg-destructive/5"
+                              className="h-8 w-7 text-muted-foreground hover:text-destructive hover:bg-destructive/5"
+                              aria-label="Excluir"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </Button>
@@ -501,31 +528,31 @@ export default function ToolsPage() {
               ))}
             </div>
           ) : (
-            <div className="nexus-card p-0 overflow-hidden border-border/40">
-              <table className="w-full text-left">
-                <thead className="bg-secondary/30 border-b border-border/40">
-                  <tr>
-                    <th className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">
+            <div className="p-0 overflow-hidden border-border/40">
+              <Table className="w-full text-left">
+                <TableHeader className="bg-secondary/30 border-b border-border/40">
+                  <TableRow>
+                    <TableHead className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">
                       Capacidade
-                    </th>
-                    <th className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">
+                    </TableHead>
+                    <TableHead className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">
                       Protocolo / Tipo
-                    </th>
-                    <th className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">
+                    </TableHead>
+                    <TableHead className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">
                       Latência
-                    </th>
-                    <th className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">
+                    </TableHead>
+                    <TableHead className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">
                       Status
-                    </th>
-                    <th className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest text-right">
+                    </TableHead>
+                    <TableHead className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest text-right">
                       Controle
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/20">
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody className="divide-y divide-border/20">
                   {filtered.map((tool) => (
-                    <tr key={tool.id} className="hover:bg-primary/5 transition-colors group">
-                      <td className="px-6 py-4">
+                    <TableRow key={tool.id} className="hover:bg-primary/5 transition-colors group">
+                      <TableCell className="px-6 py-4">
                         <div className="flex items-center gap-3">
                           <div
                             className={`h-8 w-8 rounded-lg ${tool.bg} flex items-center justify-center shrink-0`}
@@ -539,24 +566,24 @@ export default function ToolsPage() {
                             </span>
                           </div>
                         </div>
-                      </td>
-                      <td className="px-6 py-4">
+                      </TableCell>
+                      <TableCell className="px-6 py-4">
                         <Badge variant="outline" className="text-meta font-mono border-border/40">
                           {tool.category}
                         </Badge>
-                      </td>
-                      <td className="px-6 py-4">
+                      </TableCell>
+                      <TableCell className="px-6 py-4">
                         <span className="text-meta font-mono text-muted-foreground">
                           {tool.latency}
                         </span>
-                      </td>
-                      <td className="px-6 py-4">
+                      </TableCell>
+                      <TableCell className="px-6 py-4">
                         <div className="flex items-center gap-2">
                           <div className="h-1.5 w-1.5 rounded-full bg-nexus-emerald shadow-[0_0_4px_rgba(16,185,129,0.5)]" />
                           <span className="text-meta text-foreground font-medium">Nominal</span>
                         </div>
-                      </td>
-                      <td className="px-6 py-4 text-right">
+                      </TableCell>
+                      <TableCell className="px-6 py-4 text-right">
                         {!tool.built_in ? (
                           <div className="flex items-center justify-end gap-2">
                             <Switch
@@ -570,22 +597,22 @@ export default function ToolsPage() {
                             System Core
                           </span>
                         )}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           )}
         </div>
 
         <div className="space-y-6">
-          <div className="nexus-card bg-primary/5 border-primary/20 p-5 space-y-4">
+          <div className="bg-primary/5 border-primary/20 p-5 space-y-4">
             <div className="flex items-center justify-between">
               <h4 className="text-meta font-bold uppercase tracking-widest text-primary flex items-center gap-2">
                 <Network className="h-4 w-4" /> Mesh Health
               </h4>
-              <Badge className="bg-nexus-emerald/10 text-nexus-emerald border-none text-[9px]">
+              <Badge className="bg-nexus-emerald/10 text-nexus-emerald border-none text-meta">
                 Optimal
               </Badge>
             </div>
@@ -610,23 +637,23 @@ export default function ToolsPage() {
             </p>
           </div>
 
-          <div className="nexus-card p-5 space-y-4">
+          <div className="p-5 space-y-4">
             <h4 className="text-meta font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-              <Puzzle className="h-4 w-4" /> Skills Marketplace
+              <Puzzle className="h-4 w-4" /> Loja de skills
             </h4>
             <p className="text-meta text-muted-foreground leading-relaxed mb-4">
-              Instale pacotes de habilidades cognitivas pré-configuradas para resposta imediata.
+              Instale pacotes de habilidades pré-configuradas para resposta imediata.
             </p>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {SKILL_CATEGORIES.slice(0, 4).map((cat) => (
                 <div
                   key={cat.id}
                   className="bg-secondary/20 rounded-xl p-3 text-center cursor-pointer hover:border-primary/40 border border-border/10 transition-all hover:bg-secondary/40 group"
                 >
-                  <div className="text-xl mb-1 group-hover:scale-110 transition-transform">
+                  <div className="text-title mb-1 group-hover:scale-110 transition-transform">
                     {cat.icon}
                   </div>
-                  <div className="text-[9px] font-bold text-foreground uppercase tracking-tighter truncate">
+                  <div className="text-meta font-bold text-foreground uppercase tracking-tighter truncate">
                     {cat.name}
                   </div>
                 </div>
@@ -641,7 +668,7 @@ export default function ToolsPage() {
             </Button>
           </div>
 
-          <div className="nexus-card p-5 space-y-4 bg-gradient-to-br from-secondary/50 to-background border-border/40">
+          <div className="p-5 space-y-4 bg-gradient-to-br from-secondary/50 to-background border-border/40">
             <h4 className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
               Últimos Eventos
             </h4>
@@ -656,7 +683,7 @@ export default function ToolsPage() {
                     <span className="text-meta font-bold text-foreground truncate max-w-[100px]">
                       {ev.label}
                     </span>
-                    <span className="text-[9px] text-muted-foreground">{ev.time}</span>
+                    <span className="text-meta text-muted-foreground">{ev.time}</span>
                   </div>
                   <span className="text-meta text-muted-foreground">{ev.event}</span>
                 </div>
@@ -667,7 +694,7 @@ export default function ToolsPage() {
       </div>
 
       <div className="grid grid-cols-1 2xl:grid-cols-2 gap-6">
-        <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-6">
+        <div className="bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-6">
           <div className="flex items-center justify-between border-b border-border/40 pb-4">
             <div>
               <h3 className="text-title-sm font-bold text-foreground">Conectores Enterprise</h3>
@@ -689,12 +716,12 @@ export default function ToolsPage() {
           </div>
         </div>
 
-        <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 2xl:col-span-2">
+        <div className="bg-card/50 backdrop-blur-sm border-border/40 p-6 2xl:col-span-2">
           <WhatsAppLiveConsole />
         </div>
 
         <div className="space-y-6">
-          <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6">
+          <div className="bg-card/50 backdrop-blur-sm border-border/40 p-6">
             <MCPServerManager />
           </div>
 

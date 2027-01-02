@@ -47,6 +47,9 @@ import {
 import { logger } from '@/lib/logger';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { StatusBadge } from '@/components/shared/StatusBadge';
 
 const TRIGGER_LABELS: Record<TriggerType, string> = {
   slo_breach: 'SLO violado',
@@ -175,7 +178,6 @@ export default function IncidentPlaybooksPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Excluir playbook?')) return;
     try {
       await deletePlaybook(id);
       toast.success('Excluído');
@@ -196,118 +198,127 @@ export default function IncidentPlaybooksPage() {
     }));
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <div className="flex items-center justify-between flex-wrap gap-4">
-        <div>
-          <h1 className="text-3xl font-heading font-bold bg-gradient-to-r from-foreground to-primary bg-clip-text text-transparent">
-            Playbooks de Incidente
-          </h1>
-          <p className="text-muted-foreground text-body-sm mt-1">
-            Auto-remediação para reduzir MTTR de minutos para segundos
-          </p>
-        </div>
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogTrigger asChild>
-            <Button>
-              <Plus className="h-4 w-4 mr-2" />
-              Novo playbook
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-2xl">
-            <DialogHeader>
-              <DialogTitle>Criar playbook</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-4">
-              <div>
-                <Label>Nome</Label>
-                <Input
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  placeholder="Ex: Provider down → switch"
-                />
-              </div>
-              <div>
-                <Label>Descrição</Label>
-                <Textarea
-                  value={form.description}
-                  onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  rows={2}
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label>Trigger</Label>
-                  <Select
-                    value={form.trigger_type}
-                    onValueChange={(v: TriggerType) => setForm({ ...form, trigger_type: v })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {Object.entries(TRIGGER_LABELS).map(([k, v]) => (
-                        <SelectItem key={k} value={k}>
-                          {v}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label>Cooldown (minutos)</Label>
-                  <Input
-                    type="number"
-                    min={1}
-                    value={form.cooldown_minutes}
-                    onChange={(e) => setForm({ ...form, cooldown_minutes: Number(e.target.value) })}
-                  />
-                </div>
-              </div>
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <Label>Ações</Label>
-                  <Button type="button" size="sm" variant="outline" onClick={addAction}>
-                    <Plus className="h-3 w-3 mr-1" />
-                    Adicionar
-                  </Button>
-                </div>
-                <div className="space-y-2">
-                  {form.actions.map((a, i) => (
-                    <div key={i} className="flex items-center gap-2">
-                      <Select value={a.type} onValueChange={(v: ActionType) => updateAction(i, v)}>
-                        <SelectTrigger className="flex-1">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+      <PageHeader
+        title="Playbooks de Incidente"
+        description="Auto-remediação para reduzir MTTR de minutos para segundos"
+        actions={
+          <>
+            <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+              <DialogTrigger asChild>
+                <Button>
+                  <Plus className="h-4 w-4 mr-2" />
+                  Novo playbook
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-2xl">
+                <DialogHeader>
+                  <DialogTitle>Criar playbook</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <div>
+                    <Label htmlFor="incidentplaybookspage-nome">Nome</Label>
+                    <Input
+                      id="incidentplaybookspage-nome"
+                      value={form.name}
+                      onChange={(e) => setForm({ ...form, name: e.target.value })}
+                      placeholder="Ex: Provider down → switch"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="incidentplaybookspage-descricao">Descrição</Label>
+                    <Textarea
+                      id="incidentplaybookspage-descricao"
+                      value={form.description}
+                      onChange={(e) => setForm({ ...form, description: e.target.value })}
+                      rows={2}
+                    />
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <Label>Trigger</Label>
+                      <Select
+                        value={form.trigger_type}
+                        onValueChange={(v: TriggerType) => setForm({ ...form, trigger_type: v })}
+                      >
+                        <SelectTrigger aria-label="Trigger">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          {Object.entries(ACTION_LABELS).map(([k, v]) => (
+                          {Object.entries(TRIGGER_LABELS).map(([k, v]) => (
                             <SelectItem key={k} value={k}>
                               {v}
                             </SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
-                      <Button
-                        type="button"
-                        size="icon"
-                        variant="ghost"
-                        onClick={() => removeAction(i)}
-                      >
-                        <Trash2 className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <Label htmlFor="incidentplaybookspage-cooldown-minutos">
+                        Cooldown (minutos)
+                      </Label>
+                      <Input
+                        id="incidentplaybookspage-cooldown-minutos"
+                        type="number"
+                        min={1}
+                        value={form.cooldown_minutes}
+                        onChange={(e) =>
+                          setForm({ ...form, cooldown_minutes: Number(e.target.value) })
+                        }
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <Label>Ações</Label>
+                      <Button type="button" size="sm" variant="outline" onClick={addAction}>
+                        <Plus className="h-3 w-3 mr-1" />
+                        Adicionar
                       </Button>
                     </div>
-                  ))}
+                    <div className="space-y-2">
+                      {form.actions.map((a, i) => (
+                        <div key={i} className="flex items-center gap-2">
+                          <Select
+                            value={a.type}
+                            onValueChange={(v: ActionType) => updateAction(i, v)}
+                          >
+                            <SelectTrigger className="flex-1" aria-label="Ações">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {Object.entries(ACTION_LABELS).map(([k, v]) => (
+                                <SelectItem key={k} value={k}>
+                                  {v}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            onClick={() => removeAction(i)}
+                            aria-label="Excluir"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setDialogOpen(false)}>
-                Cancelar
-              </Button>
-              <Button onClick={handleCreate}>Criar</Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      </div>
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => setDialogOpen(false)}>
+                    Cancelar
+                  </Button>
+                  <Button onClick={handleCreate}>Criar</Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          </>
+        }
+      />
 
       <Tabs defaultValue="playbooks">
         <TabsList>
@@ -370,9 +381,22 @@ export default function IncidentPlaybooksPage() {
                         <Play className="h-3 w-3 mr-1" />
                         Disparar
                       </Button>
-                      <Button size="icon" variant="ghost" onClick={() => handleDelete(pb.id)}>
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+                      <ConfirmDialog
+                        trigger={
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            aria-label={`Excluir o playbook ${pb.name}`}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        }
+                        title={`Excluir o playbook “${pb.name}”?`}
+                        description="O gatilho, as ações automáticas e o histórico de execuções deste playbook somem. Incidentes novos deixam de ser tratados por ele."
+                        confirmLabel="Excluir"
+                        variant="destructive"
+                        onConfirm={() => void handleDelete(pb.id)}
+                      />
                     </div>
                   </div>
                 </CardContent>
@@ -409,7 +433,7 @@ export default function IncidentPlaybooksPage() {
                                   : 'secondary'
                             }
                           >
-                            {r.status}
+                            <StatusBadge status={r.status} />
                           </Badge>
                           <span className="text-meta text-muted-foreground">
                             {formatDistanceToNow(new Date(r.started_at), {

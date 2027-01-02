@@ -2,6 +2,7 @@ import { logger } from '@/lib/logger';
 import { useState } from 'react';
 import { MaintenanceRoutinesPanel } from '@/components/admin/MaintenanceRoutinesPanel';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -134,7 +135,7 @@ function formatCell(value: DbRow, key: string): string {
       return String(value);
     }
   }
-  if (typeof value === 'boolean') return value ? '✓' : '✗';
+  if (typeof value === 'boolean') return value ? 'Sim' : 'Não';
   if (typeof value === 'object') return JSON.stringify(value).slice(0, 60);
   const str = String(value);
   return str.length > 80 ? str.slice(0, 77) + '…' : str;
@@ -147,6 +148,8 @@ function AdminTable({ config }: { config: (typeof TABLE_CONFIG)[0] }) {
   const {
     data: rows = [],
     isLoading,
+    isError,
+    error,
     refetch,
   } = useQuery({
     queryKey: ['admin', config.key],
@@ -168,7 +171,7 @@ function AdminTable({ config }: { config: (typeof TABLE_CONFIG)[0] }) {
       queryClient.invalidateQueries({ queryKey: [config.key] });
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'Erro desconhecido';
-      toast.error(`Erro ao deletar: ${msg}`);
+      toast.error(`Não foi possível excluir: ${msg}`);
     }
   };
 
@@ -196,6 +199,12 @@ function AdminTable({ config }: { config: (typeof TABLE_CONFIG)[0] }) {
         <div className="flex items-center justify-center py-16">
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
+      ) : isError ? (
+        <QueryErrorState
+          error={error}
+          onRetry={() => refetch()}
+          title="Não foi possível carregar os registros"
+        />
       ) : filtered.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-center">
           <Database className="h-10 w-10 text-muted-foreground mb-3" />
@@ -230,7 +239,7 @@ function AdminTable({ config }: { config: (typeof TABLE_CONFIG)[0] }) {
                               row[col.key] ? 'text-nexus-emerald' : 'text-muted-foreground'
                             }
                           >
-                            {row[col.key] ? '✓ Ativo' : 'Inativo'}
+                            {row[col.key] ? 'Ativo' : 'Inativo'}
                           </span>
                         ) : (
                           formatCell(row[col.key], col.key)
@@ -244,7 +253,8 @@ function AdminTable({ config }: { config: (typeof TABLE_CONFIG)[0] }) {
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                              className="h-8 w-7 text-muted-foreground hover:text-destructive"
+                              aria-label="Excluir"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </Button>
@@ -289,7 +299,7 @@ function AdminTable({ config }: { config: (typeof TABLE_CONFIG)[0] }) {
 
 export default function AdminPage() {
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Administração do Banco"
         description="Visualize e gerencie todos os dados do sistema — CRUD completo"
@@ -313,7 +323,7 @@ export default function AdminPage() {
               className="gap-1.5 text-meta data-[state=active]:bg-primary/10 data-[state=active]:text-primary"
             >
               <Shield className="h-3.5 w-3.5" />
-              Audit Trail
+              Trilha de auditoria
             </TabsTrigger>
             <TabsTrigger
               value="maintenance"

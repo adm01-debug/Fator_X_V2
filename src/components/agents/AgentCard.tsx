@@ -1,17 +1,26 @@
 import { onActivateKey } from '@/lib/a11y';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import {
   Star,
   Copy,
   Wand2,
   Download,
-  Loader2,
   GitBranch,
   Zap,
   Activity,
   MessageSquare,
+  MoreHorizontal,
+  Pencil,
+  History,
 } from 'lucide-react';
 import type { Tables } from '@/integrations/supabase/types';
 import { AgentCardViewer } from './AgentCardViewer';
@@ -27,6 +36,7 @@ interface AgentCardProps {
   selectionMode: boolean;
   cloning: boolean;
   onNavigate: (id: string) => void;
+  onNavigateHistory: (id: string) => void;
   onToggleFav: (e: React.MouseEvent, id: string) => void;
   onClone: (e: React.MouseEvent, agent: AgentRow) => void;
   onAutoTag: (e: React.MouseEvent, agent: AgentRow) => void;
@@ -41,6 +51,7 @@ export function AgentCard({
   selectionMode,
   cloning,
   onNavigate,
+  onNavigateHistory,
   onToggleFav,
   onClone,
   onAutoTag,
@@ -58,7 +69,7 @@ export function AgentCard({
   return (
     <div
       className={cn(
-        'nexus-card nexus-card-interactive cursor-pointer group relative overflow-hidden flex flex-col transition-all duration-300',
+        ' cursor-pointer group relative overflow-hidden flex flex-col transition-all duration-200',
         'bg-gradient-to-br from-card to-card/95 border-border/40 hover:border-primary/30',
         isSelected && 'ring-2 ring-primary border-primary/40 bg-primary/[0.02]',
       )}
@@ -83,7 +94,7 @@ export function AgentCard({
         tabIndex={0}
         onKeyDown={handleKeyboardClick}
         className={cn(
-          'absolute top-3 left-3 z-10 transition-all duration-300',
+          'absolute top-3 left-3 z-10 transition-all duration-200',
           selectionMode
             ? 'opacity-100 scale-100'
             : 'opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100',
@@ -99,7 +110,7 @@ export function AgentCard({
       <div className={cn('flex items-start justify-between mb-4', selectionMode ? 'ml-8' : '')}>
         <div className="flex items-center gap-4">
           <div className="relative">
-            <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-primary/20 to-accent/5 flex items-center justify-center text-2xl shadow-nexus-sm border border-primary/10 group-hover:shadow-nexus-md group-hover:scale-105 transition-all duration-300">
+            <div className="h-14 w-14 rounded-xl bg-gradient-to-br from-primary/20 to-accent/5 flex items-center justify-center text-title-lg shadow-nexus-sm border border-primary/10 group-hover:shadow-nexus-md group-hover:scale-105 transition-all duration-200">
               {agent.avatar_emoji || '🤖'}
             </div>
             <span
@@ -116,17 +127,17 @@ export function AgentCard({
             />
           </div>
           <div className="space-y-0.5">
-            <h3 className="text-title-sm font-bold text-foreground group-hover:text-primary transition-colors line-clamp-1">
+            <h3 className="text-title-sm font-bold leading-snug text-foreground group-hover:text-primary transition-colors line-clamp-2 break-words">
               {agent.name}
             </h3>
             <div className="flex items-center gap-2">
               <Badge
                 variant="secondary"
-                className="px-1.5 py-0 h-4 text-[9px] font-mono bg-primary/5 text-primary border-none"
+                className="px-1.5 py-0 h-4 text-meta font-mono bg-primary/5 text-primary border-none"
               >
                 {agent.model?.split('-').slice(0, 2).join('-') || 'unknown'}
               </Badge>
-              <span className="text-meta text-muted-foreground/60 font-medium uppercase tracking-wider">
+              <span className="text-meta text-muted-foreground font-medium uppercase tracking-wider">
                 {(config.type as string) || agent.persona || 'Generalist'}
               </span>
             </div>
@@ -138,44 +149,63 @@ export function AgentCard({
             role="button"
             tabIndex={0}
             onKeyDown={handleKeyboardClick}
-            className="opacity-0 group-hover:opacity-100 transition-all"
+            className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 transition-all"
             onClick={(e) => e.stopPropagation()}
           >
             <AgentCardViewer agentId={agent.id} agentName={agent.name} />
           </div>
-          <button
-            onClick={(e) => onExport(e, agent)}
-            className="h-8 w-8 rounded-lg flex items-center justify-center text-muted-foreground/40 hover:text-nexus-cyan hover:bg-nexus-cyan/10 opacity-0 group-hover:opacity-100 transition-all"
-            title="Exportar JSON"
-          >
-            <Download className="h-4 w-4" />
-          </button>
-          <button
-            onClick={(e) => onAutoTag(e, agent)}
-            className="h-8 w-8 rounded-lg flex items-center justify-center text-muted-foreground/40 hover:text-nexus-purple hover:bg-nexus-purple/10 opacity-0 group-hover:opacity-100 transition-all"
-            title="Auto-tag"
-          >
-            <Wand2 className="h-4 w-4" />
-          </button>
-          <button
-            onClick={(e) => onClone(e, agent)}
-            className="h-8 w-8 rounded-lg flex items-center justify-center text-muted-foreground/40 hover:text-foreground hover:bg-secondary/50 opacity-0 group-hover:opacity-100 transition-all"
-            disabled={cloning}
-          >
-            {cloning ? <Loader2 className="h-4 w-4 animate-spin" /> : <Copy className="h-4 w-4" />}
-          </button>
-          <button
-            onClick={(e) => onToggleFav(e, agent.id)}
-            className={cn(
-              'h-8 w-8 rounded-lg flex items-center justify-center transition-all',
-              isFav
-                ? 'text-nexus-amber'
-                : 'text-muted-foreground/30 opacity-0 group-hover:opacity-100',
-              'hover:text-nexus-amber hover:bg-nexus-amber/10',
-            )}
-          >
-            <Star className={cn('h-4 w-4', isFav && 'fill-nexus-amber')} />
-          </button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                aria-label="Mais ações"
+                onClick={(e) => e.stopPropagation()}
+                className="h-8 w-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary/50 transition-all"
+              >
+                <MoreHorizontal className="h-4 w-4" aria-hidden />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56" onClick={(e) => e.stopPropagation()}>
+              <DropdownMenuItem onSelect={() => onNavigate(agent.id)} className="gap-2">
+                <Pencil className="h-4 w-4" aria-hidden /> Editar no Builder
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={() =>
+                  onToggleFav({ stopPropagation: () => {} } as React.MouseEvent, agent.id)
+                }
+                className="gap-2"
+              >
+                <Star
+                  className={cn('h-4 w-4', isFav && 'fill-nexus-amber text-nexus-amber')}
+                  aria-hidden
+                />
+                {isFav ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={() => onClone({ stopPropagation: () => {} } as React.MouseEvent, agent)}
+                disabled={cloning}
+                className="gap-2"
+              >
+                <Copy className="h-4 w-4" aria-hidden /> Clonar agente
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => onNavigateHistory(agent.id)} className="gap-2">
+                <History className="h-4 w-4" aria-hidden /> Ver histórico de versões
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onSelect={() => onAutoTag({ stopPropagation: () => {} } as React.MouseEvent, agent)}
+                className="gap-2"
+              >
+                <Wand2 className="h-4 w-4" aria-hidden /> Gerar etiquetas
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={() => onExport({ stopPropagation: () => {} } as React.MouseEvent, agent)}
+                className="gap-2"
+              >
+                <Download className="h-4 w-4" aria-hidden /> Exportar JSON
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 
@@ -185,27 +215,27 @@ export function AgentCard({
       </p>
 
       {/* Metrics Grid */}
-      <div className="grid grid-cols-3 gap-2 mb-4 bg-muted/30 p-2.5 rounded-xl border border-border/30">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 mb-4 bg-muted/30 p-2.5 rounded-xl border border-border/30">
         <div className="flex flex-col items-center justify-center gap-1">
-          <div className="flex items-center gap-1 text-muted-foreground/60">
+          <div className="flex items-center gap-1 text-muted-foreground">
             <MessageSquare className="h-3 w-3" />
-            <span className="text-[9px] font-semibold uppercase tracking-tighter">Calls</span>
+            <span className="text-meta font-semibold tracking-tighter">Calls</span>
           </div>
           <span className="text-meta font-bold font-mono">{metrics.calls || '1.2k'}</span>
         </div>
         <div className="flex flex-col items-center justify-center gap-1 border-x border-border/30">
-          <div className="flex items-center gap-1 text-muted-foreground/60">
+          <div className="flex items-center gap-1 text-muted-foreground">
             <Activity className="h-3 w-3" />
-            <span className="text-[9px] font-semibold uppercase tracking-tighter">Health</span>
+            <span className="text-meta font-semibold tracking-tighter">Health</span>
           </div>
           <span className="text-meta font-bold font-mono text-nexus-emerald">
             {metrics.accuracy || '98'}%
           </span>
         </div>
         <div className="flex flex-col items-center justify-center gap-1">
-          <div className="flex items-center gap-1 text-muted-foreground/60">
+          <div className="flex items-center gap-1 text-muted-foreground">
             <Zap className="h-3 w-3" />
-            <span className="text-[9px] font-semibold uppercase tracking-tighter">Lat</span>
+            <span className="text-meta font-semibold tracking-tighter">Lat</span>
           </div>
           <span className="text-meta font-bold font-mono">{metrics.latency || '240'}ms</span>
         </div>
@@ -223,7 +253,7 @@ export function AgentCard({
           </Badge>
         ))}
         {(agent.tags ?? []).length > 2 && (
-          <span className="text-[9px] text-muted-foreground font-semibold">
+          <span className="text-meta text-muted-foreground font-semibold">
             +{(agent.tags ?? []).length - 2}
           </span>
         )}

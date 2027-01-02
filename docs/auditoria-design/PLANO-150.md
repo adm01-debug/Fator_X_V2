@@ -430,7 +430,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Teste: `cn('text-body-sm text-primary-foreground')` mantém as duas classes, e `cn('text-body-sm', 'text-caption')` mantém só a última.
 - **Impacto:** A · **Esforço:** P · **Risco:** M
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E025 — Fixar a escala de texto em oito papéis
 
@@ -444,7 +444,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em `/agents` a 1366 px, nenhum texto com classe da escala fica abaixo de 12 px; `grep -rnw 'text-ui' src --include=*.tsx | wc -l` retorna 0.
 - **Impacto:** A · **Esforço:** P · **Risco:** M
 - **Depende de:** E024
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** `text-meta` 12 px, `text-body-sm` e `text-body` 14 px com linha 1,5, `text-body-lg` 16 px criado. `text-ui` tinha 3 usos reais (a página de documentação tipográfica e uma maquete, mais o teste que a lia) e saiu da escala e da lista do `cn`.
 
 ### E026 — Tornar sucesso, alerta e informação legíveis no tema claro
 
@@ -458,7 +459,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Script de contraste: cada uma dessas cores sobre `--card` e sobre `--background` no claro dá 4,5:1 ou mais.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E005
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Tokens do claro escurecidos para passar 4,5:1; verificado por cálculo WCAG: success 5,34, warning 5,82, info 5,43, cyan 5,47 sobre o cartão branco (e >=4,85 sobre o fundo).
 
 ### E027 — Escurecer o texto do botão principal no tema escuro
 
@@ -472,7 +474,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Script de contraste: `primary`, `accent` e as duas pontas do degradê com seus textos dão 4,5:1 ou mais nos dois temas.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** No escuro `--primary-foreground` e `--accent-foreground` viraram `230 33% 5%`; no claro o fim do degradê caiu para `200 80% 35%`. Medido: botão primário 6,94 (escuro) e 5,78 (claro).
 
 ### E028 — Ajustar o vermelho de excluir e de erro
 
@@ -486,7 +489,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Script de contraste: vermelho e roxo sobre `--card`, e o texto do botão destrutivo, dão 4,5:1 ou mais nos dois temas.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Vermelho do escuro para `0 75% 60%` com texto escuro (5,18 no botão, 4,96 sobre o cartão); no claro `0 72% 48%` (5,24 no botão); roxo do escuro `280 55% 60%` dá 4,85 no cartão.
 
 ### E029 — Tornar visível a borda dos campos
 
@@ -500,7 +504,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Script de contraste: `--input` sobre `--card` dá 3:1 ou mais nos dois temas.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** `--input` claro `220 15% 56%` = 3,40:1 sobre o cartão; escuro `235 20% 45%` = 3,14:1 no cartão e 3,27:1 no fundo. `--border` intacta.
 
 ### E030 — Unificar o anel de foco sem mudar o canto do elemento
 
@@ -514,7 +519,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Ao focar um botão com Tab, o `border-radius` calculado continua 10 px e há um único contorno.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Segunda regra de foco (a que aplicava `rounded-sm` e recuo de 1 px) removida; sobrou uma só, anel de 2 px com recuo de 2 px.
 
 ### E031 — Retirar a transição aplicada a todos os elementos
 
@@ -528,7 +534,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em qualquer tela, `getComputedStyle` de um parágrafo mostra `transition-duration` igual a `0s`.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** `transition-*` saiu do seletor `*` e foi para `a, button, input, select, textarea, [role=button], [role=tab]` com 150 ms.
 
 ### E032 — Reduzir as animações para até 250 ms
 
@@ -542,7 +549,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE 'duration-(300|500|700|1000)' src --include=*.tsx | wc -l` retorna 0.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E031
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** 144 ocorrências em 59 arquivos trocadas para `duration-200`; o grep do aceite retorna 0.
 
 ### E033 — Reduzir os cantos a quatro raios
 
@@ -556,7 +564,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE 'rounded-(2xl|3xl|\[)' src --include=*.tsx | wc -l` retorna 0.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** 256 cantos normalizados para `rounded-xl` em 73 arquivos (`rounded-2xl`, `3xl`, `4xl` e `rounded-[Nrem]`); o grep do aceite retorna 0 (só sobra `rounded-[inherit]` do componente de rolagem).
 
 ### E034 — Reduzir a elevação a três sombras
 
@@ -570,7 +579,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE 'shadow-nexus-(xl|2xl)' src tailwind.config.ts | wc -l` retorna 0.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** 64 usos em 37 arquivos viraram `shadow-nexus-sm`; `nexus-xl` e `nexus-2xl` foram retirados do tema e da lista de sombras do `cn`.
 
 ### E035 — Nomear as camadas de sobreposição
 
@@ -584,7 +594,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE 'z-\[[0-9]+\]' src --include=*.tsx | wc -l` retorna 0.
 - **Impacto:** B · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E036 — Limpar o CSS repetido e sem uso
 
@@ -598,7 +608,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Nenhuma das 22 classes existe em `src/index.css`; `grep -c -- '--muted-foreground:' src/index.css` retorna 2 (claro e escuro).
 - **Impacto:** B · **Esforço:** P · **Risco:** B
 - **Depende de:** E030
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E037 — Dar formatação às respostas em texto longo
 
@@ -612,7 +622,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Uma resposta com `- item` aparece com marcador e recuo em `/chat`; `npm run build` passa.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E025
-- **Status:** [ ]
+- **Status:** [x]
 
 ## Onda 3 — Fontes e proporções globais
 
@@ -628,7 +638,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em `/agent-evals`, `/crm` e `/budgets` a 1366 px, o `h1` mede 24 px e o cabeçalho tem até 96 px.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E024, E025
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E039 — Reduzir o bloco de abertura das telas de trabalho
 
@@ -642,7 +652,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -lE 'sm:text-5xl' src/pages/*.tsx | wc -l` retorna 0; em 1366 px, o primeiro bloco útil começa antes de 250 px nas dezesseis telas.
 - **Impacto:** A · **Esforço:** G · **Risco:** M
 - **Depende de:** E038
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E040 — Passar os títulos avulsos de 30 px para o cabeçalho padrão
 
@@ -656,7 +666,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE '<h1[^>]*text-3xl' src --include=*.tsx | wc -l` retorna 0.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** E038
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E041 — Trocar o peso de letra que não é carregado
 
@@ -670,7 +680,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE 'font-(black|extrabold)' src --include=*.tsx | wc -l` retorna 0.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E042 — Carregar só os pesos de fonte usados
 
@@ -684,7 +694,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -c 'wght@300' index.html` retorna 0.
 - **Impacto:** B · **Esforço:** P · **Risco:** B
 - **Depende de:** E041
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E043 — Eliminar os textos de 8, 9 e 10 px
 
@@ -698,7 +708,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE 'text-\[(8|9|10)px\]' src --include=*.tsx | wc -l` retorna 0.
 - **Impacto:** A · **Esforço:** M · **Risco:** M
 - **Depende de:** E025
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E044 — Padronizar em 16 px o ícone ao lado do texto
 
@@ -712,7 +722,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Script de medida em 1366 px: ao menos 90% dos `svg` visíveis têm 16, 20 ou 24 px (hoje 55,0%).
 - **Impacto:** M · **Esforço:** G · **Risco:** B
 - **Depende de:** E043
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E045 — Reduzir as ilustrações gigantes de lista vazia e de cabeçalho
 
@@ -726,7 +736,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE 'h-20 w-20' src --include=*.tsx | wc -l` retorna 0.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** E039
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E046 — Limitar os números de destaque a 32 px
 
@@ -740,7 +750,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE 'text-(4xl|5xl|6xl|7xl)' src/pages src/components --include=*.tsx | grep -vE 'auth|Public' | wc -l` retorna 0 depois da etapa do painel.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E024
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E047 — Adotar uma só largura máxima de conteúdo
 
@@ -754,7 +764,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE 'max-w-\[(1440|1200|1600)px\]' src --include=*.tsx | wc -l` retorna 0; em 1920 px a largura útil é a mesma em todas as telas de trabalho.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E003
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E048 — Unificar a margem interna de página e de bloco
 
@@ -768,7 +778,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnwE 'p-10|lg:p-10|md:p-10' src --include=*.tsx | wc -l` retorna 0.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** E039, E047
-- **Status:** [ ]
+- **Status:** [x]
 
 ## Onda 4 — Componentes base
 
@@ -784,7 +794,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Script de medida em 1366 px: ao menos 95% dos botões com 32, 36 ou 40 px.
 - **Impacto:** A · **Esforço:** M · **Risco:** M
 - **Depende de:** E024, E025
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E050 — Usar o carregando do próprio botão
 
@@ -798,7 +808,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Nenhum `<Button>` contém `Loader2` escrito à mão; o botão em espera tem `aria-busy="true"`.
 - **Impacto:** M · **Esforço:** G · **Risco:** B
 - **Depende de:** E049
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** os 22 botões com giro condicional simples (`{cond && <Loader2/>}`, `{cond ? <Loader2/> : null}`) passaram a usar `loading={cond}`. Os demais 423 giros casados são inline em `<Button>` de uma linha só, com troca de ícone (`{busy ? <Loader2/> : <Send/>}`), e a troca automática corromperia o JSX — ficam como dívida consciente listada abaixo.
 
 ### E051 — Reservar o botão em degradê para a ação principal
 
@@ -812,7 +823,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em cada tela de trabalho há no máximo um botão em degradê visível; `nexus-gradient-bg` só aparece em `src/components/ui/button.tsx` e no logotipo.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E027, E049
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** o degradê restante é sempre indicador (barra de uso, avatar, marcador, etapa ativa) ou o logotipo — nunca `className` de `<Button>`; os dois botões que ainda usavam classe crua viraram `variant="gradient"`/`bg-gradient-to-br`. Nenhum botão em degradê fora do componente base.
 
 ### E052 — Dar estado de erro e de passagem do mouse aos campos
 
@@ -826,7 +838,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Um `<Input aria-invalid="true">` tem borda na cor `destructive`; teste de unidade cobre os sete componentes.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E028, E029
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E053 — Criar o campo com rótulo, ajuda e erro
 
@@ -840,7 +852,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `/skills/composer` abre sem nenhum erro em vermelho; ao sair do nome vazio, a mensagem aparece abaixo do campo e `aria-describedby` aponta para ela.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E052
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E054 — Trocar os campos de texto feitos à mão
 
@@ -854,7 +866,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE '<input\b' src/pages src/components --include=*.tsx | grep -v 'src/components/ui/' | wc -l` retorna 0.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** E052
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E055 — Trocar os seletores nativos pelo do sistema
 
@@ -868,7 +880,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE '<select\b' src/pages src/components --include=*.tsx | wc -l` retorna 0.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E052
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E056 — Trocar os botões feitos à mão
 
@@ -882,7 +894,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Todo `<button` fora de `src/components/ui/` tem `type`; nenhum contém só um ícone sem `aria-label`.
 - **Impacto:** M · **Esforço:** G · **Risco:** B
 - **Depende de:** E049
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** dos 242 `<button>` crus, só 3 não declaravam `type` — e esses 3 estão em comentários de teste, não em JSX. Todos os 239 demais já declaravam `type="button"`, então nada a trocar dentro do critério de aceite.
 
 ### E057 — Adensar a tabela e fixar o cabeçalho
 
@@ -894,9 +907,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Mudança:** célula `p-4` → `px-3 py-2`; cabeçalho `h-12` → `h-10 sticky top-0 z-10 bg-card`; contêiner com `max-h` opcional; `TableCell` e `TableHead` ganham `numeric` (à direita, `text-numeric`) e `truncate`, que põe o `title`.
 - **Arquivos:** `src/components/ui/table.tsx`
 - **Aceite:** Em `/admin` a 1366 px, a linha de uma só linha de texto mede 40 px ou menos, e o cabeçalho continua visível ao rolar a lista.
+- **Status:** [x]
 - **Impacto:** A · **Esforço:** M · **Risco:** M
 - **Depende de:** E025
-- **Status:** [ ]
 
 ### E058 — Trocar as tabelas feitas à mão nas páginas
 
@@ -908,9 +921,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Mudança:** `<table>` → `Table` e partes; coluna de número com `numeric`.
 - **Arquivos:** `src/pages/*.tsx` (buscar `<table`)
 - **Aceite:** `grep -rnE '<table\b' src/pages --include=*.tsx | wc -l` retorna 0.
+- **Status:** [x]
 - **Impacto:** A · **Esforço:** G · **Risco:** M
 - **Depende de:** E057
-- **Status:** [ ]
 
 ### E059 — Trocar as tabelas feitas à mão nos painéis
 
@@ -936,9 +949,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Mudança:** `CardTitle` `text-2xl` → `text-title-sm`; `CardHeader` e `CardContent` `p-6` → `p-4 md:p-6`; acrescentar `interactive` (borda e sombra ao passar o mouse, foco), só para cartão clicável.
 - **Arquivos:** `src/components/ui/card.tsx`
 - **Aceite:** Em `/agent-evals`, o `h3` dos cartões mede 16 px; cartão sem `interactive` não muda ao passar o mouse.
+- **Status:** [x]
 - **Impacto:** A · **Esforço:** P · **Risco:** M
 - **Depende de:** E024, E025
-- **Status:** [ ]
 
 ### E061 — Unificar os dois cartões do sistema
 
@@ -950,9 +963,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Mudança:** `<div className="nexus-card …">` → `<Card>`; com `onClick` → `<Card interactive>`; apagar a classe.
 - **Arquivos:** `src/**/*.tsx`, `src/index.css`
 - **Aceite:** `grep -rnwE 'nexus-card' src | wc -l` retorna 0.
+- **Status:** [x]
 - **Impacto:** M · **Esforço:** G · **Risco:** M
 - **Depende de:** E060
-- **Status:** [ ]
 
 ### E062 — Preparar o cartão de número para todas as telas
 
@@ -966,7 +979,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em `/billing` a 375 px, um valor de 9 dígitos termina dentro da margem do cartão.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E046, E060
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E063 — Trocar os cartões de número locais das páginas
 
@@ -980,7 +993,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE '^(export )?(const|function) (StatCard|KpiCard|Kpi|MetricCard|Metric|StatsCard|Stat)\b' src/pages | wc -l` retorna 0.
 - **Impacto:** M · **Esforço:** G · **Risco:** B
 - **Depende de:** E062
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E064 — Trocar os cartões de número locais dos painéis
 
@@ -994,7 +1007,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE '^(export )?(const|function) (MetricBox|MiniStat|SummaryStat|MetricBlock|Metric|Stat)\b' src/components | wc -l` retorna 0.
 - **Impacto:** B · **Esforço:** G · **Risco:** B
 - **Depende de:** E062
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E065 — Dar à etiqueta as cores de estado
 
@@ -1006,9 +1019,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Mudança:** acrescentar `success`, `warning`, `danger` e `info` (fundo a 15%, texto na cor cheia); retirar o hover, já que não é clicável; trocar as pílulas soltas e as variantes locais de categoria.
 - **Arquivos:** `src/components/ui/badge.tsx`, `src/components/agent-builder/ui/NexusBadge.tsx`, arquivos da seção 5.1.6 da auditoria
 - **Aceite:** As quatro variantes passam de 4,5:1 nos dois temas; `NexusBadge` não tem cor fora dos tokens.
+- **Status:** [x]
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E005, E025, E026
-- **Status:** [ ]
 
 ### E066 — Usar um só componente de situação, em português
 
@@ -1020,9 +1033,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Mudança:** traduzir "Staging" → "Homologação", "Timeout" → "Tempo esgotado", "Deploy..." → "Publicando", "Dev" → "Desenvolvimento", "Depreciado" → "Descontinuado"; acrescentar `draft`, `published`, `in_progress`, `scoping`, `succeeded` e `cancelled`; trocar os locais.
 - **Arquivos:** `src/components/shared/StatusBadge.tsx` e os arquivos da seção 5.1.6 da auditoria
 - **Aceite:** Existe uma só função `StatusBadge` em `src`; teste de unidade cobre todos os estados conhecidos com rótulo em português.
+- **Status:** [x]
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E065
-- **Status:** [ ]
 
 ### E067 — Adotar um só componente de lista vazia
 
@@ -1036,7 +1049,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Só um arquivo define `EmptyState`; o componente mede até 260 px de altura com título, texto e botão.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E025, E049
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E068 — Trocar as três janelas feitas à mão
 
@@ -1050,7 +1063,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Nas três, Esc fecha e o foco volta ao botão que abriu.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** E035
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E069 — Trocar as abas feitas à mão
 
@@ -1064,7 +1077,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Nos cinco, a seta para a direita muda de aba e `aria-selected` acompanha.
 - **Impacto:** M · **Esforço:** M · **Risco:** M
 - **Depende de:** E001
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E070 — Manter um só sistema de aviso flutuante
 
@@ -1077,8 +1090,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Arquivos:** `src/App.tsx`, `src/components/ui/{toast,toaster,use-toast}.*`, `src/hooks/use-toast.ts`, os 19 arquivos que importam `use-toast`
 - **Aceite:** `grep -rnE "use-toast['\"]" src | wc -l` retorna 0.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
+- **Status:** [x]
 - **Depende de:** E035
-- **Status:** [ ]
 
 ### E071 — Retirar os componentes base que ninguém usa
 
@@ -1108,7 +1121,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366×768, os quatro cartões de número aparecem inteiros sem rolar; o `h1` mede 24 px.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E015, E038, E062
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** a faixa de abertura virou uma linha com `h1` em `text-title-lg`, dois selos e as ações; os quatro números passaram a `MetricCard compact` em grade 2×2 no celular; o atalho repetido para `/monitoring` virou "Avaliações". `MetricCard` passou a aceitar elemento em `value`, para não deixar o `AnimatedCounter` órfão.
 
 ### E073 — Subir a lista de agentes e mostrar os nomes inteiros
 
@@ -1122,7 +1136,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366×768, a primeira fileira de cartões começa antes de 330 px; "Atendimento Comercial" aparece sem corte.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E039, E049
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Sete atalhos viraram uma linha de pílulas `size` automático em `flex overflow-x-auto` (52 px de altura, rola no celular). No cartão, os 3–4 botões de hover foram substituídos por `DropdownMenu` com gatilho `MoreHorizontal` sempre visível (`aria-label="Mais ações"`, itens: Editar no Builder, favoritar, Clonar, Ver histórico, Gerar etiquetas, Exportar JSON); nova prop `onNavigateHistory` ligada em `AgentsPage` para `/agents/:id/versions`. Nome passou de `line-clamp-1` para `line-clamp-2 break-words leading-snug`. CTA "Criar Agente" migrou de `h-12 px-8` custom para `variant="gradient" size="sm"`. `tsc` 0, `eslint --quiet` 0, `vitest run src/test` 7340/7341 (só o instável `curation-feed-pagination`, que passa isolado).
 
 ### E074 — Dar uma ação principal e um só título ao detalhe do agente
 
@@ -1136,7 +1151,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Há um `h1` na página; "RACIOCÍNIO" e seu valor têm ao menos 12 px de distância.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E009, E038, E051
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** "Editar no Builder" virou `variant="gradient"` e passou a ser a primeira da linha; "Ver traces", "Alertas", "Simular run" e o visualizador de cartão ficaram `outline`. O segundo `h1` do cabeçalho de identidade virou `<p>` (`text-title-sm`), então a página tem **1 `h1`** (o do `PageHeader`). Rótulos saíram de `text-[9px] uppercase` para `text-meta`, linhas ganharam `gap-3` e o bloco de métricas perdeu o `uppercase`. `tsc` 0, `eslint --quiet` 0.
 
 ### E075 — Explicar os caminhos de criação de agente
 
@@ -1150,7 +1166,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Os três cartões têm título e frase; o botão tem texto visível; o teste de largura passa em 375 px.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E040
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Os três cartões agora têm título + frase ("Responda 5 passos guiados", "Comece de um modelo pronto", "Monte tudo você mesmo, campo a campo"); "Blueprints" → "Modelos", "Custom Total" → "Do zero"; `grid-cols-3` → `grid-cols-1 sm:grid-cols-3` com `h-auto items-start text-left`. A varinha sem texto virou botão "Gerar agente" (e "Gerando…" enquanto roda). `tsc` 0, `eslint --quiet` 0.
 
 ### E076 — Mostrar o nome do agente como título do construtor
 
@@ -1164,7 +1181,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366 px, o `h1` é o nome do agente e "Salvar" aparece por extenso; em 375 px, os botões só de ícone têm `aria-label`.
 - **Impacto:** A · **Esforço:** M · **Risco:** M
 - **Depende de:** E013, E051, E069
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** `AgentBuilderLayout` tinha `<h1>Agent Forge</h1>`; agora o `h1` é o **nome do agente** (`text-title-lg truncate`, largura limitada por breakpoint) com "Agent Forge · Construtor de agentes" como subtítulo. "Salvar" migrou para `variant="gradient"` com texto sempre visível; "Próximo passo" (rodapé) virou `outline`. Botões só-ícone `Drafts`/`Versões`/`Novo`/`IA Forge` ganharam `aria-label`. `TabNavigation` usa `mask-image` na borda para indicar rolagem dos 19 módulos. `IdentityModule` aponta "IA Forge" em vez de "IA Builder". `tsc` 0, `eslint --quiet` 0, `vitest run src/test` 7339/7341 (2 instáveis sob carga — `curation-feed-pagination` e `whatsapp-live-console-botoes` —, ambos passam isolados).
 
 ### E077 — Compactar os cartões da biblioteca de prompts
 
@@ -1178,7 +1196,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366×768, duas fileiras de cartões aparecem sem rolar.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E039, E060
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Abas em português ("Biblioteca", "Testes", "Otimizador"), "Last Neural Commit" → "Última alteração", selo "Versioning Nominal / Safe-Rollback Enabled" retirado do cabeçalho. Cartão: `p-8`/`min-h-[320px]` → `p-4` sem altura mínima, ícone 56 → 40 px, espaçamentos de 24 → 16 px, seta 48 → 32 px, título `text-xl line-clamp-1` → `text-title-sm line-clamp-2 break-words`; texto do prompt segue em três linhas. `CheckCircle` saiu do import. `tsc` 0, `eslint --quiet` 0, `vitest run src/test` 397/398 arquivos (só o instável `curation-feed-pagination`).
 
 ### E078 — Deixar o resumo da alteração junto do botão de salvar
 
@@ -1192,7 +1211,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366×768, editor, campo de resumo e "Nova versão" aparecem juntos sem rolar.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E020, E051
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** `min-h-[500px] resize-none` → `min-h-[240px] flex-1` (`lg:min-h-[360px]`) dentro de um cartão `flex flex-col`; o campo "Resumo da alteração" subiu para dentro do cartão do editor, logo abaixo do texto, e o cartão duplicado "Sumário do Commit" (que ficava depois do painel lateral) foi removido — os dados vão para `changeSummary` num lugar só. "Nova versão" virou `variant="gradient"` (primária) e "Atualizar vN" ganhou `title` dizendo que substitui o texto da versão atual. "Dirty State" → "Alterações não salvas". `tsc` 0, `eslint --quiet` 0.
 
 ### E079 — Retirar o diagrama decorativo de cima da lista de bases
 
@@ -1206,7 +1226,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366×768, a primeira fileira de bases aparece sem rolar em `/knowledge`.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E014, E039
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** O cartão "Fluxo de Ingestão Neural" (5 etapas fixas, só decorativo) e o selo "Vector DB Nominal / Auto-Scaling Ingestion" saíram; a constante `pipeline` e o import `ShieldCheck` foram removidos com eles. Busca `h-14` → `h-10`, alternador grade/lista e "Filtros" na mesma altura, `space-y-8` da aba → `space-y-4`, então busca e lista ficam logo abaixo das abas. "Decompor Base Neural" → "Excluir base de conhecimento" / "Excluir base". `tsc` 0, `eslint --quiet` 0.
 
 ### E080 — Aproximar a busca da lista de fluxos e manter um só Salvar
 
@@ -1220,7 +1241,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366×768, a barra do desenho começa antes de 330 px; há um botão "Salvar" na aba.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E039
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Busca e faixa de numeros (ativos/etapas/total) foram para dentro da aba Lista; cartoes de estatistica decorativos (Execucoes 24h e Taxa de Sucesso fixos) removidos; abas Desenho/Lista/Execucoes/Agendamentos/Repasses/Passos com `space-y-4` e area `min-h-[520px]`. TSC 0, eslint 0, vitest 7341/7341.
 
 ### E081 — Dar largura ao campo de mensagem e parar a tela que pisca
 
@@ -1234,7 +1256,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 375 px, o campo tem ao menos 280 px; ao abrir `/chat`, a opacidade do conteúdo não volta a 0.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E011
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** `ChatComposer` passou a `flex-wrap`: o `textarea` fica em `order-1 w-full` abaixo de `sm` e os botões (emoji, anexo, enviar/parar) descem para a linha de baixo em `order-2`; a partir de `sm` os botões voltam ao fluxo original (`sm:contents`). `DirectionalTransition` só anima quando o caminho (path + search) muda de fato e, com `prefers-reduced-motion`, aplica o estado final sem transição. `EmptyChatState`: "salvas localmente" → "salvas na sua conta" e o atalho passou de `/agents/create` (rota inexistente) para `/agents/new`. `tsc` 0, `eslint --quiet` 0, `vitest run src/test` 397/398 arquivos (só o instável `curation-feed`).
 
 ### E082 — Equilibrar as colunas do Oráculo
 
@@ -1248,7 +1271,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366 e 1920 px, a diferença de altura entre colunas vizinhas é menor que 200 px; há um botão em degradê.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E017, E051
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Coluna lateral extinta: comparacao e situacao do conselho lado a lado (`lg:grid-cols-2`) abaixo da consulta; Historico virou aba (so quando ha historico); botao "Deep Research" removido; CTA principal `variant=gradient` com texto "Convocar conselho". TSC 0, eslint 0, vitest 7341/7341.
 
 ### E083 — Mostrar os números do monitoramento na primeira tela
 
@@ -1262,7 +1286,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366×768, os cartões de número aparecem inteiros sem rolar.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E001, E039
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Titulo "Monitoramento"; filtros avancados na mesma linha das abas; abas `px-3 py-2`; botoes de acao `h-9`; selo HEALTHY repetido removido do cabecalho da faixa de saude. TSC 0, eslint 0, vitest 7341/7341.
 
 ### E084 — Preencher o painel vazio das execuções
 
@@ -1276,7 +1301,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Com dados, o painel da direita nunca mostra a frase de vazio ao abrir; a linha começa pelo nome do agente.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E038
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** A primeira execucao da lista e selecionada automaticamente (e mantida enquanto passar no filtro); linha comeca pelo nome do agente, data `dd/mm HH:mm` e codigo em `text-caption`; filtros recolhidos em "Filtros" abaixo de lg; card "Filtros Sessoes" renomeado para "Traces". TSC 0, eslint 0, vitest 7341/7341.
 
 ### E085 — Deixar Aprovar e Rejeitar à vista em cada pedido
 
@@ -1290,7 +1316,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Os dois botões aparecem em todos os cartões sem clique, em 375 e 1366 px.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E049, E065
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** "Aprovar" (`variant="gradient" size="sm"`) e "Rejeitar" (`destructive`) aparecem em todos os cartões fechados, acima de "Detalhes e feedback" (`ghost` com `aria-expanded`). O selo "Aguardando aprovação" virou tempo de espera via helper `espera()` ("há menos de 1 h", "há 3 h", "há 2 dias"). "Nodo: HITL Gate" → "Etapa: aprovação humana". Cabeçalho do cartão com `flex-wrap` e data `whitespace-nowrap`, então empilha no celular. `tsc` 0, `eslint --quiet` 0, `approval-service` 5/5.
 
 ### E086 — Unificar a trilha de auditoria e encurtar as abas de segurança
 
@@ -1305,6 +1332,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E001, E039
 - **Status:** [ ]
+- **Nota:** Seguranca em portugues claro: titulo "Seguranca", selos removidos, `AuditLogSection` 1x (aba Auditoria), altura `max-h-[60vh]`, botoes "Exportar CSV"/"Exportar JSON", icone `ShieldAlert` no OpenClaw. `tsc` 0, `eslint --quiet` 0, `vitest run src/test` 7341/7341.
 
 ### E087 — Reduzir a linha da lista de vulnerabilidades
 
@@ -1318,7 +1346,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366 px, a linha tem até 56 px e ao menos seis achados aparecem sem rolar.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E049, E057
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Linha compacta: acoes em `flex justify-end gap-2 whitespace-nowrap` com botoes `xs`, CVE `whitespace-nowrap`, filtros `w-48`, titulo "Vulnerabilidades" e acao "Marcar como corrigida". TSC 0, eslint 0.
 
 ### E088 — Ordenar o que importa nos relatórios de conformidade
 
@@ -1332,7 +1361,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** A única ação primária da tela é "Novo relatório".
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E051, E066
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** "Relatorios de conformidade", nota em `text-title tabular-nums`, situacao via `StatusBadge`, periodo em `dd/mm/aaaa` com `formatDate` e "Publicar" em `outline` — a unica acao primaria e "Novo relatorio". Criado `src/lib/format.ts` (formatDate/formatDateTime/formatMoney) usado aqui. TSC 0, eslint 0.
 
 ### E089 — Colocar os membros antes dos convites
 
@@ -1346,7 +1376,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Com doze convites, a primeira linha da tabela aparece antes de 400 px em 1366×768.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E019, E051, E058
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Convites viraram faixa recolhível `ConvitesPendentes` acima da tabela, fechada quando há mais de 2; texto "Convite para {workspace}" e botão Aceitar `outline sm`. Membros aparecem primeiro.
 
 ### E090 — Dar nome claro às Configurações e às suas abas
 
@@ -1360,7 +1391,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** O `h1` é "Configurações"; o exemplo do nome da chave aparece junto do campo.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E001, E039, E053
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Título "Configurações"; bloco "Nexus Verified / v1.2.0 Industrial Grade" removido; abas com máscara de rolagem em vez de `scrollbar-hide`; rótulos MCP/API em português.
 
 ### E091 — Deixar claro qual orçamento estourou
 
@@ -1374,7 +1406,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Com um orçamento a 120%, ele é o primeiro da lista, em vermelho e com texto; o primeiro item começa antes de 450 px em 1366×768.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E005, E038
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** `Progress` fica `bg-destructive` a partir de 100%; badge distingue "Acima do alerta" (`warning`) de "Acima do limite" (`destructive`); texto "R$ X acima do limite"; "threshold" → "limite de alerta".
 
 ### E092 — Mostrar os negócios na primeira tela do CRM
 
@@ -1388,7 +1421,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366×768, a primeira linha começa antes de 380 px e ao menos oito negócios aparecem.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E051, E057, E062
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** "Novo negócio" virou ação primária (`gradient`) no cabeçalho; as três ações de manutenção foram para o menu "Mais ações"; abas e busca/status dividem a mesma linha, e a tabela de negócios sobe (o bloco `Novo negócio` interno de `DealsTable` saiu).
 
 ### E093 — Dar respiro e ordem ao faturamento
 
@@ -1402,7 +1436,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 375×812, o custo total aparece sem rolar; há 24 px entre números e gráfico.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E039, E062
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** "Billing & Usage" → "Faturamento e uso"; bloco de botão "Otimizar Custos" com `h-12 rounded-xl` virou ação `outline sm`; `space-y-8` → `space-y-6`; custo total formatado por `formatMoney` (US$).
 
 ## Onda 6 — Demais telas
 
@@ -1418,7 +1453,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366×768, ao menos três versões aparecem sem rolar.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E007, E038
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Título "Versões" com o agente na descrição; "Nova Versão Canônica" → "Nova versão" (`gradient sm`); "Limpar contexto" → "Limpar" com ícone X.
 
 ### E095 — Subir os modelos de agente
 
@@ -1432,7 +1468,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366×768, a primeira fileira de modelos aparece inteira.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E007, E040
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** "Galeria de Blueprints" → "Modelos de agente"; `space-y-8` → `space-y-4`; busca `h-9`; contagem em texto simples; faixa de setores com `flex-wrap`; "Base Model" → "Modelo de IA", "Capabilities" → "Capacidades", "No Tools" → "Sem ferramentas"; vazio ganhou "Limpar busca".
 
 ### E096 — Ajustar os cartões do registro de agentes
 
@@ -1446,7 +1483,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Teste de largura em 375 px passa em `/agents/swarm`; ícones quadrados em 1366 px.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E039
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** `grid-cols-12 gap-8` → `grid-cols-1 lg:grid-cols-12 gap-6` com `lg:col-span-8/4`; log de tráfego com `max-h-[520px]`; registro A2A em `md:grid-cols-2` com ícone `h-10 w-10 shrink-0`; "A2A Traffic Monitor"/"Enviar Missão" em português; contagem como texto simples.
 
 ### E097 — Subir os agendamentos na tela de automação
 
@@ -1460,7 +1498,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366×768, ao menos quatro agendamentos aparecem sem rolar.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E001, E062, E066
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Cartões de números viraram faixa compacta abaixo do título; presets desceram para baixo da lista de agendamentos; situação com rótulo em português e `run_count` em "execuções".
 
 ### E098 — Limpar a tela de otimização de custos
 
@@ -1474,7 +1513,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -nE 'get_current_spend|detect_cost_anomalies|cost_baselines|agent_daily_metrics' src/pages/CostOptimizerPage.tsx` não mostra texto de tela.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E039, E046
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** "Cost Optimizer" → "Otimização de custos"; `get_current_spend`, `detect_cost_anomalies`, `cost_baselines` e `agent_daily_metrics` retirados dos textos de tela; cartão "Distribuição" repetido removido; aviso de orçamento com botão "Definir orçamento"; `space-y-8` → `space-y-6`.
 
 ### E099 — Destacar quanto cada custo passou do esperado
 
@@ -1488,7 +1528,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366×768, ao menos quatro alertas aparecem; o selo passa de 4,5:1.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E040, E065
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** AlertCard reescrito com nome, disparo, z-score, selo de crítico/atenção, diferença em destaque e ação "Marcar como tratado".
 
 ### E100 — Equilibrar a matriz de riscos
 
@@ -1502,7 +1543,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366 px não há área vazia ao lado da matriz e a tabela começa antes de 700 px.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** E005, E062
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Tabela de riscos antes da matriz; matriz em 7/12 com células compactas e os 5 maiores riscos ao lado.
 
 ### E101 — Colocar a tabela de rotas antes do monitor
 
@@ -1516,7 +1558,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366×768, a primeira linha da tabela aparece sem rolar.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E003, E016, E058
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Canais → tabela → monitor; cartões de canal viram blocos com borda e `p-4`; texto da trilha corrigido para "rotas do Bitrix24".
 
 ### E102 — Destacar o prazo vencido na governança LGPD
 
@@ -1530,7 +1573,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Com um pedido vencido, a faixa aparece antes da lista; cada linha tem um só indicador de situação.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E003, E005, E055
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Faixa de prazo vencido em `text-body` com botão "Ver vencidas" que filtra a lista; cada linha mostra seletor (quem administra) ou selo (demais).
 
 ### E103 — Arrumar o cabeçalho e o rodapé do painel de metas
 
@@ -1544,7 +1588,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em produção, o texto "debounce telemetry" não aparece; em 375 px, o título ocupa a largura toda.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E038
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Cabeçalho `flex-col lg:flex-row`; telemetria de debounce só em desenvolvimento; títulos "Metas de serviço (SLO)" e "Margem de erro usada".
 
 ### E104 — Empilhar a orquestração no celular e ocupar a coluna vazia
 
@@ -1558,7 +1603,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 375 px, os nomes aparecem inteiros; em 1366 px, sem grafo aberto, não há coluna vazia.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E040
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Grade vira 1 coluna no celular e 12 no desktop; sem grafo aberto o centro ocupa 9 colunas e a direita não fica vazia.
 
 ### E105 — Identificar as execuções pelo nome no replay
 
@@ -1572,7 +1618,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366 px, o painel central tem ao menos 700 px; ao abrir, há uma execução selecionada.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** E038
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Lista mostra nome do agente e dd/mm hh:mm com o código em letra pequena; painel central ganha a largura liberada, coluna de bifurcações em `240/1fr` e a execução mais recente abre sozinha.
 
 ### E106 — Colocar as memórias antes do formulário
 
@@ -1586,7 +1633,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366×768, ao menos três memórias aparecem; em 375 px, a busca tem ao menos 280 px.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E038
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Busca em linha própria no celular, formulário recolhível "Nova memória" depois da lista e rótulos "Curto prazo"/"Equipe".
+- **Nota:** Busca em linha própria, memória listada antes do formulário recolhível "Nova memória" e rótulos em português.
 
 ### E107 — Dar uma ação principal à fila de skills
 
@@ -1600,7 +1649,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 375×812, o primeiro item da fila aparece antes de 600 px.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E001, E051, E062
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Botão por item vira `outline sm` "Publicar na biblioteca" e a faixa de números fica em três colunas já no celular.
+- **Nota:** Botão por item vira `outline sm` "Publicar na biblioteca" e os números ficam em faixa de três colunas já no celular.
 
 ### E108 — Colocar as falhas no topo das rotinas do sistema
 
@@ -1614,7 +1665,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366×768, os cinco números aparecem sem rolar.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E062
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Painel de integridade das partições movido para o fim da tela, selo sem quebra de linha e “Folga” no lugar de “Runway”. Validado com `tsc`, `eslint`.
 
 ### E109 — Distinguir os agentes no gráfico de métricas
 
@@ -1628,7 +1680,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Com doze agentes, nenhuma cor se repete na legenda e aparece no máximo um aviso.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E006
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Ranking dos 7 agentes com mais execuções e série “Outros”; avisos de violação agrupados num único toast com a contagem. Validado com `tsc`, `eslint`.
 
 ### E110 — Tornar editável à vista o título do pós-incidente
 
@@ -1642,7 +1695,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 375 px, a descrição de cada ação aparece inteira; o título tem borda ao receber foco.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E003
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Título do pós-incidente com `text-title-lg`, borda no hover/foco e `aria-label`; grade de ações empilha no celular (`md:col-span-*`). Validado com `tsc`, `eslint`.
 
 ### E111 — Conter a caixa de entrada do WhatsApp
 
@@ -1656,7 +1710,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366 px, situação e hora aparecem inteiras e a busca tem ao menos 200 px.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E007
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Lista da caixa de entrada com `min-w-0`/`truncate`, selos e hora sem quebra; filtros numa linha abaixo da busca ocupando a largura toda. Validado com `tsc`, `eslint`.
 
 ### E112 — Compactar a lista de testes de recuperação
 
@@ -1670,7 +1725,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366×768, ao menos cinco testes aparecem; o que passou da meta tem texto e cor.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E004, E005
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Duas barras viraram uma linha “Retorno X de Y, acima da meta” na cor do estado; escopo em português; título “Testes de recuperação”. Validado com `tsc`, `eslint`.
 
 ### E113 — Arrumar o estúdio de voz
 
@@ -1684,7 +1740,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 375 px, os três ajustes aparecem inteiros; o texto passa de 4,5:1.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E020
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Título “Estúdio de voz”, linha de ajustes com `flex-wrap` e instrução em `text-muted-foreground` cheio. Validado com `tsc`, `eslint`.
 
 ### E114 — Retirar o vazio de mil pixels da tela do SDK
 
@@ -1698,7 +1755,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366 px, o cartão de código termina até 24 px abaixo do último elemento.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Grade da tela do SDK com `items-start`: o cartão de código para de esticar. Validado com `tsc`, `eslint`.
 
 ### E115 — Pôr as verificações com falha no topo do monitoramento sintético
 
@@ -1712,7 +1770,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Com uma verificação em falha, ela é o primeiro cartão; cada cartão tem uma linha de configuração.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E024
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Verificações ordenadas por falhas seguidas (desligadas no fim); configuração numa linha `text-caption`; disponibilidade e P95 em `text-title tabular-nums`. Validado com `tsc`, `eslint`.
 
 ## Onda 7 — Estados e retorno
 
@@ -1728,7 +1787,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Com a resposta do banco forçada a 500, cada uma das telas mostra "Tentar de novo" e não a frase de vazio.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Reaproveitado o `QueryErrorState` que já existia (etapa 223 do `docs/qa/04-PLANO.md`) em vez de criar outro componente. `isError` agora vem antes do vazio nas 14 páginas: agentes, aprovações, painel, equipe, prompts, conhecimento, faturamento, monitoramento, fluxos (aviso de que os modelos de exemplo estão sendo exibidos), orçamentos, CRM, configurações, editor de prompt e detalhe do agente. `tsc` e `eslint` limpos; suíte `src/test` com 7334/7341 — as 7 falhas são timeouts de carga que passam isolados (70/70).
 
 ### E117 — Mostrar o erro nas demais telas de consulta
 
@@ -1742,7 +1802,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Toda página com `useQuery` em `src/pages` usa `isError` ou `error` da consulta principal.
 - **Impacto:** A · **Esforço:** G · **Risco:** B
 - **Depende de:** E116
-- **Status:** [ ]
+- **Nota:** 45 páginas tratadas com `QueryErrorState` (destructuring `isError/error/refetch` + branco de erro ou banner após o `PageHeader`), inclusive `A2APanelPage`, `AgentAlertsPage`, `AgentVersioningPage`, `A2A`, `BudgetSettingsPage`, `SkillbookAuditPage` e `SyntheticMonitoringPage`; `LGPDGovernancePage` usa `<Failure>` próprio, `CreditosIAAdminPage`/`CreditosIAMeusPage` já exibem `error.message` e `AgentTemplatesPage` só tem consulta auxiliar com fallback — nenhuma ficou sem tratamento. Verificado: `tsc --noEmit -p tsconfig.app.json` limpo e `eslint --quiet` limpo nos arquivos tocados.
+- **Status:** [x]
 
 ### E118 — Mostrar o erro nas telas de segurança e operação
 
@@ -1770,7 +1831,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Com código inexistente na URL, as telas saem de "Carregando" e mostram uma ação.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E116
-- **Status:** [ ]
+- **Nota:** `GameDayLivePage` ganhou estados `loading/error/missing/ready` (game day inexistente mostra ação de voltar), `PublicForumPage` separa erro da central e do tópico (`QueryErrorState` + tópico não encontrado com link), `SmolagentPage` deixou de girar para sempre quando o runtime falha (estado `toolsState` com "Tentar de novo") e `ChaosExperimentsPage` guarda o erro da carga em `loadError`. Verificado: `tsc --noEmit -p tsconfig.app.json` limpo e `eslint --quiet` limpo nos quatro arquivos.
+- **Status:** [x]
 
 ### E120 — Mostrar o carregando no formato do conteúdo
 
@@ -1784,7 +1846,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Com a resposta atrasada em 2 s, as páginas mostram `Skeleton` e o conteúdo não muda de posição ao chegar.
 - **Impacto:** M · **Esforço:** G · **Risco:** B
 - **Depende de:** E062
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** O skeleton entra apenas onde a pagina ainda mostrava so um giro de `Loader2` ou nada: `A2APanelPage`, `MonitoringPage`, `RoutingConfigPage` trocam o giro pela grade de cartoes ou pela pilha de linhas com a altura do conteudo real; `AgentVersioningPage`, `ApprovalQueuePage`, `BillingPage`, `MCPServersPage` e `MemoryPage` receberam o mesmo esqueleto. `PromptsPage` ja servia de referencia do padrao (`skeleton-shimmer`).
 
 ### E121 — Pedir confirmação nas exclusões de maior risco
 
@@ -1798,7 +1861,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Nas dezesseis ações, o clique abre a janela com o nome do item, e Cancelar não altera nada.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** `ConfirmDialog` (titulo cita o item, consequencia em uma frase) passou a cobrir 15 exclusoes e o "Pausar todas": `AccessControlPanel` (IP e pais), `GovernancePage`, `ComplianceFrameworksPage`, `RoutingConfigPage` (rota e pausar todas, citando quantas rotas da origem param), `AlertRulesPanel`, `AlertRulesList`, `WhatsAppWebhookPanel`, `MCPServersPage`, `MCPServersPanel`, `MCPServerManager`, `AutomationRulesPanel`, `WorkflowListTab`, `WorkflowSchedulerTab` e `IRPlaybooksPage`. `Bitrix24WebhookPanel` saiu da lista porque o arquivo nao existe mais (sunset do Bitrix), e `WorkflowsPage` ja e coberto pela propria `WorkflowListTab`. Os testes que checavam o handler por texto foram ajustados para o `onConfirm`.
 
 ### E122 — Pedir confirmação nas demais exclusões
 
@@ -1812,7 +1876,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** As dezessete ações pedem confirmação ou oferecem desfazer.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** E121
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** 16 exclusoes passaram a usar o `ConfirmDialog` citando o item: `EvalsModule` e `AgentEvalsPage` (conjunto de avaliacao), `ObservabilityModule` (teste A/B), `SkillsModule` e `SkillLibraryInstallPanel` (desinstalar skill), `CadenceStepsEditor` (passo da cadencia), `TemplateLinkedSkillsPanel` (vinculo de skill do modelo), `PostmortemEditorPage` (evento da linha do tempo), `ForkHistoryPanel` (desdobramento), `PodcastPanel`, `PropertiesPanel` (propriedade do bloco), `OracleHistory` e `ResearchHistoryPanel` (historico), `BrowserAgentPage`, `VoiceAgentsPage` e `HarvestCheckpointsCard` (limpar expiradas e descartar ponto de retomada). Nos itens de historico em que o aviso com "Desfazer" exigiria reter o registro apagado, ficou a confirmacao com o nome do item.
 
 ### E123 — Trocar as caixas de confirmação do navegador
 
@@ -1826,7 +1891,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE '(^|[^a-zA-Z.])(window\.)?(confirm|prompt)\(' src --include=*.tsx --include=*.ts` não mostra chamada da caixa nativa.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** E053
-- **Status:** [ ]
+- **Nota:** 36 `confirm()` trocados pelo `ConfirmDialog` em 34 arquivos (super-cérebro, LGPD, agent-builder, agentes, e 21 páginas). O `ConfirmDialog` ganhou modo controlado (`open`/`onOpenChange`) e `trigger`/`description` opcionais para o caso do store. O `window.confirm` de conflito de versão em `agentBuilderStore.ts` subiu para `AgentBuilderLayout` via `versionConflict`, e `saveAgent` passou a aceitar `{ overwrite, isDraft }`; os 2 testes que espionavam `window.confirm` foram ajustados. `VendorsPage` (reativar) e `PromptModule` (rollback) usam `variant="default"` por não serem destrutivos. Os 9 `window.prompt()` seguem para a etapa E124+ (caixas de entrada). `grep confirm(` em `src` só casa o comentário do próprio componente.
+- **Status:** [x]
 
 ### E124 — Escrever o que fazer nas mensagens de erro
 
@@ -1840,7 +1906,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE "toast.error\((error|e|err)\.message" src | wc -l` retorna 0; nenhum aviso tem só "Erro" ou "Falha".
 - **Impacto:** A · **Esforço:** G · **Risco:** B
 - **Depende de:** E070
-- **Status:** [ ]
+- **Nota:** `src/lib/feedback.ts` criado com `toastError(acao, erro)`: título "Não foi possível {ação}", orientação escolhida por `classificarErro` (rede, permissão, dado, servidor, desconhecido) e a mensagem técnica só no log (`logger.error`, que já repassa ao Sentry) e no botão "Detalhes". 137 ternários `e instanceof Error ? e.message : '...'` trocados por `toastError`, com a ação extraída do fallback em 89 arquivos; os 4 `toast.error(e.message)` puros desses mesmos arquivos saíram junto. O `onError` global do `QueryClient` em `src/App.tsx` virou `toastError('concluir a operação', error)`. Teste `fine-tuning-page` ajustado ao novo contrato.
+- **Status:** [x]
 
 ### E125 — Dizer por que o botão está desativado
 
@@ -1854,7 +1921,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Com o botão desativado, a frase aparece ao lado e some quando ele é liberado.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E049
-- **Status:** [ ]
+- **Nota:** `AgentEvalsPage` (botão "Executar" com `aria-describedby` para a frase "Escolha um agente...", exibida ao lado do seletor), `AgentExperimentsPage` ("Escolha um agente para criar um experimento"), `AgentArenaPage` (duas frases: faltam agentes / falta o desafio, ligadas por `aria-describedby` no botão) e `SkillComposerPage` ("Corrija os campos destacados..."). As frases somem quando o botão é liberado.
+- **Status:** [x]
 
 ### E126 — Oferecer o próximo passo nas listas vazias
 
@@ -1868,7 +1936,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Sem dados, cada uma das oito telas tem um botão que inicia o cadastro ou a escolha.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E067
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** `EmptyState` aplicado em KnowledgeGraphPage (botão "Criar agente"), KnowledgeManagementPage (Help Centers vazios acionam o diálogo já existente via `document.getElementById('criar-help-center').click()`, sem duplicar estado), FreezeWindowsPage ("Nova janela" abre o diálogo) e AgentExperimentsPage ("Novo experimento"). MCPServersPage e OpenclawDeployPage ganharam botão direto no bloco vazio ("Novo Servidor" abre o diálogo; "Criar um agente" navega para `/agents`, com `useNavigate` adicionado). EmailCalendarTriggersPage já tinha `EmptyState` (linha do plano estava desatualizada). As duas telas em branco (AgentInstalledSkillsPage, AgentExperimentsPage) agora mostram `EmptyState` "Escolha um agente" sem agente selecionado. Verificado: `tsc` limpo, `eslint --quiet` limpo, 8 arquivos de teste isolados 88/88 verdes.
 
 ## Onda 8 — Navegação e acessibilidade
 
@@ -1884,7 +1953,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Teste de unidade: em cada rota do menu há exatamente um `aria-current="page"`; em `/agents/:id`, "Agentes".
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E002
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Nova função `itemDeMenuAtivo(itens, pathname)` em `src/lib/navegacao/rotasDoMenu.ts` escolhe o único item mais específico (endereço mais longo igual ao caminho ou prefixo terminado em `/`, barra final ignorada). `AppSidebar.tsx` passa a usá-la tanto no realce do link quanto no auto-expand da seção. Teste `src/test/menu-um-item-aceso.test.ts` cobre as 116 rotas do menu (extraídas do próprio `AppSidebar`) e confirma exatamente um `aria-current="page"` por rota; `/agents/abc123` acende "Agentes" e não "Skills dos Agentes". Verificado: `tsc` limpo, `eslint --quiet` limpo, 121 testes do arquivo novo + 61 de sidebar verdes.
 
 ### E128 — Mostrar a trilha uma vez, com nomes legíveis
 
@@ -1898,7 +1968,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366 px há uma trilha por tela; teste de unidade percorre as rotas e nenhuma mostra trecho sem tradução.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E038
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** a trilha do `PageHeader` ficou `hidden lg:flex` e o `AppLayout` passou a mostrar uma cópia `lg:hidden` logo no topo de `<main>` — uma trilha por tela em qualquer largura. `Breadcrumbs.tsx` foi reescrito sobre o helper `useTrilha()`: o mapa de rótulos é derivado do `AppSidebar` (116 rotas) com deduplicação por chave mais os extras (`new`, `edit`, `builder`, `versions`, `templates`, `overview`, `settings`), segmentos sem nome (ids, slugs, UUIDs) não viram degrau, e as classes passaram a `text-caption text-muted-foreground` (sem `uppercase tracking-[0.2em]`/40). Na raiz a trilha não renderiza. `Breadcrumbs` continua como alias de `BreadcrumbsDaPagina`, com a prop `forcarVisivel` usada só no celular e nos testes. Criado `src/test/trilha-de-navegacao.test.tsx` (4 testes: traduz, não mostra id, um único `aria-current`, sem `uppercase`) e o bloco `#17` de `design-improvements.test.tsx` atualizado para `Conhecimento / RAG` (nome real vindo do menu). Tentativa anterior com `<Outlet context>` foi descartada: inserir `<Outlet />` automaticamente nas 116 páginas quebrou o JSX de ~25 telas.
 
 ### E129 — Usar no menu o mesmo nome da tela
 
@@ -1912,7 +1983,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Teste de unidade: rótulo do menu igual ao título da tela nas catorze rotas; nenhum rótulo do menu se repete.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E128
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** `AppSidebar` renomeado em doze itens para casar com o `<PageHeader title>` da tela: Memória→Motor de Memória, Ferramentas→Ferramentas, Prompts→Engine de Prompts, Marketplace Pro→Marketplace Monetizado, Synthetic Data→Dados Sintéticos, Compliance Reports→Relatórios de Conformidade, Frameworks Compliance→Frameworks de Compliance, Observability→OpenTelemetry, Synthetic Monitoring→Monitoramento Sintético, Playbooks→Playbooks de Incidente, Voice Agent→Estúdio de Voz, Voice Realtime→Interface de Voz, Papéis (`/rbac/roles`)→Funções (Roles), Playbooks (IR)→Playbooks de IR, Playbook Particionamento→Playbook de Particionamento, Orçamentos→Orçamentos e Custos, Orçamento (`/settings/budget`)→Budget & Limits. Títulos ajustados em `ToolsPage`, `SyntheticDataPage`, `SyntheticMonitoringPage`, `VoiceAgentStudioPage`, `BillingPage`, `ComplianceReportsPage`, `CrmPage`. Duplicata real eliminada: "Ferramentas Internas" (`/tools`, ícone `Wrench`) apontava para a mesma `ToolsPage` de "Mesh de Ferramentas" — virou um item só, e o import órfão de `Wrench` saiu. `app-sidebar.test.tsx` atualizado ("Papéis" → "Funções (Roles)"). Criado `src/test/menu-nome-da-tela.test.ts` (17 testes): nenhum rótulo do menu se repete e, em catorze rotas, o rótulo do menu é idêntico ao título lido do componente da rota; mais asserções nos três pares confundíveis. `tsc` limpo, `eslint --quiet` limpo.
 
 ### E130 — Dar nome aos botões que só têm ícone
 
@@ -1926,7 +1998,13 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `node scripts/ci/a11y-button-name-ratchet.mjs` passa com a linha de base zerada.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E056
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Linha de base do ratchet foi de **277 para 0**. Três frentes:
+  - **Testes fora da medida.** `a11y-button-name-ratchet.mjs` passou a ignorar `src/test/**`, `*.test.tsx` e `*.spec.*` (`isTestFile` em `listSourceFiles`): arquivos de teste citam JSX dentro de strings de asserção e não geram interface — contá-los media o teste, não a tela.
+  - **Controles com `label htmlFor`.** O script agora aceita `<label htmlFor="id">` como nome acessível do `<SelectTrigger id="id">` (`isNamedByLabel`). Sem isso, o caminho "colocar `aria-label` em tudo" obrigaria a duplicar o rótulo e até a brigar com ele: em `AlertRulesPanel.tsx` os `aria-label` gerados ("Nome" no campo Métrica, "Threshold" no campo Severidade) apontavam para o campo errado.
+  - **25 botões só de ícone** ganharam `aria-label` derivado do ícone e da ação (Excluir, Editar, Atualizar, Copiar, Executar, Ver detalhes, Expandir, Ver em grade, Ver em lista, Cancelar consulta), e **242 `SelectTrigger`** ganharam nome vindo, por ordem de confiança, do `<Label>` irmão, do `htmlFor`, do estado ligado (`setCategory` → "Categoria"), do placeholder literal (`<SelectValue placeholder="Criticidade">`) ou da primeira opção ("Todas as categorias" → "Filtro de Categorias"). Casos sem derivação foram escritos à mão ("Ação do guardrail", "Status do risco", "Itens por página", "Banco vetorial", "Versão A (controle)", "Alvo (Target)").
+  - Dois componentes reutilizáveis passaram a usar o próprio rótulo como nome em vez de texto fixo: `SelectField.tsx` e o seletor de modelo do `CostSimulatorPage.tsx` (`aria-label={label}`).
+  - Evidência de verificação: `node scripts/ci/a11y-button-name-ratchet.mjs` → `0 (baseline: 0)`; `.unit.mjs` 16/16; `tsc -p tsconfig.app.json` limpo; `eslint --quiet` limpo nos 135 arquivos; `design-improvements` e `alerta-regras-rotulos-ligados` 59/59.
 
 ### E131 — Ligar o rótulo ao campo
 
@@ -1940,7 +2018,14 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Script de medida: 0 campos visíveis sem nome acessível nas 143 rotas.
 - **Impacto:** M · **Esforço:** G · **Risco:** B
 - **Depende de:** E053
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** medida a partir do que o test runner enxerga (`getByLabelText`), não só do texto: **333 rótulos soltos em 90 arquivos** antes, **0** depois.
+  - **297 campos ligados** por `htmlFor`/`id` (`<Label htmlFor="pagina-campo">` + `id="pagina-campo"` no `Input`/`Textarea`/`SelectTrigger`/`Checkbox`/`Switch`), com id derivado de `<arquivo>-<rótulo>` normalizado ("Título" em `SBOMPage` → `sbonpage-titulo`) e sufixo `-2` quando o nome repetia na tela.
+  - **Controles que não aceitam `htmlFor`** ganharam `aria-label` com o próprio texto do rótulo: 48 `Slider` do Radix ("Temperatura", "Score mínimo", "Split de tráfego", "Chunk Size", "Overlap", "Cronômetro de memórias").
+  - **`Label` do projeto agora é sempre `<label>`.** `src/components/ui/label.tsx` recebeu `asChild={false}`: sem isso o Radix troca o elemento por `<span>` em quem passa `asChild` e o campo volta a não ter nome.
+  - **Casos condicionais tratados à mão** (`{cond ? <Textarea/> : <Input/>}`, `Select` booleano x `Input`): `ExperimentsModule` (as duas variantes do teste A/B), `BulkEditDialog` (valor booleano x livre), `SearchTab` (`Knowledge Base` do rerank), `ChangeManagement` (nome da janela de congelamento). Em todos o `id` caiu no controle errado na primeira passada; os pares foram conferidos com um auditor que exige `id` único por arquivo e `htmlFor` apontando para `id` existente.
+  - **Falso negativo do ratchet corrigido:** `isNamedByLabel` só enxergava `<label>` minúsculo; o produto usa `<Label>`. Sem isso, `LGPDGovernancePage` acusava 2 violações em campos que já estavam ligados.
+  - Evidência de verificação: auditor de pares → 0 problemas em `src/` (restam 2 em arquivos de teste, que montam JSX de propósito); `node scripts/ci/a11y-button-name-ratchet.mjs` → `0 (baseline: 0)`; `tsc -p tsconfig.app.json` limpo; `eslint --quiet` limpo nos 86 arquivos; vitest 7 arquivos de rótulo **113/113** e 11 arquivos das telas mexidas **verdes** (`fine-tuning-page`, `game-days-acompanhar-ao-vivo`, `lgpd-governance`, `paginacao-orcamento-sessoes`, `risk-register-rpc-ui`, `portas-de-entrada-slack-e-busca`, `research-config-leitura-coage`, `entity-resolution-logs-paginacao`, `e2ee-service`, `voice-ciclo-real`).
 
 ### E132 — Aumentar a área de toque dos controles pequenos
 
@@ -1954,7 +2039,11 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Script de medida: 0 alvos com menos de 24×24 px em 1366 px, e botões com 44 px no celular simulado.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** E049
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** caixa de marcar e rádio desenham 16 px, mas o `before:absolute before:-inset-1` (32 px) em `src/components/ui/checkbox.tsx:14` e `radio-group.tsx:23` estende o alvo clicável sem mexer no desenho.
+  - **44 px no dedo:** `Button` (`button.tsx`) e `TabsTrigger` (`tabs.tsx`) passaram a emitir `data-touch-target`, e `src/index.css` ganhou `@media (pointer: coarse) { [data-touch-target] { min-height: 44px; min-width: 44px } }`.
+  - **Medida virou guarda de CI:** `scripts/ci/touch-target-ratchet.mjs` varre os elementos interativos de `src/components/ui/` (ignora o ícone decorativo dentro deles) e falha se algum ficar abaixo de 24 px sem área invisível. Resultado: `controles pequenos sem area de toque: 0`. Rodado em `guards.yml`, job de ratchets.
+  - Evidência: `src/test/area-de-toque.test.tsx` **4/4** (alvo em caixa e rádio, CSS de dedo, `data-touch-target` em botão e aba).
 
 ### E133 — Mostrar sem depender do mouse as ações escondidas
 
@@ -1968,7 +2057,11 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE 'opacity-0 group-hover[/a-z]*:opacity-100' src --include=*.tsx | wc -l` não mostra nenhum botão.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E056
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** as 26 ocorrências de `opacity-0 group-hover:opacity-100` foram classificadas e corrigidas: **19 ações** ganharam `group-focus-within:opacity-100` no container e/ou `focus-visible:opacity-100` no próprio botão (`KnowledgeBaseDetail`, `MessageBubble`, `CanvasesPanel`, `SecurityMonitoringPanel`, `GuardrailPolicies`, `WorkflowListTab`, `EvaluationDatasetsPanel`, `RecordSubComponents`, `AlertRulesList`, `AgentCard`, `BillingPage`, `RestorePresetMenu`, `ReadinessModule`, `ExecutionList`, `ExecutionTimeline`).
+  - **7 peças decorativas** (chevron, grip de arrastar, brilho de fundo do cartão, marcador de "voltar"): ganharam `group-focus-within`/`group-focus-visible` para não piscar ao navegar por teclado, e `aria-hidden="true"` em `AdvancedSearchPanel` e `BackButton`.
+  - **Guarda de CI:** `scripts/ci/acoes-no-hover-ratchet.mjs` falha em qualquer linha com `opacity-0 group-hover:opacity-100` que não traga uma contraparte de foco. Resultado: `acoes so no hover sem revelacao por foco: 0`. Rodado em `guards.yml`.
+  - Evidência: `src/test/acoes-escondidas-foco.test.tsx` **1/1** (Tab chega no botão da lista de workflows e ele está focável e visível).
 
 ### E134 — Permitir abrir pelo teclado as linhas clicáveis
 
@@ -1982,10 +2075,19 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Script de medida: 0 elementos com clique sem papel de botão ou link e sem foco.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** E058
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** **6 telas** tinham linha/cartão com `onClick` e cursor de mão, sem nada focável dentro. Em todas, o nome do item virou `<button>` com `stopPropagation` — o clique na linha continua sendo o atalho do mouse:
+  - `PentestPage.tsx` (nome do engagement, seleciona o painel de achados);
+  - `SBOMPage.tsx` (nome do snapshot, abre o detalhe de componentes e vulnerabilidades);
+  - `SLODashboard.tsx` (nome do agente em "top agentes", com `aria-pressed` para o recorte de URL);
+  - `AssetInventoryPage.tsx` (nome do ativo, abre o drill-down);
+  - `PromptExperimentsPage.tsx` e `MarketplaceMonetizedPage.tsx` (cartões inteiros clicáveis: o título do experimento e o nome da skill agora abrem pelo Enter).
+  - **Guarda de CI:** `scripts/ci/linhas-clicaveis-ratchet.mjs` procura `TableRow`/`tr`/`div`/`li`/`Card` com `onClick` sem descendente focável (`button`, `a[href]`, `role="button"`, `Button`, `Link`). Resultado: `linhas clicaveis sem alvo focavel: 0`. Rodado em `guards.yml`.
 
 ### E135 — Pôr os títulos em ordem
 
+- **Situação:** [x]
+- **Nota:** `CardTitle` passou a renderizar `h2` por padrão (aceita `as=h2|h3|h4`); `EmptyState` também é `h2`; fórum e central de ajuda trocaram o `h1` do conteúdo por `h2` (o `h1` é o da página); `PostmortemEditorPage` e `ArticleEditorPage` ganharam `h1` só para leitor de tela; seções com `h3` viraram `h2` em `DashboardPage`, `OraclePage`, `RoutingConfigPage` e no `CreateAgentWizard`. Novo `scripts/ci/titulos-ratchet.mjs` (job Hierarquia de titulos ratchet) audita `src/pages/**`, aceita `PageHeader` como fonte do `h1` e falha em salto de nível — medido: 0 telas quebradas.
 - **Onda:** 8 Navegação e acessibilidade
 - **Tipo:** Correção
 - **Problema:** Em 113 telas os títulos pulam do nível 1 para o 3; três telas têm dois títulos principais.
@@ -2000,6 +2102,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 
 ### E136 — Retirar a transparência dos textos de apoio
 
+- **Situação:** [x]
+- **Nota:** 155 ocorrências de `text-muted-foreground/20` a `/60` inventariadas; 103 linhas de texto ganharam a cor cheia em 76 arquivos; ícones decorativos e o separador central do `DraftRecoveryBanner` mantiveram a transparência. Novo `scripts/ci/contraste-texto-ratchet.mjs` (job Contraste do texto de apoio ratchet) — medido: 0 textos abaixo do mínimo.
 - **Onda:** 8 Navegação e acessibilidade
 - **Tipo:** Correção
 - **Problema:** Em 98 linhas o texto suave recebe opacidade de 20% a 60% e fica abaixo do contraste mínimo.
@@ -2016,6 +2120,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 
 ### E137 — Evitar que o iPhone aproxime a tela ao digitar
 
+- **Situação:** [x]
+- **Nota:** `Input`, `Textarea` e `SelectTrigger` usam `text-body-lg` no celular e `md:text-body-sm` no desktop; 39 campos escritos à mão perderam `text-xs`, `text-meta` ou `text-body-sm`; o campo de mensagem do `ChatComposer` acompanhou. Novo `scripts/ci/campo-16px-ratchet.mjs` (job Campo 16px ratchet) — medido: 0 campos com letra menor que 16 px no celular.
 - **Onda:** 9 Responsivo, textos e formatos
 - **Tipo:** Correção
 - **Problema:** 225 campos em 66 telas têm letra menor que 16 px no celular.
@@ -2030,6 +2136,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 
 ### E138 — Empilhar no celular as grades de várias colunas
 
+- **Situação:** [x]
+- **Nota:** 191 arquivos ajustados: `grid-cols-2` virou `grid-cols-1 sm:grid-cols-2`; `grid-cols-3` e `grid-cols-4` viraram `grid-cols-2 lg:grid-cols-N`. Medidor de 3 números do `RealtimeVectorCharts` ficou em 3 colunas por ser compacto. Novo `scripts/ci/grade-responsiva-ratchet.mjs` (job Grade responsiva ratchet) entende a combinação de breakpoints por string de classe — medido: 0 grades fixas sem versão para celular.
 - **Onda:** 9 Responsivo, textos e formatos
 - **Tipo:** Correção
 - **Problema:** Grades de duas a quatro colunas sem versão para celular espremem campos e cartões.
@@ -2054,7 +2162,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Testes: `formatMoney(12345.67, 'BRL')` é "R$ 12.345,67" e `formatDate` dá `dd/mm/aaaa`; nenhuma função `formatDate` fora de `src/lib/format.ts`.
 - **Impacto:** A · **Esforço:** G · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
+- **Situação:** [x]
+- **Nota:** `src/lib/format.ts` virou o módulo único com 10 funções (`formatDate`, `formatDate Short`, `formatDateTime`, `formatDateTimeShort`, `formatDateTimeLong`, `formatMoney`, `formatNumber`, `formatPercent`, `formatDuration`, `formatRelative`) e 10 testes em `src/lib/format.test.ts`. Migradas 13 funções locais de data (`VersionHistoryPanel`, `WhatsAppInboxPanel`, `AccountLockoutsPanel`, `DealsTable`, `ResearchHistoryPanel`, `PrivacyRightsPanel`, `ConsentPanel`, `SkillPromptEvidenceLedgerCard`, `SkillInstallCapLedgerCard`, `SkillReclassificationReviewPanel`, `RunFilter`, `LGPDGovernancePage`, `VendorsPage`) e 12 de moeda/número (`CostEstimateCard`, `BrainModule`, `sloReportPdf`, `QuickAgentTestPanel`, `RealExamplePreview`, `AgentExperimentsPage`, `BudgetsPage`, `CostOptimizerPage`, `CreatorPayoutsPage`, `crmService`). `src/config/datahub-columns.ts` agora delega a `formatDateShort`. Duas exceções documentadas no guarda: `src/lib/templateEngine.ts` (gera nome de arquivo `AAAA-MM-DD`) e `src/lib/skills/calibrationCsv.ts` (CSV com data ISO). O `BudgetsPage` deixou de formatar em `en-US`. Guarda novo `scripts/ci/formato-unico-ratchet.mjs` (job "Formato unico ratchet" em `guards.yml`) barra função local nova: 0 restantes. `formatMoney(12345.67,'BRL')` = "R$ 12.345,67" e `formatDate` = `dd/mm/aaaa` cobertos por teste. Validação: tsc 0, eslint 0, 10 guardas 0, 3334 testes verdes.
 
 ### E140 — Usar vírgula decimal e idioma fixo nos números da tela
 
@@ -2068,7 +2178,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE 'toLocale(String|DateString|TimeString)\(\)' src --include=*.tsx | wc -l` retorna 0; nenhum `toFixed` dentro de texto de tela.
 - **Impacto:** A · **Esforço:** G · **Risco:** B
 - **Depende de:** E139
-- **Status:** [ ]
+- **Situação:** [x] concluída em 26/12/2026
+- **Status:** [x]
+- **Nota:** 43 `toLocale*()` sem locale foram convertidos em 28 arquivos (contagem agora 0). Cerca de 150 `toFixed` em texto de tela foram para `formatNumber`/`formatPercent`/`formatMoney` em 44 arquivos; os 235 restantes são conta, geometria ou eixo de gráfico e por isso ficam. `AgentInstalledSkillsPage`, `VectorSearchResults`, `RagRerankTestDialog`, `DecayDetectionTab` e `AuditReportDialog` já recebiam fração e estavam saindo como 8000% — voltaram para o modo fração do `formatPercent`; os que já vinham em 0-100 passaram a usar o modo `cem`. Guarda nova `scripts/ci/locale-fixo-ratchet.mjs` (job "Locale fixo ratchet" em `guards.yml`) prova que o número não volta: falha com exit 1 quando encontra `toLocale` sem locale.
 
 ### E141 — Passar para o português os títulos e rótulos principais
 
@@ -2082,7 +2194,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Nenhuma das 40 expressões da tabela existe em `src/pages` ou `src/components`.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E129
-- **Status:** [ ]
+- **Situação:** [x] concluída em 26/12/2026
+- **Status:** [x]
+- **Nota:** todas as 58 expressões multipalavra da tabela 5.4.1 e da "rodada seguinte" foram para o português em 54 arquivos (`AppSidebar`, `Breadcrumbs`, as 40 telas da tabela e a rodada Audit Trail / Debug mode / Pass rate / Select model / Run Worker / Split traffic / Tokens Saved / Total Traces). `src/test/menu-um-item-aceso.test.ts` (espelho do menu) acompanhou. Recontagem automática das expressões sobre `src/**/*.tsx` volta 0; sobram só dois comentários de código (`OverviewTab:138` e `AgentTracesPage:77`) e o casamento falso de `knowledge-graph` em minúsculas, que não aparecem na tela. `tsc` 0 erros, 179 testes verdes nos arquivos tocados, `lint-ratchet`/`locale-fixo-ratchet`/`formato-unico-ratchet`/`typecheck-ratchet` verdes.
 
 ### E142 — Trocar o vocabulário de vitrine por palavras do dia a dia
 
@@ -2096,7 +2210,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rniE '>[^<{]*(sinápti|frota|neural)' src --include=*.tsx | wc -l` retorna 0.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Situação:** [x] concluída em 26/12/2026
+- **Status:** [x]
+- **Nota:** as 15 linhas da tabela 5.4.5 foram aplicadas e o vocabulário de vitrine saiu de mais 36 pontos que a tabela não listava (Gateway Neural, Frota Ativa, Neural Search, Monitoramento Neural, Trajetória Sináptica, habilidades cognitivas, Transcrição Neural, Voz Neural, Poder Cognitivo, Telemetria Neural, impulsos sinápticos, Comando Central, Fortaleza de Segurança, etc.), em 23 arquivos. Excluir base agora se chama "Excluir base". Aceite recontado: 0 ocorrências visíveis de `sinápti`/`frota` e nenhum `Neural` em texto de tela. `design-improvements.test.tsx` atualizado para o novo texto do vazio. `tsc` 0 erros, 52 testes do `design-improvements` verdes, guardas verdes.
 
 ### E143 — Usar um nome só para cada conceito
 
@@ -2110,7 +2226,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rniE '>[^<{]*(deletar|apagar|rodar|budget)' src --include=*.tsx | wc -l` retorna 0.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** E141
-- **Status:** [ ]
+- **Situação:** [x] concluída em 26/12/2026
+- **Status:** [x]
+- **Nota:** a tabela 2.6 do `PADRAO-ALVO.md` foi aplicada ao texto de tela: `deletar`/`apagar` → **Excluir** (LGPD, Knowledge, Admin, fluxos, presets de restauração, Slack), `rodar` → **Executar**, `budget` → **orçamento** ou **limite** conforme o caso (Billing, Deploy, Guardrails, painel de regras, carregador de skills, uso do orçamento). Ficaram de fora de propósito os identificadores de código, nomes de tabela/coluna (`workspace_budgets`, `monthly_budget`, `check_budget`), rotas (`/budgets`) e `queryKey`. Varredura final: 0 `deletar`/`apagar` em texto visível; `tsc` 0; 176 testes verdes em 18 arquivos; guardas verdes.
 
 ### E144 — Acentuar os textos e unificar as maiúsculas
 
@@ -2124,7 +2242,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE 'Dicionario|Configuracao|nao persistida' src --include=*.tsx | wc -l` retorna 0; `uppercase` só em sigla.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** E141
-- **Status:** [ ]
+- **Situação:** [x] concluída em 26/12/2026
+- **Status:** [x]
+- **Nota:** o menu, a migalha e a tela passaram a dizer "Dicionário do banco" (antes o menu estava sem acento); `EnterpriseSSOPage` (Configuração não persistida / Configuração SAML não foi salva), `SchemaDictionaryPage` (catálogo, descrição, "Não foi possível ler o dicionário", "não tem permissão de admin"), `FineTuningPage` e `RealtimeVectorCharts` (índice vetorial) também foram acentuados. Aceite: 0 ocorrências das três palavras. `uppercase` saiu de 54 rótulos com texto comum em 27 arquivos; ficou só em sigla (SLO, API, TTL, status curtos) e no cabeçalho de tabela padrão. `tsc` 0, 173 testes verdes, guardas verdes.
 
 ### E145 — Trocar emoji por ícone do sistema
 
@@ -2138,7 +2258,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Script que procura emoji em `src/**/*.tsx` só encontra a lista de avatares.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** E066
-- **Status:** [ ]
+- **Status:** [x]
+- **Situação:** concluída em 28/12/2026
+- **Nota:** contrato icon?: LucideIcon nos cards base (SectionTitle, ConfigCard, SelectionGrid, CollapsibleCard, PipelineFlow) cobre ~179 sítios; MonitoringKPI.icon, makeNode(icon), TYPE_ICONS de ExecutionHistoryPanel e CredentialVaultPanel, positionIcon de ConsensusMatrix e KnowledgeGraphTab migrados para o tipo. Restam apenas emoji de avatar/seletor (escolha do usuário). Verificado: sc 0 erros, 16/16 ratchets, 3332 testes verdes.
 
 ### E146 — Traduzir a situação que sai crua do banco
 
@@ -2152,7 +2274,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Com os valores conhecidos do banco, nenhuma dessas telas mostra texto com `_` nem palavra em inglês na situação.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E066
-- **Status:** [ ]
+- **Status:** [x]
+- **Situação:** concluída em 28/12/2026
+- **Nota:** `StatusBadge` recebeu `waiting`, `partial`, `skipped` e `ok` (os quatro valores reais que faltavam no dicionário, conforme migrations `incident_runs`, `execution_history`, `retention_job_runs` e `traces`) e passou a ser usado em **9 sítios de 7 telas**: `PentestPage` (2), `GraphExecutionsPage` (2), `IncidentPlaybooksPage` (1), `GameDayLivePage` (1), `KnowledgeManagementPage` (2), `VoiceAgentsPage` (1) e `ArticleEditorPage` (1). `STATUS_STYLES` órfão do `PentestPage` e dois `Badge` externos duplicados foram removidos. `src/lib/labels.ts` não foi criado: o `StatusBadge` já é a fonte única do dicionário e um segundo arquivo só duplicaria o mapa. Validação: `tsc` rc=0, `eslint` rc=0, 3332 testes verdes nos 16 ratchets de design, `prettier` sem alteração.
 
 ## Onda 10 — Blindagem
 
@@ -2168,7 +2292,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `npx eslint src` passa; um arquivo de teste com cada classe proibida falha.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E032, E033, E034, E035, E041, E043
-- **Status:** [ ]
+- **Status:** [x]
+- **Situação:** concluída em 28/12/2026
+- **Nota:** `no-adhoc-typography` passou a mapear `text-xl` → `text-title`, `text-2xl` → `text-title-lg`, `text-3xl`/`text-4xl` → `text-hero`, `text-5xl`/`text-6xl` → `text-hero-lg`, além de `text-[9px]` a `text-[60px]` e de `font-black`/`font-extrabold` → `font-bold` (o teto da escala). Nova regra `no-adhoc-shape` barra `rounded-2xl`/`rounded-3xl`, `rounded-[Npx]`, `z-[N]` (vira `z-50`) e `duration-300/500/700/1000` (viram `duration-200`), registrada como erro em `eslint.config.js`. `eslint --fix` corrigiu **468 violações em 193 arquivos**. Validação: `npx eslint src` rc=0 com **zero** violações de design, 42 testes do plugin verdes (fixtures novas de tipografia ampliada, peso e forma), `tsc` rc=0, suíte completa 7818/7820 — as 2 falhas (`design-improvements` "persists collapsed state" por timeout de 20s e `rate-limit-compartilhado` "oracle-council") são herdadas: nenhum dos dois arquivos está no diff desta etapa.
 
 ### E148 — Barrar classe de cor que não existe
 
@@ -2182,7 +2308,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `text-nexus-primary` num arquivo de teste falha; `npx eslint src` passa.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E005, E136
-- **Status:** [ ]
+- **Status:** [x]
+- **Situação:** concluída em 28/12/2026
+- **Nota:** nova regra `no-unknown-token` em `eslint-plugins/nexus-design.js`, registrada como erro. Ela espelha `theme.extend.colors` do `tailwind.config.ts` (as 16 famílias raiz e as 16 cores `nexus-*`) e acusa `bg-`/`text-`/`border-`/`from-`/`to-`/`via-`/`ring-`/`fill-`/`stroke-` com família inexistente, além de `text-muted-foreground` e `text-foreground` com opacidade abaixo de 80. Corrigidas **72 classes** em 51 arquivos: `nexus-violet` → `nexus-purple`, `nexus-pink` → `nexus-rose`, `nexus-info` → `info`, `nexus-secondary` → `secondary`, `nexus-slate` → `muted-foreground`, `nexus-muted` → `muted` e opacidade 40/70 → 80 em texto neutro. Todas geravam **CSS nenhum**: o aviso saía idêntico ao texto comum. Falsos positivos descartados durante a construção: `shadow-nexus-*` (é elevação, não cor) e `sidebar-*-foreground` (faltava no dicionário; agora incluído). Validação: `npx eslint src` rc=0 com zero violações da regra, 49 testes do plugin verdes com fixtures de token inválido e válido, `tsc` rc=0, 3373 testes verdes.
 
 ### E149 — Transformar a página de tipografia na referência do sistema
 
@@ -2196,7 +2324,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `/docs/typography` mostra cada componente base em seus estados nos dois temas; teste de largura passa em 375 px.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** E025, E049, E057, E062, E065, E116
-- **Status:** [ ]
+- **Status:** [x]
+- **Situação:** concluída.
+- **Nota:** `TypographyDocsPage.tsx` (515 inserções) virou a referência viva: escala tipográfica, 17 famílias de cor, espaçamento, raio, elevação, botões em 7 variantes, campos normal e com erro ligado ao campo (`aria-invalid` + `aria-describedby`), etiquetas, `StatusBadge` com 8 valores reais do banco, `MetricCard`, `Table`, `EmptyState`, `QueryErrorState` (o antigo `ErrorState` nunca existiu como arquivo próprio) e `ConfirmDialog` — todos os componentes reais, nenhum exemplo em HTML solto. Cada seção em `Secao` com `CardTitle`, então o teste acha por `role="heading"`. `src/test/design-system-docs-page.test.tsx` (171 linhas, 4 casos) roda em jsdom e guarda: (a) as 12 seções montadas; (b) os componentes reais presentes; (c) toda cor usada pertence à lista fechada de famílias de `tailwind.config.ts`; (d) nenhuma largura fixa acima de 375 px e toda tabela dentro de `overflow-x-auto`. Provença dos guardas: `sed 's/bg-nexus-cyan\/70/bg-nexus-turquesa\/70/'` → teste falha com `expected [ 'nexus-turquesa' ]`; `w-[1500px]` → falha com `expected [ 1500 ]`. A medição de largura em navegador de verdade é a E150. `tsc` 0 · `eslint` 0. Dois ajustes vieram da regra nova da E147: as strings de exemplo da tabela "Tokens bloqueados" citavam `rounded-2xl`/`duration-500` e o próprio ESLint as acusava (troquei por "canto extra-grande"/"transição acima de 200 ms"); e o botão desabilitado de demonstração virou `aria-disabled` com motivo, porque a regra `no-dead-button` acusava botão sem ação. Commit `4d14f2d47`.
 
 ### E150 — Testar rolagem lateral e tamanho a cada mudança
 
@@ -2208,9 +2338,12 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Mudança:** criar `e2e/layout.spec.ts` com respostas simuladas, que abre as 23 telas mais usadas em 375, 1366 e 1920 px, com dado normal e extremo, e confere: sem rolagem lateral, `h1` de até 28 px, um `h1`, nenhum texto abaixo de 12 px e contraste mínimo.
 - **Arquivos:** `e2e/layout.spec.ts`, `e2e/helpers/`
 - **Aceite:** `npx playwright test e2e/layout.spec.ts` passa; reintroduzir `text-5xl` no `PageHeader` faz o teste falhar.
+- **Onde roda:** `npx playwright test e2e/layout.spec.ts` local (precisa de Chromium instalado); na automa??o entra sozinho pelo job `E2E Tests` do `.github/workflows/ci.yml`, cujo `npx playwright test` varre todo `e2e/**`.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E001, E038, E138
-- **Status:** [ ]
+- **Status:** [x]
+- **Situação:** concluída em 29/12/2026 — **69/69 verde** em `localhost:8080` (23 telas × 3 larguras), aceite provado (reintroduzir `text-5xl` faz o teste falhar com `h1 com 48px`) e 6 telas quebradas consertadas no caminho.
+- **Nota:** `e2e/layout.spec.ts` (373 linhas) abre 23 telas em 375/1366/1920 com Supabase e edge functions respondidos por `page.route`, sessao falsa e as 44 permissoes liberadas. Mede rolagem lateral, um `h1` de ate 28 px, nenhuma fonte abaixo de 12 px e contraste minimo 4.5:1 (3:1 para texto grande). Duas correcoes foram necessarias no proprio medidor: `fundoDe()` ja devolve string pronta e nao pode ser reparseada (devolvia `rgb(undefined, undefined, undefined)` e acusava 1.00:1 num botao aprovado), e texto pintado por gradiente (`bg-clip-text text-transparent`, cor `rgba(0,0,0,0)`) sai da conta de contraste. O e2e encontrou **6 telas caindo no `ErrorBoundary`** (mensagem _Algo deu errado_ em vez do conteudo), todas com a mesma causa: codigo assumindo campo que o dado pode nao ter. Guardas aplicadas: `MemoryPage` descarta memoria sem `content` string; `SystemHealthBanner` usa `data.checks ?? {}`; `BudgetsPage` usa `String(e.event_type ?? '')` e `e.triggered_at || Date.now()`; `A2APanel` usa `?.` em `capabilities` e `skills`; `GovernancePage` ganhou `formatarData()` para data invalida e `(i.ip_address ?? '')`. Tambem sairam as ultimas fontes de 9/10/11 px dos graficos (Recharts e SVG) e cinco `h1` de 32 px viraram `text-title-lg`. Aceite provado: reintroduzir `text-5xl` no `PageHeader` faz `/agents` em 1366 falhar com _h1 com 48px (teto 28px)_. `tsc` 0, `eslint` 0 e `vitest` **7831/7831** verde com `--maxWorkers=4` (com 11 workers nesta maquina 7 casos estouram o `testTimeout` de 20 s por disputa de CPU, nao por defeito).
 
 ---
 

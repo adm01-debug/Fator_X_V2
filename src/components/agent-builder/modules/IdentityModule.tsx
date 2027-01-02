@@ -5,7 +5,21 @@ import { cn } from '@/lib/utils';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, ResponsiveContainer } from 'recharts';
-import { Sparkles, Info, CheckCircle2 } from 'lucide-react';
+import {
+  BarChart3,
+  Bot,
+  CheckCircle2,
+  Dna,
+  Drama,
+  GraduationCap,
+  Info,
+  Palette,
+  Sparkles,
+  Target,
+  Triangle,
+  Zap,
+} from 'lucide-react';
+import { Smile } from 'lucide-react';
 import type { AgentPersona } from '@/types/agentTypes';
 
 const AVATAR_EMOJIS = [
@@ -34,37 +48,37 @@ const AVATAR_EMOJIS = [
 const PERSONA_ITEMS = [
   {
     id: 'assistant' as AgentPersona,
-    icon: '🤖',
+    icon: Bot,
     title: 'Assistente',
     description: 'Responde perguntas e executa tarefas sob demanda',
   },
   {
     id: 'specialist' as AgentPersona,
-    icon: '🎓',
+    icon: GraduationCap,
     title: 'Especialista',
     description: 'Domínio profundo em área específica',
   },
   {
     id: 'coordinator' as AgentPersona,
-    icon: '🎯',
+    icon: Target,
     title: 'Coordenador',
     description: 'Orquestra outros agentes e workflows',
   },
   {
     id: 'analyst' as AgentPersona,
-    icon: '📊',
+    icon: BarChart3,
     title: 'Analista',
     description: 'Processa dados, gera insights e relatórios',
   },
   {
     id: 'creative' as AgentPersona,
-    icon: '🎨',
+    icon: Palette,
     title: 'Criativo',
     description: 'Gera conteúdo, copy, design, ideias',
   },
   {
     id: 'autonomous' as AgentPersona,
-    icon: '⚡',
+    icon: Zap,
     title: 'Autônomo',
     description: 'Opera proativamente com mínima supervisão',
   },
@@ -110,7 +124,7 @@ export function IdentityModule() {
       {/* Seção A — Nome, Missão & Avatar */}
       <section>
         <SectionTitle
-          icon="🧬"
+          icon={Dna}
           title="Nome, Missão & Avatar"
           subtitle="Defina a identidade fundamental do seu agente"
         />
@@ -122,8 +136,8 @@ export function IdentityModule() {
                 Sugestão de Preenchimento
               </p>
               <p className="text-meta text-muted-foreground leading-relaxed mt-0.5">
-                Utilize o <strong>IA Builder</strong> no cabeçalho para gerar nome, missão e prompt
-                a partir de uma ideia simples.
+                Utilize <strong>IA Forge</strong> no cabeçalho para gerar nome, missão e prompt a
+                partir de uma ideia simples.
               </p>
             </div>
           </div>
@@ -155,7 +169,7 @@ export function IdentityModule() {
                   aria-label={emoji}
                   onClick={() => updateAgent({ avatar_emoji: emoji })}
                   className={cn(
-                    'w-10 h-10 rounded-lg text-xl flex items-center justify-center transition-all duration-200 border',
+                    'w-10 h-10 rounded-lg text-title flex items-center justify-center transition-all duration-200 border',
                     agent.avatar_emoji === emoji
                       ? 'border-primary bg-primary/10 scale-110 shadow-[0_0_12px_hsl(var(--primary)/0.3)]'
                       : 'border-border bg-muted/30 hover:bg-muted/60 hover:scale-105',
@@ -172,7 +186,7 @@ export function IdentityModule() {
       {/* Seção B — Arquétipo / Persona */}
       <section>
         <SectionTitle
-          icon="🎭"
+          icon={Drama}
           title="Arquétipo / Persona"
           subtitle="Selecione o papel principal do agente"
         />
@@ -187,7 +201,7 @@ export function IdentityModule() {
       {/* Seção C — Personalidade */}
       <section>
         <SectionTitle
-          icon="🎚️"
+          icon={Smile}
           title="Personalidade"
           subtitle="Ajuste o comportamento e tom do agente"
         />
@@ -227,7 +241,7 @@ export function IdentityModule() {
             />
           </div>
 
-          <div className="relative h-[300px] w-full flex flex-col items-center justify-center bg-muted/20 rounded-2xl border border-border overflow-hidden p-4">
+          <div className="relative h-[300px] w-full flex flex-col items-center justify-center bg-muted/20 rounded-xl border border-border overflow-hidden p-4">
             <div className="absolute top-4 left-4 flex items-center gap-1.5 text-meta font-bold text-muted-foreground uppercase tracking-widest">
               <Sparkles className="h-3 w-3" /> Digital DNA
             </div>
@@ -236,7 +250,7 @@ export function IdentityModule() {
                 <PolarGrid stroke="hsl(var(--border))" />
                 <PolarAngleAxis
                   dataKey="subject"
-                  tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }}
+                  tick={{ fontSize: 12, fill: 'hsl(var(--muted-foreground))' }}
                 />
                 <Radar
                   name="DNA"
@@ -274,7 +288,7 @@ export function IdentityModule() {
       {/* Seção D — Escopo & Validação */}
       <section>
         <SectionTitle
-          icon="📐"
+          icon={Triangle}
           title="Escopo de Atuação"
           subtitle="Defina os limites do que o agente pode e não pode fazer"
         />

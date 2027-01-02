@@ -96,10 +96,10 @@ export function MigracaoCrmLegado() {
   if (loading) return <div className="animate-pulse bg-secondary/30 rounded-xl h-24" />;
 
   return (
-    <div className="nexus-card">
+    <div className="p-5">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-xl shadow-nexus-inner border border-primary/5">
+          <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-title shadow-nexus-inner border border-primary/5">
             <Building2 className="w-6 h-6 text-primary" />
           </div>
           <div>
@@ -107,7 +107,7 @@ export function MigracaoCrmLegado() {
               <span className="text-body-sm font-bold text-foreground">CRM legado</span>
               <Badge
                 variant={connected ? 'default' : 'outline'}
-                className={`text-[9px] uppercase tracking-widest font-black ${connected ? 'bg-nexus-emerald/20 text-nexus-emerald border-nexus-emerald/30' : ''}`}
+                className={`text-meta uppercase tracking-widest font-bold ${connected ? 'bg-nexus-emerald/20 text-nexus-emerald border-nexus-emerald/30' : ''}`}
               >
                 {connected ? '● Active' : 'Disconnected'}
               </Badge>
@@ -151,9 +151,9 @@ export function MigracaoCrmLegado() {
           )}
           <Button
             onClick={connected ? undefined : handleConnect}
-            variant={connected ? 'ghost' : 'default'}
+            variant={connected ? 'ghost' : 'gradient'}
             size="sm"
-            className={`h-8 rounded-xl text-meta font-bold uppercase tracking-wider ${connected ? 'text-muted-foreground hover:text-destructive hover:bg-destructive/5' : 'nexus-gradient-bg text-primary-foreground'}`}
+            className={`h-8 rounded-xl text-meta font-bold uppercase tracking-wider ${connected ? 'text-muted-foreground hover:text-destructive hover:bg-destructive/5' : ''}`}
           >
             {connected ? (
               <>
@@ -169,15 +169,15 @@ export function MigracaoCrmLegado() {
       </div>
 
       {connected && (
-        <div className="pt-3 border-t border-border/20 grid grid-cols-2 gap-4">
+        <div className="pt-3 border-t border-border/20 grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="flex flex-col">
-            <span className="text-[9px] text-muted-foreground uppercase font-black tracking-widest">
+            <span className="text-meta text-muted-foreground uppercase font-bold tracking-widest">
               Protocol
             </span>
             <span className="text-meta font-bold text-foreground">OAuth 2.0 (REST)</span>
           </div>
           <div className="flex flex-col">
-            <span className="text-[9px] text-muted-foreground uppercase font-black tracking-widest">
+            <span className="text-meta text-muted-foreground uppercase font-bold tracking-widest">
               Scope
             </span>
             <span className="text-meta font-bold text-foreground">CRM, User, Entity</span>

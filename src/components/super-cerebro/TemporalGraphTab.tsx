@@ -129,7 +129,7 @@ export function TemporalGraphTab() {
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
           <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
-            <Clock className="h-4 w-4 text-primary" /> Temporal Knowledge Graph
+            <Clock className="h-4 w-4 text-primary" /> Temporal Mapa de conhecimento
           </h3>
           <p className="text-meta text-muted-foreground mt-0.5">
             Como o conhecimento evoluiu ao longo do tempo — velocidade, frescor e timeline
@@ -137,7 +137,10 @@ export function TemporalGraphTab() {
         </div>
         <div className="flex items-center gap-2">
           <Select value={window} onValueChange={(v) => setWindow(v as TemporalWindow)}>
-            <SelectTrigger className="bg-secondary/50 h-8 text-meta w-[160px]">
+            <SelectTrigger
+              className="bg-secondary/50 h-8 text-meta w-[160px]"
+              aria-label="Filtro de Janela"
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -167,31 +170,35 @@ export function TemporalGraphTab() {
       </div>
 
       {/* Stats grid */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div className="nexus-card text-center py-3">
-          <p className="text-meta text-muted-foreground uppercase tracking-wider">Memórias</p>
-          <p className="text-xl font-bold text-nexus-purple mt-1">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="text-center py-3">
+          <p className="text-meta text-muted-foreground tracking-wider">Memórias</p>
+          <p className="text-title font-bold text-nexus-purple mt-1">
             {snapshot?.total_memories ?? 0}
             {(snapshot?.parcial ?? false) && (
-              <span className="ml-1 text-nexus-amber" title="O período tem mais registros do que o teto de varredura; os totais são parciais.">
+              <span
+                className="ml-1 text-nexus-amber"
+                title="O período tem mais registros do que o teto de varredura; os totais são parciais."
+              >
                 ~
               </span>
             )}
           </p>
         </div>
-        <div className="nexus-card text-center py-3">
-          <p className="text-meta text-muted-foreground uppercase tracking-wider">Chunks</p>
-          <p className="text-xl font-bold text-primary mt-1">{snapshot?.total_chunks ?? 0}</p>
-        </div>        <div className="nexus-card text-center py-3">
-          <p className="text-meta text-muted-foreground uppercase tracking-wider">Velocidade</p>
-          <p className="text-xl font-bold text-nexus-emerald mt-1 flex items-center justify-center gap-1">
+        <div className="text-center py-3">
+          <p className="text-meta text-muted-foreground tracking-wider">Chunks</p>
+          <p className="text-title font-bold text-primary mt-1">{snapshot?.total_chunks ?? 0}</p>
+        </div>{' '}
+        <div className="text-center py-3">
+          <p className="text-meta text-muted-foreground tracking-wider">Velocidade</p>
+          <p className="text-title font-bold text-nexus-emerald mt-1 flex items-center justify-center gap-1">
             <TrendingUp className="h-3.5 w-3.5" />
             {snapshot?.velocity_per_day ?? 0}
           </p>
           <p className="text-meta text-muted-foreground">/dia</p>
         </div>
-        <div className="nexus-card text-center py-3">
-          <p className="text-meta text-muted-foreground uppercase tracking-wider">Janela</p>
+        <div className="text-center py-3">
+          <p className="text-meta text-muted-foreground tracking-wider">Janela</p>
           <p className="text-body-sm font-semibold text-foreground mt-1">{WINDOW_LABELS[window]}</p>
           <p className="text-meta text-muted-foreground">
             {snapshot?.buckets?.length ?? 0} buckets
@@ -200,7 +207,7 @@ export function TemporalGraphTab() {
       </div>
 
       {/* Sparkline */}
-      <div className="nexus-card">
+      <div className="p-5">
         <div className="flex items-center justify-between mb-3">
           <h4 className="text-meta font-semibold text-foreground flex items-center gap-1.5">
             <Activity className="h-3.5 w-3.5" /> Atividade ao longo do tempo
@@ -228,7 +235,7 @@ export function TemporalGraphTab() {
       </div>
 
       {/* Recent timeline */}
-      <div className="nexus-card">
+      <div className="p-5">
         <h4 className="text-meta font-semibold text-foreground mb-3 flex items-center gap-1.5">
           <Calendar className="h-3.5 w-3.5" /> Eventos Recentes ({timeline.length})
         </h4>
@@ -268,7 +275,7 @@ export function TemporalGraphTab() {
                   <div className="flex-1 min-w-0">
                     <p className="text-meta text-foreground line-clamp-2">{content}</p>
                     <div className="flex items-center gap-2 mt-1">
-                      <Badge variant="outline" className="text-[9px] border-border">
+                      <Badge variant="outline" className="text-meta border-border">
                         {memType}
                       </Badge>
                       {source && <span className="text-meta text-muted-foreground">{source}</span>}

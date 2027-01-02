@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Progress } from '@/components/ui/progress';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import {
   listHarvestCheckpoints,
   deleteHarvestCheckpointByKey,
@@ -106,20 +107,28 @@ export function HarvestCheckpointsCard({
             Varreduras interrompidas
           </CardTitle>
           {staleCount > 0 && (
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => void handlePurgeStale()}
-              disabled={purging}
-              aria-label={`Limpar ${staleCount} varreduras expiradas`}
-            >
-              {purging ? (
-                <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
-              ) : (
-                <Trash2 className="h-3.5 w-3.5 mr-1.5" />
-              )}
-              Limpar expiradas ({staleCount})
-            </Button>
+            <ConfirmDialog
+              trigger={
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={purging}
+                  aria-label={`Limpar ${staleCount} varreduras expiradas`}
+                >
+                  {purging ? (
+                    <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
+                  ) : (
+                    <Trash2 className="h-3.5 w-3.5 mr-1.5" />
+                  )}
+                  Limpar expiradas ({staleCount})
+                </Button>
+              }
+              title={`Limpar ${staleCount} varreduras expiradas?`}
+              description="Os pontos de retomada vencidos saem da lista. As varreduras recentes continuam disponíveis."
+              confirmLabel="Limpar"
+              variant="destructive"
+              onConfirm={() => void handlePurgeStale()}
+            />
           )}
         </div>
       </CardHeader>
@@ -166,19 +175,28 @@ export function HarvestCheckpointsCard({
                       Retomar
                     </Button>
                   )}
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => void handleDelete(row.repoKey)}
-                    disabled={removing === row.repoKey}
-                  >
-                    {removing === row.repoKey ? (
-                      <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
-                    ) : (
-                      <Trash2 className="h-3.5 w-3.5 mr-1.5" />
-                    )}
-                    Descartar
-                  </Button>
+                  <ConfirmDialog
+                    trigger={
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={removing === row.repoKey}
+                        aria-label={`Descartar o ponto de retomada de ${row.repoKey}`}
+                      >
+                        {removing === row.repoKey ? (
+                          <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
+                        ) : (
+                          <Trash2 className="h-3.5 w-3.5 mr-1.5" />
+                        )}
+                        Descartar
+                      </Button>
+                    }
+                    title={`Descartar o ponto de retomada de “${row.repoKey}”?`}
+                    description="A varredura interrompida é esquecida e você não poderá retomá-la de onde parou."
+                    confirmLabel="Descartar"
+                    variant="destructive"
+                    onConfirm={() => void handleDelete(row.repoKey)}
+                  />
                 </div>
               </div>
             );

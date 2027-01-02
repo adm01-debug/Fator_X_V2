@@ -44,6 +44,7 @@ import { loadReplayState, saveReplayState } from '@/lib/replayState';
 import { BookmarkButton } from './BookmarkButton';
 import { TraceCompareDialog } from './TraceCompareDialog';
 import { cn } from '@/lib/utils';
+import { MetricCard } from '@/components/shared/MetricCard';
 
 interface Props {
   open: boolean;
@@ -84,8 +85,7 @@ export function ReplayDialog({
   const [speed, setSpeed] = useState(1);
   const timerRef = useRef<number | null>(null);
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: run-on-mount/derived deps; adding unstable deps would loop
-  const traces = execution?.traces ?? [];
+  const traces = useMemo(() => execution?.traces ?? [], [execution]);
   const total = traces.length;
   const current = traces[step];
 
@@ -302,7 +302,7 @@ export function ReplayDialog({
     const handler = (e: KeyboardEvent) => {
       const tgt = e.target as HTMLElement | null;
       // Bloqueia atalhos quando o foco está em qualquer campo "editável" ou
-      // num componente de seleção/combobox (Radix Select/Popover usam <button>
+      // num componente de seleção/combobox (Radix Select/Popover usam <button type="button">
       // com role="combobox" — escapam do check INPUT/TEXTAREA tradicional).
       // Também checamos role="searchbox" e o atributo `data-no-shortcuts`
       // para permitir opt-out explícito em sub-componentes futuros.
@@ -474,9 +474,8 @@ export function ReplayDialog({
         {/* Controls */}
         <div className="flex items-center gap-2 border-y border-border/40 py-3">
           <Button
-            size="icon"
             variant="outline"
-            className="h-8 w-8"
+            className="w-8"
             onClick={() => setStep((s) => Math.max(0, s - 1))}
             aria-label="Passo anterior"
             title="Passo anterior (← ou h)"
@@ -484,8 +483,7 @@ export function ReplayDialog({
             <SkipBack className="h-3.5 w-3.5" />
           </Button>
           <Button
-            size="icon"
-            className="h-8 w-8"
+            className="w-8"
             onClick={() => setPlaying((p) => !p)}
             aria-label={playing ? 'Pausar' : 'Reproduzir'}
             title={`${playing ? 'Pausar' : 'Reproduzir'} (Espaço)`}
@@ -493,9 +491,8 @@ export function ReplayDialog({
             {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
           </Button>
           <Button
-            size="icon"
             variant="outline"
-            className="h-8 w-8"
+            className="w-8"
             onClick={() => setStep((s) => Math.min(total - 1, s + 1))}
             aria-label="Próximo passo"
             title="Próximo passo (→ ou l)"
@@ -503,9 +500,8 @@ export function ReplayDialog({
             <SkipForward className="h-3.5 w-3.5" />
           </Button>
           <Button
-            size="icon"
             variant="outline"
-            className="h-8 w-8"
+            className="w-8"
             onClick={() => {
               setStep(0);
               setPlaying(false);
@@ -520,9 +516,8 @@ export function ReplayDialog({
             <>
               <span className="h-5 w-px bg-border/60 mx-1" aria-hidden />
               <Button
-                size="icon"
                 variant="outline"
-                className="h-8 w-8 text-nexus-amber border-nexus-amber/40 hover:bg-nexus-amber/10"
+                className="w-8 text-nexus-amber border-nexus-amber/40 hover:bg-nexus-amber/10"
                 onClick={() => jumpBookmark(-1)}
                 aria-label="Marcador anterior"
                 title="Marcador anterior (Shift+B)"
@@ -537,9 +532,8 @@ export function ReplayDialog({
                 <BookmarkCheck className="h-3 w-3" /> {bookmarks.length}
               </Badge>
               <Button
-                size="icon"
                 variant="outline"
-                className="h-8 w-8 text-nexus-amber border-nexus-amber/40 hover:bg-nexus-amber/10"
+                className="w-8 text-nexus-amber border-nexus-amber/40 hover:bg-nexus-amber/10"
                 onClick={() => jumpBookmark(1)}
                 aria-label="Próximo marcador"
                 title="Próximo marcador (b)"
@@ -574,9 +568,8 @@ export function ReplayDialog({
           </Button>
           {(pickA || pickB) && (
             <Button
-              size="icon"
               variant="ghost"
-              className="h-8 w-8 text-muted-foreground"
+              className="w-8 text-muted-foreground"
               onClick={() => {
                 setPickA(null);
                 setPickB(null);
@@ -589,9 +582,9 @@ export function ReplayDialog({
           )}
 
           <div className="ml-2 flex items-center gap-2">
-            <span className="text-meta uppercase text-muted-foreground">Velocidade</span>
+            <span className="text-meta text-muted-foreground">Velocidade</span>
             <Select value={String(speed)} onValueChange={(v) => setSpeed(Number(v))}>
-              <SelectTrigger className="h-8 w-[80px] text-meta">
+              <SelectTrigger className="h-8 w-[80px] text-meta" aria-label="Speed">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -776,9 +769,8 @@ export function ReplayDialog({
                   : `${currentMatchPos} de ${matchIndexes.length}`}
               </span>
               <Button
-                size="icon"
                 variant="outline"
-                className="h-8 w-8"
+                className="w-8"
                 disabled={matchIndexes.length === 0}
                 onClick={() => jumpMatch(-1)}
                 aria-label="Resultado anterior"
@@ -787,9 +779,8 @@ export function ReplayDialog({
                 <ChevronUp className="h-3.5 w-3.5" />
               </Button>
               <Button
-                size="icon"
                 variant="outline"
-                className="h-8 w-8"
+                className="w-8"
                 disabled={matchIndexes.length === 0}
                 onClick={() => jumpMatch(1)}
                 aria-label="Próximo resultado"
@@ -798,9 +789,8 @@ export function ReplayDialog({
                 <ChevronDown className="h-3.5 w-3.5" />
               </Button>
               <Button
-                size="icon"
                 variant="ghost"
-                className="h-8 w-8 text-muted-foreground"
+                className="w-8 text-muted-foreground"
                 onClick={() => {
                   setQuery('');
                   searchInputRef.current?.focus();
@@ -850,7 +840,7 @@ export function ReplayDialog({
                     size="sm"
                     variant={currentIsA ? 'default' : 'outline'}
                     className={cn(
-                      'h-7 px-2 text-meta font-mono',
+                      'h-8 px-2 text-meta font-mono',
                       currentIsA &&
                         'bg-destructive text-destructive-foreground hover:bg-destructive/90',
                     )}
@@ -865,7 +855,7 @@ export function ReplayDialog({
                     size="sm"
                     variant={currentIsB ? 'default' : 'outline'}
                     className={cn(
-                      'h-7 px-2 text-meta font-mono',
+                      'h-8 px-2 text-meta font-mono',
                       currentIsB && 'bg-nexus-emerald text-white hover:bg-nexus-emerald/90',
                     )}
                     onClick={() => toggleSlot('B')}
@@ -886,7 +876,7 @@ export function ReplayDialog({
                 </Badge>
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <Pane title="Input" data={current.input} />
                 <Pane title="Output" data={current.output} />
               </div>
@@ -895,10 +885,18 @@ export function ReplayDialog({
                 <Pane title="Metadata" data={current.metadata} />
               )}
 
-              <div className="grid grid-cols-3 gap-2 text-center">
-                <Stat label="Acumulado (ms)" value={accumulated.ms.toLocaleString('pt-BR')} />
-                <Stat label="Tokens" value={accumulated.tokens.toLocaleString('pt-BR')} />
-                <Stat label="Custo" value={`$${accumulated.cost.toFixed(5)}`} />
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 text-center">
+                <MetricCard
+                  compact
+                  title="Acumulado (ms)"
+                  value={accumulated.ms.toLocaleString('pt-BR')}
+                />
+                <MetricCard
+                  compact
+                  title="Tokens"
+                  value={accumulated.tokens.toLocaleString('pt-BR')}
+                />
+                <MetricCard compact title="Custo" value={`$${accumulated.cost.toFixed(5)}`} />
               </div>
             </>
           )}
@@ -931,15 +929,6 @@ function Pane({ title, data }: { title: string; data: unknown }) {
       <pre className="text-[10.5px] font-mono bg-muted/40 border border-border/40 rounded p-2 overflow-auto max-h-40 whitespace-pre-wrap">
         {body || '—'}
       </pre>
-    </div>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-md border border-border/40 p-2 bg-card/40">
-      <p className="text-meta uppercase text-muted-foreground">{label}</p>
-      <p className="text-body-sm font-semibold text-foreground tabular-nums">{value}</p>
     </div>
   );
 }

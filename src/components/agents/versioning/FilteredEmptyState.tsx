@@ -39,7 +39,7 @@ const TONE_CLASSES: Record<ChipProps['tone'], string> = {
   preset: 'border-primary/40 bg-primary/10 text-primary',
   range: 'border-border/60 bg-secondary/60 text-foreground',
   run: 'border-nexus-cyan/40 bg-nexus-cyan/10 text-nexus-cyan',
-  types: 'border-nexus-violet/40 bg-nexus-violet/10 text-nexus-violet',
+  types: 'border-nexus-purple/40 bg-nexus-purple/10 text-nexus-purple',
 };
 
 function FilterChip({ icon: Icon, label, onClear, tone }: ChipProps) {
@@ -93,8 +93,8 @@ export function FilteredEmptyState({
         <p className="text-meta text-muted-foreground max-w-[280px]">
           Existem <span className="font-mono font-semibold text-foreground">{totalVersions}</span>{' '}
           {totalVersions === 1 ? 'versão' : 'versões'} no agente, mas nenhuma corresponde
-          {activeCount === 1 ? ' ao filtro ativo' : ' à combinação de filtros ativos'}.
-          Remova um filtro abaixo para voltar a ver versões.
+          {activeCount === 1 ? ' ao filtro ativo' : ' à combinação de filtros ativos'}. Remova um
+          filtro abaixo para voltar a ver versões.
         </p>
       </div>
 
@@ -135,7 +135,7 @@ export function FilteredEmptyState({
           size="sm"
           variant="outline"
           onClick={onClearAll}
-          className="h-7 text-meta gap-1.5"
+          className="h-8 text-meta gap-1.5"
         >
           <X className="h-3 w-3" /> Limpar todos os filtros
         </Button>

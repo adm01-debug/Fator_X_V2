@@ -5,9 +5,12 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Network, Loader2, RefreshCw, AlertCircle } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
 import { SemanticRelationsPanel } from '@/components/knowledge/SemanticRelationsPanel';
 import { invokeCerebroBrain } from '@/services/cerebroService';
 import { KnowledgeGraphSvg } from '@/components/super-cerebro/KnowledgeGraphSvg';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { EmptyState } from '@/components/shared/EmptyState';
 
 interface GraphNode {
   id: string;
@@ -44,6 +47,7 @@ const TYPE_LABELS: Record<string, string> = {
  * knowledge_entities e knowledge_relations.
  */
 export default function KnowledgeGraphPage() {
+  const navigate = useNavigate();
   const [filter, setFilter] = useState('');
 
   const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
@@ -82,14 +86,11 @@ export default function KnowledgeGraphPage() {
 
   return (
     <div className="container mx-auto p-6 space-y-6 animate-fade-in">
-      <header className="space-y-2">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <Network className="h-8 w-8 text-primary" />
-            <h1 className="text-3xl font-bold text-foreground">
-              Knowledge Graph
-            </h1>
-          </div>
+      <PageHeader
+        title="Mapa de conhecimento"
+        description="Grafo de entidades e relações do workspace: agentes, bases de conhecimento, ferramentas e integrações."
+        leading={<Network className="h-8 w-8 text-primary" />}
+        actions={
           <Button
             variant="outline"
             size="sm"
@@ -104,12 +105,8 @@ export default function KnowledgeGraphPage() {
             )}
             Atualizar
           </Button>
-        </div>
-        <p className="text-muted-foreground">
-          Grafo de entidades e relações do workspace: agentes, bases de conhecimento, ferramentas,
-          workflows e entidades de domínio.
-        </p>
-      </header>
+        }
+      />
 
       <SemanticRelationsPanel />
 
@@ -131,25 +128,25 @@ export default function KnowledgeGraphPage() {
         <Card>
           <CardContent className="pt-6">
             <p className="text-body-sm text-muted-foreground">Entidades</p>
-            <p className="text-2xl font-bold">{nodes.length}</p>
+            <p className="text-title-lg font-bold">{nodes.length}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-6">
             <p className="text-body-sm text-muted-foreground">Relações</p>
-            <p className="text-2xl font-bold">{edges.length}</p>
+            <p className="text-title-lg font-bold">{edges.length}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-6">
             <p className="text-body-sm text-muted-foreground">Tipos</p>
-            <p className="text-2xl font-bold">{Object.keys(counts).length}</p>
+            <p className="text-title-lg font-bold">{Object.keys(counts).length}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-6">
             <p className="text-body-sm text-muted-foreground">Relações por entidade</p>
-            <p className="text-2xl font-bold">{density}</p>
+            <p className="text-title-lg font-bold">{density}</p>
           </CardContent>
         </Card>
       </div>
@@ -167,10 +164,13 @@ export default function KnowledgeGraphPage() {
               <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
             </div>
           ) : nodes.length === 0 ? (
-            <p className="text-body-sm text-muted-foreground text-center py-12">
-              Nenhuma entidade no grafo deste workspace ainda. Agentes, bases e ferramentas aparecem
-              aqui assim que forem criados.
-            </p>
+            <EmptyState
+              icon={Network}
+              title="Grafo vazio"
+              description="Agentes, bases e ferramentas aparecem aqui assim que forem criados."
+              actionLabel="Criar agente"
+              onAction={() => navigate('/agents')}
+            />
           ) : (
             <div className="overflow-x-auto">
               <KnowledgeGraphSvg nodes={nodes} edges={edges} width={900} height={520} />

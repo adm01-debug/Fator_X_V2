@@ -1,101 +1,65 @@
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronRight, LayoutDashboard } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useTrilha } from './breadcrumbsRotulos';
 
 /**
- * Maps common path segments to readable labels
+ * Trilha do cabeçalho da página (`PageHeader`), visível no computador. No
+ * celular a mesma trilha já aparece no topo da área de conteúdo, vinda do
+ * `AppLayout`, e aqui ela fica oculta para não repetir.
  */
-const PATH_LABELS: Record<string, string> = {
-  agents: 'Agentes',
-  new: 'Novo',
-  templates: 'Templates',
-  versions: 'Versões',
-  traces: 'Traces',
-  alerts: 'Alertas',
-  builder: 'Builder',
-  brain: 'Super Cérebro',
-  knowledge: 'Conhecimento',
-  memory: 'Memória',
-  tools: 'Ferramentas',
-  prompts: 'Prompts',
-  workflows: 'Workflows',
-  automation: 'Automação',
-  settings: 'Configurações',
-  billing: 'Faturamento',
-  team: 'Equipe',
-  monitoring: 'Monitoramento',
-  deployments: 'Implantações',
-  security: 'Segurança',
-  datahub: 'DataHub',
-  oracle: 'Oráculo',
-  approvals: 'Aprovações',
-  admin: 'Admin BD',
-  lgpd: 'LGPD',
-  chat: 'Conversar',
-  skills: 'Skills',
-  audit: 'Auditoria',
-  evaluations: 'Avaliações',
-  orchestration: 'Orquestração',
-  routing: 'Roteamento',
-  docs: 'Documentação',
-  partitioning: 'Particionamento',
-  'ai-studio': 'AI Studio',
-  'mcp-servers': 'MCP Servers',
-  'fine-tuning': 'Fine-tuning',
-  'data-storage': 'Dados & Storage',
-};
-
-export function Breadcrumbs() {
-  const location = useLocation();
-  const pathnames = location.pathname.split('/').filter((x) => x);
-
-  if (pathnames.length === 0) return null;
-
+export function BreadcrumbsDaPagina({
+  className,
+  forcarVisivel,
+}: {
+  className?: string;
+  /** Mostra em qualquer largura (usado pelo AppLayout no celular). */
+  forcarVisivel?: boolean;
+}) {
+  const caminho = useTrilha();
+  const atual = useLocation().pathname.replace(/\/+$/, '');
+  if (caminho.length === 0) return null;
   return (
     <nav
-      className="flex items-center text-meta font-black uppercase tracking-[0.2em] text-muted-foreground/40"
+      className={cn(
+        'flex flex-wrap items-center gap-1 text-caption text-muted-foreground',
+        forcarVisivel ? 'flex' : 'hidden lg:flex',
+        className,
+      )}
       aria-label="Navegação hierárquica"
     >
       <Link
         to="/"
-        className="hover:text-primary transition-all flex items-center gap-1.5 group px-1 py-0.5 rounded-md hover:bg-primary/5"
+        className="flex items-center gap-1.5 rounded-md px-1 py-0.5 transition-colors hover:text-primary"
         aria-label="Ir para o Dashboard"
       >
-        <LayoutDashboard className="h-3.5 w-3.5 group-hover:scale-110 transition-transform text-primary/60" />
+        <LayoutDashboard className="h-3.5 w-3.5" aria-hidden="true" />
       </Link>
 
-      {pathnames.map((value, index) => {
-        const last = index === pathnames.length - 1;
-        const to = `/${pathnames.slice(0, index + 1).join('/')}`;
-
-        // Try to get a label, handle UUIDs or IDs
-        let label = PATH_LABELS[value] || value;
-        if (value.length > 20) label = value.substring(0, 8) + '...';
-
+      {caminho.map((degrau, indice) => {
+        // Numa tela sem nome próprio (um registro), o degrau acima continua sendo um link.
+        const ultimo = indice === caminho.length - 1 && degrau.caminho === atual;
         return (
-          <div key={to} className="flex items-center">
-            <ChevronRight className="h-3 w-3 mx-1 text-muted-foreground/20 stroke-[3px]" />
-            {last ? (
-              <span
-                aria-current="page"
-                className="text-foreground/90 font-black px-2 py-0.5 rounded-md bg-secondary/30 border border-border/40 shadow-nexus-sm animate-in fade-in slide-in-from-left-1 duration-300"
-              >
-                {label}
+          <span key={degrau.caminho} className="flex items-center">
+            <ChevronRight className="mx-0.5 h-3 w-3" aria-hidden="true" />
+            {ultimo ? (
+              <span aria-current="page" className="px-1 text-foreground">
+                {degrau.rotulo}
               </span>
             ) : (
               <Link
-                to={to}
-                className={cn(
-                  'hover:text-primary transition-all px-1.5 py-0.5 rounded-md hover:bg-primary/5',
-                  'focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-none',
-                )}
+                to={degrau.caminho}
+                className="rounded-md px-1 py-0.5 transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
-                {label}
+                {degrau.rotulo}
               </Link>
             )}
-          </div>
+          </span>
         );
       })}
     </nav>
   );
 }
+
+/** Mantido para imports antigos: a trilha agora é única por tela. */
+export const Breadcrumbs = BreadcrumbsDaPagina;

@@ -37,13 +37,22 @@ import { WhatsAppInboxPanel } from '@/components/deployments/WhatsAppInboxPanel'
 import { cn } from '@/lib/utils';
 import { ApprovalQueuePanel } from '@/components/deployments/ApprovalQueuePanel';
 import { DeploymentWizard } from '@/components/deployments/DeploymentWizard';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { formatNumber } from '@/lib/format';
 
 export default function DeploymentsPage() {
   const [wizardOpen, setWizardOpen] = useState(false);
   const [selectedAgent, setSelectedAgent] = useState<{ id: string; name: string } | null>(null);
 
   const queryClient = useQueryClient();
-  const { data: deployments = [], isLoading } = useQuery({
+  const {
+    data: deployments = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['deployments'],
     queryFn: listDeployedAgents,
   });
@@ -66,37 +75,18 @@ export default function DeploymentsPage() {
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-10 max-w-[1440px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-10 max-w-[1400px] mx-auto animate-page-enter">
       {/* Header Elevated 10/10 */}
-      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-[2.5rem] shadow-nexus-xl shadow-primary/5 relative overflow-hidden group">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/[0.04] rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/[0.06] transition-colors duration-500 pointer-events-none" />
-
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
-          <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-7 min-w-0">
-            <div className="hidden shrink-0 sm:flex h-20 w-20 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
-              <Rocket className="h-11 w-11 text-primary animate-float" />
-            </div>
-            <div className="space-y-1">
-              <div className="flex items-center gap-3">
-                <h1 className="text-4xl font-heading font-black text-foreground tracking-tight sm:text-5xl">
-                  Implantações
-                </h1>
-                <Badge className="bg-nexus-emerald/10 text-nexus-emerald border-none font-black px-3 py-1 rounded-full text-meta tracking-widest uppercase">
-                  Live Operations
-                </Badge>
-              </div>
-              <p className="text-title-sm text-muted-foreground max-w-xl font-medium leading-relaxed">
-                Orquestre a distribuição global dos seus agentes. Gerencie canais, WebWidgets e
-                endpoints de API em tempo real.
-              </p>
-            </div>
-          </div>
+      <PageHeader
+        title="Implantações"
+        description="Orquestre a distribuição global dos seus agentes. Gerencie canais, WebWidgets e"
+        actions={
           <div className="flex flex-wrap items-center gap-3">
             <WhatsAppSendDialog />
             <EndpointGeneratorButton />
           </div>
-        </div>
-      </div>
+        }
+      />
 
       <div className="grid lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
@@ -110,7 +100,9 @@ export default function DeploymentsPage() {
                 <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
                   <Cpu className="h-5 w-5 text-primary" />
                 </div>
-                <h3 className="text-xl font-heading font-black text-foreground">Frota Ativa</h3>
+                <h3 className="text-title font-heading font-bold text-foreground">
+                  Agentes ativos
+                </h3>
               </div>
               <Badge
                 variant="outline"
@@ -122,6 +114,12 @@ export default function DeploymentsPage() {
 
             {isLoading ? (
               <CardGridSkeleton count={6} cols={2} />
+            ) : isError ? (
+              <QueryErrorState
+                error={error}
+                onRetry={() => refetch()}
+                title="Não foi possível carregar os agentes publicados"
+              />
             ) : deployments.length === 0 ? (
               <EmptyState
                 icon={Rocket}
@@ -134,19 +132,19 @@ export default function DeploymentsPage() {
                 {deployments.map((dep) => (
                   <div
                     key={dep.id}
-                    className="nexus-card nexus-card-interactive group p-6 rounded-[2.5rem] bg-card/50 backdrop-blur-sm border-border/40 hover:border-primary/30 transition-all duration-500"
+                    className="group p-6 rounded-xl bg-card/50 backdrop-blur-sm border-border/40 hover:border-primary/30 transition-all duration-200"
                   >
                     <div className="flex items-start justify-between mb-5">
                       <div className="flex items-center gap-4">
-                        <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-primary/15 to-primary/5 flex items-center justify-center text-2xl shadow-nexus-sm border border-primary/10 group-hover:scale-105 transition-transform duration-300">
-                          {dep.emoji || '🤖'}
+                        <div className="h-14 w-14 rounded-xl bg-gradient-to-br from-primary/15 to-primary/5 flex items-center justify-center text-title-lg shadow-nexus-sm border border-primary/10 group-hover:scale-105 transition-transform duration-200">
+                          {dep.emoji || ''}
                         </div>
                         <div>
                           <h3 className="text-title-sm font-bold text-foreground group-hover:text-primary transition-colors">
                             {dep.name}
                           </h3>
                           <div className="flex items-center gap-2 mt-1">
-                            <span className="text-meta font-black text-muted-foreground uppercase tracking-widest">
+                            <span className="text-meta font-bold text-muted-foreground uppercase tracking-widest">
                               {dep.environment}
                             </span>
                             <div className="h-1 w-1 rounded-full bg-border" />
@@ -200,8 +198,8 @@ export default function DeploymentsPage() {
                         <div className="flex gap-2">
                           <Button
                             variant="ghost"
-                            size="sm"
-                            className="h-8 w-8 p-0 rounded-lg hover:bg-primary/10"
+
+                            className="w-8 p-0 rounded-lg hover:bg-primary/10"
                             onClick={() => handleDeployClick(dep)}
                           >
                             <Rocket className="h-4 w-4 text-primary" />
@@ -218,12 +216,14 @@ export default function DeploymentsPage() {
         </div>
 
         <div className="space-y-8">
-          <div className="bg-card/50 backdrop-blur-xl border border-border/40 p-8 rounded-[3rem] shadow-nexus-xl shadow-primary/5">
+          <div className="bg-card/50 backdrop-blur-xl border border-border/40 p-8 rounded-xl shadow-nexus-sm shadow-primary/5">
             <div className="flex items-center gap-3 mb-6">
               <div className="h-10 w-10 rounded-xl bg-nexus-purple/10 flex items-center justify-center">
                 <Globe className="h-5 w-5 text-nexus-purple" />
               </div>
-              <h3 className="text-xl font-heading font-black text-foreground">Orquestração A2A</h3>
+              <h3 className="text-title font-heading font-bold text-foreground">
+                Orquestração A2A
+              </h3>
             </div>
             <p className="text-body-sm text-muted-foreground mb-6 leading-relaxed">
               Protocolo Nexus Agent-to-Agent para comunicação inter-agentes em clusters
@@ -232,13 +232,13 @@ export default function DeploymentsPage() {
             <A2APanel />
           </div>
 
-          <div className="bg-card/50 backdrop-blur-xl border border-border/40 p-8 rounded-[3rem] shadow-nexus-xl shadow-primary/5">
+          <div className="bg-card/50 backdrop-blur-xl border border-border/40 p-8 rounded-xl shadow-nexus-sm shadow-primary/5">
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 rounded-xl bg-nexus-cyan/10 flex items-center justify-center">
                   <Shield className="h-5 w-5 text-nexus-cyan" />
                 </div>
-                <h3 className="text-xl font-heading font-black text-foreground">Saúde & SLA</h3>
+                <h3 className="text-title font-heading font-bold text-foreground">Saúde & SLA</h3>
               </div>
               {health?.status === 'healthy' && (
                 <div className="h-2 w-2 rounded-full bg-nexus-emerald animate-pulse" />
@@ -247,7 +247,7 @@ export default function DeploymentsPage() {
             <div className="space-y-3">
               {[
                 {
-                  label: 'Gateway Neural',
+                  label: 'Porta de entrada',
                   status: health?.status || 'Online',
                   val: '99.99%',
                   color: health?.status === 'healthy' ? 'text-nexus-emerald' : 'text-nexus-amber',
@@ -261,7 +261,7 @@ export default function DeploymentsPage() {
                 {
                   label: 'Consultas 24h',
                   status: 'Throughput',
-                  val: metrics?.executions24h?.toLocaleString() || '0',
+                  val: formatNumber(metrics?.executions24h) || '0',
                   color: 'text-primary',
                 },
                 {
@@ -280,16 +280,16 @@ export default function DeploymentsPage() {
               ].map((s, i) => (
                 <div
                   key={i}
-                  className="flex items-center justify-between p-3.5 rounded-2xl bg-secondary/30 border border-border/20 group hover:border-primary/20 transition-all"
+                  className="flex items-center justify-between p-3.5 rounded-xl bg-secondary/30 border border-border/20 group hover:border-primary/20 transition-all"
                 >
                   <div className="flex flex-col">
                     <span className="text-meta font-bold text-foreground">{s.label}</span>
-                    <span className="text-[9px] text-muted-foreground uppercase font-black tracking-widest">
+                    <span className="text-meta text-muted-foreground uppercase font-bold tracking-widest">
                       {s.status}
                     </span>
                   </div>
                   <div className="text-right">
-                    <span className={cn('text-meta font-black font-mono', s.color)}>{s.val}</span>
+                    <span className={cn('text-meta font-bold font-mono', s.color)}>{s.val}</span>
                   </div>
                 </div>
               ))}
@@ -343,37 +343,38 @@ function DeploymentInspectorDialog({
       <DialogTrigger asChild>
         <Button
           variant="ghost"
-          size="sm"
-          className="h-8 w-8 p-0 rounded-lg hover:bg-primary/10"
+
+          className="w-8 p-0 rounded-lg hover:bg-primary/10"
           aria-label={`Inspecionar ${agentName}`}
+          size="icon-sm"
         >
           <Terminal className="h-4 w-4" />
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-xl rounded-[2rem] border-border/40 p-8">
+      <DialogContent className="sm:max-w-xl rounded-xl border-border/40 p-8">
         <DialogHeader>
-          <DialogTitle className="text-xl font-heading font-black flex items-center gap-3">
+          <DialogTitle className="text-title font-heading font-bold flex items-center gap-3">
             <Terminal className="h-5 w-5 text-primary" /> {agentName}
           </DialogTitle>
         </DialogHeader>
         <div className="space-y-4 mt-4">
-          <div className="p-4 rounded-2xl bg-secondary/30 border border-border/40">
-            <p className="text-meta font-black text-muted-foreground uppercase tracking-widest mb-2">
+          <div className="p-4 rounded-xl bg-secondary/30 border border-border/40">
+            <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest mb-2">
               Agent ID
             </p>
             <code className="text-meta font-mono text-foreground break-all">
               {agent?.id ?? '—'}
             </code>
           </div>
-          <div className="p-4 rounded-2xl bg-secondary/30 border border-border/40">
+          <div className="p-4 rounded-xl bg-secondary/30 border border-border/40">
             <div className="flex items-center justify-between mb-2">
-              <p className="text-meta font-black text-muted-foreground uppercase tracking-widest">
+              <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest">
                 Endpoint
               </p>
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-7 px-2 rounded-lg"
+                className="h-8 px-2 rounded-lg"
                 onClick={() => handleCopy(endpoint)}
                 disabled={!endpoint}
               >
@@ -382,8 +383,8 @@ function DeploymentInspectorDialog({
             </div>
             <code className="text-meta font-mono text-foreground break-all">{endpoint || '—'}</code>
           </div>
-          <div className="p-4 rounded-2xl bg-secondary/30 border border-border/40">
-            <p className="text-meta font-black text-muted-foreground uppercase tracking-widest mb-3">
+          <div className="p-4 rounded-xl bg-secondary/30 border border-border/40">
+            <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest mb-3">
               Canais conectados
             </p>
             {agent?.channels?.length ? (
@@ -411,7 +412,7 @@ function EndpointGeneratorButton() {
 
   const endpoints = [
     {
-      name: 'Neural Gateway',
+      name: 'Porta de entrada',
       path: 'llm-gateway',
       method: 'POST',
       desc: 'Interface unificada para múltiplos modelos',
@@ -448,21 +449,22 @@ function EndpointGeneratorButton() {
       <DialogTrigger asChild>
         <Button
           variant="outline"
-          className="h-12 px-6 rounded-2xl border-border/40 font-bold gap-2.5 bg-background/50 hover:border-primary/30 transition-all"
+          className="h-12 px-6 rounded-xl border-border/40 font-bold gap-2.5 bg-background/50 hover:border-primary/30 transition-all"
+          size="xs"
         >
           <Code2 className="h-5 w-5 text-muted-foreground" />
           <span className="font-bold">API Access</span>
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-2xl rounded-[2.5rem] border-border/40 p-8 shadow-nexus-2xl">
+      <DialogContent className="sm:max-w-2xl rounded-xl border-border/40 p-8 shadow-nexus-sm">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-heading font-black flex items-center gap-3">
+          <DialogTitle className="text-title-lg font-heading font-bold flex items-center gap-3">
             <Terminal className="h-6 w-6 text-primary" /> API Industrial Gateway
           </DialogTitle>
         </DialogHeader>
         <div className="space-y-6 mt-6">
-          <div className="bg-secondary/30 border border-border/40 p-5 rounded-2xl relative group">
-            <p className="text-meta font-black text-muted-foreground uppercase tracking-widest mb-3">
+          <div className="bg-secondary/30 border border-border/40 p-5 rounded-xl relative group">
+            <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest mb-3">
               Endpoint Base de Produção
             </p>
             <div className="flex items-center gap-3">
@@ -491,7 +493,7 @@ function EndpointGeneratorButton() {
               return (
                 <div
                   key={ep.path}
-                  className="nexus-card p-5 rounded-2xl border-border/40 group hover:border-primary/30 transition-all"
+                  className="p-5 rounded-xl border-border/40 group hover:border-primary/30 transition-all"
                 >
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-3">
@@ -507,7 +509,7 @@ function EndpointGeneratorButton() {
                     </div>
                     <Badge
                       variant="outline"
-                      className="bg-primary/5 text-primary border-none text-meta font-black"
+                      className="bg-primary/5 text-primary border-none text-meta font-bold"
                     >
                       {ep.method}
                     </Badge>
@@ -530,7 +532,7 @@ function EndpointGeneratorButton() {
             })}
           </div>
 
-          <div className="flex items-center gap-3 p-4 rounded-2xl bg-nexus-amber/10 border border-nexus-amber/20">
+          <div className="flex items-center gap-3 p-4 rounded-xl bg-nexus-amber/10 border border-nexus-amber/20">
             <Zap className="h-5 w-5 text-nexus-amber shrink-0" />
             <p className="text-meta text-nexus-amber/80 font-bold leading-relaxed">
               AVISO: Utilize sua 'ANON_KEY' no header de autorização para chamadas seguras. Para

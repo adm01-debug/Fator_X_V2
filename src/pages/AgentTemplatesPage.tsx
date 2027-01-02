@@ -10,7 +10,6 @@ import { toast } from 'sonner';
 import {
   ArrowLeft,
   Search,
-  Sparkles,
   Wand2,
   Cpu,
   Wrench,
@@ -44,6 +43,8 @@ import { saveAgent } from '@/lib/agentService';
 import type { AgentConfig } from '@/types/agentTypes';
 import { useAuth } from '@/contexts/AuthContext';
 import { logger } from '@/lib/logger';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { toastError } from '@/lib/feedback';
 
 const ALL = 'all';
 
@@ -153,28 +154,17 @@ export default function AgentTemplatesPage() {
 
     onError: (err) => {
       logger.error('fork template failed', err);
-      toast.error(err instanceof Error ? err.message : 'Falha ao criar agente');
+      toastError('criar agente', err);
     },
   });
 
   return (
-    <div className="p-6 sm:p-10 lg:p-12 space-y-8 max-w-[1400px] mx-auto animate-page-enter bg-secondary/5 min-h-screen">
-      <div className="bg-card border border-border p-8 rounded-3xl shadow-nexus-sm mb-8 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-primary/[0.03] rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative">
-          <div className="flex items-center gap-5">
-            <div className="h-16 w-16 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/15 shadow-nexus-inner">
-              <LayoutTemplate className="h-9 w-9 text-primary" />
-            </div>
-            <div>
-              <h1 className="text-3xl font-heading font-extrabold text-foreground tracking-tight">
-                Galeria de Blueprints
-              </h1>
-              <p className="text-body-sm text-muted-foreground max-w-md">
-                Estruturas pré-validadas para acelerar o deploy da sua frota digital
-              </p>
-            </div>
-          </div>
+    <div className="p-4 md:p-6 space-y-4 max-w-[1400px] mx-auto animate-page-enter">
+      <PageHeader
+        title="Modelos de agente"
+        description="Estruturas prontas para criar um agente em poucos passos."
+        leading={<LayoutTemplate className="h-9 w-9 text-primary" />}
+        actions={
           <Button
             variant="outline"
             size="sm"
@@ -183,8 +173,8 @@ export default function AgentTemplatesPage() {
           >
             <ArrowLeft className="h-4 w-4" /> Voltar aos Agentes
           </Button>
-        </div>
-      </div>
+        }
+      />
 
       <TemplateRecommenderCard
         onUseTemplate={(t) => forkMutation.mutate(t)}
@@ -198,22 +188,16 @@ export default function AgentTemplatesPage() {
             placeholder="Buscar blueprints por nome, stack ou caso de uso…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-9 h-11 bg-card border-border/60 rounded-xl shadow-nexus-sm focus:ring-primary"
+            className="pl-9 h-9 bg-card"
           />
         </div>
-        <div className="flex items-center gap-2">
-          <Badge
-            variant="secondary"
-            className="gap-1.5 h-11 px-4 rounded-xl bg-primary/10 text-primary border-primary/20 text-meta font-bold uppercase tracking-wider"
-          >
-            <Sparkles className="h-4 w-4" />
-            {filtered.length} Blueprints
-          </Badge>
-        </div>
+        <span className="text-meta text-muted-foreground tabular-nums">
+          {filtered.length} {filtered.length === 1 ? 'modelo' : 'modelos'}
+        </span>
       </div>
 
       <ScrollArea className="w-full whitespace-nowrap">
-        <div className="flex gap-2 pb-3">
+        <div className="flex flex-wrap gap-2 pb-1">
           {categories.map(([cat, count]) => (
             <Button
               key={cat}
@@ -244,22 +228,29 @@ export default function AgentTemplatesPage() {
       {filtered.length === 0 ? (
         <Card className="p-12 text-center border-dashed">
           <Wand2 className="h-10 w-10 mx-auto text-muted-foreground mb-3" />
-          <p className="text-body-sm text-muted-foreground">
-            Nenhum template encontrado para "{search}"
-          </p>
+          <div className="flex flex-col items-center gap-3">
+            <p className="text-body-sm text-muted-foreground">
+              Nenhum modelo encontrado para "{search}"
+            </p>
+            {search && (
+              <Button variant="outline" size="sm" onClick={() => setSearch('')}>
+                Limpar busca
+              </Button>
+            )}
+          </div>
         </Card>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 stagger-children">
           {filtered.map((t, i) => (
             <Card
               key={t.id}
-              className="nexus-card p-6 flex flex-col group cursor-pointer hover:border-primary/40 transition-all border-border/50 bg-card/80 backdrop-blur-sm shadow-nexus-sm"
+              className="p-6 flex flex-col group cursor-pointer hover:border-primary/40 transition-all border-border/50 bg-card/80 backdrop-blur-sm shadow-nexus-sm"
               onClick={() => setSelectedTemplateForDetail(t)}
               style={{ animationDelay: `${i * 40}ms` }}
             >
               <div className="flex items-start justify-between mb-4">
                 <div className="flex items-center gap-4">
-                  <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center text-3xl shrink-0 ring-1 ring-border/40 shadow-nexus-inner group-hover:scale-110 transition-transform duration-500">
+                  <div className="h-14 w-14 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center text-hero shrink-0 ring-1 ring-border/40 shadow-nexus-inner group-hover:scale-110 transition-transform duration-200">
                     {t.emoji}
                   </div>
                   <div className="min-w-0">
@@ -280,7 +271,8 @@ export default function AgentTemplatesPage() {
                     className="text-meta font-mono text-muted-foreground bg-secondary/50 px-2 py-0.5 rounded flex items-center gap-1 shrink-0"
                     title="Skills do Registry vinculadas a este template"
                   >
-                    <Puzzle className="h-2.5 w-2.5 text-nexus-purple" /> {linkCounts?.counts[t.id]} skills
+                    <Puzzle className="h-2.5 w-2.5 text-nexus-purple" /> {linkCounts?.counts[t.id]}{' '}
+                    skills
                   </div>
                 )}
               </div>
@@ -289,10 +281,10 @@ export default function AgentTemplatesPage() {
                 "{t.description}"
               </p>
 
-              <div className="grid grid-cols-2 gap-3 mb-6 p-3 bg-secondary/30 rounded-xl border border-border/40">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6 p-3 bg-secondary/30 rounded-xl border border-border/40">
                 <div className="space-y-1">
-                  <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">
-                    Base Model
+                  <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest">
+                    Modelo de IA
                   </p>
                   <div className="flex items-center gap-1.5 text-meta font-mono text-foreground font-semibold">
                     <Cpu className="h-3 w-3 text-primary" />
@@ -300,15 +292,15 @@ export default function AgentTemplatesPage() {
                   </div>
                 </div>
                 <div className="space-y-1">
-                  <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">
-                    Capabilities
+                  <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest">
+                    Capacidades
                   </p>
                   <div className="flex items-center gap-1.5 text-meta text-foreground font-semibold">
                     <Wrench className="h-3 w-3 text-primary" />
                     <span className="truncate">
                       {t.config.tools.length > 0
-                        ? `${t.config.tools.length} Ferramentas`
-                        : 'No Tools'}
+                        ? `${t.config.tools.length} ferramentas`
+                        : 'Sem ferramentas'}
                     </span>
                   </div>
                 </div>
@@ -320,7 +312,7 @@ export default function AgentTemplatesPage() {
                     <Badge
                       key={tag}
                       variant="outline"
-                      className="text-[9px] px-2 py-0 h-5 border-border/60 text-muted-foreground font-bold uppercase"
+                      className="text-meta px-2 py-0 h-5 border-border/60 text-muted-foreground font-bold uppercase"
                     >
                       {tag}
                     </Badge>
@@ -328,7 +320,7 @@ export default function AgentTemplatesPage() {
                   {t.tags.length > 3 && (
                     <Badge
                       variant="outline"
-                      className="text-[9px] px-2 py-0 h-5 border-border/60 text-muted-foreground font-bold"
+                      className="text-meta px-2 py-0 h-5 border-border/60 text-muted-foreground font-bold"
                     >
                       +{t.tags.length - 3}
                     </Badge>
@@ -342,7 +334,7 @@ export default function AgentTemplatesPage() {
                   setSelectedTemplateForDetail(t);
                 }}
                 disabled={forkMutation.isPending}
-                className="w-full nexus-gradient-bg text-primary-foreground gap-2 h-11 rounded-xl shadow-nexus-lg shadow-primary/10 hover:scale-[1.02] transition-all font-bold"
+                className="w-full text-primary-foreground gap-2 h-11 rounded-xl shadow-nexus-lg shadow-primary/10 hover:scale-[1.02] transition-all font-bold"
                 size="sm"
               >
                 <Rocket className="h-4 w-4" />
@@ -362,11 +354,11 @@ export default function AgentTemplatesPage() {
             <>
               <DialogHeader className="space-y-4">
                 <div className="flex items-center gap-4">
-                  <div className="h-16 w-16 rounded-2xl bg-primary/10 flex items-center justify-center text-4xl shadow-nexus-inner border border-primary/10">
+                  <div className="h-16 w-16 rounded-xl bg-primary/10 flex items-center justify-center text-hero shadow-nexus-inner border border-primary/10">
                     {selectedTemplateForDetail.emoji}
                   </div>
                   <div className="text-left">
-                    <DialogTitle className="text-2xl font-bold">
+                    <DialogTitle className="text-title-lg font-bold">
                       {selectedTemplateForDetail.name}
                     </DialogTitle>
                     <DialogDescription className="flex items-center gap-2 mt-1">
@@ -397,7 +389,7 @@ export default function AgentTemplatesPage() {
                           {selectedTemplateForDetail.config.system_prompt}
                         </p>
                       </div>
-                      <div className="grid grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                           <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest mb-1">
                             Temperatura
@@ -509,7 +501,7 @@ export default function AgentTemplatesPage() {
                     setSelectedTemplateForDetail(null);
                   }}
                   disabled={forkMutation.isPending}
-                  className="flex-[2] h-12 nexus-gradient-bg text-primary-foreground gap-2 rounded-xl shadow-nexus-xl shadow-primary/20 font-bold"
+                  className="flex-[2] h-12 text-primary-foreground gap-2 rounded-xl shadow-nexus-sm shadow-primary/20 font-bold"
                 >
                   {forkMutation.isPending ? (
                     <Loader2 className="h-4 w-4 animate-spin" />

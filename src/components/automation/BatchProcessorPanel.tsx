@@ -5,6 +5,7 @@ import { Layers, Play, Pause, XCircle, CheckCircle } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { listBatchJobs, getBatchStats, type BatchJob } from '@/services/batchProcessorService';
 import { toast } from 'sonner';
+import { formatNumber } from '@/lib/format';
 
 const STATUS_CONFIG: Record<string, { color: string; icon: typeof Play }> = {
   pending: { color: 'bg-muted text-muted-foreground', icon: Layers },
@@ -33,13 +34,13 @@ export function BatchProcessorPanel() {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
         {[
           { label: 'Total Jobs', value: stats?.total_jobs ?? 0, color: 'hsl(var(--nexus-blue))' },
           { label: 'Concluídos', value: stats?.completed ?? 0, color: 'hsl(var(--nexus-emerald))' },
           {
             label: 'Itens Processados',
-            value: (stats?.total_items_processed ?? 0).toLocaleString(),
+            value: formatNumber(stats?.total_items_processed ?? 0),
             color: 'hsl(var(--nexus-purple))',
           },
           {
@@ -50,7 +51,7 @@ export function BatchProcessorPanel() {
         ].map((s, i) => (
           <Card key={i} className="bg-card border-border">
             <CardContent className="p-3 text-center">
-              <p className="text-xl font-bold" style={{ color: s.color }}>
+              <p className="text-title font-bold" style={{ color: s.color }}>
                 {s.value}
               </p>
               <p className="text-meta text-muted-foreground">{s.label}</p>
@@ -89,11 +90,11 @@ export function BatchProcessorPanel() {
                   <Progress value={job.progress_pct} className="h-2 mb-2" />
                   <div className="flex items-center justify-between text-meta text-muted-foreground">
                     <span>
-                      {job.processed_items.toLocaleString()} / {job.total_items.toLocaleString()}{' '}
-                      itens ({job.progress_pct}%)
+                      {formatNumber(job.processed_items)} / {formatNumber(job.total_items)} itens (
+                      {job.progress_pct}%)
                     </span>
                     <span>
-                      ✅ {job.successful_items} • ❌ {job.failed_items}
+                      {job.successful_items} • {job.failed_items}
                       {job.duration_ms && ` • ${(job.duration_ms / 1000).toFixed(1)}s`}
                     </span>
                   </div>

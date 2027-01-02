@@ -26,7 +26,7 @@ export function StepQuickModel({ form, errors, update, highlightField }: Props) 
       <div>
         <h2 className="text-title-sm font-heading font-semibold text-foreground">Modelo base</h2>
         <p className="text-body-sm text-muted-foreground">
-          Escolha o LLM. Marcamos com ⭐ o recomendado para o tipo selecionado.
+          Escolha o LLM. Marcamos com o recomendado para o tipo selecionado.
         </p>
       </div>
 
@@ -44,7 +44,7 @@ export function StepQuickModel({ form, errors, update, highlightField }: Props) 
               key={m.id}
               type="button"
               onClick={() => update('model', m.id)}
-              className={`nexus-card text-left transition-all relative ${
+              className={` text-left transition-all relative ${
                 selected ? 'ring-2 ring-primary bg-primary/5' : 'hover:bg-secondary/60'
               }`}
             >

@@ -3,7 +3,7 @@
  * /security/ir
  */
 import { useEffect, useState, useMemo } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -73,6 +73,9 @@ import { logger } from '@/lib/logger';
 import { formatDistanceToNow, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { handleKeyboardClick } from '@/lib/a11y';
+import { MetricCard } from '@/components/shared/MetricCard';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 const INCIDENT_TYPES: IRIncidentType[] = [
   'data_breach',
@@ -222,7 +225,6 @@ export default function IRPlaybooksPage() {
     }
   };
   const handleDelete = async (id: string) => {
-    if (!confirm('Excluir playbook?')) return;
     try {
       await deletePlaybook(id);
       toast.success('Excluído');
@@ -340,116 +342,126 @@ export default function IRPlaybooksPage() {
   );
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <div className="flex items-center justify-between flex-wrap gap-4">
-        <div>
-          <h1 className="text-3xl font-heading font-bold bg-gradient-to-r from-foreground to-primary bg-clip-text text-transparent">
-            Playbooks de IR
-          </h1>
-          <p className="text-muted-foreground text-body-sm mt-1">
-            Procedimentos formais por tipo de incidente — NIST SP 800-61, SOC2 CC7.4, ISO 27035
-          </p>
-        </div>
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogTrigger asChild>
-            <Button>
-              <Plus className="h-4 w-4 mr-2" />
-              Novo playbook
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-2xl">
-            <DialogHeader>
-              <DialogTitle>Criar playbook de IR</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-4">
-              <div>
-                <Label>Nome</Label>
-                <Input
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  placeholder="Ex: Data Breach LGPD"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label>Tipo de incidente</Label>
-                  <Select
-                    value={form.incident_type}
-                    onValueChange={(v: IRIncidentType) => setForm({ ...form, incident_type: v })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {INCIDENT_TYPES.map((t) => (
-                        <SelectItem key={t} value={t}>
-                          {INCIDENT_TYPE_LABELS[t]}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+      <PageHeader
+        title="Playbooks de IR"
+        description="Procedimentos formais por tipo de incidente — NIST SP 800-61, SOC2 CC7.4, ISO 27035"
+        actions={
+          <>
+            <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+              <DialogTrigger asChild>
+                <Button>
+                  <Plus className="h-4 w-4 mr-2" />
+                  Novo playbook
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-2xl">
+                <DialogHeader>
+                  <DialogTitle>Criar playbook de IR</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <div>
+                    <Label htmlFor="irplaybookspage-nome">Nome</Label>
+                    <Input
+                      id="irplaybookspage-nome"
+                      value={form.name}
+                      onChange={(e) => setForm({ ...form, name: e.target.value })}
+                      placeholder="Ex: Data Breach LGPD"
+                    />
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <Label>Tipo de incidente</Label>
+                      <Select
+                        value={form.incident_type}
+                        onValueChange={(v: IRIncidentType) =>
+                          setForm({ ...form, incident_type: v })
+                        }
+                      >
+                        <SelectTrigger aria-label="Tipo de incidente">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {INCIDENT_TYPES.map((t) => (
+                            <SelectItem key={t} value={t}>
+                              {INCIDENT_TYPE_LABELS[t]}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label>Severidade padrão</Label>
+                      <Select
+                        value={form.severity_default}
+                        onValueChange={(v: IRSeverity) => setForm({ ...form, severity_default: v })}
+                      >
+                        <SelectTrigger aria-label="Severidade padrão">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {SEVERITIES.map((s) => (
+                            <SelectItem key={s} value={s}>
+                              {SEVERITY_LABELS[s]}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  <div>
+                    <Label htmlFor="irplaybookspage-descricao">Descrição</Label>
+                    <Textarea
+                      id="irplaybookspage-descricao"
+                      rows={3}
+                      value={form.description}
+                      onChange={(e) => setForm({ ...form, description: e.target.value })}
+                    />
+                  </div>
+                  <p className="text-meta text-muted-foreground">
+                    Após criar, abra o playbook e adicione steps por fase NIST
+                    (Detect/Contain/Eradicate/Recover/Postmortem).
+                  </p>
                 </div>
-                <div>
-                  <Label>Severidade padrão</Label>
-                  <Select
-                    value={form.severity_default}
-                    onValueChange={(v: IRSeverity) => setForm({ ...form, severity_default: v })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {SEVERITIES.map((s) => (
-                        <SelectItem key={s} value={s}>
-                          {SEVERITY_LABELS[s]}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-              <div>
-                <Label>Descrição</Label>
-                <Textarea
-                  rows={3}
-                  value={form.description}
-                  onChange={(e) => setForm({ ...form, description: e.target.value })}
-                />
-              </div>
-              <p className="text-meta text-muted-foreground">
-                Após criar, abra o playbook e adicione steps por fase NIST
-                (Detect/Contain/Eradicate/Recover/Postmortem).
-              </p>
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setDialogOpen(false)}>
-                Cancelar
-              </Button>
-              <Button onClick={handleCreate}>Criar</Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      </div>
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => setDialogOpen(false)}>
+                    Cancelar
+                  </Button>
+                  <Button onClick={handleCreate}>Criar</Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          </>
+        }
+      />
 
       {/* Stats */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
-        <StatCard
+        <MetricCard
+          compact
           icon={ShieldAlert}
-          label="Playbooks ativos"
+          title="Playbooks ativos"
           value={summary?.active_playbooks ?? 0}
         />
-        <StatCard
+        <MetricCard
+          compact
           icon={AlertTriangle}
-          label="Reviews em atraso"
+          title="Reviews em atraso"
           value={summary?.reviews_overdue ?? 0}
-          pulse={(summary?.reviews_overdue ?? 0) > 0}
+          highlight={(summary?.reviews_overdue ?? 0) > 0}
         />
-        <StatCard
+        <MetricCard
+          compact
           icon={Clock}
-          label="MTTR médio (min, 90d)"
+          title="MTTR médio (min, 90d)"
           value={summary ? Math.round(summary.avg_mttr_minutes) : 0}
         />
-        <StatCard icon={ListChecks} label="Gaps abertos (180d)" value={summary?.open_gaps ?? 0} />
+        <MetricCard
+          compact
+          icon={ListChecks}
+          title="Gaps abertos (180d)"
+          value={summary?.open_gaps ?? 0}
+        />
       </div>
 
       <Tabs defaultValue="playbooks">
@@ -550,9 +562,22 @@ export default function IRPlaybooksPage() {
                             <Archive className="h-4 w-4" />
                           </Button>
                         )}
-                        <Button size="icon" variant="ghost" onClick={() => handleDelete(pb.id)}>
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                        <ConfirmDialog
+                          trigger={
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              aria-label={`Excluir o playbook ${pb.name}`}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          }
+                          title={`Excluir o playbook “${pb.name}”?`}
+                          description="Os passos e os exercícios tabletop registrados nele deixam de aparecer. Não dá para desfazer."
+                          confirmLabel="Excluir"
+                          variant="destructive"
+                          onConfirm={() => handleDelete(pb.id)}
+                        />
                       </div>
                     </div>
                   </CardContent>
@@ -661,7 +686,7 @@ export default function IRPlaybooksPage() {
                               value={stepForm.phase}
                               onValueChange={(v: IRPhase) => setStepForm({ ...stepForm, phase: v })}
                             >
-                              <SelectTrigger>
+                              <SelectTrigger aria-label="Fase NIST">
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
@@ -674,15 +699,17 @@ export default function IRPlaybooksPage() {
                             </Select>
                           </div>
                           <div>
-                            <Label>Título</Label>
+                            <Label htmlFor="irplaybookspage-titulo">Título</Label>
                             <Input
+                              id="irplaybookspage-titulo"
                               value={stepForm.title}
                               onChange={(e) => setStepForm({ ...stepForm, title: e.target.value })}
                             />
                           </div>
                           <div>
-                            <Label>Instruções</Label>
+                            <Label htmlFor="irplaybookspage-instrucoes">Instruções</Label>
                             <Textarea
+                              id="irplaybookspage-instrucoes"
                               rows={3}
                               value={stepForm.instructions}
                               onChange={(e) =>
@@ -690,10 +717,11 @@ export default function IRPlaybooksPage() {
                               }
                             />
                           </div>
-                          <div className="grid grid-cols-2 gap-3">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                              <Label>Duração (min)</Label>
+                              <Label htmlFor="irplaybookspage-duracao-min">Duração (min)</Label>
                               <Input
+                                id="irplaybookspage-duracao-min"
                                 type="number"
                                 min={0}
                                 value={stepForm.expected_duration_minutes}
@@ -706,8 +734,11 @@ export default function IRPlaybooksPage() {
                               />
                             </div>
                             <div>
-                              <Label>Papel responsável</Label>
+                              <Label htmlFor="irplaybookspage-papel-responsavel">
+                                Papel responsável
+                              </Label>
                               <Input
+                                id="irplaybookspage-papel-responsavel"
                                 value={stepForm.responsible_role}
                                 onChange={(e) =>
                                   setStepForm({ ...stepForm, responsible_role: e.target.value })
@@ -717,8 +748,11 @@ export default function IRPlaybooksPage() {
                             </div>
                           </div>
                           <div>
-                            <Label>Hint de automação (opcional)</Label>
+                            <Label htmlFor="irplaybookspage-hint-de-automacao-opcional">
+                              Hint de automação (opcional)
+                            </Label>
                             <Input
+                              id="irplaybookspage-hint-de-automacao-opcional"
                               value={stepForm.automation_hint}
                               onChange={(e) =>
                                 setStepForm({ ...stepForm, automation_hint: e.target.value })
@@ -769,7 +803,7 @@ export default function IRPlaybooksPage() {
                                       )}
                                       {s.automation_hint && (
                                         <Badge variant="outline" className="text-meta">
-                                          ⚙ {s.automation_hint}
+                                          {s.automation_hint}
                                         </Badge>
                                       )}
                                     </div>
@@ -778,6 +812,7 @@ export default function IRPlaybooksPage() {
                                     size="icon"
                                     variant="ghost"
                                     onClick={() => handleDeleteStep(s.id)}
+                                    aria-label="Excluir"
                                   >
                                     <Trash2 className="h-3 w-3" />
                                   </Button>
@@ -890,10 +925,11 @@ export default function IRPlaybooksPage() {
               <p className="text-meta text-muted-foreground">
                 Playbook: <b>{tabletopDialog.name}</b>
               </p>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <Label>Agendado para</Label>
+                  <Label htmlFor="irplaybookspage-agendado-para">Agendado para</Label>
                   <Input
+                    id="irplaybookspage-agendado-para"
                     type="datetime-local"
                     value={tabletopForm.scheduled_for}
                     onChange={(e) =>
@@ -902,8 +938,9 @@ export default function IRPlaybooksPage() {
                   />
                 </div>
                 <div>
-                  <Label>Executado em</Label>
+                  <Label htmlFor="irplaybookspage-executado-em">Executado em</Label>
                   <Input
+                    id="irplaybookspage-executado-em"
                     type="datetime-local"
                     value={tabletopForm.executed_at}
                     onChange={(e) =>
@@ -913,16 +950,20 @@ export default function IRPlaybooksPage() {
                 </div>
               </div>
               <div>
-                <Label>Cenário</Label>
+                <Label htmlFor="irplaybookspage-cenario">Cenário</Label>
                 <Input
+                  id="irplaybookspage-cenario"
                   value={tabletopForm.scenario}
                   onChange={(e) => setTabletopForm({ ...tabletopForm, scenario: e.target.value })}
                   placeholder="Ex: Vazamento de 10k registros via API pública"
                 />
               </div>
               <div>
-                <Label>Participantes (separados por vírgula)</Label>
+                <Label htmlFor="irplaybookspage-participantes-separados-por-virg">
+                  Participantes (separados por vírgula)
+                </Label>
                 <Input
+                  id="irplaybookspage-participantes-separados-por-virg"
                   value={tabletopForm.participants}
                   onChange={(e) =>
                     setTabletopForm({ ...tabletopForm, participants: e.target.value })
@@ -930,7 +971,7 @@ export default function IRPlaybooksPage() {
                   placeholder="DPO, SecOps, Engenharia"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <Label>Outcome</Label>
                   <Select
@@ -939,7 +980,7 @@ export default function IRPlaybooksPage() {
                       setTabletopForm({ ...tabletopForm, outcome: v })
                     }
                   >
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Outcome">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -952,8 +993,9 @@ export default function IRPlaybooksPage() {
                   </Select>
                 </div>
                 <div>
-                  <Label>MTTR real (min)</Label>
+                  <Label htmlFor="irplaybookspage-mttr-real-min">MTTR real (min)</Label>
                   <Input
+                    id="irplaybookspage-mttr-real-min"
                     type="number"
                     min={0}
                     value={tabletopForm.mttr_actual_minutes}
@@ -967,8 +1009,9 @@ export default function IRPlaybooksPage() {
                 </div>
               </div>
               <div>
-                <Label>Gaps (1 por linha)</Label>
+                <Label htmlFor="irplaybookspage-gaps-1-por-linha">Gaps (1 por linha)</Label>
                 <Textarea
+                  id="irplaybookspage-gaps-1-por-linha"
                   rows={3}
                   value={tabletopForm.gaps}
                   onChange={(e) => setTabletopForm({ ...tabletopForm, gaps: e.target.value })}
@@ -976,8 +1019,9 @@ export default function IRPlaybooksPage() {
                 />
               </div>
               <div>
-                <Label>Ações</Label>
+                <Label htmlFor="irplaybookspage-acoes">Ações</Label>
                 <Textarea
+                  id="irplaybookspage-acoes"
                   rows={2}
                   value={tabletopForm.action_items}
                   onChange={(e) =>
@@ -986,8 +1030,9 @@ export default function IRPlaybooksPage() {
                 />
               </div>
               <div>
-                <Label>Notas</Label>
+                <Label htmlFor="irplaybookspage-notas">Notas</Label>
                 <Textarea
+                  id="irplaybookspage-notas"
                   rows={2}
                   value={tabletopForm.notes}
                   onChange={(e) => setTabletopForm({ ...tabletopForm, notes: e.target.value })}
@@ -1004,31 +1049,5 @@ export default function IRPlaybooksPage() {
         </DialogContent>
       </Dialog>
     </div>
-  );
-}
-
-function StatCard({
-  icon: Icon,
-  label,
-  value,
-  pulse,
-}: {
-  icon: React.ComponentType<{ className?: string }>;
-  label: string;
-  value: number;
-  pulse?: boolean;
-}) {
-  return (
-    <Card className={pulse ? 'border-destructive/40' : ''}>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-meta text-muted-foreground font-medium flex items-center gap-2">
-          <Icon className={`h-3.5 w-3.5 ${pulse ? 'text-destructive animate-pulse' : ''}`} />
-          {label}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <p className="text-2xl font-bold tabular-nums">{value}</p>
-      </CardContent>
-    </Card>
   );
 }

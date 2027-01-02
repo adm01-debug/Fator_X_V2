@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { DataDeletionRequestsPanel } from '@/components/lgpd/DataDeletionRequestsPanel';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -26,6 +27,7 @@ import {
 } from '@/services/lgpdService';
 
 import { toast } from 'sonner';
+import { toastError } from '@/lib/feedback';
 
 export default function LGPDCompliancePage() {
   const queryClient = useQueryClient();
@@ -36,7 +38,12 @@ export default function LGPDCompliancePage() {
   const [confirmAnonymize, setConfirmAnonymize] = useState(false);
 
   // Consent records
-  const { data: consents = [] } = useQuery({
+  const {
+    data: consents = [],
+    isError: consentsError,
+    error: consentsErrorObj,
+    refetch: refetchConsents,
+  } = useQuery({
     queryKey: ['lgpd_consents'],
     queryFn: listConsentRecords,
   });
@@ -64,7 +71,7 @@ export default function LGPDCompliancePage() {
         } memórias, ${counts.evaluations ?? 0} avaliações`,
       );
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro inesperado');
+      toastError('inesperado', e);
     } finally {
       setExporting(false);
     }
@@ -82,7 +89,7 @@ export default function LGPDCompliancePage() {
       queryClient.invalidateQueries({ queryKey: ['lgpd_consents'] });
       queryClient.invalidateQueries({ queryKey: ['lgpd_deletions'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro inesperado');
+      toastError('inesperado', e);
     } finally {
       setAnonymizing(false);
     }
@@ -96,7 +103,7 @@ export default function LGPDCompliancePage() {
       toast.success(`${data.items_deleted} itens deletados (escopo: ${scope})`);
       queryClient.invalidateQueries({ queryKey: ['lgpd_deletions'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro inesperado');
+      toastError('inesperado', e);
     } finally {
       setDeleting(false);
     }
@@ -108,7 +115,7 @@ export default function LGPDCompliancePage() {
       toast.success(grant ? 'Consentimento registrado' : 'Consentimento revogado');
       queryClient.invalidateQueries({ queryKey: ['lgpd_consents'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro inesperado');
+      toastError('inesperado', e);
     }
   };
 
@@ -131,7 +138,7 @@ export default function LGPDCompliancePage() {
   ];
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Conformidade LGPD"
         description="Gerencie consentimento, dados pessoais e solicitações de exclusão"
@@ -157,7 +164,7 @@ export default function LGPDCompliancePage() {
         </TabsList>
 
         <TabsContent value="consent" className="space-y-4">
-          <div className="nexus-card">
+          <div className="p-5">
             <h3 className="text-body-sm font-heading font-semibold text-foreground mb-4">
               Bases Legais para Processamento
             </h3>
@@ -191,7 +198,7 @@ export default function LGPDCompliancePage() {
                       ) : (
                         <Button
                           size="sm"
-                          className="text-meta nexus-gradient-bg text-primary-foreground"
+                          className="text-meta text-primary-foreground"
                           onClick={() => handleConsent(p.key, true)}
                         >
                           Consentir
@@ -206,7 +213,7 @@ export default function LGPDCompliancePage() {
         </TabsContent>
 
         <TabsContent value="data" className="space-y-4">
-          <div className="nexus-card">
+          <div className="p-5">
             <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3">
               Exportar Meus Dados
             </h3>
@@ -217,7 +224,7 @@ export default function LGPDCompliancePage() {
             <Button
               onClick={handleExportData}
               disabled={exporting}
-              className="nexus-gradient-bg text-primary-foreground gap-2"
+              className="text-primary-foreground gap-2"
             >
               {exporting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -231,7 +238,7 @@ export default function LGPDCompliancePage() {
 
         <TabsContent value="deletion" className="space-y-4">
           <DataDeletionRequestsPanel />
-          <div className="nexus-card border-destructive/20">
+          <div className="border-destructive/20 p-5">
             <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3 flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 text-destructive" /> Solicitação de Exclusão
             </h3>
@@ -239,7 +246,7 @@ export default function LGPDCompliancePage() {
               Conforme Art. 18 da LGPD, você tem direito à eliminação dos seus dados pessoais. Esta
               ação é irreversível.
             </p>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
               {['traces', 'sessions', 'memories', 'all'].map((scope) => (
                 <Button
                   key={scope}
@@ -254,7 +261,7 @@ export default function LGPDCompliancePage() {
                   ) : (
                     <Trash2 className="h-3 w-3 mr-1" />
                   )}
-                  {scope === 'all' ? 'Deletar TUDO' : `Deletar ${scope}`}
+                  {scope === 'all' ? 'Excluir TUDO' : `Excluir ${scope}`}
                 </Button>
               ))}
             </div>
@@ -262,7 +269,7 @@ export default function LGPDCompliancePage() {
         </TabsContent>
 
         <TabsContent value="anonymize" className="space-y-4">
-          <div className="nexus-card border-destructive/20">
+          <div className="border-destructive/20 p-5">
             <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3 flex items-center gap-2">
               <Shield className="h-4 w-4 text-primary" /> Anonimização de Dados
             </h3>
@@ -288,7 +295,13 @@ export default function LGPDCompliancePage() {
         </TabsContent>
 
         <TabsContent value="history" className="space-y-3">
-          {deletions.length === 0 && consents.length === 0 ? (
+          {consentsError ? (
+            <QueryErrorState
+              error={consentsErrorObj}
+              onRetry={() => refetchConsents()}
+              title="Não foi possível carregar o histórico"
+            />
+          ) : deletions.length === 0 && consents.length === 0 ? (
             <div className="text-center py-12 text-body-sm text-muted-foreground">
               Nenhum registro de consentimento ou exclusão.
             </div>
@@ -315,10 +328,7 @@ export default function LGPDCompliancePage() {
                 .sort((a, b) => new Date(b._date).getTime() - new Date(a._date).getTime())
                 .slice(0, 30)
                 .map((item) => (
-                  <div
-                    key={item.id}
-                    className="nexus-card flex items-center justify-between text-meta"
-                  >
+                  <div key={item.id} className="flex items-center justify-between text-meta p-5">
                     <div className="flex items-center gap-3">
                       {item._type === 'deletion' ? (
                         <Trash2 className="h-3.5 w-3.5 text-destructive" />
@@ -363,8 +373,8 @@ export default function LGPDCompliancePage() {
             <AlertDialogTitle>Confirmar exclusão de dados</AlertDialogTitle>
             <AlertDialogDescription>
               {pendingScope === 'all'
-                ? 'Isso irá deletar TODOS os seus dados permanentemente. Esta ação é irreversível.'
-                : `Isso irá deletar seus dados de ${pendingScope} permanentemente. Esta ação é irreversível.`}
+                ? 'Isso irá excluir TODOS os seus dados permanentemente. Esta ação é irreversível.'
+                : `Isso irá excluir seus dados de ${pendingScope} permanentemente. Esta ação é irreversível.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -376,7 +386,7 @@ export default function LGPDCompliancePage() {
                 setPendingScope(null);
               }}
             >
-              Deletar permanentemente
+              Excluir permanentemente
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

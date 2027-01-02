@@ -160,8 +160,8 @@ export function DocumentViewerDialog({ source, onOpenChange }: Props) {
           <div className="flex items-center gap-1">
             <Button
               variant="ghost"
-              size="icon"
-              className="h-8 w-8"
+
+              className="w-8"
               onClick={() => setZoom((z) => Math.max(ZOOM_MIN, +(z - ZOOM_STEP).toFixed(2)))}
               disabled={zoom <= ZOOM_MIN}
               aria-label="Diminuir zoom"
@@ -173,8 +173,8 @@ export function DocumentViewerDialog({ source, onOpenChange }: Props) {
             </span>
             <Button
               variant="ghost"
-              size="icon"
-              className="h-8 w-8"
+
+              className="w-8"
               onClick={() => setZoom((z) => Math.min(ZOOM_MAX, +(z + ZOOM_STEP).toFixed(2)))}
               disabled={zoom >= ZOOM_MAX}
               aria-label="Aumentar zoom"
@@ -183,8 +183,8 @@ export function DocumentViewerDialog({ source, onOpenChange }: Props) {
             </Button>
             <Button
               variant="ghost"
-              size="icon"
-              className="h-8 w-8"
+
+              className="w-8"
               onClick={() => setZoom(1)}
               aria-label="Zoom padrão"
             >
@@ -193,8 +193,8 @@ export function DocumentViewerDialog({ source, onOpenChange }: Props) {
             <div className="w-px h-6 bg-border/60 mx-1" />
             <Button
               variant="ghost"
-              size="icon"
-              className="h-8 w-8"
+
+              className="w-8"
               onClick={() => setDark((d) => !d)}
               aria-label={dark ? 'Modo claro' : 'Modo escuro'}
               aria-pressed={dark}
@@ -204,8 +204,8 @@ export function DocumentViewerDialog({ source, onOpenChange }: Props) {
             {source && (
               <Button
                 variant="ghost"
-                size="icon"
-                className="h-8 w-8"
+
+                className="w-8"
                 onClick={() => window.open(source.url, '_blank', 'noopener,noreferrer')}
                 aria-label="Abrir em nova aba"
               >

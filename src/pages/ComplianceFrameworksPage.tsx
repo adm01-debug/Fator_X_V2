@@ -6,12 +6,13 @@ import { useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Plus, ShieldCheck, ListChecks, Loader2, Trash2, FileText } from 'lucide-react';
+import { Plus, ShieldCheck, ListChecks, Trash2, FileText } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { supabase } from '@/integrations/supabase/client';
 import { complianceService } from '@/services/complianceService';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -45,6 +46,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { asJson } from '@/lib/supabaseExtended';
 import type { DbRow } from '@/types/dbRow';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 type Framework = {
   id: string;
@@ -73,7 +75,13 @@ export default function ComplianceFrameworksPage() {
   const [fwOpen, setFwOpen] = useState(false);
   const [ctrlOpen, setCtrlOpen] = useState(false);
 
-  const { data: frameworks, isLoading } = useQuery({
+  const {
+    data: frameworks,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['compliance_frameworks'],
     queryFn: async () => complianceService.listFrameworks(),
   });
@@ -134,7 +142,7 @@ export default function ComplianceFrameworksPage() {
   }, [controls]);
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Frameworks de Compliance"
         description="Catálogo de frameworks regulatórios, controles e evidências (SOC2, ISO27001, LGPD, HIPAA)."
@@ -157,6 +165,12 @@ export default function ComplianceFrameworksPage() {
 
       {isLoading ? (
         <Skeleton className="h-64 w-full" />
+      ) : isError ? (
+        <QueryErrorState
+          error={error}
+          onRetry={() => refetch()}
+          title="Não foi possível carregar os frameworks"
+        />
       ) : !frameworks || frameworks.length === 0 ? (
         <Card>
           <CardContent className="py-16 text-center space-y-3">
@@ -177,6 +191,7 @@ export default function ComplianceFrameworksPage() {
             <CardContent className="space-y-2">
               {frameworks.map((fw) => (
                 <button
+                  type="button"
                   key={fw.id}
                   onClick={() => setSelectedId(fw.id)}
                   className={`w-full text-left p-3 rounded-lg border transition-colors ${
@@ -280,14 +295,22 @@ export default function ComplianceFrameworksPage() {
                                 )}
                               </TableCell>
                               <TableCell>
-                                <Button
-                                  size="icon"
-                                  variant="ghost"
-                                  onClick={() => deleteControl.mutate(c.id)}
-                                  disabled={deleteControl.isPending}
-                                >
-                                  <Trash2 className="h-4 w-4 text-destructive" />
-                                </Button>
+                                <ConfirmDialog
+                                  trigger={
+                                    <Button
+                                      size="icon"
+                                      variant="ghost"
+                                      disabled={deleteControl.isPending}
+                                      aria-label="Excluir"
+                                    >
+                                      <Trash2 className="h-4 w-4 text-destructive" />
+                                    </Button>
+                                  }
+                                  title={`Excluir o controle “${c.code} — ${c.title}”?`}
+                                  description={`O controle e as evidências ligadas a ele serão removidos.`}
+                                  confirmLabel="Excluir controle"
+                                  onConfirm={() => deleteControl.mutate(c.id)}
+                                />
                               </TableCell>
                             </TableRow>
                           ))}
@@ -341,28 +364,40 @@ function FrameworkDialog({
       </DialogHeader>
       <div className="space-y-3">
         <div>
-          <Label>Código *</Label>
+          <Label htmlFor="complianceframeworkspage-codigo-2">Código *</Label>
           <Input
+            id="complianceframeworkspage-codigo-2"
             value={code}
             onChange={(e) => setCode(e.target.value)}
             placeholder="SOC2, ISO27001, LGPD"
           />
         </div>
         <div>
-          <Label>Nome *</Label>
+          <Label htmlFor="complianceframeworkspage-nome">Nome *</Label>
           <Input
+            id="complianceframeworkspage-nome"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="SOC 2 Type II"
           />
         </div>
         <div>
-          <Label>Versão</Label>
-          <Input value={version} onChange={(e) => setVersion(e.target.value)} placeholder="2017" />
+          <Label htmlFor="complianceframeworkspage-versao">Versão</Label>
+          <Input
+            id="complianceframeworkspage-versao"
+            value={version}
+            onChange={(e) => setVersion(e.target.value)}
+            placeholder="2017"
+          />
         </div>
         <div>
-          <Label>Descrição</Label>
-          <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} />
+          <Label htmlFor="complianceframeworkspage-descricao-2">Descrição</Label>
+          <Textarea
+            id="complianceframeworkspage-descricao-2"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            rows={3}
+          />
         </div>
       </div>
       <DialogFooter>
@@ -376,8 +411,8 @@ function FrameworkDialog({
               version: version || null,
             })
           }
+          loading={pending}
         >
-          {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           Criar
         </Button>
       </DialogFooter>
@@ -408,15 +443,20 @@ function ControlDialog({
         <DialogTitle>Novo Controle</DialogTitle>
       </DialogHeader>
       <div className="space-y-3">
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <Label>Código *</Label>
-            <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder="CC6.1" />
+            <Label htmlFor="complianceframeworkspage-codigo">Código *</Label>
+            <Input
+              id="complianceframeworkspage-codigo"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              placeholder="CC6.1"
+            />
           </div>
           <div>
             <Label>Tipo de Evidência</Label>
             <Select value={evidenceType} onValueChange={setEvidenceType}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="EvidenceType">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -430,16 +470,18 @@ function ControlDialog({
           </div>
         </div>
         <div>
-          <Label>Título *</Label>
+          <Label htmlFor="complianceframeworkspage-titulo">Título *</Label>
           <Input
+            id="complianceframeworkspage-titulo"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Controle de acesso lógico"
           />
         </div>
         <div>
-          <Label>Categoria</Label>
+          <Label htmlFor="complianceframeworkspage-categoria">Categoria</Label>
           <Input
+            id="complianceframeworkspage-categoria"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             placeholder="Acesso, Criptografia, Backup…"
@@ -452,8 +494,13 @@ function ControlDialog({
           </datalist>
         </div>
         <div>
-          <Label>Descrição</Label>
-          <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} />
+          <Label htmlFor="complianceframeworkspage-descricao">Descrição</Label>
+          <Textarea
+            id="complianceframeworkspage-descricao"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            rows={3}
+          />
         </div>
       </div>
       <DialogFooter>
@@ -470,8 +517,8 @@ function ControlDialog({
               auto_check_query: null,
             })
           }
+          loading={pending}
         >
-          {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           Adicionar
         </Button>
       </DialogFooter>

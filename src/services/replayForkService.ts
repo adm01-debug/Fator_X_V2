@@ -2,9 +2,9 @@
  * Replay Fork Service — manages execution forks for time-travel debugging.
  * Forks live in the local Lovable Cloud DB; source snapshots live in the external DB.
  */
-import { supabase } from "@/integrations/supabase/client";
-import { supabaseExternal } from "@/integrations/supabase/externalClient";
-import { logger } from "@/lib/logger";
+import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { logger } from '@/lib/logger';
 import type { DbRow } from '@/types/dbRow';
 
 export interface ReplayFork {
@@ -19,7 +19,7 @@ export interface ReplayFork {
   override_input: unknown;
   state_snapshot: unknown;
   deterministic_seed: string | null;
-  status: "pending" | "running" | "completed" | "failed";
+  status: 'pending' | 'running' | 'completed' | 'failed';
   result: { steps?: DbRow[]; summary?: string } | null;
   error_message: string | null;
   new_execution_id: string | null;
@@ -45,24 +45,40 @@ export interface CreateForkInput {
 export const replayForkService = {
   async list(): Promise<ReplayFork[]> {
     const { data, error } = await supabaseExternal
-      .from("replay_forks")
-      .select("*")
-      .order("created_at", { ascending: false })
+      .from('replay_forks')
+      .select('*')
+      .order('created_at', { ascending: false })
       .limit(100);
     if (error) {
-      logger.error("[replayForkService.list]", error);
+      logger.error('[replayForkService.list]', error);
       return [];
     }
     return (data as unknown as ReplayFork[]) ?? [];
   },
 
+  /** Nome de cada agente por id, para identificar as execuções na lista. */
+  async agentNames(): Promise<Record<string, string>> {
+    const { data, error } = await supabaseExternal.from('agents').select('id,name').limit(1000);
+    if (error) {
+      logger.error('[replayForkService.agentNames]', error);
+      return {};
+    }
+    const map: Record<string, string> = {};
+    for (const a of data ?? []) {
+      if (a.name) map[a.id] = a.name;
+    }
+    return map;
+  },
+
   async create(input: CreateForkInput): Promise<ReplayFork | null> {
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (!user) return null;
 
     const seed = input.deterministic_seed ?? crypto.randomUUID();
     const { data, error } = await supabaseExternal
-      .from("replay_forks")
+      .from('replay_forks')
       .insert({
         user_id: user.id,
         workspace_id: input.workspace_id ?? null,
@@ -74,32 +90,32 @@ export const replayForkService = {
         override_input: (input.override_input ?? null) as never,
         state_snapshot: (input.state_snapshot ?? null) as never,
         deterministic_seed: seed,
-        status: "pending",
+        status: 'pending',
       })
       .select()
       .single();
     if (error) {
-      logger.error("[replayForkService.create]", error);
+      logger.error('[replayForkService.create]', error);
       return null;
     }
     return data as unknown as ReplayFork;
   },
 
   async execute(forkId: string): Promise<{ success: boolean; error?: string }> {
-    const { data, error } = await supabaseExternal.functions.invoke("replay-fork-execute", {
+    const { data, error } = await supabaseExternal.functions.invoke('replay-fork-execute', {
       body: { fork_id: forkId },
     });
     if (error) {
-      logger.error("[replayForkService.execute]", error);
+      logger.error('[replayForkService.execute]', error);
       return { success: false, error: error.message };
     }
     return { success: !!(data as { success?: boolean })?.success };
   },
 
   async remove(forkId: string): Promise<boolean> {
-    const { error } = await supabaseExternal.from("replay_forks").delete().eq("id", forkId);
+    const { error } = await supabaseExternal.from('replay_forks').delete().eq('id', forkId);
     if (error) {
-      logger.error("[replayForkService.remove]", error);
+      logger.error('[replayForkService.remove]', error);
       return false;
     }
     return true;
@@ -109,7 +125,9 @@ export const replayForkService = {
    * Verify chain integrity of a sequence of snapshots.
    * Each snapshot's previous_hash must match the prior snapshot's chain_hash.
    */
-  verifyChain(snapshots: Array<{ chain_hash: string; previous_hash: string; step_index: number }>): {
+  verifyChain(
+    snapshots: Array<{ chain_hash: string; previous_hash: string; step_index: number }>,
+  ): {
     valid: boolean;
     brokenAt: number | null;
   } {

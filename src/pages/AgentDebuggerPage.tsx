@@ -161,9 +161,9 @@ export default function AgentDebuggerPage() {
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
-        title="Agent Debugger"
+        title="Depurador de agentes"
         description="Passo a passo da última execução real registrada em agent_traces, com inspeção de input, saída e metadados."
         actions={
           <div className="flex items-center gap-2">
@@ -348,7 +348,7 @@ export default function AgentDebuggerPage() {
                           )}
                           {atual && (
                             <Badge className="text-meta bg-nexus-amber/20 text-nexus-amber">
-                              ⏸ aqui
+                              aqui
                             </Badge>
                           )}
                         </button>
@@ -390,7 +390,7 @@ export default function AgentDebuggerPage() {
                       <div key={v.k} className="p-2 bg-muted/30 rounded flex items-center gap-2">
                         <span className="text-muted-foreground shrink-0">{v.k}:</span>
                         <span className="text-primary break-all">{v.v}</span>
-                        <Badge variant="outline" className="ml-auto text-[9px] shrink-0">
+                        <Badge variant="outline" className="ml-auto text-meta shrink-0">
                           {v.t}
                         </Badge>
                       </div>

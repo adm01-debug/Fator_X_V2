@@ -1,31 +1,29 @@
-import { useEffect, useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Label } from "@/components/ui/label";
-import { Slider } from "@/components/ui/slider";
-import { Textarea } from "@/components/ui/textarea";
+import { useEffect, useState } from 'react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Label } from '@/components/ui/label';
+import { Slider } from '@/components/ui/slider';
+import { Textarea } from '@/components/ui/textarea';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { FlaskRound, Play, Users, MessageSquare, AlertTriangle } from "lucide-react";
-import { toast } from "sonner";
-import { fetchAgentOptions, type AgentOption } from "@/services/agentPromptSimulationService";
-import {
-  runSimulation,
-  type SimulationPersonaResult,
-} from "@/services/agentSimulationRunService";
+} from '@/components/ui/select';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { FlaskRound, Play, Users, MessageSquare, AlertTriangle } from 'lucide-react';
+import { toast } from 'sonner';
+import { fetchAgentOptions, type AgentOption } from '@/services/agentPromptSimulationService';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { runSimulation, type SimulationPersonaResult } from '@/services/agentSimulationRunService';
 
 export default function AgentSimulationPage() {
   const [agents, setAgents] = useState<AgentOption[]>([]);
-  const [agentId, setAgentId] = useState<string>("");
+  const [agentId, setAgentId] = useState<string>('');
   const [scenarios, setScenarios] = useState(50);
-  const [objective, setObjective] = useState("Avaliar taxa de conversão em vendas inbound");
+  const [objective, setObjective] = useState('Avaliar taxa de conversão em vendas inbound');
   const [running, setRunning] = useState(false);
   const [progress, setProgress] = useState(0);
   const [results, setResults] = useState<SimulationPersonaResult[]>([]);
@@ -42,7 +40,7 @@ export default function AgentSimulationPage() {
 
   const runSim = async () => {
     if (!agentId) {
-      toast.error("Selecione um agente para simular");
+      toast.error('Selecione um agente para simular');
       return;
     }
     setRunning(true);
@@ -55,11 +53,11 @@ export default function AgentSimulationPage() {
       setResults(out);
       const failed = out.filter((r) => r.failed).length;
       if (failed === out.length) {
-        toast.error("Nenhum cenário foi concluído: o gateway recusou todas as chamadas");
+        toast.error('Nenhum cenário foi concluído: o gateway recusou todas as chamadas');
       } else if (failed > 0) {
         toast.warning(`${failed} de ${out.length} cenários falharam`);
       } else {
-        toast.success("Simulação completa");
+        toast.success('Simulação completa');
       }
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
@@ -78,18 +76,11 @@ export default function AgentSimulationPage() {
 
   return (
     <div className="container mx-auto p-6 space-y-6 animate-fade-in">
-      <header className="space-y-2">
-        <div className="flex items-center gap-3">
-          <FlaskRound className="h-8 w-8 text-primary" />
-          <h1 className="text-3xl font-bold text-foreground">
-            Agent Simulation Lab
-          </h1>
-        </div>
-        <p className="text-muted-foreground">
-          Teste agentes contra usuários sintéticos antes do deploy. Cada persona é uma chamada real ao
-          modelo, usando o system prompt configurado no agente.
-        </p>
-      </header>
+      <PageHeader
+        title="Simulação de agentes"
+        description="Teste agentes contra usuários sintéticos antes do deploy. Cada persona é uma chamada real ao modelo, usando o system prompt configurado no agente."
+        leading={<FlaskRound className="h-8 w-8 text-primary" />}
+      />
 
       {error && (
         <Alert variant="destructive">
@@ -101,13 +92,15 @@ export default function AgentSimulationPage() {
       <Card>
         <CardHeader>
           <CardTitle>Configurar Simulação</CardTitle>
-          <CardDescription>Escolha o agente, quantos cenários e o objetivo avaliado</CardDescription>
+          <CardDescription>
+            Escolha o agente, quantos cenários e o objetivo avaliado
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
             <Label>Agente alvo</Label>
             <Select value={agentId} onValueChange={setAgentId}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Selecione um agente">
                 <SelectValue placeholder="Selecione um agente" />
               </SelectTrigger>
               <SelectContent>
@@ -127,6 +120,7 @@ export default function AgentSimulationPage() {
           <div>
             <Label>Cenários: {scenarios}</Label>
             <Slider
+              aria-label="Agente alvo"
               value={[scenarios]}
               onValueChange={(v) => setScenarios(v[0])}
               min={5}
@@ -136,8 +130,9 @@ export default function AgentSimulationPage() {
             />
           </div>
           <div>
-            <Label>Objetivo</Label>
+            <Label htmlFor="agentsimulationpage-objetivo">Objetivo</Label>
             <Textarea
+              id="agentsimulationpage-objetivo"
               value={objective}
               onChange={(e) => setObjective(e.target.value)}
               rows={2}
@@ -146,7 +141,7 @@ export default function AgentSimulationPage() {
           </div>
           <Button onClick={runSim} disabled={running || !agentId} className="w-full">
             <Play className="h-4 w-4 mr-2" />
-            {running ? `Simulando... (${progress}/${scenarios})` : "Iniciar Simulação"}
+            {running ? `Simulando... (${progress}/${scenarios})` : 'Iniciar Simulação'}
           </Button>
         </CardContent>
       </Card>
@@ -156,7 +151,8 @@ export default function AgentSimulationPage() {
           <CardHeader>
             <CardTitle>Resumo</CardTitle>
             <CardDescription>
-              {ok.length} cenários concluídos · satisfação média {avgSat}% · conversão média {avgConv}%
+              {ok.length} cenários concluídos · satisfação média {avgSat}% · conversão média{' '}
+              {avgConv}%
             </CardDescription>
           </CardHeader>
         </Card>
@@ -169,7 +165,10 @@ export default function AgentSimulationPage() {
           </CardHeader>
           <CardContent className="space-y-3">
             {results.map((r, i) => (
-              <div key={`${r.personaId}-${i}`} className="p-4 border border-border rounded-lg space-y-2">
+              <div
+                key={`${r.personaId}-${i}`}
+                className="p-4 border border-border rounded-lg space-y-2"
+              >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Users className="h-4 w-4 text-primary" />
@@ -181,10 +180,10 @@ export default function AgentSimulationPage() {
                     <Badge
                       variant={
                         r.conversionScore > 60
-                          ? "default"
+                          ? 'default'
                           : r.conversionScore > 30
-                            ? "secondary"
-                            : "destructive"
+                            ? 'secondary'
+                            : 'destructive'
                       }
                     >
                       Conv: {r.conversionScore}%
@@ -195,13 +194,13 @@ export default function AgentSimulationPage() {
                   <p className="text-body-sm text-destructive">{r.error}</p>
                 ) : (
                   <>
-                    <div className="grid grid-cols-3 gap-3 text-body-sm">
+                    <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 text-body-sm">
                       <div>
-                        <span className="text-muted-foreground">Satisfação:</span>{" "}
+                        <span className="text-muted-foreground">Satisfação:</span>{' '}
                         <span className="font-bold">{r.satisfaction}%</span>
                       </div>
                       <div>
-                        <span className="text-muted-foreground">Conversão:</span>{" "}
+                        <span className="text-muted-foreground">Conversão:</span>{' '}
                         <span className="font-bold">{r.conversionScore}%</span>
                       </div>
                       <div className="flex items-center gap-1">

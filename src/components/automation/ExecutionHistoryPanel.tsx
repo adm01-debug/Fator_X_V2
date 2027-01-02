@@ -2,7 +2,18 @@ import { useState, useEffect } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { History, Search, Eye } from 'lucide-react';
+import {
+  Clock,
+  History,
+  Search,
+  Eye,
+  Bot,
+  GitBranch,
+  Hand,
+  Webhook,
+  Zap,
+  type LucideIcon,
+} from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import {
   listExecutions,
@@ -11,6 +22,7 @@ import {
 } from '@/services/executionHistoryService';
 import { toast } from 'sonner';
 import { ExecutionTimelineDialog } from './ExecutionTimelineDialog';
+import { formatNumber } from '@/lib/format';
 
 const STATUS_COLORS: Record<string, string> = {
   running: 'bg-nexus-blue/20 text-nexus-blue',
@@ -20,13 +32,13 @@ const STATUS_COLORS: Record<string, string> = {
   timeout: 'bg-nexus-orange/20 text-nexus-orange',
   waiting: 'bg-nexus-amber/20 text-nexus-amber',
 };
-const TYPE_ICONS: Record<string, string> = {
-  workflow: '🔄',
-  agent: '🤖',
-  automation: '⚡',
-  webhook: '🔗',
-  schedule: '⏰',
-  manual: '👤',
+const TYPE_ICONS: Record<string, LucideIcon> = {
+  workflow: GitBranch,
+  agent: Bot,
+  automation: Zap,
+  webhook: Webhook,
+  schedule: Clock,
+  manual: Hand,
 };
 
 export function ExecutionHistoryPanel() {
@@ -51,7 +63,7 @@ export function ExecutionHistoryPanel() {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
         {[
           { label: 'Total (24h)', value: stats?.total ?? 0, color: 'hsl(var(--nexus-blue))' },
           { label: 'Sucesso', value: stats?.success ?? 0, color: 'hsl(var(--nexus-emerald))' },
@@ -69,7 +81,7 @@ export function ExecutionHistoryPanel() {
         ].map((s, i) => (
           <Card key={i} className="bg-card border-border">
             <CardContent className="p-3 text-center">
-              <p className="text-xl font-bold" style={{ color: s.color }}>
+              <p className="text-title font-bold" style={{ color: s.color }}>
                 {s.value}
               </p>
               <p className="text-meta text-muted-foreground">{s.label}</p>
@@ -108,7 +120,14 @@ export function ExecutionHistoryPanel() {
               className="bg-card border-border hover:border-primary/40 transition-colors"
             >
               <CardContent className="p-3 flex items-center gap-3">
-                <span className="text-title-sm">{TYPE_ICONS[e.execution_type] ?? '⚡'}</span>
+                <span className="text-title-sm">
+                  {(() => {
+                    const I = TYPE_ICONS[e.execution_type];
+                    return I ? (
+                      <I className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                    ) : null;
+                  })()}
+                </span>
                 <div className="flex-1 min-w-0">
                   <p className="text-body-sm font-medium truncate">{e.source_name}</p>
                   <p className="text-meta text-muted-foreground">
@@ -120,7 +139,7 @@ export function ExecutionHistoryPanel() {
                     {e.status}
                   </Badge>
                   <p className="text-meta text-muted-foreground mt-1">
-                    {e.duration_ms ? `${(e.duration_ms / 1000).toFixed(1)}s` : '...'}
+                    {e.duration_ms ? `${formatNumber(e.duration_ms / 1000, 1)}s` : '...'}
                   </p>
                 </div>
                 <Button

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -17,6 +18,7 @@ import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { runPgNetSmokeTest } from '@/services/pgNetSmokeService';
+import { toastError } from '@/lib/feedback';
 
 type RetentionRun = {
   id: string;
@@ -196,7 +198,7 @@ export default function SystemJobsPage() {
       // histórico para não exibir dado desatualizado após o teste.
       queryClient.invalidateQueries({ queryKey: ['system-jobs', 'pgnet'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao executar o smoke test');
+      toastError('executar o smoke test', e);
     } finally {
       setPgNetRunning(false);
     }
@@ -212,7 +214,7 @@ export default function SystemJobsPage() {
         {icon}
       </CardHeader>
       <CardContent>
-        <div className="text-3xl font-bold">{value}</div>
+        <div className="text-hero font-bold">{value}</div>
       </CardContent>
     </Card>
   );
@@ -235,7 +237,7 @@ export default function SystemJobsPage() {
   ).length;
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Jobs de Sistema"
         description="Observabilidade unificada de retenção de dados, automações agendadas, smoke tests de pg_net e resolução de entidades."
@@ -259,8 +261,6 @@ export default function SystemJobsPage() {
           CASCADE.
         </AlertDescription>
       </Alert>
-
-      <PartitionHealthCard />
 
       <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
         {kpi(
@@ -391,6 +391,12 @@ export default function SystemJobsPage() {
                     <Skeleton key={i} className="h-14 w-full" />
                   ))}
                 </div>
+              ) : retention.isError ? (
+                <QueryErrorState
+                  error={retention.error}
+                  onRetry={() => retention.refetch()}
+                  title="Não foi possível carregar as execuções de retenção"
+                />
               ) : retentionRuns.length === 0 ? (
                 <Alert>
                   <Info className="h-4 w-4" />
@@ -622,6 +628,8 @@ export default function SystemJobsPage() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      <PartitionHealthCard />
     </div>
   );
 }

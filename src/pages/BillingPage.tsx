@@ -32,6 +32,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { DailyUsagePanel } from '@/components/billing/DailyUsagePanel';
+import { formatMoney, formatNumber, formatPercent } from '@/lib/format';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getWorkspaceId } from '@/lib/agentService';
 import {
@@ -44,10 +45,21 @@ import {
 } from '@/services/billingService';
 import { LightBarChart } from '@/components/charts';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from '@/components/ui/table';
 import { RealTimeCostStream } from '@/components/billing/RealTimeCostStream';
 import { CostOptimizationPanel } from '@/components/billing/CostOptimizationPanel';
 import { CostCalculatorPanel } from '@/components/billing/CostCalculatorPanel';
 import { toast } from 'sonner';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { toastError } from '@/lib/feedback';
 
 export default function BillingPage() {
   const queryClient = useQueryClient();
@@ -56,7 +68,13 @@ export default function BillingPage() {
   const [budgetLimit, setBudgetLimit] = useState('100');
   const [saving, setSaving] = useState(false);
 
-  const { data: usageResult, isLoading } = useQuery({
+  const {
+    data: usageResult,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['agent_usage'],
     queryFn: () => getAgentUsage(30),
   });
@@ -109,7 +127,7 @@ export default function BillingPage() {
       setBudgetName('');
       queryClient.invalidateQueries({ queryKey: ['budgets'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro inesperado');
+      toastError('inesperado', e);
     } finally {
       setSaving(false);
     }
@@ -121,52 +139,27 @@ export default function BillingPage() {
       toast.success('Orçamento removido');
       queryClient.invalidateQueries({ queryKey: ['budgets'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro inesperado');
+      toastError('inesperado', e);
     }
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
-      {/* Billing Industrial Header */}
-      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-[2.5rem] shadow-nexus-xl shadow-primary/5 relative overflow-hidden group">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/[0.04] rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 pointer-events-none" />
-
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
-          <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-7 min-w-0">
-            <div className="hidden shrink-0 sm:flex h-20 w-20 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
-              <Wallet className="h-11 w-11 text-primary animate-pulse" />
-            </div>
-            <div className="space-y-1">
-              <div className="flex items-center gap-3">
-                <h1 className="text-4xl font-heading font-black text-foreground tracking-tight sm:text-5xl">
-                  Billing & Usage
-                </h1>
-                <Badge className="bg-primary/10 text-primary border-none font-black px-3 py-1 rounded-full text-meta tracking-widest uppercase">
-                  FinOps Hub
-                </Badge>
-              </div>
-              <p className="text-title-sm text-muted-foreground max-w-xl font-medium leading-relaxed">
-                Gestão centralizada de orçamentos e consumo de tokens. Monitore custos em tempo real
-                e configure limites operacionais.
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-4">
-            <Button
-              className="h-12 px-8 rounded-2xl font-bold nexus-gradient-bg text-primary-foreground shadow-nexus-xl shadow-primary/20"
-              asChild
-            >
-              <a href="/cost-optimizer">Otimizar Custos →</a>
-            </Button>
-          </div>
-        </div>
-      </div>
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+      <PageHeader
+        title="Faturamento"
+        description="Orçamentos e consumo de tokens: quanto entrou, quanto saiu e quanto custou."
+        actions={
+          <Button variant="outline" size="sm" asChild>
+            <a href="/cost-optimizer">Otimizar custos</a>
+          </Button>
+        }
+      />
 
       <Tabs defaultValue="overview" className="space-y-4">
         <TabsList>
           <TabsTrigger value="overview">Visão geral</TabsTrigger>
-          <TabsTrigger value="optimization">💡 Otimização</TabsTrigger>
-          <TabsTrigger value="calculator">🧮 Calculadora</TabsTrigger>
+          <TabsTrigger value="optimization">Otimização</TabsTrigger>
+          <TabsTrigger value="calculator">Calculadora</TabsTrigger>
           <TabsTrigger value="stream">Stream ao vivo</TabsTrigger>
           <TabsTrigger value="budgets">Orçamentos</TabsTrigger>
           <TabsTrigger value="records">Registros de uso</TabsTrigger>
@@ -175,9 +168,22 @@ export default function BillingPage() {
 
         <TabsContent value="overview">
           {isLoading ? (
-            <div className="flex items-center justify-center py-20">
-              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-            </div>
+            <>
+              <div className="space-y-3" aria-busy="true">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="h-14 rounded-lg bg-card/50 border border-border/20 skeleton-shimmer"
+                  />
+                ))}
+              </div>
+            </>
+          ) : isError ? (
+            <QueryErrorState
+              error={error}
+              onRetry={() => refetch()}
+              title="Não foi possível carregar o uso dos agentes"
+            />
           ) : usage.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center">
               <BarChart3 className="h-12 w-12 text-muted-foreground mb-4" />
@@ -193,13 +199,13 @@ export default function BillingPage() {
                   Uso acima de {usage.length} registros no período — os totais abaixo são parciais.
                 </p>
               )}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                 <MetricCard
                   title="Custo total (30d)"
-                  value={`$${totals.cost.toFixed(2)}`}
+                  value={formatMoney(totals.cost)}
                   icon={DollarSign}
                 />
-                <MetricCard title="Requests" value={totals.requests.toLocaleString()} icon={Hash} />
+                <MetricCard title="Requests" value={formatNumber(totals.requests)} icon={Hash} />
                 <MetricCard
                   title="Tokens entrada"
                   value={`${(totals.tokensIn / 1000).toFixed(0)}k`}
@@ -211,7 +217,7 @@ export default function BillingPage() {
                   icon={Hash}
                 />
               </div>
-              <div className="nexus-card">
+              <div className="p-5">
                 <h3 className="text-body-sm font-heading font-semibold text-foreground mb-4">
                   Custo diário (últimos 30 dias)
                 </h3>
@@ -220,7 +226,7 @@ export default function BillingPage() {
                   xKey="date"
                   height={250}
                   yFormatter={(v) => `$${v}`}
-                  tooltipFormatter={(v) => `$${v.toFixed(2)}`}
+                  tooltipFormatter={(v) => `$${formatNumber(v, 2)}`}
                   series={[
                     { dataKey: 'cost', name: 'Custo', color: 'hsl(var(--primary))', radius: 4 },
                   ]}
@@ -257,8 +263,9 @@ export default function BillingPage() {
                 </DialogHeader>
                 <div className="space-y-3 mt-2">
                   <div className="space-y-1">
-                    <Label className="text-meta">Nome *</Label>
+                    <Label htmlFor="billingpage-nome">Nome *</Label>
                     <Input
+                      id="billingpage-nome"
                       value={budgetName}
                       onChange={(e) => setBudgetName(e.target.value)}
                       className="bg-secondary/50"
@@ -266,8 +273,9 @@ export default function BillingPage() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-meta">Limite (USD)</Label>
+                    <Label htmlFor="billingpage-limite-usd">Limite (USD)</Label>
                     <Input
+                      id="billingpage-limite-usd"
                       type="number"
                       value={budgetLimit}
                       onChange={(e) => setBudgetLimit(e.target.value)}
@@ -277,9 +285,10 @@ export default function BillingPage() {
                   <Button
                     onClick={handleCreateBudget}
                     disabled={saving}
-                    className="w-full nexus-gradient-bg text-primary-foreground"
+                    className="w-full text-primary-foreground"
+                    loading={saving}
                   >
-                    {saving && <Loader2 className="h-4 w-4 animate-spin mr-2" />} Criar
+                    Criar
                   </Button>
                 </div>
               </DialogContent>
@@ -307,7 +316,7 @@ export default function BillingPage() {
                   const pct = b.limit_usd > 0 ? ((b.current_usd ?? 0) / b.limit_usd) * 100 : 0;
                   const overThreshold = pct >= (b.alert_threshold ?? 80) * 100;
                   return (
-                    <div key={b.id} className="nexus-card group">
+                    <div key={b.id} className="group p-5">
                       <div className="flex items-center justify-between mb-3">
                         <div>
                           <h4 className="text-body-sm font-semibold text-foreground">{b.name}</h4>
@@ -319,8 +328,9 @@ export default function BillingPage() {
                           <AlertDialogTrigger asChild>
                             <Button
                               variant="ghost"
-                              size="sm"
-                              className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100"
+
+                              className="w-6 p-0 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100"
+                              size="icon-sm"
                             >
                               <Trash2 className="h-3 w-3 text-destructive" />
                             </Button>
@@ -342,11 +352,11 @@ export default function BillingPage() {
                         </AlertDialog>
                       </div>
                       <div className="flex items-baseline gap-1 mb-2">
-                        <span className="text-xl font-heading font-bold text-foreground">
+                        <span className="text-title font-heading font-bold text-foreground">
                           ${(b.current_usd ?? 0).toFixed(2)}
                         </span>
                         <span className="text-meta text-muted-foreground">
-                          / ${b.limit_usd.toFixed(2)}
+                          / ${formatNumber(b.limit_usd, 2)}
                         </span>
                       </div>
                       <div className="h-2 rounded-full bg-secondary overflow-hidden">
@@ -358,7 +368,9 @@ export default function BillingPage() {
                       {overThreshold && (
                         <div className="flex items-center gap-1 mt-2 text-nexus-amber">
                           <AlertTriangle className="h-3 w-3" />
-                          <span className="text-meta">Alerta: {pct.toFixed(0)}% do limite</span>
+                          <span className="text-meta">
+                            Alerta: {formatPercent(pct, 0, 'cem')} do limite
+                          </span>
                         </div>
                       )}
                     </div>
@@ -384,40 +396,40 @@ export default function BillingPage() {
               <p className="text-meta text-muted-foreground">Nenhum registro encontrado</p>
             </div>
           ) : (
-            <div className="nexus-card overflow-hidden p-0">
-              <table className="w-full">
-                <thead>
-                  <tr className="border-b border-border/50 text-meta text-muted-foreground uppercase tracking-wider">
-                    <th className="text-left px-4 py-2 font-medium">Tipo</th>
-                    <th className="text-left px-4 py-2 font-medium">Tokens</th>
-                    <th className="text-left px-4 py-2 font-medium">Custo</th>
-                    <th className="text-left px-4 py-2 font-medium">Data</th>
-                  </tr>
-                </thead>
-                <tbody>
+            <div className="overflow-hidden p-0">
+              <Table className="w-full">
+                <TableHeader>
+                  <TableRow className="border-b border-border/50 text-meta text-muted-foreground uppercase tracking-wider">
+                    <TableHead className="text-left px-4 py-2 font-medium">Tipo</TableHead>
+                    <TableHead className="text-left px-4 py-2 font-medium">Tokens</TableHead>
+                    <TableHead className="text-left px-4 py-2 font-medium">Custo</TableHead>
+                    <TableHead className="text-left px-4 py-2 font-medium">Data</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {usageRecords.map((r) => (
-                    <tr
+                    <TableRow
                       key={r.id}
                       className="border-b border-border/30 hover:bg-secondary/30 transition-colors"
                     >
-                      <td className="px-4 py-2">
+                      <TableCell className="px-4 py-2">
                         <Badge variant="outline" className="text-meta">
                           {r.record_type}
                         </Badge>
-                      </td>
-                      <td className="px-4 py-2 text-meta text-foreground">
-                        {(r.tokens ?? 0).toLocaleString()}
-                      </td>
-                      <td className="px-4 py-2 text-meta text-foreground">
+                      </TableCell>
+                      <TableCell className="px-4 py-2 text-meta text-foreground">
+                        {formatNumber(r.tokens ?? 0)}
+                      </TableCell>
+                      <TableCell className="px-4 py-2 text-meta text-foreground">
                         {r.cost_usd == null ? '—' : `$${Number(r.cost_usd).toFixed(4)}`}
-                      </td>
-                      <td className="px-4 py-2 text-meta text-muted-foreground">
+                      </TableCell>
+                      <TableCell className="px-4 py-2 text-meta text-muted-foreground">
                         {r.created_at ? new Date(r.created_at).toLocaleString('pt-BR') : '—'}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           )}
         </TabsContent>
@@ -445,33 +457,35 @@ function PricingTable() {
     );
 
   return (
-    <div className="nexus-card overflow-x-auto">
-      <table className="w-full text-meta">
-        <thead>
-          <tr className="border-b border-border/50 text-muted-foreground">
-            <th className="text-left p-3 font-medium">Modelo</th>
-            <th className="text-right p-3 font-medium">Input ($/1K tokens)</th>
-            <th className="text-right p-3 font-medium">Output ($/1K tokens)</th>
-            <th className="text-right p-3 font-medium">Custo estimado / 1M tokens</th>
-          </tr>
-        </thead>
-        <tbody>
+    <div className="overflow-x-auto p-5">
+      <Table className="w-full text-meta">
+        <TableHeader>
+          <TableRow className="border-b border-border/50 text-muted-foreground">
+            <TableHead className="text-left p-3 font-medium">Modelo</TableHead>
+            <TableHead className="text-right p-3 font-medium">Input ($/1K tokens)</TableHead>
+            <TableHead className="text-right p-3 font-medium">Output ($/1K tokens)</TableHead>
+            <TableHead className="text-right p-3 font-medium">Custo estimado / 1M tokens</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {pricing.map((p) => (
-            <tr key={p.id} className="border-b border-border/20 hover:bg-secondary/30">
-              <td className="p-3 font-mono text-foreground">{String(p.model_pattern)}</td>
-              <td className="p-3 text-right text-foreground">
+            <TableRow key={p.id} className="border-b border-border/20 hover:bg-secondary/30">
+              <TableCell className="p-3 font-mono text-foreground">
+                {String(p.model_pattern)}
+              </TableCell>
+              <TableCell className="p-3 text-right text-foreground">
                 ${Number(p.input_cost_per_1k).toFixed(6)}
-              </td>
-              <td className="p-3 text-right text-foreground">
+              </TableCell>
+              <TableCell className="p-3 text-right text-foreground">
                 ${Number(p.output_cost_per_1k).toFixed(6)}
-              </td>
-              <td className="p-3 text-right text-muted-foreground">
+              </TableCell>
+              <TableCell className="p-3 text-right text-muted-foreground">
                 ${((Number(p.input_cost_per_1k) + Number(p.output_cost_per_1k)) * 500).toFixed(2)}
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }

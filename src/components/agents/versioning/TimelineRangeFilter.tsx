@@ -84,7 +84,7 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
           type="button"
           size="sm"
           variant={isActive ? 'default' : 'ghost'}
-          className={`h-6 px-2 text-meta gap-1 ${
+          className={`h-8 px-2 text-meta gap-1 ${
             isActive
               ? 'bg-primary/15 text-primary hover:bg-primary/25 border border-primary/30'
               : 'text-muted-foreground hover:text-foreground hover:bg-secondary/50'
@@ -126,7 +126,7 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
               type="button"
               size="sm"
               variant={range.mode === 'off' ? 'default' : 'ghost'}
-              className="h-6 px-2 text-meta flex-1"
+              className="h-8 px-2 text-meta flex-1"
               onClick={() => setMode('off')}
             >
               Desligado
@@ -135,7 +135,7 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
               type="button"
               size="sm"
               variant={range.mode === 'version' ? 'default' : 'ghost'}
-              className="h-6 px-2 text-meta gap-1 flex-1"
+              className="h-8 px-2 text-meta gap-1 flex-1"
               onClick={() => setMode('version')}
             >
               <GitBranch className="h-3 w-3" aria-hidden /> Versão
@@ -144,7 +144,7 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
               type="button"
               size="sm"
               variant={range.mode === 'time' ? 'default' : 'ghost'}
-              className="h-6 px-2 text-meta gap-1 flex-1"
+              className="h-8 px-2 text-meta gap-1 flex-1"
               onClick={() => setMode('time')}
             >
               <Clock className="h-3 w-3" aria-hidden /> Tempo
@@ -157,7 +157,7 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
             <p className="text-meta uppercase tracking-wider text-muted-foreground font-semibold">
               Entre dois checkpoints (v{minVersion}–v{maxVersion})
             </p>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <label htmlFor="range-vmin" className="text-meta text-muted-foreground space-y-1">
                 <span>De (vMin)</span>
                 <Input
@@ -167,7 +167,7 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
                   min={minVersion}
                   max={maxVersion}
                   value={range.vMin ?? minVersion}
-                  className="h-7 text-meta font-mono"
+                  className="h-7 font-mono"
                   onChange={(e) =>
                     onChange({
                       ...range,
@@ -186,7 +186,7 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
                   min={minVersion}
                   max={maxVersion}
                   value={range.vMax ?? maxVersion}
-                  className="h-7 text-meta font-mono"
+                  className="h-7 font-mono"
                   onChange={(e) =>
                     onChange({
                       ...range,
@@ -217,7 +217,7 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
                     type="button"
                     size="sm"
                     variant={isCurrent ? 'default' : 'ghost'}
-                    className={`h-6 px-2 text-meta ${
+                    className={`h-8 px-2 text-meta ${
                       isCurrent
                         ? 'bg-primary/15 text-primary border border-primary/30'
                         : 'text-muted-foreground hover:text-foreground'
@@ -233,13 +233,13 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
             <p className="text-meta uppercase tracking-wider text-muted-foreground font-semibold pt-1">
               Janela absoluta
             </p>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <label htmlFor="range-from" className="text-meta text-muted-foreground space-y-1">
                 <span>De</span>
                 <Input
                   id="range-from"
                   type="datetime-local"
-                  className="h-7 text-meta"
+                  className="h-7 "
                   value={range.fromIso ? toLocalInput(range.fromIso) : ''}
                   onChange={(e) =>
                     onChange({
@@ -256,7 +256,7 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
                 <Input
                   id="range-to"
                   type="datetime-local"
-                  className="h-7 text-meta"
+                  className="h-7 "
                   value={range.toIso ? toLocalInput(range.toIso) : ''}
                   onChange={(e) =>
                     onChange({
@@ -280,7 +280,7 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
             type="button"
             size="sm"
             variant="ghost"
-            className="h-6 px-2 text-meta text-muted-foreground hover:text-foreground"
+            className="h-8 px-2 text-meta text-muted-foreground hover:text-foreground"
             onClick={() => {
               onChange({ mode: 'off' });
               setOpen(false);
@@ -294,7 +294,7 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
   );
 }
 
-/** Converte ISO para o formato esperado por <input type="datetime-local"> em horário local. */
+/** Converte ISO para o formato esperado por <Input type="datetime-local"> em horário local. */
 function toLocalInput(iso: string): string {
   const d = new Date(iso);
   const pad = (n: number) => String(n).padStart(2, '0');

@@ -15,6 +15,7 @@ import {
   deleteFreezeWindow,
 } from '@/services/freezeWindowService';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -56,10 +57,13 @@ import {
   Loader2,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { format, formatDistanceToNow } from 'date-fns';
+import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { formatDateTime } from '@/lib/format';
 import { Link } from 'react-router-dom';
 import type { DbRow } from '@/types/dbRow';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { toastError } from '@/lib/feedback';
 
 type FreezeWindow = {
   id: string;
@@ -240,7 +244,7 @@ export default function GovernancePage() {
         );
       }
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao consultar o provedor de mapas');
+      toastError('consultar o provedor de mapas', e);
     } finally {
       setGeoResolving(false);
     }
@@ -278,7 +282,7 @@ export default function GovernancePage() {
   const activeFreeze = freezes.find(isActive);
   const enabledCodes = new Set(countries.map((c) => c.country_code));
   const activeIps = ipEntries.filter((i) => i.is_active);
-  const cidrCount = ipEntries.filter((i) => i.ip_address.includes('/')).length;
+  const cidrCount = ipEntries.filter((i) => (i.ip_address ?? '').includes('/')).length;
   const ipProtectionOn = activeIps.length > 0;
   const geoProtectionOn = countries.length > 0;
   const last24hBlocks = blocked.filter(
@@ -286,7 +290,7 @@ export default function GovernancePage() {
   ).length;
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Governança e Compliance"
         description="Congelamento de mudanças, restrições geográficas e políticas operacionais do workspace."
@@ -297,8 +301,7 @@ export default function GovernancePage() {
           <ShieldAlert className="h-4 w-4 text-nexus-amber" />
           <AlertTitle>Janela de congelamento ativa</AlertTitle>
           <AlertDescription>
-            <b>{activeFreeze.name}</b> — encerra em{' '}
-            {format(new Date(activeFreeze.ends_at), 'dd/MM/yyyy HH:mm', { locale: ptBR })}.{' '}
+            <b>{activeFreeze.name}</b> — encerra em {formatDateTime(activeFreeze.ends_at)}.{' '}
             {activeFreeze.allow_emergency
               ? 'Deploys emergenciais permitidos com aprovação.'
               : 'Deploys totalmente bloqueados.'}
@@ -336,7 +339,7 @@ export default function GovernancePage() {
             )}
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
+            <div className="text-title-lg font-bold">
               {activeIps.length}
               <span className="text-body-sm font-normal text-muted-foreground">
                 {' '}
@@ -365,7 +368,7 @@ export default function GovernancePage() {
             )}
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{countries.length}</div>
+            <div className="text-title-lg font-bold">{countries.length}</div>
             <p className="text-meta text-muted-foreground mt-1">países permitidos</p>
           </CardContent>
         </Card>
@@ -377,7 +380,9 @@ export default function GovernancePage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className={`text-2xl font-bold ${last24hBlocks > 0 ? 'text-destructive' : ''}`}>
+            <div
+              className={`text-title-lg font-bold ${last24hBlocks > 0 ? 'text-destructive' : ''}`}
+            >
               {last24hBlocks}
             </div>
             <p className="text-meta text-muted-foreground mt-1">
@@ -435,7 +440,7 @@ export default function GovernancePage() {
                       placeholder="Alta demanda comercial; bloquear alterações não-críticas."
                     />
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <Label htmlFor="fstart">Início</Label>
                       <Input
@@ -479,6 +484,12 @@ export default function GovernancePage() {
 
           {freezeQuery.isLoading ? (
             <Skeleton className="h-40 w-full" />
+          ) : freezeQuery.isError ? (
+            <QueryErrorState
+              error={freezeQuery.error}
+              onRetry={() => freezeQuery.refetch()}
+              title="Não foi possível carregar as janelas"
+            />
           ) : freezes.length === 0 ? (
             <Alert>
               <Info className="h-4 w-4" />
@@ -502,21 +513,24 @@ export default function GovernancePage() {
                           </Badge>
                         )}
                         {w.allow_emergency && <Badge variant="outline">Emergência OK</Badge>}
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          onClick={() => deleteFreeze.mutate(w.id)}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                        <ConfirmDialog
+                          trigger={
+                            <Button size="icon" variant="ghost" aria-label="Excluir">
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          }
+                          title={`Excluir a janela “${w.name}”?`}
+                          description={`As alterações voltarão a ser liberadas nesse período.`}
+                          confirmLabel="Excluir janela"
+                          onConfirm={() => deleteFreeze.mutate(w.id)}
+                        />
                       </div>
                     </div>
                   </CardHeader>
                   <CardContent className="text-body-sm space-y-1">
                     {w.reason && <p className="text-muted-foreground">{w.reason}</p>}
                     <div className="text-meta text-muted-foreground">
-                      {format(new Date(w.starts_at), 'dd/MM/yyyy HH:mm', { locale: ptBR })} →{' '}
-                      {format(new Date(w.ends_at), 'dd/MM/yyyy HH:mm', { locale: ptBR })}
+                      {formatDateTime(w.starts_at)} → {formatDateTime(w.ends_at)}
                     </div>
                   </CardContent>
                 </Card>
@@ -539,11 +553,12 @@ export default function GovernancePage() {
             <CardHeader>
               <CardTitle className="text-body">Países comuns</CardTitle>
             </CardHeader>
-            <CardContent className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
+            <CardContent className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
               {COMMON_COUNTRIES.map((c) => {
                 const enabled = enabledCodes.has(c.code);
                 return (
                   <button
+                    type="button"
                     key={c.code}
                     onClick={() =>
                       toggleCountry.mutate({ code: c.code, name: c.name, enabled: !enabled })
@@ -728,7 +743,7 @@ export default function GovernancePage() {
                           <code className="text-meta font-mono font-semibold">
                             {entry.ip_address}
                           </code>
-                          {entry.ip_address.includes('/') && (
+                          {(entry.ip_address ?? '').includes('/') && (
                             <Badge variant="outline" className="text-meta px-1">
                               CIDR
                             </Badge>
@@ -766,7 +781,7 @@ export default function GovernancePage() {
                   <Skeleton className="h-20 w-full" />
                 ) : blocked.length === 0 ? (
                   <p className="text-body-sm text-muted-foreground py-4 text-center">
-                    Nenhum bloqueio registrado. ✅
+                    Nenhum bloqueio registrado.
                   </p>
                 ) : (
                   blocked.map((b) => (
@@ -787,10 +802,12 @@ export default function GovernancePage() {
                           </Badge>
                         </div>
                         <p className="text-meta text-muted-foreground">
-                          {formatDistanceToNow(new Date(b.created_at), {
-                            addSuffix: true,
-                            locale: ptBR,
-                          })}
+                          {b.created_at && !Number.isNaN(new Date(b.created_at).getTime())
+                            ? formatDistanceToNow(new Date(b.created_at), {
+                                addSuffix: true,
+                                locale: ptBR,
+                              })
+                            : '—'}
                         </p>
                       </div>
                     </div>

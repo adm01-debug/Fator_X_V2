@@ -15,13 +15,19 @@
  */
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Activity, Loader2, X, ChevronDown, Clock, AlertTriangle, Zap, SearchX, Inbox } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
+  Activity,
+  Loader2,
+  X,
+  ChevronDown,
+  Clock,
+  AlertTriangle,
+  Zap,
+  SearchX,
+  Inbox,
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
   Command,
   CommandEmpty,
@@ -33,6 +39,7 @@ import {
 } from '@/components/ui/command';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import type { TimelineRange } from './TimelineRangeFilter';
+import { formatDateTimeShort } from '@/lib/format';
 
 interface RunSummary {
   session_id: string;
@@ -80,7 +87,10 @@ function useAgentRuns(agentId: string) {
       if (error) throw error;
       const bySession = new Map<string, RunSummary & { _events: Set<string> }>();
       for (const row of (data ?? []) as Array<{
-        session_id: string | null; created_at: string; event: string; level: string | null;
+        session_id: string | null;
+        created_at: string;
+        event: string;
+        level: string | null;
       }>) {
         if (!row.session_id) continue;
         const existing = bySession.get(row.session_id);
@@ -137,17 +147,10 @@ function formatDuration(ms: number): string {
   return `${(ms / 3_600_000).toFixed(1)}h`;
 }
 
-function formatWhen(iso: string): string {
-  const d = new Date(iso);
-  return d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-}
-
 /** Sessão cujo intervalo absoluto bate com o range atual (se houver). */
 function findActiveRun(runs: RunSummary[], range: TimelineRange): RunSummary | null {
   if (range.mode !== 'time' || !range.fromIso || !range.toIso) return null;
-  return runs.find(
-    (r) => r.start_at === range.fromIso && r.end_at === range.toIso,
-  ) ?? null;
+  return runs.find((r) => r.start_at === range.fromIso && r.end_at === range.toIso) ?? null;
 }
 
 interface RunRowProps {
@@ -178,7 +181,9 @@ function RunRow({ run, isActive, onPick, highlight = 'time' }: RunRowProps) {
         </span>
         <span className="text-meta text-muted-foreground shrink-0 flex items-center gap-1.5">
           {highlight === 'slow' && (
-            <span className="text-nexus-amber font-semibold">{formatDuration(run.duration_ms)}</span>
+            <span className="text-nexus-amber font-semibold">
+              {formatDuration(run.duration_ms)}
+            </span>
           )}
           {highlight === 'errors' && run.error_count > 0 && (
             <span className="text-destructive font-semibold">{run.error_count} erros</span>
@@ -188,8 +193,13 @@ function RunRow({ run, isActive, onPick, highlight = 'time' }: RunRowProps) {
         </span>
       </div>
       <div className="text-meta text-muted-foreground truncate">
-        {formatWhen(run.start_at)}
-        {run.first_event ? <> · primeiro: <span className="font-mono">{run.first_event}</span></> : null}
+        {formatDateTimeShort(run.start_at)}
+        {run.first_event ? (
+          <>
+            {' '}
+            · primeiro: <span className="font-mono">{run.first_event}</span>
+          </>
+        ) : null}
       </div>
     </CommandItem>
   );
@@ -215,20 +225,25 @@ export function RunFilter({ agentId, currentRange, activeRunId, onApply }: Props
     [runs],
   );
   const topErrors = useMemo(
-    () => runs.filter((r) => r.error_count > 0)
-      .sort((a, b) => b.error_count - a.error_count)
-      .slice(0, TOP_LIMIT),
+    () =>
+      runs
+        .filter((r) => r.error_count > 0)
+        .sort((a, b) => b.error_count - a.error_count)
+        .slice(0, TOP_LIMIT),
     [runs],
   );
   const recent = useMemo(() => runs.slice(0, TOP_LIMIT), [runs]);
 
   const handlePick = (run: RunSummary) => {
-    onApply({
-      mode: 'time',
-      fromIso: run.start_at,
-      toIso: run.end_at,
-      lastMinutes: undefined,
-    }, run.session_id);
+    onApply(
+      {
+        mode: 'time',
+        fromIso: run.start_at,
+        toIso: run.end_at,
+        lastMinutes: undefined,
+      },
+      run.session_id,
+    );
     setOpen(false);
   };
 
@@ -237,9 +252,7 @@ export function RunFilter({ agentId, currentRange, activeRunId, onApply }: Props
     setOpen(false);
   };
 
-  const triggerLabel = activeRun
-    ? `Run ${activeRun.session_id.slice(-6)}`
-    : 'Execução';
+  const triggerLabel = activeRun ? `Run ${activeRun.session_id.slice(-6)}` : 'Execução';
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -248,7 +261,7 @@ export function RunFilter({ agentId, currentRange, activeRunId, onApply }: Props
           type="button"
           size="sm"
           variant={activeRun ? 'default' : 'ghost'}
-          className={`h-6 px-2 text-meta gap-1 ${
+          className={`h-8 px-2 text-meta gap-1 ${
             activeRun
               ? 'bg-nexus-emerald/15 text-nexus-emerald hover:bg-nexus-emerald/25 border border-nexus-emerald/30'
               : 'text-muted-foreground hover:text-foreground hover:bg-secondary/50'
@@ -292,10 +305,7 @@ export function RunFilter({ agentId, currentRange, activeRunId, onApply }: Props
             return value.toLowerCase().includes(search.toLowerCase()) ? 1 : 0;
           }}
         >
-          <CommandInput
-            placeholder="Buscar por session id ou evento…"
-            className="text-meta"
-          />
+          <CommandInput placeholder="Buscar por session id ou evento…" className="text-meta" />
           <CommandList className="max-h-[360px]">
             {isLoading ? (
               <div className="flex flex-col items-center justify-center py-8 gap-2 text-muted-foreground">
@@ -309,12 +319,10 @@ export function RunFilter({ agentId, currentRange, activeRunId, onApply }: Props
                 <div className="h-10 w-10 rounded-full bg-secondary/60 flex items-center justify-center">
                   <Inbox className="h-5 w-5 text-muted-foreground" aria-hidden />
                 </div>
-                <p className="text-[12px] font-semibold text-foreground">
-                  Nenhuma execução ainda
-                </p>
+                <p className="text-meta font-semibold text-foreground">Nenhuma execução ainda</p>
                 <p className="text-meta text-muted-foreground leading-relaxed max-w-[260px]">
-                  Este agente não tem traces registrados. Rode uma conversa ou
-                  acione uma automação para que execuções apareçam aqui.
+                  Este agente não tem traces registrados. Rode uma conversa ou acione uma automação
+                  para que execuções apareçam aqui.
                 </p>
               </div>
             ) : (
@@ -327,12 +335,10 @@ export function RunFilter({ agentId, currentRange, activeRunId, onApply }: Props
                     <div className="h-10 w-10 rounded-full bg-secondary/60 flex items-center justify-center">
                       <SearchX className="h-5 w-5 text-muted-foreground" aria-hidden />
                     </div>
-                    <p className="text-[12px] font-semibold text-foreground">
-                      Nada encontrado
-                    </p>
+                    <p className="text-meta font-semibold text-foreground">Nada encontrado</p>
                     <p className="text-meta text-muted-foreground leading-relaxed max-w-[260px]">
-                      Tente buscar pelos últimos 6 caracteres do session id ou
-                      pelo nome de um evento (ex: <span className="font-mono">tool_call</span>).
+                      Tente buscar pelos últimos 6 caracteres do session id ou pelo nome de um
+                      evento (ex: <span className="font-mono">tool_call</span>).
                     </p>
                   </div>
                 </CommandEmpty>
@@ -400,11 +406,7 @@ export function RunFilter({ agentId, currentRange, activeRunId, onApply }: Props
                   <>
                     <CommandSeparator />
                     <CommandGroup
-                      heading={
-                        <span className="text-muted-foreground">
-                          Todas ({runs.length})
-                        </span>
-                      }
+                      heading={<span className="text-muted-foreground">Todas ({runs.length})</span>}
                     >
                       {runs.slice(recent.length).map((run) => (
                         <RunRow
@@ -425,11 +427,14 @@ export function RunFilter({ agentId, currentRange, activeRunId, onApply }: Props
         {activeRun && (
           <div className="flex items-center justify-between p-2 border-t border-border/50">
             <span className="text-meta text-muted-foreground truncate">
-              Janela: {formatWhen(activeRun.start_at)} → {formatWhen(activeRun.end_at)}
+              Janela: {formatDateTimeShort(activeRun.start_at)} →{' '}
+              {formatDateTimeShort(activeRun.end_at)}
             </span>
             <Button
-              type="button" size="sm" variant="ghost"
-              className="h-6 px-2 text-meta text-muted-foreground hover:text-foreground"
+              type="button"
+              size="sm"
+              variant="ghost"
+              className="h-8 px-2 text-meta text-muted-foreground hover:text-foreground"
               onClick={handleClear}
             >
               Limpar

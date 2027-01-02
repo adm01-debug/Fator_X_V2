@@ -20,13 +20,15 @@ const buttonVariants = cva(
         ghost: 'hover:bg-accent hover:text-accent-foreground',
         link: 'text-primary underline-offset-4 hover:underline',
         gradient:
-          'nexus-gradient-bg text-primary-foreground hover:shadow-nexus-xl hover:shadow-primary/30 hover:-translate-y-[1px] hover:brightness-110',
+          'nexus-gradient-bg text-primary-foreground hover:shadow-nexus-sm hover:shadow-primary/30 hover:-translate-y-[1px] hover:brightness-110',
       },
       size: {
         default: 'h-10 px-4 py-2',
+        xs: 'h-8 rounded-md px-2.5 text-meta',
         sm: 'h-9 rounded-lg px-3',
-        lg: 'h-11 rounded-lg px-8 text-title-sm',
+        lg: 'h-10 rounded-lg px-6 text-body',
         icon: 'h-10 w-10',
+        'icon-sm': 'h-8 w-8 rounded-md',
       },
     },
     defaultVariants: {
@@ -53,9 +55,11 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         className={cn(buttonVariants({ variant, size, className }))}
         ref={ref}
         disabled={disabled || loading}
+        data-touch-target=""
+        aria-busy={loading || undefined}
         {...props}
       >
-        {loading ? (
+        {loading && !asChild ? (
           <>
             <svg
               className="animate-spin h-4 w-4 shrink-0"

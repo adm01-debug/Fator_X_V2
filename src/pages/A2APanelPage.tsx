@@ -4,7 +4,7 @@
  */
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Network, Globe, GitBranch, Copy, Loader2, Bot } from 'lucide-react';
+import { Network, Globe, GitBranch, Copy, Bot } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
@@ -15,6 +15,7 @@ import { AgentCardViewer } from '@/components/agents/AgentCardViewer';
 import { WorkflowHandoffVisualizer } from '@/components/workflows/WorkflowHandoffVisualizer';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 interface AgentRow {
   id: string;
@@ -28,7 +29,13 @@ export default function A2APanelPage() {
 
   const [agentLimit, setAgentLimit] = useState(50);
 
-  const { data: agentsPage, isLoading } = useQuery<{ rows: AgentRow[]; total: number }>({
+  const {
+    data: agentsPage,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery<{ rows: AgentRow[]; total: number }>({
     queryKey: ['agents_for_a2a', agentLimit],
     queryFn: async () => {
       const { data, error, count } = await supabase
@@ -47,7 +54,7 @@ export default function A2APanelPage() {
   const wellKnownUrl = `${window.location.origin}/.well-known/agent-card.json`;
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Painel A2A"
         description="Descoberta de agentes via protocolo Agent-to-Agent, geração de Agent Cards oficiais e visualização de handoffs entre workflows."
@@ -78,7 +85,7 @@ export default function A2APanelPage() {
       </Card>
 
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList className="grid grid-cols-3 w-full max-w-2xl">
+        <TabsList className="grid grid-cols-2 lg:grid-cols-3 w-full max-w-2xl">
           <TabsTrigger value="registry" className="gap-2">
             <Globe className="h-4 w-4" /> Registro
           </TabsTrigger>
@@ -106,11 +113,27 @@ export default function A2APanelPage() {
               Mostrando os {agents.length} agentes mais recentes de {agentTotal}.
             </JanelaAviso>
             {isLoading ? (
-              <div className="flex items-center justify-center py-16">
-                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-              </div>
+              <>
+                <div
+                  className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"
+                  aria-busy="true"
+                >
+                  {Array.from({ length: 6 }).map((_, i) => (
+                    <div
+                      key={i}
+                      className="h-[260px] rounded-xl bg-card/50 border border-border/20 skeleton-shimmer"
+                    />
+                  ))}
+                </div>
+              </>
+            ) : isError ? (
+              <QueryErrorState
+                error={error}
+                onRetry={() => refetch()}
+                title="Não foi possível carregar os agentes"
+              />
             ) : agents.length === 0 ? (
-              <Card className="p-10 text-center">
+              <Card className="p-6 text-center">
                 <Network className="h-10 w-10 mx-auto text-muted-foreground mb-3" />
                 <p className="text-body font-bold text-foreground">Nenhum agente cadastrado</p>
                 <p className="text-body-sm text-muted-foreground">

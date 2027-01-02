@@ -18,11 +18,9 @@ import {
   DollarSign,
   Bot,
   Loader2,
-  Radio,
   Activity,
   Volume2,
   ShieldCheck,
-  Headphones,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { listAgentSummaries } from '@/services/agentsService';
@@ -40,6 +38,11 @@ import {
 } from '@/services/voiceAgentService';
 import { VoiceWaveform } from '@/components/voice/VoiceWaveform';
 import { cn } from '@/lib/utils';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { toastError } from '@/lib/feedback';
+import { formatNumber } from '@/lib/format';
+import { StatusBadge } from '@/components/shared/StatusBadge';
 
 type State = 'idle' | 'listening' | 'processing' | 'speaking';
 
@@ -92,7 +95,7 @@ export default function VoiceAgentsPage() {
         await speakText(reply);
         setState('listening');
       } catch (e: unknown) {
-        toast.error(e instanceof Error ? e.message : 'Erro no turno');
+        toastError('turno', e);
         setState('listening');
       }
     },
@@ -170,7 +173,7 @@ export default function VoiceAgentsPage() {
       setupVAD(mediaStream, sess);
       toast.success('Conversa iniciada — fale naturalmente');
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao iniciar');
+      toastError('iniciar', e);
     }
   };
 
@@ -188,7 +191,7 @@ export default function VoiceAgentsPage() {
       refreshHistory();
       toast.success('Sessão encerrada');
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao encerrar');
+      toastError('encerrar', e);
     }
   };
 
@@ -204,7 +207,7 @@ export default function VoiceAgentsPage() {
   const stateLabel: Record<State, string> = {
     idle: 'Nominal',
     listening: 'Live Listening',
-    processing: 'Neural Processing',
+    processing: 'Processando',
     speaking: 'Voice Synthesizing',
   };
   const stateColor: Record<State, string> = {
@@ -215,34 +218,15 @@ export default function VoiceAgentsPage() {
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-10 max-w-[1440px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-10 max-w-[1400px] mx-auto animate-page-enter">
       {/* Header Elevated 10/10 */}
-      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-[2.5rem] shadow-nexus-2xl shadow-primary/5 relative overflow-hidden group">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/[0.04] rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/[0.06] transition-colors duration-500 pointer-events-none" />
-
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
-          <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-7 min-w-0">
-            <div className="hidden shrink-0 sm:flex h-20 w-20 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
-              <Headphones className="h-11 w-11 text-primary animate-pulse" />
-            </div>
-            <div className="space-y-1">
-              <div className="flex items-center gap-3">
-                <h1 className="text-4xl font-heading font-black text-foreground tracking-tight sm:text-5xl">
-                  Interface de Voz
-                </h1>
-                <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-nexus-cyan/10 text-nexus-cyan text-meta font-bold uppercase tracking-widest border border-nexus-cyan/20">
-                  <Radio className="h-3 w-3 animate-pulse" /> Real-time
-                </div>
-              </div>
-              <p className="text-title-sm text-muted-foreground max-w-xl font-medium leading-relaxed">
-                Orquestração neural de áudio. Converse por voz com seus agentes através de STT, LLM
-                e síntese de alta fidelidade.
-              </p>
-            </div>
-          </div>
+      <PageHeader
+        title="Interface de Voz"
+        description="Orquestração de voz. Converse por voz com seus agentes através de STT, LLM"
+        actions={
           <div className="flex items-center gap-3">
             <div className="flex flex-col items-end gap-1">
-              <div className="flex items-center gap-2 text-nexus-emerald font-black text-body-sm uppercase tracking-tighter">
+              <div className="flex items-center gap-2 text-nexus-emerald font-bold text-body-sm uppercase tracking-tighter">
                 <ShieldCheck className="h-4 w-4" /> Gateway Ativo
               </div>
               <p className="text-meta text-muted-foreground font-bold tracking-widest uppercase">
@@ -250,8 +234,8 @@ export default function VoiceAgentsPage() {
               </p>
             </div>
           </div>
-        </div>
-      </div>
+        }
+      />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {[
@@ -271,7 +255,7 @@ export default function VoiceAgentsPage() {
           },
           {
             label: 'Custo Alocado',
-            value: `$${totalCost.toFixed(3)}`,
+            value: `$${formatNumber(totalCost, 3)}`,
             icon: DollarSign,
             color: 'text-nexus-emerald',
             bg: 'bg-nexus-emerald/10',
@@ -286,11 +270,11 @@ export default function VoiceAgentsPage() {
         ].map((stat, i) => (
           <div
             key={i}
-            className="bg-card border border-border/40 p-6 rounded-[2rem] flex items-center gap-5 hover:border-primary/20 transition-all group"
+            className="bg-card border border-border/40 p-6 rounded-xl flex items-center gap-5 hover:border-primary/20 transition-all group"
           >
             <div
               className={cn(
-                'h-14 w-14 rounded-2xl flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform',
+                'h-14 w-14 rounded-xl flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform',
                 stat.bg,
               )}
             >
@@ -300,7 +284,7 @@ export default function VoiceAgentsPage() {
               <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
                 {stat.label}
               </p>
-              <p className="text-2xl font-black text-foreground">{stat.value}</p>
+              <p className="text-title-lg font-bold text-foreground">{stat.value}</p>
             </div>
           </div>
         ))}
@@ -320,7 +304,7 @@ export default function VoiceAgentsPage() {
             <div className="space-y-4">
               <div className="flex items-center gap-3">
                 <Select value={agentId} onValueChange={setAgentId}>
-                  <SelectTrigger className="max-w-sm">
+                  <SelectTrigger className="max-w-sm" aria-label="Agente">
                     <SelectValue placeholder="Selecione um agente (opcional)" />
                   </SelectTrigger>
                   <SelectContent>
@@ -360,7 +344,7 @@ export default function VoiceAgentsPage() {
                       className={`flex ${t.role === 'user' ? 'justify-end' : 'justify-start'}`}
                     >
                       <div
-                        className={`max-w-[80%] rounded-2xl px-4 py-2 text-body-sm ${t.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-card border'}`}
+                        className={`max-w-[80%] rounded-xl px-4 py-2 text-body-sm ${t.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-card border'}`}
                       >
                         {t.text}
                       </div>
@@ -368,7 +352,7 @@ export default function VoiceAgentsPage() {
                   ))}
                   {state === 'processing' && (
                     <div className="flex justify-start">
-                      <div className="bg-card border rounded-2xl px-4 py-2 flex items-center gap-2">
+                      <div className="bg-card border rounded-xl px-4 py-2 flex items-center gap-2">
                         <Loader2 className="h-3 w-3 animate-spin" />
                         <span className="text-meta text-muted-foreground">processando...</span>
                       </div>
@@ -406,25 +390,29 @@ export default function VoiceAgentsPage() {
                         variant={h.status === 'ended' ? 'secondary' : 'default'}
                         className="text-meta"
                       >
-                        {h.status}
+                        <StatusBadge status={h.status} />
                       </Badge>
                       <span className="text-body-sm font-medium">
-                        {(h.duration_ms / 1000).toFixed(1)}s · {h.transcript.length} turnos
+                        {formatNumber(h.duration_ms / 1000, 1)}s · {h.transcript.length} turnos
                       </span>
                     </div>
                     <p className="text-meta text-muted-foreground mt-0.5">
                       {new Date(h.started_at).toLocaleString('pt-BR')} · $
-                      {(h.cost_cents / 100).toFixed(4)}
+                      {formatNumber(h.cost_cents / 100, 4)}
                     </p>
                   </div>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    onClick={() => handleDelete(h.id)}
-                    aria-label="Excluir sessão"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
+                  <ConfirmDialog
+                    trigger={
+                      <Button size="icon" variant="ghost" aria-label="Excluir sessão">
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    }
+                    title={`Excluir a sessão de ${new Date(h.started_at).toLocaleString('pt-BR')}?`}
+                    description={`A transcrição com ${h.transcript.length} turnos e o custo registrado saem do histórico. Não dá para desfazer.`}
+                    confirmLabel="Excluir"
+                    variant="destructive"
+                    onConfirm={() => handleDelete(h.id)}
+                  />
                 </div>
               ))}
             </div>

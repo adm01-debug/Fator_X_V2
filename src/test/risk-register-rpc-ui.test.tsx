@@ -167,7 +167,7 @@ describe('RiskRegisterPage — RPCs do registro de riscos', () => {
     db.setRpcResult('close_risk', { data: null, error: null });
 
     renderPage();
-    await screen.findByText('Chaves de API em log');
+    await screen.findAllByText('Chaves de API em log');
 
     const trigger = screen.getByRole('combobox');
     await userEvent.click(trigger);
@@ -188,7 +188,7 @@ describe('RiskRegisterPage — RPCs do registro de riscos', () => {
    */
   it('troca status pelo service, sem RPC de encerramento', async () => {
     renderPage();
-    await screen.findByText('Chaves de API em log');
+    await screen.findAllByText('Chaves de API em log');
 
     await userEvent.click(screen.getByRole('combobox'));
     await userEvent.click(await screen.findByRole('option', { name: /treated/i }));

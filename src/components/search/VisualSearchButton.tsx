@@ -3,6 +3,7 @@ import { Camera, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { fileToDataUrl, visualSearch, type VisualSearchResponse } from "@/services/searchService";
+import { Input } from '@/components/ui/input';
 
 interface VisualSearchButtonProps {
   knowledgeBaseId?: string | null;
@@ -65,7 +66,7 @@ export function VisualSearchButton({
 
   return (
     <>
-      <input
+      <Input
         ref={inputRef}
         type="file"
         accept="image/*"

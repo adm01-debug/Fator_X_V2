@@ -4,26 +4,35 @@ import { useAgentBuilderStore } from '@/stores/agentBuilderStore';
 import type { AgentConfig } from '@/types/agentTypes';
 import { SectionTitle, NexusBadge, ToggleField } from '../ui';
 import {
-  Globe,
-  MessageSquare,
-  Mail,
-  Hash,
-  Send,
-  Radio,
-  Sparkles,
   Activity,
-  Map as MapIcon,
-  BarChart3,
-  Rocket,
-  CheckCircle,
-  ShieldCheck,
   AlertTriangle,
-  Zap,
+  BarChart3,
+  CheckCircle,
+  CheckCircle2,
+  Circle,
+  CircleDollarSign,
   Cloud,
+  Drama,
+  Globe,
+  Hash,
+  Mail,
+  Map as MapIcon,
+  MessageSquare,
+  Radio,
+  Rocket,
+  Satellite,
+  Send,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  Timer,
+  TrendingUp,
+  Zap,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 
 import { getWorkspaceId } from '@/lib/agentService';
@@ -37,15 +46,15 @@ import type { DeployChannelConfig, MonitoringKPI, DeployChannel } from '@/types/
 const ENVIRONMENT_OPTIONS = [
   {
     value: 'cloud_api',
-    label: '☁️ Cloud API',
+    label: 'Cloud API',
     description: 'API gerenciada na nuvem com auto-scaling.',
   },
   {
     value: 'self_hosted',
-    label: '🏠 Self-Hosted',
+    label: 'Self-Hosted',
     description: 'Deploy em infraestrutura própria.',
   },
-  { value: 'hybrid', label: '🔄 Híbrido', description: 'Combinação de cloud e on-premises.' },
+  { value: 'hybrid', label: 'Híbrido', description: 'Combinação de cloud e on-premises.' },
 ];
 
 const CHANNEL_META: Record<DeployChannel, { icon: React.ReactNode; label: string }> = {
@@ -121,24 +130,36 @@ const DEFAULT_CHANNELS: DeployChannelConfig[] = [
 ];
 
 const DEFAULT_KPIS: MonitoringKPI[] = [
-  { id: 'kpi-latency', name: 'Latência P95', target: '< 3s', icon: '⏱️', enabled: true },
-  { id: 'kpi-success', name: 'Taxa de Sucesso', target: '> 95%', icon: '✅', enabled: true },
+  { id: 'kpi-latency', name: 'Latência P95', target: '< 3s', icon: Timer, enabled: true },
+  {
+    id: 'kpi-success',
+    name: 'Taxa de Sucesso',
+    target: '> 95%',
+    icon: CheckCircle2,
+    enabled: true,
+  },
   {
     id: 'kpi-satisfaction',
     name: 'Satisfação do Usuário',
     target: '> 4.0/5',
-    icon: '⭐',
+    icon: Star,
     enabled: true,
   },
-  { id: 'kpi-cost', name: 'Custo por Interação', target: '< $0.05', icon: '💰', enabled: false },
+  {
+    id: 'kpi-cost',
+    name: 'Custo por Interação',
+    target: '< $0.05',
+    icon: CircleDollarSign,
+    enabled: false,
+  },
   {
     id: 'kpi-hallucination',
     name: 'Taxa de Alucinação',
     target: '< 5%',
-    icon: '🎭',
+    icon: Drama,
     enabled: true,
   },
-  { id: 'kpi-uptime', name: 'Uptime', target: '99.9%', icon: '🟢', enabled: true },
+  { id: 'kpi-uptime', name: 'Uptime', target: '99.9%', icon: Circle, enabled: true },
 ];
 
 export function DeployModule() {
@@ -259,7 +280,7 @@ export function DeployModule() {
       {/* Ambiente */}
       <section>
         <SectionTitle
-          icon="🚀"
+          icon={Rocket}
           title="Deploy & Canais"
           subtitle="Configure o ambiente de deploy, canais de comunicação e KPIs de monitoramento."
         />
@@ -279,12 +300,12 @@ export function DeployModule() {
             </p>
             <div className="space-y-4">
               <div className="flex items-center justify-between text-meta">
-                <span className="text-muted-foreground">API Latency</span>
+                <span className="text-muted-foreground">Latência da API</span>
                 <span className="font-bold text-nexus-emerald">124ms (Healthy)</span>
               </div>
               <div className="flex items-center justify-between text-meta">
-                <span className="text-muted-foreground">Auto-scaling Group</span>
-                <span className="font-bold text-nexus-blue">2 nodes active</span>
+                <span className="text-muted-foreground">Grupo de escala automática</span>
+                <span className="font-bold text-nexus-blue">2 nós ativos</span>
               </div>
               <div className="flex items-center justify-between text-meta">
                 <span className="text-muted-foreground">Database Pool</span>
@@ -314,6 +335,7 @@ export function DeployModule() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
           {ENVIRONMENT_OPTIONS.map((env) => (
             <button
+              type="button"
               key={env.value}
               onClick={() =>
                 updateAgent({ deploy_environment: env.value as typeof agent.deploy_environment })
@@ -347,7 +369,7 @@ export function DeployModule() {
       {/* Canais */}
       <section>
         <SectionTitle
-          icon="📡"
+          icon={Satellite}
           title="Canais de Deploy"
           subtitle="Ative os canais onde o agente estará disponível."
           badge={
@@ -386,9 +408,9 @@ export function DeployModule() {
                         <label className="text-meta text-muted-foreground uppercase">
                           {key.replace(/_/g, ' ')}
                         </label>
-                        <input
+                        <Input
                           aria-label={`${meta.label} — ${key.replace(/_/g, ' ')}`}
-                          className="w-full rounded-lg border border-border bg-muted/30 px-3 py-1.5 text-meta text-foreground"
+                          className="w-full rounded-lg border border-border bg-muted/30 px-3 py-1.5 text-foreground"
                           value={value}
                           onChange={(e) =>
                             updateChannel(ch.id, {
@@ -417,7 +439,7 @@ export function DeployModule() {
       {/* KPIs */}
       <section>
         <SectionTitle
-          icon="📈"
+          icon={TrendingUp}
           title="KPIs de Monitoramento"
           subtitle="Defina os indicadores que serão acompanhados em produção."
           badge={
@@ -440,16 +462,16 @@ export function DeployModule() {
                   checked={kpi.enabled}
                   onCheckedChange={(v) => updateKPI(kpi.id, { enabled: v })}
                 />
-                <span className="text-title-sm">{kpi.icon}</span>
+                <kpi.icon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                 <div className="min-w-0">
                   <p className="text-body-sm font-medium text-foreground">{kpi.name}</p>
                   <p className="text-meta text-muted-foreground">Target: {kpi.target}</p>
                 </div>
               </div>
               {kpi.enabled && (
-                <input
+                <Input
                   aria-label={`Meta KPI ${kpi.name}`}
-                  className="w-24 rounded-lg border border-border bg-muted/30 px-2 py-1 text-meta text-foreground text-right"
+                  className="w-24 rounded-lg border border-border bg-muted/30 px-2 py-1 text-foreground text-right"
                   value={kpi.target}
                   onChange={(e) => updateKPI(kpi.id, { target: e.target.value })}
                 />
@@ -462,9 +484,9 @@ export function DeployModule() {
       {/* Budget */}
       <section>
         <SectionTitle
-          icon="💸"
+          icon={TrendingUp}
           title="Orçamento & Alertas"
-          subtitle="Controle de custos e alertas de budget."
+          subtitle="Controle de custos e alertas de orçamento."
         />
         {/* Etapa 196: `monthly_budget`, `budget_alert_threshold` e `budget_kill_switch`
             não existem na tabela `agents` (medido em information_schema). O que se
@@ -473,17 +495,17 @@ export function DeployModule() {
             perder o desenho, mas a tela declara que não bloqueiam nada. */}
         <p className="text-meta text-muted-foreground">
           Estes limites são <strong>rascunho do builder</strong>: o bloqueio real vem do orçamento
-          do workspace em <em>Budget &amp; Limits</em>.
+          do workspace em <em>Orçamento e limites</em>.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label htmlFor="deploy-budget" className="text-meta text-muted-foreground mb-1 block">
               Budget Mensal (USD)
             </label>
-            <input
+            <Input
               id="deploy-budget"
               type="number"
-              className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-body-sm text-foreground"
+              className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-foreground"
               value={agent.monthly_budget ?? ''}
               onChange={(e) =>
                 updateAgent({ monthly_budget: e.target.value ? Number(e.target.value) : undefined })
@@ -498,10 +520,10 @@ export function DeployModule() {
             >
               Alerta em (%)
             </label>
-            <input
+            <Input
               id="deploy-alert-pct"
               type="number"
-              className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-body-sm text-foreground"
+              className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-foreground"
               value={agent.budget_alert_threshold}
               onChange={(e) => updateAgent({ budget_alert_threshold: Number(e.target.value) })}
               min={0}
@@ -510,7 +532,7 @@ export function DeployModule() {
           </div>
           <div className="flex items-end">
             <ToggleField
-              label="Kill Switch (parar ao atingir budget)"
+              label="Parar ao atingir o orçamento"
               checked={agent.budget_kill_switch}
               onCheckedChange={(v) => updateAgent({ budget_kill_switch: v })}
             />
@@ -518,7 +540,7 @@ export function DeployModule() {
         </div>
       </section>
       {/* Pipeline de Deploy Industrial */}
-      <section className="p-8 rounded-[2rem] border border-primary/20 bg-gradient-to-br from-primary/10 to-transparent relative overflow-hidden group">
+      <section className="p-8 rounded-xl border border-primary/20 bg-gradient-to-br from-primary/10 to-transparent relative overflow-hidden group">
         <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
           <Rocket className="h-24 w-24 text-primary" />
         </div>
@@ -528,7 +550,7 @@ export function DeployModule() {
               <Rocket className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <h3 className="text-title-sm font-black text-foreground">Deploy Industrial Nexus</h3>
+              <h3 className="text-title-sm font-bold text-foreground">Deploy Industrial Nexus</h3>
               <p className="text-meta text-muted-foreground">
                 Promova este agente através dos estágios de governança.
               </p>
@@ -553,12 +575,13 @@ export function DeployModule() {
                   },
                 ].map((env) => (
                   <button
+                    type="button"
                     key={env.id}
                     onClick={() => updateAgent({ status: env.id as AgentConfig['status'] })}
                     className={cn(
-                      'flex flex-col p-4 rounded-2xl border text-left transition-all duration-300',
+                      'flex flex-col p-4 rounded-xl border text-left transition-all duration-200',
                       agent.status === env.id
-                        ? 'bg-background border-primary shadow-nexus-xl shadow-primary/10 scale-[1.02]'
+                        ? 'bg-background border-primary shadow-nexus-sm shadow-primary/10 scale-[1.02]'
                         : 'bg-background/40 border-border/40 hover:border-primary/40',
                     )}
                   >
@@ -575,7 +598,7 @@ export function DeployModule() {
                       </div>
                       <span className="text-body-sm font-bold">{env.label}</span>
                       {agent.status === env.id && (
-                        <Badge className="ml-auto bg-nexus-emerald text-white border-none text-[9px] font-black">
+                        <Badge className="ml-auto bg-nexus-emerald text-white border-none text-meta font-bold">
                           ACTIVE
                         </Badge>
                       )}
@@ -585,8 +608,8 @@ export function DeployModule() {
                 ))}
               </div>
 
-              <div className="p-4 rounded-2xl border border-border/40 bg-background/40 space-y-4">
-                <h4 className="text-meta font-black text-muted-foreground uppercase tracking-widest flex items-center gap-2">
+              <div className="p-4 rounded-xl border border-border/40 bg-background/40 space-y-4">
+                <h4 className="text-meta font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
                   <ShieldCheck className="h-3 w-3" /> Verificações de Saúde
                 </h4>
                 <div className="space-y-2">
@@ -618,18 +641,18 @@ export function DeployModule() {
               </div>
             </div>
 
-            <div className="p-6 rounded-[2rem] border border-border/40 bg-background/20 backdrop-blur-sm flex flex-col justify-center items-center text-center space-y-4">
-              <div className="h-16 w-16 rounded-3xl bg-primary/10 flex items-center justify-center border border-primary/20 shadow-nexus-lg">
+            <div className="p-6 rounded-xl border border-border/40 bg-background/20 backdrop-blur-sm flex flex-col justify-center items-center text-center space-y-4">
+              <div className="h-16 w-16 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20 shadow-nexus-lg">
                 <Zap className="h-8 w-8 text-primary animate-pulse" />
               </div>
               <div>
-                <h4 className="text-title-sm font-black text-foreground">Snapshot & Deploy</h4>
+                <h4 className="text-title-sm font-bold text-foreground">Snapshot & Deploy</h4>
                 <p className="text-meta text-muted-foreground max-w-[240px] mt-1">
                   Gere um rastro imutável e promova as alterações para o cluster industrial.
                 </p>
               </div>
               <Button
-                className="w-full h-12 rounded-2xl nexus-gradient-bg text-primary-foreground font-bold shadow-nexus-xl shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all"
+                className="w-full h-12 rounded-xl text-primary-foreground font-bold shadow-nexus-sm shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all"
                 onClick={() => {
                   const target = agent.status === 'production' ? 'Produção' : 'Staging';
                   toast.promise(new Promise((resolve) => setTimeout(resolve, 2000)), {
@@ -643,7 +666,7 @@ export function DeployModule() {
               </Button>
               <Button
                 variant="outline"
-                className="w-full h-11 rounded-2xl border-primary/40 gap-2"
+                className="w-full h-11 rounded-xl border-primary/40 gap-2"
                 onClick={handlePublishToOpenclaw}
                 disabled={publishing || !agent.id || notProductionReady}
                 title={
@@ -651,11 +674,12 @@ export function DeployModule() {
                     ? `Score de prontid\u00e3o ${readiness.total}/100 \u2014 m\u00ednimo ${PRODUCTION_READY_THRESHOLD} para publicar`
                     : undefined
                 }
+                size="xs"
               >
                 <Cloud className="h-4 w-4" />
                 {publishing ? 'Publicando no OpenClaw…' : 'Publicar no OpenClaw'}
               </Button>
-              <div className="flex items-center gap-1.5 text-[9px] font-bold text-muted-foreground uppercase tracking-tighter">
+              <div className="flex items-center gap-1.5 text-meta font-bold text-muted-foreground uppercase tracking-tighter">
                 <Activity className="h-3 w-3" /> Transição segura com rollback automático
               </div>
             </div>

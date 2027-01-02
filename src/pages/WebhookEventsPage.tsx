@@ -4,6 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useWorkspaceId } from '@/hooks/use-data';
 import { WebhookDeliveriesPanel } from '@/components/webhooks/WebhookDeliveriesPanel';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { PaginationControls } from '@/components/shared/PaginationControls';
 import { JanelaAviso } from '@/components/shared/JanelaAviso';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -143,13 +144,13 @@ export default function WebhookEventsPage() {
         {icon}
       </CardHeader>
       <CardContent>
-        <div className="text-3xl font-bold">{value}</div>
+        <div className="text-hero font-bold">{value}</div>
       </CardContent>
     </Card>
   );
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Eventos de Webhook"
         description="Inspeção em tempo real de eventos recebidos, chaves de idempotência e bloqueios de acesso."
@@ -195,6 +196,12 @@ export default function WebhookEventsPage() {
                     <Skeleton key={i} className="h-14 w-full" />
                   ))}
                 </div>
+              ) : events.isError ? (
+                <QueryErrorState
+                  error={events.error}
+                  onRetry={() => events.refetch()}
+                  title="Não foi possível carregar os eventos"
+                />
               ) : eventList.length === 0 ? (
                 <Alert>
                   <Info className="h-4 w-4" />
@@ -208,6 +215,7 @@ export default function WebhookEventsPage() {
                   <div className="space-y-2">
                     {eventList.map((e) => (
                       <button
+                        type="button"
                         key={e.id}
                         onClick={() => setSelectedEvent(e)}
                         className="w-full text-left p-3 border rounded-lg bg-card hover:bg-accent/30 transition-colors"
@@ -371,7 +379,7 @@ export default function WebhookEventsPage() {
           </DialogHeader>
           {selectedEvent && (
             <div className="space-y-4 text-body-sm">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <div className="text-muted-foreground text-meta">Método</div>
                   <div className="font-mono">{selectedEvent.method}</div>

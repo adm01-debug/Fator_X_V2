@@ -29,7 +29,7 @@ export function A2ARegistry() {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {[1, 2, 3].map((i) => (
-          <Card key={i} className="nexus-card">
+          <Card key={i} className="">
             <CardHeader>
               <Skeleton className="h-6 w-32 mb-2" />
               <Skeleton className="h-4 w-full" />
@@ -45,7 +45,7 @@ export function A2ARegistry() {
 
   if (isError) {
     return (
-      <Card className="nexus-card">
+      <Card className="">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-destructive">
             <AlertTriangle className="h-5 w-5" /> O registro A2A não respondeu
@@ -65,13 +65,10 @@ export function A2ARegistry() {
 
   return (
     <div className="space-y-6">
-
-      {erroConsulta && (
-        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
-      )}
+      {erroConsulta && <QueryErrorState error={erroConsulta} onRetry={recarregar} />}
       <div className="flex items-center justify-between">
         <div className="space-y-1">
-          <h2 className="text-2xl font-bold flex items-center gap-2">
+          <h2 className="text-title-lg font-bold flex items-center gap-2">
             <Globe className="h-6 w-6 text-primary" />
             Registro Global A2A
           </h2>
@@ -79,16 +76,13 @@ export function A2ARegistry() {
             Agentes disponíveis para descoberta via protocolo A2A v1.0
           </p>
         </div>
-        <Badge
-          variant="outline"
-          className="px-3 py-1 font-mono uppercase tracking-widest text-meta bg-primary/5"
-        >
-          {cards.length} Agentes Ativos
-        </Badge>
+        <span className="whitespace-nowrap text-meta text-muted-foreground tabular-nums">
+          {cards.length} ativos
+        </span>
       </div>
 
       {cards.length === 0 ? (
-        <Card className="nexus-card">
+        <Card className="">
           <CardHeader>
             <CardTitle className="text-body-sm">Nenhum agente publicado para descoberta</CardTitle>
             <CardDescription>
@@ -100,16 +94,16 @@ export function A2ARegistry() {
         </Card>
       ) : null}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {cards.map((card) => (
           <Card
             key={card.humanReadableId}
-            className="nexus-card group hover:border-primary/40 transition-all duration-300"
+            className="group hover:border-primary/40 transition-all duration-200"
           >
             <CardHeader className="pb-3">
               <div className="flex items-start justify-between">
-                <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20 group-hover:scale-110 transition-transform">
-                  <Bot className="h-6 w-6 text-primary" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-primary/10">
+                  <Bot className="h-5 w-5 text-primary" />
                 </div>
                 <div className="flex gap-2">
                   {card.capabilities.streaming && (
@@ -156,7 +150,7 @@ export function A2ARegistry() {
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-border/40 grid grid-cols-3 gap-2">
+              <div className="pt-4 border-t border-border/40 grid grid-cols-2 lg:grid-cols-3 gap-2">
                 <div className="flex flex-col items-center gap-1">
                   <Cpu className="h-3.5 w-3.5 text-muted-foreground" />
                   <span className="text-meta text-muted-foreground">v{card.agentVersion}</span>
@@ -174,7 +168,7 @@ export function A2ARegistry() {
               </div>
 
               <div className="pt-2">
-                <p className="text-[9px] font-mono text-muted-foreground truncate opacity-50">
+                <p className="text-meta font-mono text-muted-foreground truncate opacity-50">
                   {card.url}
                 </p>
               </div>

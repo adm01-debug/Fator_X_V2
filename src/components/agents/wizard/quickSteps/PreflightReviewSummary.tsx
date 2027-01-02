@@ -98,7 +98,7 @@ export function PreflightReviewSummary({
     <div
       className={cn(
         'rounded-xl border space-y-3',
-        compact ? 'p-3' : 'nexus-card',
+        compact ? 'p-3' : '',
         allGood ? 'border-nexus-emerald/30' : 'border-nexus-amber/30',
       )}
     >
@@ -185,7 +185,7 @@ export function PreflightReviewSummary({
           Variáveis ({compiled.detectedVariables.length})
         </p>
         {compiled.detectedVariables.length === 0 ? (
-          <p className="text-meta text-muted-foreground/70 italic">
+          <p className="text-meta text-muted-foreground/80 italic">
             Nenhuma variável detectada no prompt.
           </p>
         ) : (
@@ -207,7 +207,7 @@ export function PreflightReviewSummary({
                       : 'Substituída ao salvar'
                   }
                 >
-                  {unresolved ? '⚠' : '✓'} {`{{${v}}}`}
+                  {unresolved ? null : null} {`{{${v}}}`}
                 </span>
               );
             })}
@@ -235,7 +235,7 @@ export function PreflightReviewSummary({
         <div className="text-meta text-nexus-amber bg-nexus-amber/10 border border-nexus-amber/30 rounded-md px-2.5 py-1.5 space-y-0.5">
           {hasMissingSections && (
             <p>
-              ⚠ Faltam seções:{' '}
+              Faltam seções:{' '}
               {getMissingSections(form.prompt)
                 .map((k) => REQUIRED_PROMPT_SECTIONS.find((s) => s.key === k)?.label ?? k)
                 .join(', ')}
@@ -244,12 +244,12 @@ export function PreflightReviewSummary({
           )}
           {hasThinSections && (
             <p>
-              ⚠ Conteúdo insuficiente em:{' '}
+              Conteúdo insuficiente em:{' '}
               {thinSections.map((t) => `${t.label} (${t.thinReason})`).join('; ')}.
             </p>
           )}
           {hasContradictions && (
-            <p>⚠ {contradictions.length} conflito(s) entre regras — resolva antes de criar.</p>
+            <p>{contradictions.length} conflito(s) entre regras — resolva antes de criar.</p>
           )}
           {hasUnresolved && (
             <p>

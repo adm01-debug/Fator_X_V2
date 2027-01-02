@@ -26,6 +26,7 @@ import {
 } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { formatDateShort } from '@/lib/format';
 
 export function ApprovalQueuePanel() {
   const queryClient = useQueryClient();
@@ -77,11 +78,11 @@ export function ApprovalQueuePanel() {
   // ciclo enquanto o banco oscila é pior que o próprio erro.
   if (isError) {
     return (
-      <Card className="nexus-card bg-destructive/5 border-destructive/20 overflow-hidden">
+      <Card className="bg-destructive/5 border-destructive/20 overflow-hidden">
         <CardHeader className="bg-destructive/10 border-b border-destructive/20 py-4">
           <div className="flex items-center gap-2">
             <AlertTriangle className="h-5 w-5 text-destructive" />
-            <CardTitle className="text-body-sm font-black uppercase tracking-widest text-destructive">
+            <CardTitle className="text-body-sm font-bold uppercase tracking-widest text-destructive">
               Fila de Aprovação Crítica
             </CardTitle>
           </div>
@@ -100,25 +101,19 @@ export function ApprovalQueuePanel() {
   if (pending.length === 0) return null;
 
   return (
-    <Card className="nexus-card bg-nexus-amber/5 border-nexus-amber/20 overflow-hidden animate-pulse-subtle">
-
-
-    {erroConsulta && (
-
-      <QueryErrorState error={erroConsulta} onRetry={recarregar} />
-
-    )}
+    <Card className="bg-nexus-amber/5 border-nexus-amber/20 overflow-hidden animate-pulse-subtle">
+      {erroConsulta && <QueryErrorState error={erroConsulta} onRetry={recarregar} />}
       <CardHeader className="bg-nexus-amber/10 border-b border-nexus-amber/20 py-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-5 w-5 text-nexus-amber" />
-            <CardTitle className="text-body-sm font-black uppercase tracking-widest text-nexus-amber">
+            <CardTitle className="text-body-sm font-bold uppercase tracking-widest text-nexus-amber">
               Fila de Aprovação Crítica
             </CardTitle>
           </div>
           <Badge
             variant="outline"
-            className="bg-nexus-amber/20 text-nexus-amber border-none text-meta font-black"
+            className="bg-nexus-amber/20 text-nexus-amber border-none text-meta font-bold"
           >
             {pending.length} Pendentes
           </Badge>
@@ -136,22 +131,22 @@ export function ApprovalQueuePanel() {
                   <p className="text-body-sm font-bold text-foreground truncate">
                     {run.workflows?.name || 'Workflow'}
                   </p>
-                  <Badge variant="secondary" className="text-[9px] font-mono opacity-60">
+                  <Badge variant="secondary" className="text-meta font-mono opacity-60">
                     Step {run.current_step}/{run.total_steps}
                   </Badge>
                 </div>
                 <div className="flex items-center gap-2 text-meta text-muted-foreground">
                   <Clock className="h-3 w-3" />
-                  <span>Há {new Date(run.started_at ?? Date.now()).toLocaleTimeString()}</span>
+                  <span>Há {formatDateShort(run.started_at ?? Date.now())}</span>
                   <span className="opacity-40">•</span>
                   <span className="font-mono">{run.id.slice(0, 8)}</span>
                 </div>
               </div>
               <div className="flex items-center gap-2">
                 <Button
-                  size="sm"
+                  size="icon-sm"
                   variant="ghost"
-                  className="h-8 w-8 p-0 text-destructive hover:bg-destructive/10"
+                  className="text-destructive hover:bg-destructive/10"
                   onClick={() =>
                     setSelectedRun({ id: run.id, workflowId: run.workflow_id, type: 'reject' })
                   }
@@ -159,9 +154,9 @@ export function ApprovalQueuePanel() {
                   <XCircle className="h-4 w-4" />
                 </Button>
                 <Button
-                  size="sm"
+                  size="icon-sm"
                   variant="ghost"
-                  className="h-8 w-8 p-0 text-nexus-emerald hover:bg-nexus-emerald/10"
+                  className="text-nexus-emerald hover:bg-nexus-emerald/10"
                   onClick={() =>
                     setSelectedRun({ id: run.id, workflowId: run.workflow_id, type: 'approve' })
                   }
@@ -185,9 +180,9 @@ export function ApprovalQueuePanel() {
       </CardContent>
 
       <Dialog open={!!selectedRun} onOpenChange={(open) => !open && setSelectedRun(null)}>
-        <DialogContent className="rounded-[2.5rem] border-border/40 p-8 shadow-nexus-2xl">
+        <DialogContent className="rounded-xl border-border/40 p-8 shadow-nexus-sm">
           <DialogHeader>
-            <DialogTitle className="text-xl font-heading font-black flex items-center gap-3">
+            <DialogTitle className="text-title font-heading font-bold flex items-center gap-3">
               {selectedRun?.type === 'approve' ? (
                 <>
                   <CheckCircle className="h-6 w-6 text-nexus-emerald" /> Confirmar Aprovação
@@ -209,7 +204,7 @@ export function ApprovalQueuePanel() {
               placeholder="Feedback opcional para o agente..."
               value={feedback}
               onChange={(e) => setFeedback(e.target.value)}
-              className="min-h-[100px] rounded-2xl bg-muted/30 border-border/40"
+              className="min-h-[100px] rounded-xl bg-muted/30 border-border/40"
             />
           </div>
           <DialogFooter>
@@ -223,11 +218,8 @@ export function ApprovalQueuePanel() {
             <Button
               onClick={handleAction}
               disabled={processing}
-              className={
-                selectedRun?.type === 'approve'
-                  ? 'nexus-gradient-bg text-primary-foreground rounded-xl h-11 px-8'
-                  : 'bg-destructive text-destructive-foreground hover:bg-destructive/90 rounded-xl h-11 px-8'
-              }
+              variant={selectedRun?.type === 'approve' ? 'default' : 'destructive'}
+              className="px-8"
             >
               {processing && <Clock className="h-4 w-4 mr-2 animate-spin" />}
               {selectedRun?.type === 'approve' ? 'Aprovar Agora' : 'Confirmar Rejeição'}

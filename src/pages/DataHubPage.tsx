@@ -49,6 +49,8 @@ import { streamInvoke } from '@/services/datahubService';
 import { NLPAnalysisDialog } from '@/components/shared/NLPAnalysisDialog';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { formatNumber } from '@/lib/format';
 
 export default function DataHubPage() {
   const datahubActions = useDatahubStore();
@@ -155,7 +157,7 @@ export default function DataHubPage() {
 
   if (browsingEntity) {
     return (
-      <div className="p-6 sm:p-8 lg:p-10 space-y-10 max-w-[1440px] mx-auto animate-page-enter">
+      <div className="p-4 md:p-6 space-y-10 max-w-[1400px] mx-auto animate-page-enter">
         <div className="flex items-center gap-4 mb-6">
           <Button
             variant="outline"
@@ -166,7 +168,7 @@ export default function DataHubPage() {
             <ArrowRight className="h-4 w-4 rotate-180" /> Voltar ao Hub
           </Button>
           <div className="h-4 w-px bg-border/40 mx-2" />
-          <h2 className="text-xl font-heading font-black text-foreground">Explorador de Dados</h2>
+          <h2 className="text-title font-heading font-bold text-foreground">Explorador de Dados</h2>
         </div>
         <DataBrowser entityId={browsingEntity} onClose={() => setBrowsingEntity(null)} />
       </div>
@@ -174,34 +176,15 @@ export default function DataHubPage() {
   }
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-10 max-w-[1440px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-10 max-w-[1400px] mx-auto animate-page-enter">
       {/* Header Elevated 10/10 */}
-      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-[2.5rem] shadow-nexus-2xl shadow-primary/5 mb-10 relative overflow-hidden group">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/[0.04] rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/[0.06] transition-colors duration-500 pointer-events-none" />
-
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
-          <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-7 min-w-0">
-            <div className="hidden shrink-0 sm:flex h-20 w-20 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
-              <Database className="h-11 w-11 text-primary animate-float" />
-            </div>
-            <div className="space-y-1">
-              <div className="flex items-center gap-3">
-                <h1 className="text-4xl font-heading font-black text-foreground tracking-tight sm:text-5xl">
-                  DataHub
-                </h1>
-                <Badge className="bg-nexus-cyan/10 text-nexus-cyan border-none font-black px-3 py-1 rounded-full text-meta tracking-widest uppercase">
-                  Grid de Dados Industrial
-                </Badge>
-              </div>
-              <p className="text-title-sm text-muted-foreground max-w-xl font-medium leading-relaxed">
-                Orquestração unificada de dados. Gerencie entidades, conexões federadas e
-                mapeamentos cross-database com precisão industrial.
-              </p>
-            </div>
-          </div>
+      <PageHeader
+        title="DataHub"
+        description="Orquestração unificada de dados. Gerencie entidades, conexões federadas e"
+        actions={
           <div className="flex items-center gap-3">
             <div className="flex flex-col items-end gap-1">
-              <div className="flex items-center gap-2 text-nexus-emerald font-black text-body-sm uppercase tracking-tighter">
+              <div className="flex items-center gap-2 text-nexus-emerald font-bold text-body-sm uppercase tracking-tighter">
                 <ShieldCheck className="h-4 w-4" /> Federado & Seguro
               </div>
               <p className="text-meta text-muted-foreground font-bold tracking-widest uppercase">
@@ -210,14 +193,14 @@ export default function DataHubPage() {
             </div>
             <div className="h-10 w-px bg-border/40 mx-4" />
             {isStreaming && (
-              <Badge className="bg-nexus-cyan/20 text-nexus-cyan border-nexus-cyan/30 animate-pulse font-black px-3 py-1 rounded-full text-meta tracking-widest uppercase mr-4">
+              <Badge className="bg-nexus-cyan/20 text-nexus-cyan border-nexus-cyan/30 animate-pulse font-bold px-3 py-1 rounded-full text-meta tracking-widest uppercase mr-4">
                 <Activity className="h-3 w-3 mr-1" /> Live Stream Ativo
               </Badge>
             )}
             <NLPAnalysisDialog />
           </div>
-        </div>
-      </div>
+        }
+      />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {[
@@ -237,7 +220,7 @@ export default function DataHubPage() {
           },
           {
             label: 'Registros Totais',
-            value: totalRecords.toLocaleString(),
+            value: formatNumber(totalRecords),
             icon: Activity,
             color: 'text-nexus-emerald',
             bg: 'bg-nexus-emerald/10',
@@ -252,11 +235,11 @@ export default function DataHubPage() {
         ].map((stat, i) => (
           <div
             key={i}
-            className="bg-card border border-border/40 p-6 rounded-[2rem] flex items-center gap-5 hover:border-primary/20 transition-all group"
+            className="bg-card border border-border/40 p-6 rounded-xl flex items-center gap-5 hover:border-primary/20 transition-all group"
           >
             <div
               className={cn(
-                'h-14 w-14 rounded-2xl flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform',
+                'h-14 w-14 rounded-xl flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform',
                 stat.bg,
               )}
             >
@@ -266,7 +249,7 @@ export default function DataHubPage() {
               <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
                 {stat.label}
               </p>
-              <p className="text-2xl font-black text-foreground">{stat.value}</p>
+              <p className="text-title-lg font-bold text-foreground">{stat.value}</p>
             </div>
           </div>
         ))}
@@ -332,15 +315,16 @@ export default function DataHubPage() {
               Atualizar Contagens
             </Button>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
             {ENTITY_LIST.map((entity) => {
               const Icon = ENTITY_ICONS[entity.id] ?? Database;
               const count = entityCounts[entity.id];
               return (
                 <button
+                  type="button"
                   key={entity.id}
                   onClick={() => setBrowsingEntity(entity.id)}
-                  className="nexus-card p-3 text-center hover:border-primary/40 hover:bg-primary/5 transition-all group"
+                  className="p-3 text-center hover:border-primary/40 hover:bg-primary/5 transition-all group"
                 >
                   <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center mx-auto mb-2 group-hover:bg-primary/20 transition-colors">
                     <Icon className="h-4 w-4 text-primary" />
@@ -348,7 +332,7 @@ export default function DataHubPage() {
                   <p className="text-meta font-semibold text-foreground">{entity.name}</p>
                   {count !== undefined && count >= 0 && (
                     <p className="text-meta text-muted-foreground font-mono mt-0.5">
-                      {count.toLocaleString()}
+                      {formatNumber(count)}
                     </p>
                   )}
                   {count === -1 && <p className="text-meta text-destructive mt-0.5">erro</p>}
@@ -364,9 +348,10 @@ export default function DataHubPage() {
                 const count = entityCounts[entity.id];
                 return (
                   <button
+                    type="button"
                     key={entity.id}
                     onClick={() => setSelectedEntity(isSelected ? null : entity.id)}
-                    className={`w-full text-left nexus-card p-4 transition-all hover:border-primary/30 ${isSelected ? 'border-primary/50 ring-1 ring-primary/20 bg-primary/5' : ''}`}
+                    className={`w-full text-left p-4 transition-all hover:border-primary/30 ${isSelected ? 'border-primary/50 ring-1 ring-primary/20 bg-primary/5' : ''}`}
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
@@ -387,7 +372,7 @@ export default function DataHubPage() {
                       <div className="flex items-center gap-2">
                         {count !== undefined && count >= 0 && (
                           <Badge variant="secondary" className="text-meta font-mono">
-                            {count.toLocaleString()}
+                            {formatNumber(count)}
                           </Badge>
                         )}
                         {(entity.secondary?.length ?? 0) > 0 && (
@@ -425,8 +410,8 @@ export default function DataHubPage() {
                   onBrowse={setBrowsingEntity}
                 />
               ) : (
-                <div className="nexus-card flex flex-col items-center justify-center py-16 text-center">
-                  <Eye className="h-10 w-10 text-muted-foreground/30 mb-3" />
+                <div className="flex flex-col items-center justify-center py-16 text-center">
+                  <Eye className="h-10 w-10 text-muted-foreground mb-3" />
                   <p className="text-body-sm text-muted-foreground">
                     Selecione uma entidade para ver o mapeamento completo
                   </p>
@@ -462,7 +447,7 @@ export default function DataHubPage() {
               <ConnectionCard key={conn.id} conn={conn} />
             ))}
           </div>
-          <div className="nexus-card space-y-3">
+          <div className="space-y-3 p-5">
             <h3 className="text-body-sm font-semibold text-foreground flex items-center gap-2">
               <Link2 className="h-4 w-4 text-nexus-emerald" /> Mapeamentos Cross-Database
             </h3>
@@ -490,7 +475,7 @@ export default function DataHubPage() {
                       <span className="font-mono text-nexus-emerald">
                         {getConnectionLabel(cross.connection)}
                       </span>
-                      <span className="text-muted-foreground/60">via {cross.match_by}</span>
+                      <span className="text-muted-foreground">via {cross.match_by}</span>
                     </div>
                   ))}
                 </div>
@@ -500,7 +485,7 @@ export default function DataHubPage() {
         </TabsContent>
 
         <TabsContent value="schema" className="space-y-4">
-          <div className="nexus-card space-y-3">
+          <div className="space-y-3 p-5">
             <h3 className="text-body-sm font-semibold text-foreground">
               Tabelas Blacklisted ({(DATAHUB_TABLE_BLACKLIST as Set<string>).size})
             </h3>
@@ -529,7 +514,7 @@ export default function DataHubPage() {
               return (
                 <div
                   key={conn.id}
-                  className={`nexus-card space-y-2 ${conn.status === 'hibernated' ? 'opacity-50' : ''}`}
+                  className="space-y-2 ${conn.status === 'hibernated' ? 'opacity-50' : ''} p-5"
                 >
                   <div className="flex items-center gap-2">
                     <span>{conn.icon}</span>

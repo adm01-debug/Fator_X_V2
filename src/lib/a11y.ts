@@ -7,6 +7,7 @@ import type { KeyboardEvent } from 'react';
  */
 export function onActivateKey<T = Element>(handler: () => void) {
   return (e: KeyboardEvent<T>) => {
+    if (e.target !== e.currentTarget) return;
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       handler();
@@ -23,6 +24,8 @@ export function onActivateKey<T = Element>(handler: () => void) {
 export function handleKeyboardClick<T extends HTMLElement = HTMLElement>(
   e: KeyboardEvent<T>,
 ): void {
+  // Tecla vinda de um botão, campo ou diálogo dentro do elemento não é dele.
+  if (e.target !== e.currentTarget) return;
   if (e.key !== 'Enter' && e.key !== ' ') return;
   e.preventDefault();
   e.currentTarget.click();

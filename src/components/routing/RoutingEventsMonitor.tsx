@@ -66,16 +66,16 @@ export function RoutingEventsMonitor() {
   };
 
   return (
-    <Card className="nexus-card overflow-hidden">
+    <Card className="overflow-hidden">
       {erroConsulta && <QueryErrorState error={erroConsulta} onRetry={recarregar} />}
       <CardHeader className="bg-muted/30 border-b border-border/40 py-4 flex flex-row items-center justify-between">
-        <CardTitle className="text-body-sm font-black uppercase tracking-widest flex items-center gap-2">
+        <CardTitle className="text-body-sm font-bold uppercase tracking-widest flex items-center gap-2">
           <Clock className="h-4 w-4 text-primary" />
-          Live Webhook Feed
+          Eventos recebidos ao vivo
         </CardTitle>
         <Badge
           variant="outline"
-          className="bg-nexus-emerald/5 text-nexus-emerald border-nexus-emerald/20 gap-1.5 py-0.5 px-2 text-[9px]"
+          className="bg-nexus-emerald/5 text-nexus-emerald border-nexus-emerald/20 gap-1.5 py-0.5 px-2 text-meta"
         >
           <Zap className="h-3 w-3 animate-pulse" /> Real-time
         </Badge>
@@ -177,10 +177,7 @@ export function RoutingEventsMonitor() {
                     >
                       <div className="space-y-1 flex-1 min-w-0 mr-4">
                         <div className="flex items-center gap-2">
-                          <Badge
-                            variant="outline"
-                            className="text-[9px] uppercase tracking-tighter"
-                          >
+                          <Badge variant="outline" className="text-meta uppercase tracking-tighter">
                             {e.provider}
                           </Badge>
                           <span className="text-meta font-bold text-foreground truncate">

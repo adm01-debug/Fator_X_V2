@@ -7,16 +7,16 @@ interface SkeletonBlockProps {
   className?: string;
 }
 
-function Shimmer({ className = "" }: SkeletonBlockProps) {
+function Shimmer({ className = '' }: SkeletonBlockProps) {
   return <div className={`rounded-md skeleton-shimmer ${className}`} />;
 }
 
 /** Grid of metric cards skeleton */
 export function MetricsSkeleton({ count = 4 }: { count?: number }) {
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-4" aria-busy="true">
+    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4" aria-busy="true">
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="nexus-card space-y-3" style={{ animationDelay: `${i * 80}ms` }}>
+        <div key={i} className="space-y-3 p-5" style={{ animationDelay: `${i * 80}ms` }}>
           <div className="flex items-start justify-between">
             <div className="flex-1 space-y-2">
               <Shimmer className="h-3 w-16" />
@@ -34,7 +34,7 @@ export function MetricsSkeleton({ count = 4 }: { count?: number }) {
 /** List of items skeleton */
 export function ListSkeleton({ rows = 5 }: { rows?: number }) {
   return (
-    <div className="nexus-card space-y-3" aria-busy="true">
+    <div className="space-y-3 p-5" aria-busy="true">
       <Shimmer className="h-4 w-32 mb-2" />
       {Array.from({ length: rows }).map((_, i) => (
         <div key={i} className="flex items-center gap-3" style={{ animationDelay: `${i * 60}ms` }}>
@@ -53,7 +53,7 @@ export function ListSkeleton({ rows = 5 }: { rows?: number }) {
 /** Table skeleton */
 export function TableSkeleton({ rows = 6, cols = 5 }: { rows?: number; cols?: number }) {
   return (
-    <div className="nexus-card overflow-hidden" aria-busy="true">
+    <div className="overflow-hidden p-5" aria-busy="true">
       {/* Header */}
       <div className="flex gap-4 px-4 py-3 border-b border-border/30">
         {Array.from({ length: cols }).map((_, i) => (
@@ -62,9 +62,16 @@ export function TableSkeleton({ rows = 6, cols = 5 }: { rows?: number; cols?: nu
       </div>
       {/* Rows */}
       {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="flex items-center gap-4 px-4 py-3 border-b border-border/10" style={{ animationDelay: `${i * 50}ms` }}>
+        <div
+          key={i}
+          className="flex items-center gap-4 px-4 py-3 border-b border-border/10"
+          style={{ animationDelay: `${i * 50}ms` }}
+        >
           {Array.from({ length: cols }).map((_, j) => (
-            <Shimmer key={j} className={`h-3 ${j === 0 ? 'w-36' : j === 1 ? 'w-24' : 'w-16'} flex-shrink-0`} />
+            <Shimmer
+              key={j}
+              className={`h-3 ${j === 0 ? 'w-36' : j === 1 ? 'w-24' : 'w-16'} flex-shrink-0`}
+            />
           ))}
         </div>
       ))}
@@ -75,7 +82,7 @@ export function TableSkeleton({ rows = 6, cols = 5 }: { rows?: number; cols?: nu
 /** Full page skeleton with header + metrics + content */
 export function FullPageSkeleton() {
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto" aria-busy="true">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto" aria-busy="true">
       {/* Page header */}
       <div className="space-y-2">
         <Shimmer className="h-4 w-48" />
@@ -95,11 +102,16 @@ export function FullPageSkeleton() {
 
 /** Cards grid skeleton */
 export function CardGridSkeleton({ count = 6, cols = 3 }: { count?: number; cols?: number }) {
-  const colsClass = cols === 4 ? 'md:grid-cols-2 lg:grid-cols-4' : cols === 2 ? 'md:grid-cols-2' : 'md:grid-cols-2 lg:grid-cols-3';
+  const colsClass =
+    cols === 4
+      ? 'md:grid-cols-2 lg:grid-cols-4'
+      : cols === 2
+        ? 'md:grid-cols-2'
+        : 'md:grid-cols-2 lg:grid-cols-3';
   return (
     <div className={`grid ${colsClass} gap-4`} aria-busy="true">
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="nexus-card space-y-3" style={{ animationDelay: `${i * 70}ms` }}>
+        <div key={i} className="space-y-3 p-5" style={{ animationDelay: `${i * 70}ms` }}>
           <div className="flex items-center gap-3">
             <Shimmer className="h-10 w-10 rounded-xl shrink-0" />
             <div className="flex-1 space-y-1.5">

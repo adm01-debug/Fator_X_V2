@@ -55,19 +55,19 @@ export function WhatsAppLiveConsole() {
   });
 
   return (
-    <div className="flex flex-col h-[700px] border border-border/40 rounded-3xl overflow-hidden bg-card/30 backdrop-blur-sm">
+    <div className="flex flex-col h-[700px] border border-border/40 rounded-xl overflow-hidden bg-card/30 backdrop-blur-sm">
       {/* Console Header */}
       <div className="p-6 border-b border-border/40 bg-secondary/20 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-4">
-          <div className="h-12 w-12 rounded-2xl bg-nexus-emerald/10 flex items-center justify-center border border-nexus-emerald/20">
+          <div className="h-12 w-12 rounded-xl bg-nexus-emerald/10 flex items-center justify-center border border-nexus-emerald/20">
             <Smartphone className="h-6 w-6 text-nexus-emerald animate-pulse" />
           </div>
           <div>
-            <h3 className="text-title-sm font-heading font-black text-foreground flex items-center gap-2">
+            <h3 className="text-title-sm font-heading font-bold text-foreground flex items-center gap-2">
               WhatsApp Live Console
               <Badge
                 variant="outline"
-                className="bg-nexus-emerald/10 text-nexus-emerald border-nexus-emerald/30 font-black text-meta tracking-widest uppercase"
+                className="bg-nexus-emerald/10 text-nexus-emerald border-nexus-emerald/30 font-bold text-meta tracking-widest uppercase"
               >
                 Enterprise
               </Badge>
@@ -141,13 +141,13 @@ export function WhatsAppLiveConsole() {
             <div className="flex flex-col items-center justify-center py-20 gap-4">
               <Loader2 className="h-8 w-8 animate-spin text-primary/40" />
               <p className="text-meta text-muted-foreground font-mono uppercase tracking-widest">
-                Interceptando fluxo neural...
+                Aguardando mensagens...
               </p>
             </div>
           ) : filteredEvents.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center space-y-4">
-              <div className="h-16 w-16 rounded-3xl bg-secondary/30 flex items-center justify-center border border-border/40">
-                <MessageSquare className="h-8 w-8 text-muted-foreground/30" />
+              <div className="h-16 w-16 rounded-xl bg-secondary/30 flex items-center justify-center border border-border/40">
+                <MessageSquare className="h-8 w-8 text-muted-foreground" />
               </div>
               <div>
                 <p className="text-body-sm font-bold text-foreground">Nenhum evento capturado</p>
@@ -162,10 +162,10 @@ export function WhatsAppLiveConsole() {
               return (
                 <div
                   key={event.id}
-                  className="group relative flex items-start gap-4 p-5 rounded-2xl bg-secondary/20 border border-border/30 hover:border-primary/30 hover:bg-secondary/30 transition-all animate-in fade-in slide-in-from-left-2"
+                  className="group relative flex items-start gap-4 p-5 rounded-xl bg-secondary/20 border border-border/30 hover:border-primary/30 hover:bg-secondary/30 transition-all animate-in fade-in slide-in-from-left-2"
                 >
                   <div className="h-12 w-12 rounded-xl bg-background flex items-center justify-center border border-border/40 shrink-0 group-hover:scale-105 transition-transform">
-                    <User className="h-6 w-6 text-muted-foreground/60" />
+                    <User className="h-6 w-6 text-muted-foreground" />
                   </div>
 
                   <div className="flex-1 min-w-0 space-y-2">
@@ -177,7 +177,7 @@ export function WhatsAppLiveConsole() {
                         </span>
                         <Badge
                           variant="outline"
-                          className="bg-background/50 border-border/40 text-[9px] font-mono tracking-tighter h-5 px-2"
+                          className="bg-background/50 border-border/40 text-meta font-mono tracking-tighter h-5 px-2"
                         >
                           {event.provider}
                         </Badge>
@@ -193,7 +193,7 @@ export function WhatsAppLiveConsole() {
                     <div className="p-3 rounded-xl bg-background/40 border border-border/20">
                       <p className="text-meta text-foreground leading-relaxed">
                         {event.body_preview || (
-                          <span className="italic text-muted-foreground/60">
+                          <span className="italic text-muted-foreground">
                             [Mídia ou evento de sistema]
                           </span>
                         )}
@@ -204,7 +204,7 @@ export function WhatsAppLiveConsole() {
                       <div className="flex items-center gap-3">
                         <Badge
                           className={cn(
-                            'text-[9px] font-black tracking-widest uppercase h-5',
+                            'text-meta font-bold tracking-widest uppercase h-5',
                             status.bg,
                             status.color,
                           )}
@@ -267,7 +267,7 @@ export function WhatsAppLiveConsole() {
 
         <div className="flex items-center gap-3">
           <span className="text-meta text-muted-foreground">Log retention: 30 days</span>
-          <Badge variant="outline" className="text-[9px] border-primary/20 text-primary">
+          <Badge variant="outline" className="text-meta border-primary/20 text-primary">
             v1.2.4-EVO
           </Badge>
         </div>

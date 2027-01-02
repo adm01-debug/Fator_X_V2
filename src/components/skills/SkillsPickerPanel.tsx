@@ -87,7 +87,7 @@ export function SkillsPickerPanel({
             />
           </div>
           <Select value={category} onValueChange={setCategory}>
-            <SelectTrigger className="w-[180px] bg-secondary/50">
+            <SelectTrigger className="w-[180px] bg-secondary/50" aria-label="Filtro de Categoria">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -146,7 +146,7 @@ function PickerCard({ skill, selected, recommended, onToggle }: PickerCardProps)
       onClick={onToggle}
       aria-pressed={selected}
       className={cn(
-        'text-left nexus-card flex flex-col gap-2 transition-all',
+        'text-left flex flex-col gap-2 transition-all',
         selected ? 'border-primary ring-2 ring-primary/30 bg-primary/5' : 'hover:border-primary/40',
       )}
     >
@@ -159,7 +159,7 @@ function PickerCard({ skill, selected, recommended, onToggle }: PickerCardProps)
             )}
             {recommended && (
               <Badge className="bg-nexus-amber/15 text-nexus-amber border-nexus-amber/30 text-meta">
-                Recomendada ⚡
+                Recomendada
               </Badge>
             )}
           </div>

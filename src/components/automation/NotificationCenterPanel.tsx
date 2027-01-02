@@ -122,7 +122,7 @@ export function NotificationCenterPanel() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 flex-1">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 flex-1">
           {[
             { label: 'Enviadas', value: stats?.total_sent ?? 0, color: 'hsl(var(--nexus-blue))' },
             {
@@ -139,7 +139,7 @@ export function NotificationCenterPanel() {
           ].map((s, i) => (
             <Card key={i} className="bg-card border-border">
               <CardContent className="p-4 text-center">
-                <p className="text-2xl font-bold" style={{ color: s.color }}>
+                <p className="text-title-lg font-bold" style={{ color: s.color }}>
                   {s.value}
                 </p>
                 <p className="text-meta text-muted-foreground">{s.label}</p>
@@ -174,7 +174,11 @@ export function NotificationCenterPanel() {
                   value={testChannel}
                   onValueChange={(v) => setTestChannel(v as NotificationChannel)}
                 >
-                  <SelectTrigger id="test-channel" className="bg-background border-border">
+                  <SelectTrigger
+                    id="test-channel"
+                    className="bg-background border-border"
+                    aria-label="Canal"
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="bg-card border-border">

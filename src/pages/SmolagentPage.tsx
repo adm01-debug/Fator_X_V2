@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { logger } from '@/lib/logger';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { InfoHint } from '@/components/shared/InfoHint';
@@ -19,6 +19,8 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { StreamingChat } from '@/components/shared/StreamingChat';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { formatNumber } from '@/lib/format';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyData = Record<string, any>;
@@ -48,23 +50,32 @@ export default function SmolagentPage() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<AgentResult | null>(null);
   const [tools, setTools] = useState<string[]>([]);
+  const [toolsState, setToolsState] = useState<'loading' | 'error' | 'ready'>('loading');
+  const [toolsError, setToolsError] = useState<Error | null>(null);
   const [expandedSteps, setExpandedSteps] = useState<Set<number>>(new Set());
   const resultRef = useRef<HTMLDivElement>(null);
 
-
-  useEffect(() => {
+  const loadTools = useCallback(() => {
+    setToolsState('loading');
     supabase.functions
       .invoke('smolagent-runtime', { body: { action: 'list_tools' } })
-      .then(({ data }) => {
+      .then(({ data, error }) => {
+        if (error) throw error;
         if (data?.tools) setTools(data.tools.map((t: AnyData) => t.name));
+        setToolsState('ready');
       })
       .catch((err) => {
         logger.warn('Failed to fetch smolagent tools', {
           error: err instanceof Error ? err.message : String(err),
         });
+        setToolsError(err instanceof Error ? err : new Error(String(err)));
+        setToolsState('error');
       });
   }, []);
 
+  useEffect(() => {
+    loadTools();
+  }, [loadTools]);
 
   const handleRun = async () => {
     if (!task.trim()) {
@@ -74,7 +85,6 @@ export default function SmolagentPage() {
     setLoading(true);
     setResult(null);
     try {
-
       const { data, error } = await supabaseExternal.functions.invoke('smolagent-runtime', {
         body: { action: 'run', task, model, max_steps: maxSteps },
       });
@@ -88,7 +98,6 @@ export default function SmolagentPage() {
     }
   };
 
-
   const toggleStep = (idx: number) => {
     setExpandedSteps((prev) => {
       const n = new Set(prev);
@@ -99,7 +108,7 @@ export default function SmolagentPage() {
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Smolagent Runtime"
         description="Runtime ReAct Agent — Pense, Aja, Observe, Repita"
@@ -115,8 +124,9 @@ export default function SmolagentPage() {
           <div className="rounded-lg border border-border p-4 space-y-4">
             <h3 className="font-semibold text-body-sm">Configuração</h3>
             <div className="space-y-2">
-              <Label>Tarefa</Label>
+              <Label htmlFor="smolagentpage-tarefa">Tarefa</Label>
               <Textarea
+                id="smolagentpage-tarefa"
                 placeholder="Ex: Pesquise sobre IA generativa e crie um resumo..."
                 value={task}
                 onChange={(e) => setTask(e.target.value)}
@@ -126,7 +136,7 @@ export default function SmolagentPage() {
             <div className="space-y-2">
               <Label>Modelo</Label>
               <Select value={model} onValueChange={setModel}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Model">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -143,6 +153,7 @@ export default function SmolagentPage() {
             <div className="space-y-2">
               <Label>Max Steps: {maxSteps}</Label>
               <Slider
+                aria-label="Modelo"
                 value={[maxSteps]}
                 onValueChange={([v]) => setMaxSteps(v)}
                 min={1}
@@ -198,13 +209,13 @@ export default function SmolagentPage() {
                 <Label className="text-meta text-primary mb-1 block">Resposta Final</Label>
                 <p className="text-body-sm whitespace-pre-wrap">{result.answer}</p>
               </div>
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
                 <div className="rounded-lg border border-border p-3 text-center">
                   <p className="text-title-sm font-bold">{result.total_steps}</p>
                   <p className="text-meta text-muted-foreground">Passos</p>
                 </div>
                 <div className="rounded-lg border border-border p-3 text-center">
-                  <p className="text-title-sm font-bold">{result.total_tokens?.toLocaleString()}</p>
+                  <p className="text-title-sm font-bold">{formatNumber(result.total_tokens)}</p>
                   <p className="text-meta text-muted-foreground">Tokens</p>
                 </div>
                 <div className="rounded-lg border border-border p-3 text-center">
@@ -223,6 +234,7 @@ export default function SmolagentPage() {
                 {result.steps?.map((step, idx) => (
                   <div key={idx} className="rounded-lg border border-border overflow-hidden">
                     <button
+                      type="button"
                       onClick={() => toggleStep(idx)}
                       className="w-full flex items-center justify-between p-3 hover:bg-secondary/30 transition-colors text-left"
                     >
@@ -256,7 +268,7 @@ export default function SmolagentPage() {
                       <div className="border-t border-border p-3 bg-muted/20 space-y-2 text-meta">
                         {step.thought && (
                           <div>
-                            <span className="font-semibold text-primary">💭 Thought:</span>
+                            <span className="font-semibold text-primary">Thought:</span>
                             <pre className="whitespace-pre-wrap mt-1 text-muted-foreground">
                               {step.thought}
                             </pre>
@@ -264,7 +276,7 @@ export default function SmolagentPage() {
                         )}
                         {step.action_input && (
                           <div>
-                            <span className="font-semibold text-accent-foreground">⚡ Input:</span>
+                            <span className="font-semibold text-accent-foreground">Input:</span>
                             <pre className="whitespace-pre-wrap mt-1 text-muted-foreground">
                               {step.action_input}
                             </pre>
@@ -273,7 +285,7 @@ export default function SmolagentPage() {
                         {step.observation && (
                           <div>
                             <span className="font-semibold text-secondary-foreground">
-                              👁 Observation:
+                              Observation:
                             </span>
                             <pre className="whitespace-pre-wrap mt-1 text-muted-foreground">
                               {step.observation.substring(0, 1000)}
@@ -289,7 +301,6 @@ export default function SmolagentPage() {
           )}
           {!result && !loading && (
             <div className="flex flex-col items-center justify-center py-20 text-center">
-              <div className="text-5xl mb-4">🤖</div>
               <h2 className="text-title-sm font-semibold mb-1">Smolagent Runtime</h2>
               <p className="text-body-sm text-muted-foreground max-w-md">
                 Descreva uma tarefa e o agente autônomo irá executá-la.
@@ -301,22 +312,27 @@ export default function SmolagentPage() {
 
       {/* Streaming Sandbox / Playground */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="nexus-card p-6 space-y-4 flex flex-col h-[600px]">
+        <div className="p-6 space-y-4 flex flex-col h-[600px]">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
                 <Cpu className="w-4 h-4 text-primary" />
               </div>
               <div>
-                <h3 className="text-body-sm font-bold">Autonomous Chat</h3>
-                <p className="text-meta text-muted-foreground uppercase tracking-wider">ReAct Loop Playground</p>
+                <h3 className="text-body-sm font-bold">Conversa autônoma</h3>
+                <p className="text-meta text-muted-foreground uppercase tracking-wider">
+                  ReAct Loop Playground
+                </p>
               </div>
             </div>
-            <Badge variant="outline" className="text-meta bg-nexus-green/10 text-nexus-green border-nexus-green/20">
-              Streaming Active
+            <Badge
+              variant="outline"
+              className="text-meta bg-nexus-green/10 text-nexus-green border-nexus-green/20"
+            >
+              Transmissão ativa
             </Badge>
           </div>
-          
+
           <div className="flex-1 min-h-0 border border-border/50 rounded-xl overflow-hidden bg-muted/5">
             <StreamingChat
               endpoint="/functions/v1/smolagent-runtime"
@@ -326,32 +342,51 @@ export default function SmolagentPage() {
           </div>
         </div>
 
-        <div className="nexus-card p-6 space-y-4 h-[600px] overflow-y-auto">
+        <div className="p-6 space-y-4 h-[600px] overflow-y-auto">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center">
               <Wrench className="w-4 h-4 text-accent" />
             </div>
             <div>
-              <h3 className="text-body-sm font-bold">Tool Inventory</h3>
-              <p className="text-meta text-muted-foreground uppercase tracking-wider">Capabilities Registry</p>
+              <h3 className="text-body-sm font-bold">Ferramentas disponíveis</h3>
+              <p className="text-meta text-muted-foreground uppercase tracking-wider">
+                Capabilities Registry
+              </p>
             </div>
           </div>
 
           <div className="grid gap-3">
             {tools.map((t) => (
-              <div key={t} className="p-3 rounded-lg border border-border/50 bg-muted/5 hover:border-primary/30 transition-all group">
+              <div
+                key={t}
+                className="p-3 rounded-lg border border-border/50 bg-muted/5 hover:border-primary/30 transition-all group"
+              >
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-meta font-mono font-bold text-primary">{t}</span>
-                  <Badge variant="secondary" className="text-[9px]">Edge Tool</Badge>
+                  <Badge variant="secondary" className="text-meta">
+                    Edge Tool
+                  </Badge>
                 </div>
                 <p className="text-meta text-muted-foreground line-clamp-2">
                   Integrated capability for {t.replace(/_/g, ' ')} operations within the ReAct loop.
                 </p>
               </div>
             ))}
-            {tools.length === 0 && (
+            {toolsState === 'loading' && (
               <div className="py-12 text-center text-muted-foreground text-meta animate-pulse">
                 Carregando inventário de ferramentas...
+              </div>
+            )}
+            {toolsState === 'error' && (
+              <QueryErrorState
+                error={toolsError}
+                onRetry={loadTools}
+                title="Não foi possível carregar o inventário de ferramentas"
+              />
+            )}
+            {toolsState === 'ready' && tools.length === 0 && (
+              <div className="py-12 text-center text-muted-foreground text-meta">
+                Nenhuma ferramenta exposta pelo runtime.
               </div>
             )}
           </div>

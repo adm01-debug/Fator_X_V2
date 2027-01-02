@@ -40,6 +40,9 @@ import {
   SCENARIO_LABELS,
 } from '@/services/gameDayService';
 import { logger } from '@/lib/logger';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { toastError } from '@/lib/feedback';
+import { StatusBadge } from '@/components/shared/StatusBadge';
 
 const EVENT_META: Record<GameDayEventType, { label: string; icon: typeof Eye; color: string }> = {
   fault_injected: { label: 'Falha injetada', icon: AlertTriangle, color: 'text-destructive' },
@@ -61,6 +64,8 @@ export default function GameDayLivePage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [gameDay, setGameDay] = useState<GameDay | null>(null);
+  const [loadError, setLoadError] = useState<Error | null>(null);
+  const [loadState, setLoadState] = useState<'loading' | 'error' | 'missing' | 'ready'>('loading');
   const [events, setEvents] = useState<GameDayEvent[]>([]);
   const [scorecard, setScorecard] = useState<GameDayScorecard | null>(null);
   const [now, setNow] = useState(Date.now());
@@ -81,10 +86,15 @@ export default function GameDayLivePage() {
   }, [gameDay, now]);
 
   const loadAll = async () => {
-    if (!id) return;
+    if (!id) {
+      setLoadState('missing');
+      return;
+    }
     try {
       const gd = await getGameDay(id);
       setGameDay(gd);
+      setLoadState(gd ? 'ready' : 'missing');
+      setLoadError(null);
       const ev = await listEvents(id);
       setEvents(ev);
       if (gd?.status === 'completed') {
@@ -93,6 +103,8 @@ export default function GameDayLivePage() {
       }
     } catch (e) {
       logger.error('load game day', e);
+      setLoadError(e instanceof Error ? e : new Error(String(e)));
+      setLoadState('error');
       toast.error('Falha ao carregar');
     }
   };
@@ -139,7 +151,7 @@ export default function GameDayLivePage() {
       toast.success(EVENT_META[type].label + ' registrado');
       if (type === 'note') setNoteText('');
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao registrar');
+      toastError('registrar', e);
     }
   };
 
@@ -161,14 +173,46 @@ export default function GameDayLivePage() {
       setCompleteOpen(false);
       loadAll();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao encerrar');
+      toastError('encerrar', e);
     }
   };
+
+  if (loadState === 'loading') {
+    return (
+      <div className="container mx-auto py-8">
+        <Card className="p-12 text-center text-muted-foreground">Carregando...</Card>
+      </div>
+    );
+  }
+
+  if (loadState === 'error') {
+    return (
+      <div className="container mx-auto py-8">
+        <QueryErrorState
+          error={loadError}
+          onRetry={() => {
+            setLoadState('loading');
+            void loadAll();
+          }}
+          title="Não foi possível carregar o game day"
+        />
+      </div>
+    );
+  }
 
   if (!gameDay) {
     return (
       <div className="container mx-auto py-8">
-        <Card className="p-12 text-center text-muted-foreground">Carregando...</Card>
+        <Card className="p-12 text-center space-y-4">
+          <p className="text-body font-semibold text-foreground">Game day não encontrado</p>
+          <p className="text-body-sm text-muted-foreground">
+            O identificador <span className="font-mono">{id}</span> não corresponde a nenhum game
+            day deste workspace.
+          </p>
+          <Button variant="outline" onClick={() => navigate('/observability/game-days')}>
+            <ArrowLeft className="h-4 w-4" /> Voltar para Game Days
+          </Button>
+        </Card>
       </div>
     );
   }
@@ -183,10 +227,10 @@ export default function GameDayLivePage() {
           <ArrowLeft className="h-4 w-4" /> Voltar
         </Button>
         <div className="flex-1">
-          <h1 className="text-2xl font-heading font-bold">{gameDay.title}</h1>
+          <h1 className="text-title-lg font-heading font-bold">{gameDay.title}</h1>
           <div className="flex items-center gap-2 mt-1">
             <Badge variant={isRunning ? 'default' : isCompleted ? 'secondary' : 'outline'}>
-              {gameDay.status}
+              <StatusBadge status={gameDay.status} />
             </Badge>
             <Badge variant="outline">{SCENARIO_LABELS[gameDay.scenario]}</Badge>
           </div>
@@ -202,7 +246,7 @@ export default function GameDayLivePage() {
                 <p className="text-meta uppercase tracking-wider text-muted-foreground">
                   Tempo decorrido
                 </p>
-                <p className="text-3xl font-bold tabular-nums font-mono">
+                <p className="text-hero font-bold tabular-nums font-mono">
                   {formatDuration(elapsedSeconds)}
                 </p>
               </div>
@@ -220,31 +264,31 @@ export default function GameDayLivePage() {
             <Trophy className="h-6 w-6 text-primary" />
             <h2 className="text-title-sm font-semibold">Scorecard</h2>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
             <div>
               <p className="text-meta text-muted-foreground uppercase">MTTR</p>
-              <p className="text-2xl font-bold tabular-nums">
+              <p className="text-title-lg font-bold tabular-nums">
                 {formatDuration(scorecard.mttr_seconds)}
               </p>
             </div>
             <div>
               <p className="text-meta text-muted-foreground uppercase">MTTD</p>
-              <p className="text-2xl font-bold tabular-nums">
+              <p className="text-title-lg font-bold tabular-nums">
                 {formatDuration(scorecard.mttd_seconds)}
               </p>
             </div>
             <div>
-              <p className="text-meta text-muted-foreground uppercase">Score</p>
-              <p className="text-2xl font-bold">{scorecard.score ?? '—'}/10</p>
+              <p className="text-meta text-muted-foreground ">Score</p>
+              <p className="text-title-lg font-bold">{scorecard.score ?? '—'}/10</p>
             </div>
             <div>
-              <p className="text-meta text-muted-foreground uppercase">Runbook</p>
-              <p className="text-2xl font-bold">{scorecard.runbook_followed ? '✓' : '✗'}</p>
+              <p className="text-meta text-muted-foreground ">Runbook</p>
+              <p className="text-title-lg font-bold">{scorecard.runbook_followed ? null : null}</p>
             </div>
           </div>
           {scorecard.gaps_found.length > 0 && (
             <div className="mt-4">
-              <p className="text-meta text-muted-foreground uppercase mb-2">Gaps identificados</p>
+              <p className="text-meta text-muted-foreground mb-2">Gaps identificados</p>
               <ul className="text-body-sm space-y-1">
                 {scorecard.gaps_found.map((g, i) => (
                   <li key={i}>• {g}</li>
@@ -254,7 +298,7 @@ export default function GameDayLivePage() {
           )}
           {scorecard.retrospective_notes && (
             <div className="mt-4">
-              <p className="text-meta text-muted-foreground uppercase mb-2">Retrospectiva</p>
+              <p className="text-meta text-muted-foreground mb-2">Retrospectiva</p>
               <p className="text-body-sm">{scorecard.retrospective_notes}</p>
             </div>
           )}
@@ -264,7 +308,7 @@ export default function GameDayLivePage() {
       {isRunning && (
         <Card className="p-5">
           <h3 className="font-semibold mb-3">Registrar evento</h3>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mb-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 mb-4">
             <Button
               size="lg"
               variant="outline"
@@ -339,14 +383,19 @@ export default function GameDayLivePage() {
           </DialogHeader>
           <div className="space-y-4">
             <div className="flex items-center justify-between rounded-lg border p-3">
-              <Label className="font-semibold">Runbook foi seguido?</Label>
-              <Switch checked={runbookFollowed} onCheckedChange={setRunbookFollowed} />
+              <Label htmlFor="gamedaylivepage-runbook-foi-seguido">Runbook foi seguido?</Label>
+              <Switch
+                id="gamedaylivepage-runbook-foi-seguido"
+                checked={runbookFollowed}
+                onCheckedChange={setRunbookFollowed}
+              />
             </div>
             <div>
               <Label>
                 Score (1-10): <strong>{score[0]}</strong>
               </Label>
               <Slider
+                aria-label="Runbook foi seguido?"
                 value={score}
                 onValueChange={setScore}
                 min={1}
@@ -356,8 +405,11 @@ export default function GameDayLivePage() {
               />
             </div>
             <div>
-              <Label>Gaps identificados (um por linha)</Label>
+              <Label htmlFor="gamedaylivepage-gaps-identificados-um-por-linha">
+                Gaps identificados (um por linha)
+              </Label>
               <Textarea
+                id="gamedaylivepage-gaps-identificados-um-por-linha"
                 value={gapsFound}
                 onChange={(e) => setGapsFound(e.target.value)}
                 rows={3}
@@ -365,8 +417,9 @@ export default function GameDayLivePage() {
               />
             </div>
             <div>
-              <Label>Retrospectiva</Label>
+              <Label htmlFor="gamedaylivepage-retrospectiva">Retrospectiva</Label>
               <Textarea
+                id="gamedaylivepage-retrospectiva"
                 value={retrospective}
                 onChange={(e) => setRetrospective(e.target.value)}
                 rows={4}
