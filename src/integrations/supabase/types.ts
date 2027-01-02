@@ -17471,6 +17471,22 @@ export type Database = {
         Returns: Json
       }
       ia_creditos_salvar_regra: { Args: { p_regra: Json }; Returns: Json }
+      ia_gasto_total: { Args: Record<PropertyKey, never>; Returns: number }
+      ia_liberar_gasto: { Args: { p_id: string }; Returns: boolean }
+      ia_confirmar_gasto: {
+        Args: { p_custo_usd: number; p_reserva_id: string }
+        Returns: boolean
+      }
+      ia_reservar_gasto: {
+        Args: {
+          p_estimado_usd: number
+          p_modelo: string
+          p_teto_usd: number
+          p_validade_s?: number
+          p_workspace_id?: string
+        }
+        Returns: string
+      }
       is_platform_admin: { Args: { _user_id: string }; Returns: boolean }
       learn_agent_skill: {
         Args: {

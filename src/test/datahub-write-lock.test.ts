@@ -64,7 +64,7 @@ describe('DataHub nao grava dado de outro sistema', () => {
   });
 
   it('o edge recusa delete_record para qualquer entidade, com o mesmo texto da UI', () => {
-    const fonte = readFileSync(join('supabase/functions/datahub-query/index.ts'), 'utf8');
+    const fonte = readFileSync(join('supabase/functions/datahub-query/handler.ts'), 'utf8');
     const bloco = fonte.slice(
       fonte.indexOf("if (action === 'delete_record')"),
       fonte.indexOf('// ═══ ACTION: summarize_conversation'),

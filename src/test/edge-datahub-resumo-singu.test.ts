@@ -10,7 +10,13 @@ import { describe, expect, it } from 'vitest';
  * engolia o erro e devolvia 0 como se fosse medição.
  */
 describe('datahub-query: resumo institucional do Singu', () => {
-  const fonte = readFileSync(join('supabase/functions', 'datahub-query/index.ts'), 'utf8');
+  const fonte = readFileSync(join('supabase/functions', 'datahub-query/handler.ts'), 'utf8');
+
+  it('o ponto de entrada usa o handler verificado', () => {
+    const index = readFileSync(join('supabase/functions', 'datahub-query/index.ts'), 'utf8');
+    expect(index).toContain("import { datahubQueryHandler } from './handler.ts'");
+    expect(index).toContain("serve(handlerComTelemetria('datahub-query', datahubQueryHandler))");
+  });
 
   it('chama a RPC do Singu pelo nome literal (o schema-contract enxerga a chamada)', () => {
     expect(fonte).toContain(".rpc('fator_x_resumo_institucional'");
