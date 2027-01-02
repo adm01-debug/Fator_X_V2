@@ -138,10 +138,14 @@ d('RLS Personas — cross-tenant isolation', () => {
   });
 
   it('audit_log — direct INSERT is blocked, RPC log_audit_entry works', async () => {
+    // O INSERT do próprio autor é caminho previsto (audit_log_autor_insert,
+    // 20261228200700): a linha entra e é espelhada na trilha imutável. O que a
+    // trilha não aceita é registro em nome de outra pessoa.
     const { error: directErr } = await alice.client.from('audit_log').insert({
-      user_id: alice.id,
+      user_id: bob.id,
       action: 'rls.test.direct',
       entity_type: 'test',
+      workspace_id: aliceWorkspaceId,
     });
     expect(directErr).not.toBeNull();
 
@@ -152,6 +156,37 @@ d('RLS Personas — cross-tenant isolation', () => {
       p_metadata: { source: 'rls-suite' },
     });
     expect(rpcErr).toBeNull();
+  });
+
+  it('audit_log — só aceita registro próprio, no próprio workspace, sem e-mail forjado, e não muda depois', async () => {
+    const acao = `rls.test.proprio.${Date.now()}`;
+
+    const { error: proprio } = await alice.client
+      .from('audit_log')
+      .insert({ user_id: alice.id, action: acao, workspace_id: aliceWorkspaceId });
+    expect(proprio, `registro próprio: ${proprio?.message}`).toBeNull();
+
+    const { error: workspaceAlheio } = await bob.client
+      .from('audit_log')
+      .insert({ user_id: bob.id, action: acao, workspace_id: aliceWorkspaceId });
+    expect(workspaceAlheio?.code, 'workspace alheio').toBe('42501');
+
+    const { error: emailForjado } = await alice.client
+      .from('audit_log')
+      .insert({ user_id: alice.id, action: acao, user_email: 'outra.pessoa@teste.invalid' });
+    expect(emailForjado?.code, 'e-mail forjado').toBe('42501');
+
+    await alice.client
+      .from('audit_log')
+      .update({ action: 'rls.test.adulterado' })
+      .eq('user_id', alice.id);
+    await alice.client.from('audit_log').delete().eq('user_id', alice.id);
+    const { data: linhas } = await getServiceClient()
+      .from('audit_log')
+      .select('action')
+      .eq('user_id', alice.id)
+      .eq('action', acao);
+    expect(linhas, 'o registro continua lá, sem mudança').toHaveLength(1);
   });
 
   it('api_keys — Bob cannot read Alice key_hash', async () => {
