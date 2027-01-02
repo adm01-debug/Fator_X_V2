@@ -7,9 +7,9 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2027-01-02 08:05:00 | succeeded | 0.02 | 1 row |
+| 2027-01-02 07:05:00 | succeeded | 0.02 | 1 row |
 | 2027-01-02 06:05:00 | succeeded | 0.01 | 1 row |
-| 2027-01-02 05:05:00 | succeeded | 0.01 | 1 row |
-| 2027-01-02 04:05:00 | succeeded | 0.01 | 1 row |
 
 
 ## 2 · auth-attempts-cleanup-daily
@@ -76,18 +76,18 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 06:17:00 | succeeded | 0.02 | 1 row |
-| 2027-01-02 06:16:00 | succeeded | 0.01 | 1 row |
-| 2027-01-02 06:15:00 | succeeded | 0.04 | 1 row |
+| 2027-01-02 08:14:00 | succeeded | 0.01 | 1 row |
+| 2027-01-02 08:13:00 | succeeded | 0.04 | 1 row |
+| 2027-01-02 08:12:00 | succeeded | 0.02 | 1 row |
 
 
 ## 151 · sample-wal-stats
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 06:17:00 | succeeded | 0.01 | 1 row |
-| 2027-01-02 06:16:00 | succeeded | 0.01 | 1 row |
-| 2027-01-02 06:15:00 | succeeded | 0.02 | 1 row |
+| 2027-01-02 08:14:00 | succeeded | 0.01 | 1 row |
+| 2027-01-02 08:13:00 | succeeded | 0.04 | 1 row |
+| 2027-01-02 08:12:00 | succeeded | 0.02 | 1 row |
 
 
 ## 152 · prune-wal-snapshots
@@ -99,27 +99,27 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 06:10:00 | succeeded | 0.02 | 4 rows |
-| 2027-01-02 06:00:00 | succeeded | 0.03 | 4 rows |
-| 2027-01-02 05:50:00 | succeeded | 0.02 | 4 rows |
+| 2027-01-02 08:10:00 | succeeded | 0.02 | 4 rows |
+| 2027-01-02 08:00:00 | succeeded | 0.02 | 4 rows |
+| 2027-01-02 07:50:00 | succeeded | 0.01 | 4 rows |
 
 
 ## 155 · slack-cleanup-dedupe
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 06:15:00 | succeeded | 0.01 | 1 row |
-| 2027-01-02 06:00:00 | succeeded | 0.03 | 1 row |
-| 2027-01-02 05:45:00 | succeeded | 0.02 | 1 row |
+| 2027-01-02 08:00:00 | succeeded | 0.03 | 1 row |
+| 2027-01-02 07:45:00 | succeeded | 0.01 | 1 row |
+| 2027-01-02 07:30:00 | succeeded | 0.01 | 1 row |
 
 
 ## 156 · capture-db-health-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 06:15:00 | succeeded | 0.04 | 1 row |
-| 2027-01-02 06:10:00 | succeeded | 0.03 | 1 row |
-| 2027-01-02 06:05:00 | succeeded | 0.03 | 1 row |
+| 2027-01-02 08:10:00 | succeeded | 0.02 | 1 row |
+| 2027-01-02 08:05:00 | succeeded | 0.03 | 1 row |
+| 2027-01-02 08:00:00 | succeeded | 0.05 | 1 row |
 
 
 ## 157 · prune-db-health-samples-daily
@@ -131,9 +131,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 06:15:00 | succeeded | 0.05 | 1 row |
-| 2027-01-02 06:00:00 | succeeded | 0.06 | 1 row |
-| 2027-01-02 05:45:00 | succeeded | 0.05 | 1 row |
+| 2027-01-02 08:00:00 | succeeded | 0.05 | 1 row |
+| 2027-01-02 07:45:00 | succeeded | 0.04 | 1 row |
+| 2027-01-02 07:30:00 | succeeded | 0.07 | 1 row |
 
 
 ## 159 · smoke-test-health-alerts-every-6h
@@ -158,18 +158,18 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2027-01-02 06:19:00 | succeeded | 0.05 | 1 row |
 | 2027-01-02 00:19:00 | succeeded | 0.05 | 1 row |
 | 2027-01-01 18:19:00 | succeeded | 0.04 | 1 row |
-| 2027-01-01 12:19:00 | succeeded | 0.03 | 1 row |
 
 
 ## 162 · detect-slo-breach-every-15min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 06:03:00 | succeeded | 0.42 | 1 row |
-| 2027-01-02 05:48:00 | succeeded | 0.34 | 1 row |
-| 2027-01-02 05:33:00 | succeeded | 0.33 | 1 row |
+| 2027-01-02 08:03:00 | succeeded | 0.33 | 1 row |
+| 2027-01-02 07:48:00 | succeeded | 0.34 | 1 row |
+| 2027-01-02 07:33:00 | succeeded | 0.34 | 1 row |
 
 
 ## 163 · ensure-monthly-partitions
@@ -202,27 +202,27 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 06:15:00 | succeeded | 0.02 | 1 row |
-| 2027-01-02 06:10:00 | succeeded | 0.01 | 1 row |
-| 2027-01-02 06:05:00 | succeeded | 0.01 | 1 row |
+| 2027-01-02 08:10:00 | succeeded | 0.01 | 1 row |
+| 2027-01-02 08:05:00 | succeeded | 0.02 | 1 row |
+| 2027-01-02 08:00:00 | succeeded | 0.02 | 1 row |
 
 
 ## 169 · cron-executor-tick
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 06:17:00 | succeeded | 0.01 | 1 row |
-| 2027-01-02 06:16:00 | succeeded | 0.02 | 1 row |
-| 2027-01-02 06:15:00 | succeeded | 0.01 | 1 row |
+| 2027-01-02 08:14:00 | succeeded | 0.01 | 1 row |
+| 2027-01-02 08:13:00 | succeeded | 0.03 | 1 row |
+| 2027-01-02 08:12:00 | succeeded | 0.01 | 1 row |
 
 
 ## 170 · rag-embed-backfill
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 06:15:00 | succeeded | 0.01 | 1 row |
-| 2027-01-02 06:00:00 | succeeded | 0.02 | 1 row |
-| 2027-01-02 05:45:00 | succeeded | 0.01 | 1 row |
+| 2027-01-02 08:00:00 | succeeded | 0.02 | 1 row |
+| 2027-01-02 07:45:00 | succeeded | 0.02 | 1 row |
+| 2027-01-02 07:30:00 | succeeded | 0.05 | 1 row |
 
 
 ## 171 · purge-telemetry-daily
@@ -246,9 +246,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 06:15:00 | succeeded | 0.02 | 1 row |
-| 2027-01-02 06:10:00 | succeeded | 0.02 | 1 row |
-| 2027-01-02 06:05:00 | succeeded | 0.01 | 1 row |
+| 2027-01-02 08:10:00 | succeeded | 0.02 | 1 row |
+| 2027-01-02 08:05:00 | succeeded | 0.01 | 1 row |
+| 2027-01-02 08:00:00 | succeeded | 0.01 | 1 row |
 
 
 ## 183 · autograph_recompute_tier_daily
@@ -264,18 +264,18 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 06:17:00 | succeeded | 0.01 | 1 row |
-| 2027-01-02 06:16:00 | succeeded | 0.01 | 1 row |
-| 2027-01-02 06:15:00 | succeeded | 0.02 | 1 row |
+| 2027-01-02 08:14:00 | succeeded | 0.01 | 1 row |
+| 2027-01-02 08:13:00 | succeeded | 0.01 | 1 row |
+| 2027-01-02 08:12:00 | succeeded | 0.01 | 1 row |
 
 
 ## 185 · detect-slow-queries-every-15min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 06:09:00 | succeeded | 0.04 | 1 row |
-| 2027-01-02 05:54:00 | succeeded | 0.04 | 1 row |
-| 2027-01-02 05:39:00 | succeeded | 0.04 | 1 row |
+| 2027-01-02 08:09:00 | succeeded | 0.05 | 1 row |
+| 2027-01-02 07:54:00 | succeeded | 0.05 | 1 row |
+| 2027-01-02 07:39:00 | succeeded | 0.05 | 1 row |
 
 
 ## 186 · reset-pg-stat-statements-weekly
@@ -306,9 +306,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2027-01-02 07:52:00 | succeeded | 0.02 | 1 row |
+| 2027-01-02 06:52:00 | succeeded | 0.02 | 1 row |
 | 2027-01-02 05:52:00 | succeeded | 0.03 | 1 row |
-| 2027-01-02 04:52:00 | succeeded | 0.02 | 1 row |
-| 2027-01-02 03:52:00 | succeeded | 0.02 | 1 row |
 
 
 ## 191 · check-partition-health-daily
@@ -322,45 +322,45 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 06:04:00 | succeeded | 0.03 | 1 row |
-| 2027-01-02 05:49:00 | succeeded | 0.02 | 1 row |
-| 2027-01-02 05:34:00 | succeeded | 0.02 | 1 row |
+| 2027-01-02 08:04:00 | succeeded | 0.02 | 1 row |
+| 2027-01-02 07:49:00 | succeeded | 0.02 | 1 row |
+| 2027-01-02 07:34:00 | succeeded | 0.03 | 1 row |
 
 
 ## 193 · avaliar-regras-de-alerta
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 06:17:00 | succeeded | 0.02 | 1 row |
-| 2027-01-02 06:12:00 | succeeded | 0.01 | 1 row |
-| 2027-01-02 06:07:00 | succeeded | 0.02 | 1 row |
+| 2027-01-02 08:12:00 | succeeded | 0.02 | 1 row |
+| 2027-01-02 08:07:00 | succeeded | 0.02 | 1 row |
+| 2027-01-02 08:02:00 | succeeded | 0.01 | 1 row |
 
 
 ## 194 · resolve-alertas-parados
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2027-01-02 07:23:00 | succeeded | 0.01 | 1 row |
+| 2027-01-02 06:23:00 | succeeded | 0.02 | 1 row |
 | 2027-01-02 05:23:00 | succeeded | 0.02 | 1 row |
-| 2027-01-02 04:23:00 | succeeded | 0.02 | 1 row |
-| 2027-01-02 03:23:00 | succeeded | 0.02 | 1 row |
 
 
 ## 195 · watchdog-de-cron
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 06:07:00 | succeeded | 0.23 | 1 row |
-| 2027-01-02 05:52:00 | succeeded | 0.23 | 1 row |
-| 2027-01-02 05:37:00 | succeeded | 0.23 | 1 row |
+| 2027-01-02 08:07:00 | succeeded | 0.21 | 1 row |
+| 2027-01-02 07:52:00 | succeeded | 0.22 | 1 row |
+| 2027-01-02 07:37:00 | succeeded | 0.22 | 1 row |
 
 
 ## 196 · lgpd-sar-deadline-check
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2027-01-02 08:11:00 | succeeded | 0.01 | 1 row |
 | 2027-01-02 04:11:00 | succeeded | 0.00 | 1 row |
 | 2027-01-02 00:11:00 | succeeded | 0.01 | 1 row |
-| 2027-01-01 20:11:00 | succeeded | 0.01 | 1 row |
 
 
 ## 197 · lgpd-review-reminders
